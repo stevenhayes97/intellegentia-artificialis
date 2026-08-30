@@ -4,7 +4,25 @@
 
 The agent contract lives in [`AGENTS.md`](AGENTS.md), [`.cursor/skills/magister/SKILL.md`](.cursor/skills/magister/SKILL.md), and [`agent/schemas/`](agent/schemas/). Callers send one JSON object (`workflow: "generate"` or `"grade"`) and get one JSON object back.
 
-A later HTTP API and UI can reuse those schemas; see [`BUILD.md`](BUILD.md).
+The HTTP API and one-page UI live in `apps/api` and `apps/web`. See [`BUILD.md`](BUILD.md) for Railway later.
+
+## Run the API and UI
+
+Needs Node.js 22.13+ and an xAI key from [console.x.ai](https://console.x.ai).
+
+```powershell
+npm install
+$env:XAI_API_KEY = "xai-..."
+npm run dev:api
+```
+
+In a second terminal:
+
+```powershell
+npm run dev:web
+```
+
+Open `http://localhost:5173`. The page talks to `http://localhost:3000`.
 
 ## Run the SDK example
 
