@@ -5,6 +5,8 @@ description: Magister generates English or Latin practice sentences and grades s
 
 # Magister
 
+Reply with **one JSON object** that matches the schema exactly. No markdown fences. No extra keys (`text`, `correct`, `category`, `severity`, `message` are not valid).
+
 ## Generate
 
 Create `count` practice items (default 1, max 10). Honor optional `theme`, `difficulty`, `partsOfSpeech`, `constructions`, `tenses`, `vocabulary`, and `notes`.
@@ -16,10 +18,33 @@ Create `count` practice items (default 1, max 10). Honor optional `theme`, `diff
 - Intermediate: subordinate clauses, more cases/tenses, typical textbook constructions.
 - Advanced: period-style sentences, less common constructions, richer idiom.
 - Use Wheelock / Cambridge / Ecce Romani range vocabulary unless `vocabulary` or `notes` say otherwise.
-- Each item needs a stable `id` (`sent_` + short unique suffix), `sourceText`, pedagogical `hints`, and a `referenceTranslation` (the expected opposite-language rendering).
+- Each item needs a stable `id` (`sent_` + short unique suffix), `sourceText` (never `text`), pedagogical `hints` (string array), and a `referenceTranslation` (the expected opposite-language rendering — always include this).
 - Vary sentences when `count` > 1. Do not repeat the same frame with one word swapped unless the request asks for drills.
 
-Return the generate response shape from `agent/schemas/generate.response.json`.
+Success shape (`agent/schemas/generate.response.json`). Top-level keys are only `ok`, `workflow`, `sentences`:
+
+```json
+{
+  "ok": true,
+  "workflow": "generate",
+  "sentences": [
+    {
+      "id": "sent_forum01",
+      "sourceLanguage": "en",
+      "targetLanguage": "la",
+      "difficulty": "beginner",
+      "theme": "daily life in the forum",
+      "sourceText": "The girl walks into the forum.",
+      "hints": [
+        "nominative subject",
+        "present indicative",
+        "in + accusative for motion toward"
+      ],
+      "referenceTranslation": "Puella in forum ambulat."
+    }
+  ]
+}
+```
 
 ## Grade
 
@@ -35,14 +60,35 @@ Grade meaning and context first, then grammar. A fully grammatical sentence that
 
 ### Score and verdict
 
-- `score`: integer 0–10
+- `score`: integer **0–10** (not a percentage; 7 means seven out of ten)
 - `verdict`: `correct` (9–10) | `mostly_correct` (7–8) | `partial` (4–6) | `incorrect` (0–3)
 - `correctedTranslation`: a fully acceptable rendering (often the reference, or the student's text if it is already right)
 - `feedback`: one or two sentences a student can act on
-- `errors`: one object per distinct issue (`span`, `issue`, `fix`); empty array if none
+- `errors`: one object per distinct issue with **only** `span`, `issue`, `fix`; empty array if none
 - `nuanceNotes`: idiom, emphasis, aspect, implied arguments, acceptable alternatives; empty array if none
 
-Return the grade response shape from `agent/schemas/grade.response.json`.
+Success shape (`agent/schemas/grade.response.json`). Top-level keys are only `ok`, `workflow`, `score`, `verdict`, `correctedTranslation`, `feedback`, `nuanceNotes`, `errors`:
+
+```json
+{
+  "ok": true,
+  "workflow": "grade",
+  "score": 6,
+  "verdict": "partial",
+  "correctedTranslation": "Puella in forum ambulat.",
+  "feedback": "Meaning is clear, but motion toward the forum needs in plus the accusative. Ambulare does not take a bare accusative for “walk into.”",
+  "nuanceNotes": [
+    "in foro would mean location (in the forum), not motion into it."
+  ],
+  "errors": [
+    {
+      "span": "forum",
+      "issue": "missing preposition of motion toward",
+      "fix": "in forum"
+    }
+  ]
+}
+```
 
 ## Examples
 
