@@ -12,6 +12,16 @@ app.use(
   }),
 );
 app.use(express.json());
+app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (err instanceof SyntaxError) {
+    res.status(400).json({
+      ok: false,
+      error: { code: "invalid_request", message: "Body must be JSON." },
+    });
+    return;
+  }
+  next(err);
+});
 
 app.get("/health", (_req, res) => {
   res.json({ ok: true });
