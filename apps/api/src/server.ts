@@ -1,6 +1,6 @@
 import cors from "cors";
 import express from "express";
-import { generateSentence, gradeTranslation, type Difficulty, type Direction } from "./tutor.ts";
+import { generateSentence, gradeTranslation, type Difficulty, type Direction } from "./magister.ts";
 
 const DIRECTIONS = new Set<Direction>(["en-la", "la-en"]);
 const DIFFICULTIES = new Set<Difficulty>(["beginner", "intermediate", "advanced"]);
