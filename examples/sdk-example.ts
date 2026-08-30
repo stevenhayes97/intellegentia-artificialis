@@ -1,0 +1,78 @@
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Agent, CursorAgentError } from "@cursor/sdk";
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+if (!process.env.CURSOR_API_KEY) {
+  console.error("Set CURSOR_API_KEY before running this example.");
+  process.exit(1);
+}
+
+const agentOptions = {
+  apiKey: process.env.CURSOR_API_KEY,
+  model: { id: "grok-4.6" },
+  tools: [],
+  local: {
+    cwd: repoRoot,
+    settingSources: ["project"] as const,
+  },
+};
+
+function parseJson(text: string | undefined): unknown {
+  if (!text) throw new Error("agent returned no text");
+  const trimmed = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  return JSON.parse(trimmed);
+}
+
+async function run(prompt: unknown) {
+  try {
+    const result = await Agent.prompt(JSON.stringify(prompt), agentOptions);
+    if (result.status === "error") {
+      console.error("run failed:", result.id, result.error);
+      process.exit(2);
+    }
+    return parseJson(result.result);
+  } catch (err) {
+    if (err instanceof CursorAgentError) {
+      console.error("startup failed:", err.message, "retryable=", err.isRetryable);
+      process.exit(1);
+    }
+    throw err;
+  }
+}
+
+const generated = (await run({
+  workflow: "generate",
+  sourceLanguage: "en",
+  count: 1,
+  theme: "daily life in the forum",
+  difficulty: "beginner",
+})) as {
+  sentences?: Array<{
+    id?: string;
+    sourceText?: string;
+    referenceTranslation?: string;
+    difficulty?: string;
+  }>;
+};
+
+console.log("generate:", JSON.stringify(generated, null, 2));
+
+const sentence = generated.sentences?.[0];
+if (!sentence?.sourceText) {
+  console.error("generate response missing sentences[0].sourceText");
+  process.exit(2);
+}
+
+const graded = await run({
+  workflow: "grade",
+  sourceLanguage: "en",
+  sourceText: sentence.sourceText,
+  studentTranslation: "Puella forum ambulat.",
+  referenceTranslation: sentence.referenceTranslation,
+  sentenceId: sentence.id,
+  difficulty: sentence.difficulty,
+});
+
+console.log("grade:", JSON.stringify(graded, null, 2));
