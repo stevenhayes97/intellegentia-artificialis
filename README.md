@@ -8,11 +8,11 @@ The HTTP API and one-page UI live in `apps/api` and `apps/web`. See [`BUILD.md`]
 
 ## Run the API and UI
 
-Needs Node.js 22.13+ and an xAI key from [console.x.ai](https://console.x.ai).
+Needs Node.js 22.13+ and a Cursor API key from [Cursor Dashboard → Integrations](https://cursor.com/dashboard/integrations).
 
 ```powershell
 npm install
-$env:XAI_API_KEY = "xai-..."
+$env:CURSOR_API_KEY = "cursor_..."
 npm run dev:api
 ```
 
@@ -34,6 +34,6 @@ npm install
 npm run example
 ```
 
-[`examples/sdk-example.ts`](examples/sdk-example.ts) is a minimal `@cursor/sdk` script: it asks Grok 4.6 for one beginner English sentence, then submits a (deliberately imperfect) Latin translation for a grade. It is only a demo; a real API would own this loop.
+[`examples/sdk-example.ts`](examples/sdk-example.ts) is a minimal `@cursor/sdk` script: it asks Grok 4.6 for one beginner English sentence, then submits a (deliberately imperfect) Latin translation for a grade. The HTTP API in `apps/api` uses the same Cursor Agent SDK loop.
 
 The example runs a **local** agent against this repo (`settingSources: ["project"]`, `tools: []`) so Magister's instructions load and the model cannot edit files.
