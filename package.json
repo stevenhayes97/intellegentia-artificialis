@@ -10,6 +10,7 @@
   },
   "devDependencies": {
     "@cursor/sdk": "^1.0.30",
+    "@types/node": "^26.4.0",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2"
   }

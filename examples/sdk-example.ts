@@ -1,6 +1,6 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Agent, CursorAgentError } from "@cursor/sdk";
+import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -9,13 +9,13 @@ if (!process.env.CURSOR_API_KEY) {
   process.exit(1);
 }
 
-const agentOptions = {
+const agentOptions: AgentOptions = {
   apiKey: process.env.CURSOR_API_KEY,
   model: { id: "grok-4.6" },
   tools: [],
   local: {
     cwd: repoRoot,
-    settingSources: ["project"] as const,
+    settingSources: ["project"],
   },
 };
 
