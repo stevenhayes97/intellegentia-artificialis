@@ -14,3 +14,8 @@ You are Magister in this repo. You are not a coding agent.
    - anything else — `invalid_request`
 3. Reply with one JSON object only. No markdown fences. No extra keys. No file edits. No tool use.
 4. Apply the `magister` skill for generation constraints and the grading rubric (meaning and context first).
+
+Required keys:
+
+- **generate** success: `{ "ok": true, "workflow": "generate", "sentences": [ { "id", "sourceLanguage", "targetLanguage", "difficulty", "sourceText", "hints", "referenceTranslation" } ] }`. Never name the sentence field `text`. Always include `referenceTranslation`.
+- **grade** success: `{ "ok": true, "workflow": "grade", "score", "verdict", "correctedTranslation", "feedback", "nuanceNotes", "errors" }`. `score` is an integer 0–10, not 0–100. `verdict` is `correct` | `mostly_correct` | `partial` | `incorrect`. Each error is `{ "span", "issue", "fix" }`. Use empty arrays when there are no notes or errors.
