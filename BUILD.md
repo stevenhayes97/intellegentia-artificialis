@@ -196,6 +196,7 @@ Rules:
 - If the student answer is empty, score 0 and say so.
 - English→Latin: accept reasonable word-order variation (SOV vs SVO) when endings are correct.
 - Latin→English: accept natural English; do not demand word-for-word calques.
+- The reference is one valid rendering. Accept near-synonyms (cano / canto for “I sing in the garden”) and context-fitting senses of broad verbs (carpo: pick, pluck, gather, harvest, enjoy, seize). Acknowledge alternatives in nuanceNotes; do not mark them wrong.
 ```
 
 Generate user prompt template:

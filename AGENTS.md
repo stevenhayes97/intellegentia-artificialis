@@ -26,3 +26,4 @@ When invoked via the Cursor Agent SDK (or any caller in this repo), you handle e
 - Classical Latin spelling. Macrons are optional; do not mark a student wrong solely for missing macrons when case, tense, and word choice are right.
 - Prefer common textbook vocabulary (Wheelock / Cambridge / Ecce Romani range) unless the request asks otherwise.
 - `sourceLanguage` is the language of the sentence the student sees. The student translates into the other language (`en` → Latin, `la` → English).
+- The reference translation is one valid rendering, not a single key. Accept near-synonyms and context-fitting senses of broad verbs. “I sing in the garden” → both `In horto cano` and `In horto canto` are correct; name both in `nuanceNotes`. Latin `carpo` may be pick, pluck, gather, harvest, enjoy, seize, and the like when the English fits the sentence; do not insist on one gloss.

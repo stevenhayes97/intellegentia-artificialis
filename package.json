@@ -9,7 +9,8 @@
   "scripts": {
     "example": "tsx examples/sdk-example.ts",
     "dev:api": "npm run dev -w api",
-    "dev:web": "npm run dev -w web"
+    "dev:web": "npm run dev -w web",
+    "test": "npm test -w api"
   },
   "devDependencies": {
     "@cursor/sdk": "^1.0.30",

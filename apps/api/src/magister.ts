@@ -1,6 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
+import { applyLexicalFlexibility, buildGradeContext } from "./lexicon.ts";
 
 export type Direction = "en-la" | "la-en";
 export type Difficulty = "beginner" | "intermediate" | "advanced";
@@ -265,7 +266,18 @@ export async function gradeTranslation(input: {
     studentTranslation: attempt,
     referenceTranslation: input.referenceTranslation,
     difficulty: input.difficulty ?? "beginner",
+    context: buildGradeContext({
+      direction: input.direction,
+      sourceText: input.sourceText,
+      studentTranslation: attempt,
+      referenceTranslation: input.referenceTranslation,
+    }),
   });
 
-  return normalizeGrade(raw, input.referenceTranslation);
+  return applyLexicalFlexibility(normalizeGrade(raw, input.referenceTranslation), {
+    direction: input.direction,
+    sourceText: input.sourceText,
+    studentTranslation: attempt,
+    referenceTranslation: input.referenceTranslation,
+  });
 }
