@@ -1,0 +1,290 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  applyLexicalFlexibility,
+  buildGradeContext,
+  detectLexicalHits,
+  tokenize,
+  type GradeLike,
+} from "./lexicon.ts";
+
+function baseGrade(overrides: Partial<GradeLike> = {}): GradeLike {
+  return {
+    score: 6,
+    verdict: "partial",
+    correctedTranslation: "In horto cano.",
+    feedback: "Use cano, not canto.",
+    nuanceNotes: [],
+    errors: [
+      {
+        span: "canto",
+        issue: "wrong verb; the reference uses cano",
+        fix: "cano",
+      },
+    ],
+    ...overrides,
+  };
+}
+
+describe("tokenize", () => {
+  it("strips macrons and punctuation", () => {
+    assert.deepEqual(tokenize("In hortō canō."), ["in", "horto", "cano"]);
+  });
+});
+
+describe("detectLexicalHits", () => {
+  it("flags cano/canto for I sing in the garden", () => {
+    const hits = detectLexicalHits({
+      direction: "en-la",
+      sourceText: "I sing in the garden.",
+      studentTranslation: "In horto canto.",
+      referenceTranslation: "In horto cano.",
+    });
+    const sing = hits.find((hit) => hit.set.id === "sing-cano-canto");
+    assert.ok(sing);
+    assert.equal(sing.studentFits, true);
+    assert.equal(sing.alternativeToReference, true);
+    assert.deepEqual(sing.latinLemmasInStudent, ["canto"]);
+    assert.deepEqual(sing.latinLemmasInReference, ["cano"]);
+  });
+
+  it("flags carpo when English uses a different valid gloss", () => {
+    const hits = detectLexicalHits({
+      direction: "la-en",
+      sourceText: "Puella rosas in horto carpit.",
+      studentTranslation: "The girl plucks roses in the garden.",
+      referenceTranslation: "The girl picks roses in the garden.",
+    });
+    const carpo = hits.find((hit) => hit.set.id === "carpo");
+    assert.ok(carpo);
+    assert.equal(carpo.studentFits, true);
+    assert.equal(carpo.alternativeToReference, true);
+  });
+
+  it("does not treat canis (dog) as the verb cano", () => {
+    const hits = detectLexicalHits({
+      direction: "en-la",
+      sourceText: "I sing in the garden.",
+      studentTranslation: "Canis in horto est.",
+      referenceTranslation: "In horto cano.",
+    });
+    const sing = hits.find((hit) => hit.set.id === "sing-cano-canto");
+    assert.ok(sing);
+    assert.equal(sing.studentFits, false);
+    assert.deepEqual(sing.latinLemmasInStudent, []);
+  });
+
+  it("does not treat destroy as a valid carpo gloss", () => {
+    const hits = detectLexicalHits({
+      direction: "la-en",
+      sourceText: "Puella rosas in horto carpit.",
+      studentTranslation: "The girl destroys roses in the garden.",
+      referenceTranslation: "The girl picks roses in the garden.",
+    });
+    const carpo = hits.find((hit) => hit.set.id === "carpo");
+    assert.ok(carpo);
+    assert.equal(carpo.studentFits, false);
+  });
+});
+
+describe("buildGradeContext", () => {
+  it("always includes the general flexibility reminder", () => {
+    const context = buildGradeContext({
+      direction: "en-la",
+      sourceText: "The girl walks.",
+      studentTranslation: "Puella ambulat.",
+      referenceTranslation: "Puella ambulat.",
+    });
+    assert.match(context, /reference translation is one valid rendering/i);
+  });
+
+  it("adds a cano/canto hint when the item is about singing", () => {
+    const context = buildGradeContext({
+      direction: "en-la",
+      sourceText: "I sing in the garden.",
+      studentTranslation: "In horto canto.",
+      referenceTranslation: "In horto cano.",
+    });
+    assert.match(context, /cano and canto/i);
+  });
+
+  it("adds a carpo hint when the Latin source uses carpo", () => {
+    const context = buildGradeContext({
+      direction: "la-en",
+      sourceText: "Puella rosas in horto carpit.",
+      studentTranslation: "The girl gathers roses in the garden.",
+      referenceTranslation: "The girl picks roses in the garden.",
+    });
+    assert.match(context, /carpo/i);
+    assert.match(context, /gather/i);
+  });
+});
+
+describe("applyLexicalFlexibility", () => {
+  it("accepts in horto canto against a cano reference and acknowledges both", () => {
+    const result = applyLexicalFlexibility(baseGrade(), {
+      direction: "en-la",
+      sourceText: "I sing in the garden.",
+      studentTranslation: "In horto canto.",
+      referenceTranslation: "In horto cano.",
+    });
+    assert.equal(result.score, 10);
+    assert.equal(result.verdict, "correct");
+    assert.equal(result.errors.length, 0);
+    assert.equal(result.correctedTranslation, "In horto canto.");
+    assert.ok(result.nuanceNotes.some((note) => /cano/i.test(note) && /canto/i.test(note)));
+  });
+
+  it("accepts Canto in horto (word-order variation)", () => {
+    const result = applyLexicalFlexibility(baseGrade(), {
+      direction: "en-la",
+      sourceText: "I sing in the garden.",
+      studentTranslation: "Canto in horto.",
+      referenceTranslation: "In horto cano.",
+    });
+    assert.equal(result.verdict, "correct");
+    assert.equal(result.correctedTranslation, "Canto in horto.");
+  });
+
+  it("accepts in horto cano against a canto reference", () => {
+    const result = applyLexicalFlexibility(
+      baseGrade({
+        correctedTranslation: "In horto canto.",
+        feedback: "Use canto, not cano.",
+        errors: [
+          {
+            span: "cano",
+            issue: "wrong verb; the reference uses canto",
+            fix: "canto",
+          },
+        ],
+      }),
+      {
+        direction: "en-la",
+        sourceText: "I sing in the garden.",
+        studentTranslation: "in horto cano",
+        referenceTranslation: "In horto canto.",
+      },
+    );
+    assert.equal(result.verdict, "correct");
+    assert.equal(result.errors.length, 0);
+  });
+
+  it("keeps a real case error while dropping a synonym-only complaint", () => {
+    const result = applyLexicalFlexibility(
+      baseGrade({
+        score: 5,
+        verdict: "partial",
+        errors: [
+          {
+            span: "hortum",
+            issue: "location needs ablative, not accusative of motion",
+            fix: "horto",
+          },
+          {
+            span: "canto",
+            issue: "should be cano",
+            fix: "cano",
+          },
+        ],
+      }),
+      {
+        direction: "en-la",
+        sourceText: "I sing in the garden.",
+        studentTranslation: "In hortum canto.",
+        referenceTranslation: "In horto cano.",
+      },
+    );
+    assert.equal(result.errors.length, 1);
+    assert.equal(result.errors[0]?.span, "hortum");
+    assert.ok(result.score < 9);
+    assert.ok(result.nuanceNotes.some((note) => /canto/i.test(note)));
+  });
+
+  it("accepts pluck, gather, and enjoy as contextual English for carpo", () => {
+    for (const studentTranslation of [
+      "The girl plucks roses in the garden.",
+      "The girl gathers roses in the garden.",
+      "The girl enjoys roses in the garden.",
+    ]) {
+      const result = applyLexicalFlexibility(
+        {
+          score: 4,
+          verdict: "partial",
+          correctedTranslation: "The girl picks roses in the garden.",
+          feedback: "Use picks, not that verb.",
+          nuanceNotes: [],
+          errors: [
+            {
+              span: studentTranslation.includes("pluck")
+                ? "plucks"
+                : studentTranslation.includes("gather")
+                  ? "gathers"
+                  : "enjoys",
+              issue: "does not match the reference picks",
+              fix: "picks",
+            },
+          ],
+        },
+        {
+          direction: "la-en",
+          sourceText: "Puella rosas in horto carpit.",
+          studentTranslation,
+          referenceTranslation: "The girl picks roses in the garden.",
+        },
+      );
+      assert.equal(result.verdict, "correct", studentTranslation);
+      assert.equal(result.errors.length, 0, studentTranslation);
+      assert.ok(result.nuanceNotes.some((note) => /carpo/i.test(note)));
+    }
+  });
+
+  it("does not upgrade destroy for carpo", () => {
+    const result = applyLexicalFlexibility(
+      {
+        score: 2,
+        verdict: "incorrect",
+        correctedTranslation: "The girl picks roses in the garden.",
+        feedback: "Destroy misses the sense of carpit.",
+        nuanceNotes: [],
+        errors: [
+          {
+            span: "destroys",
+            issue: "wrong sense of carpo",
+            fix: "picks or plucks",
+          },
+        ],
+      },
+      {
+        direction: "la-en",
+        sourceText: "Puella rosas in horto carpit.",
+        studentTranslation: "The girl destroys roses in the garden.",
+        referenceTranslation: "The girl picks roses in the garden.",
+      },
+    );
+    assert.equal(result.verdict, "incorrect");
+    assert.equal(result.score, 2);
+    assert.equal(result.errors.length, 1);
+  });
+
+  it("adds a nuance note when the model already scored a synonym as correct", () => {
+    const result = applyLexicalFlexibility(
+      {
+        score: 10,
+        verdict: "correct",
+        correctedTranslation: "In horto canto.",
+        feedback: "Good.",
+        nuanceNotes: [],
+        errors: [],
+      },
+      {
+        direction: "en-la",
+        sourceText: "I sing in the garden.",
+        studentTranslation: "In horto canto.",
+        referenceTranslation: "In horto cano.",
+      },
+    );
+    assert.equal(result.verdict, "correct");
+    assert.ok(result.nuanceNotes.some((note) => /both/i.test(note)));
+  });
+});

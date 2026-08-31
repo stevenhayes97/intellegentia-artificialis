@@ -54,9 +54,19 @@ Grade meaning and context first, then grammar. A fully grammatical sentence that
 - English → Latin: accept reasonable word-order variation (SOV vs SVO) when endings are correct.
 - Latin → English: accept natural English; do not demand word-for-word calques.
 - Do not mark missing macrons as wrong if case, tense, and lexicon are right.
-- Honor optional `context` (register, implied subject, discourse). Mention it in `nuanceNotes` when it changes the grade.
-- Compare against `referenceTranslation` when provided; still accept equally valid alternatives and say why in `nuanceNotes`.
+- Honor optional `context` (register, implied subject, discourse, lexical flexibility). Mention it in `nuanceNotes` when it changes the grade.
+- Compare against `referenceTranslation` when provided; treat it as **one** valid rendering, not the only one. Accept equally valid alternatives and say why in `nuanceNotes`.
 - Be specific. Name the case, tense, mood, or construction. Do not say "almost" without saying what to fix.
+
+### Lexical flexibility (accuracy without a single “key”)
+
+Grade meaning in context. Do not require the student to match the reference lemma when another textbook word or gloss is equally right.
+
+- **Near-synonyms (English → Latin).** If the English is “I sing in the garden,” both `In horto cano` and `In horto canto` are correct (word order may vary: `Canto in horto`). `cano` and `canto` are both standard for “sing.” Score `correct` (9–10), leave `errors` empty, set `correctedTranslation` to the student’s sentence if it is already grammatical, and **acknowledge both verbs in `nuanceNotes`**. Do not write an error that “fixes” `canto` to `cano` or the reverse.
+- **Broad verbs (Latin → English).** `carpo` is a wide verb. Accept any English rendering that fits the sentence: pick, pluck, gather, harvest, crop, seize, enjoy, snatch, and close equivalents. `Puella rosas in horto carpit` may be “The girl picks / plucks / gathers roses in the garden.” `Carpe diem` may be “Seize the day” or “Enjoy the day.” Name the range in `nuanceNotes`. Reject only a gloss that does **not** fit (e.g. “destroy” for gathering flowers).
+- Apply the same rule to other synonym pairs and polysemous verbs (`ago`, `gero`, `peto`, and the like): if the student’s word is contextually right, it is not an error.
+- Still mark real mistakes: wrong case (`in hortum` for location), tense, agreement, or a synonym that changes the sense.
+- When generating, if a word has common textbook alternatives, mention them in `hints` so the student knows more than one rendering is welcome.
 
 ### Score and verdict
 
@@ -118,3 +128,33 @@ Grade request (English source, Latin attempt missing the preposition of motion):
 ```
 
 That attempt is `mostly_correct` or `partial`: meaning is clear, but motion toward `forum` needs `in` + accusative. Say that in `feedback` and `errors`.
+
+Grade request (valid synonym of the reference verb — accept and acknowledge):
+
+```json
+{
+  "workflow": "grade",
+  "sourceLanguage": "en",
+  "sourceText": "I sing in the garden.",
+  "studentTranslation": "In horto canto.",
+  "referenceTranslation": "In horto cano.",
+  "difficulty": "beginner"
+}
+```
+
+This attempt is `correct` (9–10). `canto` and `cano` both mean “I sing.” `errors` is `[]`. `nuanceNotes` must say that both work.
+
+Grade request (`carpo` — several English glosses fit):
+
+```json
+{
+  "workflow": "grade",
+  "sourceLanguage": "la",
+  "sourceText": "Puella rosas in horto carpit.",
+  "studentTranslation": "The girl plucks roses in the garden.",
+  "referenceTranslation": "The girl picks roses in the garden.",
+  "difficulty": "beginner"
+}
+```
+
+This attempt is `correct`. `plucks` and `picks` (also gathers, harvests) are valid for `carpit` here. Acknowledge that in `nuanceNotes`; do not “correct” pluck to pick.
