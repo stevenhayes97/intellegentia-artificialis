@@ -30,7 +30,7 @@
         },
         "verdict": {
           "type": "string",
-          "enum": ["correct", "mostly_correct", "partial", "incorrect"]
+          "enum": ["correct", "mostly_correct", "partial", "incorrect", "needs_attempt"]
         },
         "correctedTranslation": { "type": "string" },
         "feedback": { "type": "string" },

@@ -180,7 +180,7 @@ Agent JSON response:
 ```
 
 - `score`: integer `0`–`10`
-- `verdict`: `correct` | `mostly_correct` | `partial` | `incorrect`
+- `verdict`: `correct` | `mostly_correct` | `partial` | `incorrect` | `needs_attempt`
 
 ### System prompt (copy into `prompts.ts`)
 
@@ -193,7 +193,7 @@ Rules:
 - Prefer common textbook vocabulary (Wheelock / Cambridge / Ecce Romani range) unless the request asks otherwise.
 - Grade meaning first, then grammar. A fully grammatical sentence that misses the meaning is not "correct".
 - Be specific. Name the case, tense, or construction. Do not say "almost" without saying what to fix.
-- If the student answer is empty, score 0 and say so.
+- If the student answer is empty or a non-attempt (“idk”, “I don’t know”, “give me the answer”, “unsure”), do not grade or reveal the key: `verdict` `needs_attempt`, score 0, empty `correctedTranslation`, polite nudge to try even a couple of words. Fragmentary translations still count as attempts.
 - English→Latin: accept reasonable word-order variation (SOV vs SVO) when endings are correct.
 - Latin→English: accept natural English; do not demand word-for-word calques.
 - The reference is one valid rendering. Accept near-synonyms (cano / canto for “I sing in the garden”) and context-fitting senses of broad verbs (carpo: pick, pluck, gather, harvest, enjoy, seize). Acknowledge alternatives in nuanceNotes; do not mark them wrong.
@@ -232,7 +232,7 @@ studentTranslation: "..."
 Return JSON:
 {
   "score": 0-10,
-  "verdict": "correct" | "mostly_correct" | "partial" | "incorrect",
+  "verdict": "correct" | "mostly_correct" | "partial" | "incorrect" | "needs_attempt",
   "correctedTranslation": string,
   "feedback": string,
   "errors": [{ "span": string, "issue": string, "fix": string }]
@@ -303,7 +303,7 @@ Details:
 
 - Listen on `process.env.PORT` (Railway injects this). Default `3000` locally.
 - Enable CORS for the web origin. Locally allow `http://localhost:5173`. In production set `WEB_ORIGIN` to the Railway web URL.
-- Validate input (`direction` enum, non-empty `studentTranslation` on grade).
+- Validate input (`direction` enum). Empty or non-attempt translations return `needs_attempt` instead of calling the model.
 - Do not log full student answers if you care about privacy later; fine for a personal v1.
 - Timeouts: Grok can take several seconds. Set a 60s route timeout so Railway does not kill the request early.
 
@@ -355,7 +355,7 @@ Empty / error states:
 
 - Loading generate
 - Generate failed (show retry)
-- Grade with empty textarea (disable the button)
+- Grade with empty textarea or “idk” / “I don’t know” (show a try-first nudge; do not reveal the answer)
 - Grade failed (keep the student’s text so they do not lose work)
 
 ### 3.2 Talking to the API

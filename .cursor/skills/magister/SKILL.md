@@ -50,7 +50,6 @@ Success shape (`agent/schemas/generate.response.json`). Top-level keys are only 
 
 Grade meaning and context first, then grammar. A fully grammatical sentence that misses the meaning is not `"correct"`.
 
-- Empty or whitespace-only `studentTranslation`: `score` 0, `verdict` `"incorrect"`, say so in `feedback`.
 - English → Latin: accept reasonable word-order variation (SOV vs SVO) when endings are correct.
 - Latin → English: accept natural English; do not demand word-for-word calques.
 - Do not mark missing macrons as wrong if case, tense, and lexicon are right.
@@ -68,11 +67,34 @@ Grade meaning in context. Do not require the student to match the reference lemm
 - Still mark real mistakes: wrong case (`in hortum` for location), tense, agreement, or a synonym that changes the sense.
 - When generating, if a word has common textbook alternatives, mention them in `hints` so the student knows more than one rendering is welcome.
 
+### Honest attempt required
+
+Do not grade — and **do not reveal the answer** — unless `studentTranslation` is an honest try at rendering `sourceText`.
+
+**Count as an attempt** (grade normally): incomplete sentences; a couple of words pieced together; guessed or mixed vocabulary; telegraphic glosses (“girl forum walk”); wrong case or tense but clearly aimed at the source. Partial work is enough.
+
+**Not an attempt** (do not grade):
+- empty or whitespace-only
+- giving up or claiming ignorance without offering words: “I don’t know”, “idk”, “dunno”, “unsure”, “not sure”, “no idea”
+- asking for the key: “give me the answer”, “what’s the answer”, “just tell me”, “help”
+- placeholder noise: “?”, “n/a”, “…”, “skip”
+
+When there is no attempt, still return the grade object with:
+
+- `score`: `0`
+- `verdict`: `"needs_attempt"`
+- `correctedTranslation`: `""` (never the reference)
+- `feedback`: a polite nudge to try anyway, even if they only know a couple of words
+- `nuanceNotes`: `[]`
+- `errors`: `[]`
+
+Do not put the reference translation, a model sentence, or giveaway glosses in `feedback`. Point them at the sentence’s existing `hints` if they are stuck. Exception: if the source itself means “I don’t know” (e.g. `Nescio`) and the student wrote that English, that is a translation — grade it.
+
 ### Score and verdict
 
 - `score`: integer **0–10** (not a percentage; 7 means seven out of ten)
-- `verdict`: `correct` (9–10) | `mostly_correct` (7–8) | `partial` (4–6) | `incorrect` (0–3)
-- `correctedTranslation`: a fully acceptable rendering (often the reference, or the student's text if it is already right)
+- `verdict`: `correct` (9–10) | `mostly_correct` (7–8) | `partial` (4–6) | `incorrect` (0–3) | `needs_attempt` (no honest try; score 0)
+- `correctedTranslation`: a fully acceptable rendering (often the reference, or the student's text if it is already right). Empty string when `verdict` is `needs_attempt`.
 - `feedback`: one or two sentences a student can act on
 - `errors`: one object per distinct issue with **only** `span`, `issue`, `fix`; empty array if none
 - `nuanceNotes`: idiom, emphasis, aspect, implied arguments, acceptable alternatives; empty array if none
@@ -158,3 +180,20 @@ Grade request (`carpo` — several English glosses fit):
 ```
 
 This attempt is `correct`. `plucks` and `picks` (also gathers, harvests) are valid for `carpit` here. Acknowledge that in `nuanceNotes`; do not “correct” pluck to pick.
+
+Grade request (no honest attempt — refuse to grade or reveal the key):
+
+```json
+{
+  "workflow": "grade",
+  "sourceLanguage": "en",
+  "sourceText": "The girl walks into the forum.",
+  "studentTranslation": "idk",
+  "referenceTranslation": "Puella in forum ambulat.",
+  "difficulty": "beginner"
+}
+```
+
+This is `needs_attempt`. `correctedTranslation` is `""`. `feedback` asks them to try a few words. Do not quote `Puella in forum ambulat.`
+
+A couple of words still counts as an attempt: `studentTranslation` `"Puella forum"` should be graded (`partial` or `incorrect`), not `needs_attempt`.

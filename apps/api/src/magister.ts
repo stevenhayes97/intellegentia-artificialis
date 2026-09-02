@@ -1,6 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
+import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt.ts";
 import { applyLexicalFlexibility, buildGradeContext } from "./lexicon.ts";
 
 export type Direction = "en-la" | "la-en";
@@ -20,7 +21,7 @@ export type GradeResult = {
   ok: true;
   workflow: "grade";
   score: number;
-  verdict: "correct" | "mostly_correct" | "partial" | "incorrect";
+  verdict: "correct" | "mostly_correct" | "partial" | "incorrect" | "needs_attempt";
   correctedTranslation: string;
   feedback: string;
   nuanceNotes: string[];
@@ -77,7 +78,33 @@ const VERDICTS = new Set<GradeResult["verdict"]>([
   "mostly_correct",
   "partial",
   "incorrect",
+  "needs_attempt",
 ]);
+
+function noAttemptResult(feedback = NO_ATTEMPT_FEEDBACK): GradeResult {
+  return {
+    ok: true,
+    workflow: "grade",
+    score: 0,
+    verdict: "needs_attempt",
+    correctedTranslation: "",
+    feedback: asString(feedback) || NO_ATTEMPT_FEEDBACK,
+    nuanceNotes: [],
+    errors: [],
+  };
+}
+
+function isNoAttemptPayload(raw: unknown): boolean {
+  const rec = asRecord(raw);
+  if (!rec) return false;
+  if (asString(rec.verdict) === "needs_attempt") return true;
+  if (rec.ok === false) {
+    const err = asRecord(rec.error);
+    const code = asString(err?.code);
+    return code === "no_attempt" || code === "needs_attempt";
+  }
+  return false;
+}
 
 function verdictFromScore(score: number): GradeResult["verdict"] {
   if (score >= 9) return "correct";
@@ -129,6 +156,11 @@ function normalizeSentence(
 
 function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResult {
   const rec = asRecord(raw) ?? {};
+  if (isNoAttemptPayload(raw)) {
+    const err = asRecord(rec.error);
+    return noAttemptResult(asString(rec.feedback) || asString(err?.message));
+  }
+
   const score = normalizeScore(rec.score);
   const feedback = asString(rec.feedback);
   const verdictRaw = asString(rec.verdict);
@@ -140,6 +172,10 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
 
   if (score === null || !verdict || !feedback) {
     fail("Grade response was missing required fields.");
+  }
+
+  if (verdict === "needs_attempt") {
+    return noAttemptResult(feedback);
   }
 
   const errors = Array.isArray(rec.errors)
@@ -195,6 +231,9 @@ async function askMagister(prompt: unknown): Promise<unknown> {
   }
 
   if (parsed && typeof parsed === "object" && "ok" in parsed && parsed.ok === false) {
+    if (isNoAttemptPayload(parsed)) {
+      return parsed;
+    }
     const message =
       "error" in parsed &&
       parsed.error &&
@@ -246,17 +285,13 @@ export async function gradeTranslation(input: {
   referenceTranslation?: string;
 }): Promise<GradeResult> {
   const attempt = input.studentTranslation.trim();
-  if (!attempt) {
-    return {
-      ok: true,
-      workflow: "grade",
-      score: 0,
-      verdict: "incorrect",
-      correctedTranslation: input.referenceTranslation ?? "",
-      feedback: "The translation was empty. Write a complete sentence and try again.",
-      nuanceNotes: [],
-      errors: [],
-    };
+  if (
+    isNonAttempt(attempt, {
+      sourceText: input.sourceText,
+      direction: input.direction,
+    })
+  ) {
+    return noAttemptResult();
   }
 
   const raw = await askMagister({

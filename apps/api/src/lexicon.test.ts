@@ -287,4 +287,24 @@ describe("applyLexicalFlexibility", () => {
     assert.equal(result.verdict, "correct");
     assert.ok(result.nuanceNotes.some((note) => /both/i.test(note)));
   });
+
+  it("leaves a needs_attempt result unchanged", () => {
+    const grade: GradeLike = {
+      score: 0,
+      verdict: "needs_attempt",
+      correctedTranslation: "",
+      feedback: "Please try an honest translation first.",
+      nuanceNotes: [],
+      errors: [],
+    };
+    const result = applyLexicalFlexibility(grade, {
+      direction: "en-la",
+      sourceText: "I sing in the garden.",
+      studentTranslation: "idk",
+      referenceTranslation: "In horto cano.",
+    });
+    assert.equal(result.verdict, "needs_attempt");
+    assert.equal(result.correctedTranslation, "");
+    assert.equal(result.errors.length, 0);
+  });
 });
