@@ -30,9 +30,9 @@ export const MOTTOS: Record<Verdict, readonly Motto[]> = {
 
 /** Only used when the score is 10. */
 export const PERFECT_MOTTOS: readonly Motto[] = [
-  { latin: "Vae Victīs!", english: "Woe to the vanquished!" },
-  { latin: "Vīcimus!", english: "We have won!" },
-  { latin: "Iō triumphe!", english: "Hurrah, a triumph!" },
+  { latin: "Vae Victīs!", english: "Woe to the conquered!" },
+  { latin: "Vīcimus!", english: "We have conquered!" },
+  { latin: "Iō triumphe!", english: "Hurrah, triumph!" },
 ];
 
 export function pickMotto(
