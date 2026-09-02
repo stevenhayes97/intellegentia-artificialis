@@ -157,6 +157,10 @@
         color: var(--bad);
       }
 
+      .nudge {
+        color: var(--accent);
+      }
+
       ul {
         margin: 0.4rem 0 0;
         padding-left: 1.2rem;
@@ -291,24 +295,30 @@
             studentTranslation: translationEl.value,
           });
 
-          const verdictClass =
-            data.verdict === "correct" || data.verdict === "mostly_correct"
-              ? "correct"
-              : "incorrect";
-          const errors = (data.errors || [])
-            .map((e) => "<li><strong>" + escapeHtml(e.span) + "</strong>: " + escapeHtml(e.issue) + " → " + escapeHtml(e.fix) + "</li>")
-            .join("");
-          const notes = (data.nuanceNotes || [])
-            .map((n) => "<li>" + escapeHtml(n) + "</li>")
-            .join("");
+          if (data.verdict === "needs_attempt") {
+            resultEl.innerHTML =
+              "<h2>Try first</h2>" +
+              '<p class="nudge">' + escapeHtml(data.feedback) + "</p>";
+          } else {
+            const verdictClass =
+              data.verdict === "correct" || data.verdict === "mostly_correct"
+                ? "correct"
+                : "incorrect";
+            const errors = (data.errors || [])
+              .map((e) => "<li><strong>" + escapeHtml(e.span) + "</strong>: " + escapeHtml(e.issue) + " → " + escapeHtml(e.fix) + "</li>")
+              .join("");
+            const notes = (data.nuanceNotes || [])
+              .map((n) => "<li>" + escapeHtml(n) + "</li>")
+              .join("");
 
-          resultEl.innerHTML =
-            "<h2>Result</h2>" +
-            '<p class="score ' + verdictClass + '">' + data.score + " / 10 · " + data.verdict.replaceAll("_", " ") + "</p>" +
-            "<p>" + escapeHtml(data.feedback) + "</p>" +
-            "<p><strong>Correction:</strong> " + escapeHtml(data.correctedTranslation) + "</p>" +
-            (errors ? "<p><strong>Issues</strong></p><ul>" + errors + "</ul>" : "") +
-            (notes ? "<p><strong>Notes</strong></p><ul>" + notes + "</ul>" : "");
+            resultEl.innerHTML =
+              "<h2>Result</h2>" +
+              '<p class="score ' + verdictClass + '">' + data.score + " / 10 · " + data.verdict.replaceAll("_", " ") + "</p>" +
+              "<p>" + escapeHtml(data.feedback) + "</p>" +
+              "<p><strong>Correction:</strong> " + escapeHtml(data.correctedTranslation) + "</p>" +
+              (errors ? "<p><strong>Issues</strong></p><ul>" + errors + "</ul>" : "") +
+              (notes ? "<p><strong>Notes</strong></p><ul>" + notes + "</ul>" : "");
+          }
           resultEl.hidden = false;
           setBusy(false, "You can edit and grade again, or ask for a new sentence.");
         } catch (err) {

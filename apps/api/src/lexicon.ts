@@ -2,7 +2,7 @@ export type Direction = "en-la" | "la-en";
 
 export type GradeLike = {
   score: number;
-  verdict: "correct" | "mostly_correct" | "partial" | "incorrect";
+  verdict: "correct" | "mostly_correct" | "partial" | "incorrect" | "needs_attempt";
   correctedTranslation: string;
   feedback: string;
   nuanceNotes: string[];
@@ -344,6 +344,9 @@ export function applyLexicalFlexibility<T extends GradeLike>(
   grade: T,
   input: GradeFlexInput,
 ): T {
+  if (grade.verdict === "needs_attempt") {
+    return grade;
+  }
   const hits = detectLexicalHits(input).filter((hit) => hit.studentFits);
   if (hits.length === 0) {
     return grade;
