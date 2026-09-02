@@ -2,6 +2,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
 import { applyLexicalFlexibility, buildGradeContext } from "./lexicon.ts";
+import { mottoForVerdict, type Motto } from "./phrases.ts";
 
 export type Direction = "en-la" | "la-en";
 export type Difficulty = "beginner" | "intermediate" | "advanced";
@@ -25,6 +26,7 @@ export type GradeResult = {
   feedback: string;
   nuanceNotes: string[];
   errors: Array<{ span: string; issue: string; fix: string }>;
+  motto: Motto | null;
 };
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -168,6 +170,7 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
     feedback,
     nuanceNotes,
     errors,
+    motto: mottoForVerdict(verdict),
   };
 }
 
@@ -256,6 +259,7 @@ export async function gradeTranslation(input: {
       feedback: "The translation was empty. Write a complete sentence and try again.",
       nuanceNotes: [],
       errors: [],
+      motto: mottoForVerdict("incorrect"),
     };
   }
 
@@ -274,10 +278,11 @@ export async function gradeTranslation(input: {
     }),
   });
 
-  return applyLexicalFlexibility(normalizeGrade(raw, input.referenceTranslation), {
+  const grade = applyLexicalFlexibility(normalizeGrade(raw, input.referenceTranslation), {
     direction: input.direction,
     sourceText: input.sourceText,
     studentTranslation: attempt,
     referenceTranslation: input.referenceTranslation,
   });
+  return { ...grade, motto: mottoForVerdict(grade.verdict) };
 }
