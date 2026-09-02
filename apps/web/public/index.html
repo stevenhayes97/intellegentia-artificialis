@@ -304,40 +304,54 @@
             studentTranslation: translationEl.value,
           });
 
-          const verdictClass =
-            data.verdict === "correct" || data.verdict === "mostly_correct"
-              ? "correct"
-              : "incorrect";
-          const errors = (data.errors || [])
-            .map((e) => "<li><strong>" + escapeHtml(e.span) + "</strong>: " + escapeHtml(e.issue) + " → " + escapeHtml(e.fix) + "</li>")
-            .join("");
-          const notes = (data.nuanceNotes || [])
-            .map((n) => "<li>" + escapeHtml(n) + "</li>")
-            .join("");
-
-          const heading = data.motto
-            ? '<h2 class="motto">' +
-              escapeHtml(data.motto.latin) +
-              "</h2>" +
-              '<p class="motto-english">' +
-              escapeHtml(data.motto.english) +
-              "</p>"
-            : "<h2>Result</h2>";
-
-          resultEl.innerHTML =
-            heading +
-            '<p class="score ' + verdictClass + '">' + data.score + " / 10 · " + data.verdict.replaceAll("_", " ") + "</p>" +
-            "<p>" + escapeHtml(data.feedback) + "</p>" +
-            "<p><strong>Correction:</strong> " + escapeHtml(data.correctedTranslation) + "</p>" +
-            (errors ? "<p><strong>Issues</strong></p><ul>" + errors + "</ul>" : "") +
-            (notes ? "<p><strong>Notes</strong></p><ul>" + notes + "</ul>" : "");
-          resultEl.hidden = false;
+          showGrade(data);
           setBusy(false, "You can edit and grade again, or ask for a new sentence.");
         } catch (err) {
           setBusy(false, "");
           showError(err.message);
         }
       });
+
+      function showGrade(data) {
+        const verdictClass =
+          data.verdict === "correct" || data.verdict === "mostly_correct"
+            ? "correct"
+            : "incorrect";
+        const errors = (data.errors || [])
+          .map((e) => "<li><strong>" + escapeHtml(e.span) + "</strong>: " + escapeHtml(e.issue) + " → " + escapeHtml(e.fix) + "</li>")
+          .join("");
+        const notes = (data.nuanceNotes || [])
+          .map((n) => "<li>" + escapeHtml(n) + "</li>")
+          .join("");
+
+        const heading = data.motto
+          ? '<h2 class="motto">' +
+            escapeHtml(data.motto.latin) +
+            "</h2>" +
+            '<p class="motto-english">' +
+            escapeHtml(data.motto.english) +
+            "</p>"
+          : "<h2>Result</h2>";
+
+        resultEl.innerHTML =
+          heading +
+          '<p class="score ' +
+          verdictClass +
+          '">' +
+          data.score +
+          " / 10 · " +
+          data.verdict.replaceAll("_", " ") +
+          "</p>" +
+          "<p>" +
+          escapeHtml(data.feedback) +
+          "</p>" +
+          "<p><strong>Correction:</strong> " +
+          escapeHtml(data.correctedTranslation) +
+          "</p>" +
+          (errors ? "<p><strong>Issues</strong></p><ul>" + errors + "</ul>" : "") +
+          (notes ? "<p><strong>Notes</strong></p><ul>" + notes + "</ul>" : "");
+        resultEl.hidden = false;
+      }
 
       function escapeHtml(value) {
         return String(value)
