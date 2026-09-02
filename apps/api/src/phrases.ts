@@ -14,6 +14,7 @@ export type Motto = {
  * Short mottos shown at the top of a grade result.
  * Add phrases here; the UI picks one at random for the verdict.
  * Leave a verdict empty until there is a phrase that fits.
+ * Perfect-score shouts live in PERFECT_MOTTOS, not under `correct`.
  */
 export const MOTTOS: Record<Verdict, readonly Motto[]> = {
   correct: [],
@@ -27,6 +28,13 @@ export const MOTTOS: Record<Verdict, readonly Motto[]> = {
   needs_attempt: [],
 };
 
+/** Only used when the score is 10. */
+export const PERFECT_MOTTOS: readonly Motto[] = [
+  { latin: "Vae Victīs!", english: "Woe to the conquered!" },
+  { latin: "Vīcimus!", english: "We have conquered!" },
+  { latin: "Iō triumphe!", english: "Hurrah, triumph!" },
+];
+
 export function pickMotto(
   options: readonly Motto[],
   random: () => number = Math.random,
@@ -38,9 +46,12 @@ export function pickMotto(
   return options[index] ?? null;
 }
 
-export function mottoForVerdict(
-  verdict: Verdict,
+export function mottoForGrade(
+  input: { verdict: Verdict; score: number },
   random: () => number = Math.random,
 ): Motto | null {
-  return pickMotto(MOTTOS[verdict], random);
+  if (input.verdict === "correct" && input.score === 10) {
+    return pickMotto(PERFECT_MOTTOS, random);
+  }
+  return pickMotto(MOTTOS[input.verdict], random);
 }

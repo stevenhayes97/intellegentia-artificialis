@@ -149,13 +149,7 @@
         font-style: italic;
         font-size: 1.45rem;
         letter-spacing: 0.02em;
-        margin-bottom: 0.15rem;
-      }
-
-      .motto-english {
-        color: var(--muted);
-        font-size: 0.95rem;
-        margin: 0 0 0.85rem;
+        margin-bottom: 0.5rem;
       }
 
       .score {
@@ -318,12 +312,7 @@
 
       function showGrade(data) {
         const heading = data.motto
-          ? '<h2 class="motto">' +
-            escapeHtml(data.motto.latin) +
-            "</h2>" +
-            '<p class="motto-english">' +
-            escapeHtml(data.motto.english) +
-            "</p>"
+          ? '<h2 class="motto">' + escapeHtml(data.motto.latin) + "</h2>"
           : data.verdict === "needs_attempt"
             ? "<h2>Try first</h2>"
             : "<h2>Result</h2>";
