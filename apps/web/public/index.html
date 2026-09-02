@@ -145,6 +145,19 @@
         font-size: 1.15rem;
       }
 
+      .result h2.motto {
+        font-style: italic;
+        font-size: 1.45rem;
+        letter-spacing: 0.02em;
+        margin-bottom: 0.15rem;
+      }
+
+      .motto-english {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin: 0 0 0.85rem;
+      }
+
       .score {
         font-size: 1.4rem;
       }
@@ -295,37 +308,63 @@
             studentTranslation: translationEl.value,
           });
 
-          if (data.verdict === "needs_attempt") {
-            resultEl.innerHTML =
-              "<h2>Try first</h2>" +
-              '<p class="nudge">' + escapeHtml(data.feedback) + "</p>";
-          } else {
-            const verdictClass =
-              data.verdict === "correct" || data.verdict === "mostly_correct"
-                ? "correct"
-                : "incorrect";
-            const errors = (data.errors || [])
-              .map((e) => "<li><strong>" + escapeHtml(e.span) + "</strong>: " + escapeHtml(e.issue) + " → " + escapeHtml(e.fix) + "</li>")
-              .join("");
-            const notes = (data.nuanceNotes || [])
-              .map((n) => "<li>" + escapeHtml(n) + "</li>")
-              .join("");
-
-            resultEl.innerHTML =
-              "<h2>Result</h2>" +
-              '<p class="score ' + verdictClass + '">' + data.score + " / 10 · " + data.verdict.replaceAll("_", " ") + "</p>" +
-              "<p>" + escapeHtml(data.feedback) + "</p>" +
-              "<p><strong>Correction:</strong> " + escapeHtml(data.correctedTranslation) + "</p>" +
-              (errors ? "<p><strong>Issues</strong></p><ul>" + errors + "</ul>" : "") +
-              (notes ? "<p><strong>Notes</strong></p><ul>" + notes + "</ul>" : "");
-          }
-          resultEl.hidden = false;
+          showGrade(data);
           setBusy(false, "You can edit and grade again, or ask for a new sentence.");
         } catch (err) {
           setBusy(false, "");
           showError(err.message);
         }
       });
+
+      function showGrade(data) {
+        const heading = data.motto
+          ? '<h2 class="motto">' +
+            escapeHtml(data.motto.latin) +
+            "</h2>" +
+            '<p class="motto-english">' +
+            escapeHtml(data.motto.english) +
+            "</p>"
+          : data.verdict === "needs_attempt"
+            ? "<h2>Try first</h2>"
+            : "<h2>Result</h2>";
+
+        if (data.verdict === "needs_attempt") {
+          resultEl.innerHTML =
+            heading + '<p class="nudge">' + escapeHtml(data.feedback) + "</p>";
+          resultEl.hidden = false;
+          return;
+        }
+
+        const verdictClass =
+          data.verdict === "correct" || data.verdict === "mostly_correct"
+            ? "correct"
+            : "incorrect";
+        const errors = (data.errors || [])
+          .map((e) => "<li><strong>" + escapeHtml(e.span) + "</strong>: " + escapeHtml(e.issue) + " → " + escapeHtml(e.fix) + "</li>")
+          .join("");
+        const notes = (data.nuanceNotes || [])
+          .map((n) => "<li>" + escapeHtml(n) + "</li>")
+          .join("");
+
+        resultEl.innerHTML =
+          heading +
+          '<p class="score ' +
+          verdictClass +
+          '">' +
+          data.score +
+          " / 10 · " +
+          data.verdict.replaceAll("_", " ") +
+          "</p>" +
+          "<p>" +
+          escapeHtml(data.feedback) +
+          "</p>" +
+          "<p><strong>Correction:</strong> " +
+          escapeHtml(data.correctedTranslation) +
+          "</p>" +
+          (errors ? "<p><strong>Issues</strong></p><ul>" + errors + "</ul>" : "") +
+          (notes ? "<p><strong>Notes</strong></p><ul>" + notes + "</ul>" : "");
+        resultEl.hidden = false;
+      }
 
       function escapeHtml(value) {
         return String(value)
