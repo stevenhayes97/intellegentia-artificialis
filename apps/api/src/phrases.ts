@@ -20,6 +20,7 @@ export const MOTTOS: Record<Verdict, readonly Motto[]> = {
   correct: [],
   mostly_correct: [
     { latin: "Nīl dēspērandum", english: "Never despair" },
+    { latin: "Ad astra per aspera", english: "To the stars through hardship" },
   ],
   partial: [
     { latin: "Nīl dēspērandum", english: "Never despair" },
@@ -33,6 +34,8 @@ export const PERFECT_MOTTOS: readonly Motto[] = [
   { latin: "Vae Victīs!", english: "Woe to the conquered!" },
   { latin: "Vīcimus!", english: "We have conquered!" },
   { latin: "Iō triumphe!", english: "Hurrah, triumph!" },
+  { latin: "Veni, vidi, vici", english: "I came, I saw, I conquered" },
+  { latin: "Ad astra", english: "To the stars" },
 ];
 
 export function pickMotto(
