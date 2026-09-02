@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
 import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt.ts";
 import { applyLexicalFlexibility, buildGradeContext } from "./lexicon.ts";
-import { mottoForVerdict, type Motto } from "./phrases.ts";
+import { mottoForGrade, type Motto } from "./phrases.ts";
 
 export type Direction = "en-la" | "la-en";
 export type Difficulty = "beginner" | "intermediate" | "advanced";
@@ -93,7 +93,7 @@ function noAttemptResult(feedback = NO_ATTEMPT_FEEDBACK): GradeResult {
     feedback: asString(feedback) || NO_ATTEMPT_FEEDBACK,
     nuanceNotes: [],
     errors: [],
-    motto: mottoForVerdict("needs_attempt"),
+    motto: mottoForGrade({ verdict: "needs_attempt", score: 0 }),
   };
 }
 
@@ -207,7 +207,7 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
     feedback,
     nuanceNotes,
     errors,
-    motto: mottoForVerdict(verdict),
+    motto: mottoForGrade({ verdict, score }),
   };
 }
 
@@ -319,5 +319,5 @@ export async function gradeTranslation(input: {
     studentTranslation: attempt,
     referenceTranslation: input.referenceTranslation,
   });
-  return { ...grade, motto: mottoForVerdict(grade.verdict) };
+  return { ...grade, motto: mottoForGrade({ verdict: grade.verdict, score: grade.score }) };
 }

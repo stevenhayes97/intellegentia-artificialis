@@ -1,23 +1,36 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { mottoForVerdict, pickMotto } from "./phrases.ts";
+import { mottoForGrade, PERFECT_MOTTOS, pickMotto } from "./phrases.ts";
 
-describe("mottoForVerdict", () => {
+describe("mottoForGrade", () => {
   it("returns Nīl dēspērandum when the attempt is close but not quite right", () => {
-    assert.deepEqual(mottoForVerdict("mostly_correct", () => 0), {
+    assert.deepEqual(mottoForGrade({ verdict: "mostly_correct", score: 8 }, () => 0), {
       latin: "Nīl dēspērandum",
       english: "Never despair",
     });
-    assert.deepEqual(mottoForVerdict("partial", () => 0), {
+    assert.deepEqual(mottoForGrade({ verdict: "partial", score: 5 }, () => 0), {
       latin: "Nīl dēspērandum",
       english: "Never despair",
     });
   });
 
+  it("reserves Vae Victīs, Vīcimus, and Iō triumphe for a perfect score", () => {
+    assert.deepEqual(
+      PERFECT_MOTTOS.map((motto) => motto.latin),
+      ["Vae Victīs!", "Vīcimus!", "Iō triumphe!"],
+    );
+    assert.deepEqual(mottoForGrade({ verdict: "correct", score: 10 }, () => 0), PERFECT_MOTTOS[0]);
+    assert.deepEqual(mottoForGrade({ verdict: "correct", score: 10 }, () => 0.5), PERFECT_MOTTOS[1]);
+    assert.deepEqual(mottoForGrade({ verdict: "correct", score: 10 }, () => 0.99), PERFECT_MOTTOS[2]);
+  });
+
+  it("does not use the perfect-score mottos for a 9", () => {
+    assert.equal(mottoForGrade({ verdict: "correct", score: 9 }, () => 0), null);
+  });
+
   it("returns null when that verdict has no mottos yet", () => {
-    assert.equal(mottoForVerdict("correct"), null);
-    assert.equal(mottoForVerdict("incorrect"), null);
-    assert.equal(mottoForVerdict("needs_attempt"), null);
+    assert.equal(mottoForGrade({ verdict: "incorrect", score: 2 }), null);
+    assert.equal(mottoForGrade({ verdict: "needs_attempt", score: 0 }), null);
   });
 });
 
