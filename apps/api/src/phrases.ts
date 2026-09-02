@@ -1,4 +1,9 @@
-export type Verdict = "correct" | "mostly_correct" | "partial" | "incorrect";
+export type Verdict =
+  | "correct"
+  | "mostly_correct"
+  | "partial"
+  | "incorrect"
+  | "needs_attempt";
 
 export type Motto = {
   latin: string;
@@ -19,6 +24,7 @@ export const MOTTOS: Record<Verdict, readonly Motto[]> = {
     { latin: "Nīl dēspērandum", english: "Never despair" },
   ],
   incorrect: [],
+  needs_attempt: [],
 };
 
 export function pickMotto(

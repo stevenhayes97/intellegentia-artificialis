@@ -17,6 +17,7 @@ describe("mottoForVerdict", () => {
   it("returns null when that verdict has no mottos yet", () => {
     assert.equal(mottoForVerdict("correct"), null);
     assert.equal(mottoForVerdict("incorrect"), null);
+    assert.equal(mottoForVerdict("needs_attempt"), null);
   });
 });
 

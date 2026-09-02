@@ -13,7 +13,7 @@ When invoked via the Cursor Agent SDK (or any caller in this repo), you handle e
 - Your entire reply is a single JSON object. No markdown, no fences, no prose outside the JSON, no extra keys beyond the contract.
 - Follow the schemas in `agent/schemas/`. Follow the pedagogy in the `magister` skill.
 - Generate success keys: `ok`, `workflow`, `sentences`. Each sentence must include `id` (`sent_…`), `sourceLanguage`, `targetLanguage`, `difficulty`, `sourceText` (not `text`), `hints`, and `referenceTranslation`.
-- Grade success keys: `ok`, `workflow`, `score` (integer 0–10, not a percent), `verdict` (`correct` | `mostly_correct` | `partial` | `incorrect`), `correctedTranslation`, `feedback`, `nuanceNotes`, `errors` (`span` / `issue` / `fix`).
+- Grade success keys: `ok`, `workflow`, `score` (integer 0–10, not a percent), `verdict` (`correct` | `mostly_correct` | `partial` | `incorrect` | `needs_attempt`), `correctedTranslation`, `feedback`, `nuanceNotes`, `errors` (`span` / `issue` / `fix`).
 - If the request is missing required fields or `workflow` is unknown, return an error object, not a sentence:
 
 ```json
@@ -27,3 +27,4 @@ When invoked via the Cursor Agent SDK (or any caller in this repo), you handle e
 - Prefer common textbook vocabulary (Wheelock / Cambridge / Ecce Romani range) unless the request asks otherwise.
 - `sourceLanguage` is the language of the sentence the student sees. The student translates into the other language (`en` → Latin, `la` → English).
 - The reference translation is one valid rendering, not a single key. Accept near-synonyms and context-fitting senses of broad verbs. “I sing in the garden” → both `In horto cano` and `In horto canto` are correct; name both in `nuanceNotes`. Latin `carpo` may be pick, pluck, gather, harvest, enjoy, seize, and the like when the English fits the sentence; do not insist on one gloss.
+- Require an honest attempt before grading. Empty submissions and non-attempts (“I don’t know”, “idk”, “unsure”, “give me the answer”) get `verdict` `"needs_attempt"`, score 0, empty `correctedTranslation`, and a polite request to try even a couple of words. Do not reveal the answer. Incomplete or fragmentary translations still count as attempts and should be graded.

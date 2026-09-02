@@ -170,6 +170,10 @@
         color: var(--bad);
       }
 
+      .nudge {
+        color: var(--accent);
+      }
+
       ul {
         margin: 0.4rem 0 0;
         padding-left: 1.2rem;
@@ -313,6 +317,24 @@
       });
 
       function showGrade(data) {
+        const heading = data.motto
+          ? '<h2 class="motto">' +
+            escapeHtml(data.motto.latin) +
+            "</h2>" +
+            '<p class="motto-english">' +
+            escapeHtml(data.motto.english) +
+            "</p>"
+          : data.verdict === "needs_attempt"
+            ? "<h2>Try first</h2>"
+            : "<h2>Result</h2>";
+
+        if (data.verdict === "needs_attempt") {
+          resultEl.innerHTML =
+            heading + '<p class="nudge">' + escapeHtml(data.feedback) + "</p>";
+          resultEl.hidden = false;
+          return;
+        }
+
         const verdictClass =
           data.verdict === "correct" || data.verdict === "mostly_correct"
             ? "correct"
@@ -323,15 +345,6 @@
         const notes = (data.nuanceNotes || [])
           .map((n) => "<li>" + escapeHtml(n) + "</li>")
           .join("");
-
-        const heading = data.motto
-          ? '<h2 class="motto">' +
-            escapeHtml(data.motto.latin) +
-            "</h2>" +
-            '<p class="motto-english">' +
-            escapeHtml(data.motto.english) +
-            "</p>"
-          : "<h2>Result</h2>";
 
         resultEl.innerHTML =
           heading +
