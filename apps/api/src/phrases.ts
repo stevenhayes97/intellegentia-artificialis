@@ -32,7 +32,7 @@ export const MOTTOS: Record<Verdict, readonly Motto[]> = {
 /** Only used when the score is 10. */
 export const PERFECT_MOTTOS: readonly Motto[] = [
   { latin: "Vae Victīs!", english: "Woe to the conquered!" },
-  { latin: "Vīcimus!", english: "We have conquered!" },
+  { latin: "Vīcisti!", english: "You have conquered!" },
   { latin: "Iō triumphe!", english: "Hurrah, triumph!" },
   { latin: "Veni, vidi, vici", english: "I came, I saw, I conquered" },
   { latin: "Ad astra", english: "To the stars" },

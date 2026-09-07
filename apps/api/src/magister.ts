@@ -1,9 +1,9 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
-import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt.ts";
-import { applyLexicalFlexibility, buildGradeContext } from "./lexicon.ts";
-import { mottoForGrade, type Motto } from "./phrases.ts";
+import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt";
+import { applyLexicalFlexibility, buildGradeContext } from "./lexicon";
+import { mottoForGrade, type Motto } from "./phrases";
 
 export type Direction = "en-la" | "la-en";
 export type Difficulty = "beginner" | "intermediate" | "advanced";
