@@ -6,23 +6,23 @@ Open the visual companion beside chat if you want the same plan as a layout: [la
 
 ---
 
-## Two different uses of Grok 4.6
+## Two different uses of Grok 4.7
 
 Do not mix these up. They look similar and they are not the same system.
 
 | Role | Where | What it does | Billing |
 | --- | --- | --- | --- |
-| **Coding agent** | Cursor model picker → Grok 4.6 | Writes this app with you | Cursor usage (the quota you still have) |
-| **Latin tutor agent** | Your Railway API → xAI `grok-4.6` | Generates sentences and grades translations | xAI API key ([console.x.ai](https://console.x.ai)) |
+| **Coding agent** | Cursor model picker → Grok 4.7 | Writes this app with you | Cursor usage (the quota you still have) |
+| **Latin tutor agent** | Your Railway API → xAI `grok-4.7` | Generates sentences and grades translations | xAI API key ([console.x.ai](https://console.x.ai)) |
 
 Cursor Cloud Agents (`POST https://api.cursor.com/v1/agents`) are for working on a git repo (branches, PRs, code edits). They spin up a VM. They are the wrong runtime for “give me a sentence / grade this translation.” Do not wire the UI to Cursor Cloud Agents.
 
-Keep Grok 4.6 selected in Cursor while you build. That is how you use the remaining Cursor quota. The live product should call xAI so student traffic does not depend on Cursor remaining usage.
+Keep Grok 4.7 selected in Cursor while you build. That is how you use the remaining Cursor quota. The live product should call xAI so student traffic does not depend on Cursor remaining usage.
 
 ```
-Student  →  Web UI (Railway)  →  API (Railway)  →  xAI Grok 4.6
+Student  →  Web UI (Railway)  →  API (Railway)  →  xAI Grok 4.7
                  ↑
-         you build this in Cursor with Grok 4.6
+         you build this in Cursor with Grok 4.7
 ```
 
 ---
@@ -72,14 +72,14 @@ v1 can stay in-memory (no database). Persist later if you want history.
 
 ### 0.1 Cursor (already done)
 
-- Model: **Grok 4.6**
-- Use this chat (or a new Grok 4.6 chat) to implement each phase below
+- Model: **Grok 4.7**
+- Use this chat (or a new Grok 4.7 chat) to implement each phase below
 
 ### 0.2 xAI key for the live tutor
 
 1. Create an account at [console.x.ai](https://console.x.ai)
 2. Create an API key
-3. Confirm `grok-4.6` is available:
+3. Confirm `grok-4.7` is available:
 
 ```powershell
 curl https://api.x.ai/v1/models -H "Authorization: Bearer $env:XAI_API_KEY"
@@ -114,7 +114,7 @@ The generate/grade JSON contract for Magister now lives in `AGENTS.md` and `agen
 
 This is a **prompt + JSON contract**, not a Cursor Cloud Agent.
 
-Create `apps/api/src/prompts.ts` and `apps/api/src/schemas.ts` (names can vary). The model is always `grok-4.6`. Ask it for **JSON only** (no markdown fences) so the API can parse the result.
+Create `apps/api/src/prompts.ts` and `apps/api/src/schemas.ts` (names can vary). The model is always `grok-4.7`. Ask it for **JSON only** (no markdown fences) so the API can parse the result.
 
 ### Generate contract
 
@@ -248,7 +248,7 @@ curl https://api.x.ai/v1/chat/completions `
   -H "Content-Type: application/json" `
   -H "Authorization: Bearer $env:XAI_API_KEY" `
   -d '{
-    "model": "grok-4.6",
+    "model": "grok-4.7",
     "messages": [
       {"role": "system", "content": "You are a Latin instructor. Return JSON only."},
       {"role": "user", "content": "Create one beginner English-to-Latin sentence as JSON with sourceText and referenceTranslation."}
@@ -266,7 +266,7 @@ Stack suggestion: **Node + TypeScript + Fastify** in `apps/api`. Python FastAPI 
 
 ### 2.1 xAI call
 
-OpenAI-compatible client, base URL `https://api.x.ai/v1`, model `grok-4.6`.
+OpenAI-compatible client, base URL `https://api.x.ai/v1`, model `grok-4.7`.
 
 ```ts
 import OpenAI from "openai";
@@ -278,7 +278,7 @@ export const xai = new OpenAI({
 
 export async function runTutor(system: string, user: string) {
   const response = await xai.chat.completions.create({
-    model: "grok-4.6",
+    model: "grok-4.7",
     messages: [
       { role: "system", content: system },
       { role: "user", content: user },
@@ -510,14 +510,14 @@ Common failures:
 
 ---
 
-## Prompt you can paste into a new Grok 4.6 Cursor chat
+## Prompt you can paste into a new Grok 4.7 Cursor chat
 
 Use this when you are ready to implement rather than plan:
 
 ```
 Implement the Latin tutor in this repo using BUILD.md as the spec.
 
-- apps/api: Fastify + TypeScript, Grok 4.6 via https://api.x.ai/v1 and XAI_API_KEY
+- apps/api: Fastify + TypeScript, Grok 4.7 via https://api.x.ai/v1 and XAI_API_KEY
 - Routes: GET /health, POST /api/generate, POST /api/grade
 - apps/web: Vite + React + TypeScript, one page: direction, difficulty, generate, translate, grade
 - Do not use Cursor Cloud Agents or @cursor/sdk at runtime
@@ -533,7 +533,7 @@ When the local loop works, stop and I will deploy to Railway.
 
 ## Checklist
 
-- [ ] xAI key works against `grok-4.6`
+- [ ] xAI key works against `grok-4.7`
 - [ ] Generate JSON contract implemented
 - [ ] Grade JSON contract implemented
 - [ ] API `/health`, `/api/generate`, `/api/grade` work locally

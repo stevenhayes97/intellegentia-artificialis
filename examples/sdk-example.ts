@@ -11,7 +11,7 @@ if (!process.env.CURSOR_API_KEY) {
 
 const agentOptions: AgentOptions = {
   apiKey: process.env.CURSOR_API_KEY,
-  model: { id: "grok-4.6" },
+  model: { id: "grok-4.7" },
   tools: [],
   local: {
     cwd: repoRoot,
