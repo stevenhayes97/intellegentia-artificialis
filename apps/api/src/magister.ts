@@ -46,7 +46,7 @@ function agentOptions(): AgentOptions {
 
   return {
     apiKey,
-    model: { id: "grok-4.6" },
+    model: { id: "grok-4.7" },
     tools: [],
     local: {
       cwd: repoRoot,
