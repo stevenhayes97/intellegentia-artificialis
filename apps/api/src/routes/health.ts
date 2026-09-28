@@ -1,7 +1,6 @@
 import { Router } from "express";
+import { health } from "../endpoints/health.ts";
 
 export const healthRouter = Router();
 
-healthRouter.get("/health", (_req, res) => {
-  res.json({ ok: true });
-});
+healthRouter.get("/health", health);

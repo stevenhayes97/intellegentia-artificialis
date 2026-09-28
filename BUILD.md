@@ -52,7 +52,7 @@ intellegentia-artificialis/
     api/
       package.json
       src/
-        server.ts          # Fastify (or Express)
+        index.ts           # Express process entry
         grok.ts            # xAI client
         prompts.ts         # system prompts
         schemas.ts         # request/response types
