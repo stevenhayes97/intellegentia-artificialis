@@ -1,5 +1,5 @@
 import type { Response } from "express";
-import type { Difficulty, Direction } from "../magister.ts";
+import type { Difficulty, Direction } from "./magister.ts";
 
 export const DIRECTIONS = new Set<Direction>(["en-la", "la-en"]);
 export const DIFFICULTIES = new Set<Difficulty>(["beginner", "intermediate", "advanced"]);
