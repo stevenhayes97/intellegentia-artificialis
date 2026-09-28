@@ -1,45 +1,129 @@
-import { readFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, extname, join, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const dir = dirname(fileURLToPath(import.meta.url));
-const port = Number(process.env.PORT) || 5173;
+const here = dirname(fileURLToPath(import.meta.url));
 
-function apiUrlFrom(value) {
+const TYPES = {
+  ".css": "text/css; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".ico": "image/x-icon",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".map": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
+  ".woff2": "font/woff2",
+};
+
+export function apiUrlFrom(value) {
   const raw = (value ?? "").trim().replace(/\/+$/, "") || "http://localhost:3000";
   if (/^https?:\/\//i.test(raw)) return raw;
   const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(raw);
   return `${local ? "http" : "https"}://${raw}`;
 }
 
-const apiUrl = apiUrlFrom(process.env.API_URL);
+function insideRoot(root, file) {
+  const resolved = resolve(file);
+  return resolved === root || resolved.startsWith(root + sep);
+}
 
-const server = createServer(async (req, res) => {
-  const path = req.url?.split("?")[0];
-  if (path === "/health") {
-    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ ok: true }));
-    return;
-  }
-
-  if (path === "/config.js") {
-    res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" });
-    res.end(`window.API_URL = ${JSON.stringify(apiUrl)};\n`);
-    return;
-  }
-
+async function resolveStatic(root, urlPath) {
+  let pathname = urlPath;
+  if (pathname === "/") pathname = "/index.html";
+  let decoded = pathname;
   try {
-    const html = await readFile(join(dir, "public", "index.html"));
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    res.end(html);
+    decoded = decodeURIComponent(pathname);
   } catch {
+    return null;
+  }
+  if (decoded.includes("\0")) return null;
+  const file = resolve(root, `.${decoded.startsWith("/") ? decoded : `/${decoded}`}`);
+  if (!insideRoot(root, file)) return null;
+  try {
+    const info = await stat(file);
+    if (!info.isFile()) return null;
+    return file;
+  } catch {
+    return null;
+  }
+}
+
+function sendFile(res, file, method) {
+  const type = TYPES[extname(file)] ?? "application/octet-stream";
+  res.writeHead(200, { "Content-Type": type });
+  if (method === "HEAD") {
+    res.end();
+    return;
+  }
+  createReadStream(file).pipe(res);
+}
+
+export function createWebServer({ distDir, apiUrl }) {
+  const root = resolve(distDir);
+
+  return createServer(async (req, res) => {
+    const path = (req.url ?? "/").split("?")[0] || "/";
+
+    if (path === "/health") {
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({ ok: true }));
+      return;
+    }
+
+    if (path === "/config.js") {
+      res.writeHead(200, {
+        "Content-Type": "text/javascript; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      res.end(`window.API_URL = ${JSON.stringify(apiUrl)};\n`);
+      return;
+    }
+
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8", Allow: "GET, HEAD" });
+      res.end("Method not allowed");
+      return;
+    }
+
+    const file = await resolveStatic(root, path);
+    if (file) {
+      sendFile(res, file, req.method);
+      return;
+    }
+
+    if (!extname(path)) {
+      const index = join(root, "index.html");
+      try {
+        const info = await stat(index);
+        if (info.isFile()) {
+          sendFile(res, index, req.method);
+          return;
+        }
+      } catch {
+        // Fall through to 404 when the Vite build is missing.
+      }
+    }
+
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not found");
-  }
-});
+  });
+}
 
-server.listen(port, () => {
-  console.log(`web listening on http://localhost:${port}`);
-  console.log(`API_URL=${apiUrl}`);
-});
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMain) {
+  const distDir = process.env.DIST_DIR || join(here, "dist");
+  const apiUrl = apiUrlFrom(process.env.API_URL);
+  const port = Number(process.env.PORT) || 5173;
+  const server = createWebServer({ distDir, apiUrl });
+
+  server.listen(port, () => {
+    console.log(`web listening on http://localhost:${port}`);
+    console.log(`API_URL=${apiUrl}`);
+  });
+}

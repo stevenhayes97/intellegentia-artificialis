@@ -4,7 +4,7 @@
 
 The contract lives in [`AGENTS.md`](AGENTS.md), [`.cursor/skills/magister/SKILL.md`](.cursor/skills/magister/SKILL.md), [`.cursor/rules/magister.mdc`](.cursor/rules/magister.mdc), and [`agent/schemas/`](agent/schemas/). It runs only when the caller sends one JSON object (`workflow: "generate"` or `"grade"`) and expects one JSON object back. Any other message in this repo is a normal Cursor coding agent — prose, tools, and file edits. The rule is not always applied.
 
-The HTTP API and one-page UI are separate apps: [`apps/api`](apps/api) and [`apps/web`](apps/web). Each one installs and starts from its own directory. See [`BUILD.md`](BUILD.md) for the longer playbook.
+The HTTP API and one-page UI are separate apps: [`apps/api`](apps/api) (Express) and [`apps/web`](apps/web) (Svelte 5, Vite, and TypeScript). Each one installs and starts from its own directory. The web service serves its own build; it does not run inside Express. See [`BUILD.md`](BUILD.md) for the longer playbook.
 
 ## Railway
 
@@ -41,7 +41,7 @@ In a second terminal:
 npm run dev:web
 ```
 
-Open `http://localhost:5173`. The page talks to `http://localhost:3000`.
+Open `http://localhost:5173`. Vite serves the Svelte page, which talks to `http://localhost:3000`. `npm start` in `apps/web` serves the production build and still reads `API_URL` at runtime.
 
 ## Run the SDK example
 

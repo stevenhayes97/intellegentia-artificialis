@@ -337,7 +337,7 @@ curl http://localhost:3000/api/generate `
 
 ## Phase 3 — UI
 
-Stack suggestion: **Vite + React + TypeScript** in `apps/web`. Vanilla HTML is fine for a first pass.
+The shipped UI is **Svelte 5 + Vite + TypeScript** in `apps/web`. It stays its own Railway service: root `apps/web`, start `npm start`, healthcheck `GET /health`. `server.mjs` injects `API_URL` at runtime through `/config.js`. Do not bake the API host in with `VITE_API_URL`, and do not fold this app into the Express process.
 
 ### 3.1 Screens (one page is enough)
 
@@ -444,6 +444,8 @@ If the deploy is still building, wait until status is **SUCCESS**. A queued buil
 
 ### 4.3 Add the web service
 
+The implemented web service reads `API_URL` when the process starts. A rebuild is not required when the API host changes. `VITE_API_URL` is not used.
+
 In the same project:
 
 1. **New → GitHub Repo** (same repo) **or** `railway add --service web` then deploy from `apps/web`
@@ -519,7 +521,7 @@ Implement the Latin tutor in this repo using BUILD.md as the spec.
 
 - apps/api: Fastify + TypeScript, Grok 4.7 via https://api.x.ai/v1 and XAI_API_KEY
 - Routes: GET /health, POST /api/generate, POST /api/grade
-- apps/web: Vite + React + TypeScript, one page: direction, difficulty, generate, translate, grade
+- apps/web: Svelte 5 + Vite + TypeScript, one page: direction, difficulty, generate, translate, grade
 - Do not use Cursor Cloud Agents or @cursor/sdk at runtime
 - Listen on process.env.PORT
 - CORS via WEB_ORIGIN
