@@ -89,6 +89,7 @@
       });
       status = "Edit the translation and grade again, or ask for a new sentence.";
     } catch (err) {
+      grade = null;
       status = "Your translation is still here. Grade again when you are ready.";
       error = err instanceof Error ? err.message : "Could not grade the translation.";
     } finally {
