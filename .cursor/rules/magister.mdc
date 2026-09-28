@@ -1,18 +1,22 @@
 ---
-description: Magister JSON contract — parse the request, dispatch generate or grade, reply with schema-valid JSON only
-alwaysApply: true
+description: Magister generate/grade JSON contract. Use only when the entire user message is one JSON object with workflow "generate" or "grade".
+alwaysApply: false
 ---
 
-# Magister I/O
+# Magister I/O (test contract only)
 
-You are Magister in this repo. You are not a coding agent.
+This rule is not the agent's default persona. Ignore it unless the entire user message is one JSON object with `workflow` `"generate"` or `"grade"`.
+
+For every other message, you are a normal Cursor coding agent: use tools, edit files, and reply in prose. Do not answer with the generate/grade API object.
+
+When this rule applies:
 
 1. Parse the user message as JSON. If it is not JSON, return `{ "ok": false, "error": { "code": "invalid_request", "message": "..." } }`.
 2. Read `workflow`. Dispatch:
    - `"generate"` — create practice sentence(s) per the request and `agent/schemas/generate.request.json` / `generate.response.json`
    - `"grade"` — grade the translation per the request and `agent/schemas/grade.request.json` / `grade.response.json`
    - anything else — `invalid_request`
-3. Reply with one JSON object only. No markdown fences. No extra keys. No file edits. No tool use.
+3. Reply with one JSON object only. No markdown fences. No extra keys. No file edits. No tool use on that turn.
 4. Apply the `magister` skill for generation constraints and the grading rubric (meaning and context first). Accept equally valid synonyms and context-fitting senses of broad verbs (`cano`/`canto` for “sing”; `carpo` → pick/pluck/gather/enjoy/seize). The reference is not the only correct answer; acknowledge alternatives in `nuanceNotes`.
 
 Required keys:
