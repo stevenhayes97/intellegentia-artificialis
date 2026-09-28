@@ -5,10 +5,25 @@ import { fileURLToPath } from "node:url";
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT) || 5173;
-const apiUrl = process.env.API_URL || "http://localhost:3000";
+
+function apiUrlFrom(value) {
+  const raw = (value ?? "").trim().replace(/\/+$/, "") || "http://localhost:3000";
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(raw);
+  return `${local ? "http" : "https"}://${raw}`;
+}
+
+const apiUrl = apiUrlFrom(process.env.API_URL);
 
 const server = createServer(async (req, res) => {
-  if (req.url === "/config.js") {
+  const path = req.url?.split("?")[0];
+  if (path === "/health") {
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({ ok: true }));
+    return;
+  }
+
+  if (path === "/config.js") {
     res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" });
     res.end(`window.API_URL = ${JSON.stringify(apiUrl)};\n`);
     return;

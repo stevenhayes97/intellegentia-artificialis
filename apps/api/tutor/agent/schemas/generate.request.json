@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellegentia-artificialis.local/schemas/generate.request.json",
+  "title": "GenerateRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["workflow", "sourceLanguage"],
+  "properties": {
+    "workflow": {
+      "const": "generate"
+    },
+    "sourceLanguage": {
+      "type": "string",
+      "enum": ["en", "la"],
+      "description": "Language of the sentence(s) the student will see. Target is the other language."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 1
+    },
+    "theme": {
+      "type": "string"
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": ["beginner", "intermediate", "advanced"],
+      "default": "beginner"
+    },
+    "partsOfSpeech": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "constructions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "tenses": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "vocabulary": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

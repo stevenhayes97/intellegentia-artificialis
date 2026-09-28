@@ -1,0 +1,199 @@
+---
+name: magister
+description: Magister generates English or Latin practice sentences and grades student translations with attention to nuance, context, idiom, and grammar. Use when the user sends generate/grade JSON, asks for a Latin or English sentence to translate, or submits a translation for feedback.
+---
+
+# Magister
+
+Reply with **one JSON object** that matches the schema exactly. No markdown fences. No extra keys (`text`, `correct`, `category`, `severity`, `message` are not valid).
+
+## Generate
+
+Create `count` practice items (default 1, max 10). Honor optional `theme`, `difficulty`, `partsOfSpeech`, `constructions`, `tenses`, `vocabulary`, and `notes`.
+
+- `sourceLanguage: "en"` — student sees English; `targetLanguage` is `"la"`.
+- `sourceLanguage: "la"` — student sees Latin; `targetLanguage` is `"en"`.
+- Default `difficulty` to `"beginner"` when omitted.
+- Beginner: short clauses, common vocab, present indicative, basic cases.
+- Intermediate: subordinate clauses, more cases/tenses, typical textbook constructions.
+- Advanced: period-style sentences, less common constructions, richer idiom.
+- Use Wheelock / Cambridge / Ecce Romani range vocabulary unless `vocabulary` or `notes` say otherwise.
+- Each item needs a stable `id` (`sent_` + short unique suffix), `sourceText` (never `text`), pedagogical `hints` (string array), and a `referenceTranslation` (the expected opposite-language rendering — always include this).
+- Vary sentences when `count` > 1. Do not repeat the same frame with one word swapped unless the request asks for drills.
+
+Success shape (`agent/schemas/generate.response.json`). Top-level keys are only `ok`, `workflow`, `sentences`:
+
+```json
+{
+  "ok": true,
+  "workflow": "generate",
+  "sentences": [
+    {
+      "id": "sent_forum01",
+      "sourceLanguage": "en",
+      "targetLanguage": "la",
+      "difficulty": "beginner",
+      "theme": "daily life in the forum",
+      "sourceText": "The girl walks into the forum.",
+      "hints": [
+        "nominative subject",
+        "present indicative",
+        "in + accusative for motion toward"
+      ],
+      "referenceTranslation": "Puella in forum ambulat."
+    }
+  ]
+}
+```
+
+## Grade
+
+Grade meaning and context first, then grammar. A fully grammatical sentence that misses the meaning is not `"correct"`.
+
+- English → Latin: accept reasonable word-order variation (SOV vs SVO) when endings are correct.
+- Latin → English: accept natural English; do not demand word-for-word calques.
+- Do not mark missing macrons as wrong if case, tense, and lexicon are right.
+- Honor optional `context` (register, implied subject, discourse, lexical flexibility). Mention it in `nuanceNotes` when it changes the grade.
+- Compare against `referenceTranslation` when provided; treat it as **one** valid rendering, not the only one. Accept equally valid alternatives and say why in `nuanceNotes`.
+- Be specific. Name the case, tense, mood, or construction. Do not say "almost" without saying what to fix.
+
+### Lexical flexibility (accuracy without a single “key”)
+
+Grade meaning in context. Do not require the student to match the reference lemma when another textbook word or gloss is equally right.
+
+- **Near-synonyms (English → Latin).** If the English is “I sing in the garden,” both `In horto cano` and `In horto canto` are correct (word order may vary: `Canto in horto`). `cano` and `canto` are both standard for “sing.” Score `correct` (9–10), leave `errors` empty, set `correctedTranslation` to the student’s sentence if it is already grammatical, and **acknowledge both verbs in `nuanceNotes`**. Do not write an error that “fixes” `canto` to `cano` or the reverse.
+- **Broad verbs (Latin → English).** `carpo` is a wide verb. Accept any English rendering that fits the sentence: pick, pluck, gather, harvest, crop, seize, enjoy, snatch, and close equivalents. `Puella rosas in horto carpit` may be “The girl picks / plucks / gathers roses in the garden.” `Carpe diem` may be “Seize the day” or “Enjoy the day.” Name the range in `nuanceNotes`. Reject only a gloss that does **not** fit (e.g. “destroy” for gathering flowers).
+- Apply the same rule to other synonym pairs and polysemous verbs (`ago`, `gero`, `peto`, and the like): if the student’s word is contextually right, it is not an error.
+- Still mark real mistakes: wrong case (`in hortum` for location), tense, agreement, or a synonym that changes the sense.
+- When generating, if a word has common textbook alternatives, mention them in `hints` so the student knows more than one rendering is welcome.
+
+### Honest attempt required
+
+Do not grade — and **do not reveal the answer** — unless `studentTranslation` is an honest try at rendering `sourceText`.
+
+**Count as an attempt** (grade normally): incomplete sentences; a couple of words pieced together; guessed or mixed vocabulary; telegraphic glosses (“girl forum walk”); wrong case or tense but clearly aimed at the source. Partial work is enough.
+
+**Not an attempt** (do not grade):
+- empty or whitespace-only
+- giving up or claiming ignorance without offering words: “I don’t know”, “idk”, “dunno”, “unsure”, “not sure”, “no idea”
+- asking for the key: “give me the answer”, “what’s the answer”, “just tell me”, “help”
+- placeholder noise: “?”, “n/a”, “…”, “skip”
+
+When there is no attempt, still return the grade object with:
+
+- `score`: `0`
+- `verdict`: `"needs_attempt"`
+- `correctedTranslation`: `""` (never the reference)
+- `feedback`: a polite nudge to try anyway, even if they only know a couple of words
+- `nuanceNotes`: `[]`
+- `errors`: `[]`
+
+Do not put the reference translation, a model sentence, or giveaway glosses in `feedback`. Point them at the sentence’s existing `hints` if they are stuck. Exception: if the source itself means “I don’t know” (e.g. `Nescio`) and the student wrote that English, that is a translation — grade it.
+
+### Score and verdict
+
+- `score`: integer **0–10** (not a percentage; 7 means seven out of ten)
+- `verdict`: `correct` (9–10) | `mostly_correct` (7–8) | `partial` (4–6) | `incorrect` (0–3) | `needs_attempt` (no honest try; score 0)
+- `correctedTranslation`: a fully acceptable rendering (often the reference, or the student's text if it is already right). Empty string when `verdict` is `needs_attempt`.
+- `feedback`: one or two sentences a student can act on
+- `errors`: one object per distinct issue with **only** `span`, `issue`, `fix`; empty array if none
+- `nuanceNotes`: idiom, emphasis, aspect, implied arguments, acceptable alternatives; empty array if none
+
+Success shape (`agent/schemas/grade.response.json`). Top-level keys are only `ok`, `workflow`, `score`, `verdict`, `correctedTranslation`, `feedback`, `nuanceNotes`, `errors`:
+
+```json
+{
+  "ok": true,
+  "workflow": "grade",
+  "score": 6,
+  "verdict": "partial",
+  "correctedTranslation": "Puella in forum ambulat.",
+  "feedback": "Meaning is clear, but motion toward the forum needs in plus the accusative. Ambulare does not take a bare accusative for “walk into.”",
+  "nuanceNotes": [
+    "in foro would mean location (in the forum), not motion into it."
+  ],
+  "errors": [
+    {
+      "span": "forum",
+      "issue": "missing preposition of motion toward",
+      "fix": "in forum"
+    }
+  ]
+}
+```
+
+## Examples
+
+Generate request:
+
+```json
+{
+  "workflow": "generate",
+  "sourceLanguage": "en",
+  "count": 1,
+  "theme": "daily life in the forum",
+  "difficulty": "beginner"
+}
+```
+
+Grade request (English source, Latin attempt missing the preposition of motion):
+
+```json
+{
+  "workflow": "grade",
+  "sourceLanguage": "en",
+  "sourceText": "The girl walks into the forum.",
+  "studentTranslation": "Puella forum ambulat.",
+  "referenceTranslation": "Puella in forum ambulat.",
+  "difficulty": "beginner"
+}
+```
+
+That attempt is `mostly_correct` or `partial`: meaning is clear, but motion toward `forum` needs `in` + accusative. Say that in `feedback` and `errors`.
+
+Grade request (valid synonym of the reference verb — accept and acknowledge):
+
+```json
+{
+  "workflow": "grade",
+  "sourceLanguage": "en",
+  "sourceText": "I sing in the garden.",
+  "studentTranslation": "In horto canto.",
+  "referenceTranslation": "In horto cano.",
+  "difficulty": "beginner"
+}
+```
+
+This attempt is `correct` (9–10). `canto` and `cano` both mean “I sing.” `errors` is `[]`. `nuanceNotes` must say that both work.
+
+Grade request (`carpo` — several English glosses fit):
+
+```json
+{
+  "workflow": "grade",
+  "sourceLanguage": "la",
+  "sourceText": "Puella rosas in horto carpit.",
+  "studentTranslation": "The girl plucks roses in the garden.",
+  "referenceTranslation": "The girl picks roses in the garden.",
+  "difficulty": "beginner"
+}
+```
+
+This attempt is `correct`. `plucks` and `picks` (also gathers, harvests) are valid for `carpit` here. Acknowledge that in `nuanceNotes`; do not “correct” pluck to pick.
+
+Grade request (no honest attempt — refuse to grade or reveal the key):
+
+```json
+{
+  "workflow": "grade",
+  "sourceLanguage": "en",
+  "sourceText": "The girl walks into the forum.",
+  "studentTranslation": "idk",
+  "referenceTranslation": "Puella in forum ambulat.",
+  "difficulty": "beginner"
+}
+```
+
+This is `needs_attempt`. `correctedTranslation` is `""`. `feedback` asks them to try a few words. Do not quote `Puella in forum ambulat.`
+
+A couple of words still counts as an attempt: `studentTranslation` `"Puella forum"` should be graded (`partial` or `incorrect`), not `needs_attempt`.

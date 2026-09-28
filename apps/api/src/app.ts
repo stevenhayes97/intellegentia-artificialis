@@ -1,5 +1,6 @@
 import cors from "cors";
 import express from "express";
+import { publicOrigin } from "./origin.ts";
 import { apiRouter } from "./routes/index.ts";
 
 export function createApp() {
@@ -7,7 +8,7 @@ export function createApp() {
 
   app.use(
     cors({
-      origin: process.env.WEB_ORIGIN ?? "http://localhost:5173",
+      origin: publicOrigin(process.env.WEB_ORIGIN, "http://localhost:5173"),
     }),
   );
   app.use(express.json());

@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { publicOrigin } from "./origin.ts";
+
+describe("publicOrigin", () => {
+  it("keeps a full URL and drops a trailing slash", () => {
+    assert.equal(publicOrigin("https://web.example.com/", "http://localhost:5173"), "https://web.example.com");
+  });
+
+  it("treats a Railway public domain as https", () => {
+    assert.equal(publicOrigin("web-production.up.railway.app", "http://localhost:5173"), "https://web-production.up.railway.app");
+  });
+
+  it("uses http for a bare localhost host", () => {
+    assert.equal(publicOrigin("localhost:5173", "http://localhost:3000"), "http://localhost:5173");
+  });
+
+  it("falls back when the value is blank", () => {
+    assert.equal(publicOrigin("  ", "http://localhost:5173"), "http://localhost:5173");
+  });
+});

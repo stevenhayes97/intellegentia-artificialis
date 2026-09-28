@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellegentia-artificialis.local/schemas/grade.request.json",
+  "title": "GradeRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["workflow", "sourceLanguage", "sourceText", "studentTranslation"],
+  "properties": {
+    "workflow": {
+      "const": "grade"
+    },
+    "sourceLanguage": {
+      "type": "string",
+      "enum": ["en", "la"],
+      "description": "Language of sourceText. Student translation is in the other language."
+    },
+    "sourceText": {
+      "type": "string",
+      "minLength": 1
+    },
+    "studentTranslation": {
+      "type": "string"
+    },
+    "referenceTranslation": {
+      "type": "string"
+    },
+    "sentenceId": {
+      "type": "string"
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": ["beginner", "intermediate", "advanced"]
+    },
+    "context": {
+      "type": "string",
+      "description": "Extra nuance the grader must honor (register, implied subject, discourse, and lexical flexibility such as cano/canto or senses of carpo)."
+    }
+  }
+}
