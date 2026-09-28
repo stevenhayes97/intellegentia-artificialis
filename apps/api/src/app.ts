@@ -1,7 +1,9 @@
 import cors from "cors";
 import express from "express";
 import { publicOrigin } from "./origin.ts";
-import { apiRouter } from "./routes/index.ts";
+import { generateRouter } from "./routes/generate.ts";
+import { gradeRouter } from "./routes/grade.ts";
+import { healthRouter } from "./routes/health.ts";
 
 export function createApp() {
   const app = express();
@@ -22,7 +24,9 @@ export function createApp() {
     }
     next(err);
   });
-  app.use(apiRouter);
+  app.use(healthRouter);
+  app.use("/api", generateRouter);
+  app.use("/api", gradeRouter);
 
   return app;
 }

@@ -142,6 +142,58 @@ Quintana facade of the cathedral of Santiago de Compostela.
 - Author: Joseolgon
 - License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)
 
+## Medieval Catholic artwork
+
+Photographs of the works. The panels, ivory, manuscript pages, mosaic, and stained glass are medieval; the files are photographs of those objects.
+
+### `madonna-child-berlinghiero.jpg`
+
+Berlinghiero, Madonna and Child, Italian panel painting, 1230s. Metropolitan Museum of Art.
+
+- Source: https://commons.wikimedia.org/wiki/File:Madonna_and_Child_MET_DT5279.jpg
+- Author: Metropolitan Museum of Art
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `crucifixion-ottonian-ivory.jpg`
+
+Ottonian ivory plaque of the Crucifixion, about 1000. Metropolitan Museum of Art.
+
+- Source: https://commons.wikimedia.org/wiki/File:Ivory_Plaque_with_the_Crucifixion_MET_sf17-190-495as1.jpg
+- Author: Metropolitan Museum of Art
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `crucifixion-book-of-hours.jpg`
+
+Crucifixion, leaf from a French Book of Hours, 15th century. Metropolitan Museum of Art.
+
+- Source: https://commons.wikimedia.org/wiki/File:Manuscript_Leaf_with_the_Crucifixion,_from_a_Book_of_Hours_MET_sf62-122-18s1.jpg
+- Author: Metropolitan Museum of Art
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `lindisfarne-st-matthew.jpg`
+
+St Matthew, Lindisfarne Gospels, about 710–721. British Library, Cotton MS Nero D IV, folio 25v.
+
+- Source: https://commons.wikimedia.org/wiki/File:St._Matthew_-_Lindisfarne_Gospels_(710-721),_f.25v_-_BL_Cotton_MS_Nero_D_IV.jpg
+- Author: British Library
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `santa-maria-maggiore-apse.jpg`
+
+Jacopo Torriti, Coronation of the Virgin, apse mosaic, 1295. Basilica di Santa Maria Maggiore, Rome.
+
+- Source: https://commons.wikimedia.org/wiki/File:Apse_mosaic_SM_Maggiore.jpg
+- Author: Marie-Lan Nguyen
+- License: Public domain, dedicated by the photographer ([PD-self](https://commons.wikimedia.org/wiki/Template:PD-self))
+
+### `chartres-north-rose.jpg`
+
+North rose window, Glorification of the Virgin, Chartres Cathedral, 13th century.
+
+- Source: https://commons.wikimedia.org/wiki/File:Chartres_-_cath%C3%A9drale_-_rosace_nord.jpg
+- Author: Eusebius
+- License: Public domain, dedicated by the photographer ([PD-self](https://commons.wikimedia.org/wiki/Template:PD-self))
+
 ## Skipped because the license was unclear
 
 These were candidates and were not added:
@@ -149,3 +201,7 @@ These were candidates and were not added:
 - Bust of Commodus, Getty Museum (`File:Bust of Emperor Commodus, front - Getty Museum (92.SA.48).jpg`). Commons marks it “No restrictions” and points at the Getty Open Content page (“no known copyright restrictions”), which is not an explicit public-domain, CC0, or CC BY grant.
 - Salisbury Cathedral exterior details from Flickr The Commons (for example `File:Salisbury Cathedral, Exterior Details (3610731061).jpg`). Same “no known copyright restrictions” wording, without a public-domain or CC BY license.
 - Aerial photograph of Reims Cathedral (`File:Aerial photograph depicting damage of Rheims Cathedral (16808349513).jpg`). Commons marks it “No restrictions,” from the Provincial Archives of Alberta, which is not an explicit public-domain, CC0, or CC BY grant.
+- Chi Rho page of the Book of Kells (`File:Book of Kells Miniatuur Chi Rho monogram (fol. 34r.), GD017031.jpg`). It is a KU Leuven glass slide tagged `Anonymous-EU`, not an explicit public-domain, CC0, or CC BY grant for the photograph.
+- Christ Pantocrator, Deesis mosaic, Hagia Sophia (`File:Christ Pantocrator Deesis mosaic Hagia Sophia.jpg`). The file uses a CC0-style art template and a credit line that says CC BY-SA 3.0, so the photograph’s license is not clear.
+- Giotto, Crucifixion fresco (`File:Giotto Crucifixion.jpg`). The permission line is only `PD-Art` for the painting. The credit is “wikimedia commons,” with no named photographer and no CC0 or CC BY dedication of the photograph.
+- Wilton Diptych (`File:Wilton diptych.jpg`). The permission line is only `PD-Art` for the painting, with no explicit public-domain or CC BY release of the photograph.
