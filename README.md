@@ -4,7 +4,26 @@
 
 The contract lives in [`AGENTS.md`](AGENTS.md), [`.cursor/skills/magister/SKILL.md`](.cursor/skills/magister/SKILL.md), [`.cursor/rules/magister.mdc`](.cursor/rules/magister.mdc), and [`agent/schemas/`](agent/schemas/). It runs only when the caller sends one JSON object (`workflow: "generate"` or `"grade"`) and expects one JSON object back. Any other message in this repo is a normal Cursor coding agent — prose, tools, and file edits. The rule is not always applied.
 
-The HTTP API and one-page UI live in `apps/api` and `apps/web`. See [`BUILD.md`](BUILD.md) for Railway later.
+The HTTP API and one-page UI are separate apps: [`apps/api`](apps/api) and [`apps/web`](apps/web). Each one installs and starts from its own directory. See [`BUILD.md`](BUILD.md) for the longer playbook.
+
+## Railway
+
+[`.railway/railway.ts`](.railway/railway.ts) describes two services in one project:
+
+| Service | Root directory | Start | Health |
+| --- | --- | --- | --- |
+| `api` | `apps/api` | `npm start` | `GET /health` |
+| `web` | `apps/web` | `npm start` | `GET /health` |
+
+Railway only deploys the files inside a service’s root directory. The API carries its own tutor project in `apps/api/tutor` (the SDK working directory). The UI does not import the API package.
+
+Set these after each service has a public domain. A bare hostname is fine; the apps add `https://`.
+
+- **api** `CURSOR_API_KEY` — Cursor API key
+- **api** `WEB_ORIGIN` — the web service’s public host, so CORS allows the browser
+- **web** `API_URL` — the API service’s public host
+
+`PORT` comes from Railway. Apply the file with `railway config plan` and then `railway config apply` when the CLI is linked to the project.
 
 ## Run the API and UI
 

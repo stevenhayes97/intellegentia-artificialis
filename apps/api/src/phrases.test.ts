@@ -21,7 +21,7 @@ describe("mottoForGrade", () => {
   it("reserves triumph mottos for a perfect score", () => {
     assert.deepEqual(
       PERFECT_MOTTOS.map((motto) => motto.latin),
-      ["Vae Victīs!", "Vīcimus!", "Iō triumphe!", "Veni, vidi, vici", "Ad astra"],
+      ["Vae Victīs!", "Vīcisti!", "Iō triumphe!", "Veni, vidi, vici", "Ad astra"],
     );
     assert.deepEqual(mottoForGrade({ verdict: "correct", score: 10 }, () => 0), PERFECT_MOTTOS[0]);
     assert.deepEqual(mottoForGrade({ verdict: "correct", score: 10 }, () => 0.99), PERFECT_MOTTOS[4]);

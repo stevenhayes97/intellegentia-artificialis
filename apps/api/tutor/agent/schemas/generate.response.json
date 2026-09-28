@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellegentia-artificialis.local/schemas/generate.response.json",
+  "title": "GenerateResponse",
+  "oneOf": [
+    { "$ref": "#/$defs/success" },
+    { "$ref": "error.response.json" }
+  ],
+  "$defs": {
+    "success": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "workflow", "sentences"],
+      "properties": {
+        "ok": { "const": true },
+        "workflow": { "const": "generate" },
+        "sentences": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": { "$ref": "#/$defs/sentence" }
+        }
+      }
+    },
+    "sentence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sourceLanguage",
+        "targetLanguage",
+        "difficulty",
+        "sourceText",
+        "hints",
+        "referenceTranslation"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "sourceLanguage": { "type": "string", "enum": ["en", "la"] },
+        "targetLanguage": { "type": "string", "enum": ["en", "la"] },
+        "difficulty": {
+          "type": "string",
+          "enum": ["beginner", "intermediate", "advanced"]
+        },
+        "theme": { "type": "string" },
+        "sourceText": { "type": "string" },
+        "hints": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "referenceTranslation": { "type": "string" }
+      }
+    }
+  }
+}

@@ -30,7 +30,9 @@ export type GradeResult = {
   motto: Motto | null;
 };
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+// Railway's API service root is apps/api, so the tutor project ships inside this
+// package. The SDK must not look at the monorepo root, which is not in that deploy.
+const tutorRoot = join(dirname(fileURLToPath(import.meta.url)), "../../tutor");
 
 function sourceLanguage(direction: Direction): "en" | "la" {
   return direction === "en-la" ? "en" : "la";
@@ -49,7 +51,7 @@ function agentOptions(): AgentOptions {
     model: { id: "grok-4.7" },
     tools: [],
     local: {
-      cwd: repoRoot,
+      cwd: tutorRoot,
       settingSources: ["project"],
     },
   };
