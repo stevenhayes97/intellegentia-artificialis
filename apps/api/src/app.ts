@@ -9,6 +9,7 @@ import { healthRouter } from "./routes/health.ts";
 export function createApp() {
   const app = express();
 
+  app.set("trust proxy", 1);
   app.use(
     rateLimit({
       windowMs: 60000,
