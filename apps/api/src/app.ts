@@ -1,5 +1,6 @@
 import cors from "cors";
 import express from "express";
+import rateLimit from "express-rate-limit";
 import { publicOrigin } from "./origin.ts";
 import { generateRouter } from "./routes/generate.ts";
 import { gradeRouter } from "./routes/grade.ts";
@@ -8,6 +9,12 @@ import { healthRouter } from "./routes/health.ts";
 export function createApp() {
   const app = express();
 
+  app.use(
+    rateLimit({
+      windowMs: 60000,
+      limit: 100,
+    }),
+  );
   app.use(
     cors({
       origin: publicOrigin(process.env.WEB_ORIGIN, "http://localhost:5173"),
