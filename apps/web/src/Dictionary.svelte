@@ -23,8 +23,7 @@
   <div class="sheet">
   <p class="where">St. Peter's Basilica, Rome</p>
 
-  <h1>Magister</h1>
-  <p class="greeting">Salve. <span>Hello.</span></p>
+  <h1>Salve. <span>Hello.</span></h1>
 
   <form onsubmit={onSearch}>
     <label for="lookup">Look up a word</label>
@@ -91,7 +90,7 @@
 
   .where,
   .credit,
-  .greeting span,
+  h1 span,
   .gloss,
   .empty,
   label {
@@ -105,20 +104,14 @@
   }
 
   h1 {
-    margin: 0;
-    font-size: 2.6rem;
+    margin: 0 0 1.35rem;
+    font-size: 1.7rem;
     font-weight: normal;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.01em;
     text-align: center;
   }
 
-  .greeting {
-    margin: 0.2rem 0 1.35rem;
-    text-align: center;
-    font-size: 1.35rem;
-  }
-
-  .greeting span {
+  h1 span {
     font-size: 1rem;
   }
 

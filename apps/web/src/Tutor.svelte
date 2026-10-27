@@ -57,7 +57,7 @@
     translation = "";
     exercise = null;
     busy = true;
-    status = "Asking Magister for a sentence…";
+    status = "Asking for a sentence…";
 
     try {
       const sentence = await generateSentence(direction, difficulty);
@@ -99,7 +99,7 @@
 </script>
 
 <main>
-  <h1>Magister</h1>
+  <h1>Sentences</h1>
   <p class="lede">Translate one sentence. Classical Latin; macrons are optional.</p>
 
   <div class="row">
