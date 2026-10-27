@@ -1,3 +1,17 @@
+<script lang="ts" module>
+  const GREETINGS = [
+    { latin: "Salve.", english: "Hello." },
+    { latin: "Salvete.", english: "Hello." },
+    { latin: "Ave.", english: "Hail." },
+    { latin: "Avete.", english: "Hail." },
+    { latin: "Heus.", english: "Hey." },
+    { latin: "Quid agis?", english: "How are you?" },
+    { latin: "Ut vales?", english: "How are you?" },
+  ] as const;
+
+  const greeting = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
+</script>
+
 <script lang="ts">
   import basilica from "./assets/st-peters-basilica.jpg";
   import { lookup } from "./dictionary";
@@ -23,7 +37,7 @@
   <div class="sheet">
   <p class="where">St. Peter's Basilica, Rome</p>
 
-  <h1>Salve. <span>Hello.</span></h1>
+  <h1>{greeting.latin} <span>{greeting.english}</span></h1>
 
   <form onsubmit={onSearch}>
     <label for="lookup">Look up a word</label>
