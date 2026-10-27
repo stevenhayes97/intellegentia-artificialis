@@ -1,3 +1,17 @@
+<script lang="ts" module>
+  const GREETINGS = [
+    { latin: "Salve.", english: "Hello." },
+    { latin: "Salvete.", english: "Hello." },
+    { latin: "Ave.", english: "Hail." },
+    { latin: "Avete.", english: "Hail." },
+    { latin: "Heus.", english: "Hey." },
+    { latin: "Quid agis?", english: "How are you?" },
+    { latin: "Ut vales?", english: "How are you?" },
+  ] as const;
+
+  const greeting = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
+</script>
+
 <script lang="ts">
   import basilica from "./assets/st-peters-basilica.jpg";
   import { lookup } from "./dictionary";
@@ -23,8 +37,7 @@
   <div class="sheet">
   <p class="where">St. Peter's Basilica, Rome</p>
 
-  <h1>Magister</h1>
-  <p class="greeting">Salve. <span>Hello.</span></p>
+  <h1>{greeting.latin} <span>{greeting.english}</span></h1>
 
   <form onsubmit={onSearch}>
     <label for="lookup">Look up a word</label>
@@ -91,7 +104,7 @@
 
   .where,
   .credit,
-  .greeting span,
+  h1 span,
   .gloss,
   .empty,
   label {
@@ -105,20 +118,14 @@
   }
 
   h1 {
-    margin: 0;
-    font-size: 2.6rem;
+    margin: 0 0 1.35rem;
+    font-size: 1.7rem;
     font-weight: normal;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.01em;
     text-align: center;
   }
 
-  .greeting {
-    margin: 0.2rem 0 1.35rem;
-    text-align: center;
-    font-size: 1.35rem;
-  }
-
-  .greeting span {
+  h1 span {
     font-size: 1rem;
   }
 

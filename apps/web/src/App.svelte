@@ -13,6 +13,10 @@
 
   let screen = $state<Screen>(readScreen());
 
+  $effect(() => {
+    document.title = screen === "sentences" ? "Sentences" : "Dictionary";
+  });
+
   function onHashChange() {
     screen = readScreen();
     window.scrollTo(0, 0);
