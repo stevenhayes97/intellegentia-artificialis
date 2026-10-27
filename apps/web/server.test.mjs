@@ -62,6 +62,13 @@ describe("web server", () => {
     assert.equal(await res.text(), `window.API_URL = ${JSON.stringify(apiUrl)};\n`);
   });
 
+  it("serves jpeg photographs with an image content type", async () => {
+    await writeFile(join(distDir, "assets", "photo.jpg"), "not-a-real-jpeg");
+    const res = await fetch(`${base}/assets/photo.jpg`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("content-type"), "image/jpeg");
+  });
+
   it("serves the built page and assets", async () => {
     const page = await fetch(`${base}/`);
     assert.equal(page.status, 200);
