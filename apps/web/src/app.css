@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+  --ink: #241c14;
+  --muted: #5c5348;
+  --paper: #f6f0e6;
+  --card: #fffdf8;
+  --line: #d7cbb8;
+  --accent: #6b3a2a;
+  --ok: #21543a;
+  --bad: #8a2a22;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 18px/1.5 Georgia, "Times New Roman", serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+button,
+select,
+textarea {
+  font: inherit;
+}
+
+button.open {
+  padding: 0.6rem 1.15rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fffdf8;
+  cursor: pointer;
+}
+
+button.open:hover {
+  background: #582f22;
+}
+
+button.open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

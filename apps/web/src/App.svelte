@@ -1,396 +1,169 @@
 <script lang="ts">
-  import { tick } from "svelte";
-  import {
-    generateSentence,
-    gradeTranslation,
-    type Difficulty,
-    type Direction,
-    type GradeResult,
-    type Sentence,
-    type Verdict,
-  } from "./api";
+  import { onMount } from "svelte";
+  import LandingA from "./LandingA.svelte";
+  import LandingB from "./LandingB.svelte";
+  import Tutor from "./Tutor.svelte";
 
-  type Exercise = {
-    sentence: Sentence;
-    direction: Direction;
-    difficulty: Difficulty;
-  };
+  type Option = "a" | "b";
+  type Screen = "landing" | "tutor";
 
-  const DIRECTION_LABEL: Record<Direction, string> = {
-    "en-la": "English → Latin",
-    "la-en": "Latin → English",
-  };
-
-  const VERDICT_LABEL: Record<Verdict, string> = {
-    correct: "Correct",
-    mostly_correct: "Mostly correct",
-    partial: "Partial",
-    incorrect: "Incorrect",
-    needs_attempt: "Needs attempt",
-  };
-
-  let direction = $state<Direction>("en-la");
-  let difficulty = $state<Difficulty>("beginner");
-  let exercise = $state<Exercise | null>(null);
-  let translation = $state("");
-  let grade = $state<GradeResult | null>(null);
-  let status = $state("Choose a direction, then ask for a sentence.");
-  let error = $state("");
-  let busy = $state(false);
-  let translationEl = $state<HTMLTextAreaElement | undefined>();
-
-  let canGrade = $derived(exercise !== null && !busy);
-
-  function titleCase(value: string): string {
-    return value.charAt(0).toUpperCase() + value.slice(1);
+  function readLocation(): { screen: Screen; option: Option } {
+    const hash = location.hash.replace(/^#/, "");
+    const option: Option = hash === "b" || hash === "tutor-b" ? "b" : "a";
+    const screen: Screen = hash === "tutor" || hash === "tutor-a" || hash === "tutor-b" ? "tutor" : "landing";
+    return { screen, option };
   }
 
-  function tone(verdict: Verdict): string {
-    if (verdict === "correct" || verdict === "mostly_correct") return "correct";
-    if (verdict === "incorrect") return "incorrect";
-    return "nudge";
+  const initial = readLocation();
+  let option = $state<Option>(initial.option);
+  let screen = $state<Screen>(initial.screen);
+
+  function writeHash(next: string) {
+    if (location.hash.replace(/^#/, "") !== next) location.hash = next;
   }
 
-  async function requestSentence() {
-    error = "";
-    grade = null;
-    translation = "";
-    exercise = null;
-    busy = true;
-    status = "Asking Magister for a sentence…";
-
-    try {
-      const sentence = await generateSentence(direction, difficulty);
-      exercise = { sentence, direction, difficulty };
-      status = "Translate the sentence, then grade it.";
-      await tick();
-      translationEl?.focus();
-    } catch (err) {
-      status = "Ask for a sentence to try again.";
-      error = err instanceof Error ? err.message : "Could not get a sentence.";
-    } finally {
-      busy = false;
-    }
+  function showLanding(next: Option) {
+    option = next;
+    screen = "landing";
+    writeHash(next);
+    window.scrollTo(0, 0);
   }
 
-  async function submitGrade() {
-    if (!exercise || busy) return;
-    error = "";
-    busy = true;
-    status = "Grading your translation…";
-
-    try {
-      grade = await gradeTranslation({
-        direction: exercise.direction,
-        difficulty: exercise.difficulty,
-        sourceText: exercise.sentence.sourceText,
-        referenceTranslation: exercise.sentence.referenceTranslation,
-        studentTranslation: translation,
-      });
-      status = "Edit the translation and grade again, or ask for a new sentence.";
-    } catch (err) {
-      grade = null;
-      status = "Your translation is still here. Grade again when you are ready.";
-      error = err instanceof Error ? err.message : "Could not grade the translation.";
-    } finally {
-      busy = false;
-    }
+  function openTutor() {
+    screen = "tutor";
+    writeHash(option === "b" ? "tutor-b" : "tutor-a");
+    window.scrollTo(0, 0);
   }
+
+  function onHashChange() {
+    const next = readLocation();
+    option = next.option;
+    screen = next.screen;
+    window.scrollTo(0, 0);
+  }
+
+  onMount(() => {
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  });
 </script>
 
-<main>
-  <h1>Magister</h1>
-  <p class="lede">Translate one sentence. Classical Latin; macrons are optional.</p>
-
-  <div class="row">
-    <div class="field">
-      <label for="direction">Direction</label>
-      <select id="direction" bind:value={direction} disabled={busy}>
-        <option value="en-la">English → Latin</option>
-        <option value="la-en">Latin → English</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="difficulty">Difficulty</label>
-      <select id="difficulty" bind:value={difficulty} disabled={busy}>
-        <option value="beginner">Beginner</option>
-        <option value="intermediate">Intermediate</option>
-        <option value="advanced">Advanced</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="actions">
-    <button type="button" onclick={requestSentence} disabled={busy}>New sentence</button>
-  </div>
-
-  <p class="status" class:error={error.length > 0} aria-live="polite">{error || status}</p>
-
-  {#if exercise}
-    <article class="sentence">
-      <p class="kicker">
-        {DIRECTION_LABEL[exercise.direction]} · {titleCase(exercise.difficulty)}
-      </p>
-      <p class="source">{exercise.sentence.sourceText}</p>
-    </article>
-
-    {#if exercise.sentence.hints.length > 0}
-      <details>
-        <summary>Hints</summary>
-        <ul>
-          {#each exercise.sentence.hints as hint, index (index)}
-            <li>{hint}</li>
-          {/each}
-        </ul>
-      </details>
+<div class="shell">
+  <header class="bar">
+    {#if screen === "tutor"}
+      <button class="back" type="button" onclick={() => showLanding(option)}>
+        Back to option {option.toUpperCase()}
+      </button>
+    {:else}
+      <span class="mark">Magister</span>
     {/if}
 
-    <label for="translation">Your translation</label>
-    <textarea
-      id="translation"
-      bind:this={translationEl}
-      bind:value={translation}
-      disabled={busy}
-      rows="5"
-      spellcheck={exercise.sentence.targetLanguage === "en"}
-      placeholder={exercise.sentence.targetLanguage === "la"
-        ? "Write the Latin here. Macrons are optional."
-        : "Write the English here."}
-    ></textarea>
-
-    <div class="actions">
-      <button class="secondary" type="button" onclick={submitGrade} disabled={!canGrade}>Grade</button>
+    <div class="compare" role="group" aria-label="Landing page options">
+      <span class="compare-label">Option</span>
+      <button
+        type="button"
+        aria-pressed={screen === "landing" && option === "a"}
+        onclick={() => showLanding("a")}
+      >
+        A
+      </button>
+      <button
+        type="button"
+        aria-pressed={screen === "landing" && option === "b"}
+        onclick={() => showLanding("b")}
+      >
+        B
+      </button>
     </div>
-  {/if}
+  </header>
 
-  {#if grade}
-    <section class="result" aria-live="polite">
-      {#if grade.motto}
-        <h2 class="motto">{grade.motto.latin}</h2>
-        <p class="gloss">{grade.motto.english}</p>
-      {:else if grade.verdict === "needs_attempt"}
-        <h2>Try first</h2>
-      {:else}
-        <h2>Result</h2>
-      {/if}
-
-      {#if grade.verdict === "needs_attempt"}
-        <p class="nudge">{grade.feedback}</p>
-      {:else}
-        <p class="score {tone(grade.verdict)}">
-          {grade.score} / 10 · {VERDICT_LABEL[grade.verdict]}
-        </p>
-        <p>{grade.feedback}</p>
-        {#if grade.correctedTranslation}
-          <p><strong>Correction:</strong> {grade.correctedTranslation}</p>
-        {/if}
-        {#if grade.errors.length > 0}
-          <p><strong>Issues</strong></p>
-          <ul>
-            {#each grade.errors as item, index (index)}
-              <li><strong>{item.span}</strong>: {item.issue} → {item.fix}</li>
-            {/each}
-          </ul>
-        {/if}
-        {#if grade.nuanceNotes.length > 0}
-          <p><strong>Notes</strong></p>
-          <ul>
-            {#each grade.nuanceNotes as note, index (index)}
-              <li>{note}</li>
-            {/each}
-          </ul>
-        {/if}
-      {/if}
-    </section>
+  {#if screen === "tutor"}
+    <Tutor />
+  {:else if option === "b"}
+    <LandingB open={openTutor} />
+  {:else}
+    <LandingA open={openTutor} />
   {/if}
-</main>
+</div>
 
 <style>
-  :global(:root) {
-    color-scheme: light;
-    --ink: #241c14;
-    --muted: #5c5348;
-    --paper: #f6f0e6;
-    --card: #fffdf8;
-    --line: #d7cbb8;
-    --accent: #6b3a2a;
-    --ok: #21543a;
-    --bad: #8a2a22;
-  }
-
-  :global(*) {
-    box-sizing: border-box;
-  }
-
-  :global(body) {
-    margin: 0;
-    font: 18px/1.5 Georgia, "Times New Roman", serif;
-    color: var(--ink);
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding: 0.55rem 1.15rem;
+    border-bottom: 1px solid var(--line);
     background: var(--paper);
   }
 
-  main {
-    max-width: 40rem;
-    margin: 0 auto;
-    padding: 2rem 1.25rem 4rem;
+  .mark {
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.92rem;
   }
 
-  h1 {
-    margin: 0 0 0.25rem;
-    font-size: 2rem;
-    letter-spacing: 0.03em;
+  .back {
+    padding: 0.15rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
-  h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1.15rem;
-  }
-
-  .lede,
-  .kicker,
-  .gloss,
-  .status {
-    color: var(--muted);
-  }
-
-  .lede {
-    margin: 0 0 1.5rem;
-  }
-
-  .kicker,
-  .gloss {
-    margin: 0;
-    font-size: 0.95rem;
-  }
-
-  label {
-    display: block;
-    font-size: 0.95rem;
-    margin-bottom: 0.35rem;
-  }
-
-  select,
-  textarea,
-  button {
-    font: inherit;
-  }
-
-  select,
-  textarea {
-    width: 100%;
-    padding: 0.55rem 0.7rem;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--card);
-    color: var(--ink);
-  }
-
-  textarea {
-    min-height: 7rem;
-    resize: vertical;
-  }
-
-  button:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible {
+  .back:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-    margin-bottom: 1rem;
+  .compare {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.25rem 0.2rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
   }
 
-  .field {
-    flex: 1 1 12rem;
+  .compare-label {
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  button {
-    padding: 0.55rem 1rem;
+  .compare button {
+    min-width: 1.85rem;
+    padding: 0.18rem 0.55rem;
     border: 0;
-    border-radius: 6px;
-    background: var(--accent);
-    color: #fffdf8;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
     cursor: pointer;
   }
 
-  button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
+  .compare button:hover {
+    background: #efe6d8;
   }
 
-  button.secondary {
-    background: transparent;
-    color: var(--accent);
-    border: 1px solid var(--accent);
+  .compare button[aria-pressed="true"] {
+    background: var(--accent);
+    color: #fffdf8;
   }
 
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin: 0.75rem 0 1.25rem;
+  .compare button[aria-pressed="true"]:hover {
+    background: #582f22;
   }
 
-  .sentence,
-  .result {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 1rem 1.1rem;
-    overflow-wrap: break-word;
-  }
-
-  .sentence {
-    margin: 1rem 0;
-  }
-
-  .source {
-    margin: 0.35rem 0 0;
-    font-size: 1.35rem;
-  }
-
-  .status {
-    min-height: 1.5em;
-  }
-
-  .error {
-    color: var(--bad);
-  }
-
-  details {
-    margin: 0.75rem 0 1rem;
-    color: var(--muted);
-  }
-
-  .motto {
-    font-style: italic;
-    font-size: 1.45rem;
-    letter-spacing: 0.02em;
-    margin-bottom: 0.15rem;
-  }
-
-  .score {
-    font-size: 1.4rem;
-  }
-
-  .correct {
-    color: var(--ok);
-  }
-
-  .incorrect {
-    color: var(--bad);
-  }
-
-  .nudge {
-    color: var(--accent);
-  }
-
-  ul {
-    margin: 0.4rem 0 0;
-    padding-left: 1.2rem;
+  .compare button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 </style>
