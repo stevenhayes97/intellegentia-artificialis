@@ -1,5 +1,5 @@
 <script lang="ts">
-  import pantheon from "./assets/pantheon-latin-inscription.jpg";
+  import basilica from "./assets/st-peters-basilica.jpg";
   import { lookup } from "./dictionary";
 
   let query = $state("");
@@ -12,15 +12,16 @@
 </script>
 
 <main class="home">
-  <figure>
+  <figure class="banner">
     <img
-      src={pantheon}
+      src={basilica}
       width="1800"
-      height="1217"
-      alt="Marble tablet on the Pantheon in Rome, carved with a Latin inscription beneath a papal coat of arms."
+      height="1282"
+      alt="Facade of St. Peter's Basilica at dusk, the dome and the Latin frieze lit against a pale sky."
     />
-    <figcaption>The Pantheon, Rome</figcaption>
   </figure>
+  <div class="sheet">
+  <p class="where">St. Peter's Basilica, Rome</p>
 
   <h1>Magister</h1>
   <p class="greeting">Salve. <span>Hello.</span></p>
@@ -56,35 +57,39 @@
   </div>
 
   <p class="credit">
-    Photograph: Pantheon inscription,
-    <a href="https://commons.wikimedia.org/wiki/File:Pantheon_Inscription_(5671824002).jpg">Son of Groucho</a>,
-    <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+    Photograph: St. Peter's Basilica,
+    <a href="https://commons.wikimedia.org/wiki/File:Basilica_Sancti_Petri_blue_hour.jpg">Jebulon</a>
+    (CC0).
   </p>
+  </div>
 </main>
 
 <style>
   .home {
-    max-width: 40rem;
-    margin: 0 auto;
-    padding: 1.5rem 1.25rem 3rem;
+    padding: 0 0 3rem;
   }
 
-  figure {
-    margin: 0 0 1.35rem;
+  .banner {
+    margin: 0;
   }
 
-  img {
+  .banner img {
     display: block;
-    width: auto;
-    max-width: 100%;
-    max-height: 18rem;
-    margin: 0 auto;
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    width: 100%;
+    height: min(32rem, 52vh);
+    min-height: 14rem;
+    object-fit: cover;
+    object-position: center 30%;
     background: var(--card);
   }
 
-  figcaption,
+  .sheet {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1.15rem 1.25rem 0;
+  }
+
+  .where,
   .credit,
   .greeting span,
   .gloss,
@@ -93,8 +98,8 @@
     color: var(--muted);
   }
 
-  figcaption {
-    margin: 0.45rem 0 0;
+  .where {
+    margin: 0 0 0.85rem;
     text-align: center;
     font-size: 0.95rem;
   }
