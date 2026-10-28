@@ -50,36 +50,57 @@ describe("express app", () => {
     assert.match(body.error.message, /sourceText/);
   });
 
-  it("POST /api/translate is reserved and limited to 5 per minute", async () => {
+  it("limits POST /api/generate to 5 per minute per IP", async () => {
+    const ip = "203.0.113.10";
     const statuses: number[] = [];
     for (let i = 0; i < 6; i += 1) {
-      const res = await fetch(`${base}/api/translate`, {
+      const res = await fetch(`${base}/api/generate`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: "{}",
+        headers: {
+          "content-type": "application/json",
+          "x-forwarded-for": ip,
+        },
+        body: JSON.stringify({ direction: "fr-la" }),
       });
       statuses.push(res.status);
-      if (i === 0) {
-        const body = (await res.json()) as { ok: boolean; error: { code: string } };
-        assert.equal(body.ok, false);
-        assert.equal(body.error.code, "not_implemented");
-      } else {
-        await res.text();
-      }
+      await res.text();
     }
-    assert.deepEqual(statuses, [501, 501, 501, 501, 501, 429]);
+    assert.deepEqual(statuses, [400, 400, 400, 400, 400, 429]);
 
-    const health = await fetch(`${base}/health`);
+    const health = await fetch(`${base}/health`, {
+      headers: { "x-forwarded-for": ip },
+    });
     assert.equal(health.status, 200);
     await health.text();
 
-    const generate = await fetch(`${base}/api/generate`, {
+    const grade = await fetch(`${base}/api/grade`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ direction: "fr-la" }),
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": ip,
+      },
+      body: JSON.stringify({ direction: "en-la" }),
     });
-    assert.equal(generate.status, 400);
-    await generate.text();
+    assert.equal(grade.status, 400);
+    await grade.text();
+  });
+
+  it("limits POST /api/grade to 5 per minute per IP", async () => {
+    const ip = "203.0.113.11";
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i += 1) {
+      const res = await fetch(`${base}/api/grade`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-forwarded-for": ip,
+        },
+        body: JSON.stringify({ direction: "en-la" }),
+      });
+      statuses.push(res.status);
+      await res.text();
+    }
+    assert.deepEqual(statuses, [400, 400, 400, 400, 400, 429]);
   });
 
   it("rejects a non-JSON body", async () => {
