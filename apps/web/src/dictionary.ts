@@ -158,6 +158,11 @@ function rank(entry: DictionaryEntry, query: string): number {
   return 0;
 }
 
+export function findEntry(lemma: string): DictionaryEntry | undefined {
+  const key = fold(lemma).trim();
+  return ENTRIES.find((entry) => fold(entry.lemma) === key);
+}
+
 export function lookup(raw: string): DictionaryEntry[] {
   const query = fold(raw).trim();
   if (query.length < 2) return [];

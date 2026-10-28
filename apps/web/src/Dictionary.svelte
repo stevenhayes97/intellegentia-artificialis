@@ -61,7 +61,11 @@
       <ul>
         {#each entries as entry (entry.lemma)}
           <li>
-            <p class="lemma">{entry.principal}</p>
+            {#if entry.lemma === "puella"}
+              <a class="lemma" href="#word/puella">{entry.principal}</a>
+            {:else}
+              <p class="lemma">{entry.principal}</p>
+            {/if}
             <p class="gloss">{entry.part} · {entry.gloss}</p>
           </li>
         {/each}
@@ -196,6 +200,12 @@
   .lemma {
     margin: 0;
     font-size: 1.15rem;
+  }
+
+  a.lemma {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
 
   .gloss,

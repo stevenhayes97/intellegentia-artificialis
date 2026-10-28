@@ -22,6 +22,14 @@ Vicolo del Menandro, a street in Pompeii.
 - Author: Jebulon
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
+### `forum-romanum-columns.jpg`
+
+Columns in the Roman Forum, seen through the Arch of Septimius Severus, Rome.
+
+- Source: https://commons.wikimedia.org/wiki/File:Forum_Romanum_through_Arch_of_Septimius_Severus_Forum_Romanum_Rome.jpg
+- Author: Jebulon
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
 ## Busts
 
 ### `bust-julius-caesar.jpg`

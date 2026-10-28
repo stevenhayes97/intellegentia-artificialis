@@ -2,19 +2,22 @@
   import { onMount } from "svelte";
   import Dictionary from "./Dictionary.svelte";
   import Tutor from "./Tutor.svelte";
+  import WordDetail from "./WordDetail.svelte";
 
-  type Screen = "dictionary" | "sentences";
+  type Screen = "dictionary" | "sentences" | "word";
 
   function readScreen(): Screen {
     const hash = location.hash.replace(/^#/, "");
     if (hash === "sentences" || hash === "tutor") return "sentences";
+    if (hash === "word" || hash === "word/puella") return "word";
     return "dictionary";
   }
 
   let screen = $state<Screen>(readScreen());
 
   $effect(() => {
-    document.title = screen === "sentences" ? "Sentences" : "Dictionary";
+    document.title =
+      screen === "sentences" ? "Sentences" : screen === "word" ? "puella" : "Dictionary";
   });
 
   function onHashChange() {
@@ -38,6 +41,8 @@
 
   {#if screen === "sentences"}
     <Tutor />
+  {:else if screen === "word"}
+    <WordDetail />
   {:else}
     <Dictionary />
   {/if}
