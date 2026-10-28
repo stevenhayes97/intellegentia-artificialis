@@ -20,6 +20,8 @@ Create `count` practice items (default 1, max 10). Honor optional `theme`, `diff
 - Use Wheelock / Cambridge / Ecce Romani range vocabulary unless `vocabulary` or `notes` say otherwise.
 - Each item needs a stable `id` (`sent_` + short unique suffix), `sourceText` (never `text`), pedagogical `hints` (string array), and a `referenceTranslation` (the expected opposite-language rendering — always include this).
 - Vary sentences when `count` > 1. Do not repeat the same frame with one word swapped unless the request asks for drills.
+- Do not generate sentences that include pedophilia, sexual assault, or sexual abuse.
+- Do not generate sentences with violence or serious harm to children or infants. Ordinary childhood scenes are allowed. A child hit by a ball, or a dog jumping on a child, is fine. Nothing where a child is seriously hurt, or is the target of violence.
 
 Success shape (`agent/schemas/generate.response.json`). Top-level keys are only `ok`, `workflow`, `sentences`:
 
