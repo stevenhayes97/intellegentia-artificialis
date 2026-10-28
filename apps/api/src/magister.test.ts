@@ -1,7 +1,32 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { gradeTranslation } from "./magister.ts";
+import { generateRequest, gradeTranslation } from "./magister.ts";
 import { NO_ATTEMPT_FEEDBACK } from "./attempt.ts";
+
+describe("generateRequest", () => {
+  it("omits theme when it is missing or blank", () => {
+    const beginner = {
+      workflow: "generate",
+      sourceLanguage: "en",
+      count: 1,
+      difficulty: "beginner",
+    };
+    assert.deepEqual(generateRequest("en-la", "beginner"), beginner);
+    assert.deepEqual(generateRequest("en-la", "beginner", ""), beginner);
+    assert.deepEqual(generateRequest("en-la", "beginner", "   "), beginner);
+    assert.equal("theme" in generateRequest("la-en", "advanced"), false);
+  });
+
+  it("passes a trimmed theme through and keeps the other parameters", () => {
+    assert.deepEqual(generateRequest("la-en", "intermediate", "  the garden  "), {
+      workflow: "generate",
+      sourceLanguage: "la",
+      count: 1,
+      difficulty: "intermediate",
+      theme: "the garden",
+    });
+  });
+});
 
 describe("gradeTranslation non-attempts", () => {
   const source = {

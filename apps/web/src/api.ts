@@ -163,8 +163,18 @@ function readGrade(value: unknown): GradeResult | null {
   };
 }
 
-export async function generateSentence(direction: Direction, difficulty: Difficulty): Promise<Sentence> {
-  const data = await postJson("/api/generate", { direction, difficulty });
+export async function generateSentence(
+  direction: Direction,
+  difficulty: Difficulty,
+  theme?: string,
+): Promise<Sentence> {
+  const body: { direction: Direction; difficulty: Difficulty; theme?: string } = {
+    direction,
+    difficulty,
+  };
+  const trimmed = theme?.trim() ?? "";
+  if (trimmed) body.theme = trimmed;
+  const data = await postJson("/api/generate", body);
   if (!isRecord(data) || data.workflow !== "generate" || !Array.isArray(data.sentences)) {
     throw new ApiError("The tutor API returned no sentence.");
   }

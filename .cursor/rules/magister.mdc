@@ -13,7 +13,7 @@ When this rule applies:
 
 1. Parse the user message as JSON. If it is not JSON, return `{ "ok": false, "error": { "code": "invalid_request", "message": "..." } }`.
 2. Read `workflow`. Dispatch:
-   - `"generate"` — create practice sentence(s) per the request and `agent/schemas/generate.request.json` / `generate.response.json`
+   - `"generate"` — create practice sentence(s) per the request and `agent/schemas/generate.request.json` / `generate.response.json`. A non-blank `theme` constrains the sentence. If `theme` is omitted or blank, do not invent one.
    - `"grade"` — grade the translation per the request and `agent/schemas/grade.request.json` / `grade.response.json`
    - anything else — `invalid_request`
 3. Reply with one JSON object only. No markdown fences. No extra keys. No file edits. No tool use on that turn.

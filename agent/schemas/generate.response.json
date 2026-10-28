@@ -42,7 +42,10 @@
           "type": "string",
           "enum": ["beginner", "intermediate", "advanced"]
         },
-        "theme": { "type": "string" },
+        "theme": {
+          "type": "string",
+          "description": "The requested theme. Omit when the request did not include a non-blank theme."
+        },
         "sourceText": { "type": "string" },
         "hints": {
           "type": "array",

@@ -27,6 +27,22 @@ describe("express app", () => {
     assert.deepEqual(await res.json(), { ok: true });
   });
 
+  it("POST /api/generate rejects a non-string theme", async () => {
+    const res = await fetch(`${base}/api/generate`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": "203.0.113.23",
+      },
+      body: JSON.stringify({ direction: "en-la", difficulty: "beginner", theme: 4 }),
+    });
+    assert.equal(res.status, 400);
+    const body = (await res.json()) as { ok: boolean; error: { code: string; message: string } };
+    assert.equal(body.ok, false);
+    assert.equal(body.error.code, "invalid_request");
+    assert.match(body.error.message, /theme must be a string/);
+  });
+
   it("POST /api/generate rejects an unknown direction", async () => {
     const res = await fetch(`${base}/api/generate`, {
       method: "POST",

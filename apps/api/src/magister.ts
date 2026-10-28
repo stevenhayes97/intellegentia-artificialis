@@ -254,18 +254,25 @@ async function askMagister(prompt: unknown): Promise<unknown> {
   return parsed;
 }
 
+export function generateRequest(direction: Direction, difficulty: Difficulty, theme?: string) {
+  const trimmed = theme?.trim() ?? "";
+  return {
+    workflow: "generate" as const,
+    sourceLanguage: sourceLanguage(direction),
+    count: 1,
+    difficulty,
+    ...(trimmed ? { theme: trimmed } : {}),
+  };
+}
+
 export async function generateSentence(
   direction: Direction,
   difficulty: Difficulty,
+  theme?: string,
 ): Promise<Sentence> {
   const source = sourceLanguage(direction);
   const target = source === "en" ? "la" : "en";
-  const raw = await askMagister({
-    workflow: "generate",
-    sourceLanguage: source,
-    count: 1,
-    difficulty,
-  });
+  const raw = await askMagister(generateRequest(direction, difficulty, theme));
 
   const rec = asRecord(raw);
   const item =

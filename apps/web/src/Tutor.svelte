@@ -32,6 +32,7 @@
 
   let direction = $state<Direction>("en-la");
   let difficulty = $state<Difficulty>("beginner");
+  let theme = $state("");
   let exercise = $state<Exercise | null>(null);
   let translation = $state("");
   let grade = $state<GradeResult | null>(null);
@@ -61,7 +62,7 @@
     status = "Asking for a sentence…";
 
     try {
-      const sentence = await generateSentence(direction, difficulty);
+      const sentence = await generateSentence(direction, difficulty, theme);
       exercise = { sentence, direction, difficulty };
       status = "Translate the sentence, then grade it.";
       await tick();
@@ -134,6 +135,17 @@
         <option value="intermediate">Intermediate</option>
         <option value="advanced">Advanced</option>
       </select>
+    </div>
+    <div class="field theme">
+      <label for="theme">Theme</label>
+      <input
+        id="theme"
+        type="text"
+        bind:value={theme}
+        disabled={busy}
+        autocomplete="off"
+        placeholder="Optional"
+      />
     </div>
   </div>
 
@@ -308,12 +320,14 @@
 
   select,
   textarea,
+  input,
   button {
     font: inherit;
   }
 
   select,
-  textarea {
+  textarea,
+  input {
     width: 100%;
     padding: 0.55rem 0.7rem;
     border: 1px solid var(--line);
@@ -329,7 +343,8 @@
 
   button:focus-visible,
   select:focus-visible,
-  textarea:focus-visible {
+  textarea:focus-visible,
+  input:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
@@ -343,6 +358,10 @@
 
   .field {
     flex: 1 1 12rem;
+  }
+
+  .field.theme {
+    flex-basis: 100%;
   }
 
   button {

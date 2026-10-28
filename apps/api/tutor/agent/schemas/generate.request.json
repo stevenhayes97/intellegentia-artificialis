@@ -21,7 +21,8 @@
       "default": 1
     },
     "theme": {
-      "type": "string"
+      "type": "string",
+      "description": "Optional subject the sentence must fit. Omit this field, or send a blank string, to generate from the other parameters without inventing a theme."
     },
     "difficulty": {
       "type": "string",

@@ -11,8 +11,10 @@ On that JSON turn, reply with **one JSON object** that matches the schema exactl
 
 ## Generate
 
-Create `count` practice items (default 1, max 10). Honor optional `theme`, `difficulty`, `partsOfSpeech`, `constructions`, `tenses`, `vocabulary`, and `notes`.
+Create `count` practice items (default 1, max 10). Honor optional `difficulty`, `partsOfSpeech`, `constructions`, `tenses`, `vocabulary`, and `notes`.
 
+- `theme` is one optional string. When it is non-blank, the sentence must fit that theme.
+- When `theme` is omitted or blank, do not invent a theme. Generate the sentence from the other parameters only, and omit `theme` on the sentence.
 - `sourceLanguage: "en"` — student sees English; `targetLanguage` is `"la"`.
 - `sourceLanguage: "la"` — student sees Latin; `targetLanguage` is `"en"`.
 - Default `difficulty` to `"beginner"` when omitted.
@@ -23,7 +25,7 @@ Create `count` practice items (default 1, max 10). Honor optional `theme`, `diff
 - Each item needs a stable `id` (`sent_` + short unique suffix), `sourceText` (never `text`), pedagogical `hints` (string array), and a `referenceTranslation` (the expected opposite-language rendering — always include this).
 - Vary sentences when `count` > 1. Do not repeat the same frame with one word swapped unless the request asks for drills.
 
-Success shape (`agent/schemas/generate.response.json`). Top-level keys are only `ok`, `workflow`, `sentences`:
+Success shape (`agent/schemas/generate.response.json`). Top-level keys are only `ok`, `workflow`, `sentences`. The sample below includes `theme` because the request supplied one. Omit `theme` when the request did not:
 
 ```json
 {
