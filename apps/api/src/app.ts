@@ -5,6 +5,7 @@ import { publicOrigin } from "./origin.ts";
 import { generateRouter } from "./routes/generate.ts";
 import { gradeRouter } from "./routes/grade.ts";
 import { healthRouter } from "./routes/health.ts";
+import { translateRouter } from "./routes/translate.ts";
 
 export function createApp() {
   const app = express();
@@ -35,6 +36,7 @@ export function createApp() {
   app.use(healthRouter);
   app.use("/api", generateRouter);
   app.use("/api", gradeRouter);
+  app.use("/api", translateRouter);
 
   return app;
 }

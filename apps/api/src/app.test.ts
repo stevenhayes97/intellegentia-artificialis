@@ -50,6 +50,38 @@ describe("express app", () => {
     assert.match(body.error.message, /sourceText/);
   });
 
+  it("POST /api/translate is reserved and limited to 5 per minute", async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i += 1) {
+      const res = await fetch(`${base}/api/translate`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      });
+      statuses.push(res.status);
+      if (i === 0) {
+        const body = (await res.json()) as { ok: boolean; error: { code: string } };
+        assert.equal(body.ok, false);
+        assert.equal(body.error.code, "not_implemented");
+      } else {
+        await res.text();
+      }
+    }
+    assert.deepEqual(statuses, [501, 501, 501, 501, 501, 429]);
+
+    const health = await fetch(`${base}/health`);
+    assert.equal(health.status, 200);
+    await health.text();
+
+    const generate = await fetch(`${base}/api/generate`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ direction: "fr-la" }),
+    });
+    assert.equal(generate.status, 400);
+    await generate.text();
+  });
+
   it("rejects a non-JSON body", async () => {
     const res = await fetch(`${base}/api/generate`, {
       method: "POST",
