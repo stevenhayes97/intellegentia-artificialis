@@ -28,7 +28,10 @@
           <li><span class="form">puella</span> nominative singular</li>
           <li><span class="form">puellam</span> accusative singular</li>
         </ul>
-        <p class="note">These forms are placeholders, not from the dictionary.</p>
+        <p class="note">
+          These forms are placeholders, not from the dictionary. A full example is on the
+          <a href="#declensions">declension table</a>.
+        </p>
       </section>
 
       <section>
@@ -153,6 +156,10 @@
 
   .note {
     font-size: 0.9rem;
+  }
+
+  .note a {
+    color: var(--accent);
   }
 
   .credit {

@@ -1,0 +1,286 @@
+<script lang="ts">
+  import mosaic from "./assets/santa-maria-maggiore-apse.jpg";
+
+  const CASES = [
+    "Nominative",
+    "Genitive",
+    "Dative",
+    "Accusative",
+    "Ablative",
+    "Vocative",
+  ] as const;
+
+  type Example = {
+    principal: string;
+    detail: string;
+    singular: readonly string[];
+    plural: readonly string[];
+  };
+
+  type Group = {
+    name: string;
+    examples: readonly Example[];
+  };
+
+  const GROUPS: readonly Group[] = [
+    {
+      name: "First",
+      examples: [
+        {
+          principal: "puella, puellae",
+          detail: "feminine · girl",
+          singular: ["puella", "puellae", "puellae", "puellam", "puellā", "puella"],
+          plural: ["puellae", "puellārum", "puellīs", "puellās", "puellīs", "puellae"],
+        },
+      ],
+    },
+    {
+      name: "Second",
+      examples: [
+        {
+          principal: "amīcus, amīcī",
+          detail: "masculine · friend",
+          singular: ["amīcus", "amīcī", "amīcō", "amīcum", "amīcō", "amīce"],
+          plural: ["amīcī", "amīcōrum", "amīcīs", "amīcōs", "amīcīs", "amīcī"],
+        },
+        {
+          principal: "bellum, bellī",
+          detail: "neuter · war",
+          singular: ["bellum", "bellī", "bellō", "bellum", "bellō", "bellum"],
+          plural: ["bella", "bellōrum", "bellīs", "bella", "bellīs", "bella"],
+        },
+      ],
+    },
+    {
+      name: "Third",
+      examples: [
+        {
+          principal: "rēx, rēgis",
+          detail: "masculine · king",
+          singular: ["rēx", "rēgis", "rēgī", "rēgem", "rēge", "rēx"],
+          plural: ["rēgēs", "rēgum", "rēgibus", "rēgēs", "rēgibus", "rēgēs"],
+        },
+      ],
+    },
+    {
+      name: "Fourth",
+      examples: [
+        {
+          principal: "manus, manūs",
+          detail: "feminine · hand",
+          singular: ["manus", "manūs", "manuī", "manum", "manū", "manus"],
+          plural: ["manūs", "manuum", "manibus", "manūs", "manibus", "manūs"],
+        },
+      ],
+    },
+    {
+      name: "Fifth",
+      examples: [
+        {
+          principal: "diēs, diēī",
+          detail: "masculine · day",
+          singular: ["diēs", "diēī", "diēī", "diem", "diē", "diēs"],
+          plural: ["diēs", "diērum", "diēbus", "diēs", "diēbus", "diēs"],
+        },
+      ],
+    },
+  ];
+</script>
+
+<main class="page">
+  <img
+    class="ground"
+    src={mosaic}
+    width="1800"
+    height="1197"
+    alt="Apse mosaic of the Coronation of the Virgin in Santa Maria Maggiore: Christ crowning Mary, with saints and angels on a gold ground."
+  />
+
+  <article class="card">
+    <p class="where">Santa Maria Maggiore, Rome</p>
+    <h1>Declensions</h1>
+    <p class="lede">Five example paradigms. Macrons mark long vowels.</p>
+
+    {#each GROUPS as group (group.name)}
+      <section>
+        <h2>{group.name}</h2>
+        {#each group.examples as example (example.principal)}
+          <div class="table-wrap">
+            <table>
+              <caption>
+                <span class="principal" lang="la">{example.principal}</span>
+                <span class="detail">{example.detail}</span>
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Case</th>
+                  <th scope="col">Singular</th>
+                  <th scope="col">Plural</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each CASES as caseName, index}
+                  <tr>
+                    <th scope="row">{caseName}</th>
+                    <td class="form" lang="la">{example.singular[index]}</td>
+                    <td class="form" lang="la">{example.plural[index]}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        {/each}
+      </section>
+    {/each}
+
+    <p class="note">
+      puella, amīcus, bellum, and rēx are in the dictionary. manus and diēs are the usual models
+      for the fourth and fifth declensions.
+    </p>
+
+    <p class="credit">
+      Photograph: Coronation of the Virgin, apse mosaic of Santa Maria Maggiore,
+      <a href="https://commons.wikimedia.org/wiki/File:Apse_mosaic_SM_Maggiore.jpg">Marie-Lan Nguyen</a>
+      (public domain).
+    </p>
+  </article>
+</main>
+
+<style>
+  .page {
+    position: relative;
+    min-height: calc(100vh - 3.25rem);
+    padding: clamp(4.5rem, 16vh, 9rem) 1.25rem 3rem;
+  }
+
+  .ground {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+    pointer-events: none;
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 1.4rem 1.4rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(246, 240, 230, 0.94);
+  }
+
+  .where,
+  .lede,
+  .detail,
+  .note,
+  .credit,
+  thead th,
+  th[scope="row"] {
+    color: var(--muted);
+  }
+
+  .where {
+    margin: 0 0 0.35rem;
+    text-align: center;
+    font-size: 0.95rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 2.4rem;
+    font-weight: normal;
+    text-align: center;
+    letter-spacing: 0.01em;
+  }
+
+  .lede {
+    margin: 0.35rem 0 0;
+    text-align: center;
+  }
+
+  section {
+    margin-top: 1.15rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+  }
+
+  h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+    font-weight: normal;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  caption {
+    margin: 0.85rem 0 0.35rem;
+    text-align: left;
+    caption-side: top;
+  }
+
+  h2 + .table-wrap caption {
+    margin-top: 0;
+  }
+
+  .principal {
+    font-size: 1.15rem;
+  }
+
+  .detail {
+    margin-left: 0.45rem;
+  }
+
+  th,
+  td {
+    padding: 0.28rem 0.75rem 0.28rem 0;
+    text-align: left;
+    vertical-align: baseline;
+    border-bottom: 1px solid var(--line);
+    font-weight: normal;
+  }
+
+  thead th {
+    font-size: 0.85rem;
+  }
+
+  th[scope="row"] {
+    width: 38%;
+  }
+
+  .form {
+    font-size: 1.15rem;
+  }
+
+  .note {
+    margin: 1.15rem 0 0;
+    font-size: 0.9rem;
+  }
+
+  .credit {
+    margin: 1.4rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .credit a {
+    color: inherit;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>
