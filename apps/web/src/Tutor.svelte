@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import athena from "./assets/athena-giustiniani.jpg";
   import {
     generateSentence,
     gradeTranslation,
@@ -98,7 +99,23 @@
   }
 </script>
 
-<main>
+<main class="page">
+  <figure class="banner">
+    <img
+      src={athena}
+      width="1132"
+      height="1800"
+      alt="Marble statue of Athena Giustiniani in the Vatican Museums: helmet, spear, aegis, and a snake at her feet."
+    />
+    <figcaption>
+      Athena Giustiniani, Vatican Museums.
+      Photograph:
+      <a href="https://commons.wikimedia.org/wiki/File:Athena_Giustiniani_-_Braccio_Nuovo,_Museo_Chiaramonti_-_Vatican_Museums_-_DSC00910.jpg">Daderot</a>
+      (CC0).
+    </figcaption>
+  </figure>
+
+  <div class="sheet">
   <h1>Sentences</h1>
   <p class="lede">Translate one sentence. Classical Latin; macrons are optional.</p>
 
@@ -203,13 +220,56 @@
       {/if}
     </section>
   {/if}
+  </div>
 </main>
 
 <style>
-  main {
-    max-width: 40rem;
+  .page {
+    display: grid;
+    grid-template-columns: minmax(16rem, 28rem) minmax(22rem, 40rem);
+    gap: 1.75rem 2rem;
+    align-items: start;
+    max-width: 72rem;
     margin: 0 auto;
-    padding: 2rem 1.25rem 4rem;
+    padding: 1.5rem 1.5rem 3rem;
+  }
+
+  .banner {
+    margin: 0;
+  }
+
+  .banner img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #e4e0d8;
+  }
+
+  figcaption {
+    margin-top: 0.55rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  figcaption a {
+    color: inherit;
+  }
+
+  figcaption a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .sheet {
+    min-width: 0;
+    padding-top: 0.35rem;
+  }
+
+  @media (max-width: 860px) {
+    .page {
+      grid-template-columns: 1fr;
+    }
   }
 
   h1 {

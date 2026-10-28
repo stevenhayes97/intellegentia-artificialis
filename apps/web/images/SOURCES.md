@@ -30,6 +30,16 @@ Columns in the Roman Forum, seen through the Arch of Septimius Severus, Rome.
 - Author: Jebulon
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
+## Statues
+
+### `athena-giustiniani.jpg`
+
+Athena Giustiniani, a Roman marble statue of Athena (Minerva), in the Braccio Nuovo of the Museo Chiaramonti, Vatican Museums.
+
+- Source: https://commons.wikimedia.org/wiki/File:Athena_Giustiniani_-_Braccio_Nuovo,_Museo_Chiaramonti_-_Vatican_Museums_-_DSC00910.jpg
+- Author: Daderot
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
 ## Busts
 
 ### `bust-julius-caesar.jpg`
