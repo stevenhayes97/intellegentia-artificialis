@@ -13,15 +13,31 @@
 </script>
 
 <script lang="ts">
+  import { onMount } from "svelte";
   import basilica from "./assets/st-peters-basilica.jpg";
+  import { nextChicagoMidnight, wordOfTheDay } from "./word-of-the-day";
 
   let query = $state("");
+  let noun = $state(wordOfTheDay(new Date()));
 
   function onSearch(event: SubmitEvent) {
     event.preventDefault();
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     location.hash = `search/${encodeURIComponent(query.trim())}`;
   }
+
+  onMount(() => {
+    let timer = 0;
+    const showNext = () => {
+      const now = new Date();
+      noun = wordOfTheDay(now);
+      const wait = nextChicagoMidnight(now).getTime() - now.getTime();
+      timer = window.setTimeout(showNext, Math.max(wait, 1_000));
+    };
+    const wait = nextChicagoMidnight(new Date()).getTime() - Date.now();
+    timer = window.setTimeout(showNext, Math.max(wait, 1_000));
+    return () => window.clearTimeout(timer);
+  });
 </script>
 
 <main class="home">
@@ -37,6 +53,12 @@
   <p class="where">St. Peter's Basilica, Rome</p>
 
   <h1>{greeting.latin} <span>{greeting.english}</span></h1>
+
+  <section class="daily">
+    <h2>Word of the day</h2>
+    <p class="line" lang="la">{noun.nominative} / {noun.genitive} - {noun.declension}</p>
+    <p class="gloss">{noun.definition}</p>
+  </section>
 
   <form onsubmit={onSearch}>
     <label for="lookup">Look up a word</label>
@@ -89,6 +111,8 @@
   .where,
   .credit,
   h1 span,
+  h2,
+  .gloss,
   label {
     color: var(--muted);
   }
@@ -100,7 +124,7 @@
   }
 
   h1 {
-    margin: 0 0 1.35rem;
+    margin: 0 0 1rem;
     font-size: 1.7rem;
     font-weight: normal;
     letter-spacing: 0.01em;
@@ -109,6 +133,26 @@
 
   h1 span {
     font-size: 1rem;
+  }
+
+  .daily {
+    margin: 0 0 1.35rem;
+    text-align: center;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: normal;
+  }
+
+  .line {
+    margin: 0.15rem 0 0;
+    font-size: 1.15rem;
+  }
+
+  .gloss {
+    margin: 0.1rem 0 0;
   }
 
   label {
