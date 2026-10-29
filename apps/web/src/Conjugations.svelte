@@ -1,5 +1,6 @@
 <script lang="ts">
   import bust from "./assets/bust-marcus-aurelius.jpg";
+  import ParadigmTabs from "./ParadigmTabs.svelte";
 
   const PERSONS = ["I", "you (sg.)", "he, she, it", "we", "you (pl.)", "they"] as const;
 
@@ -106,11 +107,11 @@
     <h1>Conjugations</h1>
     <p class="lede">Active indicative of the present, imperfect, and future. Macrons mark long vowels.</p>
 
-    {#each GROUPS as group (group.name)}
-      <section>
-        <h2>{group.name}</h2>
-        {#each group.examples as example (example.principal)}
-          <div class="table-wrap">
+    <ParadigmTabs labels={GROUPS.map((group) => group.name)}>
+      {#snippet children(selected)}
+        {@const group = GROUPS.find((item) => item.name === selected) ?? GROUPS[0]}
+        {#each group.examples as example, index (example.principal)}
+          <div class="table-wrap" class:lead={index === 0}>
             <table>
               <caption>
                 <span class="principal" lang="la">{example.principal}</span>
@@ -125,20 +126,20 @@
                 </tr>
               </thead>
               <tbody>
-                {#each PERSONS as person, index}
+                {#each PERSONS as person, formIndex}
                   <tr>
                     <th scope="row">{person}</th>
-                    <td class="form" lang="la">{example.present[index]}</td>
-                    <td class="form" lang="la">{example.imperfect[index]}</td>
-                    <td class="form" lang="la">{example.future[index]}</td>
+                    <td class="form" lang="la">{example.present[formIndex]}</td>
+                    <td class="form" lang="la">{example.imperfect[formIndex]}</td>
+                    <td class="form" lang="la">{example.future[formIndex]}</td>
                   </tr>
                 {/each}
               </tbody>
             </table>
           </div>
         {/each}
-      </section>
-    {/each}
+      {/snippet}
+    </ParadigmTabs>
 
     <p class="note">amō, moneō, dūcō, capiō, audiō, and sum are in the dictionary.</p>
 
@@ -208,18 +209,6 @@
     text-align: center;
   }
 
-  section {
-    margin-top: 1.15rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--line);
-  }
-
-  h2 {
-    margin: 0 0 0.35rem;
-    font-size: 1.05rem;
-    font-weight: normal;
-  }
-
   .table-wrap {
     overflow-x: auto;
   }
@@ -235,7 +224,7 @@
     caption-side: top;
   }
 
-  h2 + .table-wrap caption {
+  .table-wrap.lead caption {
     margin-top: 0;
   }
 
