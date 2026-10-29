@@ -10,7 +10,7 @@ describe("wordOfTheDay", () => {
     assert.equal(early, late);
     assert.equal(early.nominative, "puella");
     assert.equal(early.genitive, "puellae");
-    assert.equal(early.declension, "1st");
+    assert.equal(early.declension, "I");
     assert.equal(early.definition, "girl");
   });
 

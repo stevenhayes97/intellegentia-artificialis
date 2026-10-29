@@ -15,7 +15,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import basilica from "./assets/st-peters-basilica.jpg";
-  import { nextChicagoMidnight, wordOfTheDay } from "./word-of-the-day";
+  import { DECLENSIONS, nextChicagoMidnight, wordOfTheDay } from "./word-of-the-day";
 
   let query = $state("");
   let noun = $state(wordOfTheDay(new Date()));
@@ -56,7 +56,9 @@
 
   <section class="daily">
     <h2>Word of the day</h2>
-    <p class="line" lang="la">{noun.nominative} / {noun.genitive} - {noun.declension}</p>
+    <p class="line">
+      <span lang="la">{noun.nominative} / {noun.genitive}</span><span class="declension" aria-label={DECLENSIONS[noun.declension]}> · {noun.declension}</span>
+    </p>
     <p class="gloss">{noun.definition}</p>
   </section>
 
@@ -113,6 +115,7 @@
   h1 span,
   h2,
   .gloss,
+  .declension,
   label {
     color: var(--muted);
   }
@@ -149,6 +152,11 @@
   .line {
     margin: 0.15rem 0 0;
     font-size: 1.15rem;
+  }
+
+  .declension {
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
   }
 
   .gloss {

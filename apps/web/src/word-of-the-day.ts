@@ -1,16 +1,26 @@
+export const DECLENSIONS = {
+  I: "First declension",
+  II: "Second declension",
+  III: "Third declension",
+  IV: "Fourth declension",
+  V: "Fifth declension",
+} as const;
+
+export type Declension = keyof typeof DECLENSIONS;
+
 export type DailyNoun = {
   nominative: string;
   genitive: string;
-  declension: "1st" | "2nd" | "3rd" | "4th" | "5th";
+  declension: Declension;
   definition: string;
 };
 
 export const PLACEHOLDER_NOUNS: readonly DailyNoun[] = [
-  { nominative: "puella", genitive: "puellae", declension: "1st", definition: "girl" },
-  { nominative: "amīcus", genitive: "amīcī", declension: "2nd", definition: "friend" },
-  { nominative: "rēx", genitive: "rēgis", declension: "3rd", definition: "king" },
-  { nominative: "manus", genitive: "manūs", declension: "4th", definition: "hand" },
-  { nominative: "diēs", genitive: "diēī", declension: "5th", definition: "day" },
+  { nominative: "puella", genitive: "puellae", declension: "I", definition: "girl" },
+  { nominative: "amīcus", genitive: "amīcī", declension: "II", definition: "friend" },
+  { nominative: "rēx", genitive: "rēgis", declension: "III", definition: "king" },
+  { nominative: "manus", genitive: "manūs", declension: "IV", definition: "hand" },
+  { nominative: "diēs", genitive: "diēī", declension: "V", definition: "day" },
 ];
 
 const CHICAGO = "America/Chicago";
