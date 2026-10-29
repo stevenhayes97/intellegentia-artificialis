@@ -60,6 +60,12 @@
           singular: ["rēx", "rēgis", "rēgī", "rēgem", "rēge", "rēx"],
           plural: ["rēgēs", "rēgum", "rēgibus", "rēgēs", "rēgibus", "rēgēs"],
         },
+        {
+          principal: "corpus, corporis",
+          detail: "neuter · body",
+          singular: ["corpus", "corporis", "corporī", "corpus", "corpore", "corpus"],
+          plural: ["corpora", "corporum", "corporibus", "corpora", "corporibus", "corpora"],
+        },
       ],
     },
     {
@@ -134,7 +140,7 @@
     {/each}
 
     <p class="note">
-      puella, amīcus, bellum, and rēx are in the dictionary. manus and diēs are the usual models
+      puella, amīcus, bellum, rēx, and corpus are in the dictionary. manus and diēs are the usual models
       for the fourth and fifth declensions.
     </p>
 
