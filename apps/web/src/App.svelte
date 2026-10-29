@@ -3,21 +3,33 @@
   import Conjugations from "./Conjugations.svelte";
   import Declensions from "./Declensions.svelte";
   import Dictionary from "./Dictionary.svelte";
+  import SearchResults from "./SearchResults.svelte";
   import Tutor from "./Tutor.svelte";
   import WordDetail from "./WordDetail.svelte";
 
-  type Screen = "dictionary" | "declensions" | "conjugations" | "sentences" | "word";
+  type Screen = "dictionary" | "declensions" | "conjugations" | "sentences" | "word" | "search";
 
-  function readScreen(): Screen {
-    const hash = location.hash.replace(/^#/, "");
-    if (hash === "sentences" || hash === "tutor") return "sentences";
-    if (hash === "word" || hash === "word/puella") return "word";
-    if (hash === "declensions" || hash === "declinations") return "declensions";
-    if (hash === "conjugations" || hash === "conjugation") return "conjugations";
-    return "dictionary";
+  function decodeQuery(value: string): string {
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
   }
 
-  let screen = $state<Screen>(readScreen());
+  function readRoute(): { screen: Screen; query: string } {
+    const hash = location.hash.replace(/^#/, "");
+    if (hash === "sentences" || hash === "tutor") return { screen: "sentences", query: "" };
+    if (hash === "word" || hash === "word/puella") return { screen: "word", query: "" };
+    if (hash === "declensions" || hash === "declinations") return { screen: "declensions", query: "" };
+    if (hash === "conjugations" || hash === "conjugation") return { screen: "conjugations", query: "" };
+    if (hash.startsWith("search/")) return { screen: "search", query: decodeQuery(hash.slice("search/".length)) };
+    return { screen: "dictionary", query: "" };
+  }
+
+  const initialRoute = readRoute();
+  let screen = $state<Screen>(initialRoute.screen);
+  let searchQuery = $state(initialRoute.query);
 
   $effect(() => {
     const titles: Record<Screen, string> = {
@@ -26,16 +38,25 @@
       conjugations: "Conjugations",
       sentences: "Sentences",
       word: "puella",
+      search: "Results",
     };
     document.title = titles[screen];
   });
 
-  function onHashChange() {
-    screen = readScreen();
+  function showTop() {
     window.scrollTo(0, 0);
   }
 
+  function onHashChange() {
+    const route = readRoute();
+    screen = route.screen;
+    searchQuery = route.query;
+    showTop();
+    requestAnimationFrame(() => showTop());
+  }
+
   onMount(() => {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   });
@@ -59,12 +80,18 @@
     <Declensions />
   {:else if screen === "conjugations"}
     <Conjugations />
+  {:else if screen === "search"}
+    <SearchResults query={searchQuery} />
   {:else}
     <Dictionary />
   {/if}
 </div>
 
 <style>
+  .shell {
+    overflow-anchor: none;
+  }
+
   .bar {
     position: relative;
     z-index: 1;
