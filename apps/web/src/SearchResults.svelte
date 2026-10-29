@@ -1,4 +1,5 @@
 <script lang="ts">
+  import colosseum from "./assets/colosseum-rome.jpg";
   import { lookup } from "./dictionary";
 
   let { query }: { query: string } = $props();
@@ -8,7 +9,16 @@
 </script>
 
 <main class="page">
+  <img
+    class="ground"
+    src={colosseum}
+    width="1800"
+    height="1200"
+    alt="The Colosseum in Rome, its arched stone tiers seen from below against a pale sky."
+  />
+
   <article class="card">
+    <p class="where">Colosseum, Rome</p>
     <h1>Results</h1>
     {#if trimmed}
       <p class="lede">{trimmed}</p>
@@ -34,21 +44,42 @@
         </ul>
       {/if}
     </div>
+
+    <p class="credit">
+      Photograph: Colosseum, Rome,
+      <a href="https://commons.wikimedia.org/wiki/File:Exterior_of_the_Colosseum_(1).jpg">Joseolgon</a>
+      (CC BY 4.0).
+    </p>
   </article>
 </main>
 
 <style>
   .page {
-    padding: 2.5rem 1.25rem 3rem;
+    position: relative;
+    min-height: calc(100vh - 3.25rem);
+    padding: clamp(4.5rem, 16vh, 9rem) 1.25rem 3rem;
+  }
+
+  .ground {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 18%;
+    pointer-events: none;
   }
 
   .card {
+    position: relative;
+    z-index: 1;
     max-width: 40rem;
     margin: 0 auto;
     padding: 1.4rem 1.4rem 1.2rem;
     border: 1px solid var(--line);
     border-radius: 8px;
-    background: var(--card);
+    background: rgba(246, 240, 230, 0.94);
   }
 
   h1 {
@@ -59,10 +90,18 @@
     letter-spacing: 0.01em;
   }
 
+  .where,
   .lede,
   .gloss,
-  .empty {
+  .empty,
+  .credit {
     color: var(--muted);
+  }
+
+  .where {
+    margin: 0 0 0.35rem;
+    text-align: center;
+    font-size: 0.95rem;
   }
 
   .lede {
@@ -100,6 +139,16 @@
   .gloss,
   .empty {
     margin: 0.1rem 0 0;
+  }
+
+  .credit {
+    margin: 1.4rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .credit a {
+    color: inherit;
   }
 
   a:focus-visible {
