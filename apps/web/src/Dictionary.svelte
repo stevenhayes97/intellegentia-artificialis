@@ -14,14 +14,13 @@
 
 <script lang="ts">
   import basilica from "./assets/st-peters-basilica.jpg";
-  import { lookup } from "./dictionary";
 
   let query = $state("");
-  let entries = $derived(lookup(query));
-  let searching = $derived(query.trim().length >= 2);
 
   function onSearch(event: SubmitEvent) {
     event.preventDefault();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    location.hash = `search/${encodeURIComponent(query.trim())}`;
   }
 </script>
 
@@ -53,25 +52,6 @@
       <button type="submit">Search</button>
     </div>
   </form>
-
-  <div class="results" aria-live="polite">
-    {#if searching && entries.length === 0}
-      <p class="empty">No entry for that spelling.</p>
-    {:else if entries.length > 0}
-      <ul>
-        {#each entries as entry (entry.lemma)}
-          <li>
-            {#if entry.lemma === "puella"}
-              <a class="lemma" href="#word/puella">{entry.principal}</a>
-            {:else}
-              <p class="lemma">{entry.principal}</p>
-            {/if}
-            <p class="gloss">{entry.part} · {entry.gloss}</p>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </div>
 
   <p class="credit">
     Photograph: St. Peter's Basilica,
@@ -109,8 +89,6 @@
   .where,
   .credit,
   h1 span,
-  .gloss,
-  .empty,
   label {
     color: var(--muted);
   }
@@ -179,38 +157,6 @@
   a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-  }
-
-  .results {
-    min-height: 1.5rem;
-    margin-top: 1rem;
-  }
-
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  li {
-    padding: 0.7rem 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .lemma {
-    margin: 0;
-    font-size: 1.15rem;
-  }
-
-  a.lemma {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-  }
-
-  .gloss,
-  .empty {
-    margin: 0.1rem 0 0;
   }
 
   .credit {
