@@ -1,15 +1,17 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import Declensions from "./Declensions.svelte";
   import Dictionary from "./Dictionary.svelte";
   import Tutor from "./Tutor.svelte";
   import WordDetail from "./WordDetail.svelte";
 
-  type Screen = "dictionary" | "sentences" | "word";
+  type Screen = "dictionary" | "declensions" | "sentences" | "word";
 
   function readScreen(): Screen {
     const hash = location.hash.replace(/^#/, "");
     if (hash === "sentences" || hash === "tutor") return "sentences";
     if (hash === "word" || hash === "word/puella") return "word";
+    if (hash === "declensions" || hash === "declinations") return "declensions";
     return "dictionary";
   }
 
@@ -17,7 +19,13 @@
 
   $effect(() => {
     document.title =
-      screen === "sentences" ? "Sentences" : screen === "word" ? "puella" : "Dictionary";
+      screen === "sentences"
+        ? "Sentences"
+        : screen === "word"
+          ? "puella"
+          : screen === "declensions"
+            ? "Declensions"
+            : "Dictionary";
   });
 
   function onHashChange() {
@@ -35,6 +43,7 @@
   <header class="bar">
     <nav aria-label="Pages">
       <a href="#dictionary" aria-current={screen === "dictionary" ? "page" : undefined}>Dictionary</a>
+      <a href="#declensions" aria-current={screen === "declensions" ? "page" : undefined}>Declensions</a>
       <a href="#sentences" aria-current={screen === "sentences" ? "page" : undefined}>Sentences</a>
     </nav>
   </header>
@@ -43,6 +52,8 @@
     <Tutor />
   {:else if screen === "word"}
     <WordDetail />
+  {:else if screen === "declensions"}
+    <Declensions />
   {:else}
     <Dictionary />
   {/if}
@@ -50,6 +61,8 @@
 
 <style>
   .bar {
+    position: relative;
+    z-index: 1;
     display: flex;
     justify-content: flex-end;
     padding: 0.75rem 1.25rem;
@@ -59,7 +72,9 @@
 
   nav {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem 1.25rem;
   }
 
   a {
