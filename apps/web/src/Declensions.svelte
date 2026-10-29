@@ -1,5 +1,6 @@
 <script lang="ts">
   import mosaic from "./assets/santa-maria-maggiore-apse.jpg";
+  import ParadigmTabs from "./ParadigmTabs.svelte";
 
   const CASES = [
     "Nominative",
@@ -15,6 +16,7 @@
     detail: string;
     singular: readonly string[];
     plural: readonly string[];
+    note?: string;
   };
 
   type Group = {
@@ -57,6 +59,7 @@
         {
           principal: "rēx, rēgis",
           detail: "masculine · king",
+          note: "Feminine nouns of the third declension follow the same pattern.",
           singular: ["rēx", "rēgis", "rēgī", "rēgem", "rēge", "rēx"],
           plural: ["rēgēs", "rēgum", "rēgibus", "rēgēs", "rēgibus", "rēgēs"],
         },
@@ -107,11 +110,11 @@
     <h1>Declensions</h1>
     <p class="lede">Five example paradigms. Macrons mark long vowels.</p>
 
-    {#each GROUPS as group (group.name)}
-      <section>
-        <h2>{group.name}</h2>
-        {#each group.examples as example (example.principal)}
-          <div class="table-wrap">
+    <ParadigmTabs labels={GROUPS.map((group) => group.name)}>
+      {#snippet children(selected)}
+        {@const group = GROUPS.find((item) => item.name === selected) ?? GROUPS[0]}
+        {#each group.examples as example, index (example.principal)}
+          <div class="table-wrap" class:lead={index === 0}>
             <table>
               <caption>
                 <span class="principal" lang="la">{example.principal}</span>
@@ -125,19 +128,22 @@
                 </tr>
               </thead>
               <tbody>
-                {#each CASES as caseName, index}
+                {#each CASES as caseName, formIndex}
                   <tr>
                     <th scope="row">{caseName}</th>
-                    <td class="form" lang="la">{example.singular[index]}</td>
-                    <td class="form" lang="la">{example.plural[index]}</td>
+                    <td class="form" lang="la">{example.singular[formIndex]}</td>
+                    <td class="form" lang="la">{example.plural[formIndex]}</td>
                   </tr>
                 {/each}
               </tbody>
             </table>
+            {#if example.note}
+              <p class="example-note">{example.note}</p>
+            {/if}
           </div>
         {/each}
-      </section>
-    {/each}
+      {/snippet}
+    </ParadigmTabs>
 
     <p class="note">
       puella, amīcus, bellum, rēx, and corpus are in the dictionary. manus and diēs are the usual models
@@ -184,6 +190,7 @@
   .where,
   .lede,
   .detail,
+  .example-note,
   .note,
   .credit,
   thead th,
@@ -210,18 +217,6 @@
     text-align: center;
   }
 
-  section {
-    margin-top: 1.15rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--line);
-  }
-
-  h2 {
-    margin: 0 0 0.35rem;
-    font-size: 1.05rem;
-    font-weight: normal;
-  }
-
   .table-wrap {
     overflow-x: auto;
   }
@@ -237,7 +232,7 @@
     caption-side: top;
   }
 
-  h2 + .table-wrap caption {
+  .table-wrap.lead caption {
     margin-top: 0;
   }
 
@@ -268,6 +263,11 @@
 
   .form {
     font-size: 1.15rem;
+  }
+
+  .example-note {
+    margin: 0.45rem 0 0;
+    font-size: 0.9rem;
   }
 
   .note {
