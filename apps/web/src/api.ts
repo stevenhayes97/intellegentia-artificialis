@@ -35,6 +35,9 @@ export type GradeResult = {
   motto: Motto | null;
 };
 
+const RATE_LIMIT_MESSAGE =
+  "Try again in 60 seconds, since you have reached your current cap.";
+
 const DIFFICULTIES = new Set<Difficulty>(["beginner", "intermediate", "advanced"]);
 const VERDICTS = new Set<Verdict>([
   "correct",
@@ -83,6 +86,10 @@ async function postJson(path: string, body: unknown): Promise<unknown> {
     });
   } catch {
     throw new ApiError("Could not reach the tutor API.");
+  }
+
+  if (response.status === 429) {
+    throw new ApiError(RATE_LIMIT_MESSAGE);
   }
 
   let data: unknown;
