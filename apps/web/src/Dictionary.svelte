@@ -127,7 +127,7 @@
     {#if suggestError}
       <p class="empty">{suggestError}</p>
     {:else if settledQuery === query && query.trim() && matches.length === 0 && !suggesting}
-      <p class="empty">No matches.</p>
+      <p class="empty">No matches among headwords. Submit the search to look through inflected forms.</p>
     {:else if matches.length > 0}
       <ul>
         {#each matches as match (match.key)}
@@ -307,6 +307,7 @@
 
   .empty {
     margin: 0;
+    line-height: 1.45;
   }
 
   input:focus-visible,

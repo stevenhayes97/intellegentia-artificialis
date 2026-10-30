@@ -1,11 +1,36 @@
 <script lang="ts">
   import colosseum from "./assets/colosseum-rome.jpg";
-  import { lookup } from "./dictionary";
+  import { searchWords, type WordMatch } from "./api";
 
   let { query }: { query: string } = $props();
 
   let trimmed = $derived(query.trim());
-  let entries = $derived(lookup(trimmed));
+  let matches = $state<WordMatch[] | null>(null);
+  let error = $state("");
+  let requestId = 0;
+
+  $effect(() => {
+    const current = trimmed;
+    if (current.length < 2) {
+      matches = [];
+      error = "";
+      return;
+    }
+
+    const generation = ++requestId;
+    matches = null;
+    error = "";
+    searchWords(current)
+      .then((result) => {
+        if (generation !== requestId) return;
+        matches = result.matches;
+      })
+      .catch((err: unknown) => {
+        if (generation !== requestId) return;
+        matches = [];
+        error = err instanceof Error ? err.message : "Could not load results.";
+      });
+  });
 </script>
 
 <main class="page">
@@ -27,18 +52,18 @@
     <div class="results" aria-live="polite">
       {#if trimmed.length < 2}
         <p class="empty">Enter at least two letters.</p>
-      {:else if entries.length === 0}
+      {:else if error}
+        <p class="empty">{error}</p>
+      {:else if matches === null}
+        <p class="empty">Looking up that spelling.</p>
+      {:else if matches.length === 0}
         <p class="empty">No entry for that spelling.</p>
       {:else}
         <ul>
-          {#each entries as entry (entry.lemma)}
+          {#each matches as match (match.key)}
             <li>
-              {#if entry.lemma === "puella"}
-                <a class="lemma" href="#word/puella">{entry.principal}</a>
-              {:else}
-                <p class="lemma">{entry.principal}</p>
-              {/if}
-              <p class="gloss">{entry.part} · {entry.gloss}</p>
+              <a class="lemma" lang="la" href="#word/{encodeURIComponent(match.key)}">{match.headword}</a>
+              <p class="gloss">{[match.partOfSpeech, match.gloss].filter(Boolean).join(" · ")}</p>
             </li>
           {/each}
         </ul>
