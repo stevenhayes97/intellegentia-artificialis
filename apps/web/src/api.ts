@@ -267,7 +267,14 @@ export type WordPage = {
 const WORD_CLASSES = new Set<WordClass>(["noun", "verb", "adjective", "other"]);
 
 export async function suggestWords(query: string): Promise<WordSuggestions> {
-  const data = await getJson(`/api/words?q=${encodeURIComponent(query)}`);
+  return readSuggestions(await getJson(`/api/words?q=${encodeURIComponent(query)}`));
+}
+
+export async function searchWords(query: string): Promise<WordSuggestions> {
+  return readSuggestions(await getJson(`/api/search?q=${encodeURIComponent(query)}`));
+}
+
+function readSuggestions(data: unknown): WordSuggestions {
   if (!isRecord(data) || !Array.isArray(data.matches)) {
     throw new ApiError("The dictionary returned no matches.");
   }

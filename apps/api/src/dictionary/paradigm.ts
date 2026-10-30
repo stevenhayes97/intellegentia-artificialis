@@ -175,6 +175,54 @@ function endings(stem: string, suffixes: readonly string[]): string[] {
   return suffixes.map((suffix) => stem + suffix);
 }
 
+const NOUN_CANDIDATES: ReadonlyArray<{
+  lemma: (stem: string) => string | null;
+  suffixes: readonly string[];
+}> = [
+  { lemma: (stem) => `${stem}a`, suffixes: ["arum", "ae", "am", "as", "is", "a"] },
+  { lemma: (stem) => `${stem}us`, suffixes: ["orum", "os", "um", "us", "is", "o", "i", "e"] },
+  { lemma: (stem) => `${stem}um`, suffixes: ["orum", "um", "is", "a", "o", "i"] },
+  { lemma: (stem) => (stem.endsWith("er") ? stem : null), suffixes: ["orum", "os", "um", "is", "o", "i"] },
+];
+
+const VERB_CANDIDATES: ReadonlyArray<{ ending: string; suffixes: readonly string[] }> = [
+  { ending: "o", suffixes: flatEndings(FIRST) },
+  { ending: "eo", suffixes: flatEndings(SECOND) },
+  { ending: "o", suffixes: flatEndings(THIRD) },
+  { ending: "io", suffixes: flatEndings(IO) },
+];
+
+/** Dictionary headwords that could inflect to this form, before the entry is checked. */
+export function lemmaCandidates(form: string): string[] {
+  if (!/^[a-z]+$/.test(form)) return [];
+  const found = new Set<string>();
+  for (const pattern of NOUN_CANDIDATES) {
+    for (const suffix of pattern.suffixes) {
+      if (suffix.length >= form.length || !form.endsWith(suffix)) continue;
+      const lemma = pattern.lemma(form.slice(0, -suffix.length));
+      if (lemma) found.add(lemma);
+    }
+  }
+  for (const pattern of VERB_CANDIDATES) {
+    for (const suffix of pattern.suffixes) {
+      if (suffix.length >= form.length || !form.endsWith(suffix)) continue;
+      found.add(form.slice(0, -suffix.length) + pattern.ending);
+    }
+  }
+  return [...found];
+}
+
+export function tableContains(table: ParadigmTable | null, form: string): boolean {
+  if (!table) return false;
+  return table.rows.some((row) => row.cells.includes(form));
+}
+
+function flatEndings(
+  forms: readonly [readonly string[], readonly string[], readonly string[]],
+): string[] {
+  return [...new Set(forms.flat())];
+}
+
 function conjugate(
   stem: string,
   forms: readonly [readonly string[], readonly string[], readonly string[]],
