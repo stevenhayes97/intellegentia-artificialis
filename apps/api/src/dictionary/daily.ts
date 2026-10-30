@@ -36,6 +36,7 @@ const BARE_ENDINGS = new Set(["ae", "i", "ii", "ei", "e", "a", "us", "is", "es",
 // Skip crude, explicit, or sexual nouns. Ordinary words stay, including body, love (amor), and girl.
 // The dictionary has no content flag, so this is a short list of obvious lemmas.
 const EXCLUDED_LEMMAS = new Set([
+  "adulter",
   "adulterium",
   "cinaedus",
   "concubina",
@@ -51,6 +52,7 @@ const EXCLUDED_LEMMAS = new Set([
   "fututrix",
   "impudicitia",
   "irrumator",
+  "ithyphallus",
   "landica",
   "lena",
   "lenocinium",
