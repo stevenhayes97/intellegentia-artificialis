@@ -4,9 +4,10 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
 import { createApp } from "./app.ts";
+import { SUGGESTION_LIMIT, type SuggestionList } from "./dictionary/suggest.ts";
 import type { SenseNode, WordDetail } from "./dictionary/word.ts";
 
-describe("GET /api/words/:key", () => {
+describe("dictionary word API", () => {
   let server: Server;
   let base: string;
 
@@ -89,6 +90,88 @@ describe("GET /api/words/:key", () => {
     assert.equal(body.table?.rows[0]?.cells[0], "amicus");
   });
 
+  it("returns the first 25 alphabetical matches for a prefix", async () => {
+    const body = await getSuggestions(base, "a");
+    assert.equal(body.query, "a");
+    assert.equal(body.matches.length, SUGGESTION_LIMIT);
+    const keys = body.matches.map((match) => match.key);
+    assert.deepEqual(keys, [...keys].sort(compareKeys));
+    assert.ok(body.matches.every((match) => match.key.toLowerCase().startsWith("a") || match.gloss?.toLowerCase().startsWith("a")));
+  });
+
+  it("returns puella first among puella matches", async () => {
+    const body = await getSuggestions(base, "Pŭella");
+    assert.equal(body.query, "puella");
+    assert.equal(body.matches[0]?.key, "puella");
+    assert.equal(body.matches[0]?.headword, "pŭella");
+    assert.equal(body.matches[0]?.gloss, "girl");
+    assert.ok(body.matches.length <= SUGGESTION_LIMIT);
+  });
+
+  it("returns amicus homonyms in alphabetical order", async () => {
+    const body = await getSuggestions(base, "amicus");
+    assert.deepEqual(
+      body.matches.map((match) => match.key),
+      ["amicus1", "amicus2"],
+    );
+  });
+
+  it("matches an English gloss when no headword starts with the query", async () => {
+    const body = await getSuggestions(base, "girl");
+    const puella = body.matches.find((match) => match.key === "puella");
+    assert.ok(puella);
+    assert.equal(puella.gloss, "girl");
+    const keys = body.matches.map((match) => match.key);
+    assert.deepEqual(keys, [...keys].sort(compareKeys));
+  });
+
+  it("returns no matches for a blank query", async () => {
+    const missing = await getSuggestions(base, "");
+    assert.deepEqual(missing.matches, []);
+    const blank = await fetch(`${base}/api/words`);
+    assert.equal(blank.status, 200);
+    assert.deepEqual(await blank.json(), { ok: true, query: "", matches: [] });
+  });
+
+  it("resolves an inflected noun to its headword", async () => {
+    const body = await getSearch(base, "puellis");
+    const puella = body.matches.find((match) => match.key === "puella");
+    assert.ok(puella);
+    assert.equal(puella.headword, "pŭella");
+    assert.equal(puella.gloss, "girl");
+    assert.ok(body.matches.length <= 10);
+
+    const plural = await getSearch(base, "puellarum");
+    assert.ok(plural.matches.some((match) => match.key === "puella"));
+  });
+
+  it("resolves an inflected verb to its headword", async () => {
+    const body = await getSearch(base, "vident");
+    const video = body.matches.find((match) => match.key === "video");
+    assert.ok(video);
+    assert.equal(video.class, "verb");
+    assert.ok(body.matches.length <= 10);
+
+    const imperfect = await getSearch(base, "videbat");
+    assert.ok(imperfect.matches.some((match) => match.key === "video"));
+
+    const present = await getSearch(base, "amat");
+    assert.ok(present.matches.some((match) => match.key === "amo"));
+  });
+
+  it("returns the headword itself from the results search", async () => {
+    const body = await getSearch(base, "puella");
+    assert.equal(body.query, "puella");
+    assert.ok(body.matches.some((match) => match.key === "puella"));
+    const keys = body.matches.map((match) => match.key);
+    assert.deepEqual(keys, [...keys].sort(compareKeys));
+  });
+
+  it("keeps the recommendation list a prefix match", async () => {
+    const body = await getSuggestions(base, "puellis");
+    assert.equal(body.matches.some((match) => match.key === "puella"), false);
+  });
+
   it("404s an unknown key", async () => {
     const response = await fetch(`${base}/api/words/not-a-word-zz`);
     assert.equal(response.status, 404);
@@ -98,10 +181,30 @@ describe("GET /api/words/:key", () => {
   });
 });
 
+async function getSearch(base: string, query: string): Promise<SuggestionList> {
+  const response = await fetch(`${base}/api/search?q=${encodeURIComponent(query)}`);
+  assert.equal(response.status, 200);
+  return (await response.json()) as SuggestionList;
+}
+
+async function getSuggestions(base: string, query: string): Promise<SuggestionList> {
+  const response = await fetch(`${base}/api/words?q=${encodeURIComponent(query)}`);
+  assert.equal(response.status, 200);
+  return (await response.json()) as SuggestionList;
+}
+
 async function getWord(base: string, key: string): Promise<WordDetail> {
   const response = await fetch(`${base}/api/words/${encodeURIComponent(key)}`);
   assert.equal(response.status, 200);
   return (await response.json()) as WordDetail;
+}
+
+function compareKeys(left: string, right: string): number {
+  const folded = left.toLowerCase().localeCompare(right.toLowerCase());
+  if (folded !== 0) return folded;
+  if (left < right) return -1;
+  if (left > right) return 1;
+  return 0;
 }
 
 function findSense(nodes: SenseNode[], text: string): SenseNode | undefined {

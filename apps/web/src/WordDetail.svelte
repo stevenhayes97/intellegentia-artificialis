@@ -1,9 +1,50 @@
 <script lang="ts">
   import forum from "./assets/forum-romanum-columns.jpg";
-  import { findEntry } from "./dictionary";
+  import { ApiError, fetchWord, type SenseNode, type WordPage } from "./api";
 
-  const entry = findEntry("puella");
+  let { wordKey }: { wordKey: string } = $props();
+
+  let page = $state<WordPage | null>(null);
+  let error = $state("");
+  let loading = $state(true);
+
+  $effect(() => {
+    const key = wordKey;
+    let cancelled = false;
+    loading = true;
+    error = "";
+    page = null;
+    fetchWord(key)
+      .then((result) => {
+        if (cancelled) return;
+        page = result;
+        loading = false;
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        error = err instanceof ApiError ? err.message : "Could not load that word.";
+        loading = false;
+      });
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  const longerDefinitions = $derived(page?.customDefinition.filter((item) => item.rank > 1) ?? []);
 </script>
+
+{#snippet senseList(nodes: SenseNode[])}
+  <ul class="senses">
+    {#each nodes as node (node.path)}
+      <li>
+        <p>{node.text}</p>
+        {#if node.children.length > 0}
+          {@render senseList(node.children)}
+        {/if}
+      </li>
+    {/each}
+  </ul>
+{/snippet}
 
 <main class="detail">
   <img
@@ -14,40 +55,85 @@
     alt="Columns in the Roman Forum, seen through the Arch of Septimius Severus."
   />
 
-  {#if entry}
-    <article class="card">
-      <p class="where">Roman Forum, Rome</p>
-      <h1>{entry.lemma}</h1>
-      <p class="principal">{entry.principal}</p>
-      <p class="meta">{entry.part}</p>
-      <p class="def">{entry.gloss}</p>
-
-      <section>
-        <h2>Forms <span>Placeholder</span></h2>
-        <ul>
-          <li><span class="form">puella</span> nominative singular</li>
-          <li><span class="form">puellam</span> accusative singular</li>
-        </ul>
-        <p class="note">
-          These forms are placeholders, not from the dictionary. A full example is on the
-          <a href="#declensions">declension table</a>.
-        </p>
-      </section>
-
-      <section>
-        <h2>Example <span>Placeholder</span></h2>
-        <p class="latin">Puella in foro stat.</p>
-        <p class="english">The girl stands in the forum.</p>
-        <p class="note">This line is a placeholder, not from the dictionary.</p>
-      </section>
-
-      <p class="credit">
-        Photograph: Roman Forum, through the Arch of Septimius Severus,
-        <a href="https://commons.wikimedia.org/wiki/File:Forum_Romanum_through_Arch_of_Septimius_Severus_Forum_Romanum_Rome.jpg">Jebulon</a>
-        (CC0).
+  <article class="card">
+    <p class="where">Roman Forum, Rome</p>
+    {#if loading}
+      <p class="note">Looking up that word.</p>
+    {:else if error}
+      <p class="note">{error}</p>
+    {:else if page}
+      <h1 lang="la">{page.word.headword}</h1>
+      {#if page.word.principal}
+        <p class="principal" lang="la">{page.word.principal}</p>
+      {/if}
+      <p class="meta">
+        {page.word.class}
+        {#if page.word.gender}· {page.word.gender}{/if}
+        {#if page.word.declension}· declension {page.word.declension}{/if}
+        {#if page.word.conjugation}· conjugation {page.word.conjugation}{/if}
       </p>
-    </article>
-  {/if}
+      {#if page.word.gloss}
+        <p class="def">{page.word.gloss}</p>
+      {/if}
+
+      {#if page.table}
+        <section>
+          <h2>{page.table.kind === "declension" ? "Declension" : "Conjugation"}</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  {#each page.table.columns as column}
+                    <th scope="col">{column}</th>
+                  {/each}
+                </tr>
+              </thead>
+              <tbody>
+                {#each page.table.rows as row}
+                  <tr>
+                    <th scope="row">{row.label}</th>
+                    {#each row.cells as cell}
+                      <td lang="la">{cell}</td>
+                    {/each}
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {/if}
+
+      {#if longerDefinitions.length > 0}
+        <section>
+          <h2>Definition</h2>
+          {#each longerDefinitions as item (item.rank)}
+            <p class="sense">{item.text}</p>
+          {/each}
+        </section>
+      {/if}
+
+      {#if page.customSentence}
+        <section>
+          <h2>Sentence</h2>
+          <p class="latin" lang="la">{page.customSentence.latin}</p>
+          <p class="english">{page.customSentence.english}</p>
+        </section>
+      {/if}
+
+      {#if page.lewisShort.length > 0}
+        <section>
+          <h2>Lewis &amp; Short</h2>
+          {@render senseList(page.lewisShort)}
+        </section>
+      {/if}
+    {/if}
+
+    <p class="credit">
+      Photograph: Roman Forum, through the Arch of Septimius Severus,
+      <a href="https://commons.wikimedia.org/wiki/File:Forum_Romanum_through_Arch_of_Septimius_Severus_Forum_Romanum_Rome.jpg">Jebulon</a>
+      (CC0).
+    </p>
+  </article>
 </main>
 
 <style>
@@ -81,7 +167,7 @@
   .note,
   .english,
   .credit,
-  h2 span {
+  .senses {
     color: var(--muted);
   }
 
@@ -123,43 +209,54 @@
     font-weight: normal;
   }
 
-  h2 span {
-    margin-left: 0.4rem;
-    font-size: 0.8rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+  .table-wrap {
+    overflow-x: auto;
   }
 
-  ul {
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  th,
+  td {
+    padding: 0.2rem 0.45rem 0.2rem 0;
+    text-align: left;
+    font-weight: normal;
+  }
+
+  .latin {
     margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .english,
+  .note,
+  .sense {
+    margin: 0.2rem 0 0;
+  }
+
+  .sense + .sense {
+    margin-top: 0.55rem;
+  }
+
+  .senses {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .senses ul {
+    margin: 0.2rem 0 0.2rem 1rem;
     padding: 0;
     list-style: none;
   }
 
-  li {
-    margin: 0.2rem 0;
-  }
-
-  .form,
-  .latin {
-    font-size: 1.15rem;
-  }
-
-  .latin {
-    margin: 0;
-  }
-
-  .english,
-  .note {
-    margin: 0.2rem 0 0;
-  }
-
-  .note {
-    font-size: 0.9rem;
-  }
-
-  .note a {
-    color: var(--accent);
+  .senses p {
+    margin: 0.35rem 0 0;
   }
 
   .credit {

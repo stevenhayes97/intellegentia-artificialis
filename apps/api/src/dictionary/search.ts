@@ -1,0 +1,97 @@
+import { dictionaryDb } from "./db.ts";
+import { displayHeadword, lemmaFromKey, normalizeSearch } from "./latin.ts";
+import {
+  classifyPart,
+  conjugationTable,
+  declensionTable,
+  lemmaCandidates,
+  parseVerbHeader,
+  tableContains,
+} from "./paradigm.ts";
+import { SUGGESTION_LIMIT, type SuggestionList, type WordSuggestion } from "./suggest.ts";
+
+const byLemma = dictionaryDb.prepare(`
+  SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
+         e.declension, e.gender, e.main_notes, g.definition AS gloss
+  FROM entries e
+  LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
+  WHERE e.entry_key = ? COLLATE NOCASE
+     OR e.entry_key GLOB ?
+`);
+
+const byGloss = dictionaryDb.prepare(`
+  SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
+         e.declension, e.gender, e.main_notes, g.definition AS gloss
+  FROM entries e
+  JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
+  WHERE g.definition = ? COLLATE NOCASE
+`);
+
+type EntryRow = {
+  entry_key: string;
+  title_orthography: string | null;
+  part_of_speech: string | null;
+  title_genitive: string | null;
+  declension: number | null;
+  gender: string | null;
+  main_notes: string | null;
+  gloss: string | null;
+};
+
+export function searchForms(rawQuery: string): SuggestionList {
+  const form = normalizeSearch(rawQuery);
+  if (!form) return { ok: true, query: "", matches: [] };
+
+  const found = new Map<string, WordSuggestion>();
+  for (const row of byGloss.all(form) as EntryRow[]) {
+    found.set(row.entry_key, toMatch(row));
+  }
+  for (const lemma of [form, ...lemmaCandidates(form)]) {
+    const glob = `${lemma}[0-9]*`;
+    for (const row of byLemma.all(lemma, glob) as EntryRow[]) {
+      if (found.has(row.entry_key) || !producesForm(row, form)) continue;
+      found.set(row.entry_key, toMatch(row));
+    }
+  }
+
+  const matches = [...found.values()].sort((left, right) => compareKeys(left.key, right.key));
+  return { ok: true, query: form, matches: matches.slice(0, SUGGESTION_LIMIT) };
+}
+
+function producesForm(row: EntryRow, form: string): boolean {
+  if (lemmaFromKey(row.entry_key) === form) return true;
+  const orthography = row.title_orthography?.trim() ?? "";
+  if (orthography && normalizeSearch(orthography) === form) return true;
+
+  const className = classifyPart(row.part_of_speech);
+  const table =
+    className === "verb"
+      ? conjugationTable(parseVerbHeader(row.main_notes, row.entry_key))
+      : declensionTable({
+          className,
+          declension: typeof row.declension === "number" ? row.declension : null,
+          gender: row.gender,
+          orthography: row.title_orthography,
+          genitive: row.title_genitive,
+        });
+  return tableContains(table, form);
+}
+
+function toMatch(row: EntryRow): WordSuggestion {
+  const partOfSpeech = row.part_of_speech?.trim() || null;
+  return {
+    key: row.entry_key,
+    headword: displayHeadword(row.entry_key, row.title_orthography),
+    partOfSpeech,
+    class: classifyPart(partOfSpeech),
+    gloss: row.gloss?.trim() || null,
+  };
+}
+
+function compareKeys(left: string, right: string): number {
+  const folded = left.toLowerCase().localeCompare(right.toLowerCase());
+  if (folded !== 0) return folded;
+  if (left < right) return -1;
+  if (left > right) return 1;
+  return 0;
+}

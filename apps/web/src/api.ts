@@ -79,16 +79,38 @@ function errorMessage(data: unknown, fallback: string): string {
   return message || fallback;
 }
 
+async function getJson(path: string): Promise<unknown> {
+  return requestJson(
+    path,
+    { method: "GET" },
+    "Could not reach the dictionary.",
+    "The dictionary returned a response that was not JSON.",
+  );
+}
+
 async function postJson(path: string, body: unknown): Promise<unknown> {
-  let response: Response;
-  try {
-    response = await fetch(`${apiBase()}${path}`, {
+  return requestJson(
+    path,
+    {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    });
+    },
+    "Could not reach the tutor API.",
+  );
+}
+
+async function requestJson(
+  path: string,
+  init: RequestInit,
+  offlineMessage: string,
+  invalidMessage = "The tutor API returned a response that was not JSON.",
+): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase()}${path}`, init);
   } catch {
-    throw new ApiError("Could not reach the tutor API.");
+    throw new ApiError(offlineMessage);
   }
 
   if (response.status === 429) {
@@ -99,7 +121,7 @@ async function postJson(path: string, body: unknown): Promise<unknown> {
   try {
     data = await response.json();
   } catch {
-    throw new ApiError("The tutor API returned a response that was not JSON.");
+    throw new ApiError(invalidMessage);
   }
 
   if (!response.ok || (isRecord(data) && data.ok === false)) {
@@ -239,4 +261,146 @@ export async function gradeTranslation(input: {
     throw new ApiError("The tutor API returned a grade the page could not read.");
   }
   return grade;
+}
+
+export type WordClass = "noun" | "verb" | "adjective" | "other";
+
+export type WordMatch = {
+  key: string;
+  headword: string;
+  partOfSpeech: string | null;
+  class: WordClass;
+  gloss: string | null;
+};
+
+export type WordSuggestions = {
+  query: string;
+  matches: WordMatch[];
+};
+
+export type SenseNode = {
+  path: string;
+  text: string;
+  children: SenseNode[];
+};
+
+export type WordTable = {
+  kind: "declension" | "conjugation";
+  columns: string[];
+  rows: Array<{ label: string; cells: string[] }>;
+};
+
+export type WordPage = {
+  word: {
+    key: string;
+    headword: string;
+    principal: string | null;
+    partOfSpeech: string | null;
+    class: WordClass;
+    gender: string | null;
+    declension: number | null;
+    conjugation: number | null;
+    gloss: string | null;
+  };
+  table: WordTable | null;
+  customDefinition: Array<{ rank: number; text: string }>;
+  customSentence: { latin: string; english: string } | null;
+  lewisShort: SenseNode[];
+};
+
+const WORD_CLASSES = new Set<WordClass>(["noun", "verb", "adjective", "other"]);
+
+export async function suggestWords(query: string): Promise<WordSuggestions> {
+  return readSuggestions(await getJson(`/api/words?q=${encodeURIComponent(query)}`));
+}
+
+export async function searchWords(query: string): Promise<WordSuggestions> {
+  return readSuggestions(await getJson(`/api/search?q=${encodeURIComponent(query)}`));
+}
+
+function readSuggestions(data: unknown): WordSuggestions {
+  if (!isRecord(data) || !Array.isArray(data.matches)) {
+    throw new ApiError("The dictionary returned no matches.");
+  }
+  return {
+    query: typeof data.query === "string" ? data.query : "",
+    matches: data.matches.flatMap(readMatch),
+  };
+}
+
+export async function fetchWord(key: string): Promise<WordPage> {
+  const data = await getJson(`/api/words/${encodeURIComponent(key)}`);
+  const page = readWordPage(data);
+  if (!page) throw new ApiError("The dictionary returned a word the page could not read.");
+  return page;
+}
+
+function readMatch(value: unknown): WordMatch[] {
+  if (!isRecord(value)) return [];
+  if (typeof value.key !== "string" || typeof value.headword !== "string") return [];
+  if (typeof value.class !== "string" || !WORD_CLASSES.has(value.class as WordClass)) return [];
+  return [{
+    key: value.key,
+    headword: value.headword,
+    partOfSpeech: typeof value.partOfSpeech === "string" ? value.partOfSpeech : null,
+    class: value.class as WordClass,
+    gloss: typeof value.gloss === "string" ? value.gloss : null,
+  }];
+}
+
+function readWordPage(value: unknown): WordPage | null {
+  if (!isRecord(value) || !isRecord(value.word)) return null;
+  const word = value.word;
+  if (typeof word.key !== "string" || typeof word.headword !== "string") return null;
+  if (typeof word.class !== "string" || !WORD_CLASSES.has(word.class as WordClass)) return null;
+  return {
+    word: {
+      key: word.key,
+      headword: word.headword,
+      principal: typeof word.principal === "string" ? word.principal : null,
+      partOfSpeech: typeof word.partOfSpeech === "string" ? word.partOfSpeech : null,
+      class: word.class as WordClass,
+      gender: typeof word.gender === "string" ? word.gender : null,
+      declension: typeof word.declension === "number" ? word.declension : null,
+      conjugation: typeof word.conjugation === "number" ? word.conjugation : null,
+      gloss: typeof word.gloss === "string" ? word.gloss : null,
+    },
+    table: readTable(value.table),
+    customDefinition: readDefinitions(value.customDefinition),
+    customSentence: readSentencePair(value.customSentence),
+    lewisShort: readSenses(value.lewisShort),
+  };
+}
+
+function readTable(value: unknown): WordTable | null {
+  if (!isRecord(value) || (value.kind !== "declension" && value.kind !== "conjugation")) return null;
+  if (!Array.isArray(value.columns) || !Array.isArray(value.rows)) return null;
+  const columns = value.columns.filter((item): item is string => typeof item === "string");
+  const rows = value.rows.flatMap((row) => {
+    if (!isRecord(row) || typeof row.label !== "string" || !Array.isArray(row.cells)) return [];
+    const cells = row.cells.filter((cell): cell is string => typeof cell === "string");
+    return [{ label: row.label, cells }];
+  });
+  return { kind: value.kind, columns, rows };
+}
+
+function readDefinitions(value: unknown): Array<{ rank: number; text: string }> {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!isRecord(item) || typeof item.rank !== "number" || typeof item.text !== "string") return [];
+    return [{ rank: item.rank, text: item.text }];
+  });
+}
+
+function readSentencePair(value: unknown): { latin: string; english: string } | null {
+  if (!isRecord(value) || typeof value.latin !== "string" || typeof value.english !== "string") return null;
+  return { latin: value.latin, english: value.english };
+}
+
+function readSenses(value: unknown): SenseNode[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!isRecord(item) || typeof item.path !== "string" || typeof item.text !== "string") return [];
+    return [{ path: item.path, text: item.text, children: readSenses(item.children) }];
+  });
 }
