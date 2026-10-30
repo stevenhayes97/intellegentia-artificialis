@@ -150,7 +150,9 @@ describe("dictionary word API", () => {
     const video = body.matches.find((match) => match.key === "video");
     assert.ok(video);
     assert.equal(video.class, "verb");
-    assert.ok(body.matches.length <= 10);
+    // Form hits lead; definitions containing "vident" ("evident", "provident") trail them.
+    assert.equal(body.matches[0]?.key, "video");
+    assert.ok(body.matches.length <= SUGGESTION_LIMIT);
 
     const imperfect = await getSearch(base, "videbat");
     assert.ok(imperfect.matches.some((match) => match.key === "video"));
@@ -162,9 +164,40 @@ describe("dictionary word API", () => {
   it("returns the headword itself from the results search", async () => {
     const body = await getSearch(base, "puella");
     assert.equal(body.query, "puella");
-    assert.ok(body.matches.some((match) => match.key === "puella"));
+    assert.equal(body.matches[0]?.key, "puella");
+  });
+
+  it("orders English definition matches by rank, then alphabetically", async () => {
+    const body = await getSearch(base, "girl");
     const keys = body.matches.map((match) => match.key);
-    assert.deepEqual(keys, [...keys].sort(compareKeys));
+    // Rank-1 "girl"/"girlish" entries come first, alphabetical among themselves.
+    assert.deepEqual(keys.slice(0, 5), ["adulescentula", "muliercula", "puella", "puellaris", "puera"]);
+    // bellus matches only at rank 3 ("bella puella, a pretty girl"), so it follows every rank-1 hit
+    // even though it sorts before them alphabetically.
+    assert.ok(keys.indexOf("bellus") > keys.indexOf("puera"));
+    assert.ok(body.matches.length <= SUGGESTION_LIMIT);
+  });
+
+  it("matches English anywhere in a lower-ranked definition, ignoring case", async () => {
+    const body = await getSearch(base, "Seize The Day");
+    assert.ok(body.matches.some((match) => match.key === "carpo"));
+    assert.deepEqual(body.matches, (await getSearch(base, "seize the day")).matches);
+  });
+
+  it("keeps spaces in a multi-word English query", async () => {
+    const body = await getSearch(base, "young girl");
+    assert.deepEqual(
+      body.matches.map((match) => match.key),
+      ["adulescentula", "juvenculus"],
+    );
+  });
+
+  it("lists Latin form hits before English definition hits", async () => {
+    const body = await getSearch(base, "puella");
+    const keys = body.matches.map((match) => match.key);
+    assert.equal(keys[0], "puella");
+    // bellus, biceps, and rarus mention "puella" inside an English definition.
+    assert.ok(keys.includes("bellus"));
   });
 
   it("keeps the recommendation list a prefix match", async () => {
