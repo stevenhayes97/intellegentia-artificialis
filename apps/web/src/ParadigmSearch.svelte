@@ -141,24 +141,31 @@
   input {
     flex: 1 1 14rem;
     min-width: 0;
-    padding: 0 0.7rem;
+    padding: 0 0.8rem;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--radius);
     background: var(--card);
     color: var(--ink);
   }
 
+  input:focus-visible {
+    border-color: var(--accent);
+  }
+
   button {
-    padding: 0 1rem;
+    padding: 0 1.2rem;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius);
     background: var(--accent);
     color: #fffdf8;
+    font-family: var(--display);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
     cursor: pointer;
   }
 
   button:hover {
-    background: #582f22;
+    background: var(--accent-dark);
   }
 
   .message {
@@ -171,9 +178,10 @@
     max-height: calc(100vh - 2rem);
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius);
     background: var(--card);
     color: var(--ink);
+    box-shadow: var(--shadow);
   }
 
   dialog::backdrop {
@@ -181,15 +189,16 @@
   }
 
   .sheet {
-    padding: 1.2rem 1.3rem 1.1rem;
+    padding: 1.5rem 1.6rem 1.3rem;
     overflow: auto;
     max-height: calc(100vh - 2rem);
+    outline: 1px solid var(--line);
+    outline-offset: -5px;
   }
 
   h2 {
     margin: 0;
     font-size: 2rem;
-    font-weight: normal;
     text-align: center;
   }
 
@@ -201,7 +210,7 @@
 
   .table-wrap {
     overflow-x: auto;
-    margin-top: 0.8rem;
+    margin-top: 1rem;
   }
 
   table {
@@ -211,7 +220,7 @@
 
   th,
   td {
-    padding: 0.28rem 0.75rem 0.28rem 0;
+    padding: 0.32rem 0.75rem 0.32rem 0;
     text-align: left;
     vertical-align: baseline;
     border-bottom: 1px solid var(--line);
@@ -220,7 +229,16 @@
   }
 
   thead th {
-    font-size: 0.85rem;
+    padding-bottom: 0.4rem;
+    border-bottom-color: var(--rule);
+    font-family: var(--display);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom-color: var(--rule);
   }
 
   td {
@@ -228,7 +246,7 @@
   }
 
   .close {
-    margin-top: 1rem;
+    margin-top: 1.1rem;
   }
 
   input:focus-visible,

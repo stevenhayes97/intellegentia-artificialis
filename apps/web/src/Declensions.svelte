@@ -185,10 +185,13 @@
     z-index: 1;
     max-width: 42rem;
     margin: 0 auto;
-    padding: 1.4rem 1.4rem 1.2rem;
+    padding: 1.7rem 1.75rem 1.3rem;
     border: 1px solid var(--line);
-    border-radius: 8px;
-    background: rgba(246, 240, 230, 0.94);
+    border-radius: var(--radius);
+    outline: 1px solid var(--line);
+    outline-offset: -5px;
+    background: var(--sheet);
+    box-shadow: var(--shadow);
   }
 
   .where,
@@ -204,22 +207,31 @@
   }
 
   .where {
-    margin: 0 0 0.35rem;
+    margin: 0 0 0.5rem;
     text-align: center;
-    font-size: 0.95rem;
+    font-family: var(--display);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
   }
 
   h1 {
     margin: 0;
-    font-size: 2.4rem;
-    font-weight: normal;
+    font-size: clamp(1.9rem, 6.5vw, 2.4rem);
     text-align: center;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.05em;
   }
 
   .lede {
-    margin: 0.35rem 0 0;
+    margin: 0.4rem 0 0;
     text-align: center;
+  }
+
+  .lede::after {
+    content: "";
+    display: block;
+    width: 4rem;
+    margin: 1rem auto 0;
+    border-top: 1px solid var(--rule);
   }
 
   .table-wrap {
@@ -243,7 +255,9 @@
 
   .kicker {
     display: block;
-    font-size: 0.8rem;
+    font-family: var(--display);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
   }
 
   .principal {
@@ -256,7 +270,7 @@
 
   th,
   td {
-    padding: 0.28rem 0.75rem 0.28rem 0;
+    padding: 0.32rem 0.75rem 0.32rem 0;
     text-align: left;
     vertical-align: baseline;
     border-bottom: 1px solid var(--line);
@@ -264,7 +278,16 @@
   }
 
   thead th {
-    font-size: 0.85rem;
+    padding-bottom: 0.4rem;
+    border-bottom-color: var(--rule);
+    font-family: var(--display);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom-color: var(--rule);
   }
 
   th[scope="row"] {
@@ -287,6 +310,8 @@
 
   .credit {
     margin: 1.4rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
     font-size: 0.85rem;
     line-height: 1.45;
   }

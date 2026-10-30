@@ -5,9 +5,16 @@
   --paper: #f6f0e6;
   --card: #fffdf8;
   --line: #d7cbb8;
+  --rule: #b7a78c;
   --accent: #6b3a2a;
+  --accent-dark: #582f22;
   --ok: #21543a;
   --bad: #8a2a22;
+  --sheet: rgba(246, 240, 230, 0.95);
+  --radius: 3px;
+  --shadow: 0 1.5rem 3rem -1.75rem rgba(36, 28, 20, 0.55);
+  --text: "Libre Caslon Display", Georgia, "Times New Roman", serif;
+  --display: Cinzel, Georgia, "Times New Roman", serif;
 }
 
 * {
@@ -16,9 +23,11 @@
 
 body {
   margin: 0;
-  font: 18px/1.5 "Libre Caslon Display", Georgia, "Times New Roman", serif;
+  font: 18px/1.5 var(--text);
   color: var(--ink);
   background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 h1,
@@ -27,7 +36,9 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: Cinzel, Georgia, "Times New Roman", serif;
+  font-family: var(--display);
+  font-weight: normal;
+  letter-spacing: 0.04em;
 }
 
 button,
@@ -35,4 +46,8 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+::selection {
+  background: #e7d9c2;
 }

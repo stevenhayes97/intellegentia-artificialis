@@ -236,18 +236,26 @@
 
   .banner {
     margin: 0;
+    padding: 0.5rem 0.5rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
   }
 
   .banner img {
     display: block;
     width: 100%;
     height: auto;
+    border: 1px solid var(--line);
     background: #e4e0d8;
   }
 
   figcaption {
-    margin-top: 0.55rem;
+    margin-top: 0.7rem;
+    padding: 0 0.25rem;
     color: var(--muted);
+    text-align: center;
     font-size: 0.85rem;
     line-height: 1.45;
   }
@@ -275,7 +283,7 @@
   h1 {
     margin: 0 0 0.25rem;
     font-size: 2rem;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.05em;
   }
 
   h2 {
@@ -292,12 +300,20 @@
 
   .lede {
     margin: 0 0 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
   }
 
   .kicker,
   .gloss {
     margin: 0;
     font-size: 0.95rem;
+  }
+
+  .kicker {
+    font-family: var(--display);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
   }
 
   label {
@@ -315,9 +331,9 @@
   select,
   textarea {
     width: 100%;
-    padding: 0.55rem 0.7rem;
+    padding: 0.55rem 0.8rem;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--radius);
     background: var(--card);
     color: var(--ink);
   }
@@ -325,6 +341,11 @@
   textarea {
     min-height: 7rem;
     resize: vertical;
+  }
+
+  select:focus-visible,
+  textarea:focus-visible {
+    border-color: var(--accent);
   }
 
   button:focus-visible,
@@ -346,12 +367,21 @@
   }
 
   button {
-    padding: 0.55rem 1rem;
-    border: 0;
-    border-radius: 6px;
+    min-height: 2.75rem;
+    padding: 0 1.2rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
     background: var(--accent);
     color: #fffdf8;
+    font-family: var(--display);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
     cursor: pointer;
+  }
+
+  button:hover:not(:disabled) {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
   }
 
   button:disabled {
@@ -362,7 +392,11 @@
   button.secondary {
     background: transparent;
     color: var(--accent);
-    border: 1px solid var(--accent);
+  }
+
+  button.secondary:hover:not(:disabled) {
+    background: var(--accent);
+    color: #fffdf8;
   }
 
   .actions {
@@ -376,18 +410,20 @@
   .result {
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 1rem 1.1rem;
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
     overflow-wrap: break-word;
   }
 
   .sentence {
     margin: 1rem 0;
+    text-align: center;
   }
 
   .source {
-    margin: 0.35rem 0 0;
+    margin: 0.5rem 0 0;
     font-size: 1.35rem;
+    line-height: 1.4;
   }
 
   .status {

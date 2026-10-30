@@ -96,28 +96,36 @@
     position: relative;
     z-index: 1;
     display: flex;
-    justify-content: flex-end;
-    padding: 0.75rem 1.25rem;
-    border-bottom: 1px solid var(--line);
+    justify-content: center;
+    padding: 0.85rem 1.25rem 0.7rem;
+    border-bottom: 3px double var(--line);
     background: var(--paper);
   }
 
   nav {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.75rem 1.25rem;
+    justify-content: center;
+    gap: 0.5rem 2.25rem;
+    font-family: var(--display);
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
   }
 
   a {
+    padding-bottom: 0.1rem;
+    border-bottom: 1px solid transparent;
     color: var(--accent);
     text-decoration: none;
   }
 
+  a:hover {
+    color: var(--ink);
+  }
+
   a[aria-current="page"] {
     color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    border-bottom-color: var(--ink);
   }
 
   a:focus-visible {

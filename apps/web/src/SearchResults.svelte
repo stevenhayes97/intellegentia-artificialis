@@ -101,18 +101,20 @@
     z-index: 1;
     max-width: 40rem;
     margin: 0 auto;
-    padding: 1.4rem 1.4rem 1.2rem;
+    padding: 1.7rem 1.75rem 1.3rem;
     border: 1px solid var(--line);
-    border-radius: 8px;
-    background: rgba(246, 240, 230, 0.94);
+    border-radius: var(--radius);
+    outline: 1px solid var(--line);
+    outline-offset: -5px;
+    background: var(--sheet);
+    box-shadow: var(--shadow);
   }
 
   h1 {
     margin: 0;
-    font-size: 2.4rem;
-    font-weight: normal;
+    font-size: clamp(1.9rem, 6.5vw, 2.4rem);
     text-align: center;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.05em;
   }
 
   .where,
@@ -124,19 +126,30 @@
   }
 
   .where {
-    margin: 0 0 0.35rem;
+    margin: 0 0 0.5rem;
     text-align: center;
-    font-size: 0.95rem;
+    font-family: var(--display);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
   }
 
   .lede {
-    margin: 0.35rem 0 0;
+    margin: 0.4rem 0 0;
     text-align: center;
+    font-size: 1.15rem;
     overflow-wrap: anywhere;
   }
 
+  .lede::after {
+    content: "";
+    display: block;
+    width: 4rem;
+    margin: 1rem auto 0;
+    border-top: 1px solid var(--rule);
+  }
+
   .results {
-    margin-top: 1rem;
+    margin-top: 1.25rem;
   }
 
   ul {
@@ -158,7 +171,14 @@
   a.lemma {
     color: var(--accent);
     text-decoration: underline;
-    text-underline-offset: 0.15em;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.2em;
+  }
+
+  a.lemma:hover {
+    color: var(--ink);
+    text-decoration-color: var(--ink);
   }
 
   .gloss,
@@ -166,8 +186,14 @@
     margin: 0.1rem 0 0;
   }
 
+  .empty {
+    text-align: center;
+  }
+
   .credit {
-    margin: 1.4rem 0 0;
+    margin: 1.6rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
     font-size: 0.85rem;
     line-height: 1.45;
   }
