@@ -200,7 +200,12 @@ const NOUN_CANDIDATES: ReadonlyArray<{
   { lemma: (stem) => `${stem}a`, suffixes: ["arum", "ae", "am", "as", "is", "a"] },
   { lemma: (stem) => `${stem}us`, suffixes: ["orum", "os", "um", "us", "is", "o", "i", "e"] },
   { lemma: (stem) => `${stem}um`, suffixes: ["orum", "um", "is", "a", "o", "i"] },
-  { lemma: (stem) => (stem.endsWith("er") ? stem : null), suffixes: ["orum", "os", "um", "is", "o", "i"] },
+  { lemma: (stem) => (stem.endsWith("er") || stem.endsWith("ir") ? stem : null), suffixes: ["orum", "os", "um", "is", "o", "i"] },
+  // magistr-os -> magister, agr-os -> ager: the e drops out of the oblique stem.
+  {
+    lemma: (stem) => (stem.length > 2 && /[^ei]r$/.test(stem) ? `${stem.slice(0, -1)}er` : null),
+    suffixes: ["orum", "os", "um", "is", "o", "i"],
+  },
 ];
 
 const VERB_CANDIDATES: ReadonlyArray<{ ending: string; suffixes: readonly string[] }> = [

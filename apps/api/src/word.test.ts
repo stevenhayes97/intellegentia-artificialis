@@ -86,6 +86,35 @@ describe("dictionary word API", () => {
     assert.deepEqual(rows.Vocative, ["puer", "pueri"]);
   });
 
+  it("returns nouns the converter had filed under other parts of speech", async () => {
+    const magister = await getWord(base, "magister");
+    assert.equal(magister.word.class, "noun");
+    assert.equal(magister.word.principal, "măgister, tri");
+    assert.equal(magister.word.declension, 2);
+    const genitive = magister.table?.rows.find((row) => row.label === "Genitive");
+    assert.deepEqual(genitive?.cells, ["magistri", "magistrorum"]);
+
+    const dominus = await getWord(base, "dominus");
+    assert.equal(dominus.word.class, "noun");
+    assert.equal(dominus.word.gloss, "master");
+    assert.equal(dominus.table?.rows[0]?.cells[0], "dominus");
+
+    const roma = await getWord(base, "Roma");
+    assert.equal(roma.word.class, "noun");
+    assert.equal(roma.word.partOfSpeech, "noun");
+    assert.equal(roma.word.principal, "Rōma, ae");
+    assert.equal(roma.word.gender, "F");
+
+    const rex = await getWord(base, "rex1");
+    assert.equal(rex.word.class, "noun");
+    assert.equal(rex.word.principal, "rex, rēgis");
+    assert.equal(rex.word.declension, 3);
+
+    const vir = await getWord(base, "vir");
+    assert.equal(vir.word.declension, 2);
+    assert.equal(vir.table?.rows.find((row) => row.label === "Accusative")?.cells[1], "viros");
+  });
+
   it("returns corpus without a table", async () => {
     const body = await getWord(base, "corpus");
     assert.equal(body.word.declension, 3);
@@ -161,6 +190,18 @@ describe("dictionary word API", () => {
 
     const plural = await getSearch(base, "puellarum");
     assert.ok(plural.matches.some((match) => match.key === "puella"));
+  });
+
+  it("resolves oblique forms of -er and -ir nouns, with and without the e", async () => {
+    for (const [form, key] of [
+      ["magistros", "magister"],
+      ["agri", "ager"],
+      ["pueros", "puer"],
+      ["viros", "vir"],
+    ] as const) {
+      const body = await getSearch(base, form);
+      assert.ok(body.matches.some((match) => match.key === key), `${form} should reach ${key}`);
+    }
   });
 
   it("resolves an inflected verb to its headword", async () => {

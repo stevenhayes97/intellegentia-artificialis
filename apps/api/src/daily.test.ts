@@ -77,9 +77,11 @@ describe("noun pool", () => {
     assert.equal(isExcludedLemma("mentula"), true);
     assert.equal(isExcludedLemma("meretrix"), true);
     assert.equal(isExcludedLemma("scortum"), true);
+    assert.equal(isExcludedLemma("adulter1"), true);
+    assert.equal(isExcludedLemma("ithyphallus"), true);
 
     const nominatives = new Set(nounPool().map((noun) => foldLatin(noun.nominative)));
-    for (const lemma of ["cunnus", "mentula", "meretrix", "scortum", "lupanar", "cinaedus", "stuprum"]) {
+    for (const lemma of ["cunnus", "mentula", "meretrix", "scortum", "lupanar", "cinaedus", "stuprum", "adulter", "ithyphallus"]) {
       assert.equal(nominatives.has(lemma), false);
     }
     assert.ok(nounPool().length > 1000);
