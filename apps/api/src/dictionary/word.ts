@@ -1,4 +1,5 @@
 import { dictionaryDb } from "./db.ts";
+import { displayHeadword } from "./latin.ts";
 import {
   classifyPart,
   conjugationTable,
@@ -110,7 +111,7 @@ export function loadWord(rawKey: string): WordDetail | null {
     ok: true,
     word: {
       key: entry.entry_key,
-      headword: orthography ?? entry.entry_key.replace(/[0-9]+$/, ""),
+      headword: displayHeadword(entry.entry_key, orthography),
       principal,
       partOfSpeech: blankToNull(entry.part_of_speech),
       class: className,

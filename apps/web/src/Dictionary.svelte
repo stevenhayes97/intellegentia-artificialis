@@ -13,17 +13,60 @@
 </script>
 
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import basilica from "./assets/st-peters-basilica.jpg";
+  import { suggestWords, type WordMatch } from "./api";
+  import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
   import { DECLENSIONS, nextChicagoMidnight, wordOfTheDay } from "./word-of-the-day";
 
   let query = $state("");
   let noun = $state(wordOfTheDay(new Date()));
+  let matches = $state<WordMatch[]>([]);
+  let settledQuery = $state("");
+  let suggesting = $state(false);
+  let suggestError = $state("");
+  let requestId = 0;
+  const pause = createKeystrokePause(SUGGEST_PAUSE_MS);
 
   function onSearch(event: SubmitEvent) {
     event.preventDefault();
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     location.hash = `search/${encodeURIComponent(query.trim())}`;
+  }
+
+  function onQueryInput(event: Event) {
+    const current = event.currentTarget instanceof HTMLInputElement ? event.currentTarget.value : query;
+    requestId += 1;
+    const generation = requestId;
+    matches = [];
+    settledQuery = "";
+    suggesting = false;
+    suggestError = "";
+    if (!current.trim()) {
+      pause.cancel();
+      return;
+    }
+    pause.keystroke(() => {
+      void loadSuggestions(current, generation);
+    });
+  }
+
+  async function loadSuggestions(current: string, generation: number) {
+    suggesting = true;
+    suggestError = "";
+    try {
+      const result = await suggestWords(current);
+      if (generation !== requestId) return;
+      matches = result.matches;
+      settledQuery = current;
+    } catch (err) {
+      if (generation !== requestId) return;
+      matches = [];
+      settledQuery = current;
+      suggestError = err instanceof Error ? err.message : "Could not load matches.";
+    } finally {
+      if (generation === requestId) suggesting = false;
+    }
   }
 
   onMount(() => {
@@ -38,6 +81,8 @@
     timer = window.setTimeout(showNext, Math.max(wait, 1_000));
     return () => window.clearTimeout(timer);
   });
+
+  onDestroy(() => pause.cancel());
 </script>
 
 <main class="home">
@@ -69,6 +114,7 @@
         id="lookup"
         type="search"
         bind:value={query}
+        oninput={onQueryInput}
         autocomplete="off"
         spellcheck="false"
         placeholder="Latin or English"
@@ -76,6 +122,25 @@
       <button type="submit">Search</button>
     </div>
   </form>
+
+  <div class="matches" aria-live="polite">
+    {#if suggestError}
+      <p class="empty">{suggestError}</p>
+    {:else if settledQuery === query && query.trim() && matches.length === 0 && !suggesting}
+      <p class="empty">No matches.</p>
+    {:else if matches.length > 0}
+      <ul>
+        {#each matches as match (match.key)}
+          <li>
+            <a href={`#word/${encodeURIComponent(match.key)}`}>
+              <span class="lemma" lang="la">{match.headword}</span>
+              {#if match.gloss}<span class="match-gloss">{match.gloss}</span>{/if}
+            </a>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </div>
 
   <p class="credit">
     Photograph: St. Peter's Basilica,
@@ -116,6 +181,7 @@
   h2,
   .gloss,
   .declension,
+  .empty,
   label {
     color: var(--muted);
   }
@@ -202,6 +268,45 @@
 
   button:hover {
     background: #582f22;
+  }
+
+  .matches {
+    margin-top: 0.85rem;
+  }
+
+  .matches ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .matches li {
+    border-top: 1px solid var(--line);
+  }
+
+  .matches a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .matches a:hover .lemma {
+    color: var(--accent);
+  }
+
+  .lemma {
+    font-size: 1.05rem;
+  }
+
+  .match-gloss {
+    color: var(--muted);
+  }
+
+  .empty {
+    margin: 0;
   }
 
   input:focus-visible,
