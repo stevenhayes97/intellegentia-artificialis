@@ -1,0 +1,273 @@
+import { dictionaryDb } from "./db.ts";
+import { foldLatin, lemmaFromKey } from "./latin.ts";
+
+export type Declension = "I" | "II" | "III" | "IV" | "V";
+
+export type DailyNoun = {
+  nominative: string;
+  genitive: string;
+  declension: Declension;
+  definition: string;
+};
+
+const ROMAN: readonly Declension[] = ["I", "II", "III", "IV", "V"];
+const VOWELS = new Set(["a", "e", "i", "o", "u", "y"]);
+const CHICAGO = "America/Chicago";
+const DAY_MS = 86_400_000;
+
+// Genitive plurals are not a singular principal part.
+const PLURAL_ENDINGS = new Set([
+  "arum",
+  "orum",
+  "um",
+  "ium",
+  "erum",
+  "uum",
+  "ibus",
+  "ebus",
+  "ubus",
+  "abus",
+  "obus",
+]);
+
+// Endings a dictionary prints after the comma, rather than the whole genitive.
+const BARE_ENDINGS = new Set(["ae", "i", "ii", "ei", "e", "a", "us", "is", "es", "os", "um"]);
+
+// Skip crude, explicit, or sexual nouns. Ordinary words stay, including body, love (amor), and girl.
+// The dictionary has no content flag, so this is a short list of obvious lemmas.
+const EXCLUDED_LEMMAS = new Set([
+  "adulterium",
+  "cinaedus",
+  "concubina",
+  "concubinatus",
+  "concubinus",
+  "concubitus",
+  "culus",
+  "cunnus",
+  "draucus",
+  "fascinum",
+  "fellator",
+  "fellatrix",
+  "fututrix",
+  "impudicitia",
+  "irrumator",
+  "landica",
+  "lena",
+  "lenocinium",
+  "lupanar",
+  "mentula",
+  "meretrix",
+  "moecha",
+  "moechus",
+  "mutonium",
+  "paedico",
+  "paelex",
+  "pathicus",
+  "pelicatus",
+  "phallus",
+  "prostibula",
+  "prostibulum",
+  "salaputium",
+  "scortator",
+  "scortillum",
+  "scortum",
+  "stuprum",
+  "verpa",
+]);
+
+type NounRow = {
+  entry_key: string;
+  title_orthography: string | null;
+  title_genitive: string | null;
+  declension: number | bigint | null;
+  definition: string;
+};
+
+const nounRows = dictionaryDb.prepare(`
+  SELECT e.entry_key, e.title_orthography, e.title_genitive, e.declension, d.definition
+  FROM entries e
+  JOIN curated_definitions d ON d.entry_key = e.entry_key AND d.rank = 1
+  WHERE e.part_of_speech = 'noun'
+  ORDER BY e.entry_key
+`);
+
+const chicagoDate = new Intl.DateTimeFormat("en-US", {
+  timeZone: CHICAGO,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+let pool: DailyNoun[] | null = null;
+
+export function isExcludedLemma(entryKey: string): boolean {
+  return EXCLUDED_LEMMAS.has(lemmaFromKey(entryKey));
+}
+
+/**
+ * Lewis & Short leaves `declension` empty for many nouns, including almost all
+ * fourth- and fifth-declension nouns. A missing value is read from the genitive
+ * ending the way a textbook would: -ae, -ī, other consonant or i-stems, -ūs, -ēī.
+ */
+export function deriveDeclension(genitive: string): Declension | null {
+  const folded = foldLatin(genitive.trim());
+  if (!/^[a-z]+$/.test(folded)) return null;
+  if (folded.endsWith("ei")) return "V";
+  if (folded.endsWith("us")) return "IV";
+  if (folded.endsWith("ae")) return "I";
+  if (folded.endsWith("is") || folded.endsWith("es") || folded.endsWith("os")) return "III";
+  if (folded.endsWith("i")) return "II";
+  return null;
+}
+
+/** Attach a Lewis & Short genitive ending to the nominative. A full genitive is kept as written. */
+export function expandGenitive(nominative: string, genitive: string): string | null {
+  const nom = nominative.trim().replace(/-/g, "");
+  const gen = genitive.trim().replace(/^[–-]/u, "");
+  const nomFold = foldLatin(nom);
+  const genFold = foldLatin(gen);
+  if (!/^[a-z]+$/.test(nomFold) || !/^[a-z]+$/.test(genFold)) return null;
+  if (PLURAL_ENDINGS.has(genFold)) return null;
+
+  const head = nomFold.slice(0, Math.min(2, nomFold.length));
+  if (!BARE_ENDINGS.has(genFold) && genFold.startsWith(head) && genFold.length >= nomFold.length) {
+    return gen;
+  }
+
+  let result: string | null = null;
+  if ((genFold === "i" || genFold === "ii") && (nomFold.endsWith("er") || nomFold.endsWith("ir"))) {
+    result = nom + gen;
+  } else if (genFold === "us" && nomFold.endsWith("us")) {
+    const stem = dropFinalBases(nom, 2);
+    result = stem == null ? null : stem + gen;
+  } else if (
+    VOWELS.has(genFold[0] ?? "") ||
+    nomFold.endsWith("er") ||
+    nomFold.endsWith("ir") ||
+    nomFold.endsWith("ur")
+  ) {
+    const cut = lastVowelIndex(nom);
+    result = cut == null ? null : joinStem(nom.slice(0, cut), gen);
+  } else {
+    const stem = dropFinalBases(nom, 1);
+    result = stem == null ? null : joinStem(stem, gen);
+  }
+
+  if (!result) return null;
+  const resultFold = foldLatin(result);
+  if (!/^[a-z]+$/.test(resultFold) || resultFold.length < 2) return null;
+  if (/(.)\1\1/.test(resultFold)) return null;
+  if (!consonantOk(nomFold, resultFold)) return null;
+  return result;
+}
+
+export function nounPool(): readonly DailyNoun[] {
+  if (pool) return pool;
+  const built: DailyNoun[] = [];
+  for (const row of nounRows.all() as NounRow[]) {
+    // Skip crude, explicit, or sexual nouns.
+    if (isExcludedLemma(row.entry_key)) continue;
+    const noun = toDailyNoun(row);
+    if (noun) built.push(noun);
+  }
+  pool = built;
+  return pool;
+}
+
+export function wordOfTheDay(instant: Date): DailyNoun {
+  const nouns = nounPool();
+  if (nouns.length === 0) {
+    throw new Error("The dictionary has no noun for the word of the day.");
+  }
+  const length = nouns.length;
+  const index = ((chicagoDayIndex(instant) % length) + length) % length;
+  return nouns[index];
+}
+
+function toDailyNoun(row: NounRow): DailyNoun | null {
+  const nominative = row.title_orthography?.trim().replace(/-/g, "") ?? "";
+  const ending = row.title_genitive?.trim() ?? "";
+  const definition = row.definition.trim();
+  if (!nominative || !ending || !definition) return null;
+
+  const genitive = expandGenitive(nominative, ending);
+  const declension = declensionFor(row.declension, ending);
+  if (!genitive || !declension) return null;
+  return { nominative, genitive, declension, definition };
+}
+
+function declensionFor(stored: number | bigint | null, genitive: string): Declension | null {
+  const value = typeof stored === "bigint" ? Number(stored) : stored;
+  if (value === 1 || value === 2 || value === 3 || value === 4 || value === 5) {
+    return ROMAN[value - 1];
+  }
+  return deriveDeclension(genitive);
+}
+
+function chicagoDayIndex(instant: Date): number {
+  const parts = chicagoDate.formatToParts(instant);
+  const year = civilPart(parts, "year");
+  const month = civilPart(parts, "month");
+  const day = civilPart(parts, "day");
+  return Math.floor(Date.UTC(year, month - 1, day) / DAY_MS);
+}
+
+function civilPart(parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes): number {
+  const found = parts.find((part) => part.type === type);
+  if (!found) throw new Error(`Missing ${type} in the Chicago date`);
+  return Number(found.value);
+}
+
+function joinStem(stem: string, ending: string): string {
+  const stemFold = foldLatin(stem);
+  const endingFold = foldLatin(ending);
+  // "filius, ii" already includes the stem's i. A single "i" is the ending itself: "sicarius, i" → sicarii.
+  if (stemFold.endsWith("i") && endingFold.startsWith("i") && endingFold.length > 1) {
+    return stem + dropFirstBase(ending);
+  }
+  const stemLast = stemFold.at(-1) ?? "";
+  if (stemLast && !VOWELS.has(stemLast) && endingFold.startsWith(stemLast)) {
+    const indexes = baseStarts(stem);
+    return stem.slice(0, indexes[indexes.length - 1] ?? 0) + ending;
+  }
+  return stem + ending;
+}
+
+function consonantOk(nominative: string, result: string): boolean {
+  const nomC = nominative.replace(/[aeiouy]/g, "");
+  const resC = result.replace(/[aeiouy]/g, "");
+  if (!nomC) return true;
+  if (resC.startsWith(nomC)) return true;
+  return nomC.length > 1 && resC.startsWith(nomC.slice(0, -1));
+}
+
+function lastVowelIndex(value: string): number | null {
+  const indexes = baseStarts(value);
+  for (let i = indexes.length - 1; i >= 0; i -= 1) {
+    const char = foldLatin(value.slice(indexes[i], indexes[i] + 1));
+    if (VOWELS.has(char)) return indexes[i];
+  }
+  return null;
+}
+
+function dropFinalBases(value: string, count: number): string | null {
+  const indexes = baseStarts(value);
+  if (count < 1 || count > indexes.length) return null;
+  return value.slice(0, indexes[indexes.length - count]);
+}
+
+function dropFirstBase(value: string): string {
+  const indexes = baseStarts(value);
+  if (indexes.length < 2) return "";
+  return value.slice(indexes[1]);
+}
+
+function baseStarts(value: string): number[] {
+  const indexes: number[] = [];
+  let index = 0;
+  for (const char of value) {
+    if (!/\p{M}/u.test(char)) indexes.push(index);
+    index += char.length;
+  }
+  return indexes;
+}

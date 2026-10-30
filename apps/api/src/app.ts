@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import { publicOrigin } from "./origin.ts";
+import { dailyRouter } from "./routes/daily.ts";
 import { generateRouter } from "./routes/generate.ts";
 import { gradeRouter } from "./routes/grade.ts";
 import { healthRouter } from "./routes/health.ts";
@@ -37,6 +38,7 @@ export function createApp() {
   app.use("/api", generateRouter);
   app.use("/api", gradeRouter);
   app.use("/api", wordRouter);
+  app.use("/api", dailyRouter);
 
   return app;
 }

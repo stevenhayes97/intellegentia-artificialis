@@ -15,12 +15,13 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import basilica from "./assets/st-peters-basilica.jpg";
-  import { suggestWords, type WordMatch } from "./api";
+  import { ApiError, fetchDailyNoun, suggestWords, type WordMatch } from "./api";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
-  import { DECLENSIONS, nextChicagoMidnight, wordOfTheDay } from "./word-of-the-day";
+  import { DECLENSIONS, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
 
   let query = $state("");
-  let noun = $state(wordOfTheDay(new Date()));
+  let noun = $state<DailyNoun | null>(null);
+  let problem = $state("");
   let matches = $state<WordMatch[]>([]);
   let settledQuery = $state("");
   let suggesting = $state(false);
@@ -71,15 +72,35 @@
 
   onMount(() => {
     let timer = 0;
-    const showNext = () => {
-      const now = new Date();
-      noun = wordOfTheDay(now);
-      const wait = nextChicagoMidnight(now).getTime() - now.getTime();
-      timer = window.setTimeout(showNext, Math.max(wait, 1_000));
+    let stopped = false;
+
+    const load = async () => {
+      try {
+        const next = await fetchDailyNoun();
+        if (stopped) return;
+        noun = next;
+        problem = "";
+      } catch (error) {
+        if (stopped || noun) return;
+        problem = error instanceof ApiError ? error.message : "The word of the day is unavailable.";
+      }
     };
-    const wait = nextChicagoMidnight(new Date()).getTime() - Date.now();
-    timer = window.setTimeout(showNext, Math.max(wait, 1_000));
-    return () => window.clearTimeout(timer);
+
+    const arm = (now: Date) => {
+      const wait = nextChicagoMidnight(now).getTime() - now.getTime();
+      timer = window.setTimeout(() => {
+        const next = new Date();
+        void load();
+        arm(next);
+      }, Math.max(wait, 1_000));
+    };
+
+    void load();
+    arm(new Date());
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
   });
 
   onDestroy(() => pause.cancel());
@@ -101,10 +122,14 @@
 
   <section class="daily">
     <h2>Word of the day</h2>
-    <p class="line">
-      <span lang="la">{noun.nominative} / {noun.genitive}</span><span class="declension" aria-label={DECLENSIONS[noun.declension]}> · {noun.declension}</span>
-    </p>
-    <p class="gloss">{noun.definition}</p>
+    {#if noun}
+      <p class="line">
+        <span lang="la">{noun.nominative} / {noun.genitive}</span><span class="declension" aria-label={DECLENSIONS[noun.declension]}> · {noun.declension}</span>
+      </p>
+      <p class="gloss">{noun.definition}</p>
+    {:else if problem}
+      <p class="gloss">{problem}</p>
+    {/if}
   </section>
 
   <form onsubmit={onSearch}>
