@@ -68,6 +68,24 @@ describe("dictionary word API", () => {
     assert.equal(body.table?.rows[2]?.cells[0], "audit");
   });
 
+  it("returns puer as a second-declension masculine noun that keeps its e", async () => {
+    const body = await getWord(base, "puer");
+    assert.equal(body.word.class, "noun");
+    assert.equal(body.word.partOfSpeech, "noun");
+    assert.equal(body.word.headword, "pŭer");
+    assert.equal(body.word.principal, "pŭer, ĕri");
+    assert.equal(body.word.gender, "M");
+    assert.equal(body.word.declension, 2);
+    assert.equal(body.word.gloss, "boy");
+
+    assert.equal(body.table?.kind, "declension");
+    const rows = Object.fromEntries(body.table?.rows.map((row) => [row.label, row.cells]) ?? []);
+    assert.deepEqual(rows.Nominative, ["puer", "pueri"]);
+    assert.deepEqual(rows.Genitive, ["pueri", "puerorum"]);
+    assert.deepEqual(rows.Accusative, ["puerum", "pueros"]);
+    assert.deepEqual(rows.Vocative, ["puer", "pueri"]);
+  });
+
   it("returns corpus without a table", async () => {
     const body = await getWord(base, "corpus");
     assert.equal(body.word.declension, 3);
