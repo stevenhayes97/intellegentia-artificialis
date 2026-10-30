@@ -119,10 +119,12 @@ export function declensionTable(entry: {
     );
   }
 
-  if (entry.declension === 2 && genitive === "i" && gender === "M" && word.endsWith("er")) {
+  if (entry.declension === 2 && gender === "M" && (word.endsWith("er") || word.endsWith("ir"))) {
+    const stem = erStem(word, genitive);
+    if (!stem) return null;
     return decline(
-      [word, `${word}i`, `${word}o`, `${word}um`, `${word}o`, word],
-      endings(word, ["i", "orum", "is", "os", "is", "i"]),
+      [word, `${stem}i`, `${stem}o`, `${stem}um`, `${stem}o`, word],
+      endings(stem, ["i", "orum", "is", "os", "is", "i"]),
     );
   }
 
@@ -175,6 +177,22 @@ function endings(stem: string, suffixes: readonly string[]): string[] {
   return suffixes.map((suffix) => stem + suffix);
 }
 
+/**
+ * Oblique stem of an -er/-ir noun from the Lewis & Short genitive fragment.
+ * The fragment is the tail of the genitive from its last consonant cluster:
+ * `puer, ĕri` keeps the e (pueri), `ager, gri` drops it (agri), and `vir, vĭri`
+ * is written in full.
+ */
+function erStem(word: string, genitive: string): string | null {
+  if (genitive === "i") return word;
+  if (!/^[a-z]+i$/.test(genitive)) return null;
+  const tail = genitive.slice(0, -1);
+  if (word.endsWith(tail)) return word;
+  const cut = word.lastIndexOf(tail[0]);
+  if (cut <= 0) return null;
+  return word.slice(0, cut) + tail;
+}
+
 const NOUN_CANDIDATES: ReadonlyArray<{
   lemma: (stem: string) => string | null;
   suffixes: readonly string[];
@@ -182,7 +200,12 @@ const NOUN_CANDIDATES: ReadonlyArray<{
   { lemma: (stem) => `${stem}a`, suffixes: ["arum", "ae", "am", "as", "is", "a"] },
   { lemma: (stem) => `${stem}us`, suffixes: ["orum", "os", "um", "us", "is", "o", "i", "e"] },
   { lemma: (stem) => `${stem}um`, suffixes: ["orum", "um", "is", "a", "o", "i"] },
-  { lemma: (stem) => (stem.endsWith("er") ? stem : null), suffixes: ["orum", "os", "um", "is", "o", "i"] },
+  { lemma: (stem) => (stem.endsWith("er") || stem.endsWith("ir") ? stem : null), suffixes: ["orum", "os", "um", "is", "o", "i"] },
+  // magistr-os -> magister, agr-os -> ager: the e drops out of the oblique stem.
+  {
+    lemma: (stem) => (stem.length > 2 && /[^ei]r$/.test(stem) ? `${stem.slice(0, -1)}er` : null),
+    suffixes: ["orum", "os", "um", "is", "o", "i"],
+  },
 ];
 
 const VERB_CANDIDATES: ReadonlyArray<{ ending: string; suffixes: readonly string[] }> = [
