@@ -20,7 +20,8 @@
   function readRoute(): { screen: Screen; query: string } {
     const hash = location.hash.replace(/^#/, "");
     if (hash === "sentences" || hash === "tutor") return { screen: "sentences", query: "" };
-    if (hash === "word" || hash === "word/puella") return { screen: "word", query: "" };
+    if (hash === "word") return { screen: "word", query: "puella" };
+    if (hash.startsWith("word/")) return { screen: "word", query: decodeQuery(hash.slice("word/".length)) || "puella" };
     if (hash === "declensions" || hash === "declinations") return { screen: "declensions", query: "" };
     if (hash === "conjugations" || hash === "conjugation") return { screen: "conjugations", query: "" };
     if (hash.startsWith("search/")) return { screen: "search", query: decodeQuery(hash.slice("search/".length)) };
@@ -32,15 +33,14 @@
   let searchQuery = $state(initialRoute.query);
 
   $effect(() => {
-    const titles: Record<Screen, string> = {
+    const titles: Record<Exclude<Screen, "word">, string> = {
       dictionary: "Dictionary",
       declensions: "Declensions",
       conjugations: "Conjugations",
       sentences: "Sentences",
-      word: "puella",
       search: "Results",
     };
-    document.title = titles[screen];
+    document.title = screen === "word" ? searchQuery || "Word" : titles[screen];
   });
 
   function showTop() {
@@ -75,7 +75,7 @@
   {#if screen === "sentences"}
     <Tutor />
   {:else if screen === "word"}
-    <WordDetail />
+    <WordDetail wordKey={searchQuery} />
   {:else if screen === "declensions"}
     <Declensions />
   {:else if screen === "conjugations"}
