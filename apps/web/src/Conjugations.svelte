@@ -1,5 +1,6 @@
 <script lang="ts">
   import bust from "./assets/bust-marcus-aurelius.jpg";
+  import ParadigmSearch from "./ParadigmSearch.svelte";
   import ParadigmTabs from "./ParadigmTabs.svelte";
 
   const PERSONS = ["I", "you (sg.)", "he, she, it", "we", "you (pl.)", "they"] as const;
@@ -107,6 +108,8 @@
     <h1>Conjugations</h1>
     <p class="lede">Active indicative of the present, imperfect, and future. Macrons mark long vowels.</p>
 
+    <ParadigmSearch kind="verb" />
+
     <ParadigmTabs labels={GROUPS.map((group) => group.name)}>
       {#snippet children(selected)}
         {@const group = GROUPS.find((item) => item.name === selected) ?? GROUPS[0]}
@@ -114,6 +117,7 @@
           <div class="table-wrap" class:lead={index === 0}>
             <table>
               <caption>
+                <span class="kicker">Default</span>
                 <span class="principal" lang="la">{example.principal}</span>
                 <span class="detail">{example.detail}</span>
               </caption>
@@ -183,6 +187,7 @@
   .where,
   .lede,
   .detail,
+  .kicker,
   .note,
   .credit,
   thead th,
@@ -226,6 +231,11 @@
 
   .table-wrap.lead caption {
     margin-top: 0;
+  }
+
+  .kicker {
+    display: block;
+    font-size: 0.8rem;
   }
 
   .principal {
