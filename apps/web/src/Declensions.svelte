@@ -1,5 +1,6 @@
 <script lang="ts">
   import mosaic from "./assets/santa-maria-maggiore-apse.jpg";
+  import ParadigmSearch from "./ParadigmSearch.svelte";
   import ParadigmTabs from "./ParadigmTabs.svelte";
 
   const CASES = [
@@ -110,6 +111,8 @@
     <h1>Declensions</h1>
     <p class="lede">Five example paradigms. Macrons mark long vowels.</p>
 
+    <ParadigmSearch kind="noun" />
+
     <ParadigmTabs labels={GROUPS.map((group) => group.name)}>
       {#snippet children(selected)}
         {@const group = GROUPS.find((item) => item.name === selected) ?? GROUPS[0]}
@@ -117,6 +120,7 @@
           <div class="table-wrap" class:lead={index === 0}>
             <table>
               <caption>
+                <span class="kicker">Default</span>
                 <span class="principal" lang="la">{example.principal}</span>
                 <span class="detail">{example.detail}</span>
               </caption>
@@ -190,6 +194,7 @@
   .where,
   .lede,
   .detail,
+  .kicker,
   .example-note,
   .note,
   .credit,
@@ -234,6 +239,11 @@
 
   .table-wrap.lead caption {
     margin-top: 0;
+  }
+
+  .kicker {
+    display: block;
+    font-size: 0.8rem;
   }
 
   .principal {
