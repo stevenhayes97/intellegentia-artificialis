@@ -1,3 +1,5 @@
+import type { DailyNoun, Declension } from "./word-of-the-day";
+
 export type Direction = "en-la" | "la-en";
 export type Difficulty = "beginner" | "intermediate" | "advanced";
 export type Verdict = "correct" | "mostly_correct" | "partial" | "incorrect" | "needs_attempt";
@@ -39,6 +41,7 @@ const RATE_LIMIT_MESSAGE =
   "Try again in 60 seconds, since you have reached your current cap.";
 
 const DIFFICULTIES = new Set<Difficulty>(["beginner", "intermediate", "advanced"]);
+const DECLENSION_NAMES = new Set<Declension>(["I", "II", "III", "IV", "V"]);
 const VERDICTS = new Set<Verdict>([
   "correct",
   "mostly_correct",
@@ -167,6 +170,47 @@ function readGrade(value: unknown): GradeResult | null {
     nuanceNotes: readStrings(value.nuanceNotes),
     errors: readErrors(value.errors),
     motto: readMotto(value.motto),
+  };
+}
+
+export async function fetchDailyNoun(): Promise<DailyNoun> {
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase()}/api/word-of-the-day`);
+  } catch {
+    throw new ApiError("The word of the day is unavailable.");
+  }
+
+  if (response.status === 429) {
+    throw new ApiError(RATE_LIMIT_MESSAGE);
+  }
+
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    throw new ApiError("The word of the day is unavailable.");
+  }
+
+  const noun = readDailyNoun(data);
+  if (!response.ok || !noun) {
+    throw new ApiError("The word of the day is unavailable.");
+  }
+  return noun;
+}
+
+function readDailyNoun(value: unknown): DailyNoun | null {
+  if (!isRecord(value) || value.ok !== true) return null;
+  if (typeof value.nominative !== "string" || typeof value.genitive !== "string") return null;
+  if (typeof value.definition !== "string" || !value.definition.trim()) return null;
+  if (typeof value.declension !== "string" || !DECLENSION_NAMES.has(value.declension as Declension)) {
+    return null;
+  }
+  return {
+    nominative: value.nominative,
+    genitive: value.genitive,
+    declension: value.declension as Declension,
+    definition: value.definition,
   };
 }
 

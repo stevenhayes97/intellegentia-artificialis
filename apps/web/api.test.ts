@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import { ApiError, generateSentence, gradeTranslation } from "./src/api.ts";
+import { ApiError, fetchDailyNoun, generateSentence, gradeTranslation } from "./src/api.ts";
 
 const CAP_MESSAGE = "Try again in 60 seconds, since you have reached your current cap.";
 
@@ -126,6 +126,23 @@ describe("generate and grade errors", () => {
         return true;
       },
     );
+  });
+
+  it("returns the dictionary noun for the day", async () => {
+    stubFetch(() =>
+      Response.json({
+        ok: true,
+        nominative: "pŭella",
+        genitive: "pŭellae",
+        declension: "I",
+        definition: "girl",
+      }),
+    );
+    const noun = await fetchDailyNoun();
+    assert.equal(noun.nominative, "pŭella");
+    assert.equal(noun.genitive, "pŭellae");
+    assert.equal(noun.declension, "I");
+    assert.equal(noun.definition, "girl");
   });
 
   it("returns a sentence when generate succeeds", async () => {
