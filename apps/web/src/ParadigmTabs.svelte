@@ -82,17 +82,21 @@
 
   button {
     margin: 0;
-    padding: 0.15rem 0;
+    padding: 0.15rem 0 0.1rem;
     border: 0;
+    border-bottom: 1px solid transparent;
     background: none;
     color: var(--accent);
     cursor: pointer;
   }
 
+  button:hover {
+    color: var(--ink);
+  }
+
   button[aria-selected="true"] {
     color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    border-bottom-color: var(--ink);
   }
 
   button:focus-visible {

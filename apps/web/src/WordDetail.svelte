@@ -156,10 +156,13 @@
     position: relative;
     max-width: 40rem;
     margin: 0 auto;
-    padding: 1.4rem 1.4rem 1.2rem;
+    padding: 1.7rem 1.75rem 1.3rem;
     border: 1px solid var(--line);
-    border-radius: 8px;
-    background: rgba(246, 240, 230, 0.94);
+    border-radius: var(--radius);
+    outline: 1px solid var(--line);
+    outline-offset: -5px;
+    background: var(--sheet);
+    box-shadow: var(--shadow);
   }
 
   .where,
@@ -172,17 +175,18 @@
   }
 
   .where {
-    margin: 0 0 0.35rem;
+    margin: 0 0 0.5rem;
     text-align: center;
-    font-size: 0.95rem;
+    font-family: var(--display);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
   }
 
   h1 {
     margin: 0;
-    font-size: 2.4rem;
-    font-weight: normal;
+    font-size: clamp(1.9rem, 6.5vw, 2.4rem);
     text-align: center;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.05em;
   }
 
   .principal,
@@ -192,21 +196,34 @@
     text-align: center;
   }
 
+  .meta {
+    font-size: 0.95rem;
+  }
+
   .def {
-    margin-bottom: 1.4rem;
+    margin-top: 0.4rem;
     font-size: 1.15rem;
   }
 
+  .def::after {
+    content: "";
+    display: block;
+    width: 4rem;
+    margin: 1rem auto 0;
+    border-top: 1px solid var(--rule);
+  }
+
   section {
-    margin-top: 1.15rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--line);
+    margin-top: 1.4rem;
   }
 
   h2 {
-    margin: 0 0 0.45rem;
-    font-size: 1.05rem;
-    font-weight: normal;
+    margin: 0 0 0.6rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    color: var(--muted);
   }
 
   .table-wrap {
@@ -221,9 +238,27 @@
 
   th,
   td {
-    padding: 0.2rem 0.45rem 0.2rem 0;
+    padding: 0.24rem 0.45rem 0.24rem 0;
     text-align: left;
     font-weight: normal;
+  }
+
+  thead th {
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--display);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+
+  th[scope="row"] {
+    color: var(--muted);
+  }
+
+  tbody tr + tr th,
+  tbody tr + tr td {
+    border-top: 1px solid var(--line);
   }
 
   .latin {
@@ -260,7 +295,9 @@
   }
 
   .credit {
-    margin: 1.4rem 0 0;
+    margin: 1.6rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
     font-size: 0.85rem;
     line-height: 1.45;
   }

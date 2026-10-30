@@ -191,13 +191,14 @@
     min-height: 14rem;
     object-fit: cover;
     object-position: center 30%;
+    border-bottom: 1px solid var(--line);
     background: var(--card);
   }
 
   .sheet {
     max-width: 40rem;
     margin: 0 auto;
-    padding: 1.15rem 1.25rem 0;
+    padding: 1.35rem 1.25rem 0;
   }
 
   .where,
@@ -212,32 +213,45 @@
   }
 
   .where {
-    margin: 0 0 0.85rem;
+    margin: 0 0 0.9rem;
     text-align: center;
-    font-size: 0.95rem;
+    font-family: var(--display);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
   }
 
   h1 {
-    margin: 0 0 1rem;
+    margin: 0;
     font-size: 1.7rem;
-    font-weight: normal;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.05em;
     text-align: center;
   }
 
   h1 span {
+    margin-left: 0.2rem;
+    font-family: var(--text);
     font-size: 1rem;
+    letter-spacing: 0;
   }
 
   .daily {
-    margin: 0 0 1.35rem;
+    margin: 0 0 1.5rem;
+    padding-top: 1rem;
     text-align: center;
+  }
+
+  .daily::before {
+    content: "";
+    display: block;
+    width: 4rem;
+    margin: 0 auto 1rem;
+    border-top: 1px solid var(--rule);
   }
 
   h2 {
     margin: 0;
-    font-size: 0.85rem;
-    font-weight: normal;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
   }
 
   .line {
@@ -275,28 +289,35 @@
   input {
     flex: 1 1 14rem;
     min-width: 0;
-    padding: 0 0.7rem;
+    padding: 0 0.8rem;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--radius);
     background: var(--card);
     color: var(--ink);
   }
 
+  input:focus-visible {
+    border-color: var(--accent);
+  }
+
   button {
-    padding: 0 1rem;
+    padding: 0 1.2rem;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius);
     background: var(--accent);
     color: #fffdf8;
+    font-family: var(--display);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
     cursor: pointer;
   }
 
   button:hover {
-    background: #582f22;
+    background: var(--accent-dark);
   }
 
   .matches {
-    margin-top: 0.85rem;
+    margin-top: 1rem;
   }
 
   .matches ul {
@@ -343,7 +364,9 @@
   }
 
   .credit {
-    margin: 2rem 0 0;
+    margin: 2.25rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
     font-size: 0.85rem;
     line-height: 1.45;
   }
