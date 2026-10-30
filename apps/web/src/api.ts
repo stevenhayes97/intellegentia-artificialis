@@ -335,6 +335,37 @@ export async function fetchWord(key: string): Promise<WordPage> {
   return page;
 }
 
+export type ParadigmHit = {
+  word: Pick<WordPage["word"], "key" | "headword" | "principal" | "class" | "gloss" | "declension" | "conjugation">;
+  table: WordTable | null;
+};
+
+export async function fetchParadigm(query: string, kind: "noun" | "verb"): Promise<ParadigmHit> {
+  const data = await getJson(`/api/paradigm?q=${encodeURIComponent(query)}&kind=${kind}`);
+  const hit = readParadigm(data);
+  if (!hit) throw new ApiError("The dictionary returned a word the page could not read.");
+  return hit;
+}
+
+function readParadigm(value: unknown): ParadigmHit | null {
+  if (!isRecord(value) || value.ok !== true || !isRecord(value.word)) return null;
+  const word = value.word;
+  if (typeof word.key !== "string" || typeof word.headword !== "string") return null;
+  if (typeof word.class !== "string" || !WORD_CLASSES.has(word.class as WordClass)) return null;
+  return {
+    word: {
+      key: word.key,
+      headword: word.headword,
+      principal: typeof word.principal === "string" ? word.principal : null,
+      class: word.class as WordClass,
+      gloss: typeof word.gloss === "string" ? word.gloss : null,
+      declension: typeof word.declension === "number" ? word.declension : null,
+      conjugation: typeof word.conjugation === "number" ? word.conjugation : null,
+    },
+    table: readTable(value.table),
+  };
+}
+
 function readMatch(value: unknown): WordMatch[] {
   if (!isRecord(value)) return [];
   if (typeof value.key !== "string" || typeof value.headword !== "string") return [];
