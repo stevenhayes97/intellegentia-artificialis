@@ -1,3 +1,15 @@
+<script lang="ts" module>
+  const CRIES = [
+    { latin: "Eheu!", english: "Oh no!" },
+    { latin: "Heu!", english: "Alas!" },
+    { latin: "Vae!", english: "Woe!" },
+    { latin: "Me miserum!", english: "Oh man!" },
+    { latin: "Malum!", english: "Darn it!" },
+  ] as const;
+
+  const cry = CRIES[Math.floor(Math.random() * CRIES.length)];
+</script>
+
 <script lang="ts">
   import colosseum from "./assets/colosseum-rome.jpg";
   import { searchWords, type WordMatch } from "./api";
@@ -57,7 +69,8 @@
       {:else if matches === null}
         <p class="empty">Looking up that spelling.</p>
       {:else if matches.length === 0}
-        <p class="empty">No entry for that spelling.</p>
+        <p class="cry"><span lang="la">{cry.latin}</span> <span class="cry-en">{cry.english}</span></p>
+        <p class="empty">No word exists for that search. Check the spelling and try again.</p>
       {:else}
         <ul>
           {#each matches as match (match.key)}
@@ -188,6 +201,22 @@
 
   .empty {
     text-align: center;
+  }
+
+  .cry {
+    margin: 0.15rem 0 0.45rem;
+    text-align: center;
+    font-family: var(--display);
+    font-size: 1.7rem;
+    letter-spacing: 0.05em;
+  }
+
+  .cry-en {
+    margin-left: 0.2rem;
+    font-family: var(--text);
+    font-size: 1rem;
+    letter-spacing: 0;
+    color: var(--muted);
   }
 
   .credit {
