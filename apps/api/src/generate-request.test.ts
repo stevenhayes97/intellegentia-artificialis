@@ -1,0 +1,147 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { parseGenerateBody } from "./generate-request.ts";
+import { generatePrompt, readGeneratedSentences } from "./magister.ts";
+
+describe("parseGenerateBody", () => {
+  it("defaults count and difficulty and drops blank optional text", () => {
+    const parsed = parseGenerateBody({
+      direction: "en-la",
+      theme: "   ",
+      vocabulary: "",
+      notes: "  ",
+      partsOfSpeech: [" noun ", ""],
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.deepEqual(parsed.value, {
+      direction: "en-la",
+      difficulty: "beginner",
+      count: 3,
+      partsOfSpeech: ["noun"],
+    });
+  });
+
+  it("keeps a full generate request", () => {
+    const parsed = parseGenerateBody({
+      direction: "la-en",
+      difficulty: "advanced",
+      count: 3,
+      theme: " daily life in the forum ",
+      partsOfSpeech: ["noun", "verb"],
+      constructions: ["purpose clause"],
+      tenses: ["present", "imperfect"],
+      vocabulary: "puella, forum, ambulo",
+      notes: "Keep each sentence short.",
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.value.theme, "daily life in the forum");
+    assert.equal(parsed.value.count, 3);
+    assert.deepEqual(parsed.value.tenses, ["present", "imperfect"]);
+    assert.equal(parsed.value.notes, "Keep each sentence short.");
+  });
+
+  it("accepts five sentences and rejects six", () => {
+    const accepted = parseGenerateBody({ direction: "en-la", count: 5 });
+    assert.equal(accepted.ok, true);
+    if (!accepted.ok) return;
+    assert.equal(accepted.value.count, 5);
+
+    const parsed = parseGenerateBody({ direction: "en-la", count: 6 });
+    assert.equal(parsed.ok, false);
+    if (parsed.ok) return;
+    assert.equal(parsed.message, "count must be an integer from 1 to 5.");
+  });
+
+  it("rejects a theme that is not text", () => {
+    const parsed = parseGenerateBody({ direction: "en-la", theme: 4 });
+    assert.equal(parsed.ok, false);
+    if (parsed.ok) return;
+    assert.equal(parsed.message, "theme must be text.");
+  });
+
+  it("rejects a parts-of-speech value that is not a list", () => {
+    const parsed = parseGenerateBody({ direction: "en-la", partsOfSpeech: "noun" });
+    assert.equal(parsed.ok, false);
+    if (parsed.ok) return;
+    assert.equal(parsed.message, "Parts of speech must be a list of short labels.");
+  });
+});
+
+describe("generate prompt", () => {
+  it("sends only the fields the menu set", () => {
+    assert.deepEqual(
+      generatePrompt({
+        direction: "la-en",
+        difficulty: "intermediate",
+        count: 2,
+        theme: "the farm",
+        tenses: ["present"],
+        vocabulary: "agricola",
+      }),
+      {
+        workflow: "generate",
+        sourceLanguage: "la",
+        count: 2,
+        theme: "the farm",
+        difficulty: "intermediate",
+        tenses: ["present"],
+        vocabulary: "agricola",
+      },
+    );
+  });
+
+  it("leaves theme off when the request has none", () => {
+    const prompt = generatePrompt({ direction: "en-la", difficulty: "beginner", count: 1 });
+    assert.equal("theme" in prompt, false);
+    assert.equal(prompt.sourceLanguage, "en");
+    assert.equal(prompt.count, 1);
+  });
+
+  it("keeps a model theme and falls back to the requested theme", () => {
+    const sentences = readGeneratedSentences(
+      {
+        sentences: [
+          {
+            id: "sent_farm",
+            sourceText: "The farmer walks.",
+            referenceTranslation: "Agricola ambulat.",
+            theme: "the farm",
+            hints: ["agricola"],
+          },
+          {
+            sourceText: "The girl walks into the forum.",
+            referenceTranslation: "Puella in forum ambulat.",
+          },
+          {
+            sourceText: "This one is past count.",
+            referenceTranslation: "Hic non numeratur.",
+          },
+        ],
+      },
+      { direction: "en-la", difficulty: "beginner", count: 2, theme: "daily life in the forum" },
+    );
+    assert.equal(sentences.length, 2);
+    assert.equal(sentences[0]?.theme, "the farm");
+    assert.equal(sentences[1]?.theme, "daily life in the forum");
+    assert.equal(sentences[1]?.sourceLanguage, "en");
+    assert.equal(sentences[1]?.targetLanguage, "la");
+  });
+
+  it("skips a sentence that has no translation", () => {
+    const sentences = readGeneratedSentences(
+      {
+        sentences: [
+          { sourceText: "The farmer walks." },
+          { sourceText: "The sailor sails.", referenceTranslation: "Nauta navigat." },
+        ],
+      },
+      { direction: "la-en", difficulty: "advanced", count: 2 },
+    );
+    assert.equal(sentences.length, 1);
+    assert.equal(sentences[0]?.sourceText, "The sailor sails.");
+    assert.equal(sentences[0]?.sourceLanguage, "la");
+    assert.equal(sentences[0]?.targetLanguage, "en");
+  });
+});

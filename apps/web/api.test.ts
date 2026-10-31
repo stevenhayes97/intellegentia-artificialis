@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import { ApiError, fetchDailyNoun, generateSentence, gradeTranslation } from "./src/api.ts";
+import { ApiError, fetchDailyNoun, generateBody, generateSentences, gradeTranslation, practiceRequest } from "./src/api.ts";
 
 const CAP_MESSAGE = "Try again in 60 seconds, since you have reached your current cap.";
 
@@ -57,7 +57,7 @@ const gradeBody = {
 describe("generate and grade errors", () => {
   it("shows the cap message when generate is throttled", async () => {
     stubFetch(rateLimitResponse);
-    await assert.rejects(generateSentence("en-la", "beginner"), (err: unknown) => {
+    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
       assert.ok(err instanceof ApiError);
       assert.equal(err.message, CAP_MESSAGE);
       return true;
@@ -84,7 +84,7 @@ describe("generate and grade errors", () => {
 
   it("does not treat a throttled generate body as a sentence", async () => {
     stubFetch(() => Response.json(sentenceBody, { status: 429, headers: { "retry-after": "60" } }));
-    await assert.rejects(generateSentence("en-la", "beginner"), (err: unknown) => {
+    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
       assert.ok(err instanceof ApiError);
       assert.equal(err.message, CAP_MESSAGE);
       return true;
@@ -98,7 +98,7 @@ describe("generate and grade errors", () => {
         { status: 400 },
       ),
     );
-    await assert.rejects(generateSentence("en-la", "beginner"), (err: unknown) => {
+    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
       assert.ok(err instanceof ApiError);
       assert.equal(err.message, "direction is not supported.");
       return true;
@@ -147,9 +147,73 @@ describe("generate and grade errors", () => {
 
   it("returns a sentence when generate succeeds", async () => {
     stubFetch(() => Response.json(sentenceBody));
-    const sentence = await generateSentence("en-la", "beginner");
-    assert.equal(sentence.sourceText, "The farmer walks.");
-    assert.equal(sentence.referenceTranslation, "Agricola ambulat.");
+    const sentences = await generateSentences({ direction: "en-la", difficulty: "beginner" });
+    assert.equal(sentences[0]?.sourceText, "The farmer walks.");
+    assert.equal(sentences[0]?.referenceTranslation, "Agricola ambulat.");
+  });
+
+  it("sends the menu fields and keeps every sentence in the set", async () => {
+    let body: unknown;
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+      body = JSON.parse(String(init?.body));
+      return Response.json({
+        ...sentenceBody,
+        sentences: [
+          { ...sentenceBody.sentences[0], theme: "the farm" },
+          {
+            ...sentenceBody.sentences[0],
+            id: "sent_2",
+            sourceText: "The sailor sails.",
+            referenceTranslation: "Nauta navigat.",
+          },
+          { id: "sent_bad", sourceLanguage: "en" },
+        ],
+      });
+    }) as typeof fetch;
+
+    const request = practiceRequest({
+      sourceLanguage: "la",
+      difficulty: "advanced",
+      count: 2,
+      theme: " the farm ",
+      vocabulary: "nauta, navigo",
+      notes: "Keep them short.",
+      partsOfSpeech: "noun, verb",
+      constructions: "purpose clause",
+      tenses: "present, imperfect",
+    });
+    const sentences = await generateSentences(request);
+    assert.deepEqual(body, {
+      direction: "la-en",
+      difficulty: "advanced",
+      count: 2,
+      theme: "the farm",
+      vocabulary: "nauta, navigo",
+      notes: "Keep them short.",
+      partsOfSpeech: ["noun", "verb"],
+      constructions: ["purpose clause"],
+      tenses: ["present", "imperfect"],
+    });
+    assert.equal(sentences.length, 2);
+    assert.equal(sentences[0]?.theme, "the farm");
+    assert.equal(sentences[1]?.theme, "the farm");
+    assert.equal(sentences[1]?.sourceText, "The sailor sails.");
+  });
+
+  it("leaves a blank theme off the request", () => {
+    const body = generateBody({ direction: "en-la", difficulty: "beginner", theme: "   " });
+    assert.deepEqual(body, { direction: "en-la", difficulty: "beginner", count: 3 });
+  });
+
+  it("rejects too many sentences before calling the tutor", async () => {
+    globalThis.fetch = (() => {
+      throw new Error("fetch should not run");
+    }) as typeof fetch;
+    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner", count: 6 }), (err: unknown) => {
+      assert.ok(err instanceof ApiError);
+      assert.equal(err.message, "count must be an integer from 1 to 5.");
+      return true;
+    });
   });
 
   it("returns a grade when grade succeeds", async () => {
@@ -167,7 +231,7 @@ describe("generate and grade errors", () => {
 
   it("still reports a non-JSON failure that is not a cap", async () => {
     stubFetch(() => new Response("nope", { status: 500, headers: { "content-type": "text/plain" } }));
-    await assert.rejects(generateSentence("en-la", "beginner"), (err: unknown) => {
+    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
       assert.ok(err instanceof ApiError);
       assert.equal(err.message, "The tutor API returned a response that was not JSON.");
       return true;

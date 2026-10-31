@@ -2,8 +2,9 @@
   import { tick } from "svelte";
   import athena from "./assets/athena-giustiniani.jpg";
   import {
-    generateSentence,
+    generateSentences,
     gradeTranslation,
+    practiceRequest,
     type Difficulty,
     type Direction,
     type GradeResult,
@@ -11,10 +12,16 @@
     type Verdict,
   } from "./api";
 
-  type Exercise = {
+  type PracticeItem = {
     sentence: Sentence;
+    translation: string;
+    grade: GradeResult | null;
+  };
+
+  type Batch = {
     direction: Direction;
     difficulty: Difficulty;
+    items: PracticeItem[];
   };
 
   const DIRECTION_LABEL: Record<Direction, string> = {
@@ -30,17 +37,36 @@
     needs_attempt: "Needs attempt",
   };
 
-  let direction = $state<Direction>("en-la");
+  const DIFFICULTY_HINT: Record<Difficulty, string> = {
+    beginner: "Short clauses, common words, the present tense, and basic cases.",
+    intermediate: "Subordinate clauses, more cases and tenses, and textbook constructions.",
+    advanced: "Longer sentences, less common constructions, and richer idiom.",
+  };
+
+  let sourceLanguage = $state<"en" | "la">("la");
   let difficulty = $state<Difficulty>("beginner");
-  let exercise = $state<Exercise | null>(null);
-  let translation = $state("");
-  let grade = $state<GradeResult | null>(null);
-  let status = $state("Choose a direction, then ask for a sentence.");
+  let theme = $state("");
+  let sentenceCount = $state<number | null>(3);
+  let vocabulary = $state("");
+  let partsOfSpeech = $state("");
+  let constructions = $state("");
+  let tenses = $state("");
+  let notes = $state("");
+  let batch = $state<Batch | null>(null);
+  let index = $state(0);
+  let status = $state("Set the language and difficulty, then ask for a sentence.");
   let error = $state("");
   let busy = $state(false);
   let translationEl = $state<HTMLTextAreaElement | undefined>();
+  let practiceEl = $state<HTMLElement | undefined>();
 
-  let canGrade = $derived(exercise !== null && !busy);
+  let active = $derived(batch?.items[index] ?? null);
+  let canGrade = $derived(active !== null && !busy);
+  let languageHint = $derived(
+    sourceLanguage === "en"
+      ? "You translate this sentence into Latin."
+      : "You translate this sentence into English.",
+  );
 
   function titleCase(value: string): string {
     return value.charAt(0).toUpperCase() + value.slice(1);
@@ -52,20 +78,54 @@
     return "nudge";
   }
 
-  async function requestSentence() {
+  function practiceStatus(): string {
+    if (!batch) return "Ask for a sentence to try again.";
+    if (batch.items.length > 1) {
+      return `Sentence ${index + 1} of ${batch.items.length}. Translate it, then grade it.`;
+    }
+    return "Translate the sentence, then grade it.";
+  }
+
+  async function requestSentence(event: SubmitEvent) {
+    event.preventDefault();
     error = "";
-    grade = null;
-    translation = "";
-    exercise = null;
+
+    let request;
+    try {
+      request = practiceRequest({
+        sourceLanguage,
+        difficulty,
+        count: sentenceCount,
+        theme,
+        vocabulary,
+        notes,
+        partsOfSpeech,
+        constructions,
+        tenses,
+      });
+    } catch (err) {
+      status = "Fix the sentence options, then ask again.";
+      error = err instanceof Error ? err.message : "Could not get a sentence.";
+      return;
+    }
+
+    batch = null;
+    index = 0;
     busy = true;
-    status = "Asking for a sentence…";
+    status = request.count !== undefined && request.count > 1 ? "Asking for sentences…" : "Asking for a sentence…";
 
     try {
-      const sentence = await generateSentence(direction, difficulty);
-      exercise = { sentence, direction, difficulty };
-      status = "Translate the sentence, then grade it.";
+      const sentences = await generateSentences(request);
+      batch = {
+        direction: request.direction,
+        difficulty: request.difficulty,
+        items: sentences.map((sentence) => ({ sentence, translation: "", grade: null })),
+      };
+      index = 0;
+      status = practiceStatus();
       await tick();
-      translationEl?.focus();
+      practiceEl?.scrollIntoView({ block: "center" });
+      translationEl?.focus({ preventScroll: true });
     } catch (err) {
       status = "Ask for a sentence to try again.";
       error = err instanceof Error ? err.message : "Could not get a sentence.";
@@ -74,23 +134,41 @@
     }
   }
 
+  async function move(nextIndex: number) {
+    if (!batch || busy) return;
+    if (nextIndex < 0 || nextIndex >= batch.items.length) return;
+    index = nextIndex;
+    error = "";
+    status = practiceStatus();
+    await tick();
+    translationEl?.focus();
+  }
+
   async function submitGrade() {
-    if (!exercise || busy) return;
+    const current = batch?.items[index];
+    if (!batch || !current || busy) return;
+    const at = index;
     error = "";
     busy = true;
     status = "Grading your translation…";
 
     try {
-      grade = await gradeTranslation({
-        direction: exercise.direction,
-        difficulty: exercise.difficulty,
-        sourceText: exercise.sentence.sourceText,
-        referenceTranslation: exercise.sentence.referenceTranslation,
-        studentTranslation: translation,
+      const grade = await gradeTranslation({
+        direction: batch.direction,
+        difficulty: batch.difficulty,
+        sourceText: current.sentence.sourceText,
+        referenceTranslation: current.sentence.referenceTranslation,
+        studentTranslation: current.translation,
       });
-      status = "Edit the translation and grade again, or ask for a new sentence.";
+      const item = batch.items[at];
+      if (item) item.grade = grade;
+      status =
+        batch.items.length > 1
+          ? "Edit the translation and grade again, open another sentence, or ask for a new set."
+          : "Edit the translation and grade again, or ask for a new sentence.";
     } catch (err) {
-      grade = null;
+      const item = batch.items[at];
+      if (item) item.grade = null;
       status = "Your translation is still here. Grade again when you are ready.";
       error = err instanceof Error ? err.message : "Could not grade the translation.";
     } finally {
@@ -117,45 +195,195 @@
 
   <div class="sheet">
   <h1>Sentences</h1>
-  <p class="lede">Translate one sentence. Classical Latin; macrons are optional.</p>
+  <p class="lede">Translate a sentence. Classical Latin; macrons are optional.</p>
 
-  <div class="row">
-    <div class="field">
-      <label for="direction">Direction</label>
-      <select id="direction" bind:value={direction} disabled={busy}>
-        <option value="en-la">English → Latin</option>
-        <option value="la-en">Latin → English</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="difficulty">Difficulty</label>
-      <select id="difficulty" bind:value={difficulty} disabled={busy}>
-        <option value="beginner">Beginner</option>
-        <option value="intermediate">Intermediate</option>
-        <option value="advanced">Advanced</option>
-      </select>
-    </div>
-  </div>
+  <form class="menu" aria-label="Sentence options" novalidate onsubmit={requestSentence}>
+    <fieldset disabled={busy}>
+      <legend>Language</legend>
+      <div class="radios">
+        <label>
+          <input type="radio" name="sentence-language" value="en" bind:group={sourceLanguage} />
+          English
+        </label>
+        <label>
+          <input type="radio" name="sentence-language" value="la" bind:group={sourceLanguage} />
+          Latin
+        </label>
+      </div>
+      <p class="hint">{languageHint}</p>
+    </fieldset>
 
-  <div class="actions">
-    <button type="button" onclick={requestSentence} disabled={busy}>New sentence</button>
-  </div>
+    <fieldset disabled={busy}>
+      <legend>Difficulty</legend>
+      <div class="radios">
+        <label>
+          <input type="radio" name="sentence-difficulty" value="beginner" bind:group={difficulty} />
+          Beginner
+        </label>
+        <label>
+          <input type="radio" name="sentence-difficulty" value="intermediate" bind:group={difficulty} />
+          Intermediate
+        </label>
+        <label>
+          <input type="radio" name="sentence-difficulty" value="advanced" bind:group={difficulty} />
+          Advanced
+        </label>
+      </div>
+      <p class="hint" id="difficulty-hint">{DIFFICULTY_HINT[difficulty]}</p>
+    </fieldset>
+
+    <div class="field">
+      <label for="theme">Theme</label>
+      <input
+        id="theme"
+        name="theme"
+        type="text"
+        bind:value={theme}
+        disabled={busy}
+        maxlength="160"
+        autocomplete="off"
+        placeholder="daily life in the forum"
+        aria-describedby="theme-hint"
+      />
+      <p class="hint" id="theme-hint">Optional. Leave this blank and Magister chooses the subject.</p>
+    </div>
+
+    <div class="field">
+      <label for="count">How many</label>
+      <input
+        id="count"
+        class="count"
+        name="count"
+        type="number"
+        min="1"
+        max="5"
+        step="1"
+        bind:value={sentenceCount}
+        disabled={busy}
+        aria-describedby="count-hint"
+      />
+      <p class="hint" id="count-hint">1 to 5. You translate them one at a time.</p>
+    </div>
+
+    <details class="more">
+      <summary>Vocabulary, grammar, and notes</summary>
+      <div class="field">
+        <label for="vocabulary">Vocabulary</label>
+        <input
+          id="vocabulary"
+          name="vocabulary"
+          type="text"
+          bind:value={vocabulary}
+          disabled={busy}
+          maxlength="240"
+          autocomplete="off"
+          placeholder="puella, hortus, ambulo"
+          aria-describedby="vocabulary-hint"
+        />
+        <p class="hint" id="vocabulary-hint">
+          Optional. Blank uses common Wheelock, Cambridge, and Ecce Romani words.
+        </p>
+      </div>
+      <div class="field">
+        <label for="parts-of-speech">Parts of speech</label>
+        <input
+          id="parts-of-speech"
+          name="partsOfSpeech"
+          type="text"
+          bind:value={partsOfSpeech}
+          disabled={busy}
+          autocomplete="off"
+          placeholder="noun, verb"
+          aria-describedby="parts-hint"
+        />
+        <p class="hint" id="parts-hint">Optional. Separate labels with commas.</p>
+      </div>
+      <div class="field">
+        <label for="constructions">Constructions</label>
+        <input
+          id="constructions"
+          name="constructions"
+          type="text"
+          bind:value={constructions}
+          disabled={busy}
+          autocomplete="off"
+          placeholder="purpose clause, ablative absolute"
+          aria-describedby="constructions-hint"
+        />
+        <p class="hint" id="constructions-hint">Optional. Separate labels with commas.</p>
+      </div>
+      <div class="field">
+        <label for="tenses">Tenses</label>
+        <input
+          id="tenses"
+          name="tenses"
+          type="text"
+          bind:value={tenses}
+          disabled={busy}
+          autocomplete="off"
+          placeholder="present, imperfect"
+          aria-describedby="tenses-hint"
+        />
+        <p class="hint" id="tenses-hint">Optional. Separate labels with commas.</p>
+      </div>
+      <div class="field">
+        <label for="notes">Notes</label>
+        <textarea
+          id="notes"
+          name="notes"
+          bind:value={notes}
+          disabled={busy}
+          rows="3"
+          maxlength="600"
+          placeholder="Keep the sentences short."
+        ></textarea>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button type="submit" disabled={busy}>
+        {sentenceCount !== null && sentenceCount > 1 ? "New sentences" : "New sentence"}
+      </button>
+    </div>
+  </form>
 
   <p class="status" class:error={error.length > 0} aria-live="polite">{error || status}</p>
 
-  {#if exercise}
-    <article class="sentence">
+  {#if batch}
+    {@const item = batch.items[index]}
+    {#if item}
+    {#if batch.items.length > 1}
+      <div class="pager">
+        <button class="secondary" type="button" onclick={() => move(index - 1)} disabled={busy || index === 0}>
+          Previous
+        </button>
+        <p>Sentence {index + 1} of {batch.items.length}</p>
+        <button
+          class="secondary"
+          type="button"
+          onclick={() => move(index + 1)}
+          disabled={busy || index === batch.items.length - 1}
+        >
+          Next
+        </button>
+      </div>
+    {/if}
+
+    <article class="sentence" bind:this={practiceEl}>
       <p class="kicker">
-        {DIRECTION_LABEL[exercise.direction]} · {titleCase(exercise.difficulty)}
+        {DIRECTION_LABEL[batch.direction]} · {titleCase(batch.difficulty)}
       </p>
-      <p class="source">{exercise.sentence.sourceText}</p>
+      {#if item.sentence.theme}
+        <p class="theme">{item.sentence.theme}</p>
+      {/if}
+      <p class="source">{item.sentence.sourceText}</p>
     </article>
 
-    {#if exercise.sentence.hints.length > 0}
+    {#if item.sentence.hints.length > 0}
       <details>
         <summary>Hints</summary>
         <ul>
-          {#each exercise.sentence.hints as hint, index (index)}
+          {#each item.sentence.hints as hint, hintIndex (hintIndex)}
             <li>{hint}</li>
           {/each}
         </ul>
@@ -166,11 +394,15 @@
     <textarea
       id="translation"
       bind:this={translationEl}
-      bind:value={translation}
+      value={item.translation}
+      oninput={(event) => {
+        const current = batch?.items[index];
+        if (current) current.translation = event.currentTarget.value;
+      }}
       disabled={busy}
       rows="5"
-      spellcheck={exercise.sentence.targetLanguage === "en"}
-      placeholder={exercise.sentence.targetLanguage === "la"
+      spellcheck={item.sentence.targetLanguage === "en"}
+      placeholder={item.sentence.targetLanguage === "la"
         ? "Write the Latin here. Macrons are optional."
         : "Write the English here."}
     ></textarea>
@@ -178,47 +410,48 @@
     <div class="actions">
       <button class="secondary" type="button" onclick={submitGrade} disabled={!canGrade}>Grade</button>
     </div>
-  {/if}
 
-  {#if grade}
+    {#if item.grade}
     <section class="result" aria-live="polite">
-      {#if grade.motto}
-        <h2 class="motto">{grade.motto.latin}</h2>
-        <p class="gloss">{grade.motto.english}</p>
-      {:else if grade.verdict === "needs_attempt"}
+      {#if item.grade.motto}
+        <h2 class="motto">{item.grade.motto.latin}</h2>
+        <p class="gloss">{item.grade.motto.english}</p>
+      {:else if item.grade.verdict === "needs_attempt"}
         <h2>Try first</h2>
       {:else}
         <h2>Result</h2>
       {/if}
 
-      {#if grade.verdict === "needs_attempt"}
-        <p class="nudge">{grade.feedback}</p>
+      {#if item.grade.verdict === "needs_attempt"}
+        <p class="nudge">{item.grade.feedback}</p>
       {:else}
-        <p class="score {tone(grade.verdict)}">
-          {grade.score} / 10 · {VERDICT_LABEL[grade.verdict]}
+        <p class="score {tone(item.grade.verdict)}">
+          {item.grade.score} / 10 · {VERDICT_LABEL[item.grade.verdict]}
         </p>
-        <p>{grade.feedback}</p>
-        {#if grade.correctedTranslation}
-          <p><strong>Correction:</strong> {grade.correctedTranslation}</p>
+        <p>{item.grade.feedback}</p>
+        {#if item.grade.correctedTranslation}
+          <p><strong>Correction:</strong> {item.grade.correctedTranslation}</p>
         {/if}
-        {#if grade.errors.length > 0}
+        {#if item.grade.errors.length > 0}
           <p><strong>Issues</strong></p>
           <ul>
-            {#each grade.errors as item, index (index)}
-              <li><strong>{item.span}</strong>: {item.issue} → {item.fix}</li>
+            {#each item.grade.errors as issue, issueIndex (issueIndex)}
+              <li><strong>{issue.span}</strong>: {issue.issue} → {issue.fix}</li>
             {/each}
           </ul>
         {/if}
-        {#if grade.nuanceNotes.length > 0}
+        {#if item.grade.nuanceNotes.length > 0}
           <p><strong>Notes</strong></p>
           <ul>
-            {#each grade.nuanceNotes as note, index (index)}
+            {#each item.grade.nuanceNotes as note, noteIndex (noteIndex)}
               <li>{note}</li>
             {/each}
           </ul>
         {/if}
       {/if}
     </section>
+    {/if}
+  {/if}
   {/if}
   </div>
 </main>
@@ -322,14 +555,15 @@
     margin-bottom: 0.35rem;
   }
 
-  select,
   textarea,
-  button {
+  button,
+  input {
     font: inherit;
   }
 
-  select,
-  textarea {
+  textarea,
+  input[type="text"],
+  input[type="number"] {
     width: 100%;
     padding: 0.55rem 0.8rem;
     border: 1px solid var(--line);
@@ -343,16 +577,100 @@
     resize: vertical;
   }
 
-  select:focus-visible,
-  textarea:focus-visible {
+  textarea:focus-visible,
+  input:focus-visible {
     border-color: var(--accent);
   }
 
   button:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible {
+  textarea:focus-visible,
+  input:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  fieldset {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  legend {
+    padding: 0;
+    font-size: 0.95rem;
+  }
+
+  fieldset .hint {
+    margin-top: 0;
+  }
+
+  .radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .radios label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    cursor: pointer;
+  }
+
+  .radios label:has(:checked) {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .radios label:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .radios input {
+    accent-color: var(--accent);
+    margin: 0;
+  }
+
+  .radios input:focus-visible {
+    outline: none;
+  }
+
+  .hint,
+  .theme {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .menu .field {
+    margin-bottom: 1rem;
+  }
+
+  .count {
+    max-width: 6rem;
+  }
+
+  .more summary {
+    width: fit-content;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .more[open] summary {
+    margin-bottom: 0.85rem;
   }
 
   .row {
@@ -426,6 +744,20 @@
     line-height: 1.4;
   }
 
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .pager p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
   .status {
     min-height: 1.5em;
   }
@@ -437,6 +769,10 @@
   details {
     margin: 0.75rem 0 1rem;
     color: var(--muted);
+  }
+
+  .more {
+    color: var(--ink);
   }
 
   .motto {
