@@ -16,6 +16,7 @@
     sentence: Sentence;
     translation: string;
     grade: GradeResult | null;
+    submitted: boolean;
   };
 
   type Batch = {
@@ -119,7 +120,12 @@
       batch = {
         direction: request.direction,
         difficulty: request.difficulty,
-        items: sentences.map((sentence) => ({ sentence, translation: "", grade: null })),
+        items: sentences.map((sentence) => ({
+          sentence,
+          translation: "",
+          grade: null,
+          submitted: false,
+        })),
       };
       index = 0;
       status = practiceStatus();
@@ -149,6 +155,7 @@
     if (!batch || !current || busy) return;
     const at = index;
     error = "";
+    current.submitted = true;
     busy = true;
     status = "Grading your translation…";
 
@@ -390,7 +397,9 @@
       </details>
     {/if}
 
-    <p class="fortune" lang="la">Bonam Fortunam!</p>
+    {#if !item.submitted}
+      <p class="fortune" lang="la">Bonam Fortunam!</p>
+    {/if}
     <label for="translation">Your translation</label>
     <textarea
       id="translation"
