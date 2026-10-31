@@ -16,6 +16,19 @@ export type Sentence = {
   sourceText: string;
   hints: string[];
   referenceTranslation: string;
+  theme?: string;
+};
+
+export type GenerateInput = {
+  direction: Direction;
+  difficulty: Difficulty;
+  count?: number;
+  theme?: string;
+  partsOfSpeech?: string[];
+  constructions?: string[];
+  tenses?: string[];
+  vocabulary?: string;
+  notes?: string;
 };
 
 export type GradeResult = {
@@ -148,6 +161,7 @@ function normalizeSentence(
   }
 
   const id = asString(rec.id) || `sent_${Date.now()}`;
+  const theme = asString(rec.theme);
   return {
     id: id.startsWith("sent_") ? id : `sent_${id}`,
     sourceLanguage: source,
@@ -156,7 +170,45 @@ function normalizeSentence(
     sourceText,
     hints,
     referenceTranslation,
+    ...(theme ? { theme } : {}),
   };
+}
+
+export function generatePrompt(input: GenerateInput): Record<string, unknown> {
+  const prompt: Record<string, unknown> = {
+    workflow: "generate",
+    sourceLanguage: sourceLanguage(input.direction),
+    count: input.count ?? 1,
+  };
+  if (input.theme) prompt.theme = input.theme;
+  prompt.difficulty = input.difficulty;
+  if (input.partsOfSpeech?.length) prompt.partsOfSpeech = input.partsOfSpeech;
+  if (input.constructions?.length) prompt.constructions = input.constructions;
+  if (input.tenses?.length) prompt.tenses = input.tenses;
+  if (input.vocabulary) prompt.vocabulary = input.vocabulary;
+  if (input.notes) prompt.notes = input.notes;
+  return prompt;
+}
+
+export function readGeneratedSentences(raw: unknown, input: GenerateInput): Sentence[] {
+  const source = sourceLanguage(input.direction);
+  const target = source === "en" ? "la" : "en";
+  const rec = asRecord(raw);
+  const items =
+    rec && Array.isArray(rec.sentences)
+      ? rec.sentences
+      : rec && ("sourceText" in rec || "text" in rec)
+        ? [rec]
+        : [];
+
+  const sentences: Sentence[] = [];
+  for (const item of items) {
+    const sentence = normalizeSentence(item, source, target, input.difficulty);
+    if (!sentence) continue;
+    if (!sentence.theme && input.theme) sentence.theme = input.theme;
+    sentences.push(sentence);
+  }
+  return sentences.slice(0, input.count ?? 1);
 }
 
 function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResult {
@@ -254,33 +306,13 @@ async function askMagister(prompt: unknown): Promise<unknown> {
   return parsed;
 }
 
-export async function generateSentence(
-  direction: Direction,
-  difficulty: Difficulty,
-): Promise<Sentence> {
-  const source = sourceLanguage(direction);
-  const target = source === "en" ? "la" : "en";
-  const raw = await askMagister({
-    workflow: "generate",
-    sourceLanguage: source,
-    count: 1,
-    difficulty,
-  });
-
-  const rec = asRecord(raw);
-  const item =
-    rec && Array.isArray(rec.sentences)
-      ? rec.sentences[0]
-      : rec && ("sourceText" in rec || "text" in rec)
-        ? rec
-        : null;
-
-  const sentence = normalizeSentence(item, source, target, difficulty);
-  if (!sentence) {
+export async function generateSentences(input: GenerateInput): Promise<Sentence[]> {
+  const raw = await askMagister(generatePrompt(input));
+  const sentences = readGeneratedSentences(raw, input);
+  if (sentences.length === 0) {
     fail("Generate response was missing the sentence.");
   }
-
-  return sentence;
+  return sentences;
 }
 
 export async function gradeTranslation(input: {

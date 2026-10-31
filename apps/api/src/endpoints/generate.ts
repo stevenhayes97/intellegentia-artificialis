@@ -1,29 +1,21 @@
 import type { RequestHandler } from "express";
-import { generateSentence, type Difficulty, type Direction } from "../magister.ts";
-import { DIFFICULTIES, DIRECTIONS, sendError } from "../validate.ts";
+import { parseGenerateBody } from "../generate-request.ts";
+import { generateSentences } from "../magister.ts";
+import { sendError } from "../validate.ts";
 
 export const generate: RequestHandler = async (req, res) => {
-  const direction = req.body?.direction as Direction;
-  const difficulty = (req.body?.difficulty ?? "beginner") as Difficulty;
-
-  if (!DIRECTIONS.has(direction)) {
+  const parsed = parseGenerateBody(req.body);
+  if (!parsed.ok) {
     res.status(400).json({
       ok: false,
-      error: { code: "invalid_request", message: "direction must be en-la or la-en." },
-    });
-    return;
-  }
-  if (!DIFFICULTIES.has(difficulty)) {
-    res.status(400).json({
-      ok: false,
-      error: { code: "invalid_request", message: "difficulty must be beginner, intermediate, or advanced." },
+      error: { code: "invalid_request", message: parsed.message },
     });
     return;
   }
 
   try {
-    const sentence = await generateSentence(direction, difficulty);
-    res.json({ ok: true, workflow: "generate", sentences: [sentence] });
+    const sentences = await generateSentences(parsed.value);
+    res.json({ ok: true, workflow: "generate", sentences });
   } catch (err) {
     sendError(res, err);
   }

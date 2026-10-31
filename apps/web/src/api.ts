@@ -12,6 +12,31 @@ export type Sentence = {
   sourceText: string;
   hints: string[];
   referenceTranslation: string;
+  theme?: string;
+};
+
+export type SentenceRequest = {
+  direction: Direction;
+  difficulty: Difficulty;
+  count?: number;
+  theme?: string;
+  partsOfSpeech?: string[];
+  constructions?: string[];
+  tenses?: string[];
+  vocabulary?: string;
+  notes?: string;
+};
+
+export type PracticeForm = {
+  sourceLanguage: "en" | "la";
+  difficulty: Difficulty;
+  count: number | null;
+  theme: string;
+  vocabulary: string;
+  notes: string;
+  partsOfSpeech: string;
+  constructions: string;
+  tenses: string;
 };
 
 export type GradeError = {
@@ -146,6 +171,7 @@ function readSentence(value: unknown): Sentence | null {
     return null;
   }
 
+  const theme = typeof value.theme === "string" ? value.theme.trim() : "";
   return {
     id: value.id,
     sourceLanguage: value.sourceLanguage,
@@ -154,7 +180,101 @@ function readSentence(value: unknown): Sentence | null {
     sourceText: value.sourceText,
     hints: readStrings(value.hints),
     referenceTranslation: value.referenceTranslation,
+    ...(theme ? { theme } : {}),
   };
+}
+
+const TEXT_LIMITS = { theme: 160, vocabulary: 240, notes: 600 } as const;
+const LIST_ITEM_LIMIT = 80;
+const LIST_LIMIT = 12;
+
+const LIST_LABELS = {
+  partsOfSpeech: "Parts of speech",
+  constructions: "Constructions",
+  tenses: "Tenses",
+} as const;
+
+function requireCount(count: number | null | undefined): number {
+  if (typeof count !== "number" || !Number.isInteger(count) || count < 1 || count > 10) {
+    throw new ApiError("count must be an integer from 1 to 10.");
+  }
+  return count;
+}
+
+function optionalText(
+  value: string | undefined,
+  max: number,
+  lengthMessage: string,
+): string | undefined {
+  if (value === undefined) return undefined;
+  const text = value.trim();
+  if (!text) return undefined;
+  if (text.length > max) throw new ApiError(lengthMessage);
+  return text;
+}
+
+function splitLabels(value: string): string[] {
+  return value
+    .split(",")
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+}
+
+function optionalList(value: string[] | undefined, label: string): string[] | undefined {
+  if (!value || value.length === 0) return undefined;
+  const items = value.map((item) => item.trim()).filter((item) => item.length > 0);
+  if (items.length > LIST_LIMIT) throw new ApiError(`${label} can include at most ${LIST_LIMIT} entries.`);
+  if (items.some((item) => item.length > LIST_ITEM_LIMIT)) {
+    throw new ApiError(`${label} entries must be ${LIST_ITEM_LIMIT} characters or fewer.`);
+  }
+  return items.length > 0 ? items : undefined;
+}
+
+export function practiceRequest(form: PracticeForm): SentenceRequest {
+  return {
+    direction: form.sourceLanguage === "en" ? "en-la" : "la-en",
+    difficulty: form.difficulty,
+    count: requireCount(form.count),
+    theme: form.theme,
+    vocabulary: form.vocabulary,
+    notes: form.notes,
+    partsOfSpeech: splitLabels(form.partsOfSpeech),
+    constructions: splitLabels(form.constructions),
+    tenses: splitLabels(form.tenses),
+  };
+}
+
+export function generateBody(request: SentenceRequest): Record<string, unknown> {
+  if (request.direction !== "en-la" && request.direction !== "la-en") {
+    throw new ApiError("direction must be en-la or la-en.");
+  }
+  if (!DIFFICULTIES.has(request.difficulty)) {
+    throw new ApiError("difficulty must be beginner, intermediate, or advanced.");
+  }
+
+  const body: Record<string, unknown> = {
+    direction: request.direction,
+    difficulty: request.difficulty,
+    count: request.count === undefined ? 1 : requireCount(request.count),
+  };
+  const theme = optionalText(request.theme, TEXT_LIMITS.theme, "theme must be 160 characters or fewer.");
+  if (theme) body.theme = theme;
+  const vocabulary = optionalText(
+    request.vocabulary,
+    TEXT_LIMITS.vocabulary,
+    "vocabulary must be 240 characters or fewer.",
+  );
+  if (vocabulary) body.vocabulary = vocabulary;
+  const notes = optionalText(request.notes, TEXT_LIMITS.notes, "notes must be 600 characters or fewer.");
+  if (notes) body.notes = notes;
+
+  const partsOfSpeech = optionalList(request.partsOfSpeech, LIST_LABELS.partsOfSpeech);
+  if (partsOfSpeech) body.partsOfSpeech = partsOfSpeech;
+  const constructions = optionalList(request.constructions, LIST_LABELS.constructions);
+  if (constructions) body.constructions = constructions;
+  const tenses = optionalList(request.tenses, LIST_LABELS.tenses);
+  if (tenses) body.tenses = tenses;
+  return body;
 }
 
 function readMotto(value: unknown): Motto | null {
@@ -236,16 +356,23 @@ function readDailyNoun(value: unknown): DailyNoun | null {
   };
 }
 
-export async function generateSentence(direction: Direction, difficulty: Difficulty): Promise<Sentence> {
-  const data = await postJson("/api/generate", { direction, difficulty });
+export async function generateSentences(request: SentenceRequest): Promise<Sentence[]> {
+  const body = generateBody(request);
+  const data = await postJson("/api/generate", body);
   if (!isRecord(data) || data.workflow !== "generate" || !Array.isArray(data.sentences)) {
     throw new ApiError("The tutor API returned no sentence.");
   }
-  const sentence = readSentence(data.sentences[0]);
-  if (!sentence) {
+  const requestedTheme = typeof body.theme === "string" ? body.theme : "";
+  const sentences = data.sentences.flatMap((item) => {
+    const sentence = readSentence(item);
+    if (!sentence) return [];
+    if (!sentence.theme && requestedTheme) sentence.theme = requestedTheme;
+    return [sentence];
+  });
+  if (sentences.length === 0) {
     throw new ApiError("The tutor API returned no sentence.");
   }
-  return sentence;
+  return sentences;
 }
 
 export async function gradeTranslation(input: {
