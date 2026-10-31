@@ -195,8 +195,8 @@ const LIST_LABELS = {
 } as const;
 
 function requireCount(count: number | null | undefined): number {
-  if (typeof count !== "number" || !Number.isInteger(count) || count < 1 || count > 10) {
-    throw new ApiError("count must be an integer from 1 to 10.");
+  if (typeof count !== "number" || !Number.isInteger(count) || count < 1 || count > 5) {
+    throw new ApiError("count must be an integer from 1 to 5.");
   }
   return count;
 }
@@ -255,7 +255,7 @@ export function generateBody(request: SentenceRequest): Record<string, unknown> 
   const body: Record<string, unknown> = {
     direction: request.direction,
     difficulty: request.difficulty,
-    count: request.count === undefined ? 1 : requireCount(request.count),
+    count: request.count === undefined ? 3 : requireCount(request.count),
   };
   const theme = optionalText(request.theme, TEXT_LIMITS.theme, "theme must be 160 characters or fewer.");
   if (theme) body.theme = theme;

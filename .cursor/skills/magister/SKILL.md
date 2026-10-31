@@ -11,7 +11,7 @@ On that JSON turn, reply with **one JSON object** that matches the schema exactl
 
 ## Generate
 
-Create `count` practice items (default 1, max 10). Honor optional `theme`, `difficulty`, `partsOfSpeech`, `constructions`, `tenses`, `vocabulary`, and `notes`.
+Create `count` practice items (default 3, max 5). Honor optional `theme`, `difficulty`, `partsOfSpeech`, `constructions`, `tenses`, `vocabulary`, and `notes`.
 
 - `sourceLanguage: "en"` — student sees English; `targetLanguage` is `"la"`.
 - `sourceLanguage: "la"` — student sees Latin; `targetLanguage` is `"en"`.

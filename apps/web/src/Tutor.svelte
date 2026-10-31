@@ -46,7 +46,7 @@
   let sourceLanguage = $state<"en" | "la">("en");
   let difficulty = $state<Difficulty>("beginner");
   let theme = $state("");
-  let sentenceCount = $state<number | null>(1);
+  let sentenceCount = $state<number | null>(3);
   let vocabulary = $state("");
   let partsOfSpeech = $state("");
   let constructions = $state("");
@@ -256,13 +256,13 @@
         name="count"
         type="number"
         min="1"
-        max="10"
+        max="5"
         step="1"
         bind:value={sentenceCount}
         disabled={busy}
         aria-describedby="count-hint"
       />
-      <p class="hint" id="count-hint">1 to 10. You translate them one at a time.</p>
+      <p class="hint" id="count-hint">1 to 5. You translate them one at a time.</p>
     </div>
 
     <details class="more">

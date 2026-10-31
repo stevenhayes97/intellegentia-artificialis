@@ -38,10 +38,10 @@ export function parseGenerateBody(
     difficulty = record.difficulty as Difficulty;
   }
 
-  let count = 1;
+  let count = 3;
   if (record.count !== undefined) {
-    if (typeof record.count !== "number" || !Number.isInteger(record.count) || record.count < 1 || record.count > 10) {
-      return { ok: false, message: "count must be an integer from 1 to 10." };
+    if (typeof record.count !== "number" || !Number.isInteger(record.count) || record.count < 1 || record.count > 5) {
+      return { ok: false, message: "count must be an integer from 1 to 5." };
     }
     count = record.count;
   }

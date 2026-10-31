@@ -202,16 +202,16 @@ describe("generate and grade errors", () => {
 
   it("leaves a blank theme off the request", () => {
     const body = generateBody({ direction: "en-la", difficulty: "beginner", theme: "   " });
-    assert.deepEqual(body, { direction: "en-la", difficulty: "beginner", count: 1 });
+    assert.deepEqual(body, { direction: "en-la", difficulty: "beginner", count: 3 });
   });
 
   it("rejects too many sentences before calling the tutor", async () => {
     globalThis.fetch = (() => {
       throw new Error("fetch should not run");
     }) as typeof fetch;
-    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner", count: 11 }), (err: unknown) => {
+    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner", count: 6 }), (err: unknown) => {
       assert.ok(err instanceof ApiError);
-      assert.equal(err.message, "count must be an integer from 1 to 10.");
+      assert.equal(err.message, "count must be an integer from 1 to 5.");
       return true;
     });
   });

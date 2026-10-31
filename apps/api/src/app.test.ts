@@ -103,18 +103,18 @@ describe("express app", () => {
     assert.deepEqual(statuses, [400, 400, 400, 400, 400, 429]);
   });
 
-  it("POST /api/generate rejects a count outside 1 to 10", async () => {
+  it("POST /api/generate rejects a count outside 1 to 5", async () => {
     const res = await fetch(`${base}/api/generate`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
         "x-forwarded-for": "203.0.113.20",
       },
-      body: JSON.stringify({ direction: "en-la", count: 0 }),
+      body: JSON.stringify({ direction: "en-la", count: 6 }),
     });
     assert.equal(res.status, 400);
     const body = (await res.json()) as { error: { message: string } };
-    assert.equal(body.error.message, "count must be an integer from 1 to 10.");
+    assert.equal(body.error.message, "count must be an integer from 1 to 5.");
   });
 
   it("POST /api/generate rejects a theme that is not text", async () => {

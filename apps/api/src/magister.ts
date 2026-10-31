@@ -178,7 +178,7 @@ export function generatePrompt(input: GenerateInput): Record<string, unknown> {
   const prompt: Record<string, unknown> = {
     workflow: "generate",
     sourceLanguage: sourceLanguage(input.direction),
-    count: input.count ?? 1,
+    count: input.count ?? 3,
   };
   if (input.theme) prompt.theme = input.theme;
   prompt.difficulty = input.difficulty;
@@ -208,7 +208,7 @@ export function readGeneratedSentences(raw: unknown, input: GenerateInput): Sent
     if (!sentence.theme && input.theme) sentence.theme = input.theme;
     sentences.push(sentence);
   }
-  return sentences.slice(0, input.count ?? 1);
+  return sentences.slice(0, input.count ?? 3);
 }
 
 function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResult {

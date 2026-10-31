@@ -17,7 +17,7 @@ describe("parseGenerateBody", () => {
     assert.deepEqual(parsed.value, {
       direction: "en-la",
       difficulty: "beginner",
-      count: 1,
+      count: 3,
       partsOfSpeech: ["noun"],
     });
   });
@@ -42,11 +42,16 @@ describe("parseGenerateBody", () => {
     assert.equal(parsed.value.notes, "Keep each sentence short.");
   });
 
-  it("rejects a count outside 1 to 10", () => {
-    const parsed = parseGenerateBody({ direction: "en-la", count: 11 });
+  it("accepts five sentences and rejects six", () => {
+    const accepted = parseGenerateBody({ direction: "en-la", count: 5 });
+    assert.equal(accepted.ok, true);
+    if (!accepted.ok) return;
+    assert.equal(accepted.value.count, 5);
+
+    const parsed = parseGenerateBody({ direction: "en-la", count: 6 });
     assert.equal(parsed.ok, false);
     if (parsed.ok) return;
-    assert.equal(parsed.message, "count must be an integer from 1 to 10.");
+    assert.equal(parsed.message, "count must be an integer from 1 to 5.");
   });
 
   it("rejects a theme that is not text", () => {
