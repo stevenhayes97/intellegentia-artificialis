@@ -43,7 +43,7 @@
     advanced: "Longer sentences, less common constructions, and richer idiom.",
   };
 
-  let sourceLanguage = $state<"en" | "la">("en");
+  let sourceLanguage = $state<"en" | "la">("la");
   let difficulty = $state<Difficulty>("beginner");
   let theme = $state("");
   let sentenceCount = $state<number | null>(3);
