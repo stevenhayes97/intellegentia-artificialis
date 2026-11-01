@@ -4,6 +4,11 @@ import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
 import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt";
 import { applyLexicalFlexibility, buildGradeContext, type Grading } from "./lexicon";
 export type { Grading };
+import {
+  buildGenerateContext,
+  formatLatinValidationFeedback,
+  validateGeneratedSentences,
+} from "./generate-context.ts";
 import { mottoForGrade, type Motto } from "./phrases";
 
 export type Direction = "en-la" | "la-en";
@@ -345,11 +350,15 @@ function normalizeSentence(
   };
 }
 
-export function generatePrompt(input: GenerateInput): Record<string, unknown> {
+export function generatePrompt(
+  input: GenerateInput,
+  options?: { validationFeedback?: string },
+): Record<string, unknown> {
   const prompt: Record<string, unknown> = {
     workflow: "generate",
     sourceLanguage: sourceLanguage(input.direction),
     count: input.count ?? 3,
+    context: buildGenerateContext(input, options?.validationFeedback),
   };
   if (input.theme) prompt.theme = input.theme;
   prompt.difficulty = input.difficulty;
@@ -470,13 +479,23 @@ async function askMagister(prompt: unknown): Promise<unknown> {
   fail("Cursor agent did not return valid JSON.");
 }
 
+const GENERATE_LATIN_VALIDATION_ATTEMPTS = 3;
+
 export async function generateSentences(input: GenerateInput): Promise<Sentence[]> {
-  const raw = await askMagister(generatePrompt(input));
-  const sentences = readGeneratedSentences(raw, input);
-  if (sentences.length === 0) {
-    fail("Generate response was missing the sentence.");
+  let validationFeedback: string | undefined;
+  for (let attempt = 0; attempt < GENERATE_LATIN_VALIDATION_ATTEMPTS; attempt += 1) {
+    const raw = await askMagister(generatePrompt(input, { validationFeedback }));
+    const sentences = readGeneratedSentences(raw, input);
+    if (sentences.length === 0) {
+      fail("Generate response was missing the sentence.");
+    }
+    const issues = validateGeneratedSentences(sentences);
+    if (issues.length === 0) {
+      return sentences;
+    }
+    validationFeedback = formatLatinValidationFeedback(issues);
   }
-  return sentences;
+  fail("Generated Latin did not match the dictionary inflection tables.");
 }
 
 export type GradeInput = {

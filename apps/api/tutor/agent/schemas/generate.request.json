@@ -45,6 +45,10 @@
     },
     "notes": {
       "type": "string"
+    },
+    "context": {
+      "type": "string",
+      "description": "Dictionary and morphology constraints for Latin in generated sentences (Lewis & Short headwords and attested inflected forms only; no invented lemmas; prefer textbook classical vocabulary)."
     }
   }
 }
