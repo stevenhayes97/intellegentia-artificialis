@@ -1,6 +1,6 @@
 import { dictionaryDb } from "./db.ts";
 import { deriveDeclension, expandGenitive } from "./daily.ts";
-import { foldLatin, lemmaFromKey, normalizeSearch } from "./latin.ts";
+import { foldLatin, ijKeyVariants, lemmaFromKey, normalizeSearch } from "./latin.ts";
 import {
   classifyPart,
   type ParadigmTable,
@@ -50,9 +50,14 @@ export function lookupParadigm(raw: string, prefer: "noun" | "verb"): ParadigmHi
   const query = normalizeSearch(raw);
   if (!query) return null;
 
-  const rows = (candidates.all(query, query) as EntryRow[]).filter(
-    (row) => lemmaFromKey(row.entry_key) === query,
-  );
+  const seen = new Set<string>();
+  const rows = ijKeyVariants(query)
+    .flatMap((variant) => candidates.all(variant, variant) as EntryRow[])
+    .filter((row) => {
+      if (seen.has(row.entry_key)) return false;
+      seen.add(row.entry_key);
+      return lemmaFromKey(row.entry_key) === query;
+    });
   if (rows.length === 0) return null;
 
   const ranked = rows

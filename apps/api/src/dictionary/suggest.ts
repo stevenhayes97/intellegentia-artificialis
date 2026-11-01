@@ -1,5 +1,5 @@
 import { dictionaryDb } from "./db.ts";
-import { displayHeadword, normalizeSearch } from "./latin.ts";
+import { displayHeadword, ijKeyVariants, normalizeSearch } from "./latin.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import { classifyPart, type WordClass } from "./paradigm.ts";
@@ -22,16 +22,12 @@ export type SuggestionList = {
   matches: WordSuggestion[];
 };
 
-const suggestions = dictionaryDb.prepare(`
+const suggestionSelect = `
   SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.declension, e.main_notes,
          g.definition AS gloss
   FROM entries e
   LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
-  WHERE e.entry_key LIKE ? ESCAPE '\\'
-     OR g.definition LIKE ? ESCAPE '\\'
-  ORDER BY e.entry_key COLLATE NOCASE, e.entry_key
-  LIMIT ${SUGGESTION_LIMIT}
-`);
+`;
 
 type SuggestionRow = {
   entry_key: string;
@@ -46,8 +42,15 @@ export function suggestWords(rawQuery: string): SuggestionList {
   const query = normalizeSearch(rawQuery);
   if (!query) return { ok: true, query: "", matches: [] };
 
-  const pattern = likePrefix(query);
-  const rows = suggestions.all(pattern, pattern) as SuggestionRow[];
+  const keyVariants = ijKeyVariants(query);
+  const keyClauses = keyVariants.map(() => "e.entry_key LIKE ? ESCAPE '\\'").join(" OR ");
+  const sql = `${suggestionSelect}
+  WHERE (${keyClauses})
+     OR g.definition LIKE ? ESCAPE '\\'
+  ORDER BY e.entry_key COLLATE NOCASE, e.entry_key
+  LIMIT ${SUGGESTION_LIMIT}`;
+  const params = [...keyVariants.map(likePrefix), likePrefix(query)];
+  const rows = dictionaryDb.prepare(sql).all(...params) as SuggestionRow[];
   const matches = rows.map((row) => {
     const partOfSpeech = row.part_of_speech?.trim() || null;
     const numbers = paradigmNumbers(row);

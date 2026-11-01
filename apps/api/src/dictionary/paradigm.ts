@@ -414,7 +414,8 @@ export function lemmaCandidates(form: string): string[] {
 
 export function tableContains(table: ParadigmTable | null, form: string): boolean {
   if (!table) return false;
-  return table.rows.some((row) => row.cells.includes(form));
+  const folded = foldLatin(form);
+  return table.rows.some((row) => row.cells.some((cell) => foldLatin(cell) === folded));
 }
 
 function flatEndings(

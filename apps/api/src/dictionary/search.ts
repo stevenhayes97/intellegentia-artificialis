@@ -1,5 +1,5 @@
 import { dictionaryDb } from "./db.ts";
-import { displayHeadword, lemmaFromKey, normalizeSearch } from "./latin.ts";
+import { displayHeadword, ijKeyVariants, lemmaFromKey, normalizeSearch } from "./latin.ts";
 import {
   classifyPart,
   conjugationTable,
@@ -60,10 +60,12 @@ export function searchForms(rawQuery: string): SuggestionList {
 
   const found = new Map<string, RankedMatch>();
   for (const lemma of [form, ...lemmaCandidates(form)]) {
-    const glob = `${lemma}[0-9]*`;
-    for (const row of byLemma.all(lemma, glob) as EntryRow[]) {
-      if (found.has(row.entry_key) || !producesForm(row, form)) continue;
-      found.set(row.entry_key, { rank: FORM_RANK, match: toMatch(row) });
+    for (const variant of ijKeyVariants(lemma)) {
+      const glob = `${variant}[0-9]*`;
+      for (const row of byLemma.all(variant, glob) as EntryRow[]) {
+        if (found.has(row.entry_key) || !producesForm(row, form)) continue;
+        found.set(row.entry_key, { rank: FORM_RANK, match: toMatch(row) });
+      }
     }
   }
 
