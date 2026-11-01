@@ -39,6 +39,27 @@ describe("express app", () => {
     assert.equal(body.error.code, "invalid_request");
   });
 
+  it("POST /api/grade rejects an unknown grading style", async () => {
+    const res = await fetch(`${base}/api/grade`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": "203.0.113.31",
+      },
+      body: JSON.stringify({
+        direction: "en-la",
+        sourceText: "The girl walks.",
+        studentTranslation: "Puella ambulat.",
+        grading: "word-for-word",
+      }),
+    });
+    assert.equal(res.status, 400);
+    const body = (await res.json()) as { ok: boolean; error: { code: string; message: string } };
+    assert.equal(body.ok, false);
+    assert.equal(body.error.code, "invalid_request");
+    assert.match(body.error.message, /grading must be literal or loose/);
+  });
+
   it("POST /api/grade requires direction and sourceText", async () => {
     const res = await fetch(`${base}/api/grade`, {
       method: "POST",

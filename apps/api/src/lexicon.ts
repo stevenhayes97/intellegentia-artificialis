@@ -9,11 +9,14 @@ export type GradeLike = {
   errors: Array<{ span: string; issue: string; fix: string }>;
 };
 
+export type Grading = "literal" | "loose";
+
 export type GradeFlexInput = {
   direction: Direction;
   sourceText: string;
   studentTranslation: string;
   referenceTranslation?: string;
+  grading?: Grading;
 };
 
 type LemmaForms = {
@@ -189,6 +192,12 @@ export const LEXICAL_SETS: readonly LexicalSet[] = [
 export const GRADE_FLEXIBILITY_CONTEXT =
   "The reference translation is one valid rendering, not the only one. Accept equally correct lexical alternatives when they fit the source meaning and context. Do not mark a student wrong for a near-synonym (cano / canto for “sing”) or for a contextually valid sense of a broad verb (carpo: pick, pluck, gather, harvest, enjoy, seize, and the like). When the student’s wording and the reference both work, score 9–10, verdict correct, errors empty, and name the alternatives in nuanceNotes. Still mark real errors of case, tense, agreement, construction, or meaning.";
 
+export const GRADE_LITERAL_CONTEXT =
+  "Grade literally. Stay close to the source and, when a reference is given, its wording. A near-synonym or a freer paraphrase that keeps the meaning is not fully correct: name the expected word in errors, keep the score at most 8 (mostly_correct) when everything else matches, and set correctedTranslation to the reference. Latin word order may still vary when the endings are right. Macrons stay optional. Do not treat cano and canto as interchangeable, and do not treat a different English gloss of carpo (pick, pluck, gather, harvest, enjoy, seize) as a full match for the reference gloss.";
+
+const LITERAL_NOTE =
+  "Literal grading expects the reference wording. A near-synonym keeps the sense but is not a full match.";
+
 export function normalizeOrthography(text: string): string {
   return text
     .normalize("NFD")
@@ -294,9 +303,26 @@ export function detectLexicalHits(input: GradeFlexInput): LexicalHit[] {
   return hits;
 }
 
+function isLiteral(input: GradeFlexInput): boolean {
+  return input.grading === "literal";
+}
+
 export function buildGradeContext(input: GradeFlexInput): string {
+  const hits = detectLexicalHits(input);
+  if (isLiteral(input)) {
+    const parts = [GRADE_LITERAL_CONTEXT];
+    for (const hit of hits) {
+      if (hit.studentFits && hit.alternativeToReference) {
+        parts.push(
+          `The student used different wording from the reference for ${hit.set.ackKey}. Under literal grading that is not a full match.`,
+        );
+      }
+    }
+    return parts.join(" ");
+  }
+
   const parts = [GRADE_FLEXIBILITY_CONTEXT];
-  for (const hit of detectLexicalHits(input)) {
+  for (const hit of hits) {
     parts.push(hit.set.graderHint);
   }
   return parts.join(" ");
@@ -336,14 +362,112 @@ function alreadyNotes(notes: string[], ackKey: string): boolean {
   return notes.some((note) => normalizeOrthography(note).includes(ackKey));
 }
 
+function literalMiss(
+  hit: LexicalHit,
+  direction: Direction,
+): { span: string; issue: string; fix: string } {
+  if (direction === "en-la") {
+    const span =
+      hit.latinLemmasInStudent.find((lemma) => !hit.latinLemmasInReference.includes(lemma)) ??
+      hit.latinLemmasInStudent[0] ??
+      hit.set.ackKey;
+    const fix = hit.latinLemmasInReference[0] ?? hit.set.latin[0]?.lemma ?? span;
+    return {
+      span,
+      issue: "literal grading expects the reference word, not a near-synonym",
+      fix,
+    };
+  }
+
+  const span =
+    hit.englishInStudent.find((word) => !hit.englishInReference.includes(word)) ??
+    hit.englishInStudent[0] ??
+    hit.set.ackKey;
+  const fix = hit.englishInReference[0] ?? span;
+  return {
+    span,
+    issue: "literal grading expects the reference gloss, not another sense",
+    fix,
+  };
+}
+
+/**
+ * Literal grading keeps a known synonym from being scored as a full match.
+ * The reference wording is the correction when the student chose another word.
+ */
+function applyLiteralStandard<T extends GradeLike>(grade: T, input: GradeFlexInput): T {
+  if (grade.verdict === "needs_attempt") {
+    return grade;
+  }
+
+  const hits = detectLexicalHits(input).filter((hit) => hit.studentFits && hit.alternativeToReference);
+  if (hits.length === 0) {
+    return grade;
+  }
+
+  let errors = [...grade.errors];
+  const nuanceNotes = [...grade.nuanceNotes];
+  let added = false;
+  let primary: { span: string; fix: string } | null = null;
+
+  for (const hit of hits) {
+    const miss = literalMiss(hit, input.direction);
+    if (!errors.some((error) => errorTargetsSet(error, hit.set))) {
+      errors.push(miss);
+      added = true;
+    }
+    primary ??= miss;
+  }
+
+  if (!nuanceNotes.some((note) => normalizeOrthography(note).includes("literal grading"))) {
+    nuanceNotes.push(LITERAL_NOTE);
+  }
+
+  const onlyLexical = errors.every((error) => hits.some((hit) => errorTargetsSet(error, hit.set)));
+  let score = grade.score;
+  let verdict = grade.verdict;
+  let feedback = grade.feedback;
+  let correctedTranslation = grade.correctedTranslation;
+
+  if (onlyLexical) {
+    if (score > 8) score = 8;
+    verdict = score >= 7 ? "mostly_correct" : verdictFromScore(score);
+  } else if (score > 8) {
+    score = 8;
+    verdict = verdictFromScore(score);
+  }
+
+  if (added && grade.errors.length === 0 && primary) {
+    feedback = `The sense is right, but literal grading expects ${primary.fix}, not ${primary.span}.`;
+  }
+
+  const reference = input.referenceTranslation?.trim();
+  if (reference) correctedTranslation = reference;
+
+  return {
+    ...grade,
+    score,
+    verdict,
+    correctedTranslation,
+    feedback,
+    nuanceNotes,
+    errors,
+  };
+}
+
 /**
  * After the model grades, keep known-good synonyms from being marked wrong
  * and make sure nuanceNotes acknowledges that both renderings work.
+ * Literal grading does the opposite for those same pairs: a different word
+ * is close, not a full mark.
  */
 export function applyLexicalFlexibility<T extends GradeLike>(
   grade: T,
   input: GradeFlexInput,
 ): T {
+  if (isLiteral(input)) {
+    return applyLiteralStandard(grade, input);
+  }
   if (grade.verdict === "needs_attempt") {
     return grade;
   }

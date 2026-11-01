@@ -8,6 +8,7 @@
     type Difficulty,
     type Direction,
     type GradeResult,
+    type Grading,
     type Sentence,
     type Verdict,
   } from "./api";
@@ -43,8 +44,14 @@
     advanced: "Longer sentences, less common constructions, and richer idiom.",
   };
 
+  const GRADING_HINT: Record<Grading, string> = {
+    loose: "Natural wording. A near-synonym or a fitting sense of a broad word can be fully correct.",
+    literal: "Close to the wording. A different word that only means the same thing is not a full mark.",
+  };
+
   let sourceLanguage = $state<"en" | "la">("la");
   let difficulty = $state<Difficulty>("beginner");
+  let grading = $state<Grading>("loose");
   let theme = $state("");
   let sentenceCount = $state<number | null>(3);
   let vocabulary = $state("");
@@ -156,6 +163,7 @@
       const grade = await gradeTranslation({
         direction: batch.direction,
         difficulty: batch.difficulty,
+        grading,
         sourceText: current.sentence.sourceText,
         referenceTranslation: current.sentence.referenceTranslation,
         studentTranslation: current.translation,
@@ -230,6 +238,21 @@
         </label>
       </div>
       <p class="hint" id="difficulty-hint">{DIFFICULTY_HINT[difficulty]}</p>
+    </fieldset>
+
+    <fieldset disabled={busy}>
+      <legend>Grading</legend>
+      <div class="radios">
+        <label>
+          <input type="radio" name="grading" value="loose" bind:group={grading} />
+          Loose
+        </label>
+        <label>
+          <input type="radio" name="grading" value="literal" bind:group={grading} />
+          Literal
+        </label>
+      </div>
+      <p class="hint" id="grading-hint">{GRADING_HINT[grading]}</p>
     </fieldset>
 
     <div class="field">
@@ -371,7 +394,7 @@
 
     <article class="sentence" bind:this={practiceEl}>
       <p class="kicker">
-        {DIRECTION_LABEL[batch.direction]} · {titleCase(batch.difficulty)}
+        {DIRECTION_LABEL[batch.direction]} · {titleCase(batch.difficulty)} · {titleCase(grading)}
       </p>
       {#if item.sentence.theme}
         <p class="theme">{item.sentence.theme}</p>

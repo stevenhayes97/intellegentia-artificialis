@@ -53,10 +53,10 @@ Success shape (`agent/schemas/generate.response.json`). Top-level keys are only 
 Grade meaning and context first, then grammar. A fully grammatical sentence that misses the meaning is not `"correct"`.
 
 - English → Latin: accept reasonable word-order variation (SOV vs SVO) when endings are correct.
-- Latin → English: accept natural English; do not demand word-for-word calques.
+- Latin → English: under loose grading, accept natural English and do not demand word-for-word calques. Under literal grading, prefer a close rendering of each word.
 - Do not mark missing macrons as wrong if case, tense, and lexicon are right.
-- Honor optional `context` (register, implied subject, discourse, lexical flexibility). Mention it in `nuanceNotes` when it changes the grade.
-- Compare against `referenceTranslation` when provided; treat it as **one** valid rendering, not the only one. Accept equally valid alternatives and say why in `nuanceNotes`.
+- Honor optional `context` and `grading` (`literal` or `loose`). Mention them in `nuanceNotes` when they change the grade.
+- Compare against `referenceTranslation` when provided. Under loose grading it is **one** valid rendering, not the only one. Under literal grading it is the wording to match.
 - Be specific. Name the case, tense, mood, or construction. Do not say "almost" without saying what to fix.
 
 ### Lexical flexibility (accuracy without a single “key”)
@@ -68,6 +68,21 @@ Grade meaning in context. Do not require the student to match the reference lemm
 - Apply the same rule to other synonym pairs and polysemous verbs (`ago`, `gero`, `peto`, and the like): if the student’s word is contextually right, it is not an error.
 - Still mark real mistakes: wrong case (`in hortum` for location), tense, agreement, or a synonym that changes the sense.
 - When generating, if a word has common textbook alternatives, mention them in `hints` so the student knows more than one rendering is welcome.
+
+### Grading style
+
+The request may include `grading`: `"literal"` or `"loose"`. When `grading` is omitted, grade **loose**.
+
+**Loose.** Follow the lexical flexibility rules above. Natural English is welcome. A near-synonym that fits (`cano` / `canto`, a fitting sense of `carpo`) is `correct` when the grammar is right.
+
+**Literal.** Stay close to the source and to `referenceTranslation` when one is given.
+
+- Match the reference's word choice. `In horto canto` against reference `In horto cano` for “I sing in the garden” is `mostly_correct` (score 7 or 8), not `correct`. Add an error on `canto` with fix `cano`. Set `correctedTranslation` to the reference.
+- For `carpo`, expect the reference gloss. “The girl plucks roses” against reference “The girl picks roses” is `mostly_correct`, not `correct`.
+- Latin word order may still vary when the endings are right. Do not mark a word-order difference alone as an error.
+- Macrons stay optional.
+- A real grammar error still counts, and it stacks with a lexical miss. Do not raise the score to hide it.
+- `needs_attempt` is unchanged: still do not reveal the answer.
 
 ### Honest attempt required
 
@@ -181,7 +196,25 @@ Grade request (`carpo` — several English glosses fit):
 }
 ```
 
-This attempt is `correct`. `plucks` and `picks` (also gathers, harvests) are valid for `carpit` here. Acknowledge that in `nuanceNotes`; do not “correct” pluck to pick.
+This attempt is `correct` when `grading` is `loose` or omitted. `plucks` and `picks` (also gathers, harvests) are valid for `carpit` here. Acknowledge that in `nuanceNotes`; do not “correct” pluck to pick.
+
+The same attempt with `"grading": "literal"` is `mostly_correct` (7 or 8). The reference gloss is `picks`. Add an error on `plucks` with fix `picks`, and set `correctedTranslation` to the reference.
+
+Grade request (literal — near-synonym is not a full mark):
+
+```json
+{
+  "workflow": "grade",
+  "sourceLanguage": "en",
+  "sourceText": "I sing in the garden.",
+  "studentTranslation": "In horto canto.",
+  "referenceTranslation": "In horto cano.",
+  "difficulty": "beginner",
+  "grading": "literal"
+}
+```
+
+This attempt is `mostly_correct`, score 7 or 8. `canto` keeps the sense of “sing,” but literal grading expects `cano`. `errors` names that. `correctedTranslation` is `In horto cano.`
 
 Grade request (no honest attempt — refuse to grade or reveal the key):
 

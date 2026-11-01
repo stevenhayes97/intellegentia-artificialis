@@ -229,6 +229,54 @@ describe("generate and grade errors", () => {
     assert.equal(grade.verdict, "mostly_correct");
   });
 
+  it("sends the chosen grading style and defaults to loose", async () => {
+    let body: unknown;
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+      body = JSON.parse(String(init?.body));
+      return Response.json(gradeBody);
+    }) as typeof fetch;
+
+    await gradeTranslation({
+      direction: "la-en",
+      difficulty: "beginner",
+      sourceText: "Puella ambulat.",
+      referenceTranslation: "The girl walks.",
+      studentTranslation: "The girl walks.",
+      grading: "literal",
+    });
+    assert.equal((body as { grading: string }).grading, "literal");
+
+    await gradeTranslation({
+      direction: "la-en",
+      difficulty: "beginner",
+      sourceText: "Puella ambulat.",
+      referenceTranslation: "The girl walks.",
+      studentTranslation: "The girl walks.",
+    });
+    assert.equal((body as { grading: string }).grading, "loose");
+  });
+
+  it("rejects an unknown grading style before calling the tutor", async () => {
+    globalThis.fetch = (() => {
+      throw new Error("fetch should not run");
+    }) as typeof fetch;
+    await assert.rejects(
+      gradeTranslation({
+        direction: "en-la",
+        difficulty: "beginner",
+        sourceText: "The farmer walks.",
+        referenceTranslation: "Agricola ambulat.",
+        studentTranslation: "Agricola ambulat.",
+        grading: "strict" as "literal",
+      }),
+      (err: unknown) => {
+        assert.ok(err instanceof ApiError);
+        assert.equal(err.message, "grading must be literal or loose.");
+        return true;
+      },
+    );
+  });
+
   it("still reports a non-JSON failure that is not a cap", async () => {
     stubFetch(() => new Response("nope", { status: 500, headers: { "content-type": "text/plain" } }));
     await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {

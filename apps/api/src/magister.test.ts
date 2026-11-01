@@ -1,7 +1,40 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { gradeTranslation } from "./magister.ts";
+import { gradePrompt, gradeTranslation, readGrading } from "./magister.ts";
 import { NO_ATTEMPT_FEEDBACK } from "./attempt.ts";
+
+describe("gradePrompt", () => {
+  it("defaults an omitted grading style to loose and asks for lexical flexibility", () => {
+    const prompt = gradePrompt({
+      direction: "en-la",
+      sourceText: "I sing in the garden.",
+      studentTranslation: "In horto canto.",
+      referenceTranslation: "In horto cano.",
+    });
+    assert.equal(prompt.grading, "loose");
+    assert.match(String(prompt.context), /one valid rendering/i);
+  });
+
+  it("asks for a close match when grading is literal", () => {
+    const prompt = gradePrompt({
+      direction: "la-en",
+      difficulty: "intermediate",
+      sourceText: "Puella rosas in horto carpit.",
+      studentTranslation: "The girl plucks roses in the garden.",
+      referenceTranslation: "The girl picks roses in the garden.",
+      grading: "literal",
+    });
+    assert.equal(prompt.grading, "literal");
+    assert.equal(prompt.difficulty, "intermediate");
+    assert.equal(prompt.sourceLanguage, "la");
+    assert.match(String(prompt.context), /grade literally/i);
+    assert.doesNotMatch(String(prompt.context), /one valid rendering/i);
+  });
+
+  it("rejects an unknown grading style", () => {
+    assert.throws(() => readGrading("word-for-word"), /grading must be literal or loose/);
+  });
+});
 
 describe("gradeTranslation non-attempts", () => {
   const source = {

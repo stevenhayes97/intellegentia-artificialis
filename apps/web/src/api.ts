@@ -2,6 +2,7 @@ import type { DailyNoun, Declension } from "./word-of-the-day";
 
 export type Direction = "en-la" | "la-en";
 export type Difficulty = "beginner" | "intermediate" | "advanced";
+export type Grading = "literal" | "loose";
 export type Verdict = "correct" | "mostly_correct" | "partial" | "incorrect" | "needs_attempt";
 
 export type Sentence = {
@@ -66,6 +67,7 @@ const RATE_LIMIT_MESSAGE =
   "Try again in 60 seconds, since you have reached your current cap.";
 
 const DIFFICULTIES = new Set<Difficulty>(["beginner", "intermediate", "advanced"]);
+const GRADINGS = new Set<Grading>(["literal", "loose"]);
 const DECLENSION_NAMES = new Set<Declension>(["I", "II", "III", "IV", "V"]);
 const VERDICTS = new Set<Verdict>([
   "correct",
@@ -381,8 +383,13 @@ export async function gradeTranslation(input: {
   sourceText: string;
   referenceTranslation: string;
   studentTranslation: string;
+  grading?: Grading;
 }): Promise<GradeResult> {
-  const data = await postJson("/api/grade", input);
+  const grading = input.grading ?? "loose";
+  if (!GRADINGS.has(grading)) {
+    throw new ApiError("grading must be literal or loose.");
+  }
+  const data = await postJson("/api/grade", { ...input, grading });
   const grade = readGrade(data);
   if (!grade) {
     throw new ApiError("The tutor API returned a grade the page could not read.");

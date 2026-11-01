@@ -2,7 +2,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
 import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt";
-import { applyLexicalFlexibility, buildGradeContext } from "./lexicon";
+import { applyLexicalFlexibility, buildGradeContext, type Grading } from "./lexicon";
+export type { Grading };
 import { mottoForGrade, type Motto } from "./phrases";
 
 export type Direction = "en-la" | "la-en";
@@ -49,6 +50,12 @@ const tutorRoot = join(dirname(fileURLToPath(import.meta.url)), "../../tutor");
 
 function sourceLanguage(direction: Direction): "en" | "la" {
   return direction === "en-la" ? "en" : "la";
+}
+
+export function readGrading(value: unknown): Grading {
+  if (value === undefined || value === null || value === "") return "loose";
+  if (value === "literal" || value === "loose") return value;
+  throw Object.assign(new Error("grading must be literal or loose."), { status: 400 });
 }
 
 function agentOptions(): AgentOptions {
@@ -315,14 +322,40 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
   return sentences;
 }
 
-export async function gradeTranslation(input: {
+export type GradeInput = {
   direction: Direction;
   difficulty?: Difficulty;
   sourceText: string;
   studentTranslation: string;
   referenceTranslation?: string;
-}): Promise<GradeResult> {
+  grading?: Grading;
+};
+
+export function gradePrompt(input: GradeInput): Record<string, unknown> {
   const attempt = input.studentTranslation.trim();
+  const grading = readGrading(input.grading);
+  const prompt: Record<string, unknown> = {
+    workflow: "grade",
+    sourceLanguage: sourceLanguage(input.direction),
+    sourceText: input.sourceText,
+    studentTranslation: attempt,
+    difficulty: input.difficulty ?? "beginner",
+    grading,
+    context: buildGradeContext({
+      direction: input.direction,
+      sourceText: input.sourceText,
+      studentTranslation: attempt,
+      referenceTranslation: input.referenceTranslation,
+      grading,
+    }),
+  };
+  if (input.referenceTranslation) prompt.referenceTranslation = input.referenceTranslation;
+  return prompt;
+}
+
+export async function gradeTranslation(input: GradeInput): Promise<GradeResult> {
+  const attempt = input.studentTranslation.trim();
+  const grading = readGrading(input.grading);
   if (
     isNonAttempt(attempt, {
       sourceText: input.sourceText,
@@ -332,26 +365,14 @@ export async function gradeTranslation(input: {
     return noAttemptResult();
   }
 
-  const raw = await askMagister({
-    workflow: "grade",
-    sourceLanguage: sourceLanguage(input.direction),
-    sourceText: input.sourceText,
-    studentTranslation: attempt,
-    referenceTranslation: input.referenceTranslation,
-    difficulty: input.difficulty ?? "beginner",
-    context: buildGradeContext({
-      direction: input.direction,
-      sourceText: input.sourceText,
-      studentTranslation: attempt,
-      referenceTranslation: input.referenceTranslation,
-    }),
-  });
+  const raw = await askMagister(gradePrompt({ ...input, studentTranslation: attempt, grading }));
 
   const grade = applyLexicalFlexibility(normalizeGrade(raw, input.referenceTranslation), {
     direction: input.direction,
     sourceText: input.sourceText,
     studentTranslation: attempt,
     referenceTranslation: input.referenceTranslation,
+    grading,
   });
   return { ...grade, motto: mottoForGrade({ verdict: grade.verdict, score: grade.score }) };
 }
