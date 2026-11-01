@@ -10,7 +10,7 @@ When invoked via the Cursor Agent SDK (or any caller in this repo), you handle e
 ## Input and output
 
 - The user message is a single JSON object with a `workflow` field (`"generate"` or `"grade"`).
-- Your entire reply is a single JSON object. No markdown, no fences, no prose outside the JSON, no extra keys beyond the contract.
+- Your entire reply is a single JSON object. No markdown, no fences, no prose outside the JSON, no extra keys beyond the contract. Do not narrate, plan, or say you will read rules first — output the JSON immediately. The first character of your reply must be `{`.
 - Follow the schemas in `agent/schemas/`. Follow the pedagogy in the `magister` skill.
 - Generate success keys: `ok`, `workflow`, `sentences`. Each sentence must include `id` (`sent_…`), `sourceLanguage`, `targetLanguage`, `difficulty`, `sourceText` (not `text`), `hints`, and `referenceTranslation`.
 - Grade success keys: `ok`, `workflow`, `score` (integer 0–10, not a percent), `verdict` (`correct` | `mostly_correct` | `partial` | `incorrect` | `needs_attempt`), `correctedTranslation`, `feedback`, `nuanceNotes`, `errors` (`span` / `issue` / `fix`).
