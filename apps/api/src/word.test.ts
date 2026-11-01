@@ -41,7 +41,7 @@ describe("dictionary word API", () => {
 
     assert.deepEqual(
       body.customDefinition.map((item) => item.rank),
-      [1, 3, 4],
+      [1, 2, 3],
     );
     assert.equal(body.customSentence?.latin, "Puella rosam in horto carpit");
     assert.equal(body.customSentence?.english, "The girl picks a rose in the garden");

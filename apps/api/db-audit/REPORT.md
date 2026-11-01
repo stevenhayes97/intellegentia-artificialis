@@ -14,7 +14,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P1 | Verbs stored as nouns (principal parts in title_genitive, a gender assigned) | 28 |
 | P1 | Nouns with declension = NULL | 3,912 / 23,955 (16.3%) |
 | P1 | Nouns with a fourth- or fifth-declension genitive but no declension | 29 / 23,955 (0.1%) |
-| P1 | Entries whose curated ranks have a gap | 7,464 / 11,774 (63.4%) |
+| P1 | Entries whose curated ranks have a gap | 0 / 11,774 (0.0%) |
 | P2 | Distinct part_of_speech values | 176 |
 | P2 | Rows with a concatenated / non-canonical label | 2,484 / 51,596 (4.8%) |
 | P2 | Labelled rows whose header contradicts the label (adjective/verb header under another label) | 96 / 51,596 (0.2%) |
@@ -49,7 +49,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 
 | name | type | rows |
 | --- | --- | --- |
-| curated_definitions | table | 31,474 |
+| curated_definitions | table | 31,478 |
 | curated_sentences | table | 8,159 |
 | curated_skips | table | 131 |
 | curated_tags | table | 96 |
@@ -413,27 +413,21 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 | rank | n |
 | --- | --- |
 | 1 | 11774 |
-| 2 | 2032 |
-| 3 | 9078 |
-| 4 | 4757 |
-| 5 | 1993 |
-| 6 | 948 |
-| 7 | 462 |
-| 8 | 241 |
-| 9 | 122 |
-| 10 | 67 |
+| 2 | 9496 |
+| 3 | 5259 |
+| 4 | 2392 |
+| 5 | 1240 |
+| 6 | 658 |
+| 7 | 344 |
+| 8 | 177 |
+| 9 | 97 |
+| 10 | 41 |
 
-**P1 · Entries whose curated ranks have a gap:** 7,464 of 11,774 (63.4%)
+**P1 · Entries whose curated ranks have a gap:** 0 of 11,774 (0.0%)
 
-Every gap is a missing rank 2 (7,464 entries go 1, 3, 4, …). Rank 2 has 2,032 rows against 9,078 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
+Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 9,496 rows against 5,259 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
 
-| entry_key | ranks |
-| --- | --- |
-| abdomen | 1,3,4 |
-| aberro | 1,3,4,5 |
-| abhinc | 1,3,4 |
-| abiegnus | 1,3 |
-| abies | 1,3,4 |
+_none_
 
 **P2 · Curated entries with part_of_speech = NULL:** 916 of 11,774 (7.8%)
 
