@@ -29,7 +29,7 @@ describe("lookupParadigm", () => {
     assert.equal(cell(corpus, "Nominative", 1), "corpora");
 
     const manus = lookupParadigm("manus", "noun");
-    assert.equal(manus?.word.declension, null);
+    assert.equal(manus?.word.declension, 4);
     assert.equal(cell(manus, "Dative", 0), "manui");
     assert.equal(cell(manus, "Genitive", 1), "manuum");
   });

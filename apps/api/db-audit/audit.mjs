@@ -3,11 +3,19 @@
 // Prints a Markdown report of every check with counts and a few example rows.
 // It never writes to the database.
 //
+// Every tracked check has a stable id (a slug of its title) and a count where
+// lower is better. --write saves the report to REPORT.md and the counts to
+// metrics.json; --check <baseline.json> exits 1 if any tracked count went up.
+// The pre-commit hook (.githooks/pre-commit) and CI run it with both flags
+// whenever lewis_short.db or a db-fixes script changes.
+//
 // Usage (from the repo root):
 //   node apps/api/db-audit/audit.mjs                 # report to stdout
-//   node apps/api/db-audit/audit.mjs > apps/api/db-audit/REPORT.md
+//   node apps/api/db-audit/audit.mjs --write         # update REPORT.md and metrics.json
+//   node apps/api/db-audit/audit.mjs --check apps/api/db-audit/metrics.json
 //   node apps/api/db-audit/audit.mjs --examples 10   # more example rows per check
 
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 
@@ -37,14 +45,20 @@ function section(title) {
   print();
 }
 
-function finding(severity, title, count, total, note) {
-  summary.push({ severity, title, count, total });
+// Pass { track: false } for counts that are information, not problems
+// (coverage, expected drift), so the regression check ignores them.
+function finding(severity, title, count, total, note, { track = true } = {}) {
+  summary.push({ id: slug(title), severity, title, count: Number(count), total, track });
   print(`**${severity} · ${title}:** ${fmt(count)}${total != null ? ` of ${fmt(total)} (${pct(count, total)})` : ""}`);
   if (note) {
     print();
     print(note);
   }
   print();
+}
+
+function slug(title) {
+  return fold(title).replace(/`[^`]*`/g, "").replace(/\([^)]*\)/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 function table(rows, columns) {
@@ -148,20 +162,20 @@ table(
 const nonNoun = entries.filter((e) => e.part_of_speech !== "noun");
 const nonNounHeaderless = nonNoun.filter((e) => !e.title_orthography?.trim() && e.part_of_speech !== "letter");
 finding("P1", "Non-noun rows with no parsed headword (orthography/genitive/declension/gender all empty)", nonNounHeaderless.length, total - byFamily.get("noun").rows,
-  "Only the 25 `letter` rows have an orthography outside nouns. Code that reads `title_orthography` (search display, suggestions, paradigm lookup) has nothing for these rows and falls back to the entry key.");
+  "The importer filled these only for nouns; `db-fixes/0004` fills adjectives. Code that reads `title_orthography` (search display, suggestions, paradigm lookup) has nothing for these rows and falls back to the entry key.");
 
 // ---------------------------------------------------------------------------
 section("3. Adjectives: missing declension class");
 const adjRows = entries.filter((e) => family(e.part_of_speech) === "adjective");
 const adjShapes = { "adj-1/2": [], "adj-3": [], "adj-3 one-termination": [], verb: [], unrecognised: [] };
-for (const e of adjRows) {
+for (const e of adjRows.filter((r) => r.declension == null)) {
   const notes = (e.main_notes ?? "").trim();
   let shape = headerShape(notes);
   if (!shape && ADJ_3_ONE.test(notes.slice(0, 80))) shape = "adj-3 one-termination";
   (adjShapes[shape ?? "unrecognised"]).push(e);
 }
 finding("P1", "Adjective rows (any `adj…` label) with declension = NULL", adjRows.filter((e) => e.declension == null).length, adjRows.length,
-  "No adjective in the database has a declension, stem, or gender set. The class can be read back from the header still sitting in `main_notes`:");
+  "`db-fixes/0004` fills these from the header in `main_notes`. Shapes of the headers still unfilled:");
 table(
   Object.entries(adjShapes).map(([shape, rows]) => ({
     "header shape in main_notes": shape,
@@ -172,12 +186,13 @@ table(
 print("`adj-1/2` = `-us, a, um` / `-er, (e)ra, (e)rum` (first/second declension); `adj-3` = `-is, e` / `ācer, cris, cre`; one-termination = `fēlix, īcis`, `ingens, ntis`. Rows under `verb` or `unrecognised` are mostly mislabelled (see §4) or headers that open with a long parenthetical.");
 print();
 const commonAdj = all(`
-  SELECT e.entry_key, e.part_of_speech, substr(e.main_notes, 1, 50) AS header
+  SELECT e.entry_key, e.part_of_speech, e.title_orthography, e.title_genitive AS endings, e.declension,
+         CASE WHEN e.title_orthography IS NULL THEN substr(e.main_notes, 1, 50) END AS unparsed_header
   FROM entries e JOIN curated_definitions d ON d.entry_key = e.entry_key AND d.rank = 1
   WHERE e.entry_key IN ('bonus','malus1','magnus1','parvus','acer2','fortis','felix1','ingens','omnis','miser','pulcher1','liber1','longus','altus1','facilis','gravis','brevis','novus','sacer','tristis')
   ORDER BY e.entry_key
 `);
-print("Core textbook adjectives (all affected). Note that `magnus1` (`adv.adj.adv.`) and `altus1` (`P. a.P. a.P. a.P. a.`) are not even classed as adjectives by `classifyPart()`:");
+print("Core textbook adjectives. `altus1` (`P. a.P. a.P. a.P. a.`) is labelled as a participle, so `classifyPart()` does not see it as an adjective:");
 print();
 table(commonAdj);
 
@@ -268,9 +283,10 @@ table(
       examples: rows.slice(0, EXAMPLES).map((r) => `${r.title_orthography}, ${r.title_genitive ?? "∅"}`).join(" · "),
     })),
 );
-const fourthFifth = all(`SELECT declension, COUNT(*) AS n FROM entries WHERE declension IN (4,5) GROUP BY 1`);
-finding("P1", "Nouns with declension 4 or 5 stored (the genitives imply about 940 fourth/fifth-declension nouns)", fourthFifth.reduce((a, r) => a + r.n, 0), nouns.length,
-  "Almost every 4th-declension noun (*exercitus*, *manus*, *senatus*) and 5th-declension noun (*res*, *dies*, *spes*) is NULL. The original converter only mapped -ae → 1, -i → 2, -is → 3.");
+const missing45 = (nounDeclBuckets["4 (-us, -us)"]?.length ?? 0) + (nounDeclBuckets["5 (-es, -ei)"]?.length ?? 0);
+finding("P1", "Nouns with a fourth- or fifth-declension genitive but no declension", missing45, nouns.length,
+  "The original converter only mapped -ae → 1, -i → 2, -is → 3; `db-fixes/0005` sets 4 and 5. What is left is mostly Greek names in -ō with genitive -ūs (Sapphō, ēcho), left NULL on purpose.");
+finding("P3", "Nouns stored as declension 4 or 5", one(`SELECT COUNT(*) FROM entries WHERE declension IN (4, 5)`), nouns.length, null, { track: false });
 table(all(`SELECT entry_key, title_orthography, title_genitive, declension, gender FROM entries WHERE entry_key IN ('manus1','exercitus2','senatus','domus','res','dies','spes','fides1','cornu','genu','acies') ORDER BY entry_key`));
 
 const adjNouns = nouns.filter((e) => /^a,\s*um\b/.test(e.title_genitive?.trim() ?? ""));
@@ -317,13 +333,14 @@ const dupKeys = all(`
   SELECT lower(rtrim(entry_key, '0123456789')) AS lemma, COUNT(*) AS n, group_concat(entry_key || ':' || coalesce(part_of_speech,'∅'), ', ') AS entries
   FROM entries GROUP BY 1 HAVING n > 1 ORDER BY n DESC
 `);
-finding("P3", "Lemmas split across numbered homograph keys (acer1/acer2)", dupKeys.length, null,
+finding("P3", "Lemmas split across numbered homograph keys (acer1/acer2)", dupKeys.length, null, undefined, { track: false });
+print(
   "Expected for true homographs. Listed so homographs whose labels look identical can be checked.");
 const sameLabelDups = all(`
   SELECT lower(rtrim(entry_key, '0123456789')) AS lemma, part_of_speech, COUNT(*) AS n, group_concat(entry_key, ', ') AS entries
   FROM entries WHERE part_of_speech IS NOT NULL GROUP BY 1, 2 HAVING n > 1 ORDER BY n DESC
 `);
-finding("P3", "Homograph groups with the same part_of_speech", sameLabelDups.length, dupKeys.length);
+finding("P3", "Homograph groups with the same part_of_speech", sameLabelDups.length, dupKeys.length, null, { track: false });
 table(sameLabelDups.slice(0, EXAMPLES));
 
 // ---------------------------------------------------------------------------
@@ -404,7 +421,7 @@ finding("P3", "curated_skips rows that conflict with curated content", one(`
     (k.layer = 'sentences' AND EXISTS (SELECT 1 FROM curated_sentences s WHERE s.entry_key = k.entry_key))`), one(`SELECT COUNT(*) FROM curated_skips`));
 finding("P3", "Curated sentences for entries without curated definitions", one(`SELECT COUNT(*) FROM curated_sentences s WHERE NOT EXISTS (SELECT 1 FROM curated_definitions d WHERE d.entry_key = s.entry_key)`), one(`SELECT COUNT(*) FROM curated_sentences`));
 finding("P3", "curated_tags coverage", one(`SELECT COUNT(*) FROM curated_tags`), defEntries,
-  `Tags: ${all(`SELECT tag || ' ' || COUNT(*) AS t FROM curated_tags GROUP BY tag`).map((r) => r.t).join(", ")}. Tagging has barely started.`);
+  `Tags: ${all(`SELECT tag || ' ' || COUNT(*) AS t FROM curated_tags GROUP BY tag`).map((r) => r.t).join(", ")}. Tagging has barely started.`, { track: false });
 finding("P3", "Duplicate English definitions within one entry", one(`SELECT COUNT(*) FROM (SELECT 1 FROM curated_definitions GROUP BY entry_key, lower(trim(definition)) HAVING COUNT(*) > 1)`), null);
 
 // ---------------------------------------------------------------------------
@@ -429,10 +446,10 @@ for (const e of entries) {
   }
 }
 finding("P3", "Rows whose columns differ from raw_json", drift, total,
-  "Expected for rows repaired by `db-fixes/0001`–`0003` (raw_json is kept as the import record). Any later re-import from raw_json would undo those repairs.");
+  "Expected for rows repaired by `db-fixes/` (raw_json is kept as the import record). Any later re-import from raw_json would undo those repairs.", { track: false });
 table(driftExamples);
 finding("P3", "raw_json uses the misspelt key `alternative_genative`", typoKey, total,
-  "Harmless inside the database, but any script that re-reads raw_json must use the misspelling.");
+  "Harmless inside the database, but any script that re-reads raw_json must use the misspelling.", { track: false });
 const entryTypes = all(`SELECT entry_type, COUNT(*) AS n, SUM(part_of_speech IS NULL) AS unlabeled FROM entries GROUP BY 1 ORDER BY 2 DESC`);
 table(entryTypes);
 
@@ -447,7 +464,40 @@ summaryLines.push("");
 summaryLines.push(`Clean checks (0 problems): ${summary.filter((s) => s.severity === "—" && s.count === 0).map((s) => s.title).join("; ")}.`);
 const placeholder = out.indexOf("SUMMARY_PLACEHOLDER");
 out.splice(placeholder, 1, ...summaryLines);
-process.stdout.write(`${out.join("\n")}\n`);
+const report = `${out.join("\n")}\n`;
+
+const metrics = Object.fromEntries(summary.filter((s) => s.track).map((s) => [s.id, s.count]));
+const checkArg = process.argv.indexOf("--check");
+const write = process.argv.includes("--write");
+const here = (name) => fileURLToPath(new URL(name, import.meta.url));
+
+if (write) {
+  writeFileSync(here("REPORT.md"), report);
+  writeFileSync(here("metrics.json"), `${JSON.stringify(metrics, null, 2)}\n`);
+  console.error("db-audit: wrote apps/api/db-audit/REPORT.md and metrics.json");
+} else if (checkArg < 0) {
+  process.stdout.write(report);
+}
+
+if (checkArg > 0) {
+  const baselineFile = process.argv[checkArg + 1];
+  const baseline = baselineFile && existsSync(baselineFile) ? JSON.parse(readFileSync(baselineFile, "utf8") || "{}") : {};
+  const worse = [];
+  const better = [];
+  for (const s of summary.filter((x) => x.track)) {
+    const before = baseline[s.id];
+    if (before == null) continue;
+    if (s.count > before) worse.push(`  ${s.severity} ${s.title}: ${fmt(before)} → ${fmt(s.count)} (+${fmt(s.count - before)})`);
+    else if (s.count < before) better.push(`  ${s.severity} ${s.title}: ${fmt(before)} → ${fmt(s.count)}`);
+  }
+  if (better.length) console.error(`db-audit: improved\n${better.join("\n")}`);
+  if (worse.length) {
+    console.error(`db-audit: REGRESSION, these problem counts went up\n${worse.join("\n")}`);
+    console.error("See apps/api/db-audit/REPORT.md for example rows.");
+    process.exit(1);
+  }
+  console.error(`db-audit: no regressions against ${Object.keys(baseline).length ? baselineFile : "an empty baseline"}`);
+}
 
 // ---------------------------------------------------------------------------
 function curatedKeys() {
