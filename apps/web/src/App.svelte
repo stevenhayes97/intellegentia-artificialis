@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import About from "./About.svelte";
   import Conjugations from "./Conjugations.svelte";
   import Declensions from "./Declensions.svelte";
   import Dictionary from "./Dictionary.svelte";
@@ -7,7 +8,7 @@
   import Tutor from "./Tutor.svelte";
   import WordDetail from "./WordDetail.svelte";
 
-  type Screen = "dictionary" | "declensions" | "conjugations" | "sentences" | "word" | "search";
+  type Screen = "dictionary" | "declensions" | "conjugations" | "sentences" | "word" | "search" | "about";
 
   function decodeQuery(value: string): string {
     try {
@@ -25,6 +26,7 @@
     if (hash === "declensions" || hash === "declinations") return { screen: "declensions", query: "" };
     if (hash === "conjugations" || hash === "conjugation") return { screen: "conjugations", query: "" };
     if (hash.startsWith("search/")) return { screen: "search", query: decodeQuery(hash.slice("search/".length)) };
+    if (hash === "about") return { screen: "about", query: "" };
     return { screen: "dictionary", query: "" };
   }
 
@@ -39,6 +41,7 @@
       conjugations: "Conjugations",
       sentences: "Sentences",
       search: "Results",
+      about: "About",
     };
     document.title = screen === "word" ? searchQuery || "Word" : titles[screen];
   });
@@ -69,6 +72,7 @@
       <a href="#declensions" aria-current={screen === "declensions" ? "page" : undefined}>Declensions</a>
       <a href="#conjugations" aria-current={screen === "conjugations" ? "page" : undefined}>Conjugations</a>
       <a href="#sentences" aria-current={screen === "sentences" ? "page" : undefined}>Sentences</a>
+      <a href="#about" aria-current={screen === "about" ? "page" : undefined}>About</a>
     </nav>
   </header>
 
@@ -82,6 +86,8 @@
     <Conjugations />
   {:else if screen === "search"}
     <SearchResults query={searchQuery} />
+  {:else if screen === "about"}
+    <About />
   {:else}
     <Dictionary />
   {/if}
