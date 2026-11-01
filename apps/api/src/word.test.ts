@@ -274,6 +274,13 @@ describe("dictionary word API", () => {
     assert.equal(first.declension, null);
   });
 
+  it("comma-joins consecutive headline glosses on search matches", async () => {
+    const body = await getSearch(base, "imperium");
+    const imperium = body.matches.find((match) => match.key === "imperium");
+    assert.ok(imperium);
+    assert.equal(imperium.gloss, "command, empire");
+  });
+
   it("keeps the recommendation list a prefix match", async () => {
     const body = await getSuggestions(base, "puellis");
     assert.equal(body.matches.some((match) => match.key === "puella"), false);

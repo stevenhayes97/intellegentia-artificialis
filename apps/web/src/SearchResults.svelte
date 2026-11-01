@@ -88,7 +88,16 @@
                   <td>
                     <a class="lemma" lang="la" href="#word/{encodeURIComponent(match.key)}">{match.headword}</a>
                   </td>
-                  <td class="def">{match.gloss ?? "—"}</td>
+                  <td class="def">
+                    {#if match.gloss}
+                      {#each match.gloss.split(/,\s*/) as sense, index (sense)}
+                        {#if index > 0}<span class="def-sep" aria-hidden="true">, </span>{/if}
+                        <span class="def-sense">{sense}</span>
+                      {/each}
+                    {:else}
+                      —
+                    {/if}
+                  </td>
                   <td class="pos">{formatSpeechType(match)}</td>
                 </tr>
               {/each}
@@ -188,6 +197,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
     font-size: 0.95rem;
   }
 
@@ -197,6 +207,16 @@
     border-top: 1px solid var(--line);
     vertical-align: top;
     text-align: left;
+  }
+
+  th:nth-child(1),
+  td:nth-child(1) {
+    width: 26%;
+  }
+
+  th:nth-child(3),
+  td:nth-child(3) {
+    width: 28%;
   }
 
   th {
@@ -226,11 +246,24 @@
 
   .def {
     line-height: 1.45;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .def-sense {
+    display: inline;
+  }
+
+  .def-sep {
+    color: var(--muted);
   }
 
   .pos {
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.35;
   }
 
   a.lemma {
