@@ -405,6 +405,8 @@ export type WordMatch = {
   partOfSpeech: string | null;
   class: WordClass;
   gloss: string | null;
+  declension: number | null;
+  conjugation: number | null;
 };
 
 export type WordSuggestions = {
@@ -510,6 +512,8 @@ function readMatch(value: unknown): WordMatch[] {
     partOfSpeech: typeof value.partOfSpeech === "string" ? value.partOfSpeech : null,
     class: value.class as WordClass,
     gloss: typeof value.gloss === "string" ? value.gloss : null,
+    declension: typeof value.declension === "number" ? value.declension : null,
+    conjugation: typeof value.conjugation === "number" ? value.conjugation : null,
   }];
 }
 

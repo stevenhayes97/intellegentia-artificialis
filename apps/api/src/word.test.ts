@@ -259,6 +259,21 @@ describe("dictionary word API", () => {
     assert.ok(keys.includes("bellus"));
   });
 
+  it("includes gloss and paradigm numbers on search matches", async () => {
+    const body = await getSearch(base, "puella");
+    const puella = body.matches.find((match) => match.key === "puella");
+    assert.ok(puella);
+    assert.equal(puella.gloss, "girl");
+    assert.equal(puella.declension, 1);
+    assert.equal(puella.conjugation, null);
+
+    const amo = await getSearch(base, "amo");
+    const first = amo.matches.find((match) => match.key === "amo");
+    assert.ok(first);
+    assert.equal(first.conjugation, 1);
+    assert.equal(first.declension, null);
+  });
+
   it("keeps the recommendation list a prefix match", async () => {
     const body = await getSuggestions(base, "puellis");
     assert.equal(body.matches.some((match) => match.key === "puella"), false);

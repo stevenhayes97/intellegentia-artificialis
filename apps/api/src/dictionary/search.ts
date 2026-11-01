@@ -8,6 +8,7 @@ import {
   parseVerbHeader,
   tableContains,
 } from "./paradigm.ts";
+import { paradigmNumbers } from "./match-meta.ts";
 import { SUGGESTION_LIMIT, type SuggestionList, type WordSuggestion } from "./suggest.ts";
 
 const byLemma = dictionaryDb.prepare(`
@@ -109,12 +110,15 @@ function producesForm(row: EntryRow, form: string): boolean {
 
 function toMatch(row: EntryRow): WordSuggestion {
   const partOfSpeech = row.part_of_speech?.trim() || null;
+  const numbers = paradigmNumbers(row);
   return {
     key: row.entry_key,
     headword: displayHeadword(row.entry_key, row.title_orthography),
     partOfSpeech,
     class: classifyPart(partOfSpeech),
     gloss: row.gloss?.trim() || null,
+    declension: numbers.declension,
+    conjugation: numbers.conjugation,
   };
 }
 

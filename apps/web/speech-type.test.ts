@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import type { WordMatch } from "./src/api.ts";
+import { formatSpeechType } from "./src/speech-type.ts";
+
+function match(partial: Partial<WordMatch> & Pick<WordMatch, "key" | "headword" | "class">): WordMatch {
+  return {
+    partOfSpeech: null,
+    gloss: null,
+    declension: null,
+    conjugation: null,
+    ...partial,
+  };
+}
+
+describe("formatSpeechType", () => {
+  it("adds declension in Roman numerals for nouns", () => {
+    assert.equal(
+      formatSpeechType(match({ key: "puella", headword: "puella", class: "noun", declension: 1 })),
+      "noun (I)",
+    );
+    assert.equal(
+      formatSpeechType(match({ key: "corpus", headword: "corpus", class: "noun", declension: 3 })),
+      "noun (III)",
+    );
+  });
+
+  it("adds conjugation in Roman numerals for verbs", () => {
+    assert.equal(
+      formatSpeechType(
+        match({ key: "audio", headword: "audio", class: "verb", conjugation: 4, declension: null }),
+      ),
+      "verb (IV)",
+    );
+  });
+
+  it("leaves the label plain when no paradigm number is known", () => {
+    assert.equal(
+      formatSpeechType(match({ key: "manus", headword: "manus", class: "noun", partOfSpeech: "noun" })),
+      "noun",
+    );
+  });
+
+  it("labels adverbs from part of speech", () => {
+    assert.equal(
+      formatSpeechType(
+        match({
+          key: "bene",
+          headword: "bene",
+          class: "other",
+          partOfSpeech: "adverb",
+        }),
+      ),
+      "adverb",
+    );
+  });
+});
