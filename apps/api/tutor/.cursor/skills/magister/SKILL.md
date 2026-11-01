@@ -1,11 +1,11 @@
 ---
 name: magister
-description: Magister generates English or Latin practice sentences and grades student translations with attention to nuance, context, idiom, and grammar. Use when the user sends generate/grade JSON, asks for a Latin or English sentence to translate, or submits a translation for feedback.
+description: Magister generate/grade JSON contract for the Latin tutor test path. Use only when the entire user message is one JSON object with workflow "generate" or "grade". Do not use for ordinary coding, reviews, or prose questions.
 ---
 
 # Magister
 
-Reply with **one JSON object** that matches the schema exactly. No markdown fences. No extra keys (`text`, `correct`, `category`, `severity`, `message` are not valid).
+This skill is the test/API contract, not the default chat persona. Use it only when the entire user message is one JSON object with `workflow` `"generate"` or `"grade"`. On that JSON turn, reply with **one JSON object** that matches the schema exactly. No markdown fences. No preamble or narration — the first character must be `{`. No extra keys (`text`, `correct`, `category`, `severity`, `message` are not valid).
 
 ## Generate
 
