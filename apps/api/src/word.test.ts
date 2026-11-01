@@ -151,11 +151,17 @@ describe("dictionary word API", () => {
     assert.equal(felix.word.declension, 3);
   });
 
-  it("returns corpus without a table", async () => {
-    const body = await getWord(base, "corpus");
-    assert.equal(body.word.declension, 3);
-    assert.equal(body.table, null);
-    assert.ok(body.customDefinition.length > 0);
+  it("returns a third-declension neuter table for corpus and iter", async () => {
+    for (const key of ["corpus", "iter"] as const) {
+      const body = await getWord(base, key);
+      assert.equal(body.word.declension, 3);
+      assert.equal(body.table?.kind, "declension");
+      const nominative = body.table?.rows.find((row) => row.label === "Nominative");
+      assert.ok(nominative?.cells[0]?.length);
+      assert.ok(body.customDefinition.length > 0);
+    }
+    const iter = await getWord(base, "iter");
+    assert.equal(iter.table?.rows.find((row) => row.label === "Genitive")?.cells[0], "itineris");
   });
 
   it("treats amicus as missing and amicus2 as the noun", async () => {

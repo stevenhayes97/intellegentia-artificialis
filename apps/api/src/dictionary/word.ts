@@ -1,5 +1,6 @@
 import { dictionaryDb } from "./db.ts";
 import { displayHeadword } from "./latin.ts";
+import { paradigmTableFromEntry } from "./paradigm-lookup.ts";
 import {
   classifyPart,
   conjugationTable,
@@ -99,7 +100,7 @@ export function loadWord(rawKey: string): WordDetail | null {
           ? adjectivePrincipalClause(entry.main_notes, entry.entry_key, asInt(entry.declension))
           : null;
 
-  const table =
+  let table =
     className === "verb"
       ? conjugationTable(header)
       : declensionTable({
@@ -111,6 +112,9 @@ export function loadWord(rawKey: string): WordDetail | null {
           mainNotes: entry.main_notes,
           key: entry.entry_key,
         });
+  if (!table && className === "noun") {
+    table = paradigmTableFromEntry(entry);
+  }
 
   return {
     ok: true,
