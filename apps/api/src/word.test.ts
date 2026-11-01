@@ -336,6 +336,19 @@ describe("dictionary word API", () => {
     assert.equal(body.error.message, "No entry for that word.");
   });
 
+  it("finds entries when the query uses macrons or breves", async () => {
+    const suggest = await getSuggestions(base, "pūella");
+    assert.equal(suggest.query, "puella");
+    assert.equal(suggest.matches[0]?.key, "puella");
+
+    const search = await getSearch(base, "amō");
+    assert.equal(search.query, "amo");
+    assert.ok(search.matches.some((match) => match.key === "amo"));
+
+    const ligature = await getSearch(base, "\uFB01des");
+    assert.ok(ligature.matches.some((match) => match.key.startsWith("fides")));
+  });
+
   it("displays J as I and resolves eius or ejus to the same entry", async () => {
     const byJ = await getWord(base, "ejus");
     assert.equal(byJ.word.key, "ejus");
