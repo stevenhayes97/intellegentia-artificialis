@@ -10,7 +10,7 @@ type GeneratedSentence = {
 };
 
 export const GENERATE_DICTIONARY_CONTEXT =
-  "Latin in every referenceTranslation (English source) or sourceText (Latin source) must use only Lewis & Short vocabulary from this app's dictionary. Every Latin word must appear as an attested inflected form of a dictionary headword (correct case, number, gender, person, tense, and mood). Do not coin Neo-Latin words or modern calques, do not invent stems or endings, and do not use Latin that would not appear in a classical textbook (Wheelock / Cambridge / Ecce Romani range). When the student translates into Latin, the referenceTranslation must be fully grammatical classical Latin built from those forms.";
+  "Latin in every referenceTranslation (English source) or sourceText (Latin source) must use only Lewis & Short vocabulary from this app's dictionary. Every Latin word must appear as an attested inflected form of a dictionary headword (correct case, number, gender, person, tense, and mood). Do not invent words, stems, or endings that are not in the dictionary — no made-up Neo-Latin or modern calques like beginner apps sometimes use. Lewis & Short headwords that happen to be medieval or later Latin are fine when they are in the file; still prefer common classical textbook vocabulary (Wheelock / Cambridge / Ecce Romani range) over rare or modern-sounding lemmas when either works. When the student translates into Latin, the referenceTranslation must be fully grammatical Latin built from those attested forms.";
 
 export type LatinValidationIssue = {
   sentenceId: string;
