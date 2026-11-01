@@ -448,7 +448,7 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
   };
 }
 
-async function askMagister(prompt: unknown): Promise<unknown> {
+async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
   const override = magisterTestHooks.askMagisterOverride;
   if (override) {
     return override(prompt);
@@ -477,6 +477,30 @@ async function askMagister(prompt: unknown): Promise<unknown> {
   }
 
   fail("Cursor agent did not return valid JSON.");
+}
+
+async function askMagister(prompt: unknown): Promise<unknown> {
+  const draft = await askMagisterPrimary(prompt);
+  const promptRec = asRecord(prompt);
+  const workflow = asString(promptRec?.workflow);
+  if (workflow !== "generate" && workflow !== "grade") {
+    return draft;
+  }
+  if (magisterTestHooks.askMagisterOverride) {
+    return draft;
+  }
+
+  const { magisterAuditEnabled, auditMagisterDraft } = await import("./magister-audit.ts");
+  if (!magisterAuditEnabled()) {
+    return draft;
+  }
+
+  const audited = await auditMagisterDraft({
+    targetWorkflow: workflow,
+    request: promptRec ?? { workflow },
+    draft,
+  });
+  return validateMagisterPayload(coerceMagisterReply(audited, prompt));
 }
 
 const GENERATE_LATIN_VALIDATION_ATTEMPTS = 3;
