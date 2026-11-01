@@ -4,6 +4,7 @@ import {
   classifyPart,
   conjugationTable,
   declensionTable,
+  adjectivePrincipalClause,
   parseVerbHeader,
   type ParadigmTable,
   type WordClass,
@@ -94,7 +95,9 @@ export function loadWord(rawKey: string): WordDetail | null {
       ? `${orthography}, ${genitive}`
       : className === "verb" && header
         ? header.clause
-        : null;
+        : className === "adjective"
+          ? adjectivePrincipalClause(entry.main_notes, entry.entry_key, asInt(entry.declension))
+          : null;
 
   const table =
     className === "verb"
@@ -105,6 +108,8 @@ export function loadWord(rawKey: string): WordDetail | null {
           gender: blankToNull(entry.gender),
           orthography,
           genitive,
+          mainNotes: entry.main_notes,
+          key: entry.entry_key,
         });
 
   return {
