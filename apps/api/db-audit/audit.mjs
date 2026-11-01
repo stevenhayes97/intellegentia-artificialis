@@ -467,6 +467,31 @@ const entryTypes = all(`SELECT entry_type, COUNT(*) AS n, SUM(part_of_speech IS 
 table(entryTypes);
 
 // ---------------------------------------------------------------------------
+section("11. Pronunciations");
+const eligible = one(`SELECT COUNT(*) FROM entries WHERE entry_type IS NOT 'spur'`);
+const hasPronunciations = Boolean(one(`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'pronunciations'`));
+if (!hasPronunciations) {
+  finding("P2", "Entries without a pronunciation", eligible, eligible, "The `pronunciations` table is missing; run `npm run db:fix`.");
+} else {
+  const missing = all(`
+    SELECT e.entry_key, e.entry_type, substr(coalesce(e.title_orthography, e.main_notes), 1, 50) AS header FROM entries e
+    WHERE e.entry_type IS NOT 'spur' AND NOT EXISTS (SELECT 1 FROM pronunciations p WHERE p.entry_key = e.entry_key)
+    ORDER BY e.entry_key`);
+  finding("P3", "Entries without a pronunciation", missing.length, eligible,
+    "Built by `db-fixes/0014-pronunciations.mjs`. The rest are single letters (A, B, …) and keys with stray punctuation, which have no headword to pronounce.");
+  table(missing.slice(0, EXAMPLES));
+  finding("—", "Orphan or spurious rows in pronunciations", one(`
+    SELECT COUNT(*) FROM pronunciations p LEFT JOIN entries e USING (entry_key)
+    WHERE e.entry_key IS NULL OR e.entry_type = 'spur'`), null);
+  const pronounced = one(`SELECT COUNT(*) FROM pronunciations`);
+  finding("P3", "Pronunciations built from the bare entry key (no vowel quantities)", one(`SELECT COUNT(*) FROM pronunciations WHERE source = 'entry_key'`), pronounced,
+    "No marked headword in title_orthography or main_notes spells the key, so vowel lengths are guessed.");
+  finding("P3", "Pronunciations whose accent depends on an unmarked penult", one(`SELECT COUNT(*) FROM pronunciations WHERE stress_certain = 0`), pronounced,
+    "The penult is open and Lewis & Short does not mark its vowel, so it was taken as short and the accent put on the antepenult. Mostly Greek -y- words and vowels before a stop + l/r.");
+  table(all(`SELECT entry_key, syllables, academic, simplified FROM pronunciations WHERE stress_certain = 0 ORDER BY entry_key LIMIT ${EXAMPLES}`));
+}
+
+// ---------------------------------------------------------------------------
 const order = { P1: 0, P2: 1, P3: 2, "—": 3 };
 const summaryLines = ["## Summary", "", "| Severity | Check | Count |", "| --- | --- | --- |"];
 for (const s of [...summary].sort((a, b) => order[a.severity] - order[b.severity])) {

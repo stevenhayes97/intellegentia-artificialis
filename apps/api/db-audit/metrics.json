@@ -31,5 +31,9 @@
   "curated-entries-with-part-of-speech-null": 9,
   "curated-skips-rows-that-conflict-with-curated-content": 0,
   "curated-sentences-for-entries-without-curated-definitions": 0,
-  "duplicate-english-definitions-within-one-entry": 0
+  "duplicate-english-definitions-within-one-entry": 0,
+  "entries-without-a-pronunciation": 24,
+  "orphan-or-spurious-rows-in-pronunciations": 0,
+  "pronunciations-built-from-the-bare-entry-key": 37,
+  "pronunciations-whose-accent-depends-on-an-unmarked-penult": 744
 }
