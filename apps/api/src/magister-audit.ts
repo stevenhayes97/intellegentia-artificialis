@@ -1,0 +1,169 @@
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
+import { coerceMagisterReply, extractJsonObject } from "./magister.ts";
+
+const tutorRoot = join(dirname(fileURLToPath(import.meta.url)), "../../tutor");
+
+export const DEFAULT_AUDITOR_MODEL = "claude-sonnet-5-5-medium";
+
+const AUDITOR_REPLY_SUFFIX =
+  "\n\nAuditor contract: reply with one JSON object only — the corrected Magister success payload. No prose, markdown fences, or tool use. The first character must be { and the last must be }.";
+
+export const AUDITOR_SYSTEM_PROMPT = `You are the Magister auditor sub-agent. The primary Magister model (Grok) already produced a draft generate or grade JSON response.
+
+Your job is to audit that draft against the original request and the Magister contract (agent/schemas/, magister skill, Lewis & Short dictionary Latin with attested inflected forms, no invented lemmas, textbook classical vocabulary when either wording works).
+
+Make only minor corrections when the draft has clear errors (wrong Latin form, rubric mismatch for literal vs loose, missing or misnamed fields, misleading feedback). If the draft is acceptable, return it unchanged.
+
+Never return ok:false unless the draft was ok:false and still invalid. For ok:true drafts, keep workflow and preserve sentence ids; you may fix text fields, hints, referenceTranslation, score, verdict, errors, nuanceNotes, and feedback.
+
+Do not edit files or use tools. Output JSON only.`;
+
+export type AuditTargetWorkflow = "generate" | "grade";
+
+export type MagisterAuditInput = {
+  targetWorkflow: AuditTargetWorkflow;
+  request: Record<string, unknown>;
+  draft: unknown;
+};
+
+/** Test hook: when set, bypasses the Sonnet auditor agent. */
+export const magisterAuditTestHooks: {
+  askAuditorOverride?: (input: MagisterAuditInput) => Promise<unknown>;
+} = {};
+
+export function auditorModelId(): string {
+  const fromEnv = process.env.MAGISTER_AUDITOR_MODEL?.trim();
+  return fromEnv || DEFAULT_AUDITOR_MODEL;
+}
+
+export function magisterAuditEnabled(): boolean {
+  return process.env.MAGISTER_AUDIT !== "0";
+}
+
+function auditorAgentOptions(): AgentOptions {
+  const apiKey = process.env.CURSOR_API_KEY;
+  if (!apiKey) {
+    throw Object.assign(new Error("Set CURSOR_API_KEY to call the Cursor API."), {
+      status: 503,
+    });
+  }
+
+  return {
+    apiKey,
+    model: { id: auditorModelId() },
+    tools: [],
+    name: "Magister auditor",
+    local: {
+      cwd: tutorRoot,
+      settingSources: ["project"],
+    },
+  };
+}
+
+export function buildAuditorMessage(input: MagisterAuditInput): string {
+  return (
+    JSON.stringify({
+      role: "magister_auditor",
+      instructions: AUDITOR_SYSTEM_PROMPT,
+      targetWorkflow: input.targetWorkflow,
+      originalRequest: input.request,
+      draftResponse: input.draft,
+    }) + AUDITOR_REPLY_SUFFIX
+  );
+}
+
+function parseModelJson(text: string | undefined): unknown {
+  if (!text) {
+    throw new Error("Auditor agent returned no text.");
+  }
+  return JSON.parse(extractJsonObject(text));
+}
+
+async function runAuditorAgent(message: string): Promise<string> {
+  let result;
+  try {
+    result = await Agent.prompt(message, auditorAgentOptions());
+  } catch (err) {
+    if (err instanceof CursorAgentError) {
+      throw Object.assign(new Error(err.message), { status: err.isRetryable ? 503 : 502 });
+    }
+    throw err;
+  }
+
+  if (result.status === "error") {
+    throw Object.assign(new Error(result.error?.message ?? "Auditor agent run failed."), {
+      status: 502,
+    });
+  }
+
+  return result.result ?? "";
+}
+
+function draftIsSuccess(draft: unknown): boolean {
+  if (!draft || typeof draft !== "object") return false;
+  const rec = draft as Record<string, unknown>;
+  return rec.ok !== false;
+}
+
+/**
+ * Run the Claude Sonnet auditor on a successful Magister draft. Returns the draft
+ * unchanged when audit is disabled, the draft failed, or the auditor reply is invalid.
+ */
+export async function auditMagisterDraft(input: MagisterAuditInput): Promise<unknown> {
+  if (!magisterAuditEnabled() || !draftIsSuccess(input.draft)) {
+    return input.draft;
+  }
+
+  const override = magisterAuditTestHooks.askAuditorOverride;
+  if (override) {
+    return override(input);
+  }
+
+  const message = buildAuditorMessage(input);
+  const retryMessage = `${message}\n\nYour previous reply was not valid Magister JSON. Reply with ONLY the corrected success JSON object.`;
+
+  for (const body of [message, retryMessage]) {
+    try {
+      const text = await runAuditorAgent(body);
+      if (process.env.MAGISTER_AUDIT_DEBUG === "1") {
+        console.error("magister audit raw:", JSON.stringify(text.slice(0, 400)));
+      }
+      const parsed = coerceMagisterReply(parseModelJson(text), input.request);
+      if (process.env.MAGISTER_AUDIT_DEBUG === "1") {
+        console.error("magister audit parsed:", JSON.stringify(parsed).slice(0, 400));
+      }
+      if (!parsed || typeof parsed !== "object") continue;
+      const rec = parsed as Record<string, unknown>;
+      if (rec.ok === false) continue;
+      if (asString(rec.workflow) !== input.targetWorkflow) continue;
+      return parsed;
+    } catch (err) {
+      if (process.env.MAGISTER_AUDIT_DEBUG === "1") {
+        console.error("magister audit failed:", err instanceof Error ? err.message : err);
+      }
+      if (err && typeof err === "object" && "status" in err) throw err;
+    }
+  }
+
+  return input.draft;
+}
+
+function asString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export function auditGenerateDraft(
+  request: Record<string, unknown>,
+  draft: unknown,
+): Promise<unknown> {
+  return auditMagisterDraft({ targetWorkflow: "generate", request, draft });
+}
+
+export function auditGradeDraft(
+  request: Record<string, unknown>,
+  draft: unknown,
+): Promise<unknown> {
+  return auditMagisterDraft({ targetWorkflow: "grade", request, draft });
+}

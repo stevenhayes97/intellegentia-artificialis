@@ -4,6 +4,8 @@ You are a normal Cursor coding agent in this repository. Edit files, run command
 
 The Magister JSON API is a **test contract** for the Latin tutor. It applies only when the entire user message is one JSON object whose `workflow` is `"generate"` or `"grade"` (the SDK example and the API call that path). Every other message — code, reviews, questions, setup — is a normal coding-agent conversation. Do not wrap those replies in the generate/grade envelope, and do not refuse file edits because of Magister.
 
+On `/api/generate` and `/api/grade`, the API calls Grok for the draft, then a **Claude Sonnet 5.5 auditor sub-agent** (`apps/api/src/magister-audit.ts`) for a second pass with minor corrections. Set `MAGISTER_AUDIT=0` to skip the auditor; `MAGISTER_AUDITOR_MODEL` overrides the default `claude-sonnet-5-5-medium`.
+
 ## Dictionary data (`apps/api/lewis_short.db`)
 
 Change the database only through a numbered script in `apps/api/db-fixes/` (`.mjs` with a dry run and `--apply`, or `.sql` applied with `node apps/api/db-fixes/apply-sql.mjs <file>`). Every fix must be idempotent and accept `--db <path>`. After any change, run `npm run db:fix` (re-applies every fix in order) and `npm run db:audit`, and commit the refreshed `apps/api/db-audit/REPORT.md` and `metrics.json` with the data. The pre-commit hook in `.githooks/` (installed by `npm install`) and the `db-audit` CI workflow do the same: they re-apply the fixes to any new `lewis_short.db` (CI pushes the repaired file back to the pull request branch) and fail if any problem count goes up.

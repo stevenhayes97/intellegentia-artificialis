@@ -103,6 +103,18 @@ function extraTable(row: EntryRow): ParadigmTable | null {
   return null;
 }
 
+/** Paradigm table from entry metadata only (safe to call from loadWord). */
+export function paradigmTableFromEntry(row: {
+  entry_key: string;
+  part_of_speech: string | null;
+  title_orthography: string | null;
+  title_genitive: string | null;
+  declension: number | bigint | null;
+  gender: string | null;
+}): ParadigmTable | null {
+  return extraTable(row as EntryRow);
+}
+
 function textbookNoun(row: EntryRow): ParadigmTable | null {
   const nominative = (row.title_orthography?.trim() || lemmaFromKey(row.entry_key)).replace(/-/g, "");
   const ending = row.title_genitive?.trim() ?? "";
