@@ -1,5 +1,6 @@
 import { dictionaryDb } from "./db.ts";
 import { displayHeadword, normalizeSearch } from "./latin.ts";
+import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import { classifyPart, type WordClass } from "./paradigm.ts";
 
@@ -47,23 +48,20 @@ export function suggestWords(rawQuery: string): SuggestionList {
 
   const pattern = likePrefix(query);
   const rows = suggestions.all(pattern, pattern) as SuggestionRow[];
-  return {
-    ok: true,
-    query,
-    matches: rows.map((row) => {
-      const partOfSpeech = row.part_of_speech?.trim() || null;
-      const numbers = paradigmNumbers(row);
-      return {
-        key: row.entry_key,
-        headword: displayHeadword(row.entry_key, row.title_orthography),
-        partOfSpeech,
-        class: classifyPart(partOfSpeech),
-        gloss: row.gloss?.trim() || null,
-        declension: numbers.declension,
-        conjugation: numbers.conjugation,
-      };
-    }),
-  };
+  const matches = rows.map((row) => {
+    const partOfSpeech = row.part_of_speech?.trim() || null;
+    const numbers = paradigmNumbers(row);
+    return {
+      key: row.entry_key,
+      headword: displayHeadword(row.entry_key, row.title_orthography),
+      partOfSpeech,
+      class: classifyPart(partOfSpeech),
+      gloss: row.gloss?.trim() || null,
+      declension: numbers.declension,
+      conjugation: numbers.conjugation,
+    };
+  });
+  return { ok: true, query, matches: applyPrimaryGlosses(matches) };
 }
 
 function likePrefix(query: string): string {

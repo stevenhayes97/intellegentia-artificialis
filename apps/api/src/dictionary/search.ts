@@ -8,6 +8,7 @@ import {
   parseVerbHeader,
   tableContains,
 } from "./paradigm.ts";
+import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import { SUGGESTION_LIMIT, type SuggestionList, type WordSuggestion } from "./suggest.ts";
 
@@ -74,10 +75,13 @@ export function searchForms(rawQuery: string): SuggestionList {
     }
   }
 
-  const matches = [...found.values()]
-    .sort((left, right) => left.rank - right.rank || compareKeys(left.match.key, right.match.key))
-    .map((item) => item.match);
-  return { ok: true, query: form, matches: matches.slice(0, SUGGESTION_LIMIT) };
+  const matches = applyPrimaryGlosses(
+    [...found.values()]
+      .sort((left, right) => left.rank - right.rank || compareKeys(left.match.key, right.match.key))
+      .map((item) => item.match)
+      .slice(0, SUGGESTION_LIMIT),
+  );
+  return { ok: true, query: form, matches };
 }
 
 /** Keep spaces so multi-word English ("young girl") can match inside a definition. */
