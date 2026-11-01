@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { parseGenerateBody } from "./generate-request.ts";
+import { GENERATE_DICTIONARY_CONTEXT } from "./generate-context.ts";
 import { generatePrompt, readGeneratedSentences } from "./magister.ts";
 
 describe("parseGenerateBody", () => {
@@ -71,15 +72,24 @@ describe("parseGenerateBody", () => {
 
 describe("generate prompt", () => {
   it("sends only the fields the menu set", () => {
+    const prompt = generatePrompt({
+      direction: "la-en",
+      difficulty: "intermediate",
+      count: 2,
+      theme: "the farm",
+      tenses: ["present"],
+      vocabulary: "agricola",
+    });
     assert.deepEqual(
-      generatePrompt({
-        direction: "la-en",
-        difficulty: "intermediate",
-        count: 2,
-        theme: "the farm",
-        tenses: ["present"],
-        vocabulary: "agricola",
-      }),
+      {
+        workflow: prompt.workflow,
+        sourceLanguage: prompt.sourceLanguage,
+        count: prompt.count,
+        theme: prompt.theme,
+        difficulty: prompt.difficulty,
+        tenses: prompt.tenses,
+        vocabulary: prompt.vocabulary,
+      },
       {
         workflow: "generate",
         sourceLanguage: "la",
@@ -90,6 +100,9 @@ describe("generate prompt", () => {
         vocabulary: "agricola",
       },
     );
+    assert.equal(typeof prompt.context, "string");
+    assert.ok(String(prompt.context).includes(GENERATE_DICTIONARY_CONTEXT));
+    assert.ok(String(prompt.context).includes("agricola"));
   });
 
   it("leaves theme off when the request has none", () => {
