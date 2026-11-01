@@ -160,9 +160,14 @@ table(
     })),
 );
 const nonNoun = entries.filter((e) => e.part_of_speech !== "noun");
-const nonNounHeaderless = nonNoun.filter((e) => !e.title_orthography?.trim() && e.part_of_speech !== "letter");
-finding("P1", "Non-noun rows with no parsed headword (orthography/genitive/declension/gender all empty)", nonNounHeaderless.length, total - byFamily.get("noun").rows,
-  "The importer filled these only for nouns; `db-fixes/0004` fills adjectives. Code that reads `title_orthography` (search display, suggestions, paradigm lookup) has nothing for these rows and falls back to the entry key.");
+// Verbs are left out on purpose: they keep their principal parts in main_notes,
+// where parseVerbHeader() reads them, and have no genitive, declension, or gender.
+const headerless = nonNoun.filter(
+  (e) => !e.title_orthography?.trim() && e.part_of_speech !== "letter" && family(e.part_of_speech) !== "verb",
+);
+finding("P1", "Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty)", headerless.length,
+  nonNoun.filter((e) => family(e.part_of_speech) !== "verb").length,
+  "The importer filled these only for nouns; `db-fixes/0004` fills adjectives. Code that reads `title_orthography` (search display, suggestions, paradigm lookup) has nothing for these rows and falls back to the entry key. Verbs are not counted: their principal parts stay in `main_notes`.");
 
 // ---------------------------------------------------------------------------
 section("3. Adjectives: missing declension class");
@@ -311,16 +316,23 @@ finding("P2", "Noun headwords with compound-division hyphens (`con-fābŭlātus`
 finding("P3", "Noun headwords containing spaces or commas (`sub -dĭăcŏnus`, `Milyădum Commūne`)", spaceOrth.length, nouns.length);
 table(spaceOrth.slice(0, EXAMPLES).map((e) => ({ entry_key: e.entry_key, orthography: e.title_orthography, genitive: e.title_genitive })));
 
+// Genitives each declension can print, including plurale tantum (-ārum, -ōrum,
+// -(i)um, -uum) and Greek forms (-ēs for first, -os and -ūs after -ō for third).
+const DECLENSION_GENITIVES = {
+  1: /(?:ae|arum|es)$/,
+  2: /(?:i|orum)$/,
+  3: /(?:is|um|os|us)$/,
+  4: /(?:us|uum)$/,
+  5: /ei$/,
+};
 const declConflicts = nouns.filter((e) => {
   if (e.declension == null || !e.title_genitive) return false;
-  const g = fold(e.title_genitive).split(/\s+(?:or|and)\s+/)[0].trim();
-  if (e.declension === 1) return !/ae$/.test(g);
-  if (e.declension === 2) return !/i$/.test(g);
-  if (e.declension === 3) return !/is$/.test(g);
-  return false;
+  const g = fold(e.title_genitive).split(/\s+(?:or|and)\s+|,/)[0].trim();
+  const allowed = DECLENSION_GENITIVES[e.declension];
+  return allowed ? !allowed.test(g) : true;
 });
 finding("P3", "Stored declension disagrees with the first genitive", declConflicts.length, nouns.length,
-  "Stored declensions are otherwise consistent; these are Greek names with two genitives.");
+  "Accepts singular, plurale tantum, and Greek genitives for each declension. What remains are mostly Greek names with two genitives.");
 table(declConflicts.slice(0, EXAMPLES).map((e) => ({ entry_key: e.entry_key, orthography: e.title_orthography, genitive: e.title_genitive, declension: e.declension })));
 
 const genitiveJunk = nouns.filter((e) => e.title_genitive && /[(),;]|\s(?!or\s|and\s)\S+\s/.test(e.title_genitive) && !/,\s*[1-4]\b/.test(e.title_genitive));
