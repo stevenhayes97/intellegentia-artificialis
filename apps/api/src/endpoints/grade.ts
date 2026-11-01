@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { gradeTranslation, type Difficulty, type Direction } from "../magister.ts";
+import { gradeTranslation, readGrading, type Difficulty, type Direction } from "../magister.ts";
 import { DIFFICULTIES, DIRECTIONS, sendError } from "../validate.ts";
 
 export const grade: RequestHandler = async (req, res) => {
@@ -22,6 +22,14 @@ export const grade: RequestHandler = async (req, res) => {
     return;
   }
 
+  let grading;
+  try {
+    grading = readGrading(req.body?.grading);
+  } catch (err) {
+    sendError(res, err);
+    return;
+  }
+
   try {
     const result = await gradeTranslation({
       direction,
@@ -29,6 +37,7 @@ export const grade: RequestHandler = async (req, res) => {
       sourceText,
       studentTranslation,
       referenceTranslation,
+      grading,
     });
     res.json(result);
   } catch (err) {

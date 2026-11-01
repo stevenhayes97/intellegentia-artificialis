@@ -88,35 +88,62 @@ describe("detectLexicalHits", () => {
 });
 
 describe("buildGradeContext", () => {
-  it("always includes the general flexibility reminder", () => {
+  it("uses literal grading when the style is omitted", () => {
     const context = buildGradeContext({
       direction: "en-la",
       sourceText: "The girl walks.",
       studentTranslation: "Puella ambulat.",
       referenceTranslation: "Puella ambulat.",
     });
+    assert.match(context, /grade literally/i);
+    assert.doesNotMatch(context, /one valid rendering/i);
+  });
+
+  it("includes the flexibility reminder when grading is loose", () => {
+    const context = buildGradeContext({
+      direction: "en-la",
+      sourceText: "The girl walks.",
+      studentTranslation: "Puella ambulat.",
+      referenceTranslation: "Puella ambulat.",
+      grading: "loose",
+    });
     assert.match(context, /reference translation is one valid rendering/i);
   });
 
-  it("adds a cano/canto hint when the item is about singing", () => {
+  it("adds a cano/canto hint when loose grading is about singing", () => {
     const context = buildGradeContext({
       direction: "en-la",
       sourceText: "I sing in the garden.",
       studentTranslation: "In horto canto.",
       referenceTranslation: "In horto cano.",
+      grading: "loose",
     });
     assert.match(context, /cano and canto/i);
   });
 
-  it("adds a carpo hint when the Latin source uses carpo", () => {
+  it("adds a carpo hint when loose grading sees carpo", () => {
     const context = buildGradeContext({
       direction: "la-en",
       sourceText: "Puella rosas in horto carpit.",
       studentTranslation: "The girl gathers roses in the garden.",
       referenceTranslation: "The girl picks roses in the garden.",
+      grading: "loose",
     });
     assert.match(context, /carpo/i);
     assert.match(context, /gather/i);
+  });
+
+  it("tells the grader to stay with the reference when grading is literal", () => {
+    const context = buildGradeContext({
+      direction: "en-la",
+      sourceText: "I sing in the garden.",
+      studentTranslation: "In horto canto.",
+      referenceTranslation: "In horto cano.",
+      grading: "literal",
+    });
+    assert.match(context, /grade literally/i);
+    assert.match(context, /not a full match/i);
+    assert.doesNotMatch(context, /one valid rendering/i);
   });
 });
 
@@ -127,6 +154,7 @@ describe("applyLexicalFlexibility", () => {
       sourceText: "I sing in the garden.",
       studentTranslation: "In horto canto.",
       referenceTranslation: "In horto cano.",
+      grading: "loose",
     });
     assert.equal(result.score, 10);
     assert.equal(result.verdict, "correct");
@@ -141,6 +169,7 @@ describe("applyLexicalFlexibility", () => {
       sourceText: "I sing in the garden.",
       studentTranslation: "Canto in horto.",
       referenceTranslation: "In horto cano.",
+      grading: "loose",
     });
     assert.equal(result.verdict, "correct");
     assert.equal(result.correctedTranslation, "Canto in horto.");
@@ -164,6 +193,7 @@ describe("applyLexicalFlexibility", () => {
         sourceText: "I sing in the garden.",
         studentTranslation: "in horto cano",
         referenceTranslation: "In horto canto.",
+        grading: "loose",
       },
     );
     assert.equal(result.verdict, "correct");
@@ -193,6 +223,7 @@ describe("applyLexicalFlexibility", () => {
         sourceText: "I sing in the garden.",
         studentTranslation: "In hortum canto.",
         referenceTranslation: "In horto cano.",
+        grading: "loose",
       },
     );
     assert.equal(result.errors.length, 1);
@@ -231,6 +262,7 @@ describe("applyLexicalFlexibility", () => {
           sourceText: "Puella rosas in horto carpit.",
           studentTranslation,
           referenceTranslation: "The girl picks roses in the garden.",
+          grading: "loose",
         },
       );
       assert.equal(result.verdict, "correct", studentTranslation);
@@ -282,10 +314,87 @@ describe("applyLexicalFlexibility", () => {
         sourceText: "I sing in the garden.",
         studentTranslation: "In horto canto.",
         referenceTranslation: "In horto cano.",
+        grading: "loose",
       },
     );
     assert.equal(result.verdict, "correct");
     assert.ok(result.nuanceNotes.some((note) => /both/i.test(note)));
+  });
+
+  it("does not treat canto as a full match when grading is literal", () => {
+    const result = applyLexicalFlexibility(
+      {
+        score: 10,
+        verdict: "correct",
+        correctedTranslation: "In horto canto.",
+        feedback: "Good.",
+        nuanceNotes: [],
+        errors: [],
+      },
+      {
+        direction: "en-la",
+        sourceText: "I sing in the garden.",
+        studentTranslation: "In horto canto.",
+        referenceTranslation: "In horto cano.",
+        grading: "literal",
+      },
+    );
+    assert.equal(result.score, 8);
+    assert.equal(result.verdict, "mostly_correct");
+    assert.equal(result.correctedTranslation, "In horto cano.");
+    assert.equal(result.errors.length, 1);
+    assert.equal(result.errors[0]?.span, "canto");
+    assert.equal(result.errors[0]?.fix, "cano");
+    assert.match(result.feedback, /literal grading expects cano, not canto/i);
+    assert.ok(result.nuanceNotes.some((note) => /literal grading/i.test(note)));
+  });
+
+  it("keeps the reference lemma fully correct under literal grading", () => {
+    const result = applyLexicalFlexibility(
+      {
+        score: 10,
+        verdict: "correct",
+        correctedTranslation: "In horto cano.",
+        feedback: "Good.",
+        nuanceNotes: [],
+        errors: [],
+      },
+      {
+        direction: "en-la",
+        sourceText: "I sing in the garden.",
+        studentTranslation: "In horto cano.",
+        referenceTranslation: "In horto cano.",
+        grading: "literal",
+      },
+    );
+    assert.equal(result.score, 10);
+    assert.equal(result.verdict, "correct");
+    assert.equal(result.errors.length, 0);
+  });
+
+  it("marks a different carpo gloss short of a full match when grading is literal", () => {
+    const result = applyLexicalFlexibility(
+      {
+        score: 10,
+        verdict: "correct",
+        correctedTranslation: "The girl plucks roses in the garden.",
+        feedback: "Good.",
+        nuanceNotes: [],
+        errors: [],
+      },
+      {
+        direction: "la-en",
+        sourceText: "Puella rosas in horto carpit.",
+        studentTranslation: "The girl plucks roses in the garden.",
+        referenceTranslation: "The girl picks roses in the garden.",
+        grading: "literal",
+      },
+    );
+    assert.equal(result.verdict, "mostly_correct");
+    assert.equal(result.score, 8);
+    assert.equal(result.correctedTranslation, "The girl picks roses in the garden.");
+    assert.equal(result.errors[0]?.span, "plucks");
+    assert.equal(result.errors[0]?.fix, "picks");
   });
 
   it("leaves a needs_attempt result unchanged", () => {

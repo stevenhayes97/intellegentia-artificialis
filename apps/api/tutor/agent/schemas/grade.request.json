@@ -31,6 +31,11 @@
       "type": "string",
       "enum": ["beginner", "intermediate", "advanced"]
     },
+    "grading": {
+      "type": "string",
+      "enum": ["literal", "loose"],
+      "description": "literal stays close to the source and the reference wording; a near-synonym is not a full mark. loose accepts natural wording, near-synonyms, and fitting senses. Omit for literal."
+    },
     "context": {
       "type": "string",
       "description": "Extra nuance the grader must honor (register, implied subject, discourse, and lexical flexibility such as cano/canto or senses of carpo)."
