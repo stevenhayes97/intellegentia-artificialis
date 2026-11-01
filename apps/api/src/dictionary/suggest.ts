@@ -1,6 +1,7 @@
 import { dictionaryDb } from "./db.ts";
-import { classifyPart, type WordClass } from "./paradigm.ts";
 import { displayHeadword, normalizeSearch } from "./latin.ts";
+import { paradigmNumbers } from "./match-meta.ts";
+import { classifyPart, type WordClass } from "./paradigm.ts";
 
 export const SUGGESTION_LIMIT = 25;
 
@@ -10,6 +11,8 @@ export type WordSuggestion = {
   partOfSpeech: string | null;
   class: WordClass;
   gloss: string | null;
+  declension: number | null;
+  conjugation: number | null;
 };
 
 export type SuggestionList = {
@@ -19,7 +22,8 @@ export type SuggestionList = {
 };
 
 const suggestions = dictionaryDb.prepare(`
-  SELECT e.entry_key, e.title_orthography, e.part_of_speech, g.definition AS gloss
+  SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.declension, e.main_notes,
+         g.definition AS gloss
   FROM entries e
   LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
   WHERE e.entry_key LIKE ? ESCAPE '\\'
@@ -32,6 +36,8 @@ type SuggestionRow = {
   entry_key: string;
   title_orthography: string | null;
   part_of_speech: string | null;
+  declension: number | null;
+  main_notes: string | null;
   gloss: string | null;
 };
 
@@ -46,12 +52,15 @@ export function suggestWords(rawQuery: string): SuggestionList {
     query,
     matches: rows.map((row) => {
       const partOfSpeech = row.part_of_speech?.trim() || null;
+      const numbers = paradigmNumbers(row);
       return {
         key: row.entry_key,
         headword: displayHeadword(row.entry_key, row.title_orthography),
         partOfSpeech,
         class: classifyPart(partOfSpeech),
         gloss: row.gloss?.trim() || null,
+        declension: numbers.declension,
+        conjugation: numbers.conjugation,
       };
     }),
   };

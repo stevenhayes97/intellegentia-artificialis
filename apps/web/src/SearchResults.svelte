@@ -13,6 +13,7 @@
 <script lang="ts">
   import colosseum from "./assets/colosseum-rome.jpg";
   import { searchWords, type WordMatch } from "./api";
+  import { formatSpeechType } from "./speech-type";
 
   let { query }: { query: string } = $props();
 
@@ -72,14 +73,28 @@
         <p class="cry"><span lang="la">{cry.latin}</span> <span class="cry-en">{cry.english}</span></p>
         <p class="empty">No word exists for that search. Check the spelling and try again.</p>
       {:else}
-        <ul>
-          {#each matches as match (match.key)}
-            <li>
-              <a class="lemma" lang="la" href="#word/{encodeURIComponent(match.key)}">{match.headword}</a>
-              <p class="gloss">{[match.partOfSpeech, match.gloss].filter(Boolean).join(" · ")}</p>
-            </li>
-          {/each}
-        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Latin</th>
+                <th scope="col">Definition</th>
+                <th scope="col">Part of speech</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each matches as match (match.key)}
+                <tr>
+                  <td>
+                    <a class="lemma" lang="la" href="#word/{encodeURIComponent(match.key)}">{match.headword}</a>
+                  </td>
+                  <td class="def">{match.gloss ?? "—"}</td>
+                  <td class="pos">{formatSpeechType(match)}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
       {/if}
     </div>
 
@@ -112,7 +127,7 @@
   .card {
     position: relative;
     z-index: 1;
-    max-width: 40rem;
+    max-width: min(52rem, 100%);
     margin: 0 auto;
     padding: 1.7rem 1.75rem 1.3rem;
     border: 1px solid var(--line);
@@ -165,20 +180,57 @@
     margin-top: 1.25rem;
   }
 
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 -0.15rem;
   }
 
-  li {
-    padding: 0.7rem 0;
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  th,
+  td {
+    padding: 0.55rem 0.35rem;
     border-top: 1px solid var(--line);
+    vertical-align: top;
+    text-align: left;
+  }
+
+  th {
+    font-family: var(--display);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  tbody tr:first-child th,
+  tbody tr:first-child td {
+    border-top: none;
+  }
+
+  thead th {
+    border-top: none;
+    padding-top: 0;
   }
 
   .lemma {
     margin: 0;
-    font-size: 1.15rem;
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+
+  .def {
+    line-height: 1.45;
+  }
+
+  .pos {
+    white-space: nowrap;
+    color: var(--muted);
   }
 
   a.lemma {
