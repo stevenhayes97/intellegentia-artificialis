@@ -84,7 +84,7 @@ function family(pos) {
   if (label === "noun") return "noun";
   if (label === "adjective" || /^adj/i.test(label)) return "adjective";
   if (label === "verb" || /^v\. /.test(label)) return "verb";
-  if (/^P\. a\./.test(label)) return "participle (P. a.)";
+  if (label === "participle" || /^P\. a\./.test(label)) return "participle (P. a.)";
   if (label === "adverb" || /^adv/i.test(label)) return "adverb";
   return "other";
 }
@@ -204,8 +204,9 @@ table(commonAdj);
 // ---------------------------------------------------------------------------
 section("4. Part-of-speech labels");
 const labels = all(`SELECT part_of_speech AS label, COUNT(*) AS n FROM entries GROUP BY 1 ORDER BY 2 DESC`);
-const concatenated = labels.filter((l) => l.label && !["noun", "adjective", "verb", "adverb", "interjection", "preposition", "letter", "conjunction", "pronoun", "numeral"].includes(l.label));
-finding("P2", "Distinct part_of_speech values", labels.length, null,
+const CANONICAL = ["noun", "adjective", "verb", "participle", "adverb", "interjection", "preposition", "letter", "conjunction", "pronoun", "numeral"];
+const concatenated = labels.filter((l) => l.label && !CANONICAL.includes(l.label));
+finding("P2", "Distinct non-canonical part_of_speech values", concatenated.length, null,
   "The converter appended every label it found anywhere in the article, so values such as `adj.adv.`, `v. a.P. a.adv.`, `adv.adj.adv.` (magnus) and `v. a.prep.P. a.adv.` (amo) appear. `classifyPart()` only looks at the prefix, so `adv.adj.adv.` on *magnus* is classed as `other`, not adjective.");
 finding("P2", "Rows with a concatenated / non-canonical label", concatenated.reduce((a, l) => a + l.n, 0), total);
 table(concatenated.slice(0, 15).map((l) => ({ label: l.label, rows: fmt(l.n) })));

@@ -1,0 +1,65 @@
+# entry_key	label	note
+# Hand decisions for curated rows whose header the rules cannot read (header split by an open parenthesis, particles, irregular verbs).
+abolesco	verb	header not parseable; read from the entry
+absque1	preposition	header not parseable; read from the entry
+adusque	preposition	header not parseable; read from the entry
+aequidici	noun	plural noun, 'balanced verses'
+aliqui	pronoun	header not parseable; read from the entry
+antehac	adverb	header not parseable; read from the entry
+arceo	verb	header not parseable; read from the entry
+atque	conjunction	header not parseable; read from the entry
+carpo	verb	header not parseable; read from the entry
+cedo2	verb	header not parseable; read from the entry
+citrus	noun	cītrus, i
+consentes	adjective	header not parseable; read from the entry
+consum	verb	header not parseable; read from the entry
+cuicuimodi	adjective	indeclinable adjective phrase
+damnas	adjective	indeclinable adjective
+dehisco	verb	header not parseable; read from the entry
+desum	verb	header not parseable; read from the entry
+diapason	noun	header not parseable; read from the entry
+dis4	adjective	dīs, dītis (neuter dite)
+ecqui1	pronoun	header not parseable; read from the entry
+ejusmodi	adjective	indeclinable adjective phrase
+etiamdum	adverb	header not parseable; read from the entry
+etiamsi	conjunction	header not parseable; read from the entry
+ex	preposition	header not parseable; read from the entry
+gustatus	noun	header not parseable; read from the entry
+hic	pronoun	header not parseable; read from the entry
+hircus	noun	header not parseable; read from the entry
+idem	pronoun	header not parseable; read from the entry
+immo	adverb	header not parseable; read from the entry
+inseco2	verb	header not parseable; read from the entry
+interdo	verb	header not parseable; read from the entry
+iste	pronoun	header not parseable; read from the entry
+istiusmodi	adjective	indeclinable adjective phrase
+jamjam	adverb	header not parseable; read from the entry
+jamjamque	adverb	header not parseable; read from the entry
+lingulaca	noun	header not parseable; read from the entry
+liquor1	verb	header not parseable; read from the entry
+loquor	verb	header not parseable; read from the entry
+necesse	adjective	indeclinable adjective
+necnon	conjunction	header not parseable; read from the entry
+nolo	verb	header not parseable; read from the entry
+nos	pronoun	header not parseable; read from the entry
+nudius	adverb	header not parseable; read from the entry
+obsum	verb	header not parseable; read from the entry
+potin'	verb	header not parseable; read from the entry
+proquaestore	noun	pro quaestore, a proquaestor
+qualibet	adverb	header not parseable; read from the entry
+quamprimum	adverb	header not parseable; read from the entry
+que	conjunction	header not parseable; read from the entry
+qui1	pronoun	header not parseable; read from the entry
+quicumque	pronoun	header not parseable; read from the entry
+quilibet	pronoun	header not parseable; read from the entry
+quispiam	pronoun	header not parseable; read from the entry
+quisque	pronoun	header not parseable; read from the entry
+quocirca	conjunction	header not parseable; read from the entry
+sui	pronoun	header not parseable; read from the entry
+triginta	numeral	header not parseable; read from the entry
+tristities	noun	header not parseable; read from the entry
+tu	pronoun	header not parseable; read from the entry
+ve1	conjunction	header not parseable; read from the entry
+verumtamen	conjunction	header not parseable; read from the entry
+ipse	pronoun	intensive pronoun; the a, um header made the rules read it as an adjective
+ollus	pronoun	old form of ille
