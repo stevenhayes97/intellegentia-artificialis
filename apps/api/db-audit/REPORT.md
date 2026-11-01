@@ -37,7 +37,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Alternate 'genitive' forms that are not genitives (`a, um`, principal parts) | 397 / 2,339 (17.0%) |
 | P3 | Fragmentary alternate orthographies (`-on`, `fēn-`) | 1,591 / 6,053 (26.3%) |
 | P3 | curated_skips rows that conflict with curated content | 0 / 131 (0.0%) |
-| P3 | Curated sentences for entries without curated definitions | 0 / 8,159 (0.0%) |
+| P3 | Curated sentences for entries without curated definitions | 0 / 8,386 (0.0%) |
 | P3 | curated_tags coverage | 96 / 11,774 (0.8%) |
 | P3 | Duplicate English definitions within one entry | 0 |
 | P3 | Rows whose columns differ from raw_json | 20,186 / 51,596 (39.1%) |
@@ -50,7 +50,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | name | type | rows |
 | --- | --- | --- |
 | curated_definitions | table | 31,478 |
-| curated_sentences | table | 8,159 |
+| curated_sentences | table | 8,386 |
 | curated_skips | table | 131 |
 | curated_tags | table | 96 |
 | entries | table | 51,596 |
@@ -410,7 +410,7 @@ Learners see these words (they have curated glosses), but the UI cannot say what
 
 **P3 · curated_skips rows that conflict with curated content:** 0 of 131 (0.0%)
 
-**P3 · Curated sentences for entries without curated definitions:** 0 of 8,159 (0.0%)
+**P3 · Curated sentences for entries without curated definitions:** 0 of 8,386 (0.0%)
 
 **P3 · curated_tags coverage:** 96 of 11,774 (0.8%)
 
