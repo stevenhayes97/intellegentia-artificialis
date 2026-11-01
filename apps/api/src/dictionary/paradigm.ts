@@ -15,6 +15,13 @@ export type VerbHeader = {
   presentHasAlternate: boolean;
 };
 
+export type AdjectiveHeader = {
+  clause: string;
+  lemma: string;
+  masculine: string;
+  pattern: "aum" | "three-e";
+};
+
 const CASES = ["Nominative", "Genitive", "Dative", "Accusative", "Ablative", "Vocative"];
 const PERSONS = ["I", "you (sg.)", "he, she, it", "we", "you (pl.)", "they"];
 
@@ -84,13 +91,51 @@ export function parseVerbHeader(notes: string | null, key: string): VerbHeader |
   };
 }
 
+/**
+ * Principal-part clause when `main_notes` opens with the lemma and an adjective ending marker.
+ * `bellus, a, um` and `fortis, e` are the common patterns.
+ */
+export function parseAdjectiveHeader(notes: string | null, key: string): AdjectiveHeader | null {
+  const trimmed = notes?.trim() ?? "";
+  const lemma = lemmaFromKey(key);
+  if (!trimmed || !lemma) return null;
+
+  const { loose, indexAt } = loosen(trimmed, 220);
+  if (!loose.startsWith(lemma)) return null;
+
+  const head = loose.split("(")[0] ?? loose;
+  const masculine = masculineFromNotes(trimmed, lemma);
+  if (!masculine) return null;
+
+  const aum = /,\s*a,?\s*um(?=[\s,;:]|$)/.exec(head);
+  if (aum && aum.index !== undefined) {
+    const origin = indexAt(aum.index + aum[0].length - 1);
+    const clause = origin == null ? trimmed : trimmed.slice(0, origin + 1).trim();
+    return { clause, lemma, masculine, pattern: "aum" };
+  }
+
+  const threeE = /,\s*e(?=[\s,;:]|$)/.exec(head);
+  if (threeE && threeE.index !== undefined) {
+    const origin = indexAt(threeE.index + threeE[0].length - 1);
+    const clause = origin == null ? trimmed : trimmed.slice(0, origin + 1).trim();
+    return { clause, lemma, masculine, pattern: "three-e" };
+  }
+
+  return null;
+}
+
 export function declensionTable(entry: {
   className: WordClass;
   declension: number | null;
   gender: string | null;
   orthography: string | null;
   genitive: string | null;
+  mainNotes?: string | null;
+  key?: string;
 }): ParadigmTable | null {
+  if (entry.className === "adjective") {
+    return adjectiveDeclensionTable(entry);
+  }
   if (entry.className !== "noun") return null;
   if (entry.declension !== 1 && entry.declension !== 2) return null;
 
@@ -137,6 +182,138 @@ export function declensionTable(entry: {
   }
 
   return null;
+}
+
+export function adjectivePrincipalClause(
+  notes: string | null,
+  key: string,
+  declension: number | null,
+): string | null {
+  const header = parseAdjectiveHeader(notes, key);
+  if (header) return header.clause;
+  const resolved = resolveAdjectivePattern(notes, key, declension);
+  if (!resolved) return null;
+  return resolved.pattern === "aum" ? `${resolved.masculine}, a, um` : `${resolved.masculine}, e`;
+}
+
+function adjectiveDeclensionTable(entry: {
+  declension: number | null;
+  orthography: string | null;
+  mainNotes?: string | null;
+  key?: string;
+}): ParadigmTable | null {
+  const resolved = resolveAdjectivePattern(entry.mainNotes ?? null, entry.key ?? "", entry.declension);
+  if (!resolved) return null;
+
+  if (resolved.pattern === "aum") {
+    if (entry.declension !== null && entry.declension !== 1 && entry.declension !== 2) return null;
+    return aumAdjectiveTable(resolved.masculine);
+  }
+  if (entry.declension !== null && entry.declension !== 3) return null;
+  return threeEAdjectiveTable(resolved.masculine);
+}
+
+function resolveAdjectivePattern(
+  notes: string | null,
+  key: string,
+  declension: number | null,
+): { masculine: string; pattern: "aum" | "three-e" } | null {
+  const header = parseAdjectiveHeader(notes, key);
+  if (header) return { masculine: header.masculine, pattern: header.pattern };
+
+  const trimmed = notes?.trim() ?? "";
+  const lemma = lemmaFromKey(key);
+  if (!lemma) return null;
+  const masculine = masculineFromNotes(trimmed, lemma);
+  if (!masculine) return null;
+
+  const word = foldLatin(masculine);
+  if (word.endsWith("us") && (declension === null || declension === 1 || declension === 2)) {
+    return { masculine, pattern: "aum" };
+  }
+  if (word.endsWith("is") && (declension === null || declension === 3)) {
+    return { masculine, pattern: "three-e" };
+  }
+  return null;
+}
+
+function masculineFromNotes(trimmed: string, lemma: string): string | null {
+  const head = trimmed.split("(")[0]?.trim() ?? "";
+  const first = head.split(",")[0]?.trim() ?? "";
+  if (!first) return null;
+  const folded = foldLatin(first).replace(/-/g, "");
+  return folded === lemma ? first : null;
+}
+
+function aumAdjectiveTable(masculine: string): ParadigmTable | null {
+  const word = foldLatin(masculine);
+  if (!/^[a-z]+$/.test(word)) return null;
+
+  if (word.endsWith("us")) {
+    const stem = word.slice(0, -2);
+    return declineAdjectiveGenders(
+      endings(stem, ["us", "i", "o", "um", "o", "e"]),
+      endings(stem, ["a", "ae", "ae", "am", "a", "a"]),
+      endings(stem, ["um", "i", "o", "um", "o", "um"]),
+      endings(stem, ["i", "orum", "is", "os", "is", "i"]),
+      endings(stem, ["ae", "arum", "is", "as", "is", "ae"]),
+      endings(stem, ["a", "orum", "is", "a", "is", "a"]),
+    );
+  }
+
+  if (word.endsWith("er") || word.endsWith("ir")) {
+    const stem = word.slice(0, -2) + "r";
+    return declineAdjectiveGenders(
+      [word, `${stem}i`, `${stem}o`, `${stem}um`, `${stem}o`, word],
+      endings(stem, ["a", "ae", "ae", "am", "a", "a"]),
+      endings(stem, ["um", "i", "o", "um", "o", "um"]),
+      endings(stem, ["i", "orum", "is", "os", "is", "i"]),
+      endings(stem, ["ae", "arum", "is", "as", "is", "ae"]),
+      endings(stem, ["a", "orum", "is", "a", "is", "a"]),
+    );
+  }
+
+  return null;
+}
+
+function threeEAdjectiveTable(masculine: string): ParadigmTable | null {
+  const word = foldLatin(masculine);
+  if (!word.endsWith("is") || !/^[a-z]+$/.test(word)) return null;
+
+  const stem = word.slice(0, -2);
+  const oblique = word.slice(0, -1);
+  const neuter = `${stem}e`;
+  const mfSingular = [word, word, oblique, `${oblique}em`, `${oblique}i`, word];
+  const nSingular = [neuter, word, oblique, neuter, `${oblique}i`, neuter];
+  const mfPlural = [`${stem}es`, `${oblique}um`, `${oblique}ibus`, `${stem}es`, `${oblique}ibus`, `${stem}es`];
+  const nPlural = [`${stem}ia`, `${oblique}um`, `${oblique}ibus`, `${stem}ia`, `${oblique}ibus`, `${stem}ia`];
+
+  return declineAdjectiveGenders(mfSingular, mfSingular, nSingular, mfPlural, mfPlural, nPlural);
+}
+
+function declineAdjectiveGenders(
+  mSg: string[],
+  fSg: string[],
+  nSg: string[],
+  mPl: string[],
+  fPl: string[],
+  nPl: string[],
+): ParadigmTable {
+  return {
+    kind: "declension",
+    columns: ["Case", "M. sg.", "F. sg.", "N. sg.", "M. pl.", "F. pl.", "N. pl."],
+    rows: CASES.map((label, index) => ({
+      label,
+      cells: [
+        mSg[index] ?? "",
+        fSg[index] ?? "",
+        nSg[index] ?? "",
+        mPl[index] ?? "",
+        fPl[index] ?? "",
+        nPl[index] ?? "",
+      ],
+    })),
+  };
 }
 
 export function conjugationTable(header: VerbHeader | null): ParadigmTable | null {

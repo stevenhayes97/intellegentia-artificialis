@@ -56,6 +56,23 @@ describe("dictionary word API", () => {
     assert.equal(body.word.key, "puella");
   });
 
+  it("returns adjective declension tables for a, um and e patterns", async () => {
+    const bellus = await getWord(base, "bellus");
+    assert.equal(bellus.word.class, "adjective");
+    assert.equal(bellus.word.principal, "bellus, a, um");
+    assert.equal(bellus.table?.kind, "declension");
+    assert.equal(bellus.table?.columns.length, 7);
+    const nom = bellus.table?.rows.find((row) => row.label === "Nominative");
+    assert.deepEqual(nom?.cells.slice(0, 3), ["bellus", "bella", "bellum"]);
+
+    const fortis = await getWord(base, "fortis");
+    assert.equal(fortis.word.class, "adjective");
+    assert.equal(fortis.word.principal, "fortis, e");
+    assert.equal(fortis.table?.kind, "declension");
+    const forte = fortis.table?.rows.find((row) => row.label === "Nominative")?.cells[2];
+    assert.equal(forte, "forte");
+  });
+
   it("returns a fourth-conjugation table for audio", async () => {
     const body = await getWord(base, "audio");
     assert.equal(body.word.class, "verb");

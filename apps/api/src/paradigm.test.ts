@@ -8,6 +8,38 @@ function genitives(orthography: string, genitive: string): [string, string] | nu
   return row ? [row.cells[0] ?? "", row.cells[1] ?? ""] : null;
 }
 
+describe("declensionTable for adjectives", () => {
+  it("builds a three-gender table for a, um adjectives", () => {
+    const table = declensionTable({
+      className: "adjective",
+      declension: null,
+      gender: null,
+      orthography: null,
+      genitive: null,
+      mainNotes: "bellus, a, um, adj.",
+      key: "bellus",
+    });
+    assert.equal(table?.kind, "declension");
+    assert.deepEqual(table?.columns, ["Case", "M. sg.", "F. sg.", "N. sg.", "M. pl.", "F. pl.", "N. pl."]);
+    const nominative = table?.rows.find((row) => row.label === "Nominative");
+    assert.deepEqual(nominative?.cells, ["bellus", "bella", "bellum", "belli", "bellae", "bella"]);
+  });
+
+  it("builds a two-ending third-declension adjective table", () => {
+    const table = declensionTable({
+      className: "adjective",
+      declension: 3,
+      gender: null,
+      orthography: null,
+      genitive: null,
+      mainNotes: "fortis, e, fortis",
+      key: "fortis",
+    });
+    const nominative = table?.rows.find((row) => row.label === "Nominative");
+    assert.deepEqual(nominative?.cells, ["fortis", "fortis", "forte", "fortes", "fortes", "fortia"]);
+  });
+});
+
 describe("declensionTable for -er and -ir nouns", () => {
   it("keeps the e when Lewis & Short writes the genitive as -eri", () => {
     assert.deepEqual(genitives("pŭer", "ĕri"), ["pueri", "puerorum"]);

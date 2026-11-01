@@ -108,6 +108,8 @@ function producesForm(row: EntryRow, form: string): boolean {
           gender: row.gender,
           orthography: row.title_orthography,
           genitive: row.title_genitive,
+          mainNotes: row.main_notes,
+          key: row.entry_key,
         });
   return tableContains(table, form);
 }
