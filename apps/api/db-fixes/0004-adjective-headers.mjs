@@ -37,7 +37,10 @@ import { fileURLToPath } from "node:url";
 
 const apply = process.argv.includes("--apply");
 const verbose = process.argv.includes("--verbose");
-const databaseFile = fileURLToPath(new URL("../lewis_short.db", import.meta.url));
+// --db <path> targets a copy instead (run-all.mjs uses it).
+const dbArg = process.argv.indexOf("--db");
+const databaseFile =
+  dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
 const db = new DatabaseSync(databaseFile, { readOnly: !apply });
 
 // "_" shows up inside some headwords where the source had a length mark

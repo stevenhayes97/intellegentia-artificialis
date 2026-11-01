@@ -1,6 +1,16 @@
-# Runs the lewis_short.db data-quality audit when the database or a fix changes.
-# Backstop for the .githooks/pre-commit hook (agents and clones that never ran
-# `npm install` at the root do not have the hook installed).
+# Re-applies the dictionary fixes and audits lewis_short.db whenever a pull
+# request (or a push to main) touches the database, a fix, or the audit.
+#
+# 1. Re-run every numbered fix in apps/api/db-fixes/ (run-all.mjs). Fixes are
+#    idempotent, so a database that already has them is left alone.
+# 2. If a fix changed the database (a new or re-imported lewis_short.db, or a
+#    new fix script that was never applied), refresh the audit report and push
+#    the repaired database back to the pull request branch. Pull requests from
+#    forks cannot be pushed to, so the job fails and asks for `npm run db:fix`.
+# 3. Audit, and fail if any problem count went up against the base branch.
+#
+# Backstop for .githooks/pre-commit, which does the same locally but only in
+# clones that ran `npm install` at the root.
 name: db-audit
 
 on:
@@ -16,16 +26,29 @@ on:
       - "apps/api/db-fixes/**"
       - "apps/api/db-audit/**"
 
+permissions:
+  contents: write
+
+concurrency:
+  group: db-audit-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   audit:
     runs-on: ubuntu-latest
+    env:
+      SAME_REPO: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
       - uses: actions/checkout@v4
         with:
+          # On a same-repo pull request, check out the branch itself so a
+          # repaired database can be pushed back to it.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Baseline metrics from the base commit
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -34,15 +57,45 @@ jobs:
             base="${{ github.event.before }}"
           fi
           git show "$base:apps/api/db-audit/metrics.json" > /tmp/baseline.json 2>/dev/null || echo '{}' > /tmp/baseline.json
+
+      - name: Re-run every fix
+        id: fixes
+        run: |
+          node --no-warnings apps/api/db-fixes/run-all.mjs
+          if git diff --quiet -- apps/api/lewis_short.db; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::The fixes changed lewis_short.db; it was missing repairs."
+          fi
+
       - name: Audit and compare
         run: node --no-warnings apps/api/db-audit/audit.mjs --write --check /tmp/baseline.json
+
+      - name: Push the repaired database to the pull request
+        if: steps.fixes.outputs.changed == 'true' && env.SAME_REPO == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/api/lewis_short.db apps/api/db-audit/REPORT.md apps/api/db-audit/metrics.json
+          git commit -m "Re-apply db-fixes to lewis_short.db" -m "Applied by the db-audit workflow (apps/api/db-fixes/run-all.mjs)."
+          git push origin "HEAD:${{ github.head_ref }}"
+
+      - name: Database is missing fixes
+        if: steps.fixes.outputs.changed == 'true' && env.SAME_REPO != 'true'
+        run: |
+          echo "::error::lewis_short.db is missing fixes from apps/api/db-fixes/. Run: npm run db:fix, then commit."
+          exit 1
+
       - name: Committed report is up to date
+        if: steps.fixes.outputs.changed != 'true'
         run: |
           if ! git diff --quiet -- apps/api/db-audit/metrics.json; then
             git diff -- apps/api/db-audit/metrics.json
-            echo "::error::apps/api/db-audit/metrics.json is stale. Run: node apps/api/db-audit/audit.mjs --write"
+            echo "::error::apps/api/db-audit/metrics.json is stale. Run: npm run db:audit"
             exit 1
           fi
+
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
