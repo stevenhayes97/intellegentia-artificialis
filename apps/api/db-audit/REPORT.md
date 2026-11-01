@@ -42,8 +42,11 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Duplicate English definitions within one entry | 0 |
 | P3 | Rows whose columns differ from raw_json | 20,186 / 51,596 (39.1%) |
 | P3 | raw_json uses the misspelt key `alternative_genative` | 1,737 / 51,596 (3.4%) |
+| P3 | Entries without a pronunciation | 24 / 51,340 (0.0%) |
+| P3 | Pronunciations built from the bare entry key (no vowel quantities) | 37 / 51,316 (0.1%) |
+| P3 | Pronunciations whose accent depends on an unmarked penult | 744 / 51,316 (1.4%) |
 
-Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken parent links / parent in another entry / depth ≠ parent depth + 1; Duplicate (entry_key, sort_key) or (entry_key, path); Orphan forms; Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips.
+Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken parent links / parent in another entry / depth ≠ parent depth + 1; Duplicate (entry_key, sort_key) or (entry_key, path); Orphan forms; Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips; Orphan or spurious rows in pronunciations.
 
 ## 1. Table inventory
 
@@ -56,6 +59,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | entries | table | 51,596 |
 | entry_extra | table | 0 |
 | entry_forms | table | 8,392 |
+| pronunciations | table | 51,316 |
 | senses | table | 101,654 |
 | learner_entries | view | 11,774 |
 
@@ -445,4 +449,37 @@ Harmless inside the database, but any script that re-reads raw_json must use the
 | gloss | 1838 | 743 |
 | spur | 256 | 205 |
 | foreign | 110 | 8 |
+
+
+## 11. Pronunciations
+
+**P3 · Entries without a pronunciation:** 24 of 51,340 (0.0%)
+
+Built by `db-fixes/0014-pronunciations.mjs`. The rest are single letters (A, B, …) and keys with stray punctuation, which have no headword to pronounce.
+
+| entry_key | entry_type | header |
+| --- | --- | --- |
+| 'st | main | 'st, abbrev. for est, v. sum |
+| B | main | B, b |
+| C | main | C, c |
+| D | main | D, d |
+| F | main | F, f |
+
+**— · Orphan or spurious rows in pronunciations:** 0
+
+**P3 · Pronunciations built from the bare entry key (no vowel quantities):** 37 of 51,316 (0.1%)
+
+No marked headword in title_orthography or main_notes spells the key, so vowel lengths are guessed.
+
+**P3 · Pronunciations whose accent depends on an unmarked penult:** 744 of 51,316 (1.4%)
+
+The penult is open and Lewis & Short does not mark its vowel, so it was taken as short and the accent put on the antepenult. Mostly Greek -y- words and vowels before a stop + l/r.
+
+| entry_key | syllables | academic | simplified |
+| --- | --- | --- | --- |
+| Abdalonymus | Ab·da·lo·ny·mus | [ab.daˈlɔ.nʏ.mʊs] | ahb-dah-LO-nü-mus |
+| Abdolonymus | Ab·do·lo·ny·mus | [ab.dɔˈlɔ.nʏ.mʊs] | ahb-do-LO-nü-mus |
+| Abyla | A·by·la | [ˈa.bʏ.la] | AH-bü-lah |
+| Aeschylus | Aes·chy·lus | [ˈae̯s.kʰʏ.lʊs] | EYES-kü-lus |
+| Agoce | A·go·ce | [ˈa.ɡɔ.kɛ] | AH-go-keh |
 

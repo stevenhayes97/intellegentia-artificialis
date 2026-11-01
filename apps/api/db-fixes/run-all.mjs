@@ -50,21 +50,15 @@ if (check) {
   copyFileSync(target, database);
 }
 
+// A fix whose first line is "// db-fix: derived" builds data from other tables
+// (e.g. 0014-pronunciations from headwords). It runs again after every other
+// fix, so a later fix that changes its inputs does not leave it stale.
+const derived = fixes.filter((n) => n.endsWith(".mjs") && /^\/\/ db-fix: derived\b/.test(readFileSync(join(here, n), "utf8")));
+
 const changed = [];
 try {
-  for (const name of fixes) {
-    const before = digest(database);
-    const script = name.endsWith(".sql") ? [join(here, "apply-sql.mjs"), join(here, name)] : [join(here, name), "--apply"];
-    const result = spawnSync(process.execPath, ["--no-warnings", ...script, "--db", database], { encoding: "utf8" });
-    if (result.status !== 0) {
-      console.error(`run-all: ${name} failed (exit ${result.status})\n${result.stdout}${result.stderr}`);
-      process.exit(1);
-    }
-    const after = digest(database);
-    const tables = Object.keys(after).filter((t) => after[t] !== before[t]);
-    if (tables.length) changed.push({ name, tables });
-    console.log(`${tables.length ? "CHANGED" : "ok     "}  ${name}${tables.length ? `  (${tables.join(", ")})` : ""}`);
-  }
+  for (const name of fixes) runFix(name, name);
+  for (const name of derived) runFix(name, `${name} (derived, re-run)`);
 } finally {
   if (tempDir) rmSync(tempDir, { recursive: true, force: true });
 }
@@ -82,6 +76,20 @@ if (check) {
   process.exit(1);
 }
 console.log(`run-all: ${changed.length} fix(es) changed ${target}: ${changed.map((c) => c.name).join(", ")}.`);
+
+function runFix(name, label) {
+  const before = digest(database);
+  const script = name.endsWith(".sql") ? [join(here, "apply-sql.mjs"), join(here, name)] : [join(here, name), "--apply"];
+  const result = spawnSync(process.execPath, ["--no-warnings", ...script, "--db", database], { encoding: "utf8" });
+  if (result.status !== 0) {
+    console.error(`run-all: ${name} failed (exit ${result.status})\n${result.stdout}${result.stderr}`);
+    process.exit(1);
+  }
+  const after = digest(database);
+  const tables = Object.keys(after).filter((t) => after[t] !== before[t]);
+  if (tables.length) changed.push({ name: label, tables });
+  console.log(`${tables.length ? "CHANGED" : "ok     "}  ${label}${tables.length ? `  (${tables.join(", ")})` : ""}`);
+}
 
 /** sha256 of every row of every table, keyed by table name. */
 function digest(file) {
