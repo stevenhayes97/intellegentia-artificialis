@@ -1,6 +1,11 @@
 <script lang="ts">
   import forum from "./assets/forum-romanum-columns.jpg";
   import { ApiError, fetchWord, type SenseNode, type WordPage } from "./api";
+  import {
+    pronunciationSourceLabel,
+    stressSyllableLabel,
+    syllableParts,
+  } from "./pronunciation";
 
   let { wordKey }: { wordKey: string } = $props();
 
@@ -74,6 +79,64 @@
       </p>
       {#if page.word.gloss}
         <p class="def">{page.word.gloss}</p>
+      {/if}
+
+      {#if page.pronunciation}
+        {@const guide = page.pronunciation}
+        {@const words = syllableParts(guide.syllables)}
+        {@const stressLabel = stressSyllableLabel(guide.stressSyllable, guide.syllableCount)}
+        <section class="pronunciation">
+          <h2>Pronunciation</h2>
+          <p class="scheme">Classical restored Latin (Allen, <cite>Vox Latina</cite>)</p>
+          <dl class="pron-guide">
+            <div>
+              <dt>Syllables</dt>
+              <dd lang="la" class="syllables">
+                {#each words as wordParts, wordIndex}
+                  {#if wordIndex > 0}<span class="word-gap"> </span>{/if}
+                  {#each wordParts as part, partIndex}
+                    {#if partIndex > 0}<span class="dot">·</span>{/if}
+                    {#if guide.stressSyllable != null && partIndex + 1 === guide.stressSyllable && words.length === 1}
+                      <strong class="stress">{part}</strong>
+                    {:else}
+                      {part}
+                    {/if}
+                  {/each}
+                {/each}
+              </dd>
+            </div>
+            {#if stressLabel}
+              <div>
+                <dt>Stress</dt>
+                <dd>{stressLabel} syllable</dd>
+              </div>
+            {/if}
+            <div>
+              <dt>IPA</dt>
+              <dd class="ipa">{guide.ipa}</dd>
+            </div>
+            <div>
+              <dt>Simplified</dt>
+              <dd class="simplified">{guide.simplified}</dd>
+            </div>
+            <div>
+              <dt>Based on</dt>
+              <dd>{pronunciationSourceLabel(guide.source)}</dd>
+            </div>
+          </dl>
+          {#if !guide.stressCertain}
+            <p class="stress-note">
+              The penult’s vowel length is not marked in Lewis &amp; Short; the accent shown assumes a
+              short penult.
+            </p>
+          {/if}
+          {#if guide.source === "entry_key"}
+            <p class="stress-note">
+              Vowel quantities were not available for this entry; pronunciation follows the dictionary
+              key only.
+            </p>
+          {/if}
+        </section>
       {/if}
 
       {#if page.table}
@@ -223,6 +286,77 @@
     border-bottom: 1px solid var(--rule);
     font-size: 0.78rem;
     letter-spacing: 0.16em;
+    color: var(--muted);
+  }
+
+  .scheme {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .scheme cite {
+    font-style: normal;
+  }
+
+  .pron-guide {
+    margin: 0;
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.95rem;
+  }
+
+  .pron-guide div {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.35rem 0.75rem;
+    align-items: baseline;
+  }
+
+  .pron-guide dt {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  .pron-guide dd {
+    margin: 0;
+  }
+
+  .syllables {
+    font-size: 1.1rem;
+    letter-spacing: 0.03em;
+  }
+
+  .syllables .dot {
+    opacity: 0.45;
+    padding: 0 0.05em;
+  }
+
+  .syllables .stress {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.15em;
+  }
+
+  .ipa {
+    font-family: var(--latin, "Charis SIL", "Gentium Plus", "Times New Roman", serif);
+    font-size: 1.05rem;
+  }
+
+  .simplified {
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+  }
+
+  .stress-note {
+    margin: 0.65rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
     color: var(--muted);
   }
 

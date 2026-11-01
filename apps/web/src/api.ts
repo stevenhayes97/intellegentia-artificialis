@@ -426,6 +426,17 @@ export type WordTable = {
   rows: Array<{ label: string; cells: string[] }>;
 };
 
+export type PronunciationGuide = {
+  headword: string;
+  syllables: string;
+  syllableCount: number;
+  stressSyllable: number | null;
+  ipa: string;
+  simplified: string;
+  stressCertain: boolean;
+  source: "title_orthography" | "main_notes" | "entry_key";
+};
+
 export type WordPage = {
   word: {
     key: string;
@@ -438,6 +449,7 @@ export type WordPage = {
     conjugation: number | null;
     gloss: string | null;
   };
+  pronunciation: PronunciationGuide | null;
   table: WordTable | null;
   customDefinition: Array<{ rank: number; text: string }>;
   customSentence: { latin: string; english: string } | null;
@@ -534,10 +546,37 @@ function readWordPage(value: unknown): WordPage | null {
       conjugation: typeof word.conjugation === "number" ? word.conjugation : null,
       gloss: typeof word.gloss === "string" ? word.gloss : null,
     },
+    pronunciation: readPronunciation(value.pronunciation),
     table: readTable(value.table),
     customDefinition: readDefinitions(value.customDefinition),
     customSentence: readSentencePair(value.customSentence),
     lewisShort: readSenses(value.lewisShort),
+  };
+}
+
+function readPronunciation(value: unknown): PronunciationGuide | null {
+  if (!isRecord(value)) return null;
+  const source = value.source;
+  if (
+    typeof value.headword !== "string" ||
+    typeof value.syllables !== "string" ||
+    typeof value.syllableCount !== "number" ||
+    typeof value.ipa !== "string" ||
+    typeof value.simplified !== "string" ||
+    typeof value.stressCertain !== "boolean" ||
+    (source !== "title_orthography" && source !== "main_notes" && source !== "entry_key")
+  ) {
+    return null;
+  }
+  return {
+    headword: value.headword,
+    syllables: value.syllables,
+    syllableCount: value.syllableCount,
+    stressSyllable: typeof value.stressSyllable === "number" ? value.stressSyllable : null,
+    ipa: value.ipa,
+    simplified: value.simplified,
+    stressCertain: value.stressCertain,
+    source,
   };
 }
 
