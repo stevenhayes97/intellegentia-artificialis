@@ -77,12 +77,176 @@ function agentOptions(): AgentOptions {
   };
 }
 
+const MAGISTER_REPLY_SUFFIX =
+  "\n\nMagister contract: reply with one JSON object only. No prose, markdown fences, or tool use. The first character must be { and the last must be }.";
+
+/** Test hook: when set, bypasses the Cursor agent (see grade-motto.test.ts). */
+export const magisterTestHooks: {
+  askMagisterOverride?: (prompt: unknown) => Promise<unknown>;
+} = {};
+
+export function extractJsonObject(text: string): string {
+  let trimmed = text.trim();
+  trimmed = trimmed.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/m, "").trim();
+  if (trimmed.startsWith("{")) {
+    return trimmed;
+  }
+  const start = trimmed.indexOf("{");
+  if (start < 0) {
+    throw new Error("No JSON object in agent text.");
+  }
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < trimmed.length; i += 1) {
+    const ch = trimmed[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      continue;
+    }
+    if (ch === "{") depth += 1;
+    else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        return trimmed.slice(start, i + 1);
+      }
+    }
+  }
+  throw new Error("Unclosed JSON object in agent text.");
+}
+
 function parseModelJson(text: string | undefined): unknown {
   if (!text) {
-    throw Object.assign(new Error("Cursor agent returned no text."), { status: 502 });
+    throw new Error("Cursor agent returned no text.");
   }
-  const trimmed = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-  return JSON.parse(trimmed);
+  return JSON.parse(extractJsonObject(text));
+}
+
+function magisterUserMessage(prompt: unknown): string {
+  return JSON.stringify(prompt) + MAGISTER_REPLY_SUFFIX;
+}
+
+async function runMagisterAgent(message: string): Promise<string> {
+  let result;
+  try {
+    result = await Agent.prompt(message, agentOptions());
+  } catch (err) {
+    if (err instanceof CursorAgentError) {
+      fail(err.message, err.isRetryable ? 503 : 502);
+    }
+    throw err;
+  }
+
+  if (result.status === "error") {
+    fail(result.error?.message ?? "Cursor agent run failed.");
+  }
+
+  return result.result ?? "";
+}
+
+function isMagisterPayload(parsed: unknown): boolean {
+  const rec = asRecord(parsed);
+  if (!rec) return false;
+  if (rec.ok === false) return true;
+  const workflow = asString(rec.workflow);
+  return workflow === "generate" || workflow === "grade";
+}
+
+function normalizeVerdictLabel(raw: string): GradeResult["verdict"] | null {
+  const key = raw.toLowerCase().replace(/\s+/g, "_");
+  return VERDICTS.has(key as GradeResult["verdict"]) ? (key as GradeResult["verdict"]) : null;
+}
+
+function normalizeCoercedErrors(errors: unknown): Array<{ span: string; issue: string; fix: string }> {
+  if (!Array.isArray(errors)) return [];
+  return errors.flatMap((entry) => {
+    const err = asRecord(entry) ?? {};
+    const span = asString(err.span) || asString(err.student) || asString(err.given);
+    const issue =
+      asString(err.issue) || asString(err.reason) || asString(err.detail) || asString(err.message);
+    const fix = asString(err.fix) || asString(err.expected) || asString(err.suggestion);
+    if (!issue && !span) return [];
+    return [{ span, issue: issue || span, fix }];
+  });
+}
+
+/** Some model replies omit ok/workflow or use grade/category instead of verdict. */
+export function coerceMagisterReply(parsed: unknown, prompt: unknown): unknown {
+  if (isMagisterPayload(parsed)) return parsed;
+  const promptRec = asRecord(prompt);
+  const rec = asRecord(parsed);
+  if (!promptRec || !rec) return parsed;
+
+  const workflow = asString(promptRec.workflow);
+  if (workflow === "grade") {
+    const score = normalizeScore(rec.score);
+    const verdict =
+      normalizeVerdictLabel(asString(rec.verdict)) ||
+      normalizeVerdictLabel(asString(rec.grade)) ||
+      normalizeVerdictLabel(asString(rec.category)) ||
+      (score !== null ? verdictFromScore(score) : null);
+    if (score === null || !verdict) return parsed;
+
+    const errors = normalizeCoercedErrors(rec.errors);
+    let feedback = asString(rec.feedback);
+    if (!feedback && errors.length > 0) {
+      feedback = errors.map((entry) => entry.issue).join(" ");
+    }
+    if (!feedback) {
+      feedback = "Review the corrected translation and try again.";
+    }
+
+    return {
+      ok: true,
+      workflow: "grade",
+      score,
+      verdict,
+      correctedTranslation: asString(rec.correctedTranslation),
+      feedback,
+      nuanceNotes: Array.isArray(rec.nuanceNotes)
+        ? rec.nuanceNotes.filter((note): note is string => typeof note === "string")
+        : [],
+      errors,
+    };
+  }
+
+  if (workflow === "generate" && Array.isArray(rec.sentences)) {
+    return { ok: true, workflow: "generate", sentences: rec.sentences };
+  }
+
+  return parsed;
+}
+
+function validateMagisterPayload(parsed: unknown): unknown {
+  if (!isMagisterPayload(parsed)) {
+    throw new Error("Cursor agent returned incomplete Magister JSON.");
+  }
+  if (parsed && typeof parsed === "object" && "ok" in parsed && parsed.ok === false) {
+    if (isNoAttemptPayload(parsed)) {
+      return parsed;
+    }
+    const rec = parsed as Record<string, unknown>;
+    const message =
+      "error" in rec &&
+      rec.error &&
+      typeof rec.error === "object" &&
+      "message" in rec.error &&
+      typeof rec.error.message === "string"
+        ? rec.error.message
+        : "Magister rejected the request.";
+    fail(message);
+  }
+  return parsed;
 }
 
 function fail(message: string, status = 502): never {
@@ -227,12 +391,11 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
 
   const score = normalizeScore(rec.score);
   const feedback = asString(rec.feedback);
-  const verdictRaw = asString(rec.verdict);
-  const verdict = VERDICTS.has(verdictRaw as GradeResult["verdict"])
-    ? (verdictRaw as GradeResult["verdict"])
-    : score !== null
-      ? verdictFromScore(score)
-      : null;
+  const verdictRaw =
+    asString(rec.verdict) || asString(rec.grade) || asString(rec.category);
+  const verdict =
+    normalizeVerdictLabel(verdictRaw) ??
+    (score !== null ? verdictFromScore(score) : null);
 
   if (score === null || !verdict || !feedback) {
     fail("Grade response was missing required fields.");
@@ -247,9 +410,13 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
         .map((entry) => {
           const err = asRecord(entry) ?? {};
           return {
-            span: asString(err.span),
-            issue: asString(err.issue) || asString(err.message),
-            fix: asString(err.fix) || asString(err.suggestion),
+            span: asString(err.span) || asString(err.student) || asString(err.given),
+            issue:
+              asString(err.issue) ||
+              asString(err.reason) ||
+              asString(err.detail) ||
+              asString(err.message),
+            fix: asString(err.fix) || asString(err.expected) || asString(err.suggestion),
           };
         })
         .filter((entry) => entry.issue)
@@ -273,44 +440,34 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
 }
 
 async function askMagister(prompt: unknown): Promise<unknown> {
-  let result;
-  try {
-    result = await Agent.prompt(JSON.stringify(prompt), agentOptions());
-  } catch (err) {
-    if (err instanceof CursorAgentError) {
-      fail(err.message, err.isRetryable ? 503 : 502);
+  const override = magisterTestHooks.askMagisterOverride;
+  if (override) {
+    return override(prompt);
+  }
+
+  const message = magisterUserMessage(prompt);
+  const retryMessage = `${message}\n\nYour previous reply was not valid Magister JSON. Reply with ONLY one JSON object for this request.`;
+
+  for (const body of [message, retryMessage]) {
+    try {
+      const text = await runMagisterAgent(body);
+      if (process.env.MAGISTER_DEBUG === "1") {
+        console.error("magister raw:", JSON.stringify(text.slice(0, 400)));
+      }
+      const parsed = coerceMagisterReply(parseModelJson(text), prompt);
+      if (process.env.MAGISTER_DEBUG === "1") {
+        console.error("magister parsed:", JSON.stringify(parsed).slice(0, 400));
+      }
+      return validateMagisterPayload(parsed);
+    } catch (err) {
+      if (process.env.MAGISTER_DEBUG === "1") {
+        console.error("magister parse failed:", err instanceof Error ? err.message : err);
+      }
+      if (err && typeof err === "object" && "status" in err) throw err;
     }
-    throw err;
   }
 
-  if (result.status === "error") {
-    fail(result.error?.message ?? "Cursor agent run failed.");
-  }
-
-  let parsed: unknown;
-  try {
-    parsed = parseModelJson(result.result);
-  } catch (err) {
-    if (err && typeof err === "object" && "status" in err) throw err;
-    fail("Cursor agent did not return valid JSON.");
-  }
-
-  if (parsed && typeof parsed === "object" && "ok" in parsed && parsed.ok === false) {
-    if (isNoAttemptPayload(parsed)) {
-      return parsed;
-    }
-    const message =
-      "error" in parsed &&
-      parsed.error &&
-      typeof parsed.error === "object" &&
-      "message" in parsed.error &&
-      typeof parsed.error.message === "string"
-        ? parsed.error.message
-        : "Magister rejected the request.";
-    fail(message);
-  }
-
-  return parsed;
+  fail("Cursor agent did not return valid JSON.");
 }
 
 export async function generateSentences(input: GenerateInput): Promise<Sentence[]> {
