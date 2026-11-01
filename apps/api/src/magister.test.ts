@@ -12,7 +12,7 @@ describe("gradePrompt", () => {
       referenceTranslation: "In horto cano.",
     });
     assert.equal(prompt.grading, "literal");
-    assert.match(String(prompt.context), /grade literally/i);
+    assert.match(String(prompt.context), /strict grading/i);
     assert.doesNotMatch(String(prompt.context), /one valid rendering/i);
   });
 
@@ -40,8 +40,8 @@ describe("gradePrompt", () => {
     assert.equal(prompt.grading, "literal");
     assert.equal(prompt.difficulty, "intermediate");
     assert.equal(prompt.sourceLanguage, "la");
-    assert.match(String(prompt.context), /grade literally/i);
-    assert.doesNotMatch(String(prompt.context), /one valid rendering/i);
+    assert.match(String(prompt.context), /idiomatic english/i);
+    assert.doesNotMatch(String(prompt.context), /not a full match/i);
   });
 
   it("rejects an unknown grading style", () => {

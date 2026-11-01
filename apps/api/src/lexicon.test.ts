@@ -95,7 +95,7 @@ describe("buildGradeContext", () => {
       studentTranslation: "Puella ambulat.",
       referenceTranslation: "Puella ambulat.",
     });
-    assert.match(context, /grade literally/i);
+    assert.match(context, /strict grading/i);
     assert.doesNotMatch(context, /one valid rendering/i);
   });
 
@@ -141,9 +141,22 @@ describe("buildGradeContext", () => {
       referenceTranslation: "In horto cano.",
       grading: "literal",
     });
-    assert.match(context, /grade literally/i);
+    assert.match(context, /strict grading/i);
     assert.match(context, /not a full match/i);
     assert.doesNotMatch(context, /one valid rendering/i);
+  });
+
+  it("asks for idiomatic English when strict grading is Latin to English", () => {
+    const context = buildGradeContext({
+      direction: "la-en",
+      sourceText: "Nomen mihi est Stephanus.",
+      studentTranslation: "My name is Stephanus.",
+      referenceTranslation: "The name to me is Stephanus.",
+      grading: "literal",
+    });
+    assert.match(context, /idiomatic english/i);
+    assert.match(context, /mihi nomen est/i);
+    assert.doesNotMatch(context, /not a full match/i);
   });
 });
 
@@ -345,8 +358,8 @@ describe("applyLexicalFlexibility", () => {
     assert.equal(result.errors.length, 1);
     assert.equal(result.errors[0]?.span, "canto");
     assert.equal(result.errors[0]?.fix, "cano");
-    assert.match(result.feedback, /literal grading expects cano, not canto/i);
-    assert.ok(result.nuanceNotes.some((note) => /literal grading/i.test(note)));
+    assert.match(result.feedback, /strict grading expects cano, not canto/i);
+    assert.ok(result.nuanceNotes.some((note) => /strict grading/i.test(note)));
   });
 
   it("keeps the reference lemma fully correct under literal grading", () => {
@@ -372,7 +385,7 @@ describe("applyLexicalFlexibility", () => {
     assert.equal(result.errors.length, 0);
   });
 
-  it("marks a different carpo gloss short of a full match when grading is literal", () => {
+  it("does not penalize a different English gloss under strict Latin to English", () => {
     const result = applyLexicalFlexibility(
       {
         score: 10,
@@ -390,11 +403,9 @@ describe("applyLexicalFlexibility", () => {
         grading: "literal",
       },
     );
-    assert.equal(result.verdict, "mostly_correct");
-    assert.equal(result.score, 8);
-    assert.equal(result.correctedTranslation, "The girl picks roses in the garden.");
-    assert.equal(result.errors[0]?.span, "plucks");
-    assert.equal(result.errors[0]?.fix, "picks");
+    assert.equal(result.verdict, "correct");
+    assert.equal(result.score, 10);
+    assert.equal(result.errors.length, 0);
   });
 
   it("leaves a needs_attempt result unchanged", () => {

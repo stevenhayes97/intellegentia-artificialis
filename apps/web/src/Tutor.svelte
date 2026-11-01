@@ -45,9 +45,15 @@
     advanced: "Longer sentences, less common constructions, and richer idiom.",
   };
 
+  const GRADING_LABEL: Record<Grading, string> = {
+    literal: "Strict",
+    loose: "Lenient",
+  };
+
   const GRADING_HINT: Record<Grading, string> = {
+    literal:
+      "English → Latin: match the reference wording (near-synonyms are not a full mark). Latin → English: idiomatic English is required and fully correct when the meaning is right.",
     loose: "Natural wording. A near-synonym or a fitting sense of a broad word can be fully correct.",
-    literal: "Close to the wording. A different word that only means the same thing is not a full mark.",
   };
 
   let sourceLanguage = $state<"en" | "la">("la");
@@ -252,11 +258,11 @@
       <div class="radios">
         <label>
           <input type="radio" name="grading" value="literal" bind:group={grading} />
-          Literal
+          Strict
         </label>
         <label>
           <input type="radio" name="grading" value="loose" bind:group={grading} />
-          Loose
+          Lenient
         </label>
       </div>
       <p class="hint" id="grading-hint">{GRADING_HINT[grading]}</p>
@@ -401,7 +407,7 @@
 
     <article class="sentence" bind:this={practiceEl}>
       <p class="kicker">
-        {DIRECTION_LABEL[batch.direction]} · {titleCase(batch.difficulty)} · {titleCase(grading)}
+        {DIRECTION_LABEL[batch.direction]} · {titleCase(batch.difficulty)} · {GRADING_LABEL[grading]}
       </p>
       {#if item.sentence.theme}
         <p class="theme">{item.sentence.theme}</p>
