@@ -10,7 +10,9 @@
     "example": "tsx examples/sdk-example.ts",
     "dev:api": "npm run dev -w api",
     "dev:web": "npm run dev -w web",
-    "test": "npm test -w api && npm test -w web"
+    "test": "npm test -w api && npm test -w web",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "db:audit": "node --no-warnings apps/api/db-audit/audit.mjs --write"
   },
   "devDependencies": {
     "@cursor/sdk": "^1.0.30",

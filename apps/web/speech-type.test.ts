@@ -25,6 +25,17 @@ describe("formatSpeechType", () => {
     );
   });
 
+  it("shows first/second-declension adjectives as I/II", () => {
+    assert.equal(
+      formatSpeechType(match({ key: "bonus", headword: "bonus", class: "adjective", declension: 1 })),
+      "adjective (I/II)",
+    );
+    assert.equal(
+      formatSpeechType(match({ key: "fortis", headword: "fortis", class: "adjective", declension: 3 })),
+      "adjective (III)",
+    );
+  });
+
   it("adds conjugation in Roman numerals for verbs", () => {
     assert.equal(
       formatSpeechType(

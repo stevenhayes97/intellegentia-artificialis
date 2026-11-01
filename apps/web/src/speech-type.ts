@@ -39,6 +39,8 @@ export function formatSpeechType(match: WordMatch): string {
 
   const number = match.class === "verb" ? match.conjugation : match.declension;
   if (number == null) return label;
+  // Adjectives are stored as 1 (first/second declension: bonus, a, um) or 3.
+  if (match.class === "adjective" && (number === 1 || number === 2)) return `${label} (I/II)`;
 
   const roman = romanNumeral(number);
   return roman ? `${label} (${roman})` : label;

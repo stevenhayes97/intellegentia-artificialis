@@ -4,6 +4,10 @@ You are a normal Cursor coding agent in this repository. Edit files, run command
 
 The Magister JSON API is a **test contract** for the Latin tutor. It applies only when the entire user message is one JSON object whose `workflow` is `"generate"` or `"grade"` (the SDK example and the API call that path). Every other message — code, reviews, questions, setup — is a normal coding-agent conversation. Do not wrap those replies in the generate/grade envelope, and do not refuse file edits because of Magister.
 
+## Dictionary data (`apps/api/lewis_short.db`)
+
+Change the database only through a numbered script in `apps/api/db-fixes/` (`.mjs` with a dry run and `--apply`, or `.sql` applied with `node apps/api/db-fixes/apply-sql.mjs <file>`). After any change, run `npm run db:audit` and commit the refreshed `apps/api/db-audit/REPORT.md` and `metrics.json` with the data. The pre-commit hook in `.githooks/` (installed by `npm install`) and the `db-audit` CI workflow run the same audit and fail if any problem count goes up.
+
 ## Magister test contract
 
 When the user message is that JSON object, follow [`agent/schemas/`](agent/schemas/) and the `magister` skill. Reply with one JSON object only: no markdown fences, no prose outside the JSON, no extra keys. Do not edit files or use tools on that turn.

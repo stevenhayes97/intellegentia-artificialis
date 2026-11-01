@@ -1,0 +1,51 @@
+# Runs the lewis_short.db data-quality audit when the database or a fix changes.
+# Backstop for the .githooks/pre-commit hook (agents and clones that never ran
+# `npm install` at the root do not have the hook installed).
+name: db-audit
+
+on:
+  pull_request:
+    paths:
+      - "apps/api/lewis_short.db"
+      - "apps/api/db-fixes/**"
+      - "apps/api/db-audit/**"
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/lewis_short.db"
+      - "apps/api/db-fixes/**"
+      - "apps/api/db-audit/**"
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Baseline metrics from the base commit
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="origin/${{ github.base_ref }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          git show "$base:apps/api/db-audit/metrics.json" > /tmp/baseline.json 2>/dev/null || echo '{}' > /tmp/baseline.json
+      - name: Audit and compare
+        run: node --no-warnings apps/api/db-audit/audit.mjs --write --check /tmp/baseline.json
+      - name: Committed report is up to date
+        run: |
+          if ! git diff --quiet -- apps/api/db-audit/metrics.json; then
+            git diff -- apps/api/db-audit/metrics.json
+            echo "::error::apps/api/db-audit/metrics.json is stale. Run: node apps/api/db-audit/audit.mjs --write"
+            exit 1
+          fi
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-audit-report
+          path: apps/api/db-audit/REPORT.md
