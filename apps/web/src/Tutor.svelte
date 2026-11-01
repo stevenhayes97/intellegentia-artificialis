@@ -51,7 +51,7 @@
 
   let sourceLanguage = $state<"en" | "la">("la");
   let difficulty = $state<Difficulty>("beginner");
-  let grading = $state<Grading>("loose");
+  let grading = $state<Grading>("literal");
   let theme = $state("");
   let sentenceCount = $state<number | null>(3);
   let vocabulary = $state("");
@@ -244,12 +244,12 @@
       <legend>Grading</legend>
       <div class="radios">
         <label>
-          <input type="radio" name="grading" value="loose" bind:group={grading} />
-          Loose
-        </label>
-        <label>
           <input type="radio" name="grading" value="literal" bind:group={grading} />
           Literal
+        </label>
+        <label>
+          <input type="radio" name="grading" value="loose" bind:group={grading} />
+          Loose
         </label>
       </div>
       <p class="hint" id="grading-hint">{GRADING_HINT[grading]}</p>

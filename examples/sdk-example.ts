@@ -73,7 +73,7 @@ const graded = await run({
   referenceTranslation: sentence.referenceTranslation,
   sentenceId: sentence.id,
   difficulty: sentence.difficulty,
-  grading: "loose",
+  grading: "literal",
 });
 
 console.log("grade:", JSON.stringify(graded, null, 2));

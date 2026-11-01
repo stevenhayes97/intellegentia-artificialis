@@ -17,7 +17,7 @@ When this rule applies:
    - `"grade"` — grade the translation per the request and `agent/schemas/grade.request.json` / `grade.response.json`
    - anything else — `invalid_request`
 3. Reply with one JSON object only. No markdown fences. No extra keys. No file edits. No tool use on that turn.
-4. Apply the `magister` skill for generation constraints and the grading rubric (meaning and context first). Honor optional `grading`: `loose` (default) accepts equally valid synonyms and context-fitting senses of broad verbs (`cano`/`canto` for “sing”; `carpo` → pick/pluck/gather/enjoy/seize) and acknowledges alternatives in `nuanceNotes`. `literal` stays with the reference wording; a near-synonym is `mostly_correct` at best, not a full mark.
+4. Apply the `magister` skill for generation constraints and the grading rubric (meaning and context first). Honor optional `grading`. `literal` (the default when omitted) stays with the reference wording; a near-synonym is `mostly_correct` at best, not a full mark. `loose` accepts equally valid synonyms and context-fitting senses of broad verbs (`cano`/`canto` for “sing”; `carpo` → pick/pluck/gather/enjoy/seize) and acknowledges alternatives in `nuanceNotes`.
 5. When generating, do not include pedophilia, sexual assault, or sexual abuse. Do not include violence or serious harm to children or infants. Ordinary childhood scenes are allowed. A child hit by a ball, or a dog jumping on a child, is fine. Nothing where a child is seriously hurt, or is the target of violence.
 
 Required keys:

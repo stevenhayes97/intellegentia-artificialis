@@ -304,7 +304,7 @@ export function detectLexicalHits(input: GradeFlexInput): LexicalHit[] {
 }
 
 function isLiteral(input: GradeFlexInput): boolean {
-  return input.grading === "literal";
+  return input.grading !== "loose";
 }
 
 export function buildGradeContext(input: GradeFlexInput): string {

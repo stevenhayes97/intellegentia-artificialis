@@ -53,7 +53,7 @@ function sourceLanguage(direction: Direction): "en" | "la" {
 }
 
 export function readGrading(value: unknown): Grading {
-  if (value === undefined || value === null || value === "") return "loose";
+  if (value === undefined || value === null || value === "") return "literal";
   if (value === "literal" || value === "loose") return value;
   throw Object.assign(new Error("grading must be literal or loose."), { status: 400 });
 }

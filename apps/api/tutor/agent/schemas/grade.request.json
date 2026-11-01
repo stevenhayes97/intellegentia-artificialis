@@ -34,7 +34,7 @@
     "grading": {
       "type": "string",
       "enum": ["literal", "loose"],
-      "description": "literal stays close to the source and the reference wording; a near-synonym is not a full mark. loose accepts natural wording, near-synonyms, and fitting senses. Omit for loose."
+      "description": "literal stays close to the source and the reference wording; a near-synonym is not a full mark. loose accepts natural wording, near-synonyms, and fitting senses. Omit for literal."
     },
     "context": {
       "type": "string",

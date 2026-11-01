@@ -4,12 +4,25 @@ import { gradePrompt, gradeTranslation, readGrading } from "./magister.ts";
 import { NO_ATTEMPT_FEEDBACK } from "./attempt.ts";
 
 describe("gradePrompt", () => {
-  it("defaults an omitted grading style to loose and asks for lexical flexibility", () => {
+  it("defaults an omitted grading style to literal", () => {
     const prompt = gradePrompt({
       direction: "en-la",
       sourceText: "I sing in the garden.",
       studentTranslation: "In horto canto.",
       referenceTranslation: "In horto cano.",
+    });
+    assert.equal(prompt.grading, "literal");
+    assert.match(String(prompt.context), /grade literally/i);
+    assert.doesNotMatch(String(prompt.context), /one valid rendering/i);
+  });
+
+  it("asks for lexical flexibility when grading is loose", () => {
+    const prompt = gradePrompt({
+      direction: "en-la",
+      sourceText: "I sing in the garden.",
+      studentTranslation: "In horto canto.",
+      referenceTranslation: "In horto cano.",
+      grading: "loose",
     });
     assert.equal(prompt.grading, "loose");
     assert.match(String(prompt.context), /one valid rendering/i);

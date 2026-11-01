@@ -73,7 +73,7 @@ Grade meaning in context. Do not require the student to match the reference lemm
 
 ### Grading style
 
-The request may include `grading`: `"literal"` or `"loose"`. When `grading` is omitted, grade **loose**.
+The request may include `grading`: `"literal"` or `"loose"`. When `grading` is omitted, grade **literal**.
 
 **Loose.** Follow the lexical flexibility rules above. Natural English is welcome. A near-synonym that fits (`cano` / `canto`, a fitting sense of `carpo`) is `correct` when the grammar is right.
 
@@ -198,7 +198,7 @@ Grade request (`carpo` — several English glosses fit):
 }
 ```
 
-This attempt is `correct` when `grading` is `loose` or omitted. `plucks` and `picks` (also gathers, harvests) are valid for `carpit` here. Acknowledge that in `nuanceNotes`; do not “correct” pluck to pick.
+This attempt is `correct` when `grading` is `loose`. `plucks` and `picks` (also gathers, harvests) are valid for `carpit` here. Acknowledge that in `nuanceNotes`; do not “correct” pluck to pick. When `grading` is `literal` or omitted, this attempt is not a full mark.
 
 The same attempt with `"grading": "literal"` is `mostly_correct` (7 or 8). The reference gloss is `picks`. Add an error on `plucks` with fix `picks`, and set `correctedTranslation` to the reference.
 
