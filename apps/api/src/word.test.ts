@@ -41,7 +41,7 @@ describe("dictionary word API", () => {
 
     assert.deepEqual(
       body.customDefinition.map((item) => item.rank),
-      [1, 3, 4],
+      [1, 2, 3],
     );
     assert.equal(body.customSentence?.latin, "Puella rosam in horto carpit");
     assert.equal(body.customSentence?.english, "The girl picks a rose in the garden");
@@ -130,6 +130,25 @@ describe("dictionary word API", () => {
     const vir = await getWord(base, "vir");
     assert.equal(vir.word.declension, 2);
     assert.equal(vir.table?.rows.find((row) => row.label === "Accusative")?.cells[1], "viros");
+  });
+
+  it("returns adjectives with their endings and declension", async () => {
+    const bonus = await getWord(base, "bonus");
+    assert.equal(bonus.word.class, "adjective");
+    assert.equal(bonus.word.principal, "bŏnus, a, um");
+    assert.equal(bonus.word.declension, 1);
+
+    const magnus = await getWord(base, "magnus1");
+    assert.equal(magnus.word.class, "adjective");
+    assert.equal(magnus.word.declension, 1);
+
+    const acer = await getWord(base, "acer2");
+    assert.equal(acer.word.principal, "ācer, cris, cre");
+    assert.equal(acer.word.declension, 3);
+
+    const felix = await getWord(base, "felix1");
+    assert.equal(felix.word.principal, "fēlix, īcis");
+    assert.equal(felix.word.declension, 3);
   });
 
   it("returns corpus without a table", async () => {

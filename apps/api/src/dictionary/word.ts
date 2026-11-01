@@ -91,7 +91,7 @@ export function loadWord(rawKey: string): WordDetail | null {
   const gloss = definitions.find((item) => item.rank === 1)?.definition ?? null;
 
   const principal =
-    className === "noun" && orthography && genitive
+    (className === "noun" || className === "adjective") && orthography && genitive
       ? `${orthography}, ${genitive}`
       : className === "verb" && header
         ? header.clause

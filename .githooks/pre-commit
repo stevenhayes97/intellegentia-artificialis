@@ -1,0 +1,43 @@
+#!/bin/sh
+# Data-quality gate for apps/api/lewis_short.db.
+#
+# When the database, a db-fixes script, or the audit itself is staged, this
+# runs apps/api/db-audit/audit.mjs, refreshes REPORT.md and metrics.json, adds
+# them to the commit, and blocks the commit if any problem count went up
+# compared with metrics.json at HEAD.
+#
+# Installed by `npm install` at the repo root (the "prepare" script sets
+# core.hooksPath to .githooks). Install by hand: git config core.hooksPath .githooks
+#
+# Accept a regression on purpose: DB_AUDIT_ALLOW_REGRESSION=1 git commit ...
+# Skip every hook:                  git commit --no-verify
+
+changed=$(git diff --cached --name-only -- apps/api/lewis_short.db apps/api/db-fixes apps/api/db-audit/audit.mjs)
+[ -z "$changed" ] && exit 0
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "db-audit: node not found; skipping the lewis_short.db audit (CI will still run it)." >&2
+  exit 0
+fi
+
+if [ -n "$(git diff --name-only -- apps/api/lewis_short.db)" ]; then
+  echo "db-audit: warning: lewis_short.db has unstaged changes; the audit reads the working copy." >&2
+fi
+
+baseline=$(mktemp)
+git show HEAD:apps/api/db-audit/metrics.json > "$baseline" 2>/dev/null || echo '{}' > "$baseline"
+
+if [ "$DB_AUDIT_ALLOW_REGRESSION" = "1" ]; then
+  node --no-warnings apps/api/db-audit/audit.mjs --write
+else
+  node --no-warnings apps/api/db-audit/audit.mjs --write --check "$baseline"
+fi
+status=$?
+rm -f "$baseline"
+
+if [ $status -ne 0 ]; then
+  echo "db-audit: commit blocked. Fix the data, or rerun with DB_AUDIT_ALLOW_REGRESSION=1 if the increase is intended." >&2
+  exit 1
+fi
+
+git add apps/api/db-audit/REPORT.md apps/api/db-audit/metrics.json
