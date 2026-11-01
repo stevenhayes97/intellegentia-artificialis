@@ -192,11 +192,17 @@ export const LEXICAL_SETS: readonly LexicalSet[] = [
 export const GRADE_FLEXIBILITY_CONTEXT =
   "The reference translation is one valid rendering, not the only one. Accept equally correct lexical alternatives when they fit the source meaning and context. Do not mark a student wrong for a near-synonym (cano / canto for “sing”) or for a contextually valid sense of a broad verb (carpo: pick, pluck, gather, harvest, enjoy, seize, and the like). When the student’s wording and the reference both work, score 9–10, verdict correct, errors empty, and name the alternatives in nuanceNotes. Still mark real errors of case, tense, agreement, construction, or meaning.";
 
-export const GRADE_LITERAL_CONTEXT =
-  "Grade literally. Stay close to the source and, when a reference is given, its wording. A near-synonym or a freer paraphrase that keeps the meaning is not fully correct: name the expected word in errors, keep the score at most 8 (mostly_correct) when everything else matches, and set correctedTranslation to the reference. Latin word order may still vary when the endings are right. Macrons stay optional. Do not treat cano and canto as interchangeable, and do not treat a different English gloss of carpo (pick, pluck, gather, harvest, enjoy, seize) as a full match for the reference gloss.";
+export const GRADE_LITERAL_EN_LA_CONTEXT =
+  "Strict grading (English to Latin). Stay close to the source and, when a reference is given, its wording. A near-synonym that keeps the meaning is not fully correct: name the expected word in errors, keep the score at most 8 (mostly_correct) when everything else matches, and set correctedTranslation to the reference. Latin word order may still vary when the endings are right. Macrons stay optional. Do not treat cano and canto as interchangeable.";
 
-const LITERAL_NOTE =
-  "Literal grading expects the reference wording. A near-synonym keeps the sense but is not a full match.";
+export const GRADE_LITERAL_LA_EN_CONTEXT =
+  "Strict grading (Latin to English). Grade meaning and grammar from the Latin source. The student must render the sentence in normal idiomatic English, not a word-for-word calque. Accept standard English for Latin constructions: dative of possession or reference (e.g. mihi nomen est → “my name is …”), impersonal and interest constructions, partitive and genitive patterns, and similar textbook idioms. When the English faithfully conveys the Latin, score 9–10 with verdict correct even if the wording differs from the reference. Use referenceTranslation as a guide, not a mandatory calque. Still mark wrong meaning, tense, or construction. Macrons stay optional.";
+
+/** @deprecated Use direction-specific constants; kept for tests that import the name. */
+export const GRADE_LITERAL_CONTEXT = GRADE_LITERAL_EN_LA_CONTEXT;
+
+const STRICT_EN_LA_NOTE =
+  "Strict grading expects the reference Latin wording. A near-synonym keeps the sense but is not a full match.";
 
 export function normalizeOrthography(text: string): string {
   return text
@@ -310,12 +316,16 @@ function isLiteral(input: GradeFlexInput): boolean {
 export function buildGradeContext(input: GradeFlexInput): string {
   const hits = detectLexicalHits(input);
   if (isLiteral(input)) {
-    const parts = [GRADE_LITERAL_CONTEXT];
-    for (const hit of hits) {
-      if (hit.studentFits && hit.alternativeToReference) {
-        parts.push(
-          `The student used different wording from the reference for ${hit.set.ackKey}. Under literal grading that is not a full match.`,
-        );
+    const parts = [
+      input.direction === "la-en" ? GRADE_LITERAL_LA_EN_CONTEXT : GRADE_LITERAL_EN_LA_CONTEXT,
+    ];
+    if (input.direction === "en-la") {
+      for (const hit of hits) {
+        if (hit.studentFits && hit.alternativeToReference) {
+          parts.push(
+            `The student used different wording from the reference for ${hit.set.ackKey}. Under strict grading that is not a full match.`,
+          );
+        }
       }
     }
     return parts.join(" ");
@@ -374,7 +384,7 @@ function literalMiss(
     const fix = hit.latinLemmasInReference[0] ?? hit.set.latin[0]?.lemma ?? span;
     return {
       span,
-      issue: "literal grading expects the reference word, not a near-synonym",
+      issue: "strict grading expects the reference word, not a near-synonym",
       fix,
     };
   }
@@ -386,7 +396,7 @@ function literalMiss(
   const fix = hit.englishInReference[0] ?? span;
   return {
     span,
-    issue: "literal grading expects the reference gloss, not another sense",
+    issue: "strict grading expects the reference gloss, not another sense",
     fix,
   };
 }
@@ -397,6 +407,11 @@ function literalMiss(
  */
 function applyLiteralStandard<T extends GradeLike>(grade: T, input: GradeFlexInput): T {
   if (grade.verdict === "needs_attempt") {
+    return grade;
+  }
+
+  // Strict Latin→English is idiomatic-English strictness in the prompt only.
+  if (input.direction === "la-en") {
     return grade;
   }
 
@@ -419,8 +434,8 @@ function applyLiteralStandard<T extends GradeLike>(grade: T, input: GradeFlexInp
     primary ??= miss;
   }
 
-  if (!nuanceNotes.some((note) => normalizeOrthography(note).includes("literal grading"))) {
-    nuanceNotes.push(LITERAL_NOTE);
+  if (!nuanceNotes.some((note) => normalizeOrthography(note).includes("strict grading"))) {
+    nuanceNotes.push(STRICT_EN_LA_NOTE);
   }
 
   const onlyLexical = errors.every((error) => hits.some((hit) => errorTargetsSet(error, hit.set)));
@@ -438,7 +453,7 @@ function applyLiteralStandard<T extends GradeLike>(grade: T, input: GradeFlexInp
   }
 
   if (added && grade.errors.length === 0 && primary) {
-    feedback = `The sense is right, but literal grading expects ${primary.fix}, not ${primary.span}.`;
+    feedback = `The sense is right, but strict grading expects ${primary.fix}, not ${primary.span}.`;
   }
 
   const reference = input.referenceTranslation?.trim();

@@ -34,7 +34,7 @@
     "grading": {
       "type": "string",
       "enum": ["literal", "loose"],
-      "description": "literal stays close to the source and the reference wording; a near-synonym is not a full mark. loose accepts natural wording, near-synonyms, and fitting senses. Omit for literal."
+      "description": "Strict (literal): English→Latin stays with the reference wording; a near-synonym is not a full mark. Latin→English requires idiomatic English (e.g. mihi nomen est → my name is …) and scores fully when meaning is right. Lenient (loose) accepts natural wording, near-synonyms, and fitting senses both ways. Omit for strict."
     },
     "context": {
       "type": "string",
