@@ -1,5 +1,5 @@
 import { dictionaryDb } from "./db.ts";
-import { displayHeadword } from "./latin.ts";
+import { displayHeadword, displayLatin, ijKeyVariants, normalizeSearch } from "./latin.ts";
 import { paradigmTableFromEntry } from "./paradigm-lookup.ts";
 import {
   classifyPart,
@@ -91,7 +91,7 @@ export function loadWord(rawKey: string): WordDetail | null {
   const sentence = sentenceByKey.get(entry.entry_key) as { latin: string; english: string } | undefined;
   const gloss = definitions.find((item) => item.rank === 1)?.definition ?? null;
 
-  const principal =
+  const principalRaw =
     (className === "noun" || className === "adjective") && orthography && genitive
       ? `${orthography}, ${genitive}`
       : className === "verb" && header
@@ -99,6 +99,7 @@ export function loadWord(rawKey: string): WordDetail | null {
         : className === "adjective"
           ? adjectivePrincipalClause(entry.main_notes, entry.entry_key, asInt(entry.declension))
           : null;
+  const principal = principalRaw ? displayLatin(principalRaw) : null;
 
   let table =
     className === "verb"
@@ -129,9 +130,11 @@ export function loadWord(rawKey: string): WordDetail | null {
       conjugation: header?.conjugation ?? null,
       gloss,
     },
-    table,
+    table: displayParadigmTable(table),
     customDefinition: definitions.map((item) => ({ rank: item.rank, text: item.definition })),
-    customSentence: sentence ? { latin: sentence.latin, english: sentence.english } : null,
+    customSentence: sentence
+      ? { latin: displayLatin(sentence.latin), english: sentence.english }
+      : null,
     lewisShort: senseTree(sensesByKey.all(entry.entry_key) as SenseRow[]),
   };
 }
@@ -140,6 +143,11 @@ function findEntry(key: string): EntryRow | null {
   if (!key) return null;
   const exact = entryByKey.get(key) as EntryRow | undefined;
   if (exact) return exact;
+
+  for (const variant of ijKeyVariants(normalizeSearch(key))) {
+    const alternate = entryByKey.get(variant) as EntryRow | undefined;
+    if (alternate) return alternate;
+  }
 
   const folded = keysByFold.all(key) as Array<{ entry_key: string }>;
   if (folded.length !== 1) return null;
@@ -199,4 +207,15 @@ function blankToNull(value: string | null): string | null {
 
 function asInt(value: number | null): number | null {
   return typeof value === "number" && Number.isInteger(value) ? value : null;
+}
+
+function displayParadigmTable(table: ParadigmTable | null): ParadigmTable | null {
+  if (!table) return null;
+  return {
+    ...table,
+    rows: table.rows.map((row) => ({
+      ...row,
+      cells: row.cells.map((cell) => displayLatin(cell)),
+    })),
+  };
 }

@@ -1,5 +1,5 @@
 import { dictionaryDb } from "./db.ts";
-import { foldLatin, lemmaFromKey } from "./latin.ts";
+import { displayLatin, foldLatin, lemmaFromKey } from "./latin.ts";
 
 export type Declension = "I" | "II" | "III" | "IV" | "V";
 
@@ -195,7 +195,12 @@ function toDailyNoun(row: NounRow): DailyNoun | null {
   const genitive = expandGenitive(nominative, ending);
   const declension = declensionFor(row.declension, ending);
   if (!genitive || !declension) return null;
-  return { nominative, genitive, declension, definition };
+  return {
+    nominative: displayLatin(nominative),
+    genitive: displayLatin(genitive),
+    declension,
+    definition,
+  };
 }
 
 function declensionFor(stored: number | bigint | null, genitive: string): Declension | null {

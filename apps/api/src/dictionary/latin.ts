@@ -1,6 +1,15 @@
 /** Strip macrons, breves, and case. Hyphens stay; callers drop them when matching a key. */
 export function foldLatin(value: string): string {
-  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/j/g, "i");
+}
+
+/** Lewis & Short stores consonantal I as J; classical display uses I. */
+export function displayLatin(value: string): string {
+  return value.replace(/j/g, "i").replace(/J/g, "I");
 }
 
 /** `amicus2` and `sum1` share a lemma with the unsuffixed headword. */
@@ -13,8 +22,40 @@ export function normalizeSearch(raw: string): string {
   return foldLatin(raw).replace(/-/g, "").replace(/[^a-z0-9]+/g, "");
 }
 
+/**
+ * Entry keys in the database may use J where a query uses I (and vice versa).
+ * Returns every i/j spelling variant needed to hit the same keys in SQL.
+ */
+export function ijKeyVariants(folded: string): string[] {
+  const indices: number[] = [];
+  for (let index = 0; index < folded.length; index += 1) {
+    const character = folded[index];
+    if (character === "i" || character === "j") indices.push(index);
+  }
+  if (indices.length === 0) return [folded];
+
+  const variants = new Set<string>([folded]);
+  if (indices.length > 6) {
+    variants.add(folded.replace(/i/g, "j"));
+    variants.add(folded.replace(/j/g, "i"));
+    return [...variants];
+  }
+
+  for (let mask = 0; mask < 1 << indices.length; mask += 1) {
+    const chars = folded.split("");
+    for (let bit = 0; bit < indices.length; bit += 1) {
+      if ((mask >> bit) & 1) {
+        const at = indices[bit];
+        chars[at] = chars[at] === "i" ? "j" : "i";
+      }
+    }
+    variants.add(chars.join(""));
+  }
+  return [...variants];
+}
+
 export function displayHeadword(key: string, orthography: string | null | undefined): string {
   const ortho = orthography?.trim();
-  if (ortho) return ortho;
-  return key.replace(/[0-9]+$/, "");
+  if (ortho) return displayLatin(ortho);
+  return displayLatin(key.replace(/[0-9]+$/, ""));
 }

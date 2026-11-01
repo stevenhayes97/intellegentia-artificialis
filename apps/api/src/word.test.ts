@@ -335,6 +335,30 @@ describe("dictionary word API", () => {
     assert.equal(body.error.code, "not_found");
     assert.equal(body.error.message, "No entry for that word.");
   });
+
+  it("displays J as I and resolves eius or ejus to the same entry", async () => {
+    const byJ = await getWord(base, "ejus");
+    assert.equal(byJ.word.key, "ejus");
+    assert.equal(byJ.word.headword, "eius");
+
+    const byI = await getWord(base, "eius");
+    assert.equal(byI.word.key, "ejus");
+    assert.equal(byI.word.headword, "eius");
+
+    const suggestJ = await getSuggestions(base, "ejus");
+    assert.ok(suggestJ.matches.some((match) => match.key === "ejus"));
+    assert.equal(suggestJ.matches.find((match) => match.key === "ejus")?.headword, "eius");
+
+    const suggestI = await getSuggestions(base, "eius");
+    assert.ok(suggestI.matches.some((match) => match.key === "ejus"));
+
+    const searchJ = await getSearch(base, "ejus");
+    const searchI = await getSearch(base, "eius");
+    assert.ok(searchJ.matches.some((match) => match.key === "ejus"));
+    assert.ok(searchI.matches.some((match) => match.key === "ejus"));
+    assert.equal(searchJ.query, "eius");
+    assert.equal(searchI.query, "eius");
+  });
 });
 
 async function getSearch(base: string, query: string): Promise<SuggestionList> {
