@@ -49,6 +49,15 @@ describe("dictionary word API", () => {
     const literal = findSense(body.lewisShort, "Lit.");
     assert.ok(literal);
     assert.ok(literal.children.length > 0);
+
+    assert.ok(body.pronunciation);
+    assert.equal(body.pronunciation.syllables, "pu·el·la");
+    assert.equal(body.pronunciation.syllableCount, 3);
+    assert.equal(body.pronunciation.stressSyllable, 2);
+    assert.equal(body.pronunciation.ipa, "[pʊˈɛl.la]");
+    assert.equal(body.pronunciation.simplified, "pu-EHL-lah");
+    assert.equal(body.pronunciation.stressCertain, true);
+    assert.equal(body.pronunciation.source, "title_orthography");
   });
 
   it("accepts a unique case-insensitive key", async () => {

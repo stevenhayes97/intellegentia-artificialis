@@ -17,6 +17,17 @@ export type SenseNode = {
   children: SenseNode[];
 };
 
+export type PronunciationGuide = {
+  headword: string;
+  syllables: string;
+  syllableCount: number;
+  stressSyllable: number | null;
+  ipa: string;
+  simplified: string;
+  stressCertain: boolean;
+  source: "title_orthography" | "main_notes" | "entry_key";
+};
+
 export type WordDetail = {
   ok: true;
   word: {
@@ -30,6 +41,7 @@ export type WordDetail = {
     conjugation: number | null;
     gloss: string | null;
   };
+  pronunciation: PronunciationGuide | null;
   table: ParadigmTable | null;
   customDefinition: Array<{ rank: number; text: string }>;
   customSentence: { latin: string; english: string } | null;
@@ -77,6 +89,13 @@ const sensesByKey = dictionaryDb.prepare(`
   FROM senses
   WHERE entry_key = ?
   ORDER BY sort_key
+`);
+
+const pronunciationByKey = dictionaryDb.prepare(`
+  SELECT headword, syllables, syllable_count, stress_syllable, academic, simplified,
+         stress_certain, source
+  FROM pronunciations
+  WHERE entry_key = ?
 `);
 
 export function loadWord(rawKey: string): WordDetail | null {
@@ -130,12 +149,43 @@ export function loadWord(rawKey: string): WordDetail | null {
       conjugation: header?.conjugation ?? null,
       gloss,
     },
+    pronunciation: loadPronunciation(entry.entry_key),
     table: displayParadigmTable(table),
     customDefinition: definitions.map((item) => ({ rank: item.rank, text: item.definition })),
     customSentence: sentence
       ? { latin: displayLatin(sentence.latin), english: sentence.english }
       : null,
     lewisShort: senseTree(sensesByKey.all(entry.entry_key) as SenseRow[]),
+  };
+}
+
+type PronunciationRow = {
+  headword: string;
+  syllables: string;
+  syllable_count: number;
+  stress_syllable: number | null;
+  academic: string;
+  simplified: string;
+  stress_certain: number;
+  source: string;
+};
+
+function loadPronunciation(entryKey: string): PronunciationGuide | null {
+  const row = pronunciationByKey.get(entryKey) as PronunciationRow | undefined;
+  if (!row) return null;
+  const source = row.source;
+  if (source !== "title_orthography" && source !== "main_notes" && source !== "entry_key") {
+    return null;
+  }
+  return {
+    headword: displayLatin(row.headword),
+    syllables: displayLatin(row.syllables),
+    syllableCount: row.syllable_count,
+    stressSyllable: asInt(row.stress_syllable),
+    ipa: row.academic,
+    simplified: row.simplified,
+    stressCertain: row.stress_certain === 1,
+    source,
   };
 }
 
