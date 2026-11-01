@@ -34,6 +34,18 @@ describe("normalizeSearch", () => {
     assert.equal(normalizeSearch("ejus"), "eius");
     assert.equal(normalizeSearch("eius"), "eius");
   });
+
+  it("strips macrons, breves, and invisible characters from pasted Latin", () => {
+    assert.equal(normalizeSearch(" pūella "), "puella");
+    assert.equal(normalizeSearch("pŭella"), "puella");
+    assert.equal(normalizeSearch("amō"), "amo");
+    assert.equal(normalizeSearch("rēgis"), "regis");
+    assert.equal(normalizeSearch("pu\u200Bella"), "puella");
+  });
+
+  it("expands compatibility ligatures", () => {
+    assert.equal(normalizeSearch("\uFB01des"), "fides");
+  });
 });
 
 describe("lemmaFromKey", () => {

@@ -1,9 +1,15 @@
+/** Strip punctuation and invisible characters pasted around a query. */
+const SEARCH_NOISE = /[\uFEFF\u00AD\u200B-\u200D\u2060\u2061-\u2064]/gu;
+
 /** Strip macrons, breves, and case. Hyphens stay; callers drop them when matching a key. */
 export function foldLatin(value: string): string {
   return value
-    .normalize("NFD")
+    .normalize("NFKD")
+    .replace(SEARCH_NOISE, "")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
+    .replace(/æ/g, "ae")
+    .replace(/œ/g, "oe")
     .replace(/j/g, "i");
 }
 
@@ -19,7 +25,7 @@ export function lemmaFromKey(key: string): string {
 
 /** Letters and digits only, so a typed query can prefix-match an entry key. */
 export function normalizeSearch(raw: string): string {
-  return foldLatin(raw).replace(/-/g, "").replace(/[^a-z0-9]+/g, "");
+  return foldLatin(raw.trim()).replace(/-/g, "").replace(/[^a-z0-9]+/g, "");
 }
 
 /**
