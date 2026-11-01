@@ -2,13 +2,17 @@
 # Data-quality gate for apps/api/lewis_short.db.
 #
 # When the database, a db-fixes script, or the audit itself is staged, this
-# runs apps/api/db-audit/audit.mjs, refreshes REPORT.md and metrics.json, adds
-# them to the commit, and blocks the commit if any problem count went up
-# compared with metrics.json at HEAD.
+#   1. re-runs every numbered fix in apps/api/db-fixes/ (run-all.mjs) on the
+#      working copy of lewis_short.db and stages the database if a fix changed
+#      it (a new or re-imported database gets its repairs back);
+#   2. runs apps/api/db-audit/audit.mjs, refreshes REPORT.md and metrics.json,
+#      adds them to the commit, and blocks the commit if any problem count went
+#      up compared with metrics.json at HEAD.
 #
 # Installed by `npm install` at the repo root (the "prepare" script sets
 # core.hooksPath to .githooks). Install by hand: git config core.hooksPath .githooks
 #
+# Skip re-running the fixes:       DB_FIXES_SKIP=1 git commit ...
 # Accept a regression on purpose: DB_AUDIT_ALLOW_REGRESSION=1 git commit ...
 # Skip every hook:                  git commit --no-verify
 
@@ -22,6 +26,18 @@ fi
 
 if [ -n "$(git diff --name-only -- apps/api/lewis_short.db)" ]; then
   echo "db-audit: warning: lewis_short.db has unstaged changes; the audit reads the working copy." >&2
+fi
+
+if [ "$DB_FIXES_SKIP" != "1" ]; then
+  echo "db-fixes: re-running every fix on lewis_short.db (about 30 s)..." >&2
+  if ! node --no-warnings apps/api/db-fixes/run-all.mjs >&2; then
+    echo "db-fixes: a fix failed; commit blocked." >&2
+    exit 1
+  fi
+  if [ -n "$(git diff --name-only -- apps/api/lewis_short.db)" ]; then
+    git add apps/api/lewis_short.db
+    echo "db-fixes: fixes changed lewis_short.db; the repaired database was staged." >&2
+  fi
 fi
 
 baseline=$(mktemp)

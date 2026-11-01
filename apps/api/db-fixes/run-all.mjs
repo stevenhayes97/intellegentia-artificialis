@@ -1,0 +1,99 @@
+// Re-run every numbered fix in apps/api/db-fixes/ against lewis_short.db, in order.
+//
+// Every fix is idempotent (it only touches rows that still have its problem),
+// so on a database that already has all fixes this changes nothing. When a
+// pull request brings in a new or re-imported lewis_short.db, this re-applies
+// the repairs that the new file is missing.
+//
+// .sql files run through apply-sql.mjs; .mjs files run with --apply. Each
+// script is run with --db, so it can target a copy. Whether a script changed
+// anything is measured by hashing the table contents before and after it, not
+// by trusting its output.
+//
+// Usage (from the repo root):
+//   node apps/api/db-fixes/run-all.mjs              # apply every fix to lewis_short.db
+//   node apps/api/db-fixes/run-all.mjs --check      # dry run on a temp copy; exit 1 if any fix would change data
+//   node apps/api/db-fixes/run-all.mjs --db <path>  # apply to another file
+//
+// Used by .githooks/pre-commit and the db-audit GitHub workflow.
+
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { fileURLToPath } from "node:url";
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+const args = process.argv.slice(2);
+const check = args.includes("--check");
+const dbArg = args.indexOf("--db");
+const target = dbArg >= 0 ? args[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
+
+const fixes = readdirSync(here)
+  .filter((name) => /^\d{4}-.+\.(?:sql|mjs)$/.test(name))
+  .sort();
+
+for (const name of fixes.filter((n) => n.endsWith(".mjs"))) {
+  if (!/["']--db["']/.test(readFileSync(join(here, name), "utf8"))) {
+    console.error(`run-all: ${name} has no --db option; every fix must accept --db <path>.`);
+    process.exit(2);
+  }
+}
+
+let tempDir = null;
+let database = target;
+if (check) {
+  tempDir = mkdtempSync(join(tmpdir(), "db-fixes-"));
+  database = join(tempDir, "lewis_short.db");
+  copyFileSync(target, database);
+}
+
+const changed = [];
+try {
+  for (const name of fixes) {
+    const before = digest(database);
+    const script = name.endsWith(".sql") ? [join(here, "apply-sql.mjs"), join(here, name)] : [join(here, name), "--apply"];
+    const result = spawnSync(process.execPath, ["--no-warnings", ...script, "--db", database], { encoding: "utf8" });
+    if (result.status !== 0) {
+      console.error(`run-all: ${name} failed (exit ${result.status})\n${result.stdout}${result.stderr}`);
+      process.exit(1);
+    }
+    const after = digest(database);
+    const tables = Object.keys(after).filter((t) => after[t] !== before[t]);
+    if (tables.length) changed.push({ name, tables });
+    console.log(`${tables.length ? "CHANGED" : "ok     "}  ${name}${tables.length ? `  (${tables.join(", ")})` : ""}`);
+  }
+} finally {
+  if (tempDir) rmSync(tempDir, { recursive: true, force: true });
+}
+
+if (!changed.length) {
+  console.log(`run-all: all ${fixes.length} fixes already applied; nothing changed.`);
+  process.exit(0);
+}
+
+if (check) {
+  console.error(
+    `run-all: ${changed.length} fix(es) would change ${target}: ${changed.map((c) => c.name).join(", ")}.\n` +
+      "Run `npm run db:fix` and commit the result.",
+  );
+  process.exit(1);
+}
+console.log(`run-all: ${changed.length} fix(es) changed ${target}: ${changed.map((c) => c.name).join(", ")}.`);
+
+/** sha256 of every row of every table, keyed by table name. */
+function digest(file) {
+  const db = new DatabaseSync(file, { readOnly: true });
+  const out = {};
+  const tables = db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name`).all();
+  for (const { name } of tables) {
+    const hash = createHash("sha256");
+    const rows = db.prepare(`SELECT * FROM "${name}" ORDER BY rowid`).iterate();
+    for (const row of rows) hash.update(JSON.stringify(row, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
+    out[name] = hash.digest("hex");
+  }
+  db.close();
+  return out;
+}

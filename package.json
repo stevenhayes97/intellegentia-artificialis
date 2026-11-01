@@ -12,6 +12,7 @@
     "dev:web": "npm run dev -w web",
     "test": "npm test -w api && npm test -w web",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "db:fix": "node --no-warnings apps/api/db-fixes/run-all.mjs",
     "db:audit": "node --no-warnings apps/api/db-audit/audit.mjs --write"
   },
   "devDependencies": {

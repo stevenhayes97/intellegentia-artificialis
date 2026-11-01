@@ -6,7 +6,7 @@ The Magister JSON API is a **test contract** for the Latin tutor. It applies onl
 
 ## Dictionary data (`apps/api/lewis_short.db`)
 
-Change the database only through a numbered script in `apps/api/db-fixes/` (`.mjs` with a dry run and `--apply`, or `.sql` applied with `node apps/api/db-fixes/apply-sql.mjs <file>`). After any change, run `npm run db:audit` and commit the refreshed `apps/api/db-audit/REPORT.md` and `metrics.json` with the data. The pre-commit hook in `.githooks/` (installed by `npm install`) and the `db-audit` CI workflow run the same audit and fail if any problem count goes up.
+Change the database only through a numbered script in `apps/api/db-fixes/` (`.mjs` with a dry run and `--apply`, or `.sql` applied with `node apps/api/db-fixes/apply-sql.mjs <file>`). Every fix must be idempotent and accept `--db <path>`. After any change, run `npm run db:fix` (re-applies every fix in order) and `npm run db:audit`, and commit the refreshed `apps/api/db-audit/REPORT.md` and `metrics.json` with the data. The pre-commit hook in `.githooks/` (installed by `npm install`) and the `db-audit` CI workflow do the same: they re-apply the fixes to any new `lewis_short.db` (CI pushes the repaired file back to the pull request branch) and fail if any problem count goes up.
 
 ## Magister test contract
 
