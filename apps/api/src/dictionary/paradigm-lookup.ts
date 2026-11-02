@@ -1,6 +1,13 @@
 import { dictionaryDb } from "./db.ts";
 import { deriveDeclension, expandGenitive } from "./daily.ts";
-import { foldLatin, ijKeyVariants, lemmaFromKey, normalizeSearch } from "./latin.ts";
+import {
+  DEFAULT_LATIN_LETTERFORM,
+  foldLatin,
+  ijKeyVariants,
+  lemmaFromKey,
+  normalizeSearch,
+  type LatinLetterform,
+} from "./latin.ts";
 import {
   classifyPart,
   type ParadigmTable,
@@ -46,7 +53,11 @@ const CASES = ["Nominative", "Genitive", "Dative", "Accusative", "Ablative", "Vo
 const PERSONS = ["I", "you (sg.)", "he, she, it", "we", "you (pl.)", "they"];
 
 /** Exact Latin headword from the Lewis & Short file, with a paradigm table when one can be built. */
-export function lookupParadigm(raw: string, prefer: "noun" | "verb"): ParadigmHit | null {
+export function lookupParadigm(
+  raw: string,
+  prefer: "noun" | "verb",
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): ParadigmHit | null {
   const query = normalizeSearch(raw);
   if (!query) return null;
 
@@ -62,7 +73,7 @@ export function lookupParadigm(raw: string, prefer: "noun" | "verb"): ParadigmHi
 
   const ranked = rows
     .map((row) => {
-      const detail = loadWord(row.entry_key);
+      const detail = loadWord(row.entry_key, letterform);
       const table = detail?.table ?? extraTable(row);
       return { row, detail, table };
     })

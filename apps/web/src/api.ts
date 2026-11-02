@@ -69,6 +69,11 @@ const RATE_LIMIT_MESSAGE =
 const DIFFICULTIES = new Set<Difficulty>(["beginner", "intermediate", "advanced"]);
 const GRADINGS = new Set<Grading>(["literal", "loose"]);
 const DECLENSION_NAMES = new Set<Declension>(["I", "II", "III", "IV", "V"]);
+
+/** Web app always uses classical I; matches the API default when the param is omitted. */
+function withLatinLetterform(path: string): string {
+  return `${path}${path.includes("?") ? "&" : "?"}letterform=i`;
+}
 const VERDICTS = new Set<Verdict>([
   "correct",
   "mostly_correct",
@@ -320,7 +325,7 @@ function readGrade(value: unknown): GradeResult | null {
 export async function fetchDailyNoun(): Promise<DailyNoun> {
   let response: Response;
   try {
-    response = await fetch(`${apiBase()}/api/word-of-the-day`);
+    response = await fetch(`${apiBase()}${withLatinLetterform("/api/word-of-the-day")}`);
   } catch {
     throw new ApiError("The word of the day is unavailable.");
   }
@@ -459,11 +464,15 @@ export type WordPage = {
 const WORD_CLASSES = new Set<WordClass>(["noun", "verb", "adjective", "other"]);
 
 export async function suggestWords(query: string): Promise<WordSuggestions> {
-  return readSuggestions(await getJson(`/api/words?q=${encodeURIComponent(query)}`));
+  return readSuggestions(
+    await getJson(withLatinLetterform(`/api/words?q=${encodeURIComponent(query)}`)),
+  );
 }
 
 export async function searchWords(query: string): Promise<WordSuggestions> {
-  return readSuggestions(await getJson(`/api/search?q=${encodeURIComponent(query)}`));
+  return readSuggestions(
+    await getJson(withLatinLetterform(`/api/search?q=${encodeURIComponent(query)}`)),
+  );
 }
 
 function readSuggestions(data: unknown): WordSuggestions {
@@ -477,7 +486,7 @@ function readSuggestions(data: unknown): WordSuggestions {
 }
 
 export async function fetchWord(key: string): Promise<WordPage> {
-  const data = await getJson(`/api/words/${encodeURIComponent(key)}`);
+  const data = await getJson(withLatinLetterform(`/api/words/${encodeURIComponent(key)}`));
   const page = readWordPage(data);
   if (!page) throw new ApiError("The dictionary returned a word the page could not read.");
   return page;
@@ -489,7 +498,9 @@ export type ParadigmHit = {
 };
 
 export async function fetchParadigm(query: string, kind: "noun" | "verb"): Promise<ParadigmHit> {
-  const data = await getJson(`/api/paradigm?q=${encodeURIComponent(query)}&kind=${kind}`);
+  const data = await getJson(
+    withLatinLetterform(`/api/paradigm?q=${encodeURIComponent(query)}&kind=${kind}`),
+  );
   const hit = readParadigm(data);
   if (!hit) throw new ApiError("The dictionary returned a word the page could not read.");
   return hit;

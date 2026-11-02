@@ -1,5 +1,11 @@
 import { dictionaryDb } from "./db.ts";
-import { displayLatin, foldLatin, lemmaFromKey } from "./latin.ts";
+import {
+  DEFAULT_LATIN_LETTERFORM,
+  formatLatin,
+  foldLatin,
+  lemmaFromKey,
+  type LatinLetterform,
+} from "./latin.ts";
 
 export type Declension = "I" | "II" | "III" | "IV" | "V";
 
@@ -100,7 +106,14 @@ const chicagoDate = new Intl.DateTimeFormat("en-US", {
   day: "2-digit",
 });
 
-let pool: DailyNoun[] | null = null;
+type DailyNounEntry = {
+  nominative: string;
+  genitive: string;
+  declension: Declension;
+  definition: string;
+};
+
+let pool: DailyNounEntry[] | null = null;
 
 export function isExcludedLemma(entryKey: string): boolean {
   return EXCLUDED_LEMMAS.has(lemmaFromKey(entryKey));
@@ -163,30 +176,46 @@ export function expandGenitive(nominative: string, genitive: string): string | n
   return result;
 }
 
-export function nounPool(): readonly DailyNoun[] {
+export function nounPool(letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM): readonly DailyNoun[] {
+  return nounPoolEntries().map((entry) => toDailyNounDisplay(entry, letterform));
+}
+
+function nounPoolEntries(): readonly DailyNounEntry[] {
   if (pool) return pool;
-  const built: DailyNoun[] = [];
+  const built: DailyNounEntry[] = [];
   for (const row of nounRows.all() as NounRow[]) {
     // Skip crude, explicit, or sexual nouns.
     if (isExcludedLemma(row.entry_key)) continue;
-    const noun = toDailyNoun(row);
+    const noun = toDailyNounEntry(row);
     if (noun) built.push(noun);
   }
   pool = built;
   return pool;
 }
 
-export function wordOfTheDay(instant: Date): DailyNoun {
-  const nouns = nounPool();
+export function wordOfTheDay(
+  instant: Date,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): DailyNoun {
+  const nouns = nounPoolEntries();
   if (nouns.length === 0) {
     throw new Error("The dictionary has no noun for the word of the day.");
   }
   const length = nouns.length;
   const index = ((chicagoDayIndex(instant) % length) + length) % length;
-  return nouns[index];
+  return toDailyNounDisplay(nouns[index], letterform);
 }
 
-function toDailyNoun(row: NounRow): DailyNoun | null {
+function toDailyNounDisplay(entry: DailyNounEntry, letterform: LatinLetterform): DailyNoun {
+  return {
+    nominative: formatLatin(entry.nominative, letterform),
+    genitive: formatLatin(entry.genitive, letterform),
+    declension: entry.declension,
+    definition: entry.definition,
+  };
+}
+
+function toDailyNounEntry(row: NounRow): DailyNounEntry | null {
   const nominative = row.title_orthography?.trim().replace(/-/g, "") ?? "";
   const ending = row.title_genitive?.trim() ?? "";
   const definition = row.definition.trim();
@@ -196,8 +225,8 @@ function toDailyNoun(row: NounRow): DailyNoun | null {
   const declension = declensionFor(row.declension, ending);
   if (!genitive || !declension) return null;
   return {
-    nominative: displayLatin(nominative),
-    genitive: displayLatin(genitive),
+    nominative,
+    genitive,
     declension,
     definition,
   };

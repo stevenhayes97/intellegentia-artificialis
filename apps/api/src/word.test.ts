@@ -381,22 +381,36 @@ describe("dictionary word API", () => {
     assert.equal(searchJ.query, "eius");
     assert.equal(searchI.query, "eius");
   });
+
+  it("letterform=j keeps Lewis & Short J in displayed Latin", async () => {
+    const classical = await getWord(base, "ejus");
+    assert.equal(classical.word.headword, "eius");
+
+    const lewis = await getWord(base, "ejus", "j");
+    assert.equal(lewis.word.headword, "ejus");
+
+    const suggest = await getSuggestions(base, "ejus", "j");
+    assert.equal(suggest.matches.find((match) => match.key === "ejus")?.headword, "ejus");
+  });
 });
 
-async function getSearch(base: string, query: string): Promise<SuggestionList> {
-  const response = await fetch(`${base}/api/search?q=${encodeURIComponent(query)}`);
+async function getSearch(base: string, query: string, letterform?: "i" | "j"): Promise<SuggestionList> {
+  const suffix = letterform ? `&letterform=${letterform}` : "";
+  const response = await fetch(`${base}/api/search?q=${encodeURIComponent(query)}${suffix}`);
   assert.equal(response.status, 200);
   return (await response.json()) as SuggestionList;
 }
 
-async function getSuggestions(base: string, query: string): Promise<SuggestionList> {
-  const response = await fetch(`${base}/api/words?q=${encodeURIComponent(query)}`);
+async function getSuggestions(base: string, query: string, letterform?: "i" | "j"): Promise<SuggestionList> {
+  const suffix = letterform ? `&letterform=${letterform}` : "";
+  const response = await fetch(`${base}/api/words?q=${encodeURIComponent(query)}${suffix}`);
   assert.equal(response.status, 200);
   return (await response.json()) as SuggestionList;
 }
 
-async function getWord(base: string, key: string): Promise<WordDetail> {
-  const response = await fetch(`${base}/api/words/${encodeURIComponent(key)}`);
+async function getWord(base: string, key: string, letterform?: "i" | "j"): Promise<WordDetail> {
+  const suffix = letterform ? `?letterform=${letterform}` : "";
+  const response = await fetch(`${base}/api/words/${encodeURIComponent(key)}${suffix}`);
   assert.equal(response.status, 200);
   return (await response.json()) as WordDetail;
 }

@@ -4,7 +4,9 @@ import {
   displayHeadword,
   displayLatin,
   foldLatin,
+  formatLatin,
   ijKeyVariants,
+  latinLetterformFromQuery,
   lemmaFromKey,
   normalizeSearch,
 } from "./dictionary/latin.ts";
@@ -20,6 +22,26 @@ describe("displayLatin", () => {
   it("shows classical I for Lewis & Short J", () => {
     assert.equal(displayLatin("ejus"), "eius");
     assert.equal(displayLatin("Jupiter"), "Iupiter");
+  });
+});
+
+describe("formatLatin", () => {
+  it("keeps Lewis & Short J when letterform is j", () => {
+    assert.equal(formatLatin("ejus", "j"), "ejus");
+    assert.equal(formatLatin("Jupiter", "j"), "Jupiter");
+  });
+});
+
+describe("latinLetterformFromQuery", () => {
+  it("defaults to classical I", () => {
+    assert.equal(latinLetterformFromQuery(undefined), "i");
+    assert.equal(latinLetterformFromQuery("i"), "i");
+    assert.equal(latinLetterformFromQuery(["i"]), "i");
+  });
+
+  it("accepts j case-insensitively", () => {
+    assert.equal(latinLetterformFromQuery("j"), "j");
+    assert.equal(latinLetterformFromQuery("J"), "j");
   });
 });
 

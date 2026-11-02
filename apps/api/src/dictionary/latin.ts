@@ -13,9 +13,26 @@ export function foldLatin(value: string): string {
     .replace(/j/g, "i");
 }
 
+/** Lewis & Short J vs classical I in API responses (`?letterform=i|j`, default i). */
+export type LatinLetterform = "i" | "j";
+
+export const DEFAULT_LATIN_LETTERFORM: LatinLetterform = "i";
+
+/** Query value for `letterform`; omitted or unknown values use classical I. */
+export function latinLetterformFromQuery(raw: unknown): LatinLetterform {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof value === "string" && value.trim().toLowerCase() === "j") return "j";
+  return DEFAULT_LATIN_LETTERFORM;
+}
+
 /** Lewis & Short stores consonantal I as J; classical display uses I. */
-export function displayLatin(value: string): string {
+export function formatLatin(value: string, letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM): string {
+  if (letterform === "j") return value;
   return value.replace(/j/g, "i").replace(/J/g, "I");
+}
+
+export function displayLatin(value: string): string {
+  return formatLatin(value, "i");
 }
 
 /** `amicus2` and `sum1` share a lemma with the unsuffixed headword. */
@@ -60,8 +77,12 @@ export function ijKeyVariants(folded: string): string[] {
   return [...variants];
 }
 
-export function displayHeadword(key: string, orthography: string | null | undefined): string {
+export function displayHeadword(
+  key: string,
+  orthography: string | null | undefined,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): string {
   const ortho = orthography?.trim();
-  if (ortho) return displayLatin(ortho);
-  return displayLatin(key.replace(/[0-9]+$/, ""));
+  if (ortho) return formatLatin(ortho, letterform);
+  return formatLatin(key.replace(/[0-9]+$/, ""), letterform);
 }
