@@ -8,6 +8,7 @@ export default defineRailway(() => {
     start: "npm start",
     healthcheck: "/health",
     healthcheckTimeout: 30,
+    domains: ["intellegentiaartificialis.dev"],
     env: {
       RAILPACK_NODE_VERSION: "22",
       CURSOR_API_KEY: preserve(),
@@ -20,6 +21,7 @@ export default defineRailway(() => {
     build: "npm run build",
     start: "npm start",
     healthcheck: "/health",
+    domains: ["intellegentiaartificialis.ai"],
     env: {
       RAILPACK_NODE_VERSION: "22",
       API_URL: preserve(),
