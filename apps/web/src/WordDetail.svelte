@@ -1,6 +1,7 @@
 <script lang="ts">
   import forum from "./assets/forum-romanum-columns.jpg";
   import { ApiError, fetchWord, type SenseNode, type WordPage } from "./api";
+  import { formatConjugationRoman, formatDeclensionRoman } from "./speech-type";
   import PronunciationCadence from "./PronunciationCadence.svelte";
   import { COMMON_GENDER_ADJECTIVE_NOTE, genderDisplayLabel, isCommonGender } from "./gender";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
@@ -34,6 +35,16 @@
   });
 
   const longerDefinitions = $derived(page?.customDefinition.filter((item) => item.rank > 1) ?? []);
+  const declensionRoman = $derived(
+    page && page.word.declension != null
+      ? formatDeclensionRoman(page.word.class, page.word.declension)
+      : null,
+  );
+  const conjugationRoman = $derived(
+    page && page.word.conjugation != null
+      ? formatConjugationRoman(page.word.conjugation)
+      : null,
+  );
 </script>
 
 {#snippet senseList(nodes: SenseNode[])}
@@ -72,8 +83,8 @@
       <p class="meta">
         {page.word.class}
         {#if page.word.gender}· {genderDisplayLabel(page.word.gender)}{/if}
-        {#if page.word.declension}· declension {page.word.declension}{/if}
-        {#if page.word.conjugation}· conjugation {page.word.conjugation}{/if}
+        {#if declensionRoman}· declension {declensionRoman}{/if}
+        {#if conjugationRoman}· conjugation {conjugationRoman}{/if}
       </p>
       {#if page.word.gender && isCommonGender(page.word.gender)}
         <p class="gender-note">{COMMON_GENDER_ADJECTIVE_NOTE}</p>

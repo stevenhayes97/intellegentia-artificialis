@@ -1,4 +1,4 @@
-import type { WordMatch } from "./api";
+import type { WordClass, WordMatch } from "./api";
 
 const ROMAN = ["", "I", "II", "III", "IV", "V"] as const;
 
@@ -10,6 +10,16 @@ function isAdverb(partOfSpeech: string | null): boolean {
 function romanNumeral(value: number): string | null {
   if (!Number.isInteger(value) || value < 1 || value >= ROMAN.length) return null;
   return ROMAN[value];
+}
+
+/** Declension for word-detail and search labels (adjectives 1/2 → I/II). */
+export function formatDeclensionRoman(wordClass: WordClass, declension: number): string | null {
+  if (wordClass === "adjective" && (declension === 1 || declension === 2)) return "I/II";
+  return romanNumeral(declension);
+}
+
+export function formatConjugationRoman(conjugation: number): string | null {
+  return romanNumeral(conjugation);
 }
 
 function baseLabel(match: WordMatch): string {
@@ -39,9 +49,10 @@ export function formatSpeechType(match: WordMatch): string {
 
   const number = match.class === "verb" ? match.conjugation : match.declension;
   if (number == null) return label;
-  // Adjectives are stored as 1 (first/second declension: bonus, a, um) or 3.
-  if (match.class === "adjective" && (number === 1 || number === 2)) return `${label} (I/II)`;
 
-  const roman = romanNumeral(number);
+  const roman =
+    match.class === "verb"
+      ? formatConjugationRoman(number)
+      : formatDeclensionRoman(match.class, number);
   return roman ? `${label} (${roman})` : label;
 }
