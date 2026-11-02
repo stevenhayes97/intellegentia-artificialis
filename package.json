@@ -5,7 +5,9 @@
   "engines": {
     "node": ">=22.13"
   },
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "example": "tsx examples/sdk-example.ts",
     "dev:api": "npm run dev -w api",
@@ -18,6 +20,7 @@
   "devDependencies": {
     "@cursor/sdk": "^1.0.30",
     "@types/node": "^26.4.0",
+    "railway": "^3.16.0",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2"
   }

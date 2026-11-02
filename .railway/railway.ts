@@ -9,6 +9,7 @@ export default defineRailway(() => {
     healthcheck: "/health",
     healthcheckTimeout: 30,
     env: {
+      RAILPACK_NODE_VERSION: "22",
       CURSOR_API_KEY: preserve(),
       WEB_ORIGIN: preserve(),
     },
@@ -16,9 +17,11 @@ export default defineRailway(() => {
 
   const web = service("web", {
     source: github(repo, { rootDirectory: "apps/web" }),
+    build: "npm run build",
     start: "npm start",
     healthcheck: "/health",
     env: {
+      RAILPACK_NODE_VERSION: "22",
       API_URL: preserve(),
     },
   });
