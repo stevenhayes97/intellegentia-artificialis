@@ -3,7 +3,7 @@
   import { ApiError, fetchWord, type SenseNode, type WordPage } from "./api";
   import { formatConjugationRoman, formatDeclensionRoman } from "./speech-type";
   import PronunciationCadence from "./PronunciationCadence.svelte";
-  import { COMMON_GENDER_ADJECTIVE_NOTE, genderDisplayLabel, isCommonGender } from "./gender";
+  import { genderAgreementNote, genderDisplayLabel } from "./gender";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
 
   let { wordKey }: { wordKey: string } = $props();
@@ -44,6 +44,9 @@
     page && page.word.conjugation != null
       ? formatConjugationRoman(page.word.conjugation)
       : null,
+  );
+  const genderNote = $derived(
+    page ? genderAgreementNote(page.word.key, page.word.gender) : null,
   );
 </script>
 
@@ -86,8 +89,8 @@
         {#if declensionRoman}· declension {declensionRoman}{/if}
         {#if conjugationRoman}· conjugation {conjugationRoman}{/if}
       </p>
-      {#if page.word.gender && isCommonGender(page.word.gender)}
-        <p class="gender-note">{COMMON_GENDER_ADJECTIVE_NOTE}</p>
+      {#if genderNote}
+        <p class="gender-note">{genderNote}</p>
       {/if}
       {#if page.word.gloss}
         <p class="def">{page.word.gloss}</p>
