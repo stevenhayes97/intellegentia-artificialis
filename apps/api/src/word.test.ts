@@ -185,7 +185,7 @@ describe("dictionary word API", () => {
     assert.equal(body.word.class, "noun");
     assert.equal(body.word.partOfSpeech, "noun");
     assert.equal(body.table?.kind, "declension");
-    assert.equal(body.table?.rows[0]?.cells[0], "amicus");
+    assert.equal(body.table?.rows[0]?.cells[0], "amīcus");
   });
 
   it("returns the first 25 alphabetical matches for a prefix", async () => {

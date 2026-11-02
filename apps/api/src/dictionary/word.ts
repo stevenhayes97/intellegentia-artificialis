@@ -7,6 +7,7 @@ import {
   normalizeSearch,
   type LatinLetterform,
 } from "./latin.ts";
+import { displayMarkedParadigmTable } from "./marked-latin.ts";
 import { paradigmTableFromEntry } from "./paradigm-lookup.ts";
 import {
   classifyPart,
@@ -160,7 +161,19 @@ export function loadWord(
       gloss,
     },
     pronunciation: loadPronunciation(entry.entry_key, letterform),
-    table: displayParadigmTable(table, letterform),
+    table: displayMarkedParadigmTable(
+      table,
+      {
+        className,
+        orthography,
+        genitive,
+        gender: blankToNull(entry.gender),
+        declension: asInt(entry.declension),
+        mainNotes: entry.main_notes,
+        key: entry.entry_key,
+      },
+      letterform,
+    ),
     customDefinition: definitions.map((item) => ({ rank: item.rank, text: item.definition })),
     customSentence: sentence
       ? { latin: formatLatin(sentence.latin, letterform), english: sentence.english }
@@ -272,16 +285,3 @@ function asInt(value: number | null): number | null {
   return typeof value === "number" && Number.isInteger(value) ? value : null;
 }
 
-function displayParadigmTable(
-  table: ParadigmTable | null,
-  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
-): ParadigmTable | null {
-  if (!table) return null;
-  return {
-    ...table,
-    rows: table.rows.map((row) => ({
-      ...row,
-      cells: row.cells.map((cell) => formatLatin(cell, letterform)),
-    })),
-  };
-}

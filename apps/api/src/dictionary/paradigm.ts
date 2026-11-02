@@ -202,7 +202,12 @@ function adjectiveDeclensionTable(entry: {
   mainNotes?: string | null;
   key?: string;
 }): ParadigmTable | null {
-  const resolved = resolveAdjectivePattern(entry.mainNotes ?? null, entry.key ?? "", entry.declension);
+  const resolved = resolveAdjectivePattern(
+    entry.mainNotes ?? null,
+    entry.key ?? "",
+    entry.declension,
+    entry.orthography,
+  );
   if (!resolved) return null;
 
   if (resolved.pattern === "aum") {
@@ -213,10 +218,11 @@ function adjectiveDeclensionTable(entry: {
   return threeEAdjectiveTable(resolved.masculine);
 }
 
-function resolveAdjectivePattern(
+export function resolveAdjectivePattern(
   notes: string | null,
   key: string,
   declension: number | null,
+  orthography: string | null = null,
 ): { masculine: string; pattern: "aum" | "three-e" } | null {
   const header = parseAdjectiveHeader(notes, key);
   if (header) return { masculine: header.masculine, pattern: header.pattern };
@@ -224,7 +230,8 @@ function resolveAdjectivePattern(
   const trimmed = notes?.trim() ?? "";
   const lemma = lemmaFromKey(key);
   if (!lemma) return null;
-  const masculine = masculineFromNotes(trimmed, lemma);
+  const masculine =
+    masculineFromNotes(trimmed, lemma) ?? masculineFromOrthography(orthography, lemma);
   if (!masculine) return null;
 
   const word = foldLatin(masculine);
@@ -243,6 +250,12 @@ function masculineFromNotes(trimmed: string, lemma: string): string | null {
   if (!first) return null;
   const folded = foldLatin(first).replace(/-/g, "");
   return folded === lemma ? first : null;
+}
+
+function masculineFromOrthography(orthography: string | null, lemma: string): string | null {
+  const ortho = orthography?.trim().replace(/-/g, "") ?? "";
+  if (!ortho) return null;
+  return foldLatin(ortho) === lemma ? ortho : null;
 }
 
 function aumAdjectiveTable(masculine: string): ParadigmTable | null {
