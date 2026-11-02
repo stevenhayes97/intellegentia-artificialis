@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { WordMatch } from "./src/api.ts";
-import { formatSpeechType } from "./src/speech-type.ts";
+import {
+  formatConjugationRoman,
+  formatDeclensionRoman,
+  formatSpeechType,
+} from "./src/speech-type.ts";
 
 function match(partial: Partial<WordMatch> & Pick<WordMatch, "key" | "headword" | "class">): WordMatch {
   return {
@@ -12,6 +16,26 @@ function match(partial: Partial<WordMatch> & Pick<WordMatch, "key" | "headword" 
     ...partial,
   };
 }
+
+describe("formatDeclensionRoman", () => {
+  it("maps noun declensions to Roman numerals", () => {
+    assert.equal(formatDeclensionRoman("noun", 1), "I");
+    assert.equal(formatDeclensionRoman("noun", 5), "V");
+  });
+
+  it("shows adjective declensions 1 and 2 as I/II", () => {
+    assert.equal(formatDeclensionRoman("adjective", 1), "I/II");
+    assert.equal(formatDeclensionRoman("adjective", 2), "I/II");
+    assert.equal(formatDeclensionRoman("adjective", 3), "III");
+  });
+});
+
+describe("formatConjugationRoman", () => {
+  it("maps conjugations to Roman numerals", () => {
+    assert.equal(formatConjugationRoman(1), "I");
+    assert.equal(formatConjugationRoman(4), "IV");
+  });
+});
 
 describe("formatSpeechType", () => {
   it("adds declension in Roman numerals for nouns", () => {
