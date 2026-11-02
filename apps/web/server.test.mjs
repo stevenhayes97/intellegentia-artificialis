@@ -62,6 +62,14 @@ describe("web server", () => {
     assert.equal(await res.text(), `window.API_URL = ${JSON.stringify(apiUrl)};\n`);
   });
 
+  it("serves robots.txt as plain text", async () => {
+    await writeFile(join(distDir, "robots.txt"), "User-agent: *\nAllow: /\n");
+    const res = await fetch(`${base}/robots.txt`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("content-type"), "text/plain; charset=utf-8");
+    assert.match(await res.text(), /Allow: \//);
+  });
+
   it("serves jpeg photographs with an image content type", async () => {
     await writeFile(join(distDir, "assets", "photo.jpg"), "not-a-real-jpeg");
     const res = await fetch(`${base}/assets/photo.jpg`);
