@@ -1,5 +1,12 @@
 import { dictionaryDb } from "./db.ts";
-import { displayHeadword, ijKeyVariants, lemmaFromKey, normalizeSearch } from "./latin.ts";
+import {
+  DEFAULT_LATIN_LETTERFORM,
+  displayHeadword,
+  ijKeyVariants,
+  lemmaFromKey,
+  normalizeSearch,
+  type LatinLetterform,
+} from "./latin.ts";
 import {
   classifyPart,
   conjugationTable,
@@ -54,7 +61,10 @@ const FORM_RANK = 0;
 
 type RankedMatch = { rank: number; match: WordSuggestion };
 
-export function searchForms(rawQuery: string): SuggestionList {
+export function searchForms(
+  rawQuery: string,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): SuggestionList {
   const form = normalizeSearch(rawQuery);
   if (!form) return { ok: true, query: "", matches: [] };
 
@@ -64,7 +74,7 @@ export function searchForms(rawQuery: string): SuggestionList {
       const glob = `${variant}[0-9]*`;
       for (const row of byLemma.all(variant, glob) as EntryRow[]) {
         if (found.has(row.entry_key) || !producesForm(row, form)) continue;
-        found.set(row.entry_key, { rank: FORM_RANK, match: toMatch(row) });
+        found.set(row.entry_key, { rank: FORM_RANK, match: toMatch(row, letterform) });
       }
     }
   }
@@ -73,7 +83,7 @@ export function searchForms(rawQuery: string): SuggestionList {
   if (phrase) {
     for (const row of byDefinition.all(likeContains(phrase)) as DefinitionRow[]) {
       if (found.has(row.entry_key)) continue;
-      found.set(row.entry_key, { rank: row.match_rank, match: toMatch(row) });
+      found.set(row.entry_key, { rank: row.match_rank, match: toMatch(row, letterform) });
     }
   }
 
@@ -116,12 +126,12 @@ function producesForm(row: EntryRow, form: string): boolean {
   return tableContains(table, form);
 }
 
-function toMatch(row: EntryRow): WordSuggestion {
+function toMatch(row: EntryRow, letterform: LatinLetterform): WordSuggestion {
   const partOfSpeech = row.part_of_speech?.trim() || null;
   const numbers = paradigmNumbers(row);
   return {
     key: row.entry_key,
-    headword: displayHeadword(row.entry_key, row.title_orthography),
+    headword: displayHeadword(row.entry_key, row.title_orthography, letterform),
     partOfSpeech,
     class: classifyPart(partOfSpeech),
     gloss: row.gloss?.trim() || null,

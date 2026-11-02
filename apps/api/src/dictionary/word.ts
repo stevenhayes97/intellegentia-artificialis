@@ -1,5 +1,12 @@
 import { dictionaryDb } from "./db.ts";
-import { displayHeadword, displayLatin, ijKeyVariants, normalizeSearch } from "./latin.ts";
+import {
+  DEFAULT_LATIN_LETTERFORM,
+  displayHeadword,
+  formatLatin,
+  ijKeyVariants,
+  normalizeSearch,
+  type LatinLetterform,
+} from "./latin.ts";
 import { paradigmTableFromEntry } from "./paradigm-lookup.ts";
 import {
   classifyPart,
@@ -98,7 +105,10 @@ const pronunciationByKey = dictionaryDb.prepare(`
   WHERE entry_key = ?
 `);
 
-export function loadWord(rawKey: string): WordDetail | null {
+export function loadWord(
+  rawKey: string,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): WordDetail | null {
   const entry = findEntry(rawKey.trim());
   if (!entry) return null;
 
@@ -118,7 +128,7 @@ export function loadWord(rawKey: string): WordDetail | null {
         : className === "adjective"
           ? adjectivePrincipalClause(entry.main_notes, entry.entry_key, asInt(entry.declension))
           : null;
-  const principal = principalRaw ? displayLatin(principalRaw) : null;
+  const principal = principalRaw ? formatLatin(principalRaw, letterform) : null;
 
   let table =
     className === "verb"
@@ -140,7 +150,7 @@ export function loadWord(rawKey: string): WordDetail | null {
     ok: true,
     word: {
       key: entry.entry_key,
-      headword: displayHeadword(entry.entry_key, orthography),
+      headword: displayHeadword(entry.entry_key, orthography, letterform),
       principal,
       partOfSpeech: blankToNull(entry.part_of_speech),
       class: className,
@@ -149,11 +159,11 @@ export function loadWord(rawKey: string): WordDetail | null {
       conjugation: header?.conjugation ?? null,
       gloss,
     },
-    pronunciation: loadPronunciation(entry.entry_key),
-    table: displayParadigmTable(table),
+    pronunciation: loadPronunciation(entry.entry_key, letterform),
+    table: displayParadigmTable(table, letterform),
     customDefinition: definitions.map((item) => ({ rank: item.rank, text: item.definition })),
     customSentence: sentence
-      ? { latin: displayLatin(sentence.latin), english: sentence.english }
+      ? { latin: formatLatin(sentence.latin, letterform), english: sentence.english }
       : null,
     lewisShort: senseTree(sensesByKey.all(entry.entry_key) as SenseRow[]),
   };
@@ -170,7 +180,10 @@ type PronunciationRow = {
   source: string;
 };
 
-function loadPronunciation(entryKey: string): PronunciationGuide | null {
+function loadPronunciation(
+  entryKey: string,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): PronunciationGuide | null {
   const row = pronunciationByKey.get(entryKey) as PronunciationRow | undefined;
   if (!row) return null;
   const source = row.source;
@@ -178,8 +191,8 @@ function loadPronunciation(entryKey: string): PronunciationGuide | null {
     return null;
   }
   return {
-    headword: displayLatin(row.headword),
-    syllables: displayLatin(row.syllables),
+    headword: formatLatin(row.headword, letterform),
+    syllables: formatLatin(row.syllables, letterform),
     syllableCount: row.syllable_count,
     stressSyllable: asInt(row.stress_syllable),
     ipa: row.academic,
@@ -259,13 +272,16 @@ function asInt(value: number | null): number | null {
   return typeof value === "number" && Number.isInteger(value) ? value : null;
 }
 
-function displayParadigmTable(table: ParadigmTable | null): ParadigmTable | null {
+function displayParadigmTable(
+  table: ParadigmTable | null,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): ParadigmTable | null {
   if (!table) return null;
   return {
     ...table,
     rows: table.rows.map((row) => ({
       ...row,
-      cells: row.cells.map((cell) => displayLatin(cell)),
+      cells: row.cells.map((cell) => formatLatin(cell, letterform)),
     })),
   };
 }

@@ -1,5 +1,11 @@
 import { dictionaryDb } from "./db.ts";
-import { displayHeadword, ijKeyVariants, normalizeSearch } from "./latin.ts";
+import {
+  DEFAULT_LATIN_LETTERFORM,
+  displayHeadword,
+  ijKeyVariants,
+  normalizeSearch,
+  type LatinLetterform,
+} from "./latin.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import { classifyPart, type WordClass } from "./paradigm.ts";
@@ -38,7 +44,10 @@ type SuggestionRow = {
   gloss: string | null;
 };
 
-export function suggestWords(rawQuery: string): SuggestionList {
+export function suggestWords(
+  rawQuery: string,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): SuggestionList {
   const query = normalizeSearch(rawQuery);
   if (!query) return { ok: true, query: "", matches: [] };
 
@@ -56,7 +65,7 @@ export function suggestWords(rawQuery: string): SuggestionList {
     const numbers = paradigmNumbers(row);
     return {
       key: row.entry_key,
-      headword: displayHeadword(row.entry_key, row.title_orthography),
+      headword: displayHeadword(row.entry_key, row.title_orthography, letterform),
       partOfSpeech,
       class: classifyPart(partOfSpeech),
       gloss: row.gloss?.trim() || null,
