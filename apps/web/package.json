@@ -10,7 +10,7 @@
     "build": "vite build",
     "start": "node server.mjs",
     "check": "svelte-check --tsconfig ./tsconfig.json --threshold error",
-    "test": "node --test server.test.mjs api.test.ts word-of-the-day.test.ts suggest-pause.test.ts speech-type.test.ts pronunciation.test.ts"
+    "test": "node --test server.test.mjs api.test.ts gender.test.ts word-of-the-day.test.ts suggest-pause.test.ts speech-type.test.ts pronunciation.test.ts"
   },
   "dependencies": {
     "@sveltejs/vite-plugin-svelte": "^6.2.1",
