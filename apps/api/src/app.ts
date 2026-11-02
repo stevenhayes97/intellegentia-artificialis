@@ -12,12 +12,14 @@ export function createApp() {
   const app = express();
 
   app.set("trust proxy", 1);
-  app.use(
-    rateLimit({
-      windowMs: 60000,
-      limit: 100,
-    }),
-  );
+  if (process.env.DICTIONARY_FUZZ !== "1") {
+    app.use(
+      rateLimit({
+        windowMs: 60000,
+        limit: 100,
+      }),
+    );
+  }
   app.use(
     cors({
       origin: publicOrigin(process.env.WEB_ORIGIN, "http://localhost:5173"),
