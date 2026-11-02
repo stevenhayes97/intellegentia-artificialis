@@ -18,10 +18,11 @@ describe("lookupParadigm", () => {
     assert.equal(puella?.table?.kind, "declension");
     assert.equal(cell(puella, "Nominative", 0), "puella");
     assert.equal(cell(puella, "Genitive", 0), "puellae");
+    assert.equal(cell(puella, "Ablative", 0), "puellā");
 
     const amicus = lookupParadigm("amicus", "noun");
     assert.equal(amicus?.word.class, "noun");
-    assert.equal(cell(amicus, "Nominative", 0), "amicus");
+    assert.equal(cell(amicus, "Nominative", 0), "amīcus");
 
     const corpus = lookupParadigm("corpus", "noun");
     assert.equal(corpus?.table?.kind, "declension");
