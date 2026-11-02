@@ -1,11 +1,8 @@
 <script lang="ts">
   import forum from "./assets/forum-romanum-columns.jpg";
   import { ApiError, fetchWord, type SenseNode, type WordPage } from "./api";
-  import {
-    pronunciationSourceLabel,
-    stressSyllableLabel,
-    syllableParts,
-  } from "./pronunciation";
+  import PronunciationCadence from "./PronunciationCadence.svelte";
+  import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
 
   let { wordKey }: { wordKey: string } = $props();
 
@@ -83,26 +80,18 @@
 
       {#if page.pronunciation}
         {@const guide = page.pronunciation}
-        {@const words = syllableParts(guide.syllables)}
         {@const stressLabel = stressSyllableLabel(guide.stressSyllable, guide.syllableCount)}
         <section class="pronunciation">
           <h2>Pronunciation</h2>
           <p class="scheme">Classical restored Latin (Allen, <cite>Vox Latina</cite>)</p>
           <dl class="pron-guide">
-            <div>
+            <div class="syllables-row">
               <dt>Syllables</dt>
-              <dd lang="la" class="syllables">
-                {#each words as wordParts, wordIndex}
-                  {#if wordIndex > 0}<span class="word-gap"> </span>{/if}
-                  {#each wordParts as part, partIndex}
-                    {#if partIndex > 0}<span class="dot">·</span>{/if}
-                    {#if guide.stressSyllable != null && partIndex + 1 === guide.stressSyllable && words.length === 1}
-                      <strong class="stress">{part}</strong>
-                    {:else}
-                      {part}
-                    {/if}
-                  {/each}
-                {/each}
+              <dd>
+                <PronunciationCadence {guide} />
+                <p class="cadence-note">
+                  Wavy underline marks a long vowel. Tap the syllables to step through stress and vowel length.
+                </p>
               </dd>
             </div>
             {#if stressLabel}
@@ -326,21 +315,15 @@
     margin: 0;
   }
 
-  .syllables {
-    font-size: 1.1rem;
-    letter-spacing: 0.03em;
+  .syllables-row dd {
+    min-width: 0;
   }
 
-  .syllables .dot {
-    opacity: 0.45;
-    padding: 0 0.05em;
-  }
-
-  .syllables .stress {
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.15em;
+  .cadence-note {
+    margin: 0.45rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--muted);
   }
 
   .ipa {
