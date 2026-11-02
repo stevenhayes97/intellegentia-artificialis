@@ -17,6 +17,7 @@
   import basilica from "./assets/st-peters-basilica.jpg";
   import { ApiError, fetchDailyNoun, suggestWords, type WordMatch } from "./api";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
+  import { formatDeclensionLabel } from "./speech-type";
   import { DECLENSIONS, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
 
   let query = $state("");
@@ -124,7 +125,7 @@
     <h2>Word of the day</h2>
     {#if noun}
       <p class="line">
-        <span lang="la">{noun.nominative} / {noun.genitive}</span><span class="declension" aria-label={DECLENSIONS[noun.declension]}> · {noun.declension}</span>
+        <span lang="la">{noun.nominative} / {noun.genitive}</span><span class="declension numeral" aria-label={DECLENSIONS[noun.declension]}> · {formatDeclensionLabel(noun.declension)}</span>
       </p>
       <p class="gloss">{noun.definition}</p>
     {:else if problem}

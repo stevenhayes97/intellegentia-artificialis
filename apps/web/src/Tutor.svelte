@@ -296,7 +296,7 @@
       <label for="count">How many</label>
       <select
         id="count"
-        class="count"
+        class="count numeral"
         name="count"
         bind:value={sentenceCount}
         disabled={busy}
@@ -307,7 +307,7 @@
         {/each}
       </select>
       <p class="hint" id="count-hint">
-        {formatRomanRange(1, 5) ?? "I to V"}. You translate them one at a time.
+        <span class="numeral">{formatRomanRange(1, 5) ?? "I to V"}</span>. You translate them one at a time.
       </p>
     </div>
 
@@ -403,7 +403,7 @@
         <button class="secondary" type="button" onclick={() => move(index - 1)} disabled={busy || index === 0}>
           Previous
         </button>
-        <p>Sentence {formatRomanOfTotal(index + 1, batch.items.length) ?? "—"}</p>
+        <p>Sentence <span class="numeral">{formatRomanOfTotal(index + 1, batch.items.length) ?? "—"}</span></p>
         <button
           class="secondary"
           type="button"
@@ -475,7 +475,10 @@
         <p class="nudge">{item.grade.feedback}</p>
       {:else}
         <p class="score {tone(item.grade.verdict)}">
-          {formatRomanNumeral(item.grade.score) ?? "—"} / {formatRomanNumeral(10) ?? "X"} · {VERDICT_LABEL[item.grade.verdict]}
+          <span class="numeral"
+            >{formatRomanNumeral(item.grade.score) ?? "—"} / {formatRomanNumeral(10) ?? "X"}</span
+          >
+          · {VERDICT_LABEL[item.grade.verdict]}
         </p>
         <p>{item.grade.feedback}</p>
         {#if item.grade.correctedTranslation}

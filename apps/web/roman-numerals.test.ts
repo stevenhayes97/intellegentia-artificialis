@@ -4,6 +4,7 @@ import {
   formatRomanNumeral,
   formatRomanOfTotal,
   formatRomanRange,
+  normalizeRomanDisplay,
 } from "./src/roman.ts";
 
 describe("formatRomanNumeral", () => {
@@ -37,5 +38,13 @@ describe("formatRomanOfTotal", () => {
 describe("formatRomanRange", () => {
   it("joins low and high", () => {
     assert.equal(formatRomanRange(1, 5), "I to V");
+  });
+});
+
+describe("normalizeRomanDisplay", () => {
+  it("uppercases Roman letter runs", () => {
+    assert.equal(normalizeRomanDisplay("iv"), "IV");
+    assert.equal(normalizeRomanDisplay("iii (-iō)"), "III (-iō)");
+    assert.equal(normalizeRomanDisplay("noun (iv)"), "noun (IV)");
   });
 });

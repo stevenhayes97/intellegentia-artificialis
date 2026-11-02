@@ -1,7 +1,12 @@
 import type { WordClass, WordMatch } from "./api";
-import { formatRomanNumeral } from "./roman.ts";
+import { formatRomanNumeral, normalizeRomanDisplay } from "./roman.ts";
 
-export { formatRomanNumeral, formatRomanOfTotal, formatRomanRange } from "./roman.ts";
+export {
+  formatRomanNumeral,
+  formatRomanOfTotal,
+  formatRomanRange,
+  normalizeRomanDisplay,
+} from "./roman.ts";
 
 function isAdverb(partOfSpeech: string | null): boolean {
   const lower = partOfSpeech?.trim().toLowerCase() ?? "";
@@ -10,7 +15,9 @@ function isAdverb(partOfSpeech: string | null): boolean {
 
 /** Declension for word-detail and search labels (adjectives 1/2 → I/II). */
 export function formatDeclensionRoman(wordClass: WordClass, declension: number): string | null {
-  if (wordClass === "adjective" && (declension === 1 || declension === 2)) return "I/II";
+  if (wordClass === "adjective" && (declension === 1 || declension === 2)) {
+    return normalizeRomanDisplay("I/II");
+  }
   if (!Number.isInteger(declension) || declension < 1 || declension > 5) return null;
   return formatRomanNumeral(declension);
 }
@@ -18,6 +25,11 @@ export function formatDeclensionRoman(wordClass: WordClass, declension: number):
 export function formatConjugationRoman(conjugation: number): string | null {
   if (!Number.isInteger(conjugation) || conjugation < 1 || conjugation > 5) return null;
   return formatRomanNumeral(conjugation);
+}
+
+/** Declension/conjugation label from the API (word of the day), always uppercase. */
+export function formatDeclensionLabel(label: string): string {
+  return normalizeRomanDisplay(label.trim());
 }
 
 function baseLabel(match: WordMatch): string {
@@ -52,5 +64,5 @@ export function formatSpeechType(match: WordMatch): string {
     match.class === "verb"
       ? formatConjugationRoman(number)
       : formatDeclensionRoman(match.class, number);
-  return roman ? `${label} (${roman})` : label;
+  return roman ? `${label} (${normalizeRomanDisplay(roman)})` : label;
 }

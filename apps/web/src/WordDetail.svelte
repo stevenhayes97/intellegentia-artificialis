@@ -86,8 +86,8 @@
       <p class="meta">
         {page.word.class}
         {#if page.word.gender}· {genderDisplayLabel(page.word.gender)}{/if}
-        {#if declensionRoman}· declension {declensionRoman}{/if}
-        {#if conjugationRoman}· conjugation {conjugationRoman}{/if}
+        {#if declensionRoman}· declension <span class="numeral">{declensionRoman}</span>{/if}
+        {#if conjugationRoman}· conjugation <span class="numeral">{conjugationRoman}</span>{/if}
       </p>
       {#if genderNote}
         <p class="gender-note">{genderNote}</p>
@@ -115,7 +115,7 @@
             {#if stressLabel}
               <div>
                 <dt>Stress</dt>
-                <dd>{stressLabel} syllable</dd>
+                <dd><span class="numeral">{stressLabel}</span> syllable</dd>
               </div>
             {/if}
             <div>

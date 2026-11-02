@@ -51,3 +51,9 @@ textarea {
 ::selection {
   background: #e7d9c2;
 }
+
+/* Keep Roman numerals full cap height (avoid petite caps / small-caps fonts). */
+.numeral {
+  font-variant: normal;
+  text-transform: uppercase;
+}

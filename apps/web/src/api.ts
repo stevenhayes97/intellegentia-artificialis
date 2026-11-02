@@ -365,13 +365,15 @@ function readDailyNoun(value: unknown): DailyNoun | null {
   if (!isRecord(value) || value.ok !== true) return null;
   if (typeof value.nominative !== "string" || typeof value.genitive !== "string") return null;
   if (typeof value.definition !== "string" || !value.definition.trim()) return null;
-  if (typeof value.declension !== "string" || !DECLENSION_NAMES.has(value.declension as Declension)) {
+  if (typeof value.declension !== "string") return null;
+  const declension = value.declension.trim().toUpperCase();
+  if (!DECLENSION_NAMES.has(declension as Declension)) {
     return null;
   }
   return {
     nominative: value.nominative,
     genitive: value.genitive,
-    declension: value.declension as Declension,
+    declension: declension as Declension,
     definition: value.definition,
   };
 }

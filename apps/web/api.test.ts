@@ -145,6 +145,20 @@ describe("generate and grade errors", () => {
     assert.equal(noun.definition, "girl");
   });
 
+  it("normalizes a lowercase declension label from the API", async () => {
+    stubFetch(() =>
+      Response.json({
+        ok: true,
+        nominative: "pŭella",
+        genitive: "pŭellae",
+        declension: "ii",
+        definition: "girl",
+      }),
+    );
+    const noun = await fetchDailyNoun();
+    assert.equal(noun.declension, "II");
+  });
+
   it("returns a sentence when generate succeeds", async () => {
     stubFetch(() => Response.json(sentenceBody));
     const sentences = await generateSentences({ direction: "en-la", difficulty: "beginner" });
