@@ -20,7 +20,7 @@
 
   const GROUPS: readonly Group[] = [
     {
-      name: "First",
+      name: "I",
       examples: [
         {
           principal: "amō, amāre, amāvī, amātum",
@@ -32,7 +32,7 @@
       ],
     },
     {
-      name: "Second",
+      name: "II",
       examples: [
         {
           principal: "moneō, monēre, monuī, monitum",
@@ -44,7 +44,7 @@
       ],
     },
     {
-      name: "Third",
+      name: "III",
       examples: [
         {
           principal: "dūcō, dūcere, dūxī, ductum",
@@ -56,7 +56,7 @@
       ],
     },
     {
-      name: "Third (-iō)",
+      name: "III (-iō)",
       examples: [
         {
           principal: "capiō, capere, cēpī, captum",
@@ -68,7 +68,7 @@
       ],
     },
     {
-      name: "Fourth",
+      name: "IV",
       examples: [
         {
           principal: "audiō, audīre, audīvī, audītum",

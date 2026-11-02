@@ -27,7 +27,7 @@
 
   const GROUPS: readonly Group[] = [
     {
-      name: "First",
+      name: "I",
       examples: [
         {
           principal: "puella, puellae",
@@ -38,7 +38,7 @@
       ],
     },
     {
-      name: "Second",
+      name: "II",
       examples: [
         {
           principal: "amīcus, amīcī",
@@ -55,12 +55,12 @@
       ],
     },
     {
-      name: "Third",
+      name: "III",
       examples: [
         {
           principal: "rēx, rēgis",
           detail: "masculine · king",
-          note: "Feminine nouns of the third declension follow the same pattern.",
+          note: "Feminine nouns of the III declension follow the same pattern.",
           singular: ["rēx", "rēgis", "rēgī", "rēgem", "rēge", "rēx"],
           plural: ["rēgēs", "rēgum", "rēgibus", "rēgēs", "rēgibus", "rēgēs"],
         },
@@ -73,7 +73,7 @@
       ],
     },
     {
-      name: "Fourth",
+      name: "IV",
       examples: [
         {
           principal: "manus, manūs",
@@ -84,7 +84,7 @@
       ],
     },
     {
-      name: "Fifth",
+      name: "V",
       examples: [
         {
           principal: "diēs, diēī",
@@ -151,7 +151,7 @@
 
     <p class="note">
       puella, amīcus, bellum, rēx, and corpus are in the dictionary. manus and diēs are the usual models
-      for the fourth and fifth declensions.
+      for the IV and V declensions.
     </p>
 
     <p class="credit">

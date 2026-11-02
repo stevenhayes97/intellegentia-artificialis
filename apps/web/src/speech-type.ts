@@ -1,25 +1,35 @@
 import type { WordClass, WordMatch } from "./api";
+import { formatRomanNumeral, normalizeRomanDisplay } from "./roman.ts";
 
-const ROMAN = ["", "I", "II", "III", "IV", "V"] as const;
+export {
+  formatRomanNumeral,
+  formatRomanOfTotal,
+  formatRomanRange,
+  normalizeRomanDisplay,
+} from "./roman.ts";
 
 function isAdverb(partOfSpeech: string | null): boolean {
   const lower = partOfSpeech?.trim().toLowerCase() ?? "";
   return lower.includes("adverb") || lower.startsWith("adv");
 }
 
-function romanNumeral(value: number): string | null {
-  if (!Number.isInteger(value) || value < 1 || value >= ROMAN.length) return null;
-  return ROMAN[value];
-}
-
 /** Declension for word-detail and search labels (adjectives 1/2 → I/II). */
 export function formatDeclensionRoman(wordClass: WordClass, declension: number): string | null {
-  if (wordClass === "adjective" && (declension === 1 || declension === 2)) return "I/II";
-  return romanNumeral(declension);
+  if (wordClass === "adjective" && (declension === 1 || declension === 2)) {
+    return normalizeRomanDisplay("I/II");
+  }
+  if (!Number.isInteger(declension) || declension < 1 || declension > 5) return null;
+  return formatRomanNumeral(declension);
 }
 
 export function formatConjugationRoman(conjugation: number): string | null {
-  return romanNumeral(conjugation);
+  if (!Number.isInteger(conjugation) || conjugation < 1 || conjugation > 5) return null;
+  return formatRomanNumeral(conjugation);
+}
+
+/** Declension/conjugation label from the API (word of the day), always uppercase. */
+export function formatDeclensionLabel(label: string): string {
+  return normalizeRomanDisplay(label.trim());
 }
 
 function baseLabel(match: WordMatch): string {
@@ -54,5 +64,5 @@ export function formatSpeechType(match: WordMatch): string {
     match.class === "verb"
       ? formatConjugationRoman(number)
       : formatDeclensionRoman(match.class, number);
-  return roman ? `${label} (${roman})` : label;
+  return roman ? `${label} (${normalizeRomanDisplay(roman)})` : label;
 }

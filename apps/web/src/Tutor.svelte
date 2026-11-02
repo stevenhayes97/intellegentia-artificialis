@@ -12,6 +12,9 @@
     type Sentence,
     type Verdict,
   } from "./api";
+  import { formatRomanNumeral, formatRomanOfTotal, formatRomanRange } from "./roman.ts";
+
+  const SENTENCE_COUNT_OPTIONS = [1, 2, 3, 4, 5] as const;
 
   type PracticeItem = {
     sentence: Sentence;
@@ -92,10 +95,15 @@
     return "nudge";
   }
 
+  function sentenceProgress(currentIndex: number, total: number): string {
+    const progress = formatRomanOfTotal(currentIndex + 1, total);
+    return progress ? `Sentence ${progress}.` : "Sentence progress unavailable.";
+  }
+
   function practiceStatus(): string {
     if (!batch) return "Ask for a sentence to try again.";
     if (batch.items.length > 1) {
-      return `Sentence ${index + 1} of ${batch.items.length}. Translate it, then grade it.`;
+      return `${sentenceProgress(index, batch.items.length)} Translate it, then grade it.`;
     }
     return "Translate the sentence, then grade it.";
   }
@@ -286,19 +294,21 @@
 
     <div class="field">
       <label for="count">How many</label>
-      <input
+      <select
         id="count"
-        class="count"
+        class="count numeral"
         name="count"
-        type="number"
-        min="1"
-        max="5"
-        step="1"
         bind:value={sentenceCount}
         disabled={busy}
         aria-describedby="count-hint"
-      />
-      <p class="hint" id="count-hint">1 to 5. You translate them one at a time.</p>
+      >
+        {#each SENTENCE_COUNT_OPTIONS as option (option)}
+          <option value={option}>{formatRomanNumeral(option)}</option>
+        {/each}
+      </select>
+      <p class="hint" id="count-hint">
+        <span class="numeral">{formatRomanRange(1, 5) ?? "I to V"}</span>. You translate them one at a time.
+      </p>
     </div>
 
     <details class="more">
@@ -393,7 +403,7 @@
         <button class="secondary" type="button" onclick={() => move(index - 1)} disabled={busy || index === 0}>
           Previous
         </button>
-        <p>Sentence {index + 1} of {batch.items.length}</p>
+        <p>Sentence <span class="numeral">{formatRomanOfTotal(index + 1, batch.items.length) ?? "—"}</span></p>
         <button
           class="secondary"
           type="button"
@@ -465,7 +475,10 @@
         <p class="nudge">{item.grade.feedback}</p>
       {:else}
         <p class="score {tone(item.grade.verdict)}">
-          {item.grade.score} / 10 · {VERDICT_LABEL[item.grade.verdict]}
+          <span class="numeral"
+            >{formatRomanNumeral(item.grade.score) ?? "—"} / {formatRomanNumeral(10) ?? "X"}</span
+          >
+          · {VERDICT_LABEL[item.grade.verdict]}
         </p>
         <p>{item.grade.feedback}</p>
         {#if item.grade.correctedTranslation}
@@ -602,7 +615,7 @@
 
   textarea,
   input[type="text"],
-  input[type="number"] {
+  select {
     width: 100%;
     padding: 0.55rem 0.8rem;
     border: 1px solid var(--line);
@@ -617,13 +630,15 @@
   }
 
   textarea:focus-visible,
-  input:focus-visible {
+  input:focus-visible,
+  select:focus-visible {
     border-color: var(--accent);
   }
 
   button:focus-visible,
   textarea:focus-visible,
-  input:focus-visible {
+  input:focus-visible,
+  select:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }

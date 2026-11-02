@@ -4,6 +4,7 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { normalizeRomanDisplay } from "./roman.ts";
 
   let { labels, children }: { labels: readonly string[]; children: Snippet<[string]> } = $props();
 
@@ -20,6 +21,14 @@
 
   function tabId(index: number) {
     return `${listId}-tab-${index}`;
+  }
+
+  function tabLabel(label: string): string {
+    return normalizeRomanDisplay(label);
+  }
+
+  function tabUsesNumeral(label: string): boolean {
+    return /^[ivxlcdm]+(?: \(-iō\))?$/i.test(label.trim());
   }
 
   function select(index: number) {
@@ -51,6 +60,7 @@
       <button
         type="button"
         role="tab"
+        class:numeral={tabUsesNumeral(label)}
         id={tabId(index)}
         bind:this={tabs[index]}
         aria-selected={selected === label}
@@ -58,7 +68,7 @@
         tabindex={selected === label ? 0 : -1}
         onclick={() => (chosen = label)}
       >
-        {label}
+        {tabLabel(label)}
       </button>
     {/each}
   </div>

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { ApiError, fetchDailyNoun, generateBody, generateSentences, gradeTranslation, practiceRequest } from "./src/api.ts";
 
-const CAP_MESSAGE = "Try again in 60 seconds, since you have reached your current cap.";
+const CAP_MESSAGE = "Try again in LX seconds, since you have reached your current cap.";
 
 globalThis.window = { API_URL: "http://tutor.test" };
 
@@ -145,6 +145,20 @@ describe("generate and grade errors", () => {
     assert.equal(noun.definition, "girl");
   });
 
+  it("normalizes a lowercase declension label from the API", async () => {
+    stubFetch(() =>
+      Response.json({
+        ok: true,
+        nominative: "pŭella",
+        genitive: "pŭellae",
+        declension: "ii",
+        definition: "girl",
+      }),
+    );
+    const noun = await fetchDailyNoun();
+    assert.equal(noun.declension, "II");
+  });
+
   it("returns a sentence when generate succeeds", async () => {
     stubFetch(() => Response.json(sentenceBody));
     const sentences = await generateSentences({ direction: "en-la", difficulty: "beginner" });
@@ -211,7 +225,7 @@ describe("generate and grade errors", () => {
     }) as typeof fetch;
     await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner", count: 6 }), (err: unknown) => {
       assert.ok(err instanceof ApiError);
-      assert.equal(err.message, "count must be an integer from 1 to 5.");
+      assert.equal(err.message, "count must be an integer from I to V.");
       return true;
     });
   });
