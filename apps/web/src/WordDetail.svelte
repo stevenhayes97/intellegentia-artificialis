@@ -3,6 +3,7 @@
   import { ApiError, fetchWord, type SenseNode, type WordPage } from "./api";
   import { formatConjugationRoman, formatDeclensionRoman } from "./speech-type";
   import PronunciationCadence from "./PronunciationCadence.svelte";
+  import { COMMON_GENDER_ADJECTIVE_NOTE, genderDisplayLabel, isCommonGender } from "./gender";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
 
   let { wordKey }: { wordKey: string } = $props();
@@ -81,10 +82,13 @@
       {/if}
       <p class="meta">
         {page.word.class}
-        {#if page.word.gender}· {page.word.gender}{/if}
+        {#if page.word.gender}· {genderDisplayLabel(page.word.gender)}{/if}
         {#if declensionRoman}· declension {declensionRoman}{/if}
         {#if conjugationRoman}· conjugation {conjugationRoman}{/if}
       </p>
+      {#if page.word.gender && isCommonGender(page.word.gender)}
+        <p class="gender-note">{COMMON_GENDER_ADJECTIVE_NOTE}</p>
+      {/if}
       {#if page.word.gloss}
         <p class="def">{page.word.gloss}</p>
       {/if}
@@ -261,6 +265,16 @@
 
   .meta {
     font-size: 0.95rem;
+  }
+
+  .gender-note {
+    margin: 0.45rem 0 0;
+    max-width: 32rem;
+    margin-inline: auto;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    text-align: center;
+    color: var(--muted);
   }
 
   .def {
