@@ -19,9 +19,9 @@ describe("pronunciation helpers", () => {
     ]);
   });
 
-  it("labels stressed syllable ordinals", () => {
-    assert.equal(stressSyllableLabel(2, 3), "2nd of 3");
-    assert.equal(stressSyllableLabel(4, 5), "4th of 5");
+  it("labels stressed syllable with Roman numerals", () => {
+    assert.equal(stressSyllableLabel(2, 3), "II of III");
+    assert.equal(stressSyllableLabel(4, 5), "IV of V");
     assert.equal(stressSyllableLabel(null, 3), null);
   });
 

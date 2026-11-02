@@ -1,4 +1,5 @@
 import type { DailyNoun, Declension } from "./word-of-the-day";
+import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 
 export type Direction = "en-la" | "la-en";
 export type Difficulty = "beginner" | "intermediate" | "advanced";
@@ -63,8 +64,7 @@ export type GradeResult = {
   motto: Motto | null;
 };
 
-const RATE_LIMIT_MESSAGE =
-  "Try again in 60 seconds, since you have reached your current cap.";
+const RATE_LIMIT_MESSAGE = `Try again in ${formatRomanNumeral(60)} seconds, since you have reached your current cap.`;
 
 const DIFFICULTIES = new Set<Difficulty>(["beginner", "intermediate", "advanced"]);
 const GRADINGS = new Set<Grading>(["literal", "loose"]);
@@ -203,7 +203,8 @@ const LIST_LABELS = {
 
 function requireCount(count: number | null | undefined): number {
   if (typeof count !== "number" || !Number.isInteger(count) || count < 1 || count > 5) {
-    throw new ApiError("count must be an integer from 1 to 5.");
+    const range = formatRomanRange(1, 5);
+    throw new ApiError(`count must be an integer from ${range ?? "I to V"}.`);
   }
   return count;
 }
@@ -230,9 +231,13 @@ function splitLabels(value: string): string[] {
 function optionalList(value: string[] | undefined, label: string): string[] | undefined {
   if (!value || value.length === 0) return undefined;
   const items = value.map((item) => item.trim()).filter((item) => item.length > 0);
-  if (items.length > LIST_LIMIT) throw new ApiError(`${label} can include at most ${LIST_LIMIT} entries.`);
+  if (items.length > LIST_LIMIT) {
+    const limit = formatRomanNumeral(LIST_LIMIT);
+    throw new ApiError(`${label} can include at most ${limit ?? String(LIST_LIMIT)} entries.`);
+  }
   if (items.some((item) => item.length > LIST_ITEM_LIMIT)) {
-    throw new ApiError(`${label} entries must be ${LIST_ITEM_LIMIT} characters or fewer.`);
+    const limit = formatRomanNumeral(LIST_ITEM_LIMIT);
+    throw new ApiError(`${label} entries must be ${limit ?? String(LIST_ITEM_LIMIT)} characters or fewer.`);
   }
   return items.length > 0 ? items : undefined;
 }
@@ -264,15 +269,23 @@ export function generateBody(request: SentenceRequest): Record<string, unknown> 
     difficulty: request.difficulty,
     count: request.count === undefined ? 3 : requireCount(request.count),
   };
-  const theme = optionalText(request.theme, TEXT_LIMITS.theme, "theme must be 160 characters or fewer.");
+  const theme = optionalText(
+    request.theme,
+    TEXT_LIMITS.theme,
+    `theme must be ${formatRomanNumeral(TEXT_LIMITS.theme)} characters or fewer.`,
+  );
   if (theme) body.theme = theme;
   const vocabulary = optionalText(
     request.vocabulary,
     TEXT_LIMITS.vocabulary,
-    "vocabulary must be 240 characters or fewer.",
+    `vocabulary must be ${formatRomanNumeral(TEXT_LIMITS.vocabulary)} characters or fewer.`,
   );
   if (vocabulary) body.vocabulary = vocabulary;
-  const notes = optionalText(request.notes, TEXT_LIMITS.notes, "notes must be 600 characters or fewer.");
+  const notes = optionalText(
+    request.notes,
+    TEXT_LIMITS.notes,
+    `notes must be ${formatRomanNumeral(TEXT_LIMITS.notes)} characters or fewer.`,
+  );
   if (notes) body.notes = notes;
 
   const partsOfSpeech = optionalList(request.partsOfSpeech, LIST_LABELS.partsOfSpeech);

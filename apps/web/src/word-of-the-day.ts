@@ -1,9 +1,9 @@
 export const DECLENSIONS = {
-  I: "First declension",
-  II: "Second declension",
-  III: "Third declension",
-  IV: "Fourth declension",
-  V: "Fifth declension",
+  I: "Declension I",
+  II: "Declension II",
+  III: "Declension III",
+  IV: "Declension IV",
+  V: "Declension V",
 } as const;
 
 export type Declension = keyof typeof DECLENSIONS;

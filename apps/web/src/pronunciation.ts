@@ -1,3 +1,5 @@
+import { formatRomanOfTotal } from "./roman.ts";
+
 export type PronunciationGuide = {
   headword: string;
   syllables: string;
@@ -26,9 +28,7 @@ export function syllableParts(syllables: string): string[][] {
 
 export function stressSyllableLabel(stress: number | null, count: number): string | null {
   if (stress == null) return null;
-  const ordinals = ["", "1st", "2nd", "3rd"];
-  const suffix = stress <= 3 ? ordinals[stress] : `${stress}th`;
-  return `${suffix} of ${count}`;
+  return formatRomanOfTotal(stress, count);
 }
 
 export type CadenceStep = {
