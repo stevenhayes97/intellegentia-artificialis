@@ -74,6 +74,31 @@ describe("detectLexicalHits", () => {
     assert.deepEqual(sing.latinLemmasInStudent, []);
   });
 
+  it("flags et vs enclitic -que for the boy and the girl", () => {
+    const hits = detectLexicalHits({
+      direction: "en-la",
+      sourceText: "The boy and the girl walk.",
+      studentTranslation: "Puer puellaque ambulant.",
+      referenceTranslation: "Puer et puella ambulant.",
+    });
+    const coord = hits.find((hit) => hit.set.id === "et-que");
+    assert.ok(coord);
+    assert.equal(coord.studentFits, true);
+    assert.equal(coord.alternativeToReference, true);
+    assert.deepEqual(coord.latinLemmasInStudent, ["que"]);
+    assert.deepEqual(coord.latinLemmasInReference, ["et"]);
+  });
+
+  it("does not treat usque as enclitic -que coordination", () => {
+    const hits = detectLexicalHits({
+      direction: "en-la",
+      sourceText: "The boy walks all the way.",
+      studentTranslation: "Puer usque ambulat.",
+      referenceTranslation: "Puer ambulat.",
+    });
+    assert.equal(hits.find((hit) => hit.set.id === "et-que"), undefined);
+  });
+
   it("does not treat destroy as a valid carpo gloss", () => {
     const hits = detectLexicalHits({
       direction: "la-en",
@@ -332,6 +357,65 @@ describe("applyLexicalFlexibility", () => {
     );
     assert.equal(result.verdict, "correct");
     assert.ok(result.nuanceNotes.some((note) => /both/i.test(note)));
+  });
+
+  it("accepts puellaque when the reference used et under literal grading", () => {
+    const result = applyLexicalFlexibility(
+      {
+        score: 6,
+        verdict: "partial",
+        correctedTranslation: "Puer et puella ambulant.",
+        feedback: "Use et, not enclitic -que.",
+        nuanceNotes: [],
+        errors: [
+          {
+            span: "puellaque",
+            issue: "the reference uses et for and",
+            fix: "et puella",
+          },
+        ],
+      },
+      {
+        direction: "en-la",
+        sourceText: "The boy and the girl walk.",
+        studentTranslation: "Puer puellaque ambulant.",
+        referenceTranslation: "Puer et puella ambulant.",
+        grading: "literal",
+      },
+    );
+    assert.equal(result.score, 10);
+    assert.equal(result.verdict, "correct");
+    assert.equal(result.errors.length, 0);
+    assert.equal(result.correctedTranslation, "Puer puellaque ambulant.");
+    assert.ok(result.nuanceNotes.some((note) => /et/i.test(note) && /que/i.test(note)));
+  });
+
+  it("accepts et when the reference used enclitic -que under loose grading", () => {
+    const result = applyLexicalFlexibility(
+      {
+        score: 5,
+        verdict: "partial",
+        correctedTranslation: "Puer puellaque ambulant.",
+        feedback: "Attach -que to the second noun.",
+        nuanceNotes: [],
+        errors: [
+          {
+            span: "et",
+            issue: "reference uses enclitic -que",
+            fix: "puellaque",
+          },
+        ],
+      },
+      {
+        direction: "en-la",
+        sourceText: "The boy and the girl walk.",
+        studentTranslation: "Puer et puella ambulant.",
+        referenceTranslation: "Puer puellaque ambulant.",
+        grading: "loose",
+      },
+    );
+    assert.equal(result.verdict, "correct");
+    assert.equal(result.errors.length, 0);
   });
 
   it("does not treat canto as a full match when grading is literal", () => {

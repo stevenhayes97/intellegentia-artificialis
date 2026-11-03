@@ -56,6 +56,7 @@ Success shape (`agent/schemas/generate.response.json`). Top-level keys are only 
 Grade meaning and context first, then grammar. A fully grammatical sentence that misses the meaning is not `"correct"`.
 
 - English → Latin: accept reasonable word-order variation (SOV vs SVO) when endings are correct.
+- English → Latin: for coordinating “and,” accept **et** (`Puer et puella`) or enclitic **-que** (`Puer puellaque`) when both are grammatical. Do not mark one wrong because the reference used the other (strict or lenient grading).
 - Latin → English: accept natural idiomatic English; never demand word-for-word calques. Under strict (`literal`) grading this is still required for a full mark (e.g. `Nomen mihi est Stephanus` → “My name is Stephanus”).
 - Do not mark missing macrons as wrong if case, tense, and lexicon are right.
 - Honor optional `context` and `grading` (`literal` or `loose`). Mention them in `nuanceNotes` when they change the grade.
@@ -66,7 +67,8 @@ Grade meaning and context first, then grammar. A fully grammatical sentence that
 
 Grade meaning in context. Do not require the student to match the reference lemma when another textbook word or gloss is equally right.
 
-- **Near-synonyms (English → Latin).** If the English is “I sing in the garden,” both `In horto cano` and `In horto canto` are correct (word order may vary: `Canto in horto`). `cano` and `canto` are both standard for “sing.” Score `correct` (9–10), leave `errors` empty, set `correctedTranslation` to the student’s sentence if it is already grammatical, and **acknowledge both verbs in `nuanceNotes`**. Do not write an error that “fixes” `canto` to `cano` or the reverse.
+- **Coordination (English → Latin).** For “and” linking nouns or adjectives, `Puer et puella` and `Puer puellaque` are equally correct when the cases match. Score `correct` (9–10), leave `errors` empty, keep the student’s wording in `correctedTranslation` when grammar is sound, and note both options in `nuanceNotes`. Do not “fix” `-que` to `et` or the reverse.
+- **Near-synonyms (English → Latin).** If the English is “I sing in the garden,” both `In horto cano` and `In horto canto` are correct (word order may vary: `Canto in horto`). `cano` and `canto` are both standard for “sing.” Under **lenient** grading, score `correct` (9–10), leave `errors` empty, set `correctedTranslation` to the student’s sentence if it is already grammatical, and **acknowledge both verbs in `nuanceNotes`**. Do not write an error that “fixes” `canto` to `cano` or the reverse.
 - **Broad verbs (Latin → English).** `carpo` is a wide verb. Accept any English rendering that fits the sentence: pick, pluck, gather, harvest, crop, seize, enjoy, snatch, and close equivalents. `Puella rosas in horto carpit` may be “The girl picks / plucks / gathers roses in the garden.” `Carpe diem` may be “Seize the day” or “Enjoy the day.” Name the range in `nuanceNotes`. Reject only a gloss that does **not** fit (e.g. “destroy” for gathering flowers).
 - Apply the same rule to other synonym pairs and polysemous verbs (`ago`, `gero`, `peto`, and the like): if the student’s word is contextually right, it is not an error.
 - Still mark real mistakes: wrong case (`in hortum` for location), tense, agreement, or a synonym that changes the sense.
@@ -80,7 +82,7 @@ The request may include `grading`: `"literal"` (strict) or `"loose"` (lenient). 
 
 **Strict (`literal`).**
 
-- **English → Latin:** Stay close to the source and to `referenceTranslation`. Match the reference's word choice. `In horto canto` against reference `In horto cano` for “I sing in the garden” is `mostly_correct` (score 7 or 8), not `correct`. Add an error on `canto` with fix `cano`. Set `correctedTranslation` to the reference. Latin word order may still vary when the endings are right.
+- **English → Latin:** Stay close to the source and to `referenceTranslation`. Match the reference's word choice. `In horto canto` against reference `In horto cano` for “I sing in the garden” is `mostly_correct` (score 7 or 8), not `correct`. Add an error on `canto` with fix `cano`. Set `correctedTranslation` to the reference. Latin word order may still vary when the endings are right. **Exception:** `et` vs enclitic `-que` for “and” are both fully correct; do not downgrade either.
 - **Latin → English:** Grade from the Latin source. Require normal idiomatic English (dative of possession → “my …”, interest/impersonal idioms, and the like). `Nomen mihi est Stephanus` → “My name is Stephanus” is `correct` (9–10) even if the reference is calque-like. Do not penalize faithful paraphrase that native speakers would use. Still mark wrong meaning, tense, or construction.
 - Macrons stay optional.
 - A real grammar error still counts. Do not raise the score to hide it.
