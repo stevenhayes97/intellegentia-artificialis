@@ -378,23 +378,29 @@ function readDailyNoun(value: unknown): DailyNoun | null {
   };
 }
 
-export async function generateSentences(request: SentenceRequest): Promise<Sentence[]> {
-  const body = generateBody(request);
-  const data = await postJson("/api/generate", body);
+/** Parses a successful `/api/generate` JSON body the way the Sentences UI does. */
+export function readGenerateApiResponse(data: unknown, requestedTheme = ""): Sentence[] {
   if (!isRecord(data) || data.workflow !== "generate" || !Array.isArray(data.sentences)) {
     throw new ApiError("The tutor API returned no sentence.");
   }
-  const requestedTheme = typeof body.theme === "string" ? body.theme : "";
+  const themeFallback = requestedTheme.trim();
   const sentences = data.sentences.flatMap((item) => {
     const sentence = readSentence(item);
     if (!sentence) return [];
-    if (!sentence.theme && requestedTheme) sentence.theme = requestedTheme;
+    if (!sentence.theme && themeFallback) sentence.theme = themeFallback;
     return [sentence];
   });
   if (sentences.length === 0) {
     throw new ApiError("The tutor API returned no sentence.");
   }
   return sentences;
+}
+
+export async function generateSentences(request: SentenceRequest): Promise<Sentence[]> {
+  const body = generateBody(request);
+  const data = await postJson("/api/generate", body);
+  const requestedTheme = typeof body.theme === "string" ? body.theme : "";
+  return readGenerateApiResponse(data, requestedTheme);
 }
 
 export async function gradeTranslation(input: {

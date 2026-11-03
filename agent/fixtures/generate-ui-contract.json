@@ -1,0 +1,29 @@
+{
+  "description": "Golden generate payload: Magister success the API normalizes and the Sentences UI must accept.",
+  "request": {
+    "direction": "en-la",
+    "difficulty": "beginner",
+    "count": 1,
+    "theme": "daily life on the farm"
+  },
+  "magisterSuccess": {
+    "ok": true,
+    "workflow": "generate",
+    "sentences": [
+      {
+        "id": "sent_ui_contract_01",
+        "sourceLanguage": "en",
+        "targetLanguage": "la",
+        "difficulty": "beginner",
+        "theme": "daily life on the farm",
+        "sourceText": "The farmer walks in the field.",
+        "hints": [
+          "agricola — nominative subject",
+          "in + ablative for location",
+          "ambulare — present indicative"
+        ],
+        "referenceTranslation": "Agricola in agro ambulat."
+      }
+    ]
+  }
+}

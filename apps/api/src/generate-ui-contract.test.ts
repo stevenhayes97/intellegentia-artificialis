@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import type { AddressInfo } from "node:net";
+import type { Server } from "node:http";
+import { after, before, describe, it } from "node:test";
+import {
+  generateUiContractApiResponse,
+  generateUiContractRequestBody,
+  loadGenerateUiContractFixture,
+} from "../../../agent/fixtures/generate-ui-contract.ts";
+import { createApp } from "./app.ts";
+import { validateGeneratedSentences } from "./generate-context.ts";
+import { magisterTestHooks } from "./magister.ts";
+
+describe("POST /api/generate UI contract (stubbed Magister)", () => {
+  let server: Server;
+  let base: string;
+  const fixture = loadGenerateUiContractFixture();
+
+  before(async () => {
+    process.env.MAGISTER_AUDIT = "0";
+    server = createApp().listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const { port } = server.address() as AddressInfo;
+    base = `http://127.0.0.1:${port}`;
+  });
+
+  after(async () => {
+    magisterTestHooks.askMagisterOverride = undefined;
+    delete process.env.MAGISTER_AUDIT;
+    server.close();
+    await once(server, "close");
+  });
+
+  it("returns a sentence payload the web app can load", async () => {
+    magisterTestHooks.askMagisterOverride = async () => fixture.magisterSuccess;
+
+    const res = await fetch(`${base}/api/generate`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": "203.0.113.77",
+      },
+      body: JSON.stringify(generateUiContractRequestBody(fixture)),
+    });
+
+    assert.equal(res.status, 200);
+    const data = (await res.json()) as Record<string, unknown>;
+    assert.equal(data.ok, true);
+    assert.equal(data.workflow, "generate");
+    assert.ok(Array.isArray(data.sentences));
+    const sentences = data.sentences as Array<Record<string, unknown>>;
+    assert.ok(sentences.length >= 1);
+
+    const first = sentences[0];
+    assert.equal(typeof first.id, "string");
+    assert.ok(String(first.id).startsWith("sent_"));
+    assert.equal(first.sourceLanguage, "en");
+    assert.equal(first.targetLanguage, "la");
+    assert.equal(first.difficulty, "beginner");
+    assert.equal(first.sourceText, fixture.magisterSuccess.sentences[0].sourceText);
+    assert.equal(first.referenceTranslation, fixture.magisterSuccess.sentences[0].referenceTranslation);
+    assert.ok(Array.isArray(first.hints));
+    assert.ok((first.hints as string[]).length > 0);
+
+    assert.deepEqual(
+      validateGeneratedSentences(
+        sentences.map((sentence) => ({
+          id: String(sentence.id),
+          sourceLanguage: sentence.sourceLanguage as "en" | "la",
+          sourceText: String(sentence.sourceText),
+          referenceTranslation: String(sentence.referenceTranslation),
+        })),
+      ),
+      [],
+    );
+  });
+
+  it("matches the golden HTTP envelope shape", async () => {
+    magisterTestHooks.askMagisterOverride = async () => fixture.magisterSuccess;
+
+    const res = await fetch(`${base}/api/generate`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": "203.0.113.78",
+      },
+      body: JSON.stringify(generateUiContractRequestBody(fixture)),
+    });
+
+    const data = await res.json();
+    const golden = generateUiContractApiResponse(fixture);
+    assert.equal(data.workflow, golden.workflow);
+    assert.equal(
+      (data as { sentences: Array<{ sourceText: string }> }).sentences[0]?.sourceText,
+      (golden.sentences as Array<{ sourceText: string }>)[0]?.sourceText,
+    );
+  });
+});
