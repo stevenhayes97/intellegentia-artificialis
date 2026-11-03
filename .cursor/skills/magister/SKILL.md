@@ -1,13 +1,13 @@
 ---
 name: magister
-description: Magister generate/grade JSON contract for the Latin tutor test path. Use only when the entire user message is one JSON object with workflow "generate" or "grade". Do not use for ordinary coding, reviews, or prose questions.
+description: Magister generate/grade JSON contract for the Latin tutor test path. Use when the user message starts with a JSON object with workflow "generate" or "grade" (optional Magister contract line after). Do not use for ordinary coding, reviews, or prose questions.
 ---
 
 # Magister
 
-This skill is the test/API contract, not the default chat persona. Use it only when the entire user message is one JSON object with `workflow` `"generate"` or `"grade"`. Otherwise stay a normal coding agent and reply in prose.
+This skill is the test/API contract, not the default chat persona. Use it when the user message **starts with** a JSON object with `workflow` `"generate"` or `"grade"` (the API may append a Magister contract reminder after the JSON). Otherwise stay a normal coding agent and reply in prose.
 
-On that JSON turn, reply with **one JSON object** that matches the schema exactly. No markdown fences. No extra keys (`text`, `correct`, `category`, `severity`, `message` are not valid).
+On that turn, your **first and only** reply is **one JSON object** that matches the schema exactly. No preamble or plan to read files first. No markdown fences. No extra keys (`text`, `correct`, `category`, `severity`, `message` are not valid).
 
 ## Generate
 

@@ -1,8 +1,9 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
+import { extractJsonObject, magisterUserMessage } from "../apps/api/src/magister.ts";
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const tutorRoot = join(dirname(fileURLToPath(import.meta.url)), "../apps/api/tutor");
 
 if (!process.env.CURSOR_API_KEY) {
   console.error("Set CURSOR_API_KEY before running this example.");
@@ -14,20 +15,19 @@ const agentOptions: AgentOptions = {
   model: { id: "grok-4.7" },
   tools: [],
   local: {
-    cwd: repoRoot,
+    cwd: tutorRoot,
     settingSources: ["project"],
   },
 };
 
 function parseJson(text: string | undefined): unknown {
   if (!text) throw new Error("agent returned no text");
-  const trimmed = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-  return JSON.parse(trimmed);
+  return JSON.parse(extractJsonObject(text));
 }
 
 async function run(prompt: unknown) {
   try {
-    const result = await Agent.prompt(JSON.stringify(prompt), agentOptions);
+    const result = await Agent.prompt(magisterUserMessage(prompt), agentOptions);
     if (result.status === "error") {
       console.error("run failed:", result.id, result.error);
       process.exit(2);
