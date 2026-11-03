@@ -142,6 +142,23 @@ describe("generate prompt", () => {
     assert.equal(sentences[1]?.targetLanguage, "la");
   });
 
+  it("accepts common alternate field names on each sentence", () => {
+    const sentences = readGeneratedSentences(
+      {
+        sentences: [
+          {
+            sentence: "Puella in horto ambulat.",
+            targetText: "The girl walks in the garden.",
+          },
+        ],
+      },
+      { direction: "la-en", difficulty: "beginner", count: 1 },
+    );
+    assert.equal(sentences.length, 1);
+    assert.equal(sentences[0]?.sourceText, "Puella in horto ambulat.");
+    assert.equal(sentences[0]?.referenceTranslation, "The girl walks in the garden.");
+  });
+
   it("skips a sentence that has no translation", () => {
     const sentences = readGeneratedSentences(
       {

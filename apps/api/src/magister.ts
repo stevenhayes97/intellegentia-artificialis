@@ -371,8 +371,13 @@ function normalizeSentence(
 ): Sentence | null {
   const rec = asRecord(item);
   if (!rec) return null;
-  const sourceText = asString(rec.sourceText) || asString(rec.text);
-  const referenceTranslation = asString(rec.referenceTranslation) || asString(rec.translation);
+  const sourceText =
+    asString(rec.sourceText) || asString(rec.text) || asString(rec.sentence);
+  const referenceTranslation =
+    asString(rec.referenceTranslation) ||
+    asString(rec.translation) ||
+    asString(rec.targetText) ||
+    asString(rec.target);
   if (!sourceText || !referenceTranslation) return null;
 
   let hints: string[] = [];
@@ -414,6 +419,26 @@ export function generatePrompt(
   if (input.vocabulary) prompt.vocabulary = input.vocabulary;
   if (input.notes) prompt.notes = input.notes;
   return prompt;
+}
+
+export function generateInputFromRequest(request: Record<string, unknown>): GenerateInput {
+  const source = asString(request.sourceLanguage);
+  const direction: Direction = source === "la" ? "la-en" : "en-la";
+  const difficultyRaw = asString(request.difficulty);
+  const difficulty: Difficulty =
+    difficultyRaw === "intermediate" || difficultyRaw === "advanced"
+      ? difficultyRaw
+      : "beginner";
+  const countRaw = Number(request.count);
+  const count =
+    Number.isInteger(countRaw) && countRaw >= 1 && countRaw <= 5 ? countRaw : undefined;
+  const theme = asString(request.theme);
+  return {
+    direction,
+    difficulty,
+    ...(count !== undefined ? { count } : {}),
+    ...(theme ? { theme } : {}),
+  };
 }
 
 function summarizeGeneratePayload(raw: unknown): Record<string, string | number | boolean | null> {
@@ -581,6 +606,7 @@ const GENERATE_LATIN_VALIDATION_ATTEMPTS = 3;
 
 export async function generateSentences(input: GenerateInput): Promise<Sentence[]> {
   let validationFeedback: string | undefined;
+  let parsedAnySentences = false;
   for (let attempt = 0; attempt < GENERATE_LATIN_VALIDATION_ATTEMPTS; attempt += 1) {
     magisterLog("generate.validation_attempt", {
       attempt,
@@ -599,15 +625,22 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
         ...summarizeGeneratePayload(raw),
         ...formatAgentResponseForLog(JSON.stringify(raw)),
       });
-      fail("Generate response was missing the sentence.");
+      validationFeedback =
+        "Generate JSON must include a sentences array; each item needs non-empty sourceText and referenceTranslation.";
+      continue;
     }
+    parsedAnySentences = true;
     const issues = validateGeneratedSentences(sentences);
     if (issues.length === 0) {
       return sentences;
     }
     validationFeedback = formatLatinValidationFeedback(issues);
   }
-  fail("Generated Latin did not match the dictionary inflection tables.");
+  fail(
+    parsedAnySentences
+      ? "Generated Latin did not match the dictionary inflection tables."
+      : "Generate response was missing the sentence.",
+  );
 }
 
 export type GradeInput = {
