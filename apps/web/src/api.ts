@@ -1,4 +1,5 @@
 import type { DailyNoun, Declension } from "./word-of-the-day";
+import { mergePracticePassage } from "./passage.ts";
 import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 
 export type Direction = "en-la" | "la-en";
@@ -417,7 +418,7 @@ export function readGenerateApiResponse(data: unknown, requestedTheme = ""): Sen
   if (sentences.length === 0) {
     throw new ApiError("The tutor API returned no sentence.");
   }
-  return sentences;
+  return mergePracticePassage(sentences);
 }
 
 export async function generateSentences(request: SentenceRequest): Promise<Sentence[]> {

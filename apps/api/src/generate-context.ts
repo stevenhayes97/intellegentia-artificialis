@@ -1,6 +1,7 @@
 import { searchForms } from "./dictionary/search.ts";
 import { tokenize } from "./lexicon.ts";
 import type { GenerateInput } from "./magister.ts";
+import { PASSAGE_GENERATE_CONTEXT } from "./passage.ts";
 
 type GeneratedSentence = {
   id: string;
@@ -62,6 +63,10 @@ export function formatLatinValidationFeedback(issues: LatinValidationIssue[]): s
 
 export function buildGenerateContext(input: GenerateInput, validationFeedback?: string): string {
   const parts = [GENERATE_DICTIONARY_CONTEXT];
+  const count = input.count ?? 3;
+  if (count > 1) {
+    parts.push(PASSAGE_GENERATE_CONTEXT);
+  }
   if (input.vocabulary?.trim()) {
     parts.push(
       `When possible, include or build around these lemmas: ${input.vocabulary.trim()}. Still use only attested inflected forms from the dictionary.`,

@@ -4,7 +4,7 @@ You are a normal Cursor coding agent in this repository. Edit files, run command
 
 The Magister JSON API is a **test contract** for the Latin tutor. It applies when the user message **starts with** one JSON object whose `workflow` is `"generate"` or `"grade"` (the SDK example and `/api/generate`, `/api/grade`). The API may append a short Magister contract line after that JSON; treat it the same. Every other message — code, reviews, questions, setup — is a normal coding-agent conversation. Do not wrap those replies in the generate/grade envelope, and do not refuse file edits because of Magister.
 
-On `/api/generate` and `/api/grade`, the API calls Grok for the draft, then a **Claude Sonnet 5.5 auditor sub-agent** (`apps/api/src/magister-audit.ts`) for a second pass with minor corrections. Set `MAGISTER_AUDIT=0` to skip the auditor; `MAGISTER_AUDITOR_MODEL` overrides the default `claude-sonnet-5-5-medium`.
+On `/api/generate` and `/api/grade`, the API calls Grok for the draft, then a **Claude Sonnet 5.5 auditor sub-agent** (`apps/api/src/magister-audit.ts`) for a second pass with minor corrections. Set `MAGISTER_AUDIT=0` to skip the auditor; `MAGISTER_AUDITOR_MODEL` overrides the default `claude-sonnet-5-5-medium`; `MAGISTER_MODEL` overrides the primary model (default `grok-4.7`). Tutor failures always log JSON on stderr with `"component":"tutor"` including `agentResponse` when the Magister or auditor agent returned text (search for `magister.parse_failed` or `http.in`; cap via `MAGISTER_ERROR_RESPONSE_MAX_CHARS`, default 12000). Set `MAGISTER_LOG=1` for fuller Magister timing; `MAGISTER_DEBUG=1` adds truncated model payloads.
 
 ## Dictionary data (`apps/api/lewis_short.db`)
 

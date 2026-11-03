@@ -12,7 +12,7 @@
     type Sentence,
     type Verdict,
   } from "./api";
-  import { formatRomanNumeral, formatRomanOfTotal, formatRomanRange } from "./roman.ts";
+  import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 
   const SENTENCE_COUNT_OPTIONS = [1, 2, 3, 4, 5] as const;
 
@@ -70,14 +70,13 @@
   let tenses = $state("");
   let notes = $state("");
   let batch = $state<Batch | null>(null);
-  let index = $state(0);
   let status = $state("Set the language and difficulty, then ask for a sentence.");
   let error = $state("");
   let busy = $state(false);
   let translationEl = $state<HTMLTextAreaElement | undefined>();
   let practiceEl = $state<HTMLElement | undefined>();
 
-  let active = $derived(batch?.items[index] ?? null);
+  let active = $derived(batch?.items[0] ?? null);
   let canGrade = $derived(active !== null && !busy);
   let generatingSentence = $derived(busy && batch === null);
   let pendingDirection = $derived<Direction>(sourceLanguage === "en" ? "en-la" : "la-en");
@@ -97,17 +96,9 @@
     return "nudge";
   }
 
-  function sentenceProgress(currentIndex: number, total: number): string {
-    const progress = formatRomanOfTotal(currentIndex + 1, total);
-    return progress ? `Sentence ${progress}.` : "Sentence progress unavailable.";
-  }
-
   function practiceStatus(): string {
     if (!batch) return "Ask for a sentence to try again.";
-    if (batch.items.length > 1) {
-      return `${sentenceProgress(index, batch.items.length)} Translate it, then grade it.`;
-    }
-    return "Translate the sentence, then grade it.";
+    return "Translate the passage, then grade it.";
   }
 
   async function requestSentence(event: SubmitEvent) {
@@ -134,7 +125,6 @@
     }
 
     batch = null;
-    index = 0;
     busy = true;
     status = request.count !== undefined && request.count > 1 ? "Asking for sentences…" : "Asking for a sentence…";
     await tick();
@@ -152,7 +142,6 @@
           submitted: false,
         })),
       };
-      index = 0;
       status = practiceStatus();
       await tick();
       practiceEl?.scrollIntoView({ block: "center" });
@@ -165,20 +154,9 @@
     }
   }
 
-  async function move(nextIndex: number) {
-    if (!batch || busy) return;
-    if (nextIndex < 0 || nextIndex >= batch.items.length) return;
-    index = nextIndex;
-    error = "";
-    status = practiceStatus();
-    await tick();
-    translationEl?.focus();
-  }
-
   async function submitGrade() {
-    const current = batch?.items[index];
+    const current = batch?.items[0];
     if (!batch || !current || busy) return;
-    const at = index;
     error = "";
     current.submitted = true;
     busy = true;
@@ -193,14 +171,10 @@
         referenceTranslation: current.sentence.referenceTranslation,
         studentTranslation: current.translation,
       });
-      const item = batch.items[at];
-      if (item) item.grade = grade;
-      status =
-        batch.items.length > 1
-          ? "Edit the translation and grade again, open another sentence, or ask for a new set."
-          : "Edit the translation and grade again, or ask for a new sentence.";
+      if (current) current.grade = grade;
+      status = "Edit the translation and grade again, or ask for a new passage.";
     } catch (err) {
-      const item = batch.items[at];
+      const item = batch.items[0];
       if (item) item.grade = null;
       status = "Your translation is still here. Grade again when you are ready.";
       error = err instanceof Error ? err.message : "Could not grade the translation.";
@@ -311,7 +285,7 @@
         {/each}
       </select>
       <p class="hint" id="count-hint">
-        <span class="numeral">{formatRomanRange(1, 5) ?? "I to V"}</span>. You translate them one at a time.
+        <span class="numeral">{formatRomanRange(1, 5) ?? "I to V"}</span>. They form one connected passage to translate.
       </p>
     </div>
 
@@ -412,25 +386,8 @@
       </div>
     </article>
   {:else if batch}
-    {@const item = batch.items[index]}
+    {@const item = batch.items[0]}
     {#if item}
-    {#if batch.items.length > 1}
-      <div class="pager">
-        <button class="secondary" type="button" onclick={() => move(index - 1)} disabled={busy || index === 0}>
-          Previous
-        </button>
-        <p>Sentence <span class="numeral">{formatRomanOfTotal(index + 1, batch.items.length) ?? "—"}</span></p>
-        <button
-          class="secondary"
-          type="button"
-          onclick={() => move(index + 1)}
-          disabled={busy || index === batch.items.length - 1}
-        >
-          Next
-        </button>
-      </div>
-    {/if}
-
     <article class="sentence" bind:this={practiceEl}>
       <p class="kicker">
         {DIRECTION_LABEL[batch.direction]} · {titleCase(batch.difficulty)} · {GRADING_LABEL[grading]}
@@ -461,11 +418,11 @@
       bind:this={translationEl}
       value={item.translation}
       oninput={(event) => {
-        const current = batch?.items[index];
+        const current = batch?.items[0];
         if (current) current.translation = event.currentTarget.value;
       }}
       disabled={busy}
-      rows="5"
+      rows={sentenceCount !== null && sentenceCount > 2 ? 8 : 5}
       spellcheck={item.sentence.targetLanguage === "en"}
       placeholder={item.sentence.targetLanguage === "la"
         ? "Write the Latin here. Macrons are optional."
@@ -491,14 +448,11 @@
         <p class="nudge">{item.grade.feedback}</p>
       {:else}
         <p class="score {tone(item.grade.verdict)}">
-          <span class="numeral"
-            >{formatRomanNumeral(item.grade.score) ?? "—"} / {formatRomanNumeral(10) ?? "X"}</span
-          >
-          · {VERDICT_LABEL[item.grade.verdict]}
+          {item.grade.score} / 10 · {VERDICT_LABEL[item.grade.verdict]}
         </p>
         <p>{item.grade.feedback}</p>
         {#if item.grade.correctedTranslation}
-          <p><strong>Correction:</strong> {item.grade.correctedTranslation}</p>
+          <p><strong>Answer:</strong> {item.grade.correctedTranslation}</p>
         {/if}
         {#if item.grade.errors.length > 0}
           <p><strong>Issues</strong></p>
@@ -859,20 +813,6 @@
     letter-spacing: 0.08em;
     text-align: center;
     color: var(--accent);
-  }
-
-  .pager {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
-  }
-
-  .pager p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.95rem;
   }
 
   .status {

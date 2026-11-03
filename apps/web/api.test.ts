@@ -166,7 +166,7 @@ describe("generate and grade errors", () => {
     assert.equal(sentences[0]?.referenceTranslation, "Agricola ambulat.");
   });
 
-  it("sends the menu fields and keeps every sentence in the set", async () => {
+  it("sends the menu fields and merges multi-sentence responses into one passage", async () => {
     let body: unknown;
     globalThis.fetch = (async (_url: string, init?: RequestInit) => {
       body = JSON.parse(String(init?.body));
@@ -208,10 +208,10 @@ describe("generate and grade errors", () => {
       constructions: ["purpose clause"],
       tenses: ["present", "imperfect"],
     });
-    assert.equal(sentences.length, 2);
+    assert.equal(sentences.length, 1);
     assert.equal(sentences[0]?.theme, "the farm");
-    assert.equal(sentences[1]?.theme, "the farm");
-    assert.equal(sentences[1]?.sourceText, "The sailor sails.");
+    assert.equal(sentences[0]?.sourceText, "The farmer walks. The sailor sails.");
+    assert.equal(sentences[0]?.referenceTranslation, "Agricola ambulat. Nauta navigat.");
   });
 
   it("leaves a blank theme off the request", () => {
