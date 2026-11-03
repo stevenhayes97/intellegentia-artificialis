@@ -25,6 +25,8 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 - **api** `MAGISTER_MODEL` — optional primary Cursor model (default `grok-4.7`)
 - **web** `API_URL` — the API service’s public host
 
+`WEB_ORIGIN` is the **page** you open in the browser (the web app), not the API hostname. If the UI is at `https://intellegentiaartificialis.ai` and `API_URL` is `https://intellegentiaartificialis.dev`, set `WEB_ORIGIN=https://intellegentiaartificialis.ai` on **api** (or comma-separate both site URLs if you use more than one).
+
 `PORT` comes from Railway. Apply the file with `railway config plan` and then `railway config apply` when the CLI is linked to the project.
 
 ## Run the API and UI
