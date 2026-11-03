@@ -168,6 +168,11 @@
     {/if}
   </div>
 
+  <blockquote class="augustine" lang="la" cite="https://www.thelatinlibrary.com/augustine/confessiones1.shtml">
+    <p>Fecisti nos ad te, et inquietum est cor nostrum, donec requiescat in te.</p>
+    <footer>— Augustinus, <cite>Confessiones</cite> I.1</footer>
+  </blockquote>
+
   <p class="credit">
     Photograph: St. Peter's Basilica,
     <a href="https://commons.wikimedia.org/wiki/File:Basilica_Sancti_Petri_blue_hour.jpg">Jebulon</a>
@@ -204,6 +209,7 @@
 
   .where,
   .credit,
+  .augustine footer,
   h1 span,
   h2,
   .gloss,
@@ -355,6 +361,35 @@
   .empty {
     margin: 0;
     line-height: 1.45;
+  }
+
+  .augustine {
+    margin: 2rem 0 0;
+    padding: 0;
+    border: 0;
+    text-align: center;
+  }
+
+  .augustine p {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 1.05rem;
+    line-height: 1.55;
+    letter-spacing: 0.03em;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .augustine footer {
+    margin: 0.65rem 0 0;
+    font-family: var(--text);
+    font-size: 0.85rem;
+    font-style: normal;
+    letter-spacing: 0.04em;
+  }
+
+  .augustine cite {
+    font-style: italic;
   }
 
   input:focus-visible,
