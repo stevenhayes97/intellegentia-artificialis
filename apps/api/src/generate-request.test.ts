@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { parseGenerateBody } from "./generate-request.ts";
 import { GENERATE_DICTIONARY_CONTEXT } from "./generate-context.ts";
+import { PASSAGE_GENERATE_CONTEXT } from "./passage.ts";
 import { generatePrompt, readGeneratedSentences } from "./magister.ts";
 
 describe("parseGenerateBody", () => {
@@ -110,6 +111,11 @@ describe("generate prompt", () => {
     assert.equal("theme" in prompt, false);
     assert.equal(prompt.sourceLanguage, "en");
     assert.equal(prompt.count, 1);
+  });
+
+  it("asks for a connected passage when count is greater than 1", () => {
+    const prompt = generatePrompt({ direction: "en-la", difficulty: "beginner", count: 3 });
+    assert.ok(String(prompt.context).includes(PASSAGE_GENERATE_CONTEXT));
   });
 
   it("keeps a model theme and falls back to the requested theme", () => {

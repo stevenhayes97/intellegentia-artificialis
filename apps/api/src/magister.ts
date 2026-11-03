@@ -9,6 +9,7 @@ import {
   formatLatinValidationFeedback,
   validateGeneratedSentences,
 } from "./generate-context.ts";
+import { mergeGeneratedPassage } from "./passage.ts";
 import {
   formatAgentResponseForLog,
   magisterLog,
@@ -632,7 +633,7 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
     parsedAnySentences = true;
     const issues = validateGeneratedSentences(sentences);
     if (issues.length === 0) {
-      return sentences;
+      return mergeGeneratedPassage(sentences);
     }
     validationFeedback = formatLatinValidationFeedback(issues);
   }
