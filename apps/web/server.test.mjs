@@ -54,12 +54,12 @@ describe("web server", () => {
     assert.deepEqual(await res.json(), { ok: true });
   });
 
-  it("injects API_URL without letting the value break out of the script", async () => {
+  it("injects a same-origin API_URL for the browser", async () => {
     const res = await fetch(`${base}/config.js`);
     assert.equal(res.status, 200);
     assert.match(res.headers.get("content-type") ?? "", /javascript/);
     assert.equal(res.headers.get("cache-control"), "no-store");
-    assert.equal(await res.text(), `window.API_URL = ${JSON.stringify(apiUrl)};\n`);
+    assert.equal(await res.text(), `window.API_URL = "";\n`);
   });
 
   it("serves robots.txt as plain text", async () => {
@@ -101,7 +101,7 @@ describe("web server", () => {
     assert.equal(res.status, 404);
   });
 
-  it("rejects methods other than GET and HEAD", async () => {
+  it("rejects POST to non-API routes", async () => {
     const res = await fetch(`${base}/`, { method: "POST" });
     assert.equal(res.status, 405);
   });

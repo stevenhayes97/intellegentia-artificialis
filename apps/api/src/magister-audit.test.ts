@@ -58,15 +58,60 @@ describe("auditMagisterDraft", () => {
   });
 
   it("uses the auditor override hook when set", async () => {
-    const draft = { ok: true, workflow: "generate", sentences: [{ id: "sent_a" }] };
-    const corrected = { ok: true, workflow: "generate", sentences: [{ id: "sent_a", fixed: true }] };
+    const draft = {
+      ok: true,
+      workflow: "generate",
+      sentences: [
+        {
+          id: "sent_a",
+          sourceText: "The farmer walks.",
+          referenceTranslation: "Agricola ambulat.",
+        },
+      ],
+    };
+    const corrected = {
+      ok: true,
+      workflow: "generate",
+      sentences: [
+        {
+          id: "sent_a",
+          sourceText: "The farmer walks quickly.",
+          referenceTranslation: "Agricola celeriter ambulat.",
+        },
+      ],
+    };
     magisterAuditTestHooks.askAuditorOverride = async () => corrected;
     const result = await auditMagisterDraft({
       targetWorkflow: "generate",
-      request: { workflow: "generate" },
+      request: { workflow: "generate", sourceLanguage: "en", count: 1, difficulty: "beginner" },
       draft,
     });
     assert.deepEqual(result, corrected);
+  });
+
+  it("falls back to the draft when the auditor strips sentence fields", async () => {
+    const draft = {
+      ok: true,
+      workflow: "generate",
+      sentences: [
+        {
+          id: "sent_a",
+          sourceText: "The farmer walks.",
+          referenceTranslation: "Agricola ambulat.",
+        },
+      ],
+    };
+    magisterAuditTestHooks.askAuditorOverride = async () => ({
+      ok: true,
+      workflow: "generate",
+      sentences: [{ id: "sent_a", fixed: true }],
+    });
+    const result = await auditMagisterDraft({
+      targetWorkflow: "generate",
+      request: { workflow: "generate", sourceLanguage: "en", count: 1, difficulty: "beginner" },
+      draft,
+    });
+    assert.deepEqual(result, draft);
   });
 
   it("defaults to Claude Sonnet 5.5 medium", () => {
