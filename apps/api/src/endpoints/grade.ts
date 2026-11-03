@@ -1,4 +1,5 @@
 import type { RequestHandler } from "express";
+import { magisterLog, magisterTimed } from "../magister-log.ts";
 import { gradeTranslation, readGrading, type Difficulty, type Direction } from "../magister.ts";
 import { DIFFICULTIES, DIRECTIONS, sendError } from "../validate.ts";
 
@@ -31,16 +32,33 @@ export const grade: RequestHandler = async (req, res) => {
   }
 
   try {
-    const result = await gradeTranslation({
-      direction,
-      difficulty: difficulty && DIFFICULTIES.has(difficulty) ? difficulty : undefined,
-      sourceText,
-      studentTranslation,
-      referenceTranslation,
-      grading,
-    });
+    const result = await magisterTimed(
+      "http.grade",
+      {
+        direction,
+        difficulty: difficulty && DIFFICULTIES.has(difficulty) ? difficulty : undefined,
+        grading,
+        sourceChars: sourceText.length,
+        studentChars: studentTranslation.length,
+      },
+      () =>
+        gradeTranslation({
+          direction,
+          difficulty: difficulty && DIFFICULTIES.has(difficulty) ? difficulty : undefined,
+          sourceText,
+          studentTranslation,
+          referenceTranslation,
+          grading,
+        }),
+    );
+    magisterLog("http.grade.response", { verdict: result.verdict, score: result.score });
     res.json(result);
   } catch (err) {
+    magisterLog("http.grade.failed", {
+      message: err instanceof Error ? err.message : String(err),
+      status:
+        err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : 500,
+    });
     sendError(res, err);
   }
 };

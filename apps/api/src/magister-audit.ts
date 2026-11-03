@@ -1,6 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
+import { magisterLog, magisterTimed } from "./magister-log.ts";
 import { coerceMagisterReply, extractJsonObject } from "./magister.ts";
 
 const tutorRoot = join(dirname(fileURLToPath(import.meta.url)), "../../tutor");
@@ -82,23 +83,40 @@ function parseModelJson(text: string | undefined): unknown {
 }
 
 async function runAuditorAgent(message: string): Promise<string> {
-  let result;
-  try {
-    result = await Agent.prompt(message, auditorAgentOptions());
-  } catch (err) {
-    if (err instanceof CursorAgentError) {
-      throw Object.assign(new Error(err.message), { status: err.isRetryable ? 503 : 502 });
+  const model = auditorModelId();
+  return magisterTimed("cursor_agent", { model, role: "auditor" }, async () => {
+    let result;
+    try {
+      result = await Agent.prompt(message, auditorAgentOptions());
+    } catch (err) {
+      if (err instanceof CursorAgentError) {
+        magisterLog("cursor_agent.cursor_error", {
+          model,
+          role: "auditor",
+          retryable: err.isRetryable,
+          message: err.message,
+        });
+        throw Object.assign(new Error(err.message), { status: err.isRetryable ? 503 : 502 });
+      }
+      throw err;
     }
-    throw err;
-  }
 
-  if (result.status === "error") {
-    throw Object.assign(new Error(result.error?.message ?? "Auditor agent run failed."), {
-      status: 502,
+    if (result.status === "error") {
+      const message = result.error?.message ?? "Auditor agent run failed.";
+      magisterLog("cursor_agent.run_error", { model, role: "auditor", runId: result.id, message });
+      throw Object.assign(new Error(message), {
+        status: 502,
+      });
+    }
+
+    magisterLog("cursor_agent.run_meta", {
+      model,
+      role: "auditor",
+      runId: result.id,
+      resultChars: (result.result ?? "").length,
     });
-  }
-
-  return result.result ?? "";
+    return result.result ?? "";
+  });
 }
 
 function draftIsSuccess(draft: unknown): boolean {
@@ -113,6 +131,10 @@ function draftIsSuccess(draft: unknown): boolean {
  */
 export async function auditMagisterDraft(input: MagisterAuditInput): Promise<unknown> {
   if (!magisterAuditEnabled() || !draftIsSuccess(input.draft)) {
+    magisterLog("magister_audit.skipped", {
+      workflow: input.targetWorkflow,
+      reason: !magisterAuditEnabled() ? "disabled" : "draft_not_success",
+    });
     return input.draft;
   }
 
@@ -124,8 +146,10 @@ export async function auditMagisterDraft(input: MagisterAuditInput): Promise<unk
   const message = buildAuditorMessage(input);
   const retryMessage = `${message}\n\nYour previous reply was not valid Magister JSON. Reply with ONLY the corrected success JSON object.`;
 
-  for (const body of [message, retryMessage]) {
+  for (let tryIndex = 0; tryIndex < 2; tryIndex += 1) {
+    const body = tryIndex === 0 ? message : retryMessage;
     try {
+      magisterLog("magister_audit.try", { workflow: input.targetWorkflow, tryIndex });
       const text = await runAuditorAgent(body);
       if (process.env.MAGISTER_AUDIT_DEBUG === "1") {
         console.error("magister audit raw:", JSON.stringify(text.slice(0, 400)));
@@ -147,6 +171,7 @@ export async function auditMagisterDraft(input: MagisterAuditInput): Promise<unk
     }
   }
 
+  magisterLog("magister_audit.fallback", { workflow: input.targetWorkflow, reason: "invalid_auditor_json" });
   return input.draft;
 }
 

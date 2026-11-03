@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import { parseGenerateBody } from "../generate-request.ts";
+import { magisterLog, magisterTimed } from "../magister-log.ts";
 import { generateSentences } from "../magister.ts";
 import { sendError } from "../validate.ts";
 
@@ -14,9 +15,23 @@ export const generate: RequestHandler = async (req, res) => {
   }
 
   try {
-    const sentences = await generateSentences(parsed.value);
+    const sentences = await magisterTimed(
+      "http.generate",
+      {
+        direction: parsed.value.direction,
+        difficulty: parsed.value.difficulty,
+        count: parsed.value.count ?? 1,
+      },
+      () => generateSentences(parsed.value),
+    );
+    magisterLog("http.generate.response", { sentenceCount: sentences.length });
     res.json({ ok: true, workflow: "generate", sentences });
   } catch (err) {
+    magisterLog("http.generate.failed", {
+      message: err instanceof Error ? err.message : String(err),
+      status:
+        err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : 500,
+    });
     sendError(res, err);
   }
 };
