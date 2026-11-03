@@ -3,6 +3,8 @@ import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { handleApiProxy, handleClientReport, isApiPath, readProxyTimeoutMs } from "./api-proxy.mjs";
+import { CLIENT_REPORT_PATH } from "./client-report-path.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -65,8 +67,9 @@ function sendFile(res, file, method) {
   createReadStream(file).pipe(res);
 }
 
-export function createWebServer({ distDir, apiUrl }) {
+export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTimeoutMs() }) {
   const root = resolve(distDir);
+  const upstreamBase = typeof apiUrl === "string" && /^https?:\/\//i.test(apiUrl) ? apiUrl : apiUrlFrom(apiUrl);
 
   return createServer(async (req, res) => {
     const path = (req.url ?? "/").split("?")[0] || "/";
@@ -82,7 +85,23 @@ export function createWebServer({ distDir, apiUrl }) {
         "Content-Type": "text/javascript; charset=utf-8",
         "Cache-Control": "no-store",
       });
-      res.end(`window.API_URL = ${JSON.stringify(apiUrl)};\n`);
+      // Same-origin /api calls; server.mjs proxies to the upstream API_URL.
+      res.end(`window.API_URL = "";\n`);
+      return;
+    }
+
+    if (path === CLIENT_REPORT_PATH && req.method === "POST") {
+      await handleClientReport(req, res);
+      return;
+    }
+
+    if (isApiPath(path) && req.method !== "GET" && req.method !== "HEAD") {
+      await handleApiProxy(req, res, { upstreamBase, timeoutMs: proxyTimeoutMs });
+      return;
+    }
+
+    if (isApiPath(path) && (req.method === "GET" || req.method === "HEAD")) {
+      await handleApiProxy(req, res, { upstreamBase, timeoutMs: proxyTimeoutMs });
       return;
     }
 
