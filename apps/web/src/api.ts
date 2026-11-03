@@ -89,9 +89,22 @@ export class ApiError extends Error {
   }
 }
 
-function apiBase(): string {
+export function apiBase(): string {
   const raw = window.API_URL?.trim() || "http://localhost:3000";
   return raw.replace(/\/+$/, "");
+}
+
+function unreachableApiMessage(offlineMessage: string): string {
+  const base = apiBase();
+  const pageHost = window.location.hostname;
+  const pageIsLocal = pageHost === "localhost" || pageHost === "127.0.0.1";
+  const apiIsLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(base);
+
+  if (!pageIsLocal && apiIsLocal) {
+    return `${offlineMessage} This page is using ${base}, which only works on your laptop. On Railway, set API_URL on the web service to the public API URL, redeploy web, then open /config.js in the browser to confirm.`;
+  }
+
+  return `${offlineMessage} Request to ${base} failed before a response (browser network, CORS, or mixed content). In DevTools → Network, check the POST to /api/generate or /api/grade. On the api service, WEB_ORIGIN must exactly match ${window.location.origin} (comma-separate multiple origins if needed).`;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -142,7 +155,7 @@ async function requestJson(
   try {
     response = await fetch(`${apiBase()}${path}`, init);
   } catch {
-    throw new ApiError(offlineMessage);
+    throw new ApiError(unreachableApiMessage(offlineMessage));
   }
 
   if (response.status === 429) {
