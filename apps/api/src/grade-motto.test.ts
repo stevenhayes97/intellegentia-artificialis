@@ -63,6 +63,13 @@ describe("extractJsonObject", () => {
     const json = extractJsonObject('```json\n{"ok":true,"workflow":"grade","score":10,"verdict":"correct"}\n```');
     assert.deepEqual(JSON.parse(json), { ok: true, workflow: "grade", score: 10, verdict: "correct" });
   });
+
+  it("ignores trailing prose after a leading JSON object", () => {
+    const json = extractJsonObject(
+      '{"ok":true,"workflow":"generate","sentences":[]}\n\nHere is your practice sentence.',
+    );
+    assert.deepEqual(JSON.parse(json), { ok: true, workflow: "generate", sentences: [] });
+  });
 });
 
 describe("POST /api/grade motto (stubbed Magister)", () => {

@@ -83,23 +83,14 @@ function agentOptions(): AgentOptions {
 }
 
 const MAGISTER_REPLY_SUFFIX =
-  "\n\nMagister contract: reply with one JSON object only. No prose, markdown fences, or tool use. The first character must be { and the last must be }.";
+  "\n\nMagister contract: in this turn reply with one JSON object only—no preamble, no plan to read files, no markdown fences, no tool use. The first character of your reply must be { and the last must be }.";
 
 /** Test hook: when set, bypasses the Cursor agent (see grade-motto.test.ts). */
 export const magisterTestHooks: {
   askMagisterOverride?: (prompt: unknown) => Promise<unknown>;
 } = {};
 
-export function extractJsonObject(text: string): string {
-  let trimmed = text.trim();
-  trimmed = trimmed.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/m, "").trim();
-  if (trimmed.startsWith("{")) {
-    return trimmed;
-  }
-  const start = trimmed.indexOf("{");
-  if (start < 0) {
-    throw new Error("No JSON object in agent text.");
-  }
+function sliceBalancedJsonObject(trimmed: string, start: number): string {
   let depth = 0;
   let inString = false;
   let escaped = false;
@@ -130,6 +121,16 @@ export function extractJsonObject(text: string): string {
   throw new Error("Unclosed JSON object in agent text.");
 }
 
+export function extractJsonObject(text: string): string {
+  let trimmed = text.trim();
+  trimmed = trimmed.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/m, "").trim();
+  const start = trimmed.indexOf("{");
+  if (start < 0) {
+    throw new Error("No JSON object in agent text.");
+  }
+  return sliceBalancedJsonObject(trimmed, start);
+}
+
 function parseModelJson(text: string | undefined): unknown {
   if (!text) {
     throw new Error("Cursor agent returned no text.");
@@ -137,7 +138,8 @@ function parseModelJson(text: string | undefined): unknown {
   return JSON.parse(extractJsonObject(text));
 }
 
-function magisterUserMessage(prompt: unknown): string {
+/** User message for the primary Magister Cursor agent (SDK /api/generate and /api/grade). */
+export function magisterUserMessage(prompt: unknown): string {
   return JSON.stringify(prompt) + MAGISTER_REPLY_SUFFIX;
 }
 
@@ -455,9 +457,8 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
   }
 
   const message = magisterUserMessage(prompt);
-  const retryMessage = `${message}\n\nYour previous reply was not valid Magister JSON. Reply with ONLY one JSON object for this request.`;
 
-  for (const body of [message, retryMessage]) {
+  for (const body of [message, message]) {
     try {
       const text = await runMagisterAgent(body);
       if (process.env.MAGISTER_DEBUG === "1") {

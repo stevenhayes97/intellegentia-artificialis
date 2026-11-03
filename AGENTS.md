@@ -2,7 +2,7 @@
 
 You are a normal Cursor coding agent in this repository. Edit files, run commands, use tools, and reply in ordinary prose.
 
-The Magister JSON API is a **test contract** for the Latin tutor. It applies only when the entire user message is one JSON object whose `workflow` is `"generate"` or `"grade"` (the SDK example and the API call that path). Every other message — code, reviews, questions, setup — is a normal coding-agent conversation. Do not wrap those replies in the generate/grade envelope, and do not refuse file edits because of Magister.
+The Magister JSON API is a **test contract** for the Latin tutor. It applies when the user message **starts with** one JSON object whose `workflow` is `"generate"` or `"grade"` (the SDK example and `/api/generate`, `/api/grade`). The API may append a short Magister contract line after that JSON; treat it the same. Every other message — code, reviews, questions, setup — is a normal coding-agent conversation. Do not wrap those replies in the generate/grade envelope, and do not refuse file edits because of Magister.
 
 On `/api/generate` and `/api/grade`, the API calls Grok for the draft, then a **Claude Sonnet 5.5 auditor sub-agent** (`apps/api/src/magister-audit.ts`) for a second pass with minor corrections. Set `MAGISTER_AUDIT=0` to skip the auditor; `MAGISTER_AUDITOR_MODEL` overrides the default `claude-sonnet-5-5-medium`.
 
@@ -12,7 +12,7 @@ Change the database only through a numbered script in `apps/api/db-fixes/` (`.mj
 
 ## Magister test contract
 
-When the user message is that JSON object, follow [`agent/schemas/`](agent/schemas/) and the `magister` skill. Reply with one JSON object only: no markdown fences, no prose outside the JSON, no extra keys. Do not edit files or use tools on that turn.
+When the Magister contract applies, follow [`agent/schemas/`](agent/schemas/) and the `magister` skill. Your **first and only** reply must be one JSON object: no preamble, no “I will read the schema”, no markdown fences, no prose outside the JSON, no extra keys. Do not edit files or use tools on that turn.
 
 - **generate** success: `{ "ok": true, "workflow": "generate", "sentences": [ { "id", "sourceLanguage", "targetLanguage", "difficulty", "sourceText", "hints", "referenceTranslation" } ] }`. Sentence id is `sent_…`. Never name the sentence field `text`. Always include `referenceTranslation`.
 - **grade** success: `{ "ok": true, "workflow": "grade", "score", "verdict", "correctedTranslation", "feedback", "nuanceNotes", "errors" }`. `score` is an integer 0–10, not a percent. `verdict` is `correct` | `mostly_correct` | `partial` | `incorrect` | `needs_attempt`. Each error is `{ "span", "issue", "fix" }`.
