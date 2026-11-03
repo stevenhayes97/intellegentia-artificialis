@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { gzipSync } from "node:zlib";
 import { createServer } from "node:http";
 import { after, before, describe, it } from "node:test";
 import { createWebServer } from "./server.mjs";
@@ -27,6 +28,30 @@ describe("web /api proxy", () => {
               forwardedFor: req.headers["x-forwarded-for"] ?? null,
             }),
           );
+        });
+        return;
+      }
+      if (req.url === "/api/grade" && req.method === "POST") {
+        req.on("data", () => {});
+        req.on("end", () => {
+          const json = JSON.stringify({
+            ok: true,
+            workflow: "grade",
+            score: 8,
+            verdict: "mostly_correct",
+            correctedTranslation: "",
+            feedback: "Good work.",
+            nuanceNotes: [],
+            errors: [],
+            motto: null,
+          });
+          const compressed = gzipSync(Buffer.from(json, "utf8"));
+          res.writeHead(200, {
+            "Content-Type": "application/json",
+            "Content-Encoding": "gzip",
+            "Content-Length": String(compressed.length),
+          });
+          res.end(compressed);
         });
         return;
       }
@@ -62,6 +87,19 @@ describe("web /api proxy", () => {
     assert.equal(body.workflow, "generate");
     assert.equal(body.received.direction, "en-la");
     assert.ok(body.forwardedFor);
+  });
+
+  it("forwards gzip-compressed POST /api/grade without Content-Encoding mismatch", async () => {
+    const res = await fetch(`${webBase}/api/grade`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ direction: "en-la", sourceText: "Hello", studentTranslation: "Salve" }),
+    });
+    assert.equal(res.status, 200);
+    assert.notEqual(res.headers.get("content-encoding"), "gzip");
+    const body = await res.json();
+    assert.equal(body.workflow, "grade");
+    assert.equal(body.score, 8);
   });
 
   it("accepts client error reports without proxying", async () => {
