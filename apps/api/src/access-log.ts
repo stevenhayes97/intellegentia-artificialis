@@ -1,4 +1,5 @@
 import type { RequestHandler } from "express";
+import { tutorTrace } from "./magister-log.ts";
 
 const TUTOR_PATHS = new Set(["/api/generate", "/api/grade"]);
 
@@ -13,30 +14,16 @@ export function tutorAccessLog(): RequestHandler {
 
     const started = Date.now();
     const origin = typeof req.headers.origin === "string" ? req.headers.origin : null;
-    console.error(
-      JSON.stringify({
-        ts: new Date().toISOString(),
-        component: "api",
-        event: "tutor.http.in",
+    tutorTrace("http.in", { method: req.method, path, origin });
+
+    res.on("finish", () => {
+      tutorTrace("http.out", {
         method: req.method,
         path,
         origin,
-      }),
-    );
-
-    res.on("finish", () => {
-      console.error(
-        JSON.stringify({
-          ts: new Date().toISOString(),
-          component: "api",
-          event: "tutor.http.out",
-          method: req.method,
-          path,
-          origin,
-          status: res.statusCode,
-          durationMs: Date.now() - started,
-        }),
-      );
+        status: res.statusCode,
+        durationMs: Date.now() - started,
+      });
     });
 
     next();

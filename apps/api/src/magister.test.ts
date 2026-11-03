@@ -1,7 +1,18 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { gradePrompt, gradeTranslation, readGrading } from "./magister.ts";
+import { gradePrompt, gradeTranslation, magisterUserMessage, readGrading } from "./magister.ts";
 import { NO_ATTEMPT_FEEDBACK } from "./attempt.ts";
+
+describe("magisterUserMessage", () => {
+  it("appends a stricter suffix on retry", () => {
+    const prompt = { workflow: "generate", sourceLanguage: "en", difficulty: "beginner" };
+    const first = magisterUserMessage(prompt);
+    const retry = magisterUserMessage(prompt, { retry: true });
+    assert.match(first, /Magister contract/);
+    assert.match(retry, /previous reply was not valid Magister JSON/);
+    assert.doesNotMatch(first, /previous reply was not valid Magister JSON/);
+  });
+});
 
 describe("gradePrompt", () => {
   it("defaults an omitted grading style to literal", () => {
