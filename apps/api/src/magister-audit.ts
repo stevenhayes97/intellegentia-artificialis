@@ -2,11 +2,16 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
 import { magisterLog, magisterTimed, tutorTraceMagisterError } from "./magister-log.ts";
-import { coerceMagisterReply, extractJsonObject } from "./magister.ts";
+import {
+  coerceMagisterReply,
+  extractJsonObject,
+  generateInputFromRequest,
+  readGeneratedSentences,
+} from "./magister.ts";
 
 const tutorRoot = join(dirname(fileURLToPath(import.meta.url)), "../../tutor");
 
-export const DEFAULT_AUDITOR_MODEL = "claude-sonnet-5-5";
+export const DEFAULT_AUDITOR_MODEL = "claude-sonnet-5-5-medium";
 
 const AUDITOR_REPLY_SUFFIX =
   "\n\nAuditor contract: reply with one JSON object only — the corrected Magister success payload. No prose, markdown fences, or tool use. The first character must be { and the last must be }.";
@@ -131,6 +136,24 @@ function draftIsSuccess(draft: unknown): boolean {
   return rec.ok !== false;
 }
 
+function auditorGenerateHasSentences(parsed: unknown, request: Record<string, unknown>): boolean {
+  return readGeneratedSentences(parsed, generateInputFromRequest(request)).length > 0;
+}
+
+function acceptAuditorReply(
+  parsed: unknown,
+  input: MagisterAuditInput,
+): parsed is Record<string, unknown> {
+  if (!parsed || typeof parsed !== "object") return false;
+  const rec = parsed as Record<string, unknown>;
+  if (rec.ok === false) return false;
+  if (asString(rec.workflow) !== input.targetWorkflow) return false;
+  if (input.targetWorkflow === "generate" && !auditorGenerateHasSentences(parsed, input.request)) {
+    return false;
+  }
+  return true;
+}
+
 /**
  * Run the Claude Sonnet auditor on a successful Magister draft. Returns the draft
  * unchanged when audit is disabled, the draft failed, or the auditor reply is invalid.
@@ -146,7 +169,15 @@ export async function auditMagisterDraft(input: MagisterAuditInput): Promise<unk
 
   const override = magisterAuditTestHooks.askAuditorOverride;
   if (override) {
-    return override(input);
+    const overridden = await override(input);
+    if (acceptAuditorReply(overridden, input)) {
+      return overridden;
+    }
+    magisterLog("magister_audit.fallback", {
+      workflow: input.targetWorkflow,
+      reason: "invalid_auditor_override",
+    });
+    return input.draft;
   }
 
   const message = buildAuditorMessage(input);
@@ -162,16 +193,13 @@ export async function auditMagisterDraft(input: MagisterAuditInput): Promise<unk
       agentText = await runAuditorAgent(body);
       lastAgentText = agentText;
       if (process.env.MAGISTER_AUDIT_DEBUG === "1") {
-        console.error("magister audit raw:", JSON.stringify(text.slice(0, 400)));
+        console.error("magister audit raw:", JSON.stringify(agentText.slice(0, 400)));
       }
       const parsed = coerceMagisterReply(parseModelJson(agentText), input.request);
       if (process.env.MAGISTER_AUDIT_DEBUG === "1") {
         console.error("magister audit parsed:", JSON.stringify(parsed).slice(0, 400));
       }
-      if (!parsed || typeof parsed !== "object") continue;
-      const rec = parsed as Record<string, unknown>;
-      if (rec.ok === false) continue;
-      if (asString(rec.workflow) !== input.targetWorkflow) continue;
+      if (!acceptAuditorReply(parsed, input)) continue;
       return parsed;
     } catch (err) {
       if (agentText) lastAgentText = agentText;
