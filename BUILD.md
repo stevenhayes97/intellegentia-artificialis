@@ -494,7 +494,7 @@ Common failures:
 
 | Symptom | Likely cause |
 | --- | --- |
-| Web loads, generate fails CORS | `WEB_ORIGIN` missing or wrong |
+| Web loads, generate fails CORS | `WEB_ORIGIN` on **api** must include the **browser tab URL origin** (scheme + host), not the API hostname. In api logs search for `"event":"cors.rejected"` — the `origin` field is what to add (comma-separate if you use several URLs, e.g. custom domain and `*.up.railway.app`). Redeploy api after changing `WEB_ORIGIN`. |
 | Generate 401/403 from xAI | `XAI_API_KEY` not set on **api**, or set on web by mistake |
 | Web calls `localhost:3000` in production | `VITE_API_URL` missing at **build** time; rebuild web after setting it |
 | Build succeeds, site 404 on refresh | Static server not using SPA fallback (`serve -s`) |
