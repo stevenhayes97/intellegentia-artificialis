@@ -38,7 +38,7 @@
     },
     "context": {
       "type": "string",
-      "description": "Extra nuance the grader must honor (register, implied subject, discourse, and lexical flexibility such as cano/canto or senses of carpo)."
+      "description": "Extra nuance the grader must honor (register, implied subject, discourse, and lexical flexibility such as et/-que, cano/canto, or senses of carpo)."
     }
   }
 }

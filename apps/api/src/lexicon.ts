@@ -28,6 +28,8 @@ export type LexicalSet = {
   id: string;
   /** Short key used to avoid duplicate nuance notes. */
   ackKey: string;
+  /** Accepted at full credit even under strict English→Latin grading (structural alternates). */
+  literalEquivalent?: boolean;
   graderHint: string;
   acknowledgment: string;
   successFeedback: string;
@@ -159,6 +161,42 @@ const CARPO_FORMS = [
   "carpens",
 ] as const;
 
+/** Standalone Latin words ending in -que that are not the enclitic “and”. */
+const NON_ENCLITIC_QUE = new Set([
+  "atque",
+  "itaque",
+  "namque",
+  "neque",
+  "ubique",
+  "undique",
+  "usque",
+]);
+
+/** Enclitic -que on a noun/adjective (e.g. puellaque), not compound pronouns/adverbs. */
+export function isEncliticQueToken(token: string): boolean {
+  if (!token.endsWith("que") || token.length < 4) {
+    return false;
+  }
+  if (NON_ENCLITIC_QUE.has(token)) {
+    return false;
+  }
+  if (/cunque$/.test(token) || /uisque$/.test(token)) {
+    return false;
+  }
+  return true;
+}
+
+export function coordinationLemmas(tokens: readonly string[]): string[] {
+  const found: string[] = [];
+  if (tokens.includes("et")) {
+    found.push("et");
+  }
+  if (tokens.some(isEncliticQueToken)) {
+    found.push("que");
+  }
+  return found;
+}
+
 export const LEXICAL_SETS: readonly LexicalSet[] = [
   {
     id: "sing-cano-canto",
@@ -187,13 +225,26 @@ export const LEXICAL_SETS: readonly LexicalSet[] = [
     latin: [{ lemma: "carpo", forms: CARPO_FORMS }],
     english: CARPO_ENGLISH,
   },
+  {
+    id: "et-que",
+    ackKey: "et",
+    literalEquivalent: true,
+    graderHint:
+      'For English “and” coordinating nouns or adjectives, accept et (Puer et puella) or enclitic -que (Puer puellaque). Do not mark one wrong because the reference used the other when both are grammatical.',
+    acknowledgment:
+      "Both et and enclitic -que are standard for “and.” Puer et puella and Puer puellaque are equally valid when the endings are right.",
+    successFeedback:
+      "Coordination is correct. et and enclitic -que are both textbook ways to express and; the reference used only one.",
+    latin: [{ lemma: "et", forms: ["et"] }],
+    english: ["and"],
+  },
 ];
 
 export const GRADE_FLEXIBILITY_CONTEXT =
-  "The reference translation is one valid rendering, not the only one. Accept equally correct lexical alternatives when they fit the source meaning and context. Do not mark a student wrong for a near-synonym (cano / canto for “sing”) or for a contextually valid sense of a broad verb (carpo: pick, pluck, gather, harvest, enjoy, seize, and the like). When the student’s wording and the reference both work, score 9–10, verdict correct, errors empty, and name the alternatives in nuanceNotes. Still mark real errors of case, tense, agreement, construction, or meaning.";
+  "The reference translation is one valid rendering, not the only one. Accept equally correct lexical alternatives when they fit the source meaning and context. Do not mark a student wrong for a near-synonym (cano / canto for “sing”), for et vs enclitic -que when coordinating with “and” (Puer et puella / Puer puellaque), or for a contextually valid sense of a broad verb (carpo: pick, pluck, gather, harvest, enjoy, seize, and the like). When the student’s wording and the reference both work, score 9–10, verdict correct, errors empty, and name the alternatives in nuanceNotes. Still mark real errors of case, tense, agreement, construction, or meaning.";
 
 export const GRADE_LITERAL_EN_LA_CONTEXT =
-  "Strict grading (English to Latin). Stay close to the source and, when a reference is given, its wording. A near-synonym that keeps the meaning is not fully correct: name the expected word in errors, keep the score at most 8 (mostly_correct) when everything else matches, and set correctedTranslation to the reference. Latin word order may still vary when the endings are right. Macrons stay optional. Do not treat cano and canto as interchangeable.";
+  "Strict grading (English to Latin). Stay close to the source and, when a reference is given, its wording. A near-synonym that keeps the meaning is not fully correct: name the expected word in errors, keep the score at most 8 (mostly_correct) when everything else matches, and set correctedTranslation to the reference. Latin word order may still vary when the endings are right. For coordinating “and,” et and enclitic -que are both fully correct (e.g. Puer et puella and Puer puellaque); do not penalize one because the reference used the other. Macrons stay optional. Do not treat cano and canto as interchangeable.";
 
 export const GRADE_LITERAL_LA_EN_CONTEXT =
   "Strict grading (Latin to English). Grade meaning and grammar from the Latin source. The student must render the sentence in normal idiomatic English, not a word-for-word calque. Accept standard English for Latin constructions: dative of possession or reference (e.g. mihi nomen est → “my name is …”), impersonal and interest constructions, partitive and genitive patterns, and similar textbook idioms. When the English faithfully conveys the Latin, score 9–10 with verdict correct even if the wording differs from the reference. Use referenceTranslation as a guide, not a mandatory calque. Still mark wrong meaning, tense, or construction. Macrons stay optional.";
@@ -226,6 +277,9 @@ export type LexicalHit = {
 };
 
 function lemmasIn(tokens: readonly string[], set: LexicalSet): string[] {
+  if (set.id === "et-que") {
+    return coordinationLemmas(tokens);
+  }
   const found: string[] = [];
   for (const entry of set.latin) {
     if (entry.forms.some((form) => tokens.includes(form))) {
@@ -321,6 +375,9 @@ export function buildGradeContext(input: GradeFlexInput): string {
     ];
     if (input.direction === "en-la") {
       for (const hit of hits) {
+        if (hit.set.literalEquivalent) {
+          continue;
+        }
         if (hit.studentFits && hit.alternativeToReference) {
           parts.push(
             `The student used different wording from the reference for ${hit.set.ackKey}. Under strict grading that is not a full match.`,
@@ -354,6 +411,14 @@ function errorTargetsSet(
   );
   if (haystack.includes(set.ackKey)) {
     return true;
+  }
+  if (set.id === "et-que") {
+    if (/\benclitic\b/.test(haystack) || /\bque\b/.test(haystack)) {
+      return true;
+    }
+    if (tokenize(haystack).some(isEncliticQueToken)) {
+      return true;
+    }
   }
   for (const word of set.english) {
     if (new RegExp(`\\b${word}\\b`).test(haystack)) {
@@ -415,7 +480,9 @@ function applyLiteralStandard<T extends GradeLike>(grade: T, input: GradeFlexInp
     return grade;
   }
 
-  const hits = detectLexicalHits(input).filter((hit) => hit.studentFits && hit.alternativeToReference);
+  const hits = detectLexicalHits(input).filter(
+    (hit) => hit.studentFits && hit.alternativeToReference && !hit.set.literalEquivalent,
+  );
   if (hits.length === 0) {
     return grade;
   }
@@ -470,24 +537,12 @@ function applyLiteralStandard<T extends GradeLike>(grade: T, input: GradeFlexInp
   };
 }
 
-/**
- * After the model grades, keep known-good synonyms from being marked wrong
- * and make sure nuanceNotes acknowledges that both renderings work.
- * Literal grading does the opposite for those same pairs: a different word
- * is close, not a full mark.
- */
-export function applyLexicalFlexibility<T extends GradeLike>(
+function reconcileEquivalentHits<T extends GradeLike>(
   grade: T,
+  hits: LexicalHit[],
   input: GradeFlexInput,
 ): T {
-  if (isLiteral(input)) {
-    return applyLiteralStandard(grade, input);
-  }
-  if (grade.verdict === "needs_attempt") {
-    return grade;
-  }
-  const hits = detectLexicalHits(input).filter((hit) => hit.studentFits);
-  if (hits.length === 0) {
+  if (grade.verdict === "needs_attempt" || hits.length === 0) {
     return grade;
   }
 
@@ -501,7 +556,6 @@ export function applyLexicalFlexibility<T extends GradeLike>(
     }
 
     if (!hit.alternativeToReference && hit.set.latin.length > 1) {
-      // Student used the same lemma as the reference; nothing to reconcile.
       continue;
     }
 
@@ -545,4 +599,28 @@ export function applyLexicalFlexibility<T extends GradeLike>(
     nuanceNotes,
     errors,
   };
+}
+
+/**
+ * After the model grades, keep known-good synonyms from being marked wrong
+ * and make sure nuanceNotes acknowledges that both renderings work.
+ * Literal grading does the opposite for those same pairs: a different word
+ * is close, not a full mark.
+ */
+export function applyLexicalFlexibility<T extends GradeLike>(
+  grade: T,
+  input: GradeFlexInput,
+): T {
+  if (isLiteral(input)) {
+    const structuralHits = detectLexicalHits(input).filter(
+      (hit) => hit.set.literalEquivalent && hit.studentFits && hit.alternativeToReference,
+    );
+    const reconciled = reconcileEquivalentHits(grade, structuralHits, input);
+    return applyLiteralStandard(reconciled, input);
+  }
+  if (grade.verdict === "needs_attempt") {
+    return grade;
+  }
+  const hits = detectLexicalHits(input).filter((hit) => hit.studentFits);
+  return reconcileEquivalentHits(grade, hits, input);
 }
