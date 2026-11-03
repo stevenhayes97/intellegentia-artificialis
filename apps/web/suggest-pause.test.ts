@@ -3,8 +3,8 @@ import { describe, it } from "node:test";
 import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./src/suggest-pause.ts";
 
 describe("search suggestions wait for a pause", () => {
-  it("uses a 1.5 second pause", () => {
-    assert.equal(SUGGEST_PAUSE_MS, 1500);
+  it("uses a 0.65 second pause", () => {
+    assert.equal(SUGGEST_PAUSE_MS, 650);
   });
 
   it("runs once after keystrokes stop", async () => {
