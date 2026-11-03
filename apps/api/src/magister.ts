@@ -9,7 +9,7 @@ import {
   formatLatinValidationFeedback,
   validateGeneratedSentences,
 } from "./generate-context.ts";
-import { magisterLog, magisterTimed, tutorTrace } from "./magister-log.ts";
+import { magisterLog, magisterTimed, tutorTraceMagisterError } from "./magister-log.ts";
 import { mottoForGrade, type Motto } from "./phrases";
 
 export type Direction = "en-la" | "la-en";
@@ -169,18 +169,25 @@ async function runMagisterAgent(message: string): Promise<string> {
           retryable: err.isRetryable,
           message: err.message,
         });
+        tutorTraceMagisterError("magister.agent_error", err, undefined, { model, role: "magister" });
         fail(err.message, err.isRetryable ? 503 : 502);
       }
       throw err;
     }
 
     if (result.status === "error") {
+      const runMessage = result.error?.message ?? "Cursor agent run failed.";
       magisterLog("cursor_agent.run_error", {
         model,
         runId: result.id,
-        message: result.error?.message ?? "Cursor agent run failed.",
+        message: runMessage,
       });
-      fail(result.error?.message ?? "Cursor agent run failed.");
+      tutorTraceMagisterError("magister.agent_error", new Error(runMessage), result.result, {
+        model,
+        role: "magister",
+        runId: result.id,
+      });
+      fail(runMessage);
     }
 
     magisterLog("cursor_agent.run_meta", {
@@ -488,29 +495,27 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
   }
 
   let lastError = "unknown";
-  let lastPreview = "";
+  let lastAgentText = "";
 
   for (let tryIndex = 0; tryIndex < 2; tryIndex += 1) {
     const body = magisterUserMessage(prompt, { retry: tryIndex > 0 });
+    let agentText = "";
     try {
       magisterLog("magister_primary.try", { tryIndex });
-      const text = await runMagisterAgent(body);
-      lastPreview = text.slice(0, 500);
+      agentText = await runMagisterAgent(body);
+      lastAgentText = agentText;
       if (process.env.MAGISTER_DEBUG === "1") {
-        console.error("magister raw:", JSON.stringify(text.slice(0, 400)));
+        console.error("magister raw:", JSON.stringify(agentText.slice(0, 400)));
       }
-      const parsed = coerceMagisterReply(parseModelJson(text), prompt);
+      const parsed = coerceMagisterReply(parseModelJson(agentText), prompt);
       if (process.env.MAGISTER_DEBUG === "1") {
         console.error("magister parsed:", JSON.stringify(parsed).slice(0, 400));
       }
       return validateMagisterPayload(parsed);
     } catch (err) {
       lastError = err instanceof Error ? err.message : String(err);
-      tutorTrace("magister.parse_failed", {
-        tryIndex,
-        error: lastError,
-        preview: lastPreview.slice(0, 200),
-      });
+      if (agentText) lastAgentText = agentText;
+      tutorTraceMagisterError("magister.parse_failed", err, lastAgentText, { tryIndex, role: "magister" });
       if (process.env.MAGISTER_DEBUG === "1") {
         console.error("magister parse failed:", lastError);
       }
@@ -518,7 +523,9 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
     }
   }
 
-  tutorTrace("magister.exhausted_retries", { error: lastError, preview: lastPreview.slice(0, 200) });
+  tutorTraceMagisterError("magister.exhausted_retries", new Error(lastError), lastAgentText, {
+    role: "magister",
+  });
   fail(`Cursor agent did not return valid JSON. (${lastError})`);
 }
 

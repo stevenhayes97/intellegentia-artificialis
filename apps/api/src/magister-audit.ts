@@ -1,7 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
-import { magisterLog, magisterTimed } from "./magister-log.ts";
+import { magisterLog, magisterTimed, tutorTraceMagisterError } from "./magister-log.ts";
 import { coerceMagisterReply, extractJsonObject } from "./magister.ts";
 
 const tutorRoot = join(dirname(fileURLToPath(import.meta.url)), "../../tutor");
@@ -96,6 +96,7 @@ async function runAuditorAgent(message: string): Promise<string> {
           retryable: err.isRetryable,
           message: err.message,
         });
+        tutorTraceMagisterError("magister.agent_error", err, undefined, { model, role: "auditor" });
         throw Object.assign(new Error(err.message), { status: err.isRetryable ? 503 : 502 });
       }
       throw err;
@@ -104,6 +105,11 @@ async function runAuditorAgent(message: string): Promise<string> {
     if (result.status === "error") {
       const message = result.error?.message ?? "Auditor agent run failed.";
       magisterLog("cursor_agent.run_error", { model, role: "auditor", runId: result.id, message });
+      tutorTraceMagisterError("magister.agent_error", new Error(message), result.result, {
+        model,
+        role: "auditor",
+        runId: result.id,
+      });
       throw Object.assign(new Error(message), {
         status: 502,
       });
@@ -146,15 +152,19 @@ export async function auditMagisterDraft(input: MagisterAuditInput): Promise<unk
   const message = buildAuditorMessage(input);
   const retryMessage = `${message}\n\nYour previous reply was not valid Magister JSON. Reply with ONLY the corrected success JSON object.`;
 
+  let lastAgentText = "";
+
   for (let tryIndex = 0; tryIndex < 2; tryIndex += 1) {
     const body = tryIndex === 0 ? message : retryMessage;
+    let agentText = "";
     try {
       magisterLog("magister_audit.try", { workflow: input.targetWorkflow, tryIndex });
-      const text = await runAuditorAgent(body);
+      agentText = await runAuditorAgent(body);
+      lastAgentText = agentText;
       if (process.env.MAGISTER_AUDIT_DEBUG === "1") {
         console.error("magister audit raw:", JSON.stringify(text.slice(0, 400)));
       }
-      const parsed = coerceMagisterReply(parseModelJson(text), input.request);
+      const parsed = coerceMagisterReply(parseModelJson(agentText), input.request);
       if (process.env.MAGISTER_AUDIT_DEBUG === "1") {
         console.error("magister audit parsed:", JSON.stringify(parsed).slice(0, 400));
       }
@@ -164,6 +174,12 @@ export async function auditMagisterDraft(input: MagisterAuditInput): Promise<unk
       if (asString(rec.workflow) !== input.targetWorkflow) continue;
       return parsed;
     } catch (err) {
+      if (agentText) lastAgentText = agentText;
+      tutorTraceMagisterError("magister.audit_parse_failed", err, lastAgentText, {
+        role: "auditor",
+        workflow: input.targetWorkflow,
+        tryIndex,
+      });
       if (process.env.MAGISTER_AUDIT_DEBUG === "1") {
         console.error("magister audit failed:", err instanceof Error ? err.message : err);
       }
@@ -171,6 +187,12 @@ export async function auditMagisterDraft(input: MagisterAuditInput): Promise<unk
     }
   }
 
+  tutorTraceMagisterError(
+    "magister.audit_fallback",
+    new Error("invalid_auditor_json"),
+    lastAgentText,
+    { role: "auditor", workflow: input.targetWorkflow },
+  );
   magisterLog("magister_audit.fallback", { workflow: input.targetWorkflow, reason: "invalid_auditor_json" });
   return input.draft;
 }

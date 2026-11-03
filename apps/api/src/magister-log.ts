@@ -14,6 +14,46 @@ export function tutorTrace(event: string, fields: MagisterLogFields = {}): void 
   );
 }
 
+const DEFAULT_AGENT_ERROR_RESPONSE_MAX_CHARS = 12_000;
+
+export function readAgentErrorResponseMaxChars(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.MAGISTER_ERROR_RESPONSE_MAX_CHARS?.trim();
+  if (!raw) return DEFAULT_AGENT_ERROR_RESPONSE_MAX_CHARS;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 500) return DEFAULT_AGENT_ERROR_RESPONSE_MAX_CHARS;
+  return Math.min(parsed, 100_000);
+}
+
+/** Full agent text for error logs (truncated only when over MAGISTER_ERROR_RESPONSE_MAX_CHARS). */
+export function formatAgentResponseForLog(text: string | undefined, env: NodeJS.ProcessEnv = process.env): {
+  agentResponse: string;
+  agentResponseChars: number;
+} {
+  const full = text ?? "";
+  const max = readAgentErrorResponseMaxChars(env);
+  if (full.length <= max) {
+    return { agentResponse: full, agentResponseChars: full.length };
+  }
+  return {
+    agentResponse: `${full.slice(0, max)}…[truncated]`,
+    agentResponseChars: full.length,
+  };
+}
+
+export function tutorTraceMagisterError(
+  event: string,
+  error: unknown,
+  agentText: string | undefined,
+  extra: MagisterLogFields = {},
+): void {
+  const message = error instanceof Error ? error.message : String(error);
+  tutorTrace(event, {
+    ...extra,
+    error: message,
+    ...formatAgentResponseForLog(agentText),
+  });
+}
+
 export function magisterLogEnabled(): boolean {
   return process.env.MAGISTER_LOG === "1";
 }
