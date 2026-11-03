@@ -1,8 +1,9 @@
 import { app } from "./app.ts";
 import { magisterLog, magisterLogEnabled } from "./magister-log.ts";
+import { readRequestTimeoutMs } from "./request-timeout.ts";
 
 const port = Number(process.env.PORT) || 3000;
-const requestTimeoutMs = 60_000;
+const requestTimeoutMs = readRequestTimeoutMs();
 const server = app.listen(port, () => {
   console.log(`api listening on http://localhost:${port}`);
   magisterLog("api.boot", {

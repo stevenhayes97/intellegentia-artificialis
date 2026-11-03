@@ -21,6 +21,7 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 
 - **api** `CURSOR_API_KEY` — Cursor API key
 - **api** `WEB_ORIGIN` — the web service’s public origin (`https://…`), so CORS allows the browser; comma-separate if you use more than one URL
+- **api** `REQUEST_TIMEOUT_MS` — optional HTTP socket timeout for long generate/grade calls (default `300000`, max `600000`)
 - **web** `API_URL` — the API service’s public host
 
 `PORT` comes from Railway. Apply the file with `railway config plan` and then `railway config apply` when the CLI is linked to the project.

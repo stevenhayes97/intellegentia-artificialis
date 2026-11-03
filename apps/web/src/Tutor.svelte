@@ -79,6 +79,8 @@
 
   let active = $derived(batch?.items[index] ?? null);
   let canGrade = $derived(active !== null && !busy);
+  let generatingSentence = $derived(busy && batch === null);
+  let pendingDirection = $derived<Direction>(sourceLanguage === "en" ? "en-la" : "la-en");
   let languageHint = $derived(
     sourceLanguage === "en"
       ? "You translate this sentence into Latin."
@@ -135,6 +137,8 @@
     index = 0;
     busy = true;
     status = request.count !== undefined && request.count > 1 ? "Asking for sentences…" : "Asking for a sentence…";
+    await tick();
+    practiceEl?.scrollIntoView({ block: "center" });
 
     try {
       const sentences = await generateSentences(request);
@@ -395,7 +399,19 @@
 
   <p class="status" class:error={error.length > 0} aria-live="polite">{error || status}</p>
 
-  {#if batch}
+  {#if generatingSentence}
+    <article class="sentence sentence-loading" bind:this={practiceEl} aria-busy="true" aria-live="polite">
+      <p class="kicker">
+        {DIRECTION_LABEL[pendingDirection]} · {titleCase(difficulty)} · {GRADING_LABEL[grading]}
+      </p>
+      <div class="sentence-loading-body">
+        <div class="sentence-progress" role="progressbar" aria-label="Generating sentence"></div>
+        <p class="sentence-loading-text">
+          {sentenceCount !== null && sentenceCount > 1 ? "Composing sentences…" : "Composing your sentence…"}
+        </p>
+      </div>
+    </article>
+  {:else if batch}
     {@const item = batch.items[index]}
     {#if item}
     {#if batch.items.length > 1}
@@ -790,6 +806,44 @@
   .sentence {
     margin: 1rem 0;
     text-align: center;
+  }
+
+  .sentence-loading-body {
+    margin-top: 1rem;
+    padding: 0 0.5rem 0.25rem;
+  }
+
+  .sentence-progress {
+    height: 0.35rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--line) 70%, transparent);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .sentence-progress::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: sentence-progress 1.4s ease-in-out infinite;
+  }
+
+  @keyframes sentence-progress {
+    0% {
+      transform: translateX(-120%);
+    }
+    100% {
+      transform: translateX(320%);
+    }
+  }
+
+  .sentence-loading-text {
+    margin: 0.85rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
   }
 
   .source {
