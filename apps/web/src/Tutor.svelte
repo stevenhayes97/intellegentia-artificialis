@@ -80,6 +80,7 @@
   let active = $derived(batch?.items[index] ?? null);
   let canGrade = $derived(active !== null && !busy);
   let generatingSentence = $derived(busy && batch === null);
+  let gradingInProgress = $derived(busy && batch !== null);
   let pendingDirection = $derived<Direction>(sourceLanguage === "en" ? "en-la" : "la-en");
   let languageHint = $derived(
     sourceLanguage === "en"
@@ -181,8 +182,11 @@
     const at = index;
     error = "";
     current.submitted = true;
+    current.grade = null;
     busy = true;
-    status = "Grading your translation…";
+    status = "Grading in progress…";
+    await tick();
+    practiceEl?.scrollIntoView({ block: "nearest" });
 
     try {
       const grade = await gradeTranslation({
@@ -431,7 +435,7 @@
       </div>
     {/if}
 
-    <article class="sentence" bind:this={practiceEl}>
+    <article class="sentence" bind:this={practiceEl} aria-busy={gradingInProgress}>
       <p class="kicker">
         {DIRECTION_LABEL[batch.direction]} · {titleCase(batch.difficulty)} · {GRADING_LABEL[grading]}
       </p>
@@ -473,10 +477,19 @@
     ></textarea>
 
     <div class="actions">
-      <button class="secondary" type="button" onclick={submitGrade} disabled={!canGrade}>Grade</button>
+      <button class="secondary" type="button" onclick={submitGrade} disabled={!canGrade}>
+        {gradingInProgress ? "Grading…" : "Grade"}
+      </button>
     </div>
 
-    {#if item.grade}
+    {#if gradingInProgress}
+      <div class="grade-loading" aria-live="polite">
+        <div class="sentence-loading-body">
+          <div class="sentence-progress" role="progressbar" aria-label="Grading translation"></div>
+          <p class="sentence-loading-text">Grading in progress…</p>
+        </div>
+      </div>
+    {:else if item.grade}
     <section class="result" aria-live="polite">
       {#if item.grade.motto}
         <h2 class="motto">{item.grade.motto.latin}</h2>
@@ -844,6 +857,14 @@
     margin: 0.85rem 0 0;
     color: var(--muted);
     font-size: 0.95rem;
+  }
+
+  .grade-loading {
+    margin: 0 0 1.25rem;
+    padding: 1rem 1.25rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
   }
 
   .source {
