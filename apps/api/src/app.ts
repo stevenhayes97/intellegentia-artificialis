@@ -23,6 +23,7 @@ export function createApp() {
     );
   }
   const webOrigins = allowedWebOrigins(process.env.WEB_ORIGIN, "http://localhost:5173");
+  tutorTrace("cors.config", { allowed: webOrigins.join(",") });
   app.use(
     cors({
       origin(origin, callback) {
@@ -34,8 +35,12 @@ export function createApp() {
           callback(null, true);
           return;
         }
-        tutorTrace("cors.rejected", { origin, allowed: webOrigins.join(",") });
-        callback(new Error("Not allowed by CORS"));
+        tutorTrace("cors.rejected", {
+          origin,
+          allowed: webOrigins.join(","),
+          hint: "Add this exact origin to api WEB_ORIGIN (comma-separate multiple site URLs), then redeploy api.",
+        });
+        callback(null, false);
       },
     }),
   );
