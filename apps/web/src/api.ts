@@ -104,7 +104,18 @@ function unreachableApiMessage(offlineMessage: string): string {
     return `${offlineMessage} This page is using ${base}, which only works on your laptop. On Railway, set API_URL on the web service to the public API URL, redeploy web, then open /config.js in the browser to confirm.`;
   }
 
-  return `${offlineMessage} Request to ${base} failed before a response (browser network, CORS, or mixed content). In DevTools → Network, check the POST to /api/generate or /api/grade. On the api service, WEB_ORIGIN must exactly match ${window.location.origin} (comma-separate multiple origins if needed).`;
+  let apiHost = "";
+  try {
+    apiHost = new URL(base).hostname;
+  } catch {
+    apiHost = base;
+  }
+  const crossHost =
+    !pageIsLocal && apiHost && pageHost !== apiHost
+      ? ` This page is on ${window.location.origin} but API_URL points at ${base}, so the browser sends a cross-origin POST. That is fine only if the api service WEB_ORIGIN includes ${window.location.origin} exactly (not the API hostname).`
+      : "";
+
+  return `${offlineMessage} Request to ${base} failed before a response (browser network, CORS, or mixed content).${crossHost} In DevTools → Network, check the POST to /api/generate or /api/grade. On the api service, set WEB_ORIGIN to ${window.location.origin} or comma-separate every URL you use to open the site (e.g. both .ai and .dev frontends). Redeploy api after changing WEB_ORIGIN.`;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
