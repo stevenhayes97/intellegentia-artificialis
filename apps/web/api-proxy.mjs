@@ -35,6 +35,12 @@ function hopByHopHeader(name) {
   );
 }
 
+/** fetch() decompresses gzip/br bodies; do not forward encoding or compressed lengths. */
+function strippedProxiedResponseHeader(name) {
+  const lower = name.toLowerCase();
+  return lower === "content-encoding" || lower === "content-length";
+}
+
 function clientIp(req) {
   const forwarded = req.headers["x-forwarded-for"];
   if (typeof forwarded === "string" && forwarded.trim()) {
@@ -95,12 +101,14 @@ export async function handleApiProxy(req, res, { upstreamBase, timeoutMs }) {
       signal: controller.signal,
     });
 
+    const payload = Buffer.from(await upstreamRes.arrayBuffer());
+
     res.statusCode = upstreamRes.status;
     upstreamRes.headers.forEach((value, name) => {
-      if (hopByHopHeader(name)) return;
+      if (hopByHopHeader(name) || strippedProxiedResponseHeader(name)) return;
       res.setHeader(name, value);
     });
-    const payload = Buffer.from(await upstreamRes.arrayBuffer());
+    res.setHeader("Content-Length", String(payload.length));
     res.end(payload);
 
     tutorWebTrace("proxy.out", {
