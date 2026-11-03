@@ -1,5 +1,5 @@
 /** Wait until typing has stopped before asking for recommended matches. */
-export const SUGGEST_PAUSE_MS = 1500;
+export const SUGGEST_PAUSE_MS = 650;
 
 export function createKeystrokePause(pauseMs: number) {
   let timer: ReturnType<typeof setTimeout> | undefined;
