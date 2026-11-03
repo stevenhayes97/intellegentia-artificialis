@@ -9,6 +9,7 @@ import {
   formatLatinValidationFeedback,
   validateGeneratedSentences,
 } from "./generate-context.ts";
+import { magisterLog, magisterTimed } from "./magister-log.ts";
 import { mottoForGrade, type Motto } from "./phrases";
 
 export type Direction = "en-la" | "la-en";
@@ -144,21 +145,39 @@ export function magisterUserMessage(prompt: unknown): string {
 }
 
 async function runMagisterAgent(message: string): Promise<string> {
-  let result;
-  try {
-    result = await Agent.prompt(message, agentOptions());
-  } catch (err) {
-    if (err instanceof CursorAgentError) {
-      fail(err.message, err.isRetryable ? 503 : 502);
+  const model = agentOptions().model?.id ?? "unknown";
+  return magisterTimed("cursor_agent", { model, role: "magister" }, async () => {
+    let result;
+    try {
+      result = await Agent.prompt(message, agentOptions());
+    } catch (err) {
+      if (err instanceof CursorAgentError) {
+        magisterLog("cursor_agent.cursor_error", {
+          model,
+          retryable: err.isRetryable,
+          message: err.message,
+        });
+        fail(err.message, err.isRetryable ? 503 : 502);
+      }
+      throw err;
     }
-    throw err;
-  }
 
-  if (result.status === "error") {
-    fail(result.error?.message ?? "Cursor agent run failed.");
-  }
+    if (result.status === "error") {
+      magisterLog("cursor_agent.run_error", {
+        model,
+        runId: result.id,
+        message: result.error?.message ?? "Cursor agent run failed.",
+      });
+      fail(result.error?.message ?? "Cursor agent run failed.");
+    }
 
-  return result.result ?? "";
+    magisterLog("cursor_agent.run_meta", {
+      model,
+      runId: result.id,
+      resultChars: (result.result ?? "").length,
+    });
+    return result.result ?? "";
+  });
 }
 
 function isMagisterPayload(parsed: unknown): boolean {
@@ -458,8 +477,10 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
 
   const message = magisterUserMessage(prompt);
 
-  for (const body of [message, message]) {
+  for (let tryIndex = 0; tryIndex < 2; tryIndex += 1) {
+    const body = message;
     try {
+      magisterLog("magister_primary.try", { tryIndex });
       const text = await runMagisterAgent(body);
       if (process.env.MAGISTER_DEBUG === "1") {
         console.error("magister raw:", JSON.stringify(text.slice(0, 400)));
@@ -481,27 +502,30 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
 }
 
 async function askMagister(prompt: unknown): Promise<unknown> {
-  const draft = await askMagisterPrimary(prompt);
   const promptRec = asRecord(prompt);
-  const workflow = asString(promptRec?.workflow);
-  if (workflow !== "generate" && workflow !== "grade") {
-    return draft;
-  }
-  if (magisterTestHooks.askMagisterOverride) {
-    return draft;
-  }
+  const workflow = asString(promptRec?.workflow) || "unknown";
+  return magisterTimed("ask_magister", { workflow }, async () => {
+    const draft = await askMagisterPrimary(prompt);
+    if (workflow !== "generate" && workflow !== "grade") {
+      return draft;
+    }
+    if (magisterTestHooks.askMagisterOverride) {
+      return draft;
+    }
 
-  const { magisterAuditEnabled, auditMagisterDraft } = await import("./magister-audit.ts");
-  if (!magisterAuditEnabled()) {
-    return draft;
-  }
+    const { magisterAuditEnabled, auditMagisterDraft } = await import("./magister-audit.ts");
+    if (!magisterAuditEnabled()) {
+      magisterLog("magister_audit.skipped", { workflow, reason: "disabled" });
+      return draft;
+    }
 
-  const audited = await auditMagisterDraft({
-    targetWorkflow: workflow,
-    request: promptRec ?? { workflow },
-    draft,
+    const audited = await auditMagisterDraft({
+      targetWorkflow: workflow as "generate" | "grade",
+      request: promptRec ?? { workflow },
+      draft,
+    });
+    return validateMagisterPayload(coerceMagisterReply(audited, prompt));
   });
-  return validateMagisterPayload(coerceMagisterReply(audited, prompt));
 }
 
 const GENERATE_LATIN_VALIDATION_ATTEMPTS = 3;
@@ -509,6 +533,13 @@ const GENERATE_LATIN_VALIDATION_ATTEMPTS = 3;
 export async function generateSentences(input: GenerateInput): Promise<Sentence[]> {
   let validationFeedback: string | undefined;
   for (let attempt = 0; attempt < GENERATE_LATIN_VALIDATION_ATTEMPTS; attempt += 1) {
+    magisterLog("generate.validation_attempt", {
+      attempt,
+      direction: input.direction,
+      difficulty: input.difficulty,
+      count: input.count ?? 1,
+      hasValidationFeedback: Boolean(validationFeedback),
+    });
     const raw = await askMagister(generatePrompt(input, { validationFeedback }));
     const sentences = readGeneratedSentences(raw, input);
     if (sentences.length === 0) {
