@@ -1,7 +1,8 @@
 import cors from "cors";
 import express from "express";
 import rateLimit from "express-rate-limit";
-import { publicOrigin } from "./origin.ts";
+import { tutorAccessLog } from "./access-log.ts";
+import { allowedWebOrigins } from "./origin.ts";
 import { dailyRouter } from "./routes/daily.ts";
 import { generateRouter } from "./routes/generate.ts";
 import { gradeRouter } from "./routes/grade.ts";
@@ -20,11 +21,32 @@ export function createApp() {
       }),
     );
   }
+  const webOrigins = allowedWebOrigins(process.env.WEB_ORIGIN, "http://localhost:5173");
   app.use(
     cors({
-      origin: publicOrigin(process.env.WEB_ORIGIN, "http://localhost:5173"),
+      origin(origin, callback) {
+        if (!origin) {
+          callback(null, true);
+          return;
+        }
+        if (webOrigins.includes(origin)) {
+          callback(null, true);
+          return;
+        }
+        console.error(
+          JSON.stringify({
+            ts: new Date().toISOString(),
+            component: "api",
+            event: "cors.rejected",
+            origin,
+            allowed: webOrigins,
+          }),
+        );
+        callback(new Error("Not allowed by CORS"));
+      },
     }),
   );
+  app.use(tutorAccessLog());
   app.use(express.json());
   app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (err instanceof SyntaxError) {

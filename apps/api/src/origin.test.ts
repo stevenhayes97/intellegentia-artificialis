@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { publicOrigin } from "./origin.ts";
+import { allowedWebOrigins, publicOrigin } from "./origin.ts";
 
 describe("publicOrigin", () => {
   it("keeps a full URL and drops a trailing slash", () => {
@@ -17,5 +17,14 @@ describe("publicOrigin", () => {
 
   it("falls back when the value is blank", () => {
     assert.equal(publicOrigin("  ", "http://localhost:5173"), "http://localhost:5173");
+  });
+});
+
+describe("allowedWebOrigins", () => {
+  it("accepts comma-separated hosts", () => {
+    assert.deepEqual(
+      allowedWebOrigins("https://a.example.com, web-production.up.railway.app", "http://localhost:5173"),
+      ["https://a.example.com", "https://web-production.up.railway.app"],
+    );
   });
 });

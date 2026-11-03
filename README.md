@@ -20,7 +20,7 @@ Railway only deploys the files inside a service’s root directory. The API carr
 Set these after each service has a public domain. A bare hostname is fine; the apps add `https://`.
 
 - **api** `CURSOR_API_KEY` — Cursor API key
-- **api** `WEB_ORIGIN` — the web service’s public host, so CORS allows the browser
+- **api** `WEB_ORIGIN` — the web service’s public origin (`https://…`), so CORS allows the browser; comma-separate if you use more than one URL
 - **api** `REQUEST_TIMEOUT_MS` — optional HTTP socket timeout for long generate/grade calls (default `300000`, max `600000`)
 - **web** `API_URL` — the API service’s public host
 
