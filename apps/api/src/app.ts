@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import { tutorAccessLog } from "./access-log.ts";
+import { tutorTrace } from "./magister-log.ts";
 import { allowedWebOrigins } from "./origin.ts";
 import { dailyRouter } from "./routes/daily.ts";
 import { generateRouter } from "./routes/generate.ts";
@@ -33,15 +34,7 @@ export function createApp() {
           callback(null, true);
           return;
         }
-        console.error(
-          JSON.stringify({
-            ts: new Date().toISOString(),
-            component: "api",
-            event: "cors.rejected",
-            origin,
-            allowed: webOrigins,
-          }),
-        );
+        tutorTrace("cors.rejected", { origin, allowed: webOrigins.join(",") });
         callback(new Error("Not allowed by CORS"));
       },
     }),

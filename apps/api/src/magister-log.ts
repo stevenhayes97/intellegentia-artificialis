@@ -2,6 +2,18 @@
 
 export type MagisterLogFields = Record<string, string | number | boolean | null | undefined>;
 
+/** Always-on stderr JSON for tutor failures and HTTP tracing (not gated on MAGISTER_LOG). */
+export function tutorTrace(event: string, fields: MagisterLogFields = {}): void {
+  console.error(
+    JSON.stringify({
+      ts: new Date().toISOString(),
+      component: "tutor",
+      event,
+      ...fields,
+    }),
+  );
+}
+
 export function magisterLogEnabled(): boolean {
   return process.env.MAGISTER_LOG === "1";
 }

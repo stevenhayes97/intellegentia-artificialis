@@ -16,7 +16,7 @@ const agentOptions: AgentOptions = {
   tools: [],
   local: {
     cwd: tutorRoot,
-    settingSources: ["project"],
+    settingSources: [],
   },
 };
 

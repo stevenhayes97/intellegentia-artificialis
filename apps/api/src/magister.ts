@@ -9,7 +9,7 @@ import {
   formatLatinValidationFeedback,
   validateGeneratedSentences,
 } from "./generate-context.ts";
-import { magisterLog, magisterTimed } from "./magister-log.ts";
+import { magisterLog, magisterTimed, tutorTrace } from "./magister-log.ts";
 import { mottoForGrade, type Motto } from "./phrases";
 
 export type Direction = "en-la" | "la-en";
@@ -64,6 +64,11 @@ export function readGrading(value: unknown): Grading {
   throw Object.assign(new Error("grading must be literal or loose."), { status: 400 });
 }
 
+function magisterModelId(): string {
+  const fromEnv = process.env.MAGISTER_MODEL?.trim();
+  return fromEnv || "grok-4.7";
+}
+
 function agentOptions(): AgentOptions {
   const apiKey = process.env.CURSOR_API_KEY;
   if (!apiKey) {
@@ -74,17 +79,21 @@ function agentOptions(): AgentOptions {
 
   return {
     apiKey,
-    model: { id: "grok-4.7" },
+    model: { id: magisterModelId() },
     tools: [],
     local: {
       cwd: tutorRoot,
-      settingSources: ["project"],
+      // Project AGENTS.md describes a coding agent; Magister rules live in the JSON prompt.
+      settingSources: [],
     },
   };
 }
 
 const MAGISTER_REPLY_SUFFIX =
   "\n\nMagister contract: in this turn reply with one JSON object only—no preamble, no plan to read files, no markdown fences, no tool use. The first character of your reply must be { and the last must be }.";
+
+const MAGISTER_JSON_RETRY_SUFFIX =
+  "\n\nYour previous reply was not valid Magister JSON. Reply with ONLY one JSON object matching the request workflow schema. No prose, markdown fences, or tool use. First character {, last character }.";
 
 /** Test hook: when set, bypasses the Cursor agent (see grade-motto.test.ts). */
 export const magisterTestHooks: {
@@ -140,8 +149,11 @@ function parseModelJson(text: string | undefined): unknown {
 }
 
 /** User message for the primary Magister Cursor agent (SDK /api/generate and /api/grade). */
-export function magisterUserMessage(prompt: unknown): string {
-  return JSON.stringify(prompt) + MAGISTER_REPLY_SUFFIX;
+export function magisterUserMessage(prompt: unknown, options?: { retry?: boolean }): string {
+  const prefix =
+    "You are Magister, a Latin tutor API endpoint. This is not a coding task: do not read files, run tools, or reply in prose.\n";
+  const suffix = options?.retry ? MAGISTER_JSON_RETRY_SUFFIX : MAGISTER_REPLY_SUFFIX;
+  return prefix + JSON.stringify(prompt) + suffix;
 }
 
 async function runMagisterAgent(message: string): Promise<string> {
@@ -475,13 +487,15 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
     return override(prompt);
   }
 
-  const message = magisterUserMessage(prompt);
+  let lastError = "unknown";
+  let lastPreview = "";
 
   for (let tryIndex = 0; tryIndex < 2; tryIndex += 1) {
-    const body = message;
+    const body = magisterUserMessage(prompt, { retry: tryIndex > 0 });
     try {
       magisterLog("magister_primary.try", { tryIndex });
       const text = await runMagisterAgent(body);
+      lastPreview = text.slice(0, 500);
       if (process.env.MAGISTER_DEBUG === "1") {
         console.error("magister raw:", JSON.stringify(text.slice(0, 400)));
       }
@@ -491,14 +505,21 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
       }
       return validateMagisterPayload(parsed);
     } catch (err) {
+      lastError = err instanceof Error ? err.message : String(err);
+      tutorTrace("magister.parse_failed", {
+        tryIndex,
+        error: lastError,
+        preview: lastPreview.slice(0, 200),
+      });
       if (process.env.MAGISTER_DEBUG === "1") {
-        console.error("magister parse failed:", err instanceof Error ? err.message : err);
+        console.error("magister parse failed:", lastError);
       }
       if (err && typeof err === "object" && "status" in err) throw err;
     }
   }
 
-  fail("Cursor agent did not return valid JSON.");
+  tutorTrace("magister.exhausted_retries", { error: lastError, preview: lastPreview.slice(0, 200) });
+  fail(`Cursor agent did not return valid JSON. (${lastError})`);
 }
 
 async function askMagister(prompt: unknown): Promise<unknown> {
