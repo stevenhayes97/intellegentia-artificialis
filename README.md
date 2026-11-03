@@ -23,6 +23,8 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 - **api** `WEB_ORIGIN` — the web service’s public origin (`https://…`), so CORS allows the browser; comma-separate if you use more than one URL
 - **api** `REQUEST_TIMEOUT_MS` — optional HTTP socket timeout for long generate/grade calls (default `300000`, max `600000`)
 - **api** `MAGISTER_MODEL` — optional primary Cursor model (default `grok-4.7`)
+- **api** `MAGISTER_LOG=1` — optional verbose Magister timing on stderr (`component":"magister"`); tutor HTTP and failures always log as `"component":"tutor"` (search deploy logs for `"event":"generate.no_sentences"`, `"event":"magister.parse_failed"`, or `"event":"http.generate.failed"`)
+- **api** `MAGISTER_AUDIT=0` — skip the Sonnet auditor pass when isolating generate failures
 - **web** `API_URL` — the API service’s public host
 
 `WEB_ORIGIN` is the **page** you open in the browser (the web app), not the API hostname. If the UI is at `https://intellegentiaartificialis.ai` and `API_URL` is `https://intellegentiaartificialis.dev`, set `WEB_ORIGIN=https://intellegentiaartificialis.ai` on **api** (or comma-separate both site URLs if you use more than one).
