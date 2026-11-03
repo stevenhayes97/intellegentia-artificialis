@@ -1,4 +1,5 @@
 import type { DailyNoun, Declension } from "./word-of-the-day";
+import { CLIENT_REPORT_PATH } from "./client-report-path.ts";
 import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 
 export type Direction = "en-la" | "la-en";
@@ -65,6 +66,9 @@ export type GradeResult = {
 };
 
 const RATE_LIMIT_MESSAGE = `Try again in ${formatRomanNumeral(60)} seconds, since you have reached your current cap.`;
+const GENERIC_TUTOR_UNAVAILABLE = "The tutor is temporarily unavailable. Try again in a moment.";
+const GENERIC_TUTOR_OFFLINE = "Could not reach the tutor.";
+const GENERIC_DICTIONARY_UNAVAILABLE = "The dictionary is temporarily unavailable.";
 
 const DIFFICULTIES = new Set<Difficulty>(["beginner", "intermediate", "advanced"]);
 const GRADINGS = new Set<Grading>(["literal", "loose"]);
@@ -90,32 +94,64 @@ export class ApiError extends Error {
 }
 
 export function apiBase(): string {
-  const raw = window.API_URL?.trim() || "http://localhost:3000";
-  return raw.replace(/\/+$/, "");
+  const raw = window.API_URL?.trim();
+  if (raw === "") {
+    return window.location.origin.replace(/\/+$/, "");
+  }
+  if (raw) {
+    return raw.replace(/\/+$/, "");
+  }
+  return "http://localhost:3000";
 }
 
-function unreachableApiMessage(offlineMessage: string): string {
-  const base = apiBase();
-  const pageHost = window.location.hostname;
+/** Diagnostics for Railway web logs; never shown in the UI. */
+export function clientFetchFailureDetail(path: string, cause: unknown): string {
+  const pageHost = typeof window.location?.hostname === "string" ? window.location.hostname : "";
   const pageIsLocal = pageHost === "localhost" || pageHost === "127.0.0.1";
-  const apiIsLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(base);
-
-  if (!pageIsLocal && apiIsLocal) {
-    return `${offlineMessage} This page is using ${base}, which only works on your laptop. On Railway, set API_URL on the web service to the public API URL, redeploy web, then open /config.js in the browser to confirm.`;
-  }
-
+  const pageOrigin = typeof window.location?.origin === "string" ? window.location.origin : null;
+  const base = apiBase();
   let apiHost = "";
   try {
     apiHost = new URL(base).hostname;
   } catch {
     apiHost = base;
   }
-  const crossHost =
-    !pageIsLocal && apiHost && pageHost !== apiHost
-      ? ` This page is on ${window.location.origin} but API_URL points at ${base}, so the browser sends a cross-origin POST. That is fine only if the api service WEB_ORIGIN includes ${window.location.origin} exactly (not the API hostname).`
-      : "";
+  const crossHost = !pageIsLocal && apiHost && pageHost !== apiHost;
+  const causeText = cause instanceof Error ? cause.message : String(cause);
+  return JSON.stringify({
+    path,
+    apiBase: base,
+    pageOrigin,
+    crossHost,
+    cause: causeText,
+  });
+}
 
-  return `${offlineMessage} Request to ${base} failed before a response (browser network, CORS, or mixed content).${crossHost} In DevTools → Network, check the POST to /api/generate or /api/grade. On the api service, set WEB_ORIGIN to ${window.location.origin} or comma-separate every URL you use to open the site (e.g. both .ai and .dev frontends). Redeploy api after changing WEB_ORIGIN.`;
+export function reportClientFetchFailure(path: string, cause: unknown): void {
+  const detail = clientFetchFailureDetail(path, cause);
+  try {
+    const pageOrigin =
+      typeof window.location?.origin === "string" ? window.location.origin.replace(/\/+$/, "") : "";
+    if (!pageOrigin) {
+      console.error("[tutor] fetch failed", detail);
+      return;
+    }
+    void fetch(`${pageOrigin}${CLIENT_REPORT_PATH}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind: "fetch_failed",
+        path,
+        pageOrigin,
+        apiBase: apiBase(),
+        detail,
+      }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Best-effort logging only.
+  }
+  console.error("[tutor] fetch failed", detail);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -127,20 +163,30 @@ function readStrings(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === "string");
 }
 
-function errorMessage(data: unknown, fallback: string): string {
+function invalidRequestMessage(data: unknown, fallback: string): string {
   if (!isRecord(data) || !isRecord(data.error) || typeof data.error.message !== "string") {
+    return fallback;
+  }
+  if (data.error.code !== "invalid_request") {
     return fallback;
   }
   const message = data.error.message.trim();
   return message || fallback;
 }
 
+function userFacingHttpError(data: unknown, status: number, generic: string): string {
+  if (status === 400) {
+    return invalidRequestMessage(data, generic);
+  }
+  return generic;
+}
+
 async function getJson(path: string): Promise<unknown> {
   return requestJson(
     path,
     { method: "GET" },
-    "Could not reach the dictionary.",
-    "The dictionary returned a response that was not JSON.",
+    GENERIC_DICTIONARY_UNAVAILABLE,
+    GENERIC_DICTIONARY_UNAVAILABLE,
   );
 }
 
@@ -152,7 +198,8 @@ async function postJson(path: string, body: unknown): Promise<unknown> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     },
-    "Could not reach the tutor API.",
+    GENERIC_TUTOR_OFFLINE,
+    GENERIC_TUTOR_UNAVAILABLE,
   );
 }
 
@@ -160,13 +207,14 @@ async function requestJson(
   path: string,
   init: RequestInit,
   offlineMessage: string,
-  invalidMessage = "The tutor API returned a response that was not JSON.",
+  invalidMessage = GENERIC_TUTOR_UNAVAILABLE,
 ): Promise<unknown> {
   let response: Response;
   try {
     response = await fetch(`${apiBase()}${path}`, init);
-  } catch {
-    throw new ApiError(unreachableApiMessage(offlineMessage));
+  } catch (err) {
+    reportClientFetchFailure(path, err);
+    throw new ApiError(offlineMessage);
   }
 
   if (response.status === 429) {
@@ -177,11 +225,12 @@ async function requestJson(
   try {
     data = await response.json();
   } catch {
+    reportClientFetchFailure(path, "response_not_json");
     throw new ApiError(invalidMessage);
   }
 
   if (!response.ok || (isRecord(data) && data.ok === false)) {
-    throw new ApiError(errorMessage(data, "Request failed."));
+    throw new ApiError(userFacingHttpError(data, response.status, invalidMessage));
   }
 
   return data;
@@ -363,8 +412,9 @@ export async function fetchDailyNoun(): Promise<DailyNoun> {
   let response: Response;
   try {
     response = await fetch(`${apiBase()}${withLatinLetterform("/api/word-of-the-day")}`);
-  } catch {
-    throw new ApiError("The word of the day is unavailable.");
+  } catch (err) {
+    reportClientFetchFailure(withLatinLetterform("/api/word-of-the-day"), err);
+    throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
   }
 
   if (response.status === 429) {
@@ -375,12 +425,13 @@ export async function fetchDailyNoun(): Promise<DailyNoun> {
   try {
     data = await response.json();
   } catch {
-    throw new ApiError("The word of the day is unavailable.");
+    reportClientFetchFailure(withLatinLetterform("/api/word-of-the-day"), "response_not_json");
+    throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
   }
 
   const noun = readDailyNoun(data);
   if (!response.ok || !noun) {
-    throw new ApiError("The word of the day is unavailable.");
+    throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
   }
   return noun;
 }
@@ -405,7 +456,7 @@ function readDailyNoun(value: unknown): DailyNoun | null {
 /** Parses a successful `/api/generate` JSON body the way the Sentences UI does. */
 export function readGenerateApiResponse(data: unknown, requestedTheme = ""): Sentence[] {
   if (!isRecord(data) || data.workflow !== "generate" || !Array.isArray(data.sentences)) {
-    throw new ApiError("The tutor API returned no sentence.");
+    throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);
   }
   const themeFallback = requestedTheme.trim();
   const sentences = data.sentences.flatMap((item) => {
@@ -415,7 +466,7 @@ export function readGenerateApiResponse(data: unknown, requestedTheme = ""): Sen
     return [sentence];
   });
   if (sentences.length === 0) {
-    throw new ApiError("The tutor API returned no sentence.");
+    throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);
   }
   return sentences;
 }
@@ -442,7 +493,7 @@ export async function gradeTranslation(input: {
   const data = await postJson("/api/grade", { ...input, grading });
   const grade = readGrade(data);
   if (!grade) {
-    throw new ApiError("The tutor API returned a grade the page could not read.");
+    throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);
   }
   return grade;
 }
@@ -522,7 +573,7 @@ export async function searchWords(query: string): Promise<WordSuggestions> {
 
 function readSuggestions(data: unknown): WordSuggestions {
   if (!isRecord(data) || !Array.isArray(data.matches)) {
-    throw new ApiError("The dictionary returned no matches.");
+    throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
   }
   return {
     query: typeof data.query === "string" ? data.query : "",
@@ -533,7 +584,7 @@ function readSuggestions(data: unknown): WordSuggestions {
 export async function fetchWord(key: string): Promise<WordPage> {
   const data = await getJson(withLatinLetterform(`/api/words/${encodeURIComponent(key)}`));
   const page = readWordPage(data);
-  if (!page) throw new ApiError("The dictionary returned a word the page could not read.");
+  if (!page) throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
   return page;
 }
 
@@ -547,7 +598,7 @@ export async function fetchParadigm(query: string, kind: "noun" | "verb"): Promi
     withLatinLetterform(`/api/paradigm?q=${encodeURIComponent(query)}&kind=${kind}`),
   );
   const hit = readParadigm(data);
-  if (!hit) throw new ApiError("The dictionary returned a word the page could not read.");
+  if (!hit) throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
   return hit;
 }
 

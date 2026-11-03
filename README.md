@@ -25,9 +25,10 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 - **api** `MAGISTER_MODEL` — optional primary Cursor model (default `grok-4.7`)
 - **api** `MAGISTER_LOG=1` — optional verbose Magister timing on stderr (`component":"magister"`); tutor HTTP and failures always log as `"component":"tutor"` (search deploy logs for `"event":"generate.no_sentences"`, `"event":"magister.parse_failed"`, or `"event":"http.generate.failed"`)
 - **api** `MAGISTER_AUDIT=0` — skip the Sonnet auditor pass when isolating generate failures
-- **web** `API_URL` — the API service’s public host
+- **web** `API_URL` — upstream tutor API host (server-side proxy target; the browser uses same-origin `/api/…`)
+- **web** deploy logs — search `"component":"tutor-web"` for `proxy.in`, `proxy.failed`, and `client.report` when the UI shows a generic tutor error
 
-`WEB_ORIGIN` is the **page** you open in the browser (the web app), not the API hostname. If the UI is at `https://intellegentiaartificialis.ai` and `API_URL` is `https://intellegentiaartificialis.dev`, set `WEB_ORIGIN=https://intellegentiaartificialis.ai` on **api** (or comma-separate both site URLs if you use more than one).
+`WEB_ORIGIN` is still the **page** origin the API should allow when requests include an `Origin` header (including proxied tutor calls). If the UI is at `https://intellegentiaartificialis.ai`, set `WEB_ORIGIN=https://intellegentiaartificialis.ai` on **api** (comma-separate every URL you use to open the site).
 
 `PORT` comes from Railway. Apply the file with `railway config plan` and then `railway config apply` when the CLI is linked to the project.
 

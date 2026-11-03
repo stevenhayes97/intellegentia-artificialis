@@ -10,6 +10,7 @@ const originalFetch = globalThis.fetch;
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
+  globalThis.window = { API_URL: "http://tutor.test" } as typeof window;
 });
 
 function stubFetch(build: () => Response): void {
@@ -295,7 +296,37 @@ describe("generate and grade errors", () => {
     stubFetch(() => new Response("nope", { status: 500, headers: { "content-type": "text/plain" } }));
     await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
       assert.ok(err instanceof ApiError);
-      assert.equal(err.message, "The tutor API returned a response that was not JSON.");
+      assert.equal(err.message, "The tutor is temporarily unavailable. Try again in a moment.");
+      return true;
+    });
+  });
+
+  it("shows a generic message when fetch fails before a response", async () => {
+    globalThis.window = {
+      API_URL: "",
+      location: { origin: "https://example.ai", hostname: "example.ai" },
+    } as typeof window;
+    globalThis.fetch = (async () => {
+      throw new TypeError("Failed to fetch");
+    }) as typeof fetch;
+    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
+      assert.ok(err instanceof ApiError);
+      assert.equal(err.message, "Could not reach the tutor.");
+      assert.doesNotMatch(err.message, /WEB_ORIGIN|Railway|DevTools/);
+      return true;
+    });
+  });
+
+  it("hides tutor_failed details from the UI", async () => {
+    stubFetch(() =>
+      Response.json(
+        { ok: false, error: { code: "tutor_failed", message: "Magister agent timeout after 120s" } },
+        { status: 500 },
+      ),
+    );
+    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
+      assert.ok(err instanceof ApiError);
+      assert.equal(err.message, "The tutor is temporarily unavailable. Try again in a moment.");
       return true;
     });
   });
