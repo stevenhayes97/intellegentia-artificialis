@@ -34,7 +34,7 @@
     };
   });
 
-  const longerDefinitions = $derived(page?.customDefinition.filter((item) => item.rank > 1) ?? []);
+  const rankedDefinitions = $derived(page?.customDefinition ?? []);
   const declensionRoman = $derived(
     page && page.word.declension != null
       ? formatDeclensionRoman(page.word.class, page.word.declension)
@@ -173,10 +173,10 @@
         </section>
       {/if}
 
-      {#if longerDefinitions.length > 0}
+      {#if rankedDefinitions.length > 0}
         <section>
           <h2>Definition</h2>
-          {#each longerDefinitions as item (item.rank)}
+          {#each rankedDefinitions as item (item.rank)}
             <p class="sense">{item.text}</p>
           {/each}
         </section>

@@ -9,7 +9,13 @@ import {
   formatLatinValidationFeedback,
   validateGeneratedSentences,
 } from "./generate-context.ts";
-import { magisterLog, magisterTimed, tutorTraceMagisterError } from "./magister-log.ts";
+import {
+  formatAgentResponseForLog,
+  magisterLog,
+  magisterTimed,
+  tutorTrace,
+  tutorTraceMagisterError,
+} from "./magister-log.ts";
 import { mottoForGrade, type Motto } from "./phrases";
 
 export type Direction = "en-la" | "la-en";
@@ -435,6 +441,21 @@ export function generateInputFromRequest(request: Record<string, unknown>): Gene
   };
 }
 
+function summarizeGeneratePayload(raw: unknown): Record<string, string | number | boolean | null> {
+  const rec = asRecord(raw);
+  if (!rec) {
+    return { payloadType: typeof raw };
+  }
+  const sentences = Array.isArray(rec.sentences) ? rec.sentences : null;
+  const first = asRecord(sentences?.[0]);
+  return {
+    workflow: asString(rec.workflow) || null,
+    ok: rec.ok === true ? true : rec.ok === false ? false : null,
+    sentencesInPayload: sentences?.length ?? 0,
+    firstItemKeys: first ? Object.keys(first).join(",") : "",
+  };
+}
+
 export function readGeneratedSentences(raw: unknown, input: GenerateInput): Sentence[] {
   const source = sourceLanguage(input.direction);
   const target = source === "en" ? "la" : "en";
@@ -597,6 +618,13 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
     const raw = await askMagister(generatePrompt(input, { validationFeedback }));
     const sentences = readGeneratedSentences(raw, input);
     if (sentences.length === 0) {
+      tutorTrace("generate.no_sentences", {
+        attempt,
+        direction: input.direction,
+        difficulty: input.difficulty,
+        ...summarizeGeneratePayload(raw),
+        ...formatAgentResponseForLog(JSON.stringify(raw)),
+      });
       validationFeedback =
         "Generate JSON must include a sentences array; each item needs non-empty sourceText and referenceTranslation.";
       continue;
