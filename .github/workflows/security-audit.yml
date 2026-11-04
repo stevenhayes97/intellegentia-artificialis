@@ -1,0 +1,27 @@
+# Fail pull requests (and main) when npm reports high or critical advisories.
+# Dependabot opens dedicated security PRs; this gate ensures they are merged
+# before other work lands. Remaining low/moderate findings are reported but
+# do not fail the job (`--audit-level=high`).
+name: security-audit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: security-audit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: High and critical vulnerabilities
+        run: npm audit --audit-level=high
