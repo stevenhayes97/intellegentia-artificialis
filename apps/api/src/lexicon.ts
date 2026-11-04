@@ -226,6 +226,22 @@ export const LEXICAL_SETS: readonly LexicalSet[] = [
     english: CARPO_ENGLISH,
   },
   {
+    id: "temporal-then",
+    ackKey: "deinde",
+    graderHint:
+      'English “then” / “next” often maps to deinde, tum, or postea. Accept any of these when the sequence or time sense fits. Do not mark one wrong because the reference used another.',
+    acknowledgment:
+      "deinde, tum, and postea are all common for English “then” or “next” when the sense fits; the reference used only one.",
+    successFeedback:
+      "The temporal word fits. deinde, tum, and postea are all textbook ways to render “then”; the reference is only one valid choice.",
+    latin: [
+      { lemma: "deinde", forms: ["deinde"] },
+      { lemma: "tum", forms: ["tum"] },
+      { lemma: "postea", forms: ["postea"] },
+    ],
+    english: ["then", "next", "afterwards", "afterward"],
+  },
+  {
     id: "et-que",
     ackKey: "et",
     literalEquivalent: true,
@@ -512,8 +528,8 @@ function applyLiteralStandard<T extends GradeLike>(grade: T, input: GradeFlexInp
   let correctedTranslation = grade.correctedTranslation;
 
   if (onlyLexical) {
-    if (score > 8) score = 8;
-    verdict = score >= 7 ? "mostly_correct" : verdictFromScore(score);
+    score = 8;
+    verdict = "mostly_correct";
   } else if (score > 8) {
     score = 8;
     verdict = verdictFromScore(score);
