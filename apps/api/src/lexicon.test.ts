@@ -418,6 +418,54 @@ describe("applyLexicalFlexibility", () => {
     assert.equal(result.errors.length, 0);
   });
 
+  it("accepts tum when the reference used deinde under loose grading", () => {
+    const result = applyLexicalFlexibility(
+      {
+        score: 6,
+        verdict: "partial",
+        correctedTranslation: "Deinde puer currit.",
+        feedback: "Wrong word for then.",
+        nuanceNotes: [],
+        errors: [{ span: "tum", issue: "expected deinde", fix: "deinde" }],
+      },
+      {
+        direction: "en-la",
+        sourceText: "Then the boy runs.",
+        studentTranslation: "Tum puer currit.",
+        referenceTranslation: "Deinde puer currit.",
+        grading: "loose",
+      },
+    );
+    assert.equal(result.verdict, "correct");
+    assert.equal(result.score, 10);
+    assert.equal(result.errors.length, 0);
+    assert.equal(result.correctedTranslation, "Tum puer currit.");
+  });
+
+  it("caps a harsh model penalty to mostly_correct when only tum vs deinde differs under literal grading", () => {
+    const result = applyLexicalFlexibility(
+      {
+        score: 3,
+        verdict: "partial",
+        correctedTranslation: "Deinde puer currit.",
+        feedback: "tum is not deinde.",
+        nuanceNotes: [],
+        errors: [{ span: "tum", issue: "wrong synonym", fix: "deinde" }],
+      },
+      {
+        direction: "en-la",
+        sourceText: "Then the boy runs.",
+        studentTranslation: "Tum puer currit.",
+        referenceTranslation: "Deinde puer currit.",
+        grading: "literal",
+      },
+    );
+    assert.equal(result.score, 8);
+    assert.equal(result.verdict, "mostly_correct");
+    assert.equal(result.correctedTranslation, "Deinde puer currit.");
+    assert.ok(result.errors.some((error) => error.span === "tum" && error.fix === "deinde"));
+  });
+
   it("does not treat canto as a full match when grading is literal", () => {
     const result = applyLexicalFlexibility(
       {
