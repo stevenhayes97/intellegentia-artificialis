@@ -1,0 +1,33 @@
+# Routine patch/minor bumps are batched weekly. Security advisories stay ungrouped
+# so high/critical fixes get their own pull requests (see security-audit workflow).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      npm-production-low-risk:
+        dependency-type: production
+        update-types:
+          - patch
+          - minor
+      npm-development-low-risk:
+        dependency-type: development
+        update-types:
+          - patch
+          - minor
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions-low-risk:
+        patterns:
+          - "*"
+        update-types:
+          - patch
