@@ -213,8 +213,12 @@ async function postJson(path: string, body: unknown, tutorSessionId?: string): P
 
 export type TutorSessionHandle = {
   id: string;
+  /** Mark the student as active so the warm agents outlive a long translation. */
+  touch: () => void;
   close: () => void;
 };
+
+const TUTOR_SESSION_TOUCH_INTERVAL_MS = 30_000;
 
 /** Warm Magister + auditor agents while the user is on the Sentences tab. */
 export async function openTutorSession(): Promise<TutorSessionHandle | null> {
@@ -244,8 +248,19 @@ export async function openTutorSession(): Promise<TutorSessionHandle | null> {
   }
 
   const id = data.sessionId.trim();
+  let lastTouch = Date.now();
   return {
     id,
+    touch() {
+      const now = Date.now();
+      if (now - lastTouch < TUTOR_SESSION_TOUCH_INTERVAL_MS) return;
+      lastTouch = now;
+      void fetch(`${apiBase()}/api/tutor/session/${encodeURIComponent(id)}/touch`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      }).catch(() => {});
+    },
     close() {
       void fetch(`${apiBase()}/api/tutor/session/${encodeURIComponent(id)}`, {
         method: "DELETE",

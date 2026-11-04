@@ -111,12 +111,35 @@ async function warmSession(session: TutorSession): Promise<void> {
   });
 }
 
+const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isTutorSessionId(value: string): boolean {
+  return SESSION_ID.test(value);
+}
+
 export async function createTutorSession(): Promise<{ ok: true; sessionId: string }> {
   if (!tutorWarmSessionEnabled()) {
     throw Object.assign(new Error("Tutor warm sessions are not available."), { status: 503 });
   }
+  return { ok: true, sessionId: openSession(randomUUID(), "created").id };
+}
 
-  const id = randomUUID();
+/**
+ * Keep a session alive, reopening it under the same id when it already idled out
+ * (e.g. the student spent longer than the idle window translating a passage).
+ */
+export function touchTutorSession(sessionId: string): { ok: true; sessionId: string; reopened: boolean } | null {
+  if (!tutorWarmSessionEnabled() || !isTutorSessionId(sessionId)) return null;
+  const existing = sessions.get(sessionId);
+  if (existing) {
+    scheduleIdleClose(existing);
+    return { ok: true, sessionId, reopened: false };
+  }
+  openSession(sessionId, "reopened");
+  return { ok: true, sessionId, reopened: true };
+}
+
+function openSession(id: string, event: "created" | "reopened"): TutorSession {
   const session: TutorSession = {
     id,
     slots: new Map(),
@@ -127,8 +150,8 @@ export async function createTutorSession(): Promise<{ ok: true; sessionId: strin
   sessions.set(id, session);
   session.warmPromise = warmSession(session);
   scheduleIdleClose(session);
-  magisterLog("tutor_session.created", { sessionId: id });
-  return { ok: true, sessionId: id };
+  magisterLog(`tutor_session.${event}`, { sessionId: id });
+  return session;
 }
 
 /** Wait until warm-up finishes (for tests and diagnostics). */
@@ -174,11 +197,12 @@ export async function runTutorSessionAgent(
 ): Promise<string | null> {
   if (!sessionId || !tutorWarmSessionEnabled()) return null;
 
-  const session = sessions.get(sessionId);
-  if (!session) {
+  if (!sessions.has(sessionId)) {
     magisterLog("tutor_session.miss", { sessionId, role, workflow });
-    return null;
+    if (!touchTutorSession(sessionId)) return null;
   }
+  const session = sessions.get(sessionId);
+  if (!session) return null;
 
   scheduleIdleClose(session);
   await session.warmPromise;

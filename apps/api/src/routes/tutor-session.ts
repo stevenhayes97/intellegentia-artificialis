@@ -4,10 +4,30 @@ import { sendError } from "../validate.ts";
 import {
   closeTutorSession,
   createTutorSession,
+  touchTutorSession,
   tutorWarmSessionEnabled,
 } from "../tutor-session.ts";
 
 export const tutorSessionRouter = Router();
+
+tutorSessionRouter.post(
+  "/tutor/session/:sessionId/touch",
+  rateLimit({
+    windowMs: 60000,
+    limit: 30,
+  }),
+  (req, res) => {
+    const touched = touchTutorSession(String(req.params.sessionId ?? "").trim());
+    if (!touched) {
+      res.status(404).json({
+        ok: false,
+        error: { code: "not_found", message: "Unknown tutor session." },
+      });
+      return;
+    }
+    res.json(touched);
+  },
+);
 
 tutorSessionRouter.post(
   "/tutor/session",

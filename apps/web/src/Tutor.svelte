@@ -211,6 +211,8 @@
   }
 </script>
 
+<svelte:window onkeydown={() => tutorSession?.touch()} onpointerdown={() => tutorSession?.touch()} />
+
 <main class="page">
   <figure class="banner">
     <img

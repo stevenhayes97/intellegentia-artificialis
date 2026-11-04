@@ -8,6 +8,7 @@ import {
   discardTutorSessionAgent,
   readTutorSessionHeader,
   runTutorSessionAgent,
+  touchTutorSession,
   tutorSessionAgentCountForTests,
   tutorSessionCountForTests,
   tutorSessionTestHooks,
@@ -91,10 +92,39 @@ describe("tutor session", () => {
     assert.deepEqual(fresh?.sent, ["grade-2"]);
   });
 
-  it("returns null for an unknown session so callers fall back to one-shot agents", async () => {
+  it("returns null for a malformed session id so callers fall back to one-shot agents", async () => {
     process.env.CURSOR_API_KEY = "test-key";
     const text = await runTutorSessionAgent("missing", "magister", "generate", "x", { model: "m" });
     assert.equal(text, null);
+    assert.equal(tutorSessionCountForTests(), 0);
+  });
+
+  it("reopens an idled-out session under the same id", async () => {
+    process.env.CURSOR_API_KEY = "test-key";
+    mock.timers.enable({ apis: ["setTimeout"] });
+    tutorSessionTestHooks.createAgent = async () =>
+      ({
+        agentId: "fake",
+        model: undefined,
+        async send() {
+          return { wait: async () => ({ id: "run", status: "finished", result: "{}" }) };
+        },
+        close() {},
+      }) as unknown as SDKAgent;
+
+    const { sessionId } = await createTutorSession();
+    await waitForTutorSessionReady(sessionId);
+    mock.timers.tick(TUTOR_SESSION_IDLE_MS + 1);
+    assert.equal(tutorSessionCountForTests(), 0);
+
+    assert.deepEqual(touchTutorSession(sessionId), { ok: true, sessionId, reopened: true });
+    assert.equal(tutorSessionCountForTests(), 1);
+    assert.deepEqual(touchTutorSession(sessionId), { ok: true, sessionId, reopened: false });
+
+    mock.timers.tick(TUTOR_SESSION_IDLE_MS - 1000);
+    touchTutorSession(sessionId);
+    mock.timers.tick(TUTOR_SESSION_IDLE_MS - 1000);
+    assert.equal(tutorSessionCountForTests(), 1, "a touch restarts the idle window");
   });
 
   it("readTutorSessionHeader trims the header value", () => {
