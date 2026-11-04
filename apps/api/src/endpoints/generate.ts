@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import { parseGenerateBody } from "../generate-request.ts";
 import { magisterLog, magisterTimed, tutorTrace } from "../magister-log.ts";
 import { generateSentences } from "../magister.ts";
+import { readTutorSessionHeader } from "../tutor-session.ts";
 import { sendError } from "../validate.ts";
 
 export const generate: RequestHandler = async (req, res) => {
@@ -22,7 +23,7 @@ export const generate: RequestHandler = async (req, res) => {
         difficulty: parsed.value.difficulty,
         count: parsed.value.count ?? 1,
       },
-      () => generateSentences(parsed.value),
+      () => generateSentences(parsed.value, readTutorSessionHeader(req)),
     );
     magisterLog("http.generate.response", { sentenceCount: sentences.length });
     res.json({ ok: true, workflow: "generate", sentences });

@@ -1,7 +1,38 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { gradePrompt, gradeTranslation, magisterUserMessage, readGrading } from "./magister.ts";
+import {
+  coerceMagisterReply,
+  gradePrompt,
+  gradeTranslation,
+  magisterUserMessage,
+  readGrading,
+} from "./magister.ts";
 import { NO_ATTEMPT_FEEDBACK } from "./attempt.ts";
+
+describe("coerceMagisterReply for generate", () => {
+  const prompt = { workflow: "generate", sourceLanguage: "en", difficulty: "beginner", count: 1 };
+  const sentence = { sourceText: "The girl loves the poet.", referenceTranslation: "Puella poetam amat." };
+
+  for (const [label, reply] of [
+    ["items with workflow", { workflow: "generate", sourceLanguage: "en", count: 1, items: [sentence] }],
+    ["exercises", { exercises: [sentence] }],
+    ["bare sentences", { sentences: [sentence] }],
+    ["one flat sentence", { sourceLanguage: "en", targetLanguage: "la", ...sentence }],
+  ] as const) {
+    it(`wraps ${label} as a generate success`, () => {
+      assert.deepEqual(coerceMagisterReply(reply, prompt), {
+        ok: true,
+        workflow: "generate",
+        sentences: [label === "one flat sentence" ? reply : sentence],
+      });
+    });
+  }
+
+  it("leaves ok:false errors alone", () => {
+    const reply = { ok: false, error: { code: "invalid_request", message: "x" } };
+    assert.equal(coerceMagisterReply(reply, prompt), reply);
+  });
+});
 
 describe("magisterUserMessage", () => {
   it("appends a stricter suffix on retry", () => {

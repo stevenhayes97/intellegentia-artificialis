@@ -76,7 +76,7 @@ function magisterModelId(): string {
   return fromEnv || "grok-4.7";
 }
 
-function agentOptions(): AgentOptions {
+export function magisterAgentOptions(): AgentOptions {
   const apiKey = process.env.CURSOR_API_KEY;
   if (!apiKey) {
     throw Object.assign(new Error("Set CURSOR_API_KEY to call the Cursor API."), {
@@ -163,12 +163,28 @@ export function magisterUserMessage(prompt: unknown, options?: { retry?: boolean
   return prefix + JSON.stringify(prompt) + suffix;
 }
 
-async function runMagisterAgent(message: string): Promise<string> {
-  const model = agentOptions().model?.id ?? "unknown";
-  return magisterTimed("cursor_agent", { model, role: "magister" }, async () => {
+type WarmTarget = { sessionId: string; workflow: "generate" | "grade" };
+
+function warmTarget(prompt: unknown, tutorSessionId: string | undefined): WarmTarget | undefined {
+  const workflow = asString(asRecord(prompt)?.workflow);
+  if (!tutorSessionId || (workflow !== "generate" && workflow !== "grade")) return undefined;
+  return { sessionId: tutorSessionId, workflow };
+}
+
+async function runMagisterAgent(message: string, warm?: WarmTarget): Promise<string> {
+  const model = magisterAgentOptions().model?.id ?? "unknown";
+  return magisterTimed("cursor_agent", { model, role: "magister", warm: Boolean(warm) }, async () => {
+    if (warm) {
+      const { runTutorSessionAgent } = await import("./tutor-session.ts");
+      const fromSession = await runTutorSessionAgent(warm.sessionId, "magister", warm.workflow, message, {
+        model,
+      });
+      if (fromSession !== null) return fromSession;
+    }
+
     let result;
     try {
-      result = await Agent.prompt(message, agentOptions());
+      result = await Agent.prompt(message, magisterAgentOptions());
     } catch (err) {
       if (err instanceof CursorAgentError) {
         magisterLog("cursor_agent.cursor_error", {
@@ -232,11 +248,33 @@ function normalizeCoercedErrors(errors: unknown): Array<{ span: string; issue: s
   });
 }
 
+function isSentenceLike(value: unknown): boolean {
+  const rec = asRecord(value);
+  return Boolean(rec && (asString(rec.sourceText) || asString(rec.text)));
+}
+
+/** Grok often lists sentences under `items` or `exercises`, or sends one bare sentence. */
+function sentenceLikeItems(rec: Record<string, unknown>): unknown[] {
+  for (const value of Object.values(rec)) {
+    if (Array.isArray(value) && value.length > 0 && value.every(isSentenceLike)) return value;
+  }
+  return isSentenceLike(rec) ? [rec] : [];
+}
+
 /** Some model replies omit ok/workflow or use grade/category instead of verdict. */
 export function coerceMagisterReply(parsed: unknown, prompt: unknown): unknown {
-  if (isMagisterPayload(parsed)) return parsed;
   const promptRec = asRecord(prompt);
   const rec = asRecord(parsed);
+  if (
+    rec &&
+    asString(promptRec?.workflow) === "generate" &&
+    rec.ok !== false &&
+    !(Array.isArray(rec.sentences) && rec.sentences.length > 0)
+  ) {
+    const items = sentenceLikeItems(rec);
+    if (items.length > 0) return { ok: true, workflow: "generate", sentences: items };
+  }
+  if (isMagisterPayload(parsed)) return parsed;
   if (!promptRec || !rec) return parsed;
 
   const workflow = asString(promptRec.workflow);
@@ -535,7 +573,7 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
   };
 }
 
-async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
+async function askMagisterPrimary(prompt: unknown, tutorSessionId?: string): Promise<unknown> {
   const override = magisterTestHooks.askMagisterOverride;
   if (override) {
     return override(prompt);
@@ -543,13 +581,17 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
 
   let lastError = "unknown";
   let lastAgentText = "";
+  const warm = warmTarget(prompt, tutorSessionId);
 
   for (let tryIndex = 0; tryIndex < 2; tryIndex += 1) {
     const body = magisterUserMessage(prompt, { retry: tryIndex > 0 });
+    // Retries go to a fresh agent: in the warm conversation the model sees its bad
+    // reply and tends to explain itself in prose instead of sending JSON.
+    const warmForTry = tryIndex === 0 ? warm : undefined;
     let agentText = "";
     try {
-      magisterLog("magister_primary.try", { tryIndex });
-      agentText = await runMagisterAgent(body);
+      magisterLog("magister_primary.try", { tryIndex, warm: Boolean(warmForTry) });
+      agentText = await runMagisterAgent(body, warmForTry);
       lastAgentText = agentText;
       if (process.env.MAGISTER_DEBUG === "1") {
         console.error("magister raw:", JSON.stringify(agentText.slice(0, 400)));
@@ -566,6 +608,10 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
       if (process.env.MAGISTER_DEBUG === "1") {
         console.error("magister parse failed:", lastError);
       }
+      if (warmForTry) {
+        const { discardTutorSessionAgent } = await import("./tutor-session.ts");
+        discardTutorSessionAgent(warmForTry.sessionId, "magister", warmForTry.workflow);
+      }
       if (err && typeof err === "object" && "status" in err) throw err;
     }
   }
@@ -576,11 +622,11 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
   fail(`Cursor agent did not return valid JSON. (${lastError})`);
 }
 
-async function askMagister(prompt: unknown): Promise<unknown> {
+async function askMagister(prompt: unknown, tutorSessionId?: string): Promise<unknown> {
   const promptRec = asRecord(prompt);
   const workflow = asString(promptRec?.workflow) || "unknown";
   return magisterTimed("ask_magister", { workflow }, async () => {
-    const draft = await askMagisterPrimary(prompt);
+    const draft = await askMagisterPrimary(prompt, tutorSessionId);
     if (workflow !== "generate" && workflow !== "grade") {
       return draft;
     }
@@ -598,6 +644,7 @@ async function askMagister(prompt: unknown): Promise<unknown> {
       targetWorkflow: workflow as "generate" | "grade",
       request: promptRec ?? { workflow },
       draft,
+      tutorSessionId,
     });
     return validateMagisterPayload(coerceMagisterReply(audited, prompt));
   });
@@ -605,7 +652,7 @@ async function askMagister(prompt: unknown): Promise<unknown> {
 
 const GENERATE_LATIN_VALIDATION_ATTEMPTS = 3;
 
-export async function generateSentences(input: GenerateInput): Promise<Sentence[]> {
+export async function generateSentences(input: GenerateInput, tutorSessionId?: string): Promise<Sentence[]> {
   let validationFeedback: string | undefined;
   let parsedAnySentences = false;
   for (let attempt = 0; attempt < GENERATE_LATIN_VALIDATION_ATTEMPTS; attempt += 1) {
@@ -616,7 +663,7 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
       count: input.count ?? 1,
       hasValidationFeedback: Boolean(validationFeedback),
     });
-    const raw = await askMagister(generatePrompt(input, { validationFeedback }));
+    const raw = await askMagister(generatePrompt(input, { validationFeedback }), tutorSessionId);
     const sentences = readGeneratedSentences(raw, input);
     if (sentences.length === 0) {
       tutorTrace("generate.no_sentences", {
@@ -675,7 +722,7 @@ export function gradePrompt(input: GradeInput): Record<string, unknown> {
   return prompt;
 }
 
-export async function gradeTranslation(input: GradeInput): Promise<GradeResult> {
+export async function gradeTranslation(input: GradeInput, tutorSessionId?: string): Promise<GradeResult> {
   const attempt = input.studentTranslation.trim();
   const grading = readGrading(input.grading);
   if (
@@ -687,7 +734,10 @@ export async function gradeTranslation(input: GradeInput): Promise<GradeResult> 
     return noAttemptResult();
   }
 
-  const raw = await askMagister(gradePrompt({ ...input, studentTranslation: attempt, grading }));
+  const raw = await askMagister(
+    gradePrompt({ ...input, studentTranslation: attempt, grading }),
+    tutorSessionId,
+  );
 
   const grade = applyLexicalFlexibility(normalizeGrade(raw, input.referenceTranslation), {
     direction: input.direction,

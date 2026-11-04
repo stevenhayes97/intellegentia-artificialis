@@ -8,6 +8,7 @@ import { dailyRouter } from "./routes/daily.ts";
 import { generateRouter } from "./routes/generate.ts";
 import { gradeRouter } from "./routes/grade.ts";
 import { healthRouter } from "./routes/health.ts";
+import { tutorSessionRouter } from "./routes/tutor-session.ts";
 import { wordRouter } from "./routes/word.ts";
 
 export function createApp() {
@@ -61,6 +62,7 @@ export function createApp() {
   app.use("/api", gradeRouter);
   app.use("/api", wordRouter);
   app.use("/api", dailyRouter);
+  app.use("/api", tutorSessionRouter);
 
   return app;
 }
