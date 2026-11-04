@@ -3,6 +3,7 @@ import { afterEach, describe, it } from "node:test";
 import {
   AUDITOR_SYSTEM_PROMPT,
   auditMagisterDraft,
+  auditorModelSelection,
   buildAuditorMessage,
   DEFAULT_AUDITOR_MODEL,
   magisterAuditEnabled,
@@ -117,5 +118,13 @@ describe("auditMagisterDraft", () => {
   it("defaults to Claude Sonnet 5.5 medium", () => {
     delete process.env.MAGISTER_AUDITOR_MODEL;
     assert.equal(DEFAULT_AUDITOR_MODEL, "claude-sonnet-5-5-medium");
+    assert.deepEqual(auditorModelSelection(DEFAULT_AUDITOR_MODEL), {
+      id: "claude-sonnet-5-5",
+      params: [{ id: "reasoning_effort", value: "medium" }],
+    });
+  });
+
+  it("passes plain model ids through unchanged", () => {
+    assert.deepEqual(auditorModelSelection("claude-opus-5-5"), { id: "claude-opus-5-5" });
   });
 });

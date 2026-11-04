@@ -8,17 +8,28 @@ import type { Request } from "express";
 /** Close warm tutor agents after this much quiet time on the Sentences tab. */
 export const TUTOR_SESSION_IDLE_MS = 2 * 60 * 1000;
 
+/** Replace a warm agent after this many turns so its conversation (and input tokens) stay small. */
+export const TUTOR_SESSION_MAX_TURNS = 8;
+
 export type TutorSessionAgentRole = "magister" | "auditor";
+export type TutorSessionWorkflow = "generate" | "grade";
+
+type AgentSlot = {
+  agent: SDKAgent;
+  turns: number;
+};
 
 type TutorSession = {
   id: string;
-  magister: SDKAgent | null;
-  auditor: SDKAgent | null;
+  // One conversation per role and workflow: a grade turn after generate turns in the
+  // same conversation comes back in the wrong shape.
+  slots: Map<string, AgentSlot>;
   warmPromise: Promise<void>;
-  warmError: Error | null;
   idleTimer: ReturnType<typeof setTimeout> | null;
   chain: Promise<unknown>;
 };
+
+const WORKFLOWS: TutorSessionWorkflow[] = ["generate", "grade"];
 
 const sessions = new Map<string, TutorSession>();
 
@@ -38,16 +49,16 @@ export function readTutorSessionHeader(req: Request): string | undefined {
   return id.length > 0 ? id : undefined;
 }
 
+function slotKey(role: TutorSessionAgentRole, workflow: TutorSessionWorkflow): string {
+  return `${role}:${workflow}`;
+}
+
 function scheduleIdleClose(session: TutorSession): void {
   if (session.idleTimer) clearTimeout(session.idleTimer);
   session.idleTimer = setTimeout(() => {
     magisterLog("tutor_session.idle_close", { sessionId: session.id });
     closeTutorSession(session.id);
   }, TUTOR_SESSION_IDLE_MS);
-}
-
-function touchSession(session: TutorSession): void {
-  scheduleIdleClose(session);
 }
 
 function enqueueSessionWork<T>(session: TutorSession, work: () => Promise<T>): Promise<T> {
@@ -66,26 +77,38 @@ async function createWarmAgent(role: TutorSessionAgentRole): Promise<SDKAgent> {
   return Agent.create(options);
 }
 
-function warmSession(session: TutorSession): Promise<void> {
-  return (async () => {
-    try {
-      session.magister = await createWarmAgent("magister");
-      if (magisterAuditEnabled()) {
-        session.auditor = await createWarmAgent("auditor");
-      }
-      magisterLog("tutor_session.warm.ok", {
-        sessionId: session.id,
-        auditor: magisterAuditEnabled(),
-      });
-    } catch (err) {
-      session.warmError = err instanceof Error ? err : new Error(String(err));
-      magisterLog("tutor_session.warm.error", {
-        sessionId: session.id,
-        message: session.warmError.message,
-      });
-      throw session.warmError;
-    }
-  })();
+async function fillSlot(
+  session: TutorSession,
+  role: TutorSessionAgentRole,
+  workflow: TutorSessionWorkflow,
+): Promise<void> {
+  const agent = await createWarmAgent(role);
+  if (!sessions.has(session.id)) {
+    agent.close();
+    return;
+  }
+  session.slots.set(slotKey(role, workflow), { agent, turns: 0 });
+}
+
+function dropSlot(session: TutorSession, key: string, reason: string): void {
+  const slot = session.slots.get(key);
+  if (!slot) return;
+  session.slots.delete(key);
+  slot.agent.close();
+  magisterLog("tutor_session.agent_dropped", { sessionId: session.id, slot: key, reason, turns: slot.turns });
+}
+
+async function warmSession(session: TutorSession): Promise<void> {
+  const roles: TutorSessionAgentRole[] = magisterAuditEnabled() ? ["magister", "auditor"] : ["magister"];
+  const results = await Promise.allSettled(
+    roles.flatMap((role) => WORKFLOWS.map((workflow) => fillSlot(session, role, workflow))),
+  );
+  const failed = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
+  magisterLog(failed.length ? "tutor_session.warm.error" : "tutor_session.warm.ok", {
+    sessionId: session.id,
+    agents: session.slots.size,
+    ...(failed.length ? { message: String(failed[0].reason) } : {}),
+  });
 }
 
 export async function createTutorSession(): Promise<{ ok: true; sessionId: string }> {
@@ -96,17 +119,13 @@ export async function createTutorSession(): Promise<{ ok: true; sessionId: strin
   const id = randomUUID();
   const session: TutorSession = {
     id,
-    magister: null,
-    auditor: null,
+    slots: new Map(),
     warmPromise: Promise.resolve(),
-    warmError: null,
     idleTimer: null,
     chain: Promise.resolve(),
   };
-  session.warmPromise = warmSession(session).catch(() => {
-    // warmError recorded; generate/grade can fall back to one-shot agents.
-  });
   sessions.set(id, session);
+  session.warmPromise = warmSession(session);
   scheduleIdleClose(session);
   magisterLog("tutor_session.created", { sessionId: id });
   return { ok: true, sessionId: id };
@@ -124,16 +143,32 @@ export function closeTutorSession(sessionId: string): boolean {
   if (!session) return false;
   sessions.delete(sessionId);
   if (session.idleTimer) clearTimeout(session.idleTimer);
-  session.magister?.close();
-  session.auditor?.close();
+  for (const slot of session.slots.values()) slot.agent.close();
+  session.slots.clear();
   magisterLog("tutor_session.closed", { sessionId });
   return true;
 }
 
-/** Returns agent text, or `null` when the session is missing and callers should use `Agent.prompt`. */
+/**
+ * Drop a warm agent whose last reply was unusable. Its conversation now holds that
+ * reply, and later turns on it tend to answer in prose instead of JSON.
+ */
+export function discardTutorSessionAgent(
+  sessionId: string | undefined,
+  role: TutorSessionAgentRole,
+  workflow: TutorSessionWorkflow,
+): void {
+  if (!sessionId) return;
+  const session = sessions.get(sessionId);
+  if (!session) return;
+  dropSlot(session, slotKey(role, workflow), "bad_reply");
+}
+
+/** Returns agent text, or `null` when no warm agent is available and callers should use `Agent.prompt`. */
 export async function runTutorSessionAgent(
   sessionId: string | undefined,
   role: TutorSessionAgentRole,
+  workflow: TutorSessionWorkflow,
   message: string,
   meta: { model: string },
 ): Promise<string | null> {
@@ -141,33 +176,37 @@ export async function runTutorSessionAgent(
 
   const session = sessions.get(sessionId);
   if (!session) {
-    magisterLog("tutor_session.miss", { sessionId, role });
+    magisterLog("tutor_session.miss", { sessionId, role, workflow });
     return null;
   }
 
-  touchSession(session);
+  scheduleIdleClose(session);
   await session.warmPromise;
 
-  if (role === "auditor" && !magisterAuditEnabled()) {
-    return null;
-  }
-
-  const agent = role === "magister" ? session.magister : session.auditor;
-  if (!agent) {
-    magisterLog("tutor_session.agent_unavailable", {
-      sessionId,
-      role,
-      warmError: session.warmError?.message,
-    });
-    return null;
-  }
-
   return enqueueSessionWork(session, async () => {
-    touchSession(session);
+    if (!sessions.has(sessionId)) return null;
+    const key = slotKey(role, workflow);
+    if (!session.slots.has(key)) {
+      try {
+        await fillSlot(session, role, workflow);
+      } catch (err) {
+        magisterLog("tutor_session.agent_unavailable", {
+          sessionId,
+          slot: key,
+          message: err instanceof Error ? err.message : String(err),
+        });
+        return null;
+      }
+    }
+    const slot = session.slots.get(key);
+    if (!slot) return null;
+
+    scheduleIdleClose(session);
     let run;
     try {
-      run = await agent.send(message);
+      run = await slot.agent.send(message);
     } catch (err) {
+      dropSlot(session, key, "send_failed");
       if (err instanceof CursorAgentError) {
         magisterLog("cursor_agent.cursor_error", {
           model: meta.model,
@@ -187,7 +226,9 @@ export async function runTutorSessionAgent(
     }
 
     const result = await run.wait();
+    slot.turns += 1;
     if (result.status === "error") {
+      dropSlot(session, key, "run_error");
       const runMessage = result.error?.message ?? "Cursor agent run failed.";
       magisterLog("cursor_agent.run_error", {
         model: meta.model,
@@ -208,11 +249,15 @@ export async function runTutorSessionAgent(
     magisterLog("cursor_agent.run_meta", {
       model: meta.model,
       role,
+      workflow,
       sessionId,
       runId: result.id,
       resultChars: (result.result ?? "").length,
       warmSession: true,
+      turn: slot.turns,
     });
+    if (slot.turns >= TUTOR_SESSION_MAX_TURNS) dropSlot(session, key, "max_turns");
+    scheduleIdleClose(session);
     return result.result ?? "";
   });
 }
@@ -220,6 +265,11 @@ export async function runTutorSessionAgent(
 /** @internal Test helper */
 export function tutorSessionCountForTests(): number {
   return sessions.size;
+}
+
+/** @internal Test helper */
+export function tutorSessionAgentCountForTests(sessionId: string): number {
+  return sessions.get(sessionId)?.slots.size ?? 0;
 }
 
 /** @internal Test helper */

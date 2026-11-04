@@ -163,12 +163,24 @@ export function magisterUserMessage(prompt: unknown, options?: { retry?: boolean
   return prefix + JSON.stringify(prompt) + suffix;
 }
 
-async function runMagisterAgent(message: string, tutorSessionId?: string): Promise<string> {
+type WarmTarget = { sessionId: string; workflow: "generate" | "grade" };
+
+function warmTarget(prompt: unknown, tutorSessionId: string | undefined): WarmTarget | undefined {
+  const workflow = asString(asRecord(prompt)?.workflow);
+  if (!tutorSessionId || (workflow !== "generate" && workflow !== "grade")) return undefined;
+  return { sessionId: tutorSessionId, workflow };
+}
+
+async function runMagisterAgent(message: string, warm?: WarmTarget): Promise<string> {
   const model = magisterAgentOptions().model?.id ?? "unknown";
-  return magisterTimed("cursor_agent", { model, role: "magister" }, async () => {
-    const { runTutorSessionAgent } = await import("./tutor-session.ts");
-    const fromSession = await runTutorSessionAgent(tutorSessionId, "magister", message, { model });
-    if (fromSession !== null) return fromSession;
+  return magisterTimed("cursor_agent", { model, role: "magister", warm: Boolean(warm) }, async () => {
+    if (warm) {
+      const { runTutorSessionAgent } = await import("./tutor-session.ts");
+      const fromSession = await runTutorSessionAgent(warm.sessionId, "magister", warm.workflow, message, {
+        model,
+      });
+      if (fromSession !== null) return fromSession;
+    }
 
     let result;
     try {
@@ -236,11 +248,33 @@ function normalizeCoercedErrors(errors: unknown): Array<{ span: string; issue: s
   });
 }
 
+function isSentenceLike(value: unknown): boolean {
+  const rec = asRecord(value);
+  return Boolean(rec && (asString(rec.sourceText) || asString(rec.text)));
+}
+
+/** Grok often lists sentences under `items` or `exercises`, or sends one bare sentence. */
+function sentenceLikeItems(rec: Record<string, unknown>): unknown[] {
+  for (const value of Object.values(rec)) {
+    if (Array.isArray(value) && value.length > 0 && value.every(isSentenceLike)) return value;
+  }
+  return isSentenceLike(rec) ? [rec] : [];
+}
+
 /** Some model replies omit ok/workflow or use grade/category instead of verdict. */
 export function coerceMagisterReply(parsed: unknown, prompt: unknown): unknown {
-  if (isMagisterPayload(parsed)) return parsed;
   const promptRec = asRecord(prompt);
   const rec = asRecord(parsed);
+  if (
+    rec &&
+    asString(promptRec?.workflow) === "generate" &&
+    rec.ok !== false &&
+    !(Array.isArray(rec.sentences) && rec.sentences.length > 0)
+  ) {
+    const items = sentenceLikeItems(rec);
+    if (items.length > 0) return { ok: true, workflow: "generate", sentences: items };
+  }
+  if (isMagisterPayload(parsed)) return parsed;
   if (!promptRec || !rec) return parsed;
 
   const workflow = asString(promptRec.workflow);
@@ -547,13 +581,17 @@ async function askMagisterPrimary(prompt: unknown, tutorSessionId?: string): Pro
 
   let lastError = "unknown";
   let lastAgentText = "";
+  const warm = warmTarget(prompt, tutorSessionId);
 
   for (let tryIndex = 0; tryIndex < 2; tryIndex += 1) {
     const body = magisterUserMessage(prompt, { retry: tryIndex > 0 });
+    // Retries go to a fresh agent: in the warm conversation the model sees its bad
+    // reply and tends to explain itself in prose instead of sending JSON.
+    const warmForTry = tryIndex === 0 ? warm : undefined;
     let agentText = "";
     try {
-      magisterLog("magister_primary.try", { tryIndex });
-      agentText = await runMagisterAgent(body, tutorSessionId);
+      magisterLog("magister_primary.try", { tryIndex, warm: Boolean(warmForTry) });
+      agentText = await runMagisterAgent(body, warmForTry);
       lastAgentText = agentText;
       if (process.env.MAGISTER_DEBUG === "1") {
         console.error("magister raw:", JSON.stringify(agentText.slice(0, 400)));
@@ -569,6 +607,10 @@ async function askMagisterPrimary(prompt: unknown, tutorSessionId?: string): Pro
       tutorTraceMagisterError("magister.parse_failed", err, lastAgentText, { tryIndex, role: "magister" });
       if (process.env.MAGISTER_DEBUG === "1") {
         console.error("magister parse failed:", lastError);
+      }
+      if (warmForTry) {
+        const { discardTutorSessionAgent } = await import("./tutor-session.ts");
+        discardTutorSessionAgent(warmForTry.sessionId, "magister", warmForTry.workflow);
       }
       if (err && typeof err === "object" && "status" in err) throw err;
     }

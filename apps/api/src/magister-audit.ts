@@ -1,6 +1,6 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
+import { Agent, CursorAgentError, type AgentOptions, type ModelSelection } from "@cursor/sdk";
 import { magisterLog, magisterTimed, tutorTraceMagisterError } from "./magister-log.ts";
 import {
   coerceMagisterReply,
@@ -45,6 +45,15 @@ export function auditorModelId(): string {
   return fromEnv || DEFAULT_AUDITOR_MODEL;
 }
 
+const REASONING_EFFORT_SUFFIX = /^(.+)-(low|medium|high|xhigh|max)$/;
+
+/** The Cursor API rejects `claude-sonnet-5-5-medium` as an id; effort is a model parameter. */
+export function auditorModelSelection(name = auditorModelId()): ModelSelection {
+  const match = REASONING_EFFORT_SUFFIX.exec(name);
+  if (!match) return { id: name };
+  return { id: match[1], params: [{ id: "reasoning_effort", value: match[2] }] };
+}
+
 export function magisterAuditEnabled(): boolean {
   return process.env.MAGISTER_AUDIT !== "0";
 }
@@ -59,7 +68,7 @@ export function auditorAgentOptions(): AgentOptions {
 
   return {
     apiKey,
-    model: { id: auditorModelId() },
+    model: auditorModelSelection(),
     tools: [],
     name: "Magister auditor",
     local: {
@@ -88,12 +97,18 @@ function parseModelJson(text: string | undefined): unknown {
   return JSON.parse(extractJsonObject(text));
 }
 
-async function runAuditorAgent(message: string, tutorSessionId?: string): Promise<string> {
+async function runAuditorAgent(
+  message: string,
+  workflow: AuditTargetWorkflow,
+  tutorSessionId?: string,
+): Promise<string> {
   const model = auditorModelId();
-  return magisterTimed("cursor_agent", { model, role: "auditor" }, async () => {
-    const { runTutorSessionAgent } = await import("./tutor-session.ts");
-    const fromSession = await runTutorSessionAgent(tutorSessionId, "auditor", message, { model });
-    if (fromSession !== null) return fromSession;
+  return magisterTimed("cursor_agent", { model, role: "auditor", warm: Boolean(tutorSessionId) }, async () => {
+    if (tutorSessionId) {
+      const { runTutorSessionAgent } = await import("./tutor-session.ts");
+      const fromSession = await runTutorSessionAgent(tutorSessionId, "auditor", workflow, message, { model });
+      if (fromSession !== null) return fromSession;
+    }
 
     let result;
     try {
@@ -192,10 +207,20 @@ export async function auditMagisterDraft(input: MagisterAuditInput): Promise<unk
 
   for (let tryIndex = 0; tryIndex < 2; tryIndex += 1) {
     const body = tryIndex === 0 ? message : retryMessage;
+    const sessionForTry = tryIndex === 0 ? input.tutorSessionId : undefined;
+    const discardWarmAgent = async () => {
+      if (!sessionForTry) return;
+      const { discardTutorSessionAgent } = await import("./tutor-session.ts");
+      discardTutorSessionAgent(sessionForTry, "auditor", input.targetWorkflow);
+    };
     let agentText = "";
     try {
-      magisterLog("magister_audit.try", { workflow: input.targetWorkflow, tryIndex });
-      agentText = await runAuditorAgent(body, input.tutorSessionId);
+      magisterLog("magister_audit.try", {
+        workflow: input.targetWorkflow,
+        tryIndex,
+        warm: Boolean(sessionForTry),
+      });
+      agentText = await runAuditorAgent(body, input.targetWorkflow, sessionForTry);
       lastAgentText = agentText;
       if (process.env.MAGISTER_AUDIT_DEBUG === "1") {
         console.error("magister audit raw:", JSON.stringify(agentText.slice(0, 400)));
@@ -204,10 +229,19 @@ export async function auditMagisterDraft(input: MagisterAuditInput): Promise<unk
       if (process.env.MAGISTER_AUDIT_DEBUG === "1") {
         console.error("magister audit parsed:", JSON.stringify(parsed).slice(0, 400));
       }
-      if (!acceptAuditorReply(parsed, input)) continue;
+      if (!acceptAuditorReply(parsed, input)) {
+        tutorTraceMagisterError("magister.audit_rejected", new Error("auditor reply rejected"), agentText, {
+          role: "auditor",
+          workflow: input.targetWorkflow,
+          tryIndex,
+        });
+        await discardWarmAgent();
+        continue;
+      }
       return parsed;
     } catch (err) {
       if (agentText) lastAgentText = agentText;
+      await discardWarmAgent();
       tutorTraceMagisterError("magister.audit_parse_failed", err, lastAgentText, {
         role: "auditor",
         workflow: input.targetWorkflow,

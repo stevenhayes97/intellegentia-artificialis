@@ -78,14 +78,20 @@
   let translationEl = $state<HTMLTextAreaElement | undefined>();
   let practiceEl = $state<HTMLElement | undefined>();
   let tutorSession = $state<TutorSessionHandle | null>(null);
+  let tutorUnmounted = false;
 
   onMount(() => {
     void openTutorSession().then((handle) => {
+      if (tutorUnmounted) {
+        handle?.close();
+        return;
+      }
       tutorSession = handle;
     });
   });
 
   onDestroy(() => {
+    tutorUnmounted = true;
     tutorSession?.close();
     tutorSession = null;
   });
