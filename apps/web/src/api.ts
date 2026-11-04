@@ -191,17 +191,68 @@ async function getJson(path: string): Promise<unknown> {
   );
 }
 
-async function postJson(path: string, body: unknown): Promise<unknown> {
+function tutorSessionHeaders(tutorSessionId?: string): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const id = tutorSessionId?.trim();
+  if (id) headers["X-Tutor-Session"] = id;
+  return headers;
+}
+
+async function postJson(path: string, body: unknown, tutorSessionId?: string): Promise<unknown> {
   return requestJson(
     path,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: tutorSessionHeaders(tutorSessionId),
       body: JSON.stringify(body),
     },
     GENERIC_TUTOR_OFFLINE,
     GENERIC_TUTOR_UNAVAILABLE,
   );
+}
+
+export type TutorSessionHandle = {
+  id: string;
+  close: () => void;
+};
+
+/** Warm Magister + auditor agents while the user is on the Sentences tab. */
+export async function openTutorSession(): Promise<TutorSessionHandle | null> {
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase()}/api/tutor/session`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+  } catch (err) {
+    reportClientFetchFailure("/api/tutor/session", err);
+    return null;
+  }
+
+  if (response.status === 503) return null;
+
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    return null;
+  }
+
+  if (!response.ok || !isRecord(data) || typeof data.sessionId !== "string" || !data.sessionId.trim()) {
+    return null;
+  }
+
+  const id = data.sessionId.trim();
+  return {
+    id,
+    close() {
+      void fetch(`${apiBase()}/api/tutor/session/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        keepalive: true,
+      }).catch(() => {});
+    },
+  };
 }
 
 async function requestJson(
@@ -472,26 +523,32 @@ export function readGenerateApiResponse(data: unknown, requestedTheme = ""): Sen
   return mergePracticePassage(sentences);
 }
 
-export async function generateSentences(request: SentenceRequest): Promise<Sentence[]> {
+export async function generateSentences(
+  request: SentenceRequest,
+  tutorSessionId?: string,
+): Promise<Sentence[]> {
   const body = generateBody(request);
-  const data = await postJson("/api/generate", body);
+  const data = await postJson("/api/generate", body, tutorSessionId);
   const requestedTheme = typeof body.theme === "string" ? body.theme : "";
   return readGenerateApiResponse(data, requestedTheme);
 }
 
-export async function gradeTranslation(input: {
-  direction: Direction;
-  difficulty: Difficulty;
-  sourceText: string;
-  referenceTranslation: string;
-  studentTranslation: string;
-  grading?: Grading;
-}): Promise<GradeResult> {
+export async function gradeTranslation(
+  input: {
+    direction: Direction;
+    difficulty: Difficulty;
+    sourceText: string;
+    referenceTranslation: string;
+    studentTranslation: string;
+    grading?: Grading;
+  },
+  tutorSessionId?: string,
+): Promise<GradeResult> {
   const grading = input.grading ?? "literal";
   if (!GRADINGS.has(grading)) {
     throw new ApiError("grading must be literal or loose.");
   }
-  const data = await postJson("/api/grade", { ...input, grading });
+  const data = await postJson("/api/grade", { ...input, grading }, tutorSessionId);
   const grade = readGrade(data);
   if (!grade) {
     throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);

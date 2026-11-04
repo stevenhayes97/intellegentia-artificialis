@@ -1,10 +1,12 @@
 <script lang="ts">
-  import { tick } from "svelte";
+  import { onDestroy, onMount, tick } from "svelte";
   import athena from "./assets/athena-giustiniani.jpg";
   import {
     generateSentences,
     gradeTranslation,
+    openTutorSession,
     practiceRequest,
+    type TutorSessionHandle,
     type Difficulty,
     type Direction,
     type GradeResult,
@@ -75,6 +77,18 @@
   let busy = $state(false);
   let translationEl = $state<HTMLTextAreaElement | undefined>();
   let practiceEl = $state<HTMLElement | undefined>();
+  let tutorSession = $state<TutorSessionHandle | null>(null);
+
+  onMount(() => {
+    void openTutorSession().then((handle) => {
+      tutorSession = handle;
+    });
+  });
+
+  onDestroy(() => {
+    tutorSession?.close();
+    tutorSession = null;
+  });
 
   let active = $derived(batch?.items[0] ?? null);
   let canGrade = $derived(active !== null && !busy);
@@ -132,7 +146,7 @@
     practiceEl?.scrollIntoView({ block: "center" });
 
     try {
-      const sentences = await generateSentences(request);
+      const sentences = await generateSentences(request, tutorSession?.id);
       batch = {
         direction: request.direction,
         difficulty: request.difficulty,
@@ -167,14 +181,17 @@
     practiceEl?.scrollIntoView({ block: "nearest" });
 
     try {
-      const grade = await gradeTranslation({
-        direction: batch.direction,
-        difficulty: batch.difficulty,
-        grading,
-        sourceText: current.sentence.sourceText,
-        referenceTranslation: current.sentence.referenceTranslation,
-        studentTranslation: current.translation,
-      });
+      const grade = await gradeTranslation(
+        {
+          direction: batch.direction,
+          difficulty: batch.difficulty,
+          grading,
+          sourceText: current.sentence.sourceText,
+          referenceTranslation: current.sentence.referenceTranslation,
+          studentTranslation: current.translation,
+        },
+        tutorSession?.id,
+      );
       if (current) current.grade = grade;
       status = "Edit the translation and grade again, or ask for a new passage.";
     } catch (err) {

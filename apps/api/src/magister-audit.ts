@@ -11,7 +11,7 @@ import {
 
 const tutorRoot = join(dirname(fileURLToPath(import.meta.url)), "../../tutor");
 
-export const DEFAULT_AUDITOR_MODEL = "claude-sonnet-5-5";
+export const DEFAULT_AUDITOR_MODEL = "claude-sonnet-5-5-medium";
 
 const AUDITOR_REPLY_SUFFIX =
   "\n\nAuditor contract: reply with one JSON object only — the corrected Magister success payload. No prose, markdown fences, or tool use. The first character must be { and the last must be }.";
@@ -32,6 +32,7 @@ export type MagisterAuditInput = {
   targetWorkflow: AuditTargetWorkflow;
   request: Record<string, unknown>;
   draft: unknown;
+  tutorSessionId?: string;
 };
 
 /** Test hook: when set, bypasses the Sonnet auditor agent. */
@@ -48,7 +49,7 @@ export function magisterAuditEnabled(): boolean {
   return process.env.MAGISTER_AUDIT !== "0";
 }
 
-function auditorAgentOptions(): AgentOptions {
+export function auditorAgentOptions(): AgentOptions {
   const apiKey = process.env.CURSOR_API_KEY;
   if (!apiKey) {
     throw Object.assign(new Error("Set CURSOR_API_KEY to call the Cursor API."), {
@@ -87,9 +88,13 @@ function parseModelJson(text: string | undefined): unknown {
   return JSON.parse(extractJsonObject(text));
 }
 
-async function runAuditorAgent(message: string): Promise<string> {
+async function runAuditorAgent(message: string, tutorSessionId?: string): Promise<string> {
   const model = auditorModelId();
   return magisterTimed("cursor_agent", { model, role: "auditor" }, async () => {
+    const { runTutorSessionAgent } = await import("./tutor-session.ts");
+    const fromSession = await runTutorSessionAgent(tutorSessionId, "auditor", message, { model });
+    if (fromSession !== null) return fromSession;
+
     let result;
     try {
       result = await Agent.prompt(message, auditorAgentOptions());
@@ -190,7 +195,7 @@ export async function auditMagisterDraft(input: MagisterAuditInput): Promise<unk
     let agentText = "";
     try {
       magisterLog("magister_audit.try", { workflow: input.targetWorkflow, tryIndex });
-      agentText = await runAuditorAgent(body);
+      agentText = await runAuditorAgent(body, input.tutorSessionId);
       lastAgentText = agentText;
       if (process.env.MAGISTER_AUDIT_DEBUG === "1") {
         console.error("magister audit raw:", JSON.stringify(agentText.slice(0, 400)));

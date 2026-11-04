@@ -76,7 +76,7 @@ function magisterModelId(): string {
   return fromEnv || "grok-4.7";
 }
 
-function agentOptions(): AgentOptions {
+export function magisterAgentOptions(): AgentOptions {
   const apiKey = process.env.CURSOR_API_KEY;
   if (!apiKey) {
     throw Object.assign(new Error("Set CURSOR_API_KEY to call the Cursor API."), {
@@ -163,12 +163,16 @@ export function magisterUserMessage(prompt: unknown, options?: { retry?: boolean
   return prefix + JSON.stringify(prompt) + suffix;
 }
 
-async function runMagisterAgent(message: string): Promise<string> {
-  const model = agentOptions().model?.id ?? "unknown";
+async function runMagisterAgent(message: string, tutorSessionId?: string): Promise<string> {
+  const model = magisterAgentOptions().model?.id ?? "unknown";
   return magisterTimed("cursor_agent", { model, role: "magister" }, async () => {
+    const { runTutorSessionAgent } = await import("./tutor-session.ts");
+    const fromSession = await runTutorSessionAgent(tutorSessionId, "magister", message, { model });
+    if (fromSession !== null) return fromSession;
+
     let result;
     try {
-      result = await Agent.prompt(message, agentOptions());
+      result = await Agent.prompt(message, magisterAgentOptions());
     } catch (err) {
       if (err instanceof CursorAgentError) {
         magisterLog("cursor_agent.cursor_error", {
@@ -535,7 +539,7 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
   };
 }
 
-async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
+async function askMagisterPrimary(prompt: unknown, tutorSessionId?: string): Promise<unknown> {
   const override = magisterTestHooks.askMagisterOverride;
   if (override) {
     return override(prompt);
@@ -549,7 +553,7 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
     let agentText = "";
     try {
       magisterLog("magister_primary.try", { tryIndex });
-      agentText = await runMagisterAgent(body);
+      agentText = await runMagisterAgent(body, tutorSessionId);
       lastAgentText = agentText;
       if (process.env.MAGISTER_DEBUG === "1") {
         console.error("magister raw:", JSON.stringify(agentText.slice(0, 400)));
@@ -576,11 +580,11 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
   fail(`Cursor agent did not return valid JSON. (${lastError})`);
 }
 
-async function askMagister(prompt: unknown): Promise<unknown> {
+async function askMagister(prompt: unknown, tutorSessionId?: string): Promise<unknown> {
   const promptRec = asRecord(prompt);
   const workflow = asString(promptRec?.workflow) || "unknown";
   return magisterTimed("ask_magister", { workflow }, async () => {
-    const draft = await askMagisterPrimary(prompt);
+    const draft = await askMagisterPrimary(prompt, tutorSessionId);
     if (workflow !== "generate" && workflow !== "grade") {
       return draft;
     }
@@ -598,6 +602,7 @@ async function askMagister(prompt: unknown): Promise<unknown> {
       targetWorkflow: workflow as "generate" | "grade",
       request: promptRec ?? { workflow },
       draft,
+      tutorSessionId,
     });
     return validateMagisterPayload(coerceMagisterReply(audited, prompt));
   });
@@ -605,7 +610,7 @@ async function askMagister(prompt: unknown): Promise<unknown> {
 
 const GENERATE_LATIN_VALIDATION_ATTEMPTS = 3;
 
-export async function generateSentences(input: GenerateInput): Promise<Sentence[]> {
+export async function generateSentences(input: GenerateInput, tutorSessionId?: string): Promise<Sentence[]> {
   let validationFeedback: string | undefined;
   let parsedAnySentences = false;
   for (let attempt = 0; attempt < GENERATE_LATIN_VALIDATION_ATTEMPTS; attempt += 1) {
@@ -616,7 +621,7 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
       count: input.count ?? 1,
       hasValidationFeedback: Boolean(validationFeedback),
     });
-    const raw = await askMagister(generatePrompt(input, { validationFeedback }));
+    const raw = await askMagister(generatePrompt(input, { validationFeedback }), tutorSessionId);
     const sentences = readGeneratedSentences(raw, input);
     if (sentences.length === 0) {
       tutorTrace("generate.no_sentences", {
@@ -675,7 +680,7 @@ export function gradePrompt(input: GradeInput): Record<string, unknown> {
   return prompt;
 }
 
-export async function gradeTranslation(input: GradeInput): Promise<GradeResult> {
+export async function gradeTranslation(input: GradeInput, tutorSessionId?: string): Promise<GradeResult> {
   const attempt = input.studentTranslation.trim();
   const grading = readGrading(input.grading);
   if (
@@ -687,7 +692,10 @@ export async function gradeTranslation(input: GradeInput): Promise<GradeResult> 
     return noAttemptResult();
   }
 
-  const raw = await askMagister(gradePrompt({ ...input, studentTranslation: attempt, grading }));
+  const raw = await askMagister(
+    gradePrompt({ ...input, studentTranslation: attempt, grading }),
+    tutorSessionId,
+  );
 
   const grade = applyLexicalFlexibility(normalizeGrade(raw, input.referenceTranslation), {
     direction: input.direction,

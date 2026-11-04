@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { magisterLog, magisterTimed } from "../magister-log.ts";
 import { gradeTranslation, readGrading, type Difficulty, type Direction } from "../magister.ts";
+import { readTutorSessionHeader } from "../tutor-session.ts";
 import { DIFFICULTIES, DIRECTIONS, sendError } from "../validate.ts";
 
 export const grade: RequestHandler = async (req, res) => {
@@ -31,6 +32,8 @@ export const grade: RequestHandler = async (req, res) => {
     return;
   }
 
+  const tutorSessionId = readTutorSessionHeader(req);
+
   try {
     const result = await magisterTimed(
       "http.grade",
@@ -42,14 +45,17 @@ export const grade: RequestHandler = async (req, res) => {
         studentChars: studentTranslation.length,
       },
       () =>
-        gradeTranslation({
-          direction,
-          difficulty: difficulty && DIFFICULTIES.has(difficulty) ? difficulty : undefined,
-          sourceText,
-          studentTranslation,
-          referenceTranslation,
-          grading,
-        }),
+        gradeTranslation(
+          {
+            direction,
+            difficulty: difficulty && DIFFICULTIES.has(difficulty) ? difficulty : undefined,
+            sourceText,
+            studentTranslation,
+            referenceTranslation,
+            grading,
+          },
+          tutorSessionId,
+        ),
     );
     magisterLog("http.grade.response", { verdict: result.verdict, score: result.score });
     res.json(result);
