@@ -39,7 +39,7 @@ jobs:
     env:
       SAME_REPO: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # On a same-repo pull request, check out the branch itself so a
           # repaired database can be pushed back to it.
