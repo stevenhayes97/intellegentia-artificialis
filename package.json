@@ -18,7 +18,7 @@
     "db:audit": "node --no-warnings apps/api/db-audit/audit.mjs --write"
   },
   "devDependencies": {
-    "@cursor/sdk": "^1.0.30",
+    "@cursor/sdk": "^1.3.1",
     "@types/node": "^26.4.0",
     "railway": "^3.16.0",
     "tsx": "^4.20.5",
