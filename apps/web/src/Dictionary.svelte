@@ -1,29 +1,11 @@
-<script lang="ts" module>
-  const GREETINGS = [
-    { latin: "Salve.", english: "Hello." },
-    { latin: "Salvete.", english: "Hello." },
-    { latin: "Ave.", english: "Hail." },
-    { latin: "Avete.", english: "Hail." },
-    { latin: "Heus.", english: "Hey." },
-    { latin: "Quid agis?", english: "How are you?" },
-    { latin: "Ut vales?", english: "How are you?" },
-  ] as const;
-
-  const greeting = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
-</script>
-
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
-  import basilica from "./assets/st-peters-basilica.jpg";
-  import { ApiError, fetchDailyNoun, searchWords, suggestWords, type WordMatch } from "./api";
+  import { onDestroy } from "svelte";
+  import colosseum from "./assets/colosseum-rome.jpg";
+  import { searchWords, suggestWords, type WordMatch } from "./api";
   import { navigateIfSingleSearchMatch } from "./search-route";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
-  import { formatDeclensionLabel } from "./speech-type";
-  import { DECLENSIONS, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
 
   let query = $state("");
-  let noun = $state<DailyNoun | null>(null);
-  let problem = $state("");
   let matches = $state<WordMatch[]>([]);
   let settledQuery = $state("");
   let suggesting = $state(false);
@@ -83,208 +65,135 @@
     }
   }
 
-  onMount(() => {
-    let timer = 0;
-    let stopped = false;
-
-    const load = async () => {
-      try {
-        const next = await fetchDailyNoun();
-        if (stopped) return;
-        noun = next;
-        problem = "";
-      } catch (error) {
-        if (stopped || noun) return;
-        problem = error instanceof ApiError ? error.message : "The word of the day is unavailable.";
-      }
-    };
-
-    const arm = (now: Date) => {
-      const wait = nextChicagoMidnight(now).getTime() - now.getTime();
-      timer = window.setTimeout(() => {
-        const next = new Date();
-        void load();
-        arm(next);
-      }, Math.max(wait, 1_000));
-    };
-
-    void load();
-    arm(new Date());
-    return () => {
-      stopped = true;
-      window.clearTimeout(timer);
-    };
-  });
-
   onDestroy(() => pause.cancel());
 </script>
 
-<main class="home">
-  <figure class="banner">
-    <img
-      src={basilica}
-      width="1800"
-      height="1282"
-      alt="Facade of St. Peter's Basilica at dusk, the dome and the Latin frieze lit against a pale sky."
-    />
-  </figure>
-  <div class="sheet">
-  <p class="where">St. Peter's Basilica, Rome</p>
+<main class="page">
+  <img
+    class="ground"
+    src={colosseum}
+    width="1800"
+    height="1200"
+    alt="The Colosseum in Rome, its arched stone tiers seen from below against a pale sky."
+  />
 
-  <h1>{greeting.latin} <span>{greeting.english}</span></h1>
+  <article class="card">
+    <p class="where">Dictionary · Colosseum, Rome</p>
+    <h1>Search</h1>
+    <p class="lede">Look up Latin or English headwords and inflected forms.</p>
 
-  <section class="daily">
-    <h2>Word of the day</h2>
-    {#if noun}
-      <p class="line">
-        <span lang="la">{noun.nominative} / {noun.genitive}</span><span class="declension numeral" aria-label={DECLENSIONS[noun.declension]}> · {formatDeclensionLabel(noun.declension)}</span>
-      </p>
-      <p class="gloss">{noun.definition}</p>
-    {:else if problem}
-      <p class="gloss">{problem}</p>
-    {/if}
-  </section>
+    <form onsubmit={onSearch}>
+      <label for="lookup-dict">Look up a word</label>
+      <div class="search">
+        <input
+          id="lookup-dict"
+          type="search"
+          bind:value={query}
+          oninput={onQueryInput}
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Latin or English"
+        />
+        <button type="submit">Search</button>
+      </div>
+    </form>
 
-  <form onsubmit={onSearch}>
-    <label for="lookup">Look up a word</label>
-    <div class="search">
-      <input
-        id="lookup"
-        type="search"
-        bind:value={query}
-        oninput={onQueryInput}
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="Latin or English"
-      />
-      <button type="submit">Search</button>
+    <div class="matches" aria-live="polite">
+      {#if suggestError}
+        <p class="match-msg">{suggestError}</p>
+      {:else if settledQuery === query && query.trim() && matches.length === 0 && !suggesting}
+        <p class="match-msg">No matches among headwords. Submit the search to look through inflected forms.</p>
+      {:else if matches.length > 0}
+        <ul>
+          {#each matches as match (match.key)}
+            <li>
+              <a href={`#word/${encodeURIComponent(match.key)}`}>
+                <span class="lemma" lang="la">{match.headword}</span>
+                {#if match.gloss}<span class="match-gloss">{match.gloss}</span>{/if}
+              </a>
+            </li>
+          {/each}
+        </ul>
+      {/if}
     </div>
-  </form>
 
-  <div class="matches" aria-live="polite">
-    {#if suggestError}
-      <p class="empty">{suggestError}</p>
-    {:else if settledQuery === query && query.trim() && matches.length === 0 && !suggesting}
-      <p class="empty">No matches among headwords. Submit the search to look through inflected forms.</p>
-    {:else if matches.length > 0}
-      <ul>
-        {#each matches as match (match.key)}
-          <li>
-            <a href={`#word/${encodeURIComponent(match.key)}`}>
-              <span class="lemma" lang="la">{match.headword}</span>
-              {#if match.gloss}<span class="match-gloss">{match.gloss}</span>{/if}
-            </a>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </div>
+    <section class="results-placeholder" aria-labelledby="results-heading">
+      <h2 id="results-heading" class="results-heading">Search results</h2>
+      <p class="empty">
+        Submit a search to see every matching headword in a table. Suggestions above link straight to an entry when you
+        already know the lemma.
+      </p>
+    </section>
 
-  <blockquote class="augustine" lang="la" cite="https://www.thelatinlibrary.com/augustine/confessiones1.shtml">
-    <p>Fecisti nos ad te, et inquietum est cor nostrum, donec requiescat in te.</p>
-    <footer>— Augustinus, <cite>Confessiones</cite> I.1</footer>
-  </blockquote>
-
-  <p class="credit">
-    Photograph: St. Peter's Basilica,
-    <a href="https://commons.wikimedia.org/wiki/File:Basilica_Sancti_Petri_blue_hour.jpg">Jebulon</a>
-    (CC0).
-  </p>
-  </div>
+    <p class="credit">
+      Photograph: Colosseum, Rome,
+      <a href="https://commons.wikimedia.org/wiki/File:Exterior_of_the_Colosseum_(1).jpg">Joseolgon</a>
+      (CC BY 4.0).
+    </p>
+  </article>
 </main>
 
 <style>
-  .home {
-    padding: 0 0 3rem;
+  .page {
+    position: relative;
+    min-height: calc(100vh - 3.25rem);
+    padding: clamp(4.5rem, 16vh, 9rem) 1.25rem 3rem;
   }
 
-  .banner {
-    margin: 0;
-  }
-
-  .banner img {
-    display: block;
+  .ground {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
     width: 100%;
-    height: min(32rem, 52vh);
-    min-height: 14rem;
+    height: 100%;
     object-fit: cover;
-    object-position: center 30%;
-    border-bottom: 1px solid var(--line);
-    background: var(--card);
+    object-position: center 18%;
+    pointer-events: none;
   }
 
-  .sheet {
-    max-width: 40rem;
+  .card {
+    position: relative;
+    z-index: 1;
+    max-width: min(52rem, 100%);
     margin: 0 auto;
-    padding: 1.35rem 1.25rem 0;
+    padding: 1.7rem 1.75rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    outline: 1px solid var(--line);
+    outline-offset: -5px;
+    background: var(--sheet);
+    box-shadow: var(--shadow);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 6.5vw, 2.4rem);
+    text-align: center;
+    letter-spacing: 0.05em;
   }
 
   .where,
-  .credit,
-  .augustine footer,
-  h1 span,
-  h2,
-  .gloss,
-  .declension,
+  .lede,
   .empty,
-  label {
+  .match-msg,
+  label,
+  .results-heading {
     color: var(--muted);
   }
 
   .where {
-    margin: 0 0 0.9rem;
+    margin: 0 0 0.5rem;
     text-align: center;
     font-family: var(--display);
     font-size: 0.72rem;
     letter-spacing: 0.18em;
   }
 
-  h1 {
-    margin: 0;
-    font-size: 1.7rem;
-    letter-spacing: 0.05em;
+  .lede {
+    margin: 0.4rem 0 1.25rem;
     text-align: center;
-  }
-
-  h1 span {
-    margin-left: 0.2rem;
-    font-family: var(--text);
-    font-size: 1rem;
-    letter-spacing: 0;
-  }
-
-  .daily {
-    margin: 0 0 1.5rem;
-    padding-top: 1rem;
-    text-align: center;
-  }
-
-  .daily::before {
-    content: "";
-    display: block;
-    width: 4rem;
-    margin: 0 auto 1rem;
-    border-top: 1px solid var(--rule);
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
-  }
-
-  .line {
-    margin: 0.15rem 0 0;
-    font-size: 1.15rem;
-  }
-
-  .declension {
     font-size: 0.95rem;
-    letter-spacing: 0.08em;
-  }
-
-  .gloss {
-    margin: 0.1rem 0 0;
+    line-height: 1.45;
   }
 
   label {
@@ -370,38 +279,44 @@
     color: var(--muted);
   }
 
-  .empty {
+  .match-msg {
     margin: 0;
     line-height: 1.45;
   }
 
-  .augustine {
-    margin: 2rem 0 0;
-    padding: 0;
-    border: 0;
+  .results-placeholder {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .results-heading {
+    margin: 0 0 0.5rem;
+    font-family: var(--display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
     text-align: center;
   }
 
-  .augustine p {
+  .empty {
     margin: 0;
-    font-family: var(--display);
-    font-size: 1.05rem;
-    line-height: 1.55;
-    letter-spacing: 0.03em;
-    font-style: italic;
-    color: var(--ink);
+    text-align: center;
+    line-height: 1.5;
   }
 
-  .augustine footer {
-    margin: 0.65rem 0 0;
-    font-family: var(--text);
+  .credit {
+    margin: 1.6rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
     font-size: 0.85rem;
-    font-style: normal;
-    letter-spacing: 0.04em;
+    line-height: 1.45;
+    color: var(--muted);
   }
 
-  .augustine cite {
-    font-style: italic;
+  .credit a {
+    color: inherit;
   }
 
   input:focus-visible,
@@ -409,17 +324,5 @@
   a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-  }
-
-  .credit {
-    margin: 2.25rem 0 0;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.85rem;
-    line-height: 1.45;
-  }
-
-  .credit a {
-    color: inherit;
   }
 </style>

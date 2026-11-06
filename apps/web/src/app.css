@@ -57,3 +57,16 @@ textarea {
   font-variant: normal;
   text-transform: uppercase;
 }
+
+nav a.nav-home {
+  color: #555;
+}
+
+nav a.nav-home:hover {
+  color: #8b1e1e;
+}
+
+nav a.nav-home svg {
+  width: 28px;
+  height: 28px;
+}
