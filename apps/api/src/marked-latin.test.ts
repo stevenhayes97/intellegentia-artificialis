@@ -19,4 +19,14 @@ describe("marked paradigm tables", () => {
     const genitive = body.table?.rows.find((row) => row.label === "Genitive");
     assert.equal(genitive?.cells[1], "puellārum");
   });
+
+  it("marks fourth-declension long -ūs in singular genitive and plural", () => {
+    const body = loadWord("senatus");
+    assert.equal(body.table?.kind, "declension");
+    const rows = Object.fromEntries(body.table?.rows.map((row) => [row.label, row.cells]) ?? []);
+    assert.deepEqual(rows.Nominative, ["senātus", "senātūs"]);
+    assert.deepEqual(rows.Genitive, ["senātūs", "senātuum"]);
+    assert.deepEqual(rows.Accusative, ["senātum", "senātūs"]);
+    assert.deepEqual(rows.Vocative, ["senātus", "senātūs"]);
+  });
 });

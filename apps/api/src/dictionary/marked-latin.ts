@@ -134,11 +134,18 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
         joinStemSuffixes(stem, ["ua", "uum", "ibus", "ua", "ibus", "ua"]),
       );
     }
-    const [datSg, accSg, ablSg] = joinStemSuffixes(stem, ["ui", "um", "u"]);
-    const [genPl, datPl] = joinStemSuffixes(stem, ["uum", "ibus"]);
+    const [genSg, datSg, accSg, ablSg] = joinStemSuffixes(stem, ["ūs", "ui", "um", "u"]);
+    const [nomPl, genPl, datPl, accPl, ablPl, vocPl] = joinStemSuffixes(stem, [
+      "ūs",
+      "uum",
+      "ibus",
+      "ūs",
+      "ibus",
+      "ūs",
+    ]);
     return twoColumn(
-      [nominative, nominative, datSg, accSg, ablSg, nominative],
-      [nominative, genPl, datPl, nominative, datPl, nominative],
+      [nominative, genSg, datSg, accSg, ablSg, nominative],
+      [nomPl, genPl, datPl, accPl, ablPl, vocPl],
     );
   }
 

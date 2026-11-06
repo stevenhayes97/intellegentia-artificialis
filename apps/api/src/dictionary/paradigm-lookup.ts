@@ -185,8 +185,8 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
       );
     }
     return decline(
-      [nom, nom, `${stem}ui`, `${stem}um`, `${stem}u`, nom],
-      [nom, `${stem}uum`, `${stem}ibus`, nom, `${stem}ibus`, nom],
+      [nom, `${stem}us`, `${stem}ui`, `${stem}um`, `${stem}u`, nom],
+      [`${stem}us`, `${stem}uum`, `${stem}ibus`, `${stem}us`, `${stem}ibus`, `${stem}us`],
     );
   }
   if (declension === 5 && nom.endsWith("es") && gen.endsWith("ei")) {
