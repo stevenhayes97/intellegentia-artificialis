@@ -148,7 +148,8 @@ export function declensionTable(entry: {
 
   const gender = entry.gender?.trim()[0]?.toUpperCase() ?? "";
 
-  if (entry.declension === 1 && genitive === "ae" && gender === "F" && word.endsWith("a")) {
+  // First-declension -a nouns are feminine or masculine (agricola, nauta) alike.
+  if (entry.declension === 1 && genitive === "ae" && gender !== "N" && word.endsWith("a")) {
     const stem = word.slice(0, -1);
     return decline(
       endings(stem, ["a", "ae", "ae", "am", "ā", "a"]),
