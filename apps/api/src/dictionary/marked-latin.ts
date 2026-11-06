@@ -359,7 +359,10 @@ function applyReferenceMarks(unmarked: string, references: readonly string[]): s
     if (shared > 0) copyMarks(letters, 0, marks, shared);
   }
 
-  return renderMarked(target, marks);
+  const rendered = renderMarked(target, marks);
+  // Proper nouns (Pulcher, Pulchrōrum) keep the headword's capital on every form.
+  const capital = references.some((ref) => /^\p{Lu}/u.test(ref) && foldLatin(ref)[0] === target[0]);
+  return capital ? rendered.charAt(0).toUpperCase() + rendered.slice(1) : rendered;
 }
 
 type VowelMark = "long" | "short";

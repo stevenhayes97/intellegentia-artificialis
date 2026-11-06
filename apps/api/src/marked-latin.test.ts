@@ -38,6 +38,12 @@ describe("marked paradigm tables", () => {
     assert.equal(rows.Accusative?.[0], "poētam");
   });
 
+  it("declines -er proper nouns whose genitive repeats a consonant cluster", () => {
+    const rows = Object.fromEntries(loadWord("Pulcher2")?.table?.rows.map((row) => [row.label, row.cells]) ?? []);
+    assert.deepEqual(rows.Nominative, ["Pulcher", "Pulchri"]);
+    assert.deepEqual(rows.Genitive, ["Pulchri", "Pulchrorum"]);
+  });
+
   it("marks fourth-declension long -ūs in singular genitive and plural", () => {
     const body = loadWord("senatus");
     assert.equal(body.table?.kind, "declension");
