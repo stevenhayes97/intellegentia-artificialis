@@ -4,11 +4,12 @@
   import Conjugations from "./Conjugations.svelte";
   import Declensions from "./Declensions.svelte";
   import Dictionary from "./Dictionary.svelte";
+  import Home from "./Home.svelte";
   import SearchResults from "./SearchResults.svelte";
   import Tutor from "./Tutor.svelte";
   import WordDetail from "./WordDetail.svelte";
 
-  type Screen = "dictionary" | "declensions" | "conjugations" | "sentences" | "word" | "search" | "about";
+  type Screen = "home" | "dictionary" | "declensions" | "conjugations" | "sentences" | "word" | "search" | "about";
 
   function decodeQuery(value: string): string {
     try {
@@ -25,9 +26,10 @@
     if (hash.startsWith("word/")) return { screen: "word", query: decodeQuery(hash.slice("word/".length)) || "puella" };
     if (hash === "declensions" || hash === "declinations") return { screen: "declensions", query: "" };
     if (hash === "conjugations" || hash === "conjugation") return { screen: "conjugations", query: "" };
+    if (hash === "dictionary") return { screen: "dictionary", query: "" };
     if (hash.startsWith("search/")) return { screen: "search", query: decodeQuery(hash.slice("search/".length)) };
     if (hash === "about") return { screen: "about", query: "" };
-    return { screen: "dictionary", query: "" };
+    return { screen: "home", query: "" };
   }
 
   const initialRoute = readRoute();
@@ -36,6 +38,7 @@
 
   $effect(() => {
     const titles: Record<Exclude<Screen, "word">, string> = {
+      home: "Home",
       dictionary: "Dictionary",
       declensions: "Declensions",
       conjugations: "Conjugations",
@@ -68,7 +71,7 @@
 <div class="shell">
   <header class="bar">
     <nav aria-label="Pages">
-      <a href="/" class="nav-home" aria-label="Home">
+      <a href="/#" class="nav-home" aria-label="Home" aria-current={screen === "home" ? "page" : undefined}>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
@@ -103,7 +106,7 @@
           <path d="M5 19h14v2H5z" />
         </svg>
       </a>
-      <a href="#dictionary" aria-current={screen === "dictionary" ? "page" : undefined}>Dictionary</a>
+      <a href="#dictionary" aria-current={screen === "dictionary" || screen === "search" ? "page" : undefined}>Dictionary</a>
       <a href="#declensions" aria-current={screen === "declensions" ? "page" : undefined}>Declensions</a>
       <a href="#conjugations" aria-current={screen === "conjugations" ? "page" : undefined}>Conjugations</a>
       <a href="#sentences" aria-current={screen === "sentences" ? "page" : undefined}>Sentences</a>
@@ -123,8 +126,10 @@
     <SearchResults query={searchQuery} />
   {:else if screen === "about"}
     <About />
-  {:else}
+  {:else if screen === "dictionary"}
     <Dictionary />
+  {:else}
+    <Home />
   {/if}
 </div>
 
