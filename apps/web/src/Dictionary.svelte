@@ -15,7 +15,8 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import basilica from "./assets/st-peters-basilica.jpg";
-  import { ApiError, fetchDailyNoun, suggestWords, type WordMatch } from "./api";
+  import { ApiError, fetchDailyNoun, searchWords, suggestWords, type WordMatch } from "./api";
+  import { navigateIfSingleSearchMatch } from "./search-route";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
   import { formatDeclensionLabel } from "./speech-type";
   import { DECLENSIONS, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
@@ -30,10 +31,21 @@
   let requestId = 0;
   const pause = createKeystrokePause(SUGGEST_PAUSE_MS);
 
-  function onSearch(event: SubmitEvent) {
+  async function onSearch(event: SubmitEvent) {
     event.preventDefault();
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    location.hash = `search/${encodeURIComponent(query.trim())}`;
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      location.hash = `search/${encodeURIComponent(trimmed)}`;
+      return;
+    }
+    try {
+      const result = await searchWords(trimmed);
+      if (navigateIfSingleSearchMatch(result.matches)) return;
+    } catch {
+      /* fall through to results page */
+    }
+    location.hash = `search/${encodeURIComponent(trimmed)}`;
   }
 
   function onQueryInput(event: Event) {
