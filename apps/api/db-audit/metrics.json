@@ -1,6 +1,6 @@
 {
   "entry-extra-is-empty": 1,
-  "non-noun-non-verb-rows-with-no-parsed-headword": 9049,
+  "non-noun-non-verb-rows-with-no-parsed-headword": 9048,
   "adjective-rows-with-declension-null": 579,
   "distinct-non-canonical-part-of-speech-values": 168,
   "rows-with-a-concatenated-non-canonical-label": 2484,
@@ -22,6 +22,7 @@
   "empty-sense-text": 29,
   "entries-with-no-senses-at-all": 6708,
   "senses-with-a-quotation-glued-to-its-citation": 49503,
+  "embedded-headwords-with-no-entry-of-their-own": 0,
   "orphan-forms": 0,
   "duplicate": 187,
   "alternate-genitive-forms-that-are-not-genitives": 397,
