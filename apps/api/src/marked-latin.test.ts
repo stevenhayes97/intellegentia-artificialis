@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { dictionaryDb } from "./dictionary/db.ts";
 import { loadWord } from "./dictionary/word.ts";
 
 describe("marked paradigm tables", () => {
@@ -42,6 +43,28 @@ describe("marked paradigm tables", () => {
     const rows = Object.fromEntries(loadWord("Pulcher2")?.table?.rows.map((row) => [row.label, row.cells]) ?? []);
     assert.deepEqual(rows.Nominative, ["Pulcher", "Pulchri"]);
     assert.deepEqual(rows.Genitive, ["Pulchri", "Pulchrorum"]);
+  });
+
+  it("gives every fourth-declension noun table a genitive singular in -ūs", () => {
+    const keys = dictionaryDb
+      .prepare("SELECT entry_key FROM entries WHERE declension = 4 AND part_of_speech LIKE 'noun%'")
+      .all() as Array<{ entry_key: string }>;
+    let checked = 0;
+    for (const { entry_key } of keys) {
+      const table = loadWord(entry_key)?.table;
+      if (!table) continue;
+      const genitive = table.rows.find((row) => row.label === "Genitive")?.cells[0] ?? "";
+      assert.match(genitive, /ūs$/, entry_key);
+      checked += 1;
+    }
+    assert.ok(checked > 800, `only ${checked} fourth-declension tables`);
+  });
+
+  it("declines neuter fourth-declension -ū nouns", () => {
+    const rows = Object.fromEntries(loadWord("cornu")?.table?.rows.map((row) => [row.label, row.cells]) ?? []);
+    assert.deepEqual(rows.Nominative, ["cornū", "cornua"]);
+    assert.deepEqual(rows.Genitive, ["cornūs", "cornuum"]);
+    assert.deepEqual(rows.Dative, ["cornū", "cornibus"]);
   });
 
   it("marks fourth-declension long -ūs in singular genitive and plural", () => {

@@ -164,13 +164,24 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
     );
   }
 
+  // Neuter fourth declension: cornū, cornūs; the singular is long -ū throughout.
+  if (declension === 4 && gender === "N" && nomFold.endsWith("u") && genFold.endsWith("us")) {
+    const stem = dropMarkedSuffix(nominative, "u");
+    if (!stem) return null;
+    const [long, genSg] = joinStemSuffixes(stem, ["ū", "ūs"]);
+    return twoColumn(
+      [long, genSg, long, long, long, long],
+      joinStemSuffixes(stem, ["ua", "uum", "ibus", "ua", "ibus", "ua"]),
+    );
+  }
+
   if (declension === 4 && nomFold.endsWith("us")) {
     const stem = dropMarkedSuffix(nominative, "us");
     if (!stem) return null;
     if (gender === "N") {
-      const [datSg, ablSg] = joinStemSuffixes(stem, ["u", "u"]);
+      const [genSg, datSg, ablSg] = joinStemSuffixes(stem, ["ūs", "u", "u"]);
       return twoColumn(
-        [nominative, nominative, datSg, nominative, ablSg, nominative],
+        [nominative, genSg, datSg, nominative, ablSg, nominative],
         joinStemSuffixes(stem, ["ua", "uum", "ibus", "ua", "ibus", "ua"]),
       );
     }
