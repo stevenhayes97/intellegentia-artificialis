@@ -8,6 +8,22 @@ function genitives(orthography: string, genitive: string): [string, string] | nu
   return row ? [row.cells[0] ?? "", row.cells[1] ?? ""] : null;
 }
 
+describe("declensionTable for first-declension nouns", () => {
+  it("uses long -ā in the feminine singular ablative", () => {
+    const table = declensionTable({
+      className: "noun",
+      declension: 1,
+      gender: "F",
+      orthography: "puella",
+      genitive: "ae",
+    });
+    const ablative = table?.rows.find((row) => row.label === "Ablative");
+    assert.equal(ablative?.cells[0], "puellā");
+    const nominative = table?.rows.find((row) => row.label === "Nominative");
+    assert.equal(nominative?.cells[0], "puella");
+  });
+});
+
 describe("declensionTable for adjectives", () => {
   it("builds a three-gender table for a, um adjectives", () => {
     const table = declensionTable({
@@ -23,6 +39,8 @@ describe("declensionTable for adjectives", () => {
     assert.deepEqual(table?.columns, ["Case", "M. sg.", "F. sg.", "N. sg.", "M. pl.", "F. pl.", "N. pl."]);
     const nominative = table?.rows.find((row) => row.label === "Nominative");
     assert.deepEqual(nominative?.cells, ["bellus", "bella", "bellum", "belli", "bellae", "bella"]);
+    const fAblative = table?.rows.find((row) => row.label === "Ablative");
+    assert.equal(fAblative?.cells[1], "bellā");
   });
 
   it("builds a two-ending third-declension adjective table", () => {
