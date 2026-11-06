@@ -79,6 +79,7 @@ const gapKeys = new Set(
     .all()
     .map((r) => r.entry_key),
 );
+const entryExists = db.prepare("SELECT 1 FROM entries WHERE entry_key = ?");
 const ranksOf = db.prepare("SELECT rank, definition FROM curated_definitions WHERE entry_key = ? ORDER BY rank");
 
 const todo = [];
@@ -91,6 +92,12 @@ for (const [key, decision] of decisions) {
   }
   // Not a gap entry now: fine only if this TSV has already been applied to it.
   const rows = ranksOf.all(key);
+  // A later fix may have split the word into numbered homographs (0015: hic ->
+  // hic1 + hic2); the decision was applied before the split.
+  if (rows.length === 0 && entryExists.get(`${key}1`)) {
+    alreadyDone.push(key);
+    continue;
+  }
   const contiguous = rows.length > 0 && rows.every((r, i) => r.rank === i + 1);
   const added = decision.action === "ADD" && rows[1]?.definition === decision.definition;
   if (contiguous && (decision.action === "SHIFT" || added)) alreadyDone.push(key);
