@@ -31,7 +31,8 @@ describe("lookupParadigm", () => {
 
     const manus = lookupParadigm("manus", "noun");
     assert.equal(manus?.word.declension, 4);
-    assert.equal(cell(manus, "Dative", 0), "manui");
+    assert.equal(cell(manus, "Dative", 0), "manuī");
+    assert.equal(cell(manus, "Ablative", 0), "manū");
     assert.equal(cell(manus, "Genitive", 1), "manuum");
   });
 

@@ -73,7 +73,9 @@ describe("marked paradigm tables", () => {
     const rows = Object.fromEntries(body.table?.rows.map((row) => [row.label, row.cells]) ?? []);
     assert.deepEqual(rows.Nominative, ["senātus", "senātūs"]);
     assert.deepEqual(rows.Genitive, ["senātūs", "senātuum"]);
+    assert.deepEqual(rows.Dative, ["senātuī", "senātibus"]);
     assert.deepEqual(rows.Accusative, ["senātum", "senātūs"]);
+    assert.deepEqual(rows.Ablative, ["senātū", "senātibus"]);
     assert.deepEqual(rows.Vocative, ["senātus", "senātūs"]);
   });
 });
