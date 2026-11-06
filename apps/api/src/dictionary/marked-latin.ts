@@ -42,7 +42,7 @@ function fixFirstDeclensionConfusableSingles(
 ): ParadigmTable {
   if (input.className !== "noun") return table;
   if (input.declension !== 1) return table;
-  if ((input.gender?.trim()[0] ?? "").toUpperCase() !== "F") return table;
+  if ((input.gender?.trim()[0] ?? "").toUpperCase() === "N") return table;
   const orthography = input.orthography?.trim().replace(/-/g, "") ?? "";
   if (!orthography || !foldLatin(orthography).endsWith("a")) return table;
 
@@ -107,7 +107,7 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
   const gender = (input.gender?.trim()[0] ?? "").toUpperCase();
   const declension = input.declension;
 
-  if (declension === 1 && gender === "F" && nomFold.endsWith("a") && genFold.endsWith("ae")) {
+  if (declension === 1 && gender !== "N" && nomFold.endsWith("a") && genFold.endsWith("ae")) {
     const stem = dropMarkedSuffix(nominative, "a");
     if (!stem) return null;
     return twoColumn(
@@ -232,12 +232,12 @@ function buildMarkedAdjectivePattern(input: ParadigmMarkInput): DeclensionPatter
     if (word.endsWith("er") || word.endsWith("ir")) {
       const stemMarked = dropMarkedSuffix(masculine, "r") + "r";
       return adjectivePattern(
-        [masculine, `${stemMarked}i`, `${stemMarked}o`, `${stemMarked}um`, `${stemMarked}o`, masculine],
-        joinStemSuffixes(stemMarked, ["a", "ae", "ae", "am", "a", "a"]),
-        joinStemSuffixes(stemMarked, ["um", "i", "o", "um", "o", "um"]),
-        joinStemSuffixes(stemMarked, ["i", "orum", "is", "os", "is", "i"]),
-        joinStemSuffixes(stemMarked, ["ae", "arum", "is", "as", "is", "ae"]),
-        joinStemSuffixes(stemMarked, ["a", "orum", "is", "a", "is", "a"]),
+        [masculine, ...joinStemSuffixes(stemMarked, ["ī", "ō", "um", "ō"]), masculine],
+        joinStemSuffixes(stemMarked, ["a", "ae", "ae", "am", "ā", "a"]),
+        joinStemSuffixes(stemMarked, ["um", "ī", "ō", "um", "ō", "um"]),
+        joinStemSuffixes(stemMarked, ["ī", "ōrum", "īs", "ōs", "īs", "ī"]),
+        joinStemSuffixes(stemMarked, ["ae", "ārum", "īs", "ās", "īs", "ae"]),
+        joinStemSuffixes(stemMarked, ["a", "ōrum", "īs", "a", "īs", "a"]),
       );
     }
   }
@@ -359,7 +359,10 @@ function applyReferenceMarks(unmarked: string, references: readonly string[]): s
     if (shared > 0) copyMarks(letters, 0, marks, shared);
   }
 
-  return renderMarked(target, marks);
+  const rendered = renderMarked(target, marks);
+  // Proper nouns (Pulcher, Pulchrōrum) keep the headword's capital on every form.
+  const capital = references.some((ref) => /^\p{Lu}/u.test(ref) && foldLatin(ref)[0] === target[0]);
+  return capital ? rendered.charAt(0).toUpperCase() + rendered.slice(1) : rendered;
 }
 
 type VowelMark = "long" | "short";
@@ -367,21 +370,16 @@ type VowelMark = "long" | "short";
 type MarkedLetter = { char: string; mark: VowelMark | null };
 
 function lettersWithMarks(word: string): MarkedLetter[] {
+  // In NFD a combining mark follows its base letter, so it belongs to the previous vowel.
   const out: MarkedLetter[] = [];
-  let pending: VowelMark | null = null;
   for (const ch of word.normalize("NFD")) {
-    if (ch === MACRON) {
-      pending = "long";
-      continue;
-    }
-    if (ch === "\u0306") {
-      pending = "short";
+    if (ch === MACRON || ch === "\u0306") {
+      const last = out.at(-1);
+      if (last && /[aeiouy]/.test(last.char)) last.mark = ch === MACRON ? "long" : "short";
       continue;
     }
     if (!/[a-z]/i.test(ch)) continue;
-    const base = ch.toLowerCase();
-    out.push({ char: base, mark: /[aeiouy]/i.test(ch) ? pending : null });
-    pending = null;
+    out.push({ char: ch.toLowerCase(), mark: null });
   }
   return out;
 }

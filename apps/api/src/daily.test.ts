@@ -31,6 +31,9 @@ describe("genitive and declension", () => {
     assert.equal(expandGenitive("mănus", "ūs"), "mănūs");
     assert.equal(expandGenitive("făcĭes", "ēi"), "făcĭēi");
     assert.equal(expandGenitive("ăger", "gri"), "ăgri");
+    assert.equal(expandGenitive("Pulcher", "chri"), "Pulchri");
+    assert.equal(expandGenitive("ŏlĕaster", "stri"), "ŏlĕastri");
+    assert.equal(expandGenitive("măgister", "tri"), "măgistri");
     assert.equal(expandGenitive("hŏmo", "ĭnis"), "hŏmĭnis");
     assert.equal(expandGenitive("frons", "dis"), "frondis");
     assert.equal(expandGenitive("lex", "lēgis"), "lēgis");
