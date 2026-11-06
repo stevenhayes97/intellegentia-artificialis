@@ -68,7 +68,7 @@
 <div class="shell">
   <header class="bar">
     <nav aria-label="Pages">
-      <a href="/" class="nav-home" aria-label="Home" aria-current={screen === "dictionary" ? "page" : undefined}>
+      <a href="/" class="nav-home" aria-label="Home">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
