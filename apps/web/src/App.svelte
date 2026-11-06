@@ -68,6 +68,41 @@
 <div class="shell">
   <header class="bar">
     <nav aria-label="Pages">
+      <a href="/" class="nav-home" aria-label="Home" aria-current={screen === "dictionary" ? "page" : undefined}>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          role="img"
+          aria-labelledby="pillar-home-title"
+        >
+          <title id="pillar-home-title">Home</title>
+          <!-- Abacus (top slab) -->
+          <path d="M4 3h16v2H4z" />
+          <!-- Ionic volutes -->
+          <circle cx="6.5" cy="6.5" r="1.5" />
+          <circle cx="17.5" cy="6.5" r="1.5" />
+          <circle cx="6.5" cy="6.5" r="0.35" fill="currentColor" stroke="none" />
+          <circle cx="17.5" cy="6.5" r="0.35" fill="currentColor" stroke="none" />
+          <!-- Echinus -->
+          <path d="M8 7.5c1.5 1 6.5 1 8 0" />
+          <!-- Astragal (neck ring) -->
+          <path d="M7.5 9.5h9" />
+          <!-- Shaft -->
+          <path d="M8 9.5v8M16 9.5v8" />
+          <!-- Fluting -->
+          <path d="M10.75 11.5v4.5M13.25 11.5v4.5" />
+          <!-- Base -->
+          <path d="M7 17.5h10" />
+          <path d="M5 19h14v2H5z" />
+        </svg>
+      </a>
       <a href="#dictionary" aria-current={screen === "dictionary" ? "page" : undefined}>Dictionary</a>
       <a href="#declensions" aria-current={screen === "declensions" ? "page" : undefined}>Declensions</a>
       <a href="#conjugations" aria-current={screen === "conjugations" ? "page" : undefined}>Conjugations</a>
@@ -137,5 +172,18 @@
   a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  /* Icon link: avoid underlining the column graphic like a text tab */
+  a.nav-home {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  a.nav-home:hover {
+    border-bottom: none;
   }
 </style>
