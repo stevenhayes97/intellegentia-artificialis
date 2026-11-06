@@ -189,6 +189,13 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
       [`${stem}us`, `${stem}uum`, `${stem}ibus`, `${stem}us`, `${stem}ibus`, `${stem}us`],
     );
   }
+  if (declension === 4 && neuter && nom.endsWith("u") && gen.endsWith("us")) {
+    const stem = nom.slice(0, -1);
+    return decline(
+      [nom, `${stem}us`, nom, nom, nom, nom],
+      [`${stem}ua`, `${stem}uum`, `${stem}ibus`, `${stem}ua`, `${stem}ibus`, `${stem}ua`],
+    );
+  }
   if (declension === 5 && nom.endsWith("es") && gen.endsWith("ei")) {
     const stem = nom.slice(0, -2);
     return decline(
