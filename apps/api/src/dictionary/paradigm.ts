@@ -151,7 +151,7 @@ export function declensionTable(entry: {
   if (entry.declension === 1 && genitive === "ae" && gender === "F" && word.endsWith("a")) {
     const stem = word.slice(0, -1);
     return decline(
-      endings(stem, ["a", "ae", "ae", "am", "a", "a"]),
+      endings(stem, ["a", "ae", "ae", "am", "ā", "a"]),
       endings(stem, ["ae", "arum", "is", "as", "is", "ae"]),
     );
   }
@@ -266,7 +266,7 @@ function aumAdjectiveTable(masculine: string): ParadigmTable | null {
     const stem = word.slice(0, -2);
     return declineAdjectiveGenders(
       endings(stem, ["us", "i", "o", "um", "o", "e"]),
-      endings(stem, ["a", "ae", "ae", "am", "a", "a"]),
+      endings(stem, ["a", "ae", "ae", "am", "ā", "a"]),
       endings(stem, ["um", "i", "o", "um", "o", "um"]),
       endings(stem, ["i", "orum", "is", "os", "is", "i"]),
       endings(stem, ["ae", "arum", "is", "as", "is", "ae"]),
@@ -276,9 +276,9 @@ function aumAdjectiveTable(masculine: string): ParadigmTable | null {
 
   if (word.endsWith("er") || word.endsWith("ir")) {
     const stem = word.slice(0, -2) + "r";
-    return declineAdjectiveGenders(
+      return declineAdjectiveGenders(
       [word, `${stem}i`, `${stem}o`, `${stem}um`, `${stem}o`, word],
-      endings(stem, ["a", "ae", "ae", "am", "a", "a"]),
+      endings(stem, ["a", "ae", "ae", "am", "ā", "a"]),
       endings(stem, ["um", "i", "o", "um", "o", "um"]),
       endings(stem, ["i", "orum", "is", "os", "is", "i"]),
       endings(stem, ["ae", "arum", "is", "as", "is", "ae"]),

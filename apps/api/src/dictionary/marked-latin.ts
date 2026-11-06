@@ -22,12 +22,52 @@ export function markParadigmTable(table: ParadigmTable, input: ParadigmMarkInput
   const pattern = buildMarkedDeclensionPattern(input);
   if (pattern) {
     const applied = applyPattern(table, pattern);
-    if (applied) return applied;
+    if (applied) return fixFirstDeclensionConfusableSingles(applied, input);
   }
 
   const references = collectReferences(input);
-  if (references.length === 0) return table;
-  return markByReferences(table, references);
+  if (references.length === 0) return fixFirstDeclensionConfusableSingles(table, input);
+  return fixFirstDeclensionConfusableSingles(markByReferences(table, references), input);
+}
+
+/**
+ * First-declension ablative singular is long (-ā) while the nominative singular
+ * may be written with a short final vowel (-ă) in L&S; folded they match
+ * "…a". Unmarked generated tables reused the same spelling for both; mark the
+ * ablative when the singular cells are still identical strings.
+ */
+function fixFirstDeclensionConfusableSingles(
+  table: ParadigmTable,
+  input: ParadigmMarkInput,
+): ParadigmTable {
+  if (input.className !== "noun") return table;
+  if (input.declension !== 1) return table;
+  if ((input.gender?.trim()[0] ?? "").toUpperCase() !== "F") return table;
+  const orthography = input.orthography?.trim().replace(/-/g, "") ?? "";
+  if (!orthography || !foldLatin(orthography).endsWith("a")) return table;
+
+  const nomRow = table.rows.find((row) => row.label === "Nominative");
+  const ablRow = table.rows.find((row) => row.label === "Ablative");
+  if (!nomRow?.cells[0] || !ablRow?.cells[0]) return table;
+  const nomSg = nomRow.cells[0];
+  const ablSg = ablRow.cells[0];
+  if (nomSg !== ablSg) return table;
+
+  const ablativeLong = `${nomSg}${MACRON}`.normalize("NFC");
+  const ablativeIndex = table.rows.findIndex((row) => row.label === "Ablative");
+  if (ablativeIndex < 0) return table;
+
+  return {
+    ...table,
+    rows: table.rows.map((row, index) =>
+      index === ablativeIndex
+        ? {
+            ...row,
+            cells: row.cells.map((cell, cellIndex) => (cellIndex === 0 ? normalizeDisplay(ablativeLong) : cell)),
+          }
+        : row,
+    ),
+  };
 }
 
 function collectReferences(input: ParadigmMarkInput): string[] {

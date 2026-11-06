@@ -146,7 +146,7 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
 
   if (declension === 1 && nom.endsWith("a") && gen.endsWith("ae")) {
     const stem = nom.slice(0, -1);
-    return decline(stemEndings(stem, ["a", "ae", "ae", "am", "a", "a"]), stemEndings(stem, ["ae", "arum", "is", "as", "is", "ae"]));
+    return decline(stemEndings(stem, ["a", "ae", "ae", "am", "ā", "a"]), stemEndings(stem, ["ae", "arum", "is", "as", "is", "ae"]));
   }
   if (declension === 2 && nom.endsWith("us") && gen.endsWith("i")) {
     const stem = nom.slice(0, -2);
