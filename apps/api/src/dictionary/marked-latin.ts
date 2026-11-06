@@ -179,13 +179,13 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
     const stem = dropMarkedSuffix(nominative, "us");
     if (!stem) return null;
     if (gender === "N") {
-      const [genSg, datSg, ablSg] = joinStemSuffixes(stem, ["ūs", "u", "u"]);
+      const [genSg, datSg, ablSg] = joinStemSuffixes(stem, ["ūs", "ū", "ū"]);
       return twoColumn(
         [nominative, genSg, datSg, nominative, ablSg, nominative],
         joinStemSuffixes(stem, ["ua", "uum", "ibus", "ua", "ibus", "ua"]),
       );
     }
-    const [genSg, datSg, accSg, ablSg] = joinStemSuffixes(stem, ["ūs", "ui", "um", "u"]);
+    const [genSg, datSg, accSg, ablSg] = joinStemSuffixes(stem, ["ūs", "uī", "um", "ū"]);
     const [nomPl, genPl, datPl, accPl, ablPl, vocPl] = joinStemSuffixes(stem, [
       "ūs",
       "uum",
