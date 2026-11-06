@@ -121,7 +121,8 @@
   .page {
     position: relative;
     min-height: calc(100vh - 3.25rem);
-    padding: clamp(4.5rem, 16vh, 9rem) 1.25rem 3rem;
+    /* Extra horizontal inset on narrow screens so the card does not hug the viewport edge. */
+    padding: clamp(4.5rem, 16vh, 9rem) clamp(1rem, 5vw, 1.75rem) 3rem;
   }
 
   .ground {
@@ -140,7 +141,7 @@
     z-index: 1;
     max-width: min(52rem, 100%);
     margin: 0 auto;
-    padding: 1.7rem 1.75rem 1.3rem;
+    padding: 1.7rem clamp(1rem, 4vw, 1.75rem) 1.3rem;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     outline: 1px solid var(--line);
@@ -193,32 +194,39 @@
 
   .table-wrap {
     overflow-x: auto;
-    margin: 0 -0.15rem;
+    -webkit-overflow-scrolling: touch;
   }
 
   table {
     width: 100%;
     border-collapse: collapse;
-    table-layout: fixed;
+    /* Auto layout on small viewports so long lemmas can wrap instead of colliding with glosses. */
+    table-layout: auto;
     font-size: 0.95rem;
   }
 
   th,
   td {
-    padding: 0.55rem 0.35rem;
+    padding: 0.55rem clamp(0.35rem, 1.5vw, 0.6rem);
     border-top: 1px solid var(--line);
     vertical-align: top;
     text-align: left;
   }
 
-  th:nth-child(1),
-  td:nth-child(1) {
-    width: 26%;
-  }
+  @media (min-width: 40rem) {
+    table {
+      table-layout: fixed;
+    }
 
-  th:nth-child(3),
-  td:nth-child(3) {
-    width: 28%;
+    th:nth-child(1),
+    td:nth-child(1) {
+      width: 26%;
+    }
+
+    th:nth-child(3),
+    td:nth-child(3) {
+      width: 28%;
+    }
   }
 
   th {
@@ -241,9 +249,12 @@
   }
 
   .lemma {
+    display: inline-block;
     margin: 0;
     font-size: 1.05rem;
-    white-space: nowrap;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
   .def {
