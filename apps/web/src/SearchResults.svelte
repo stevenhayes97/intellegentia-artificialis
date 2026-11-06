@@ -13,6 +13,7 @@
 <script lang="ts">
   import colosseum from "./assets/colosseum-rome.jpg";
   import { searchWords, type WordMatch } from "./api";
+  import { navigateIfSingleSearchMatch } from "./search-route";
   import { formatSpeechType } from "./speech-type";
 
   let { query }: { query: string } = $props();
@@ -36,6 +37,7 @@
     searchWords(current)
       .then((result) => {
         if (generation !== requestId) return;
+        if (navigateIfSingleSearchMatch(result.matches)) return;
         matches = result.matches;
       })
       .catch((err: unknown) => {
