@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Dog (after the Cave Canem mosaic)</title>
+  <!-- Snarling open jaws, laid-back ear, lean body, braced front leg, hind leg thrust back -->
+  <path d="M2.5 8 6.2 6.4 7.4 5l1.8-2.4.7 3c.9 1.4 1.5 2.8 2.5 3.8 2.4.4 5 0 6.6.2 1.2.2 1.6 1.2 1.4 2.6l-.4 3.4 1.4 4.4h-2l-1.4-3.4c-2-.2-4.4-.2-6.2-.6L9.6 20h-2l.7-6.4c-.1-1.2-.5-2.2-1.1-2.8l-3.8.2L6 9.3z" />
+  <!-- Collar -->
+  <path d="M10.6 6.9 7.7 10.5" stroke-width="2" />
+  <!-- Leash -->
+  <path d="M10.6 6.6c3-2.4 6.6-3.3 10.9-2.9" stroke-dasharray="1.2 1.3" />
+  <!-- Raised tail -->
+  <path d="M19.8 9.7c.9-.9 1.4-2 1.6-3.3" />
+  <!-- Eye -->
+  <circle cx="7.2" cy="7.1" r="0.45" fill="currentColor" stroke="none" />
+</svg>

@@ -12,6 +12,24 @@ Line icons drawn to match the pillar home icon in `src/App.svelte`. Nothing in t
 | `spatha.svg` | Long, narrow, parallel-edged blade with a rounded point, narrow guard, lens pommel |
 | `scutum.svg` | Curved rectangular shield with spina, umbo (boss), and Jupiter's thunderbolts |
 | `lightning-bolt.svg` | Lightning bolt |
+| `hasta.svg` | Spear: leaf-shaped head, socket, long shaft, butt spike |
+| `pilum.svg` | Javelin: small pyramidal point on a long thin iron shank, wooden block, shaft |
+| `bow.svg` | Recurved composite bow with grip and string |
+| `arrow.svg` | Arrow with head and fletching, on the diagonal |
+| `horse.svg` | Horse's head and neck in profile, with mane |
+| `wine.svg` | Wine goblet beside a bunch of grapes |
+| `cow.svg` | Cow's head from the front, horns and ears |
+| `raven.svg` | Raven perched on a branch |
+| `owl.svg` | Owl from the front (Minerva's bird), on a branch |
+| `flower.svg` | Five-petalled flower with stem and two leaves |
+| `dog.svg` | After the Cave Canem mosaic in Pompeii: snarling, collared, on a chain |
+| `cloud.svg` | Cloud |
+| `sun.svg` | Sun with eight rays |
+| `moon.svg` | Crescent moon with stars |
+| `temple.svg` | Roman temple: pediment, four columns, stepped podium |
+| `chariot.svg` | Chariot from the side: car, spoked wheel, pole and yoke |
+| `forum.svg` | Forum ruins: three columns under a broken entablature, a broken column beside them |
+| `arena.svg` | After the Colosseum: arcaded storeys with the ruined upper edge |
 
 ## Conventions
 
