@@ -1,18 +1,18 @@
 {
   "entry-extra-is-empty": 1,
-  "non-noun-non-verb-rows-with-no-parsed-headword": 8845,
-  "adjective-rows-with-declension-null": 467,
+  "non-noun-non-verb-rows-with-no-parsed-headword": 8834,
+  "adjective-rows-with-declension-null": 460,
   "distinct-non-canonical-part-of-speech-values": 162,
   "rows-with-a-concatenated-non-canonical-label": 2389,
   "rows-with-part-of-speech-null": 3559,
   "labelled-rows-whose-header-contradicts-the-label": 7,
   "verbs-stored-as-nouns": 0,
-  "nouns-with-declension-null": 377,
+  "nouns-with-declension-null": 374,
   "nouns-with-a-fourth-or-fifth-declension-genitive-but-no-declension": 0,
   "adjectives-stored-as-nouns": 0,
-  "nouns-with-no-genitive": 169,
+  "nouns-with-no-genitive": 168,
   "nouns-with-a-compound-gender-value": 1195,
-  "noun-headwords-with-compound-division-hyphens": 656,
+  "noun-headwords-with-compound-division-hyphens": 655,
   "noun-headwords-containing-spaces-or-commas": 67,
   "stored-declension-disagrees-with-the-first-genitive": 9,
   "noun-genitives-with-extra-text": 54,
@@ -35,6 +35,6 @@
   "duplicate-english-definitions-within-one-entry": 0,
   "entries-without-a-pronunciation": 24,
   "orphan-or-spurious-rows-in-pronunciations": 0,
-  "pronunciations-built-from-the-bare-entry-key": 53,
-  "pronunciations-whose-accent-depends-on-an-unmarked-penult": 750
+  "pronunciations-built-from-the-bare-entry-key": 37,
+  "pronunciations-whose-accent-depends-on-an-unmarked-penult": 744
 }
