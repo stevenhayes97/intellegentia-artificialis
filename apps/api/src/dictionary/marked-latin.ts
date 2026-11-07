@@ -1,7 +1,7 @@
 import { expandGenitive } from "./daily.ts";
 import { foldLatin, formatLatin, type LatinLetterform } from "./latin.ts";
 import type { ParadigmTable, WordClass } from "./paradigm.ts";
-import { parseAdjectiveHeader, resolveAdjectivePattern } from "./paradigm.ts";
+import { PRONOMINAL_ADJECTIVES, parseAdjectiveHeader, resolveAdjectivePattern } from "./paradigm.ts";
 
 const MACRON = "\u0304";
 
@@ -231,6 +231,16 @@ function buildMarkedAdjectivePattern(input: ParadigmMarkInput): DeclensionPatter
     if (word.endsWith("us")) {
       const stem = dropMarkedSuffix(masculine, "us");
       if (!stem) return null;
+      if (PRONOMINAL_ADJECTIVES.has(input.key ?? "")) {
+        return adjectivePattern(
+          joinStemSuffixes(stem, ["us", "īus", "ī", "um", "ō", "e"]),
+          joinStemSuffixes(stem, ["a", "īus", "ī", "am", "ā", "a"]),
+          joinStemSuffixes(stem, ["um", "īus", "ī", "um", "ō", "um"]),
+          joinStemSuffixes(stem, ["ī", "ōrum", "īs", "ōs", "īs", "ī"]),
+          joinStemSuffixes(stem, ["ae", "ārum", "īs", "ās", "īs", "ae"]),
+          joinStemSuffixes(stem, ["a", "ōrum", "īs", "a", "īs", "a"]),
+        );
+      }
       return adjectivePattern(
         joinStemSuffixes(stem, ["us", "ī", "ō", "um", "ō", "e"]),
         joinStemSuffixes(stem, ["a", "ae", "ae", "am", "ā", "a"]),

@@ -1,7 +1,7 @@
 <script lang="ts">
   import forum from "./assets/forum-romanum-columns.jpg";
   import { ApiError, fetchWord, type SenseNode, type WordPage } from "./api";
-  import { formatConjugationRoman, formatDeclensionRoman } from "./speech-type";
+  import { formatConjugationRoman, formatDeclensionRoman, speechLabel } from "./speech-type";
   import PronunciationCadence from "./PronunciationCadence.svelte";
   import { genderAgreementNote, genderDisplayLabel } from "./gender";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
@@ -45,6 +45,7 @@
       ? formatConjugationRoman(page.word.conjugation)
       : null,
   );
+  const speech = $derived(page ? speechLabel(page.word) : null);
   const genderNote = $derived(
     page ? genderAgreementNote(page.word.key, page.word.gender) : null,
   );
@@ -83,12 +84,14 @@
       {#if page.word.principal}
         <p class="principal" lang="la">{page.word.principal}</p>
       {/if}
-      <p class="meta">
-        {page.word.class}
-        {#if page.word.gender}· {genderDisplayLabel(page.word.gender)}{/if}
-        {#if declensionRoman}· declension <span class="numeral">{declensionRoman}</span>{/if}
-        {#if conjugationRoman}· conjugation <span class="numeral">{conjugationRoman}</span>{/if}
-      </p>
+      {#if speech || page.word.gender || declensionRoman || conjugationRoman}
+        <p class="meta">
+          {speech ?? ""}
+          {#if page.word.gender}{#if speech}· {/if}{genderDisplayLabel(page.word.gender)}{/if}
+          {#if declensionRoman}{#if speech || page.word.gender}· {/if}declension <span class="numeral">{declensionRoman}</span>{/if}
+          {#if conjugationRoman}{#if speech || page.word.gender || declensionRoman}· {/if}conjugation <span class="numeral">{conjugationRoman}</span>{/if}
+        </p>
+      {/if}
       {#if genderNote}
         <p class="gender-note">{genderNote}</p>
       {/if}
