@@ -70,3 +70,33 @@ nav a.nav-home svg {
   width: 28px;
   height: 28px;
 }
+
+/* Line icons (see apps/web/future-assets): 24×24 grid, stroked in currentColor. */
+.icon {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+  vertical-align: -0.35em;
+  color: inherit;
+}
+
+.icon--sm {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+}
+
+.icon--lg {
+  width: 2.5em;
+  height: 2.5em;
+}
+
+.icon--accent {
+  color: var(--accent);
+}
+
+a:hover > .icon,
+button:hover > .icon {
+  color: #8b1e1e;
+}
