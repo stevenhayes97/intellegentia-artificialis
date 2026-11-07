@@ -13,16 +13,23 @@
 </script>
 
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import basilica from "./assets/st-peters-basilica.jpg";
-  import { ApiError, fetchDailyNoun, searchWords } from "./api";
+  import { ApiError, fetchDailyNoun, searchWords, suggestWords, type WordMatch } from "./api";
   import { navigateIfSingleSearchMatch } from "./search-route";
+  import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
   import { formatDeclensionLabel } from "./speech-type";
   import { DECLENSIONS, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
 
   let query = $state("");
   let noun = $state<DailyNoun | null>(null);
   let problem = $state("");
+  let matches = $state<WordMatch[]>([]);
+  let settledQuery = $state("");
+  let suggesting = $state(false);
+  let suggestError = $state("");
+  let requestId = 0;
+  const pause = createKeystrokePause(SUGGEST_PAUSE_MS);
 
   async function onSearch(event: SubmitEvent) {
     event.preventDefault();
@@ -39,6 +46,41 @@
       /* fall through to results page */
     }
     location.hash = `search/${encodeURIComponent(trimmed)}`;
+  }
+
+  function onQueryInput(event: Event) {
+    const current = event.currentTarget instanceof HTMLInputElement ? event.currentTarget.value : query;
+    requestId += 1;
+    const generation = requestId;
+    matches = [];
+    settledQuery = "";
+    suggesting = false;
+    suggestError = "";
+    if (!current.trim()) {
+      pause.cancel();
+      return;
+    }
+    pause.keystroke(() => {
+      void loadSuggestions(current, generation);
+    });
+  }
+
+  async function loadSuggestions(current: string, generation: number) {
+    suggesting = true;
+    suggestError = "";
+    try {
+      const result = await suggestWords(current);
+      if (generation !== requestId) return;
+      matches = result.matches;
+      settledQuery = current;
+    } catch (err) {
+      if (generation !== requestId) return;
+      matches = [];
+      settledQuery = current;
+      suggestError = err instanceof Error ? err.message : "Could not load matches.";
+    } finally {
+      if (generation === requestId) suggesting = false;
+    }
   }
 
   onMount(() => {
@@ -73,6 +115,8 @@
       window.clearTimeout(timer);
     };
   });
+
+  onDestroy(() => pause.cancel());
 </script>
 
 <main class="home">
@@ -108,6 +152,7 @@
           id="lookup-home"
           type="search"
           bind:value={query}
+          oninput={onQueryInput}
           autocomplete="off"
           spellcheck="false"
           placeholder="Latin or English"
@@ -115,6 +160,25 @@
         <button type="submit">Search</button>
       </div>
     </form>
+
+    <div class="matches" aria-live="polite">
+      {#if suggestError}
+        <p class="empty">{suggestError}</p>
+      {:else if settledQuery === query && query.trim() && matches.length === 0 && !suggesting}
+        <p class="empty">No matches among headwords. Submit the search to look through inflected forms.</p>
+      {:else if matches.length > 0}
+        <ul>
+          {#each matches as match (match.key)}
+            <li>
+              <a href={`#word/${encodeURIComponent(match.key)}`}>
+                <span class="lemma" lang="la">{match.headword}</span>
+                {#if match.gloss}<span class="match-gloss">{match.gloss}</span>{/if}
+              </a>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
 
     <blockquote class="augustine" lang="la" cite="https://www.thelatinlibrary.com/augustine/confessiones1.shtml">
       <p>Fecisti nos ad te, et inquietum est cor nostrum, donec requiescat in te.</p>
@@ -162,6 +226,7 @@
   h2,
   .gloss,
   .declension,
+  .empty,
   label {
     color: var(--muted);
   }
@@ -268,6 +333,46 @@
 
   button:hover {
     background: var(--accent-dark);
+  }
+
+  .matches {
+    margin-top: 1rem;
+  }
+
+  .matches ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .matches li {
+    border-top: 1px solid var(--line);
+  }
+
+  .matches a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .matches a:hover .lemma {
+    color: var(--accent);
+  }
+
+  .lemma {
+    font-size: 1.05rem;
+  }
+
+  .match-gloss {
+    color: var(--muted);
+  }
+
+  .empty {
+    margin: 0;
+    line-height: 1.45;
   }
 
   .augustine {
