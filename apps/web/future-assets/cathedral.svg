@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Cathedral (after the Duomo of Florence)</title>
+  <!-- Lantern and cross -->
+  <path d="M15 .9v2.2M14.1 1.7h1.8M14.2 4.6V3.1h1.6v1.5" />
+  <!-- Ribbed, pointed dome -->
+  <path d="M11.2 9.6c0-2.8 1.4-4.5 3.8-5 2.4.5 3.8 2.2 3.8 5M15 4.6v5" />
+  <!-- Drum with oculi -->
+  <path d="M10.6 9.6h8.8v2.6h-8.8z" />
+  <!-- Nave and gabled facade -->
+  <path d="M9 22v-7l6-2.8 6 2.8v7" />
+  <!-- Rose window -->
+  <circle cx="15" cy="15.6" r="1.2" />
+  <!-- Central portal -->
+  <path d="M13.6 22v-2.4a1.4 1.4 0 0 1 2.8 0V22" />
+  <!-- Campanile (bell tower) -->
+  <path d="M2.6 22V5.6h4.2V22M2 5.6h5.4M3.4 5.6V4h2.6v1.6M4.7 8.2v2M4.7 14v2M2.6 12h4.2" />
+  <!-- Ground -->
+  <path d="M1.2 22h21.6" />
+</svg>

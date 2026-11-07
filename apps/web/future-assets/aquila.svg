@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Aquila (legionary eagle standard)</title>
+  <!-- Head with hooked beak -->
+  <path d="M10.8 6.8C10.2 5 11 3.2 12.7 3.2c.9 0 1.6.5 1.9 1.3l1.2.6-1.8.6" />
+  <!-- Body -->
+  <path d="M10.8 6.8c-.7 1.7-.8 3.6-.2 5.4M14 5.7c.4 1.9.2 4.3-.6 6.5" />
+  <!-- Wings raised high, as on the legionary standard -->
+  <path d="M10.6 7.8C8.2 5.6 5.4 3.4 2.3 2.4c.4 2.2 1.1 3.9 2.3 5.2l-1 .6c1.4 1.6 3.2 2.4 4.8 2.4l-.7.8c1 .5 2 .5 2.9.2" />
+  <path d="M14.1 7.8c2.2-2.2 4.6-4.4 7.6-5.4-.4 2.2-1.1 3.9-2.3 5.2l1 .6c-1.4 1.6-3.2 2.4-4.8 2.4l.7.8c-.9.5-1.8.5-2.7.2" />
+  <!-- Tail feathers down to the perch -->
+  <path d="M10.6 12.2 10 15M13.4 12.2l.6 2.8" />
+  <!-- Perch bar -->
+  <path d="M6.5 15h11" />
+  <!-- Staff with corona (wreath) -->
+  <path d="M12 15v2M12 20.2V22" />
+  <circle cx="12" cy="18.6" r="1.6" />
+</svg>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Icon preview</title>
+  <style>
+    body { margin: 0; padding: 24px 16px; font: 16px/1.4 Georgia, serif; color: #241c14; background: #f6f0e6; }
+    h1 { font-weight: normal; letter-spacing: 0.04em; margin: 0 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+    figure { margin: 0; padding: 16px; background: #fffdf8; border: 1px solid #d7cbb8; border-radius: 3px; text-align: center; color: #555; }
+    figure:hover { color: #8b1e1e; }
+    figure img { width: 96px; height: 96px; }
+    .sizes { display: flex; justify-content: center; align-items: end; gap: 8px; margin-top: 8px; }
+    .sizes span { display: inline-block; }
+    figcaption { margin-top: 8px; font-size: 14px; color: #5c5348; }
+  </style>
+</head>
+<body>
+  <h1>Future icons</h1>
+  <div class="grid" id="grid"></div>
+  <script>
+    // Inline each SVG so it picks up currentColor (an <img> cannot).
+    const files = [
+      "aquila", "caesar-bust", "cross", "cathedral", "temple", "forum", "arena", "chariot",
+      "gladius", "spatha", "hasta", "pilum", "bow", "arrow", "scutum", "lightning-bolt",
+      "horse", "dog", "cow", "raven", "owl", "flower", "wine", "sun", "moon", "cloud",
+    ];
+    const grid = document.getElementById("grid");
+    for (const name of files) {
+      const fig = document.createElement("figure");
+      grid.append(fig);
+      fetch(`${name}.svg`).then((r) => r.text()).then((svg) => {
+        const sized = (px) => svg.replace(/width="24" height="24"/, `width="${px}" height="${px}"`);
+        fig.innerHTML = `${sized(96)}<div class="sizes"><span>${sized(24)}</span><span>${sized(32)}</span><span>${sized(48)}</span></div><figcaption>${name}.svg</figcaption>`;
+      }).catch(() => {
+        // file:// blocks fetch in some browsers; fall back to <img>.
+        fig.innerHTML = `<img src="${name}.svg" alt=""><figcaption>${name}.svg</figcaption>`;
+      });
+    }
+  </script>
+</body>
+</html>

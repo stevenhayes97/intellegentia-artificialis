@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Raven</title>
+  <!-- Heavy beak, head, back, and wedge tail -->
+  <path d="M2.5 8.8l4-2.2c1-1.6 3-2 4.4-1 1.3.9 1.7 2.4 2.1 3.7 2.3 1 5 3.3 8.5 8.4l-1.5 1.1-3.4-1.9c-2.3.8-5.2.4-6.8-1.6-1.4-1.7-1.6-3.8-1.4-5.6z" />
+  <!-- Wing -->
+  <path d="M10.6 10.6c2.5 1.6 5 3.6 7.9 6" />
+  <!-- Eye -->
+  <circle cx="8.7" cy="7.2" r="0.5" fill="currentColor" stroke="none" />
+  <!-- Legs and branch -->
+  <path d="M11.4 16.9v2.6M13.6 17.1v2.4M4.5 19.5h16M16.5 19.5l2-1.6" />
+</svg>
