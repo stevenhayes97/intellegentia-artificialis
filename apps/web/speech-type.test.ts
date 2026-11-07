@@ -89,4 +89,17 @@ describe("formatSpeechType", () => {
       "adverb",
     );
   });
+
+  it("shows the part of speech for words outside noun, verb and adjective", () => {
+    for (const label of ["conjunction", "preposition", "pronoun", "participial adjective", "prefix"]) {
+      assert.equal(
+        formatSpeechType(match({ key: "x", headword: "x", class: "other", partOfSpeech: label })),
+        label,
+      );
+    }
+  });
+
+  it("shows a dash, never 'other', when the part of speech is unknown", () => {
+    assert.equal(formatSpeechType(match({ key: "x", headword: "x", class: "other" })), "—");
+  });
 });

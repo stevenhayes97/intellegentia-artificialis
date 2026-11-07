@@ -204,7 +204,7 @@ table(commonAdj);
 // ---------------------------------------------------------------------------
 section("4. Part-of-speech labels");
 const labels = all(`SELECT part_of_speech AS label, COUNT(*) AS n FROM entries GROUP BY 1 ORDER BY 2 DESC`);
-const CANONICAL = ["noun", "adjective", "verb", "participle", "adverb", "interjection", "preposition", "letter", "conjunction", "pronoun", "numeral"];
+const CANONICAL = ["noun", "adjective", "verb", "participle", "adverb", "interjection", "preposition", "letter", "conjunction", "pronoun", "numeral", "particle", "prefix", "suffix", "phrase"];
 const concatenated = labels.filter((l) => l.label && !CANONICAL.includes(l.label));
 finding("P2", "Distinct non-canonical part_of_speech values", concatenated.length, null,
   "The converter appended every label it found anywhere in the article, so values such as `adj.adv.`, `v. a.P. a.adv.`, `adv.adj.adv.` (magnus) and `v. a.prep.P. a.adv.` (amo) appear. `classifyPart()` only looks at the prefix, so `adv.adj.adv.` on *magnus* is classed as `other`, not adjective.");

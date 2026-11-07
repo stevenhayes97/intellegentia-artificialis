@@ -58,7 +58,7 @@ export function classifyPart(partOfSpeech: string | null): WordClass {
   if (lower === "noun" || lower.startsWith("noun")) return "noun";
   if (lower === "adjective" || lower.startsWith("adj")) return "adjective";
   if (lower === "verb" || lower.startsWith("verb")) return "verb";
-  if (lower.startsWith("v. a") || lower.startsWith("v. n") || lower.startsWith("v. dep")) return "verb";
+  if (/^v\. (?:a|n|dep|freq|inch|impers)/.test(lower)) return "verb";
   return "other";
 }
 

@@ -9,6 +9,7 @@ import {
 } from "./latin.ts";
 import { displayMarkedParadigmTable } from "./marked-latin.ts";
 import { paradigmTableFromEntry } from "./paradigm-lookup.ts";
+import { partOfSpeechLabel } from "./part-of-speech.ts";
 import {
   classifyPart,
   conjugationTable,
@@ -153,7 +154,7 @@ export function loadWord(
       key: entry.entry_key,
       headword: displayHeadword(entry.entry_key, orthography, letterform),
       principal,
-      partOfSpeech: blankToNull(entry.part_of_speech),
+      partOfSpeech: partOfSpeechLabel(entry),
       class: className,
       gender: blankToNull(entry.gender),
       declension: asInt(entry.declension),

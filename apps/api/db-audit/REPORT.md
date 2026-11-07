@@ -10,7 +10,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | --- | --- | --- |
 | P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 9,048 / 19,128 (47.3%) |
 | P1 | Adjective rows (any `adj…` label) with declension = NULL | 579 / 10,628 (5.4%) |
-| P1 | Rows with part_of_speech = NULL | 3,567 / 51,601 (6.9%) |
+| P1 | Rows with part_of_speech = NULL | 3,559 / 51,601 (6.9%) |
 | P1 | Verbs stored as nouns (principal parts in title_genitive, a gender assigned) | 0 |
 | P1 | Nouns with declension = NULL | 374 / 25,084 (1.5%) |
 | P1 | Nouns with a fourth- or fifth-declension genitive but no declension | 0 / 25,084 (0.0%) |
@@ -24,7 +24,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P2 | Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`) | 659 / 25,084 (2.6%) |
 | P2 | Entries with no senses at all (definition only in main_notes) | 6,708 / 51,601 (13.0%) |
 | P2 | Embedded headwords with no entry of their own | 0 / 101,658 (0.0%) |
-| P2 | Curated entries with part_of_speech = NULL | 9 / 11,775 (0.1%) |
+| P2 | Curated entries with part_of_speech = NULL | 1 / 11,775 (0.0%) |
 | P3 | entry_extra is empty | 1 |
 | P3 | Nouns stored as declension 4 or 5 | 951 / 25,084 (3.8%) |
 | P3 | Noun headwords containing spaces or commas (`sub -dĭăcŏnus`, `Milyădum Commūne`) | 67 / 25,084 (0.3%) |
@@ -41,7 +41,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Curated sentences for entries without curated definitions | 0 / 8,386 (0.0%) |
 | P3 | curated_tags coverage | 96 / 11,775 (0.8%) |
 | P3 | Duplicate English definitions within one entry | 0 |
-| P3 | Rows whose columns differ from raw_json | 20,191 / 51,601 (39.1%) |
+| P3 | Rows whose columns differ from raw_json | 20,199 / 51,601 (39.1%) |
 | P3 | raw_json uses the misspelt key `alternative_genative` | 1,737 / 51,601 (3.4%) |
 | P3 | Entries without a pronunciation | 24 / 51,345 (0.0%) |
 | P3 | Pronunciations built from the bare entry key (no vowel quantities) | 37 / 51,321 (0.1%) |
@@ -78,10 +78,10 @@ The importer filled `title_orthography`, `title_genitive`, `declension`, and `ge
 | noun | 25,084 | 25,080 (100.0%) | 24,916 (99.3%) | 24,710 (98.5%) | 23,868 (95.2%) |
 | adjective | 10,628 | 10,049 (94.6%) | 10,049 (94.6%) | 10,049 (94.6%) | 0 (0.0%) |
 | verb | 7,389 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| (none) | 3,567 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| adverb | 2,584 | 5 (0.2%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| (none) | 3,559 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| adverb | 2,585 | 5 (0.2%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | participle (P. a.) | 2,049 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| other | 300 | 26 (8.7%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| other | 307 | 26 (8.5%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 
 **P1 · Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty):** 9,048 of 19,128 (47.3%)
 
@@ -156,11 +156,11 @@ The converter appended every label it found anywhere in the article, so values s
 | adj.adv.adv. | 17 |
 | adj.adj.adv. | 16 |
 
-**P1 · Rows with part_of_speech = NULL:** 3,567 of 51,601 (6.9%)
+**P1 · Rows with part_of_speech = NULL:** 3,559 of 51,601 (6.9%)
 
 | header shape | rows | curated | examples |
 | --- | --- | --- | --- |
-| unrecognised | 3,509 | 9 | Ababus: Ababus, false read. in inscr… · abambulantes: ăbambŭlantes: ab… |
+| unrecognised | 3,501 | 1 | Ababus: Ababus, false read. in inscr… · abambulantes: ăbambŭlantes: ab… |
 | verb | 25 | 0 | accrementum: accrēmentum, i, a false read… · adutor: ăd-ūtor, -ūsus, a… |
 | adj-1/2 | 27 | 0 | atritus: atrītus, a, um, a false read… · circumforatus: circum -fŏrātu… |
 | adj-3 | 6 | 0 | inorabilis: ĭnōrābĭlis, e, false reading… · memoralis: mĕmŏrālis, e, f… |
@@ -402,7 +402,7 @@ Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 9,497 rows
 
 _none_
 
-**P2 · Curated entries with part_of_speech = NULL:** 9 of 11,775 (0.1%)
+**P2 · Curated entries with part_of_speech = NULL:** 1 of 11,775 (0.0%)
 
 Learners see these words (they have curated glosses), but the UI cannot say what kind of word they are.
 
@@ -412,7 +412,7 @@ Learners see these words (they have curated glosses), but the UI cannot say what
 | verb | 3066 |
 | adjective | 1996 |
 | adj.adv. | 429 |
-| adverb | 384 |
+| adverb | 385 |
 | v. a.P. a. | 285 |
 | adj.Subst. | 75 |
 | v. a.P. a.adv. | 68 |
@@ -432,7 +432,7 @@ Tags: animal 14, catholic 6, religion 14, roman 41, sea 8, war 13. Tagging has b
 
 ## 10. raw_json drift and import quirks
 
-**P3 · Rows whose columns differ from raw_json:** 20,191 of 51,601 (39.1%)
+**P3 · Rows whose columns differ from raw_json:** 20,199 of 51,601 (39.1%)
 
 Expected for rows repaired by `db-fixes/` (raw_json is kept as the import record). Any later re-import from raw_json would undo those repairs.
 
@@ -450,7 +450,7 @@ Harmless inside the database, but any script that re-reads raw_json must use the
 
 | entry_type | n | unlabeled |
 | --- | --- | --- |
-| main | 40028 | 2496 |
+| main | 40028 | 2488 |
 | greek | 4891 | 76 |
 | hapax | 4478 | 39 |
 | gloss | 1838 | 743 |

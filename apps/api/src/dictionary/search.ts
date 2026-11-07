@@ -17,6 +17,7 @@ import {
 } from "./paradigm.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
+import { partOfSpeechLabel } from "./part-of-speech.ts";
 import { SUGGESTION_LIMIT, type SuggestionList, type WordSuggestion } from "./suggest.ts";
 
 const byLemma = dictionaryDb.prepare(`
@@ -132,7 +133,7 @@ function toMatch(row: EntryRow, letterform: LatinLetterform): WordSuggestion {
   return {
     key: row.entry_key,
     headword: displayHeadword(row.entry_key, row.title_orthography, letterform),
-    partOfSpeech,
+    partOfSpeech: partOfSpeechLabel(row),
     class: classifyPart(partOfSpeech),
     gloss: row.gloss?.trim() || null,
     declension: numbers.declension,
