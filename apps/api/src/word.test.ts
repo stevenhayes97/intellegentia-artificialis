@@ -94,6 +94,22 @@ describe("dictionary word API", () => {
     assert.equal(body.table?.rows[2]?.cells[0], "audit");
   });
 
+  it("conjugates verbs that were mislabelled as adverbs or participial adjectives", async () => {
+    const nescio = await getWord(base, "nescio");
+    assert.equal(nescio.word.class, "verb");
+    assert.equal(nescio.word.partOfSpeech, "verb");
+    assert.equal(nescio.word.conjugation, 4);
+    assert.equal(nescio.table?.rows[1]?.cells[0], "nescis");
+
+    const apto = await getWord(base, "apto");
+    assert.equal(apto.word.conjugation, 1);
+    assert.equal(apto.table?.rows[0]?.cells[1], "aptabam");
+
+    const meditor = await getWord(base, "meditor");
+    assert.equal(meditor.word.partOfSpeech, "verb");
+    assert.equal(meditor.table, null); // deponent: no table rather than a wrong one
+  });
+
   it("returns puer as a second-declension masculine noun that keeps its e", async () => {
     const body = await getWord(base, "puer");
     assert.equal(body.word.class, "noun");

@@ -1,4 +1,4 @@
-import { classifyPart, parseAdjectiveHeader, parseVerbHeader } from "./paradigm.ts";
+import { classifyPart, parseAdjectiveHeader } from "./paradigm.ts";
 
 /**
  * Part of speech shown to learners. `WordClass` only separates the words that get
@@ -60,10 +60,9 @@ const ABBREVIATIONS: Array<[RegExp, PartOfSpeech]> = [
  * Canonical part of speech for an entry, or null when the dictionary gives none.
  *
  * The converter concatenated every label it found in the article (`adv.prep.`,
- * `v. a.P. a.adv.`, `P. a.P. a.` on *aio*), so the first label is usually, not
- * always, the headword's own. A verb header in `main_notes` (lemma, principal
- * parts, conjugation digit) wins over the label, and a substantive whose header
- * gives adjective endings is an adjective.
+ * `v. a.P. a.adv.`), so the first label is taken as the headword's own (verbs
+ * whose first label belonged to a derived word are relabelled by db-fixes/0017).
+ * A substantive whose header gives adjective endings is an adjective.
  */
 export function partOfSpeechLabel(row: {
   entry_key: string;
@@ -76,7 +75,6 @@ export function partOfSpeechLabel(row: {
   const className = classifyPart(raw);
   if (className !== "other") return className;
 
-  if (parseVerbHeader(row.main_notes, row.entry_key)) return "verb";
   if (CANONICAL.has(lower)) return lower as PartOfSpeech;
 
   for (const [pattern, label] of ABBREVIATIONS) {

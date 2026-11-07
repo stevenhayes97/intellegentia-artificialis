@@ -40,9 +40,13 @@ describe("partOfSpeechLabel", () => {
     assert.equal(labelOf("consulto2"), "verb"); // v. freq. a.P. a.
   });
 
-  it("trusts a verb header over a wrong label", () => {
-    assert.equal(labelOf("nescio"), "verb"); // labelled adverb
-    assert.equal(labelOf("apto"), "verb"); // labelled P. a.P. a.
+  it("labels verbs the converter filed under a derived word's label (fix 0017)", () => {
+    assert.equal(labelOf("nescio"), "verb"); // was adverb
+    assert.equal(labelOf("apto"), "verb"); // was P. a.P. a.
+  });
+
+  it("does not read a citation number as a conjugation", () => {
+    assert.equal(labelOf("tempestivo"), "adverb"); // "=tempestive, Plaut. Truc. 1, 1"
   });
 
   it("labels prefixes and particles", () => {
