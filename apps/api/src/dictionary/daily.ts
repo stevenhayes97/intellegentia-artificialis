@@ -261,12 +261,22 @@ function joinStem(stem: string, ending: string): string {
   if (stemFold.endsWith("i") && endingFold.startsWith("i") && endingFold.length > 1) {
     return stem + dropFirstBase(ending);
   }
-  const stemLast = stemFold.at(-1) ?? "";
-  if (stemLast && !VOWELS.has(stemLast) && endingFold.startsWith(stemLast)) {
+  // The ending repeats the stem's final consonants: "ager, gri" → agri, "Pulcher, chri" → Pulchri.
+  const overlap = consonantOverlap(stemFold, endingFold);
+  if (overlap > 0) {
     const indexes = baseStarts(stem);
-    return stem.slice(0, indexes[indexes.length - 1] ?? 0) + ending;
+    return stem.slice(0, indexes[indexes.length - overlap] ?? 0) + ending;
   }
   return stem + ending;
+}
+
+function consonantOverlap(stemFold: string, endingFold: string): number {
+  for (let length = Math.min(stemFold.length - 1, endingFold.length); length > 0; length -= 1) {
+    const tail = stemFold.slice(-length);
+    if (/[aeiouy]/.test(tail)) continue;
+    if (endingFold.startsWith(tail)) return length;
+  }
+  return 0;
 }
 
 function consonantOk(nominative: string, result: string): boolean {

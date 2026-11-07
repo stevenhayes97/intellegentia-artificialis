@@ -1,10 +1,11 @@
 <script lang="ts">
   import forum from "./assets/forum-romanum-columns.jpg";
   import { ApiError, fetchWord, type SenseNode, type WordPage } from "./api";
-  import { formatConjugationRoman, formatDeclensionRoman } from "./speech-type";
+  import { formatConjugationRoman, formatDeclensionRoman, speechLabel } from "./speech-type";
   import PronunciationCadence from "./PronunciationCadence.svelte";
   import { genderAgreementNote, genderDisplayLabel } from "./gender";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
+  import { wordGlossIconHtml } from "./word-gloss-icons";
 
   let { wordKey }: { wordKey: string } = $props();
 
@@ -45,9 +46,11 @@
       ? formatConjugationRoman(page.word.conjugation)
       : null,
   );
+  const speech = $derived(page ? speechLabel(page.word) : null);
   const genderNote = $derived(
     page ? genderAgreementNote(page.word.key, page.word.gender) : null,
   );
+  const glossIcon = $derived(wordGlossIconHtml(wordKey));
 </script>
 
 {#snippet senseList(nodes: SenseNode[])}
@@ -83,17 +86,24 @@
       {#if page.word.principal}
         <p class="principal" lang="la">{page.word.principal}</p>
       {/if}
-      <p class="meta">
-        {page.word.class}
-        {#if page.word.gender}· {genderDisplayLabel(page.word.gender)}{/if}
-        {#if declensionRoman}· declension <span class="numeral">{declensionRoman}</span>{/if}
-        {#if conjugationRoman}· conjugation <span class="numeral">{conjugationRoman}</span>{/if}
-      </p>
+      {#if speech || page.word.gender || declensionRoman || conjugationRoman}
+        <p class="meta">
+          {speech ?? ""}
+          {#if page.word.gender}{#if speech}· {/if}{genderDisplayLabel(page.word.gender)}{/if}
+          {#if declensionRoman}{#if speech || page.word.gender}· {/if}declension <span class="numeral">{declensionRoman}</span>{/if}
+          {#if conjugationRoman}{#if speech || page.word.gender || declensionRoman}· {/if}conjugation <span class="numeral">{conjugationRoman}</span>{/if}
+        </p>
+      {/if}
       {#if genderNote}
         <p class="gender-note">{genderNote}</p>
       {/if}
       {#if page.word.gloss}
-        <p class="def">{page.word.gloss}</p>
+        <div class="gloss-block">
+          <p class="def">{page.word.gloss}</p>
+          {#if glossIcon}
+            <div class="gloss-icon">{@html glossIcon}</div>
+          {/if}
+        </div>
       {/if}
 
       {#if page.pronunciation}
@@ -280,12 +290,27 @@
     color: var(--muted);
   }
 
-  .def {
+  .gloss-block {
     margin-top: 0.4rem;
+  }
+
+  .def {
+    margin: 0;
     font-size: 1.15rem;
   }
 
-  .def::after {
+  .gloss-icon {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.65rem;
+    color: var(--accent);
+  }
+
+  .gloss-icon :global(.word-gloss-icon) {
+    display: block;
+  }
+
+  .gloss-block::after {
     content: "";
     display: block;
     width: 4rem;

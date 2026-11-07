@@ -1,12 +1,28 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { declensionTable } from "./dictionary/paradigm.ts";
+import { conjugationTable, declensionTable, parseVerbHeader } from "./dictionary/paradigm.ts";
 
 function genitives(orthography: string, genitive: string): [string, string] | null {
   const table = declensionTable({ className: "noun", declension: 2, gender: "M", orthography, genitive });
   const row = table?.rows.find((item) => item.label === "Genitive");
   return row ? [row.cells[0] ?? "", row.cells[1] ?? ""] : null;
 }
+
+describe("declensionTable for first-declension nouns", () => {
+  it("uses long -ā in the feminine singular ablative", () => {
+    const table = declensionTable({
+      className: "noun",
+      declension: 1,
+      gender: "F",
+      orthography: "puella",
+      genitive: "ae",
+    });
+    const ablative = table?.rows.find((row) => row.label === "Ablative");
+    assert.equal(ablative?.cells[0], "puellā");
+    const nominative = table?.rows.find((row) => row.label === "Nominative");
+    assert.equal(nominative?.cells[0], "puella");
+  });
+});
 
 describe("declensionTable for adjectives", () => {
   it("builds a three-gender table for a, um adjectives", () => {
@@ -23,6 +39,8 @@ describe("declensionTable for adjectives", () => {
     assert.deepEqual(table?.columns, ["Case", "M. sg.", "F. sg.", "N. sg.", "M. pl.", "F. pl.", "N. pl."]);
     const nominative = table?.rows.find((row) => row.label === "Nominative");
     assert.deepEqual(nominative?.cells, ["bellus", "bella", "bellum", "belli", "bellae", "bella"]);
+    const fAblative = table?.rows.find((row) => row.label === "Ablative");
+    assert.equal(fAblative?.cells[1], "bellā");
   });
 
   it("builds a two-ending third-declension adjective table", () => {
@@ -60,5 +78,45 @@ describe("declensionTable for -er and -ir nouns", () => {
   it("gives up on a fragment it cannot attach", () => {
     assert.equal(genitives("puer", "ōrum"), null);
     assert.equal(genitives("puer", "xi"), null);
+  });
+});
+
+describe("pronominal adjectives", () => {
+  const table = (key: string, orthography: string) =>
+    declensionTable({
+      className: "adjective",
+      declension: 1,
+      gender: null,
+      orthography,
+      genitive: "a, um",
+      mainNotes: `${orthography}, a, um`,
+      key,
+    });
+  const row = (t: ReturnType<typeof table>, label: string) => t?.rows.find((r) => r.label === label)?.cells;
+
+  it("gives -ius genitive and -i dative in every gender", () => {
+    const unus = table("unus", "ūnus");
+    assert.deepEqual(row(unus, "Genitive")?.slice(0, 3), ["unius", "unius", "unius"]);
+    assert.deepEqual(row(unus, "Dative")?.slice(0, 3), ["uni", "uni", "uni"]);
+    assert.equal(row(table("totus1", "tōtus"), "Genitive")?.[1], "totius");
+  });
+
+  it("keeps the regular tŏtus 'so many' regular", () => {
+    assert.deepEqual(row(table("totus2", "tŏtus"), "Genitive")?.slice(0, 3), ["toti", "totae", "toti"]);
+  });
+});
+
+describe("parseVerbHeader with a parenthesis after the lemma", () => {
+  it("reads the principal parts after it and leaves it out of the clause", () => {
+    const header = parseVerbHeader("col-lĭgo (conl-), lēgi, lectum, 3, v. a.", "colligo1");
+    assert.equal(header?.conjugation, 3);
+    assert.equal(header?.clause, "col-lĭgo, lēgi, lectum, 3");
+    assert.equal(conjugationTable(header)?.rows[1]?.cells[0], "colligis");
+  });
+
+  it("ignores citation numbers inside the parenthesis", () => {
+    const header = parseVerbHeader("bālo (bēlo, Varr. R. R. 2, 1, 7), āvi, ātum, 1, v. n.", "balo");
+    assert.equal(header?.conjugation, 1);
+    assert.equal(header?.clause, "bālo, āvi, ātum, 1");
   });
 });

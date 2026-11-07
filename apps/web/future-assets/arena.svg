@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Arena (after the Colosseum)</title>
+  <!-- Facade with ruined upper edge -->
+  <path d="M2.5 20.5V6.6c4-1 8-1.4 11.5-1.3l1.2 2.1 1.8.2 1 2.4 3.5.5v10" />
+  <!-- Storey cornices -->
+  <path d="M2.5 10.5c6.3-.9 12.7-.9 19 0M2.5 15.2c6.3-.8 12.7-.8 19 0" />
+  <!-- Arcades -->
+  <path d="M3.7 20.5v-2.2a1.4 1.4 0 0 1 2.8 0v2.2M8.3 20.5v-2.2a1.4 1.4 0 0 1 2.8 0v2.2M12.9 20.5v-2.2a1.4 1.4 0 0 1 2.8 0v2.2M17.5 20.5v-2.2a1.4 1.4 0 0 1 2.8 0v2.2" />
+  <path d="M3.7 14.7v-1.6a1.4 1.4 0 0 1 2.8 0v1.6M8.3 14.6v-1.6a1.4 1.4 0 0 1 2.8 0v1.6M12.9 14.6v-1.6a1.4 1.4 0 0 1 2.8 0v1.6M17.5 14.7v-1.6a1.4 1.4 0 0 1 2.8 0v1.6" />
+  <!-- Attic windows -->
+  <g fill="currentColor" stroke="none">
+    <rect x="4.6" y="7.6" width="1" height="1.2" />
+    <rect x="9.2" y="7.3" width="1" height="1.2" />
+  </g>
+  <!-- Ground -->
+  <path d="M1.5 20.5h21" />
+</svg>

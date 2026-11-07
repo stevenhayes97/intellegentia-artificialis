@@ -204,7 +204,7 @@ table(commonAdj);
 // ---------------------------------------------------------------------------
 section("4. Part-of-speech labels");
 const labels = all(`SELECT part_of_speech AS label, COUNT(*) AS n FROM entries GROUP BY 1 ORDER BY 2 DESC`);
-const CANONICAL = ["noun", "adjective", "verb", "participle", "adverb", "interjection", "preposition", "letter", "conjunction", "pronoun", "numeral"];
+const CANONICAL = ["noun", "adjective", "verb", "participle", "adverb", "interjection", "preposition", "letter", "conjunction", "pronoun", "numeral", "particle", "prefix", "suffix", "phrase"];
 const concatenated = labels.filter((l) => l.label && !CANONICAL.includes(l.label));
 finding("P2", "Distinct non-canonical part_of_speech values", concatenated.length, null,
   "The converter appended every label it found anywhere in the article, so values such as `adj.adv.`, `v. a.P. a.adv.`, `adv.adj.adv.` (magnus) and `v. a.prep.P. a.adv.` (amo) appear. `classifyPart()` only looks at the prefix, so `adv.adj.adv.` on *magnus* is classed as `other`, not adjective.");
@@ -381,6 +381,22 @@ table(gluedRows.slice(0, EXAMPLES).map((r) => {
   const m = GLUED.exec(r.sense_text);
   return { entry_key: r.entry_key, path: r.path, excerpt: r.sense_text.slice(Math.max(0, m.index - 40), m.index + 15) };
 }));
+
+// A sense that opens with its own headword and part of speech ("Dĕcĭmum, adv.")
+// is a separate word printed inside another entry. It needs an entry of its own
+// (fix 0015 creates them; a numbered homograph such as hic1/hic2 counts).
+{
+  const OPENING = /^([A-ZĀĒĪŌŪ][a-zāēīōūăĕĭŏŭȳ-]+)\s*(\([^)]{0,80}\))?\s*,\s*(adv|prep|conj|interj)\./;
+  const foldKey = (k) => fold(k.replace(/[0-9]+$/, "")).replace(/[^a-z]/g, "");
+  const have = new Set(entries.map((e) => foldKey(e.entry_key)));
+  const embedded = all(`SELECT entry_key, path, sense_text FROM senses WHERE depth >= 1 AND sense_text IS NOT NULL`).filter((r) => {
+    const m = OPENING.exec(r.sense_text);
+    return m && !/false read/i.test(r.sense_text.slice(0, 200)) && !have.has(foldKey(m[1]));
+  });
+  finding("P2", "Embedded headwords with no entry of their own", embedded.length, sensesTotal,
+    "A word L&S prints inside another word's article (`Dĕcĭmum, adv.` under *decimus*) that has no entry, so a search for it finds nothing. Fix 0015 splits them out.");
+  table(embedded.slice(0, EXAMPLES).map((r) => ({ entry_key: r.entry_key, path: r.path, excerpt: r.sense_text.slice(0, 60) })));
+}
 
 // ---------------------------------------------------------------------------
 section("8. entry_forms");

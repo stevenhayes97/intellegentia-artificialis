@@ -8,6 +8,7 @@ import {
 } from "./latin.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
+import { partOfSpeechLabel } from "./part-of-speech.ts";
 import { classifyPart, type WordClass } from "./paradigm.ts";
 
 export const SUGGESTION_LIMIT = 25;
@@ -66,7 +67,7 @@ export function suggestWords(
     return {
       key: row.entry_key,
       headword: displayHeadword(row.entry_key, row.title_orthography, letterform),
-      partOfSpeech,
+      partOfSpeech: partOfSpeechLabel(row),
       class: classifyPart(partOfSpeech),
       gloss: row.gloss?.trim() || null,
       declension: numbers.declension,

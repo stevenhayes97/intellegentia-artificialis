@@ -146,7 +146,7 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
 
   if (declension === 1 && nom.endsWith("a") && gen.endsWith("ae")) {
     const stem = nom.slice(0, -1);
-    return decline(stemEndings(stem, ["a", "ae", "ae", "am", "a", "a"]), stemEndings(stem, ["ae", "arum", "is", "as", "is", "ae"]));
+    return decline(stemEndings(stem, ["a", "ae", "ae", "am", "ā", "a"]), stemEndings(stem, ["ae", "arum", "is", "as", "is", "ae"]));
   }
   if (declension === 2 && nom.endsWith("us") && gen.endsWith("i")) {
     const stem = nom.slice(0, -2);
@@ -185,8 +185,15 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
       );
     }
     return decline(
-      [nom, nom, `${stem}ui`, `${stem}um`, `${stem}u`, nom],
-      [nom, `${stem}uum`, `${stem}ibus`, nom, `${stem}ibus`, nom],
+      [nom, `${stem}us`, `${stem}ui`, `${stem}um`, `${stem}u`, nom],
+      [`${stem}us`, `${stem}uum`, `${stem}ibus`, `${stem}us`, `${stem}ibus`, `${stem}us`],
+    );
+  }
+  if (declension === 4 && neuter && nom.endsWith("u") && gen.endsWith("us")) {
+    const stem = nom.slice(0, -1);
+    return decline(
+      [nom, `${stem}us`, nom, nom, nom, nom],
+      [`${stem}ua`, `${stem}uum`, `${stem}ibus`, `${stem}ua`, `${stem}ibus`, `${stem}ua`],
     );
   }
   if (declension === 5 && nom.endsWith("es") && gen.endsWith("ei")) {

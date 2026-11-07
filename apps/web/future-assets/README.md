@@ -1,0 +1,56 @@
+# Future icon assets
+
+Line icons drawn to match the pillar home icon in `src/App.svelte`. Open `preview.html` in a browser to see them all.
+
+Dictionary word pages (`src/word-gloss-icons.ts`) pick up every `*.svg` here at build time: basename = lemma (`gladius.svg` on `#word/gladius`). If the file name does not match the key, add one line to `WORD_KEY_OVERRIDES` in that module (e.g. `canis: "dog"`). Unused icons stay in the JS bundle but cost nothing at runtime until someone opens a matching entry.
+
+| File | Subject |
+| --- | --- |
+| `aquila.svg` | Legionary eagle standard: wings raised, perched on a bar above a wreath on the staff |
+| `caesar-bust.svg` | Julius Caesar in profile, laurel crown and ribbons, draped bust on a plinth |
+| `cross.svg` | Latin cross with flared terminals on three Calvary steps |
+| `cathedral.svg` | After the Duomo of Florence: pointed ribbed dome, lantern, gabled facade with rose window, and a campanile |
+| `gladius.svg` | Short, broad, waisted blade with a long point, oval guard, ridged grip, ball pommel |
+| `spatha.svg` | Long, narrow, parallel-edged blade with a rounded point, narrow guard, lens pommel |
+| `scutum.svg` | Curved rectangular shield with spina, umbo (boss), and Jupiter's thunderbolts |
+| `lightning-bolt.svg` | Lightning bolt |
+| `hasta.svg` | Spear: leaf-shaped head, socket, long shaft, butt spike |
+| `pilum.svg` | Javelin: small pyramidal point on a long thin iron shank, wooden block, shaft |
+| `bow.svg` | Recurved composite bow with grip and string |
+| `arrow.svg` | Arrow with head and fletching, on the diagonal |
+| `horse.svg` | Horse's head and neck in profile, with mane |
+| `wine.svg` | Wine goblet beside a bunch of grapes |
+| `cow.svg` | Cow's head from the front, horns and ears |
+| `raven.svg` | Raven perched on a branch |
+| `owl.svg` | Owl from the front (Minerva's bird), on a branch |
+| `flower.svg` | Five-petalled flower with stem and two leaves |
+| `dog.svg` | After the Cave Canem mosaic in Pompeii: snarling, collared, on a chain |
+| `cloud.svg` | Cloud |
+| `sun.svg` | Sun with eight rays |
+| `moon.svg` | Crescent moon with stars |
+| `temple.svg` | Roman temple: pediment, four columns, stepped podium |
+| `chariot.svg` | Chariot from the side: car, spoked wheel, pole and yoke |
+| `forum.svg` | Forum ruins: three columns under a broken entablature, a broken column beside them |
+| `arena.svg` | After the Colosseum: arcaded storeys with the ruined upper edge |
+
+## Conventions
+
+- `viewBox="0 0 24 24"`, `fill="none"`, `stroke="currentColor"`, `stroke-width="1.5"`, round caps and joins. Small details (eyes, laurel leaves) are filled with `currentColor`.
+- Every icon colours itself from the surrounding text colour, so it follows hover and theme changes like the pillar does.
+- Each file has a `<title>`. When an icon labels a link on its own, give the `<title>` an `id` and point `aria-labelledby` at it (as the pillar does). When it sits next to visible text, use `aria-hidden="true"` and drop the `role`.
+- They are drawn for 24–48px. Below about 20px the cathedral and Caesar lose detail.
+
+## Using one
+
+Paste the markup inline in a Svelte component (like the pillar) and add the `icon` class from `src/app.css`:
+
+```svelte
+<a href="#sentences">
+  <svg class="icon" aria-hidden="true" ...>…</svg>
+  Sentences
+</a>
+```
+
+Size and colour modifiers: `icon--sm`, `icon--lg`, `icon--accent`. Icons inside a hovered link or button turn the same red as the pillar.
+
+To use a file as an image instead, move it into `public/` (served as-is) or `src/assets/` (bundled), then `<img src="/aquila.svg" alt="">`. An `<img>` cannot inherit `currentColor`, so it renders black.

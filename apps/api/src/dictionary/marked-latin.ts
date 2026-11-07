@@ -1,7 +1,7 @@
 import { expandGenitive } from "./daily.ts";
 import { foldLatin, formatLatin, type LatinLetterform } from "./latin.ts";
 import type { ParadigmTable, WordClass } from "./paradigm.ts";
-import { parseAdjectiveHeader, resolveAdjectivePattern } from "./paradigm.ts";
+import { PRONOMINAL_ADJECTIVES, parseAdjectiveHeader, resolveAdjectivePattern } from "./paradigm.ts";
 
 const MACRON = "\u0304";
 
@@ -22,12 +22,52 @@ export function markParadigmTable(table: ParadigmTable, input: ParadigmMarkInput
   const pattern = buildMarkedDeclensionPattern(input);
   if (pattern) {
     const applied = applyPattern(table, pattern);
-    if (applied) return applied;
+    if (applied) return fixFirstDeclensionConfusableSingles(applied, input);
   }
 
   const references = collectReferences(input);
-  if (references.length === 0) return table;
-  return markByReferences(table, references);
+  if (references.length === 0) return fixFirstDeclensionConfusableSingles(table, input);
+  return fixFirstDeclensionConfusableSingles(markByReferences(table, references), input);
+}
+
+/**
+ * First-declension ablative singular is long (-ā) while the nominative singular
+ * may be written with a short final vowel (-ă) in L&S; folded they match
+ * "…a". Unmarked generated tables reused the same spelling for both; mark the
+ * ablative when the singular cells are still identical strings.
+ */
+function fixFirstDeclensionConfusableSingles(
+  table: ParadigmTable,
+  input: ParadigmMarkInput,
+): ParadigmTable {
+  if (input.className !== "noun") return table;
+  if (input.declension !== 1) return table;
+  if ((input.gender?.trim()[0] ?? "").toUpperCase() === "N") return table;
+  const orthography = input.orthography?.trim().replace(/-/g, "") ?? "";
+  if (!orthography || !foldLatin(orthography).endsWith("a")) return table;
+
+  const nomRow = table.rows.find((row) => row.label === "Nominative");
+  const ablRow = table.rows.find((row) => row.label === "Ablative");
+  if (!nomRow?.cells[0] || !ablRow?.cells[0]) return table;
+  const nomSg = nomRow.cells[0];
+  const ablSg = ablRow.cells[0];
+  if (nomSg !== ablSg) return table;
+
+  const ablativeLong = `${nomSg}${MACRON}`.normalize("NFC");
+  const ablativeIndex = table.rows.findIndex((row) => row.label === "Ablative");
+  if (ablativeIndex < 0) return table;
+
+  return {
+    ...table,
+    rows: table.rows.map((row, index) =>
+      index === ablativeIndex
+        ? {
+            ...row,
+            cells: row.cells.map((cell, cellIndex) => (cellIndex === 0 ? normalizeDisplay(ablativeLong) : cell)),
+          }
+        : row,
+    ),
+  };
 }
 
 function collectReferences(input: ParadigmMarkInput): string[] {
@@ -67,7 +107,7 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
   const gender = (input.gender?.trim()[0] ?? "").toUpperCase();
   const declension = input.declension;
 
-  if (declension === 1 && gender === "F" && nomFold.endsWith("a") && genFold.endsWith("ae")) {
+  if (declension === 1 && gender !== "N" && nomFold.endsWith("a") && genFold.endsWith("ae")) {
     const stem = dropMarkedSuffix(nominative, "a");
     if (!stem) return null;
     return twoColumn(
@@ -124,21 +164,39 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
     );
   }
 
+  // Neuter fourth declension: cornū, cornūs; the singular is long -ū throughout.
+  if (declension === 4 && gender === "N" && nomFold.endsWith("u") && genFold.endsWith("us")) {
+    const stem = dropMarkedSuffix(nominative, "u");
+    if (!stem) return null;
+    const [long, genSg] = joinStemSuffixes(stem, ["ū", "ūs"]);
+    return twoColumn(
+      [long, genSg, long, long, long, long],
+      joinStemSuffixes(stem, ["ua", "uum", "ibus", "ua", "ibus", "ua"]),
+    );
+  }
+
   if (declension === 4 && nomFold.endsWith("us")) {
     const stem = dropMarkedSuffix(nominative, "us");
     if (!stem) return null;
     if (gender === "N") {
-      const [datSg, ablSg] = joinStemSuffixes(stem, ["u", "u"]);
+      const [genSg, datSg, ablSg] = joinStemSuffixes(stem, ["ūs", "ū", "ū"]);
       return twoColumn(
-        [nominative, nominative, datSg, nominative, ablSg, nominative],
+        [nominative, genSg, datSg, nominative, ablSg, nominative],
         joinStemSuffixes(stem, ["ua", "uum", "ibus", "ua", "ibus", "ua"]),
       );
     }
-    const [datSg, accSg, ablSg] = joinStemSuffixes(stem, ["ui", "um", "u"]);
-    const [genPl, datPl] = joinStemSuffixes(stem, ["uum", "ibus"]);
+    const [genSg, datSg, accSg, ablSg] = joinStemSuffixes(stem, ["ūs", "uī", "um", "ū"]);
+    const [nomPl, genPl, datPl, accPl, ablPl, vocPl] = joinStemSuffixes(stem, [
+      "ūs",
+      "uum",
+      "ibus",
+      "ūs",
+      "ibus",
+      "ūs",
+    ]);
     return twoColumn(
-      [nominative, nominative, datSg, accSg, ablSg, nominative],
-      [nominative, genPl, datPl, nominative, datPl, nominative],
+      [nominative, genSg, datSg, accSg, ablSg, nominative],
+      [nomPl, genPl, datPl, accPl, ablPl, vocPl],
     );
   }
 
@@ -173,6 +231,16 @@ function buildMarkedAdjectivePattern(input: ParadigmMarkInput): DeclensionPatter
     if (word.endsWith("us")) {
       const stem = dropMarkedSuffix(masculine, "us");
       if (!stem) return null;
+      if (PRONOMINAL_ADJECTIVES.has(input.key ?? "")) {
+        return adjectivePattern(
+          joinStemSuffixes(stem, ["us", "īus", "ī", "um", "ō", "e"]),
+          joinStemSuffixes(stem, ["a", "īus", "ī", "am", "ā", "a"]),
+          joinStemSuffixes(stem, ["um", "īus", "ī", "um", "ō", "um"]),
+          joinStemSuffixes(stem, ["ī", "ōrum", "īs", "ōs", "īs", "ī"]),
+          joinStemSuffixes(stem, ["ae", "ārum", "īs", "ās", "īs", "ae"]),
+          joinStemSuffixes(stem, ["a", "ōrum", "īs", "a", "īs", "a"]),
+        );
+      }
       return adjectivePattern(
         joinStemSuffixes(stem, ["us", "ī", "ō", "um", "ō", "e"]),
         joinStemSuffixes(stem, ["a", "ae", "ae", "am", "ā", "a"]),
@@ -185,12 +253,12 @@ function buildMarkedAdjectivePattern(input: ParadigmMarkInput): DeclensionPatter
     if (word.endsWith("er") || word.endsWith("ir")) {
       const stemMarked = dropMarkedSuffix(masculine, "r") + "r";
       return adjectivePattern(
-        [masculine, `${stemMarked}i`, `${stemMarked}o`, `${stemMarked}um`, `${stemMarked}o`, masculine],
-        joinStemSuffixes(stemMarked, ["a", "ae", "ae", "am", "a", "a"]),
-        joinStemSuffixes(stemMarked, ["um", "i", "o", "um", "o", "um"]),
-        joinStemSuffixes(stemMarked, ["i", "orum", "is", "os", "is", "i"]),
-        joinStemSuffixes(stemMarked, ["ae", "arum", "is", "as", "is", "ae"]),
-        joinStemSuffixes(stemMarked, ["a", "orum", "is", "a", "is", "a"]),
+        [masculine, ...joinStemSuffixes(stemMarked, ["ī", "ō", "um", "ō"]), masculine],
+        joinStemSuffixes(stemMarked, ["a", "ae", "ae", "am", "ā", "a"]),
+        joinStemSuffixes(stemMarked, ["um", "ī", "ō", "um", "ō", "um"]),
+        joinStemSuffixes(stemMarked, ["ī", "ōrum", "īs", "ōs", "īs", "ī"]),
+        joinStemSuffixes(stemMarked, ["ae", "ārum", "īs", "ās", "īs", "ae"]),
+        joinStemSuffixes(stemMarked, ["a", "ōrum", "īs", "a", "īs", "a"]),
       );
     }
   }
@@ -312,7 +380,10 @@ function applyReferenceMarks(unmarked: string, references: readonly string[]): s
     if (shared > 0) copyMarks(letters, 0, marks, shared);
   }
 
-  return renderMarked(target, marks);
+  const rendered = renderMarked(target, marks);
+  // Proper nouns (Pulcher, Pulchrōrum) keep the headword's capital on every form.
+  const capital = references.some((ref) => /^\p{Lu}/u.test(ref) && foldLatin(ref)[0] === target[0]);
+  return capital ? rendered.charAt(0).toUpperCase() + rendered.slice(1) : rendered;
 }
 
 type VowelMark = "long" | "short";
@@ -320,21 +391,16 @@ type VowelMark = "long" | "short";
 type MarkedLetter = { char: string; mark: VowelMark | null };
 
 function lettersWithMarks(word: string): MarkedLetter[] {
+  // In NFD a combining mark follows its base letter, so it belongs to the previous vowel.
   const out: MarkedLetter[] = [];
-  let pending: VowelMark | null = null;
   for (const ch of word.normalize("NFD")) {
-    if (ch === MACRON) {
-      pending = "long";
-      continue;
-    }
-    if (ch === "\u0306") {
-      pending = "short";
+    if (ch === MACRON || ch === "\u0306") {
+      const last = out.at(-1);
+      if (last && /[aeiouy]/.test(last.char)) last.mark = ch === MACRON ? "long" : "short";
       continue;
     }
     if (!/[a-z]/i.test(ch)) continue;
-    const base = ch.toLowerCase();
-    out.push({ char: base, mark: /[aeiouy]/i.test(ch) ? pending : null });
-    pending = null;
+    out.push({ char: ch.toLowerCase(), mark: null });
   }
   return out;
 }

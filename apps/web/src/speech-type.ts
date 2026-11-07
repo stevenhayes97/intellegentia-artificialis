@@ -8,11 +8,6 @@ export {
   normalizeRomanDisplay,
 } from "./roman.ts";
 
-function isAdverb(partOfSpeech: string | null): boolean {
-  const lower = partOfSpeech?.trim().toLowerCase() ?? "";
-  return lower.includes("adverb") || lower.startsWith("adv");
-}
-
 /** Declension for word-detail and search labels (adjectives 1/2 → I/II). */
 export function formatDeclensionRoman(wordClass: WordClass, declension: number): string | null {
   if (wordClass === "adjective" && (declension === 1 || declension === 2)) {
@@ -32,15 +27,15 @@ export function formatDeclensionLabel(label: string): string {
   return normalizeRomanDisplay(label.trim());
 }
 
-function baseLabel(match: WordMatch): string {
-  if (match.class === "noun") return "noun";
-  if (match.class === "verb") return "verb";
-  if (match.class === "adjective") return "adjective";
-  if (isAdverb(match.partOfSpeech)) return "adverb";
+/** Part of speech word, e.g. "noun", "adverb", "participial adjective"; null when unknown. */
+export function speechLabel(word: Pick<WordMatch, "class" | "partOfSpeech">): string | null {
+  const label = word.partOfSpeech?.trim();
+  if (label) return label;
+  return word.class === "other" ? null : word.class;
+}
 
-  const raw = match.partOfSpeech?.trim();
-  if (!raw) return "—";
-  return raw.split(/[\s,]/)[0]?.replace(/\.+$/, "").toLowerCase() || "—";
+function baseLabel(match: WordMatch): string {
+  return speechLabel(match) ?? "—";
 }
 
 function showsParadigmType(match: WordMatch, label: string): boolean {
