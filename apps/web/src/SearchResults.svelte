@@ -159,7 +159,6 @@
 
   .where,
   .lede,
-  .gloss,
   .empty,
   .credit {
     color: var(--muted);
@@ -238,11 +237,6 @@
     color: var(--muted);
   }
 
-  tbody tr:first-child th,
-  tbody tr:first-child td {
-    border-top: none;
-  }
-
   thead th {
     border-top: none;
     padding-top: 0;
@@ -292,12 +286,8 @@
     text-decoration-color: var(--ink);
   }
 
-  .gloss,
   .empty {
     margin: 0.1rem 0 0;
-  }
-
-  .empty {
     text-align: center;
   }
 
