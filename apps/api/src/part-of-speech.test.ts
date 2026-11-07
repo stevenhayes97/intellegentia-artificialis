@@ -45,6 +45,14 @@ describe("partOfSpeechLabel", () => {
     assert.equal(labelOf("apto"), "verb"); // was P. a.P. a.
   });
 
+  it("labels adjectives filed under their adverb or substantive (fix 0018)", () => {
+    assert.equal(labelOf("primus"), "adjective"); // was prep.adv.adv.
+    assert.equal(labelOf("parvulus"), "adjective"); // was adverb
+    assert.equal(labelOf("ullus"), "adjective"); // was Subst.
+    assert.equal(labelOf("colligo1"), "verb"); // was prep.P. a.
+    assert.equal(labelOf("ollus"), "pronoun"); // left alone
+  });
+
   it("does not read a citation number as a conjugation", () => {
     assert.equal(labelOf("tempestivo"), "adverb"); // "=tempestive, Plaut. Truc. 1, 1"
   });

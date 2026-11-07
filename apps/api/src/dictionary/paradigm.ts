@@ -74,7 +74,8 @@ export function parseVerbHeader(notes: string | null, key: string): VerbHeader |
   const { loose, indexAt } = loosen(trimmed, 220);
   if (!loose.startsWith(lemma)) return null;
 
-  const head = loose.split("(")[0] ?? loose;
+  const masked = maskLemmaParenthesis(loose, lemma);
+  const head = masked.loose.split("(")[0] ?? loose;
   const match = /,\s*([1-4])(?=\s*(?:,|$))/.exec(head);
   if (!match || match.index === undefined) return null;
 
@@ -82,9 +83,18 @@ export function parseVerbHeader(notes: string | null, key: string): VerbHeader |
   const origin = indexAt(looseEnd - 1);
   if (origin == null) return null;
 
+  // Drop the parenthesis after the lemma from the clause: it holds spelling
+  // variants and editors' names, not principal parts.
+  const parenStart = masked.span ? indexAt(masked.span[0]) : null;
+  const parenEnd = masked.span ? indexAt(masked.span[1]) : null;
+  const clause =
+    parenStart != null && parenEnd != null
+      ? trimmed.slice(0, parenStart) + trimmed.slice(parenEnd, origin + 1)
+      : trimmed.slice(0, origin + 1);
+
   const first = head.slice(0, head.indexOf(","));
   return {
-    clause: trimmed.slice(0, origin + 1).trim(),
+    clause: clause.trim(),
     conjugation: Number(match[1]),
     lemma,
     presentHasAlternate: first.includes(" or "),
@@ -213,7 +223,7 @@ function adjectiveDeclensionTable(entry: {
 
   if (resolved.pattern === "aum") {
     if (entry.declension !== null && entry.declension !== 1 && entry.declension !== 2) return null;
-    return aumAdjectiveTable(resolved.masculine);
+    return aumAdjectiveTable(resolved.masculine, entry.key);
   }
   if (entry.declension !== null && entry.declension !== 3) return null;
   return threeEAdjectiveTable(resolved.masculine);
@@ -259,12 +269,29 @@ function masculineFromOrthography(orthography: string | null, lemma: string): st
   return foldLatin(ortho) === lemma ? ortho : null;
 }
 
-function aumAdjectiveTable(masculine: string): ParadigmTable | null {
+/**
+ * Pronominal adjectives: genitive singular -īus and dative -ī in every gender
+ * (ūnīus, ūnī; nullīus, nullī). Keyed by entry, since tōtus "whole" (totus1)
+ * folds to the same spelling as the regular tŏtus "so many" (totus2).
+ */
+export const PRONOMINAL_ADJECTIVES = new Set(["unus", "nullus", "ullus", "solus1", "totus1"]);
+
+function aumAdjectiveTable(masculine: string, key = ""): ParadigmTable | null {
   const word = foldLatin(masculine);
   if (!/^[a-z]+$/.test(word)) return null;
 
   if (word.endsWith("us")) {
     const stem = word.slice(0, -2);
+    if (PRONOMINAL_ADJECTIVES.has(key)) {
+      return declineAdjectiveGenders(
+        endings(stem, ["us", "ius", "i", "um", "o", "e"]),
+        endings(stem, ["a", "ius", "i", "am", "ā", "a"]),
+        endings(stem, ["um", "ius", "i", "um", "o", "um"]),
+        endings(stem, ["i", "orum", "is", "os", "is", "i"]),
+        endings(stem, ["ae", "arum", "is", "as", "is", "ae"]),
+        endings(stem, ["a", "orum", "is", "a", "is", "a"]),
+      );
+    }
     return declineAdjectiveGenders(
       endings(stem, ["us", "i", "o", "um", "o", "e"]),
       endings(stem, ["a", "ae", "ae", "am", "ā", "a"]),
@@ -450,6 +477,24 @@ function conjugate(
       label,
       cells: [stem + present[index], stem + imperfect[index], stem + future[index]],
     })),
+  };
+}
+
+/**
+ * Blank out a parenthesis right after the lemma ("colligo (conl-), legi, ...",
+ * "aspernor (wrongly ads-), atus, 1") so the principal parts after it are read.
+ * Spaces keep every index the same for `indexAt`; `span` is the blanked range.
+ */
+function maskLemmaParenthesis(
+  loose: string,
+  lemma: string,
+): { loose: string; span: [number, number] | null } {
+  const paren = /^\s*\((?:[^()]|\([^()]*\))*\)/.exec(loose.slice(lemma.length));
+  if (!paren) return { loose, span: null };
+  const end = lemma.length + paren[0].length;
+  return {
+    loose: loose.slice(0, lemma.length) + " ".repeat(paren[0].length) + loose.slice(end),
+    span: [lemma.length, end],
   };
 }
 

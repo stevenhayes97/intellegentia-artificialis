@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { declensionTable } from "./dictionary/paradigm.ts";
+import { conjugationTable, declensionTable, parseVerbHeader } from "./dictionary/paradigm.ts";
 
 function genitives(orthography: string, genitive: string): [string, string] | null {
   const table = declensionTable({ className: "noun", declension: 2, gender: "M", orthography, genitive });
@@ -78,5 +78,45 @@ describe("declensionTable for -er and -ir nouns", () => {
   it("gives up on a fragment it cannot attach", () => {
     assert.equal(genitives("puer", "ōrum"), null);
     assert.equal(genitives("puer", "xi"), null);
+  });
+});
+
+describe("pronominal adjectives", () => {
+  const table = (key: string, orthography: string) =>
+    declensionTable({
+      className: "adjective",
+      declension: 1,
+      gender: null,
+      orthography,
+      genitive: "a, um",
+      mainNotes: `${orthography}, a, um`,
+      key,
+    });
+  const row = (t: ReturnType<typeof table>, label: string) => t?.rows.find((r) => r.label === label)?.cells;
+
+  it("gives -ius genitive and -i dative in every gender", () => {
+    const unus = table("unus", "ūnus");
+    assert.deepEqual(row(unus, "Genitive")?.slice(0, 3), ["unius", "unius", "unius"]);
+    assert.deepEqual(row(unus, "Dative")?.slice(0, 3), ["uni", "uni", "uni"]);
+    assert.equal(row(table("totus1", "tōtus"), "Genitive")?.[1], "totius");
+  });
+
+  it("keeps the regular tŏtus 'so many' regular", () => {
+    assert.deepEqual(row(table("totus2", "tŏtus"), "Genitive")?.slice(0, 3), ["toti", "totae", "toti"]);
+  });
+});
+
+describe("parseVerbHeader with a parenthesis after the lemma", () => {
+  it("reads the principal parts after it and leaves it out of the clause", () => {
+    const header = parseVerbHeader("col-lĭgo (conl-), lēgi, lectum, 3, v. a.", "colligo1");
+    assert.equal(header?.conjugation, 3);
+    assert.equal(header?.clause, "col-lĭgo, lēgi, lectum, 3");
+    assert.equal(conjugationTable(header)?.rows[1]?.cells[0], "colligis");
+  });
+
+  it("ignores citation numbers inside the parenthesis", () => {
+    const header = parseVerbHeader("bālo (bēlo, Varr. R. R. 2, 1, 7), āvi, ātum, 1, v. n.", "balo");
+    assert.equal(header?.conjugation, 1);
+    assert.equal(header?.clause, "bālo, āvi, ātum, 1");
   });
 });
