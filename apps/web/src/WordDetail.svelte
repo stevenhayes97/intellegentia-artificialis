@@ -5,6 +5,7 @@
   import PronunciationCadence from "./PronunciationCadence.svelte";
   import { genderAgreementNote, genderDisplayLabel } from "./gender";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
+  import { wordGlossIconHtml } from "./word-gloss-icons";
 
   let { wordKey }: { wordKey: string } = $props();
 
@@ -49,6 +50,7 @@
   const genderNote = $derived(
     page ? genderAgreementNote(page.word.key, page.word.gender) : null,
   );
+  const glossIcon = $derived(wordGlossIconHtml(wordKey));
 </script>
 
 {#snippet senseList(nodes: SenseNode[])}
@@ -96,7 +98,12 @@
         <p class="gender-note">{genderNote}</p>
       {/if}
       {#if page.word.gloss}
-        <p class="def">{page.word.gloss}</p>
+        <div class="gloss-block">
+          <p class="def">{page.word.gloss}</p>
+          {#if glossIcon}
+            <div class="gloss-icon">{@html glossIcon}</div>
+          {/if}
+        </div>
       {/if}
 
       {#if page.pronunciation}
@@ -283,12 +290,27 @@
     color: var(--muted);
   }
 
-  .def {
+  .gloss-block {
     margin-top: 0.4rem;
+  }
+
+  .def {
+    margin: 0;
     font-size: 1.15rem;
   }
 
-  .def::after {
+  .gloss-icon {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.65rem;
+    color: var(--accent);
+  }
+
+  .gloss-icon :global(.word-gloss-icon) {
+    display: block;
+  }
+
+  .gloss-block::after {
     content: "";
     display: block;
     width: 4rem;
