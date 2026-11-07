@@ -1,6 +1,8 @@
 # Future icon assets
 
-Line icons drawn to match the pillar home icon in `src/App.svelte`. Nothing in this folder is imported yet, and it sits outside `src/` and `public/`, so `vite build` ignores it. Open `preview.html` in a browser to see them all.
+Line icons drawn to match the pillar home icon in `src/App.svelte`. Open `preview.html` in a browser to see them all.
+
+Dictionary word pages (`src/word-gloss-icons.ts`) pick up every `*.svg` here at build time: basename = lemma (`gladius.svg` on `#word/gladius`). If the file name does not match the key, add one line to `WORD_KEY_OVERRIDES` in that module (e.g. `canis: "dog"`). Unused icons stay in the JS bundle but cost nothing at runtime until someone opens a matching entry.
 
 | File | Subject |
 | --- | --- |
