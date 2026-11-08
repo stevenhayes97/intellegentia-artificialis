@@ -1,11 +1,8 @@
 /**
- * Word gloss icons live in `future-assets/`. The SVG basename is the default
- * dictionary key (e.g. `gladius.svg` → `#word/gladius`). Add overrides here
- * only when the file name does not match the lemma.
+ * Word gloss icons live in `future-assets/`. SVG files are often named in English;
+ * Latin `entry_key` → basename mapping is in `word-gloss-icon-map.json`.
  */
-const WORD_KEY_OVERRIDES: Record<string, string> = {
-  // canis: "dog",
-};
+import { svgSlugForWordKey } from "./word-gloss-icon-resolve.ts";
 
 function prepareWordGlossIcon(svg: string): string {
   return svg
@@ -22,18 +19,20 @@ const iconSources = import.meta.glob<string>("../future-assets/*.svg", {
 });
 
 const ICONS_BY_SLUG: Record<string, string> = {};
+const ICON_SLUGS = new Set<string>();
 for (const [path, svg] of Object.entries(iconSources)) {
   const match = /\/([^/]+)\.svg$/.exec(path);
   if (!match || typeof svg !== "string") continue;
-  ICONS_BY_SLUG[match[1]] = prepareWordGlossIcon(svg);
+  const slug = match[1];
+  ICON_SLUGS.add(slug);
+  ICONS_BY_SLUG[slug] = prepareWordGlossIcon(svg);
 }
 
-function slugForWordKey(wordKey: string): string {
-  const key = wordKey.toLowerCase();
-  return WORD_KEY_OVERRIDES[key] ?? key;
-}
+export { svgSlugForWordKey };
 
 /** Inline SVG markup for dictionary gloss decorations, if any. */
 export function wordGlossIconHtml(wordKey: string): string | null {
-  return ICONS_BY_SLUG[slugForWordKey(wordKey)] ?? null;
+  const slug = svgSlugForWordKey(wordKey, ICON_SLUGS);
+  if (!slug) return null;
+  return ICONS_BY_SLUG[slug] ?? null;
 }

@@ -1,0 +1,23 @@
+{
+  "byLemma": {
+    "canis": "dog",
+    "bos": "cow",
+    "equus": "horse",
+    "vinum": "wine",
+    "nubes": "cloud",
+    "sol": "sun",
+    "luna": "moon",
+    "noctua": "owl",
+    "corvus": "raven",
+    "flos": "flower",
+    "currus": "chariot",
+    "crux": "cross",
+    "fulmen": "lightning-bolt",
+    "sagitta": "arrow",
+    "arcus": "bow"
+  },
+  "byEntryKey": {
+    "aedes": "cathedral",
+    "templum": "temple"
+  }
+}

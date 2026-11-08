@@ -2,7 +2,14 @@
 
 Line icons drawn to match the pillar home icon in `src/App.svelte`. Open `preview.html` in a browser to see them all.
 
-Dictionary word pages (`src/word-gloss-icons.ts`) pick up every `*.svg` here at build time: basename = lemma (`gladius.svg` on `#word/gladius`). If the file name does not match the key, add one line to `WORD_KEY_OVERRIDES` in that module (e.g. `canis: "dog"`). Unused icons stay in the JS bundle but cost nothing at runtime until someone opens a matching entry.
+Dictionary word pages load every `*.svg` here at build time. A Latin `entry_key` resolves to an icon in this order:
+
+1. `src/word-gloss-icon-map.json` → `byEntryKey` (one dictionary row)
+2. Same file → `byLemma` (all homographs, e.g. `canis` → `dog.svg` for `canis1`)
+3. SVG whose basename equals the folded lemma (`gladius` → `gladius.svg`, `aquila1` → `aquila.svg`)
+4. SVG whose basename equals the full `entry_key`
+
+English file names stay as-is; add or adjust rows in `word-gloss-icon-map.json`. From the repo root, run `npm run icons:map` to validate, or `npm run icons:map:suggest` for curated-gloss hints. Unused icons stay in the JS bundle but cost nothing at runtime until someone opens a matching entry.
 
 | File | Subject |
 | --- | --- |
