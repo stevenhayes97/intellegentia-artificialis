@@ -1,0 +1,18 @@
+# One-off housekeeping: close dictionary POS issues #115–#264 (fixed in PR #265).
+# Actions → "Close curated POS issues" → Run workflow.
+name: Close curated POS issues
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Close issues 115–264
+        run: bash scripts/close-curated-pos-issues.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
