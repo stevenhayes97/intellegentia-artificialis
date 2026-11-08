@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Mars: shield and spear</title>
+  <!-- Round shield with boss -->
+  <circle cx="9.5" cy="14.5" r="6" />
+  <circle cx="9.5" cy="14.5" r="3.4" stroke-width="1" />
+  <circle cx="9.5" cy="14.5" r="0.9" fill="currentColor" stroke="none" />
+  <!-- Spear behind the shield -->
+  <path d="M13.7 10.3l4.6-4.6M5.3 18.7 3 21" />
+  <path d="M21 3l-1.2 4.2-3-3z" />
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Vulcan: hammer and anvil</title>
+  <!-- Hammer -->
+  <g transform="rotate(-28 9 6)">
+    <path d="M4.5 3.6h4.2v4.2H4.5zM8.7 5.7h8.8" />
+  </g>
+  <!-- Anvil -->
+  <path d="M4.5 12h12c1.8 0 3.5-.4 5-1.2-.6 2-2.4 3.2-5 3.2h-1.3l-1.2 3H9.5l-1.2-3H6.3c-1.2 0-1.8-.8-1.8-2z" />
+  <path d="M7.5 21h9l-1.4-4H8.9z" />
+</svg>

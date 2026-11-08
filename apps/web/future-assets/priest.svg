@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Catholic priest</title>
+  <!-- Biretta: square cap with ridges and pompom -->
+  <path d="M8.6 9.4h6.8l-.6-3.8H9.2z" />
+  <path d="M10.4 5.6V4.3M13.6 5.6V4.3" stroke-width="1" />
+  <circle cx="12" cy="4" r="0.9" fill="currentColor" stroke="none" />
+  <!-- Face -->
+  <path d="M9.2 9.4c0 3.4 1.2 5.4 2.8 5.4s2.8-2 2.8-5.4" />
+  <g fill="currentColor" stroke="none">
+    <circle cx="10.8" cy="11.2" r="0.5" />
+    <circle cx="13.2" cy="11.2" r="0.5" />
+  </g>
+  <!-- Shoulders -->
+  <path d="M4.5 22c0-3.3 2.3-5.4 5.4-5.6M19.5 22c0-3.3-2.3-5.4-5.4-5.6" />
+  <!-- Roman collar with its white tab -->
+  <path d="M9.9 16.4h1.4M12.7 16.4h1.4" stroke-width="2" />
+  <!-- Cassock buttons -->
+  <g fill="currentColor" stroke="none">
+    <circle cx="12" cy="18.8" r="0.55" />
+    <circle cx="12" cy="21" r="0.55" />
+  </g>
+</svg>

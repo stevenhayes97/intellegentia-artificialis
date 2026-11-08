@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Diana: quiver of arrows and crescent</title>
+  <!-- Crescent -->
+  <path d="M16.5 2.5a3.6 3.6 0 1 0 4 5 2.9 2.9 0 0 1-4-5z" />
+  <!-- Quiver -->
+  <path d="M6.5 9h7l-.9 12.5H7.4zM6.8 12h6.4M7.2 18.5h5.6" />
+  <!-- Arrows -->
+  <path d="M8.6 9V3.6M11.4 9V3.6" />
+  <path d="M7.4 4.6l1.2-1.2 1.2 1.2M7.4 6.4l1.2-1.2 1.2 1.2M10.2 4.6l1.2-1.2 1.2 1.2M10.2 6.4l1.2-1.2 1.2 1.2" stroke-width="1" />
+</svg>
