@@ -455,7 +455,6 @@
       lang={item.sentence.targetLanguage === "la" ? "la" : "en"}
       spellcheck={item.sentence.targetLanguage === "en"}
       autocomplete="off"
-      autocorrect="off"
       autocapitalize="off"
       placeholder={item.sentence.targetLanguage === "la"
         ? "Write the Latin here. Macrons are optional."

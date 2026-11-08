@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "start": "node server.mjs",
-    "check": "svelte-check --tsconfig ./tsconfig.json --threshold error",
+    "check": "svelte-check --tsconfig ./tsconfig.json --threshold error --tsgo",
     "test": "node --test server.test.mjs api-proxy.test.mjs api.test.ts generate-ui-contract.test.ts gender.test.ts word-of-the-day.test.ts suggest-pause.test.ts speech-type.test.ts pronunciation.test.ts roman-numerals.test.ts"
   },
   "dependencies": {
@@ -18,7 +18,6 @@
     "vite": "^8.3.5"
   },
   "devDependencies": {
-    "svelte-check": "^4.7.8",
-    "typescript": "^7.0.2"
+    "svelte-check": "^4.7.8"
   }
 }

@@ -1,0 +1,27 @@
+# Noun headword fields the header parser cannot read (GitHub issues). Columns:
+# entry_key, title_orthography, title_genitive, gender, declension (empty = NULL)
+Temesa	Tĕmĕsa	ae	F	1
+Strymon	Strȳmon	ŏnis	M	3
+Sagaris1	Săgăris	is	M	3
+Pisa2	Pīsa	ae	F	1
+Parnasus	Parnāsus	i	M	2
+Ogyges	Ōgyges	is	M	3
+Henna	Henna	ae	F	1
+Erythea	Erythēa	ae	F	1
+Ephyra	Ephyra	ae	F	1
+Dareus	Dārēus	ii	M	2
+Bethlehem	Bēthlĕhem	indecl.	N	
+Allobrox	Allōbrox	ŏgis	M	3
+Allifae	Allīfae	ārum	F	1
+Alcmaeo1	Alcmaeo	ŏnis	M	3
+advena	advĕna	ae	Comm	1
+Adramytteos	Adrămyttēos	i	N	2
+Achaia	Achāia	ae	F	1
+Tinge	Tingē	is	F	3
+quarta	quartădĕcŭmāni	ōrum	M	2
+pereger	pĕrĕger	gris	Comm	
+Hymen	Hȳmen	ĕnis	M	3
+Gorgo	Gorgo	ŏnis	F	3
+Euhan	Euhan	indecl.	M	
+Eos	Ēōs	indecl.	F	
+Caere	Caere	indecl.	N	
