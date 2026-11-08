@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Janus: key of the gates</title>
+  <!-- Bow of the key -->
+  <circle cx="12" cy="5.5" r="3" />
+  <circle cx="12" cy="5.5" r="0.9" fill="currentColor" stroke="none" />
+  <!-- Shank -->
+  <path d="M12 8.5V21" />
+  <!-- Bit with wards -->
+  <path d="M12 15.5h4v2.2h-1.6v1.6H12M12 19.3h2.4V21H12" />
+</svg>

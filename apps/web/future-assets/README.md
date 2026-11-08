@@ -35,11 +35,36 @@ Dictionary word pages (`src/word-gloss-icons.ts`) pick up every `*.svg` here at 
 | `legionary.svg` | Infantryman from the front: helmet with cheek guards, segmented armour, pilum held upright |
 | `centurion.svg` | Centurion from the front: helmet with the side-to-side crest, phalerae (medals) on a harness |
 | `curia.svg` | Senate house (Curia Julia): low pediment, tall facade, three windows, bronze doors, steps |
-| `star.svg` | Five-pointed star |
+| `star.svg` | Astronomical star: four long concave rays, short diagonal glints, bright core |
 | `wave.svg` | Breaking wave above a swell |
 | `ship.svg` | Roman galley: ram at the bow, curled stern, mast with square sail, oars |
 | `boat.svg` | Small sailing boat with two triangular sails on the water |
 | `cart.svg` | Ox-cart (plaustrum): slatted bed, solid wheel, draught pole and yoke |
+| `lion.svg` | Lion's face inside a spiky mane |
+| `wolf.svg` | Wolf's head from the front: tall ears, cheek ruff, long muzzle |
+
+## Pantheon (`pantheon/`)
+
+One emblem per god rather than a picture of the god: the twelve Dii Consentes, plus Bacchus, Pluto, Janus and Saturn. Where the best-known emblem is already a general icon here (Minerva's owl, Jupiter's eagle, Bacchus's wine), the pantheon icon uses another of the god's attributes so the two sets don't collide.
+
+| File | God | Emblem |
+| --- | --- | --- |
+| `jupiter.svg` | Jupiter | Winged thunderbolt (fulmen) |
+| `juno.svg` | Juno | Peacock feather |
+| `neptune.svg` | Neptune | Trident |
+| `minerva.svg` | Minerva | Olive branch |
+| `mars.svg` | Mars | Round shield and spear |
+| `venus.svg` | Venus | Scallop shell |
+| `apollo.svg` | Apollo | Lyre |
+| `diana.svg` | Diana | Quiver of arrows and crescent moon |
+| `vulcan.svg` | Vulcan | Hammer and anvil |
+| `vesta.svg` | Vesta | Sacred flame on the hearth altar |
+| `mercury.svg` | Mercury | Caduceus |
+| `ceres.svg` | Ceres | Ear of wheat |
+| `bacchus.svg` | Bacchus | Thyrsus (pine-cone staff with ribbons) |
+| `pluto.svg` | Pluto | Bident |
+| `janus.svg` | Janus | Key of the gates |
+| `saturn.svg` | Saturn | Sickle |
 
 ## Conventions
 
