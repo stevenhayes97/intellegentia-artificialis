@@ -42,6 +42,10 @@ Dictionary word pages (`src/word-gloss-icons.ts`) pick up every `*.svg` here at 
 | `cart.svg` | Ox-cart (plaustrum): slatted bed, solid wheel, draught pole and yoke |
 | `lion.svg` | Lion's face inside a spiky mane |
 | `wolf.svg` | Wolf's head from the front: tall ears, cheek ruff, long muzzle |
+| `priest.svg` | Catholic priest: biretta, Roman collar, cassock buttons |
+| `bishop.svg` | Bishop: mitre with cross, pectoral cross, crosier |
+| `pope.svg` | Pope: triple-crowned papal tiara, mozzetta, pectoral cross, papal cross-staff |
+| `roman-priest.svg` | Roman priest sacrificing *capite velato* (toga drawn over the head), holding the augur's lituus |
 
 ## Pantheon (`pantheon/`)
 
