@@ -14,7 +14,12 @@
     "crux": "cross",
     "fulmen": "lightning-bolt",
     "sagitta": "arrow",
-    "arcus": "bow"
+    "arcus": "bow",
+    "sacerdos": "roman-priest",
+    "mercurius": "pantheon/mercury",
+    "neptunus": "pantheon/neptune",
+    "vulcanus": "pantheon/vulcan",
+    "saturnus": "pantheon/saturn"
   },
   "byEntryKey": {
     "aedes": "cathedral",

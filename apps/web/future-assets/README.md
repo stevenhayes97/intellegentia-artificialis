@@ -6,8 +6,9 @@ Dictionary word pages load every `*.svg` here at build time. A Latin `entry_key`
 
 1. `src/word-gloss-icon-map.json` → `byEntryKey` (one dictionary row)
 2. Same file → `byLemma` (all homographs, e.g. `canis` → `dog.svg` for `canis1`)
-3. SVG whose basename equals the folded lemma (`gladius` → `gladius.svg`, `aquila1` → `aquila.svg`)
-4. SVG whose basename equals the full `entry_key`
+3. `pantheon/{lemma}.svg` when the lemma matches the file name (`Juno` → `pantheon/juno.svg`; uses J spelling, not search-style I)
+4. SVG at the root whose basename equals the lemma (`gladius` → `gladius.svg`, `aquila1` → `aquila.svg`)
+5. SVG whose basename equals the full folded `entry_key`
 
 English file names stay as-is; add or adjust rows in `word-gloss-icon-map.json`. From the repo root, run `npm run icons:map` to validate, or `npm run icons:map:suggest` for curated-gloss hints. Unused icons stay in the JS bundle but cost nothing at runtime until someone opens a matching entry.
 

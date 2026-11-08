@@ -9,6 +9,11 @@ const SLUGS = new Set([
   "temple",
   "cathedral",
   "lightning-bolt",
+  "roman-priest",
+  "pantheon/apollo",
+  "pantheon/juno",
+  "pantheon/minerva",
+  "pantheon/mercury",
 ]);
 
 describe("svgSlugForWordKey", () => {
@@ -25,6 +30,20 @@ describe("svgSlugForWordKey", () => {
   it("prefers per-entry overrides", () => {
     assert.equal(svgSlugForWordKey("aedes", SLUGS), "cathedral");
     assert.equal(svgSlugForWordKey("templum", SLUGS), "temple");
+  });
+
+  it("resolves pantheon emblems without map rows", () => {
+    assert.equal(svgSlugForWordKey("Apollo", SLUGS), "pantheon/apollo");
+    assert.equal(svgSlugForWordKey("Juno", SLUGS), "pantheon/juno");
+    assert.equal(svgSlugForWordKey("Minerva", SLUGS), "pantheon/minerva");
+  });
+
+  it("maps sacerdos to the Roman priest icon", () => {
+    assert.equal(svgSlugForWordKey("sacerdos1", SLUGS), "roman-priest");
+  });
+
+  it("maps Latin deity keys that differ from pantheon file names", () => {
+    assert.equal(svgSlugForWordKey("Mercurius", SLUGS), "pantheon/mercury");
   });
 
   it("returns null when nothing matches", () => {

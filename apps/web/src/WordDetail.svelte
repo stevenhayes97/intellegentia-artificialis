@@ -97,11 +97,13 @@
       {#if genderNote}
         <p class="gender-note">{genderNote}</p>
       {/if}
-      {#if page.word.gloss}
+      {#if page.word.gloss || glossIcon}
         <div class="gloss-block">
-          <p class="def">{page.word.gloss}</p>
+          {#if page.word.gloss}
+            <p class="def">{page.word.gloss}</p>
+          {/if}
           {#if glossIcon}
-            <div class="gloss-icon">{@html glossIcon}</div>
+            <div class="gloss-icon" class:gloss-icon--solo={!page.word.gloss}>{@html glossIcon}</div>
           {/if}
         </div>
       {/if}
