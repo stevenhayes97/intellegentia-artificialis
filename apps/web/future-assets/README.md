@@ -39,6 +39,43 @@ English file names stay as-is; add or adjust rows in `word-gloss-icon-map.json`.
 | `chariot.svg` | Chariot from the side: car, spoked wheel, pole and yoke |
 | `forum.svg` | Forum ruins: three columns under a broken entablature, a broken column beside them |
 | `arena.svg` | After the Colosseum: arcaded storeys with the ruined upper edge |
+| `legionary.svg` | Infantryman from the front: helmet with cheek guards, segmented armour, pilum held upright |
+| `centurion.svg` | Centurion from the front: helmet with the side-to-side crest, phalerae (medals) on a harness |
+| `curia.svg` | Senate house (Curia Julia): low pediment, tall facade, three windows, bronze doors, steps |
+| `star.svg` | Astronomical star: four long concave rays, short diagonal glints, bright core |
+| `wave.svg` | Breaking wave above a swell |
+| `ship.svg` | Roman galley: ram at the bow, curled stern, mast with square sail, oars |
+| `boat.svg` | Small sailing boat with two triangular sails on the water |
+| `cart.svg` | Ox-cart (plaustrum): slatted bed, solid wheel, draught pole and yoke |
+| `lion.svg` | Lion's face inside a spiky mane |
+| `wolf.svg` | Wolf's head from the front: tall ears, cheek ruff, long muzzle |
+| `priest.svg` | Catholic priest: biretta, Roman collar, cassock buttons |
+| `bishop.svg` | Bishop: mitre with cross, pectoral cross, crosier |
+| `pope.svg` | Pope: triple-crowned papal tiara, mozzetta, pectoral cross, papal cross-staff |
+| `roman-priest.svg` | Roman priest sacrificing *capite velato* (toga drawn over the head), holding the augur's lituus |
+
+## Pantheon (`pantheon/`)
+
+One emblem per god rather than a picture of the god: the twelve Dii Consentes, plus Bacchus, Pluto, Janus and Saturn. Where the best-known emblem is already a general icon here (Minerva's owl, Jupiter's eagle, Bacchus's wine), the pantheon icon uses another of the god's attributes so the two sets don't collide.
+
+| File | God | Emblem |
+| --- | --- | --- |
+| `jupiter.svg` | Jupiter | Winged thunderbolt (fulmen) |
+| `juno.svg` | Juno | Peacock feather |
+| `neptune.svg` | Neptune | Trident |
+| `minerva.svg` | Minerva | Olive branch |
+| `mars.svg` | Mars | Round shield and spear |
+| `venus.svg` | Venus | Scallop shell |
+| `apollo.svg` | Apollo | Lyre |
+| `diana.svg` | Diana | Quiver of arrows and crescent moon |
+| `vulcan.svg` | Vulcan | Hammer and anvil |
+| `vesta.svg` | Vesta | Sacred flame on the hearth altar |
+| `mercury.svg` | Mercury | Caduceus |
+| `ceres.svg` | Ceres | Ear of wheat |
+| `bacchus.svg` | Bacchus | Thyrsus (pine-cone staff with ribbons) |
+| `pluto.svg` | Pluto | Bident |
+| `janus.svg` | Janus | Key of the gates |
+| `saturn.svg` | Saturn | Sickle |
 
 ## Conventions
 

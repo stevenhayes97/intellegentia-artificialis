@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Senate house (Curia Julia)</title>
+  <!-- Low pediment and cornice -->
+  <path d="M3.5 7.5 12 3.5l8.5 4z" />
+  <!-- Tall brick facade -->
+  <path d="M5 7.5V19.5M19 7.5V19.5" />
+  <!-- Three upper windows -->
+  <path d="M7.2 10h2.3v3.2H7.2zM10.85 10h2.3v3.2h-2.3zM14.5 10h2.3v3.2h-2.3z" />
+  <!-- Great bronze doors -->
+  <path d="M9.8 19.5V15.6h4.4v3.9M12 15.6v3.9" />
+  <!-- Steps -->
+  <path d="M3.5 19.5h17V21h-17zM2.5 21h19" />
+</svg>

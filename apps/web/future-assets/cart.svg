@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Cart (Roman plaustrum)</title>
+  <!-- Slatted bed -->
+  <path d="M2.5 8.5h13.5v5H2.5zM6 8.5v5M9.25 8.5v5M12.5 8.5v5" />
+  <!-- Draught pole and yoke -->
+  <path d="M16 12.5l5.5 2.4M21.5 13.6v2.6" />
+  <!-- Solid plank wheel -->
+  <circle cx="9.25" cy="17.6" r="3.6" />
+  <circle cx="9.25" cy="17.6" r="0.8" fill="currentColor" stroke="none" />
+</svg>
