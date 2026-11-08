@@ -7,7 +7,7 @@
  *   node apps/web/scripts/word-gloss-icon-map.mjs           # validate
  *   node apps/web/scripts/word-gloss-icon-map.mjs --suggest # print suggestions
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -40,9 +40,22 @@ function sql(query) {
   return execFileSync("sqlite3", [dbPath, query], { encoding: "utf8" }).trim();
 }
 
-const svgSlugs = readdirSync(assetsDir)
-  .filter((f) => f.endsWith(".svg"))
-  .map((f) => f.replace(/\.svg$/, ""));
+function listSvgSlugs(dir, prefix = "") {
+  /** @type {string[]} */
+  const slugs = [];
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) {
+      slugs.push(...listSvgSlugs(full, prefix ? `${prefix}/${name}` : name));
+    } else if (name.endsWith(".svg")) {
+      const base = name.replace(/\.svg$/, "");
+      slugs.push(prefix ? `${prefix}/${base}` : base);
+    }
+  }
+  return slugs;
+}
+
+const svgSlugs = listSvgSlugs(assetsDir);
 
 const map = JSON.parse(readFileSync(mapPath, "utf8"));
 const errors = [];

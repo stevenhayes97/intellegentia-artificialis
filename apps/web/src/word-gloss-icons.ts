@@ -12,7 +12,7 @@ function prepareWordGlossIcon(svg: string): string {
     .replace(/width="24" height="24"/, 'width="56" height="56"');
 }
 
-const iconSources = import.meta.glob<string>("../future-assets/*.svg", {
+const iconSources = import.meta.glob<string>("../future-assets/**/*.svg", {
   query: "?raw",
   import: "default",
   eager: true,
@@ -21,7 +21,7 @@ const iconSources = import.meta.glob<string>("../future-assets/*.svg", {
 const ICONS_BY_SLUG: Record<string, string> = {};
 const ICON_SLUGS = new Set<string>();
 for (const [path, svg] of Object.entries(iconSources)) {
-  const match = /\/([^/]+)\.svg$/.exec(path);
+  const match = /\/future-assets\/(.+)\.svg$/.exec(path);
   if (!match || typeof svg !== "string") continue;
   const slug = match[1];
   ICON_SLUGS.add(slug);
