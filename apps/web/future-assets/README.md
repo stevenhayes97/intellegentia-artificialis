@@ -32,6 +32,14 @@ Dictionary word pages (`src/word-gloss-icons.ts`) pick up every `*.svg` here at 
 | `chariot.svg` | Chariot from the side: car, spoked wheel, pole and yoke |
 | `forum.svg` | Forum ruins: three columns under a broken entablature, a broken column beside them |
 | `arena.svg` | After the Colosseum: arcaded storeys with the ruined upper edge |
+| `legionary.svg` | Infantryman from the front: helmet with cheek guards, segmented armour, pilum held upright |
+| `centurion.svg` | Centurion from the front: helmet with the side-to-side crest, phalerae (medals) on a harness |
+| `curia.svg` | Senate house (Curia Julia): low pediment, tall facade, three windows, bronze doors, steps |
+| `star.svg` | Five-pointed star |
+| `wave.svg` | Breaking wave above a swell |
+| `ship.svg` | Roman galley: ram at the bow, curled stern, mast with square sail, oars |
+| `boat.svg` | Small sailing boat with two triangular sails on the water |
+| `cart.svg` | Ox-cart (plaustrum): slatted bed, solid wheel, draught pole and yoke |
 
 ## Conventions
 
