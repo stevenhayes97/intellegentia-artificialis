@@ -131,4 +131,40 @@ describe("tutor session", () => {
     const req = { headers: { "x-tutor-session": "  abc  " } } as unknown as import("express").Request;
     assert.equal(readTutorSessionHeader(req), "abc");
   });
+
+  it("createTutorSession returns only after warm agents exist", async () => {
+    process.env.CURSOR_API_KEY = "test-key";
+    let releaseWarm: (() => void) | undefined;
+    const warmGate = new Promise<void>((resolve) => {
+      releaseWarm = resolve;
+    });
+    let agentsStarted = 0;
+    tutorSessionTestHooks.createAgent = async () => {
+      agentsStarted += 1;
+      await warmGate;
+      return {
+        agentId: `fake-${agentsStarted}`,
+        model: undefined,
+        async send() {
+          return { wait: async () => ({ id: "run", status: "finished", result: "{}" }) };
+        },
+        close() {},
+      } as unknown as SDKAgent;
+    };
+
+    const promise = createTutorSession();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(agentsStarted, 4, "all warm slots should start before create returns");
+    let settled = false;
+    void promise.then(() => {
+      settled = true;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.equal(settled, false, "create should block until warm agents finish");
+
+    releaseWarm?.();
+    const body = await promise;
+    assert.equal(body.ready, true);
+    assert.equal(tutorSessionAgentCountForTests(body.sessionId), 4);
+  });
 });
