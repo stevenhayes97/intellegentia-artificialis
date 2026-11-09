@@ -6,6 +6,7 @@ const SLUGS = new Set([
   "aquila",
   "dog",
   "gladius",
+  "legionary",
   "temple",
   "cathedral",
   "lightning-bolt",
@@ -48,5 +49,11 @@ describe("svgSlugForWordKey", () => {
 
   it("returns null when nothing matches", () => {
     assert.equal(svgSlugForWordKey("zzznope", SLUGS), null);
+  });
+
+  it("maps soldier glosses to legionary (many-to-one)", () => {
+    assert.equal(svgSlugForWordKey("miles1", SLUGS), "legionary");
+    assert.equal(svgSlugForWordKey("zzznope", SLUGS, "soldier"), "legionary");
+    assert.equal(svgSlugForWordKey("zzznope", SLUGS, "Roman infantry"), "legionary");
   });
 });

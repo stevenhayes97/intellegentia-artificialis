@@ -6,6 +6,11 @@ export type WordGlossIconMap = {
   byLemma?: Record<string, string>;
   /** Per `entry_key` override when lemma mapping is not enough. */
   byEntryKey?: Record<string, string>;
+  /**
+   * English gloss tokens/phrases per SVG slug. Many dictionary rows can share one icon
+   * when the rank-1 gloss matches loosely (e.g. soldier → legionary).
+   */
+  slugKeywords?: Record<string, string[]>;
 };
 
 const map = iconMap as WordGlossIconMap;
@@ -22,13 +27,69 @@ function mapLemmaKeys(wordKey: string): string[] {
   return iconLemma === searchLemma ? [iconLemma] : [iconLemma, searchLemma];
 }
 
+function normalizeGloss(gloss: string): string {
+  return gloss
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function glossTokens(gloss: string): string[] {
+  return normalizeGloss(gloss).split(/\s+/).filter(Boolean);
+}
+
+/**
+ * Higher score = better match. Zero means no match.
+ * Single-word keywords: exact token, simple plural (soldiers), or prefix stem (min length 4).
+ * Multi-word keywords: substring in normalized gloss.
+ */
+export function glossKeywordMatchScore(gloss: string, keyword: string): number {
+  const kw = keyword.toLowerCase().trim();
+  if (!kw) return 0;
+  const norm = normalizeGloss(gloss);
+  if (!norm) return 0;
+
+  if (kw.includes(" ")) {
+    return norm.includes(kw) ? kw.length : 0;
+  }
+
+  for (const token of glossTokens(gloss)) {
+    if (token === kw) return kw.length + 2;
+    if (token.startsWith(kw) && kw.length >= 4) return kw.length;
+    if (kw.startsWith(token) && token.length >= 4) return token.length;
+  }
+  return 0;
+}
+
+function slugFromGlossKeywords(
+  gloss: string | undefined,
+  availableSlugs: ReadonlySet<string>,
+): string | null {
+  const entries = map.slugKeywords;
+  if (!gloss || !entries) return null;
+
+  let best: { slug: string; score: number } | null = null;
+  for (const [slug, keywords] of Object.entries(entries)) {
+    if (!availableSlugs.has(slug)) continue;
+    for (const keyword of keywords) {
+      const score = glossKeywordMatchScore(gloss, keyword);
+      if (score > 0 && (!best || score > best.score)) {
+        best = { slug, score };
+      }
+    }
+  }
+  return best?.slug ?? null;
+}
+
 /**
  * SVG basename (no `.svg`) for a dictionary `entry_key`, or null if unmapped.
- * Resolution: explicit entry → lemma alias → pantheon/{lemma} → root lemma slug → full key.
+ * Resolution: explicit entry → lemma alias → gloss keywords → pantheon/{lemma} → root lemma slug → full key.
  */
 export function svgSlugForWordKey(
   wordKey: string,
   availableSlugs: ReadonlySet<string>,
+  gloss?: string,
 ): string | null {
   const folded = foldedEntryKey(wordKey);
   const iconLemma = iconLemmaFromKey(wordKey);
@@ -43,6 +104,9 @@ export function svgSlugForWordKey(
     const fromLemma = map.byLemma?.[lemma];
     if (fromLemma) candidates.push(fromLemma);
   }
+
+  const fromGloss = slugFromGlossKeywords(gloss, availableSlugs);
+  if (fromGloss) candidates.push(fromGloss);
 
   candidates.push(
     `${PANTHEON_PREFIX}${iconLemma}`,

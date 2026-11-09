@@ -31,8 +31,8 @@ for (const [path, svg] of Object.entries(iconSources)) {
 export { svgSlugForWordKey };
 
 /** Inline SVG markup for dictionary gloss decorations, if any. */
-export function wordGlossIconHtml(wordKey: string): string | null {
-  const slug = svgSlugForWordKey(wordKey, ICON_SLUGS);
+export function wordGlossIconHtml(wordKey: string, gloss?: string): string | null {
+  const slug = svgSlugForWordKey(wordKey, ICON_SLUGS, gloss);
   if (!slug) return null;
   return ICONS_BY_SLUG[slug] ?? null;
 }
