@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Rooster</title>
+  <!-- Body, breast and head -->
+  <path d="M9 6.5c-1.8.3-2.8 1.8-2.4 3.6l.4 1.6c-1.1 1.4-1.6 3-1.3 4.8.5 2.6 2.8 4 5.8 4 3.6 0 6-2.2 6.6-6" />
+  <!-- Comb and wattle -->
+  <path d="M7.4 6.6c-.2-1.2.3-2 1-2.2.1-.9.8-1.5 1.6-1.3.7.2 1 .9.8 1.8.8 0 1.4.6 1.1 1.5-.2.6-.8.9-1.5.8M7 9.4l-.3 1.8c.6.3 1.2 0 1.4-.6" />
+  <!-- Beak -->
+  <path d="M6.7 7.7 4.8 8.6l2 .5" />
+  <!-- Sickle tail feathers -->
+  <path d="M18.1 14.5c.6-3.2 0-6.6-1.8-9.3 3 1.3 5 4 5.2 7.4M18.1 14.5c1.5-1.7 3.2-2.4 4.4-1.9M17.6 10.6c-.2-1.6-.8-3-1.6-4" />
+  <!-- Wing and legs -->
+  <path d="M9.6 14.2c1.6 1.6 3.6 2 5.6 1.4M10.4 20.5l-.4 2M13.4 20.4l.6 2" />
+  <circle cx="8.9" cy="7.6" r="0.5" fill="currentColor" stroke="none" />
+</svg>

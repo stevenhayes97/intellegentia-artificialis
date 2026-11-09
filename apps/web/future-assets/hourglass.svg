@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Hourglass</title>
+  <!-- Top and bottom plates -->
+  <path d="M5 2.5h14M5 21.5h14" />
+  <!-- Glass bulbs -->
+  <path d="M6.5 2.5c0 4.2 2 6.6 4.4 9.5-2.4 2.9-4.4 5.3-4.4 9.5M17.5 2.5c0 4.2-2 6.6-4.4 9.5 2.4 2.9 4.4 5.3 4.4 9.5" />
+  <!-- Sand running down -->
+  <path d="M9.2 7.5h5.6l-2.8 3.4zM12 12v4.6M8.4 19.8c.6-1.6 2-2.8 3.6-3.2 1.6.4 3 1.6 3.6 3.2z" fill="currentColor" stroke-width="1" />
+</svg>

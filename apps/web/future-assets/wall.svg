@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Wall of squared stones</title>
+  <!-- Courses of masonry, joints staggered -->
+  <path d="M2.5 5.5h19v15h-19z" />
+  <path d="M2.5 10.5h19M2.5 15.5h19" />
+  <path d="M8.5 5.5v5M15.5 5.5v5M5.5 10.5v5M12 10.5v5M18.5 10.5v5M8.5 15.5v5M15.5 15.5v5" />
+</svg>

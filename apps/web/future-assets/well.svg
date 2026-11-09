@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Well</title>
+  <!-- Crossbeam on two posts, with roof -->
+  <path d="M5 21V5.5M19 21V5.5M3.5 6.5 12 2.5l8.5 4" />
+  <!-- Rope and bucket -->
+  <path d="M5 8.5h14M12 8.5v3.5M10.2 12h3.6l-.4 2.5h-2.8z" />
+  <!-- Stone shaft -->
+  <path d="M3 15.5h18v6H3z" />
+  <path d="M3 18.5h18M8 15.5v3M14 15.5v3M11 18.5v3M17 18.5v3" />
+</svg>

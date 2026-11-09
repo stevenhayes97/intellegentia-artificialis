@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Coins (denarii)</title>
+  <!-- Back coin -->
+  <path d="M15 4.6A7.5 7.5 0 0 1 16.4 19" />
+  <!-- Front coin with rim -->
+  <circle cx="9.5" cy="12" r="7.5" />
+  <circle cx="9.5" cy="12" r="5.5" />
+  <!-- X: the denarius mark of value -->
+  <path d="M7.5 10l4 4M11.5 10l-4 4" />
+</svg>

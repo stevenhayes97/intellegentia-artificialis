@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Wax tablet and stylus</title>
+  <!-- Hinged pair of tablets -->
+  <path d="M2.5 5h8.5v14H2.5zM11 5h8.5v14H11z" />
+  <!-- Wax surfaces with writing -->
+  <path d="M4.5 8.5h4.5M4.5 11h4.5M4.5 13.5h3M13 8.5h4.5M13 11h3.5" />
+  <!-- Stylus -->
+  <path d="M15 18.5 21.5 4" />
+  <path d="M21.5 4l.4-1.5" stroke-width="2" />
+</svg>

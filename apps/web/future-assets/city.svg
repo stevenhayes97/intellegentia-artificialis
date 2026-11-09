@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Walled city</title>
+  <!-- Circuit wall with crenellations -->
+  <path d="M1.5 21.5V14h1.75v1.5H5V14h1.75v1.5H8.5V14h1.75v1.5H12V14h1.75v1.5h1.75V14h1.75v1.5H19V14h1.75v1.5h1.75v6z" />
+  <!-- Buildings rising behind it -->
+  <path d="M4 14V9h4v5M9.5 14V5.5L12 3l2.5 2.5V14M16 14v-4h4.5v4" />
+  <!-- Gate -->
+  <path d="M10.5 21.5v-2.2a1.5 1.5 0 0 1 3 0v2.2" />
+</svg>

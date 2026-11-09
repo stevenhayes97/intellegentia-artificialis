@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Amphora</title>
+  <!-- Mouth, neck, shoulders, body tapering to a point -->
+  <path d="M10 2.5h4M10.5 2.5v4c-3 1-4.8 3.4-4.8 6.6 0 3.6 2.5 6.4 5.4 8.4l.9.6.9-.6c2.9-2 5.4-4.8 5.4-8.4 0-3.2-1.8-5.6-4.8-6.6v-4" />
+  <!-- Handles -->
+  <path d="M10.5 4c-2.2 0-3.4 1.2-3.6 3.4M13.5 4c2.2 0 3.4 1.2 3.6 3.4" />
+  <!-- Toe -->
+  <path d="M12 22v-1" />
+</svg>
