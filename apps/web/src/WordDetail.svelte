@@ -50,7 +50,7 @@
   const genderNote = $derived(
     page ? genderAgreementNote(page.word.key, page.word.gender) : null,
   );
-  const glossIcon = $derived(wordGlossIconHtml(wordKey));
+  const glossIcon = $derived(page ? wordGlossIconHtml(wordKey, page.word.gloss) : null);
 </script>
 
 {#snippet senseList(nodes: SenseNode[])}

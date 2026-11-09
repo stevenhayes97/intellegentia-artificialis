@@ -5,12 +5,13 @@ Line icons drawn to match the pillar home icon in `src/App.svelte`. Open `previe
 Dictionary word pages load every `*.svg` here at build time. A Latin `entry_key` resolves to an icon in this order:
 
 1. `src/word-gloss-icon-map.json` → `byEntryKey` (one dictionary row)
-2. Same file → `byLemma` (all homographs, e.g. `canis` → `dog.svg` for `canis1`)
-3. `pantheon/{lemma}.svg` when the lemma matches the file name (`Juno` → `pantheon/juno.svg`; uses J spelling, not search-style I)
-4. SVG at the root whose basename equals the lemma (`gladius` → `gladius.svg`, `aquila1` → `aquila.svg`)
-5. SVG whose basename equals the full folded `entry_key`
+2. Same file → `byLemma` (all homographs sharing an icon, e.g. `canis` → `dog.svg`, `miles` → `legionary.svg`)
+3. Same file → `slugKeywords` (English gloss phrases matched loosely against the rank-1 gloss so many words can share one icon, e.g. soldier → `legionary.svg`)
+4. `pantheon/{lemma}.svg` when the lemma matches the file name (`Juno` → `pantheon/juno.svg`; uses J spelling, not search-style I)
+5. SVG at the root whose basename equals the lemma (`gladius` → `gladius.svg`, `aquila1` → `aquila.svg`)
+6. SVG whose basename equals the full folded `entry_key`
 
-English file names stay as-is; add or adjust rows in `word-gloss-icon-map.json`. From the repo root, run `npm run icons:map` to validate, or `npm run icons:map:suggest` for curated-gloss hints. Unused icons stay in the JS bundle but cost nothing at runtime until someone opens a matching entry.
+English file names stay as-is; add or adjust rows in `word-gloss-icon-map.json` (`byLemma` for stable Latin→icon links, `slugKeywords` for loose English gloss→icon links). From the repo root, run `npm run icons:map` to validate, or `npm run icons:map:suggest` for curated-gloss hints (basename tokens and `slugKeywords`). Unused icons stay in the JS bundle but cost nothing at runtime until someone opens a matching entry.
 
 | File | Subject |
 | --- | --- |

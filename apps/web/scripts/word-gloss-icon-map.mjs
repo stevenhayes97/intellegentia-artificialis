@@ -76,9 +76,19 @@ for (const [lemma, slug] of Object.entries(map.byLemma ?? {})) {
   }
 }
 
+for (const [slug, keywords] of Object.entries(map.slugKeywords ?? {})) {
+  if (!svgSlugs.includes(slug)) {
+    errors.push(`slugKeywords.${slug} → missing SVG ${slug}.svg`);
+  }
+  if (!Array.isArray(keywords) || keywords.length === 0) {
+    errors.push(`slugKeywords.${slug} must be a non-empty string array`);
+  }
+}
+
 const mappedSlugs = new Set([
   ...Object.values(map.byLemma ?? {}),
   ...Object.values(map.byEntryKey ?? {}),
+  ...Object.keys(map.slugKeywords ?? {}),
   ...svgSlugs.filter((s) => {
     const lemma = foldLatin(s).replace(/-/g, "");
     return sql(
@@ -92,6 +102,19 @@ if (unmappedSvgs.length && !suggest) {
   console.log("SVGs with no resolved dictionary entry yet (informational):");
   for (const s of unmappedSvgs.sort()) console.log(`  ${s}.svg`);
   console.log("");
+}
+
+function glossKeywordHit(def, keyword) {
+  const kw = keyword.toLowerCase().trim();
+  const norm = def.toLowerCase().replace(/[^a-z0-9\s-]/g, " ");
+  if (kw.includes(" ")) return norm.includes(kw) ? kw.length : 0;
+  const tokens = norm.split(/\s+/).filter(Boolean);
+  for (const token of tokens) {
+    if (token === kw) return kw.length + 2;
+    if (token.startsWith(kw) && kw.length >= 4) return kw.length;
+    if (kw.startsWith(token) && token.length >= 4) return token.length;
+  }
+  return 0;
 }
 
 if (suggest) {
@@ -111,7 +134,7 @@ if (suggest) {
     if (!byLemma.has(lemma)) byLemma.set(lemma, { entryKey, def });
   }
 
-  console.log("Suggested byLemma additions (rank-1 gloss contains SVG token):");
+  console.log("Suggested byLemma additions (rank-1 gloss vs SVG basename tokens):");
   for (const slug of svgSlugs.sort()) {
     if (lemmaFromKey(slug) === slug && svgSlugs.includes(slug)) continue;
     const tokens = slug.split("-").filter(Boolean);
@@ -123,6 +146,24 @@ if (suggest) {
       if (hit) {
         console.log(`  "${lemma}": "${slug}",  // ${entryKey}: ${def}`);
         break;
+      }
+    }
+  }
+
+  console.log("");
+  console.log("Suggested byLemma additions (rank-1 gloss vs slugKeywords):");
+  const keywordSlugs = Object.entries(map.slugKeywords ?? {}).sort(([a], [b]) =>
+    a.localeCompare(b),
+  );
+  for (const [slug, keywords] of keywordSlugs) {
+    for (const [lemma, { entryKey, def }] of byLemma) {
+      if (map.byLemma?.[lemma] || map.byEntryKey?.[foldLatin(entryKey)]) continue;
+      const score = Math.max(
+        ...keywords.map((kw) => glossKeywordHit(def, kw)),
+        0,
+      );
+      if (score > 0) {
+        console.log(`  "${lemma}": "${slug}",  // ${entryKey}: ${def}`);
       }
     }
   }
