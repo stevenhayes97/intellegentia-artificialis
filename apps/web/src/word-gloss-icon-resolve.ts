@@ -63,11 +63,11 @@ export function glossKeywordMatchScore(gloss: string, keyword: string): number {
 }
 
 function slugFromGlossKeywords(
-  gloss: string | undefined,
+  gloss: string | null | undefined,
   availableSlugs: ReadonlySet<string>,
 ): string | null {
   const entries = map.slugKeywords;
-  if (!gloss || !entries) return null;
+  if (!gloss?.trim() || !entries) return null;
 
   let best: { slug: string; score: number } | null = null;
   for (const [slug, keywords] of Object.entries(entries)) {
@@ -89,7 +89,7 @@ function slugFromGlossKeywords(
 export function svgSlugForWordKey(
   wordKey: string,
   availableSlugs: ReadonlySet<string>,
-  gloss?: string,
+  gloss?: string | null,
 ): string | null {
   const folded = foldedEntryKey(wordKey);
   const iconLemma = iconLemmaFromKey(wordKey);
