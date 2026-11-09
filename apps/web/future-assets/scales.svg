@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Scales (balance)</title>
+  <!-- Pillar and base -->
+  <path d="M12 4.5v16M8 20.5h8" />
+  <!-- Beam and finial -->
+  <path d="M3.5 6.5h17" />
+  <circle cx="12" cy="3.6" r="1" />
+  <!-- Cords and pans -->
+  <path d="M4.5 6.5 2 13.5M4.5 6.5 7 13.5M19.5 6.5 17 13.5M19.5 6.5l2.5 7" />
+  <path d="M2 13.5h5c0 1.6-1.1 2.6-2.5 2.6S2 15.1 2 13.5zM17 13.5h5c0 1.6-1.1 2.6-2.5 2.6S17 15.1 17 13.5z" />
+</svg>

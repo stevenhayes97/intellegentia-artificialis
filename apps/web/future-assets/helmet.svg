@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Helmet (galea) in profile</title>
+  <!-- Bowl sweeping back into a flared neck guard -->
+  <path d="M4 12.5C4 7.6 7.4 4.5 11.5 4.5S19 7.4 19 12l3.5 1.8H17.6" />
+  <!-- Brow ridge -->
+  <path d="M2.8 12.5h7.7" />
+  <!-- Hinged cheek guard -->
+  <path d="M6 12.5v5c0 .9.6 1.5 1.5 1.5h1.5c.8 0 1.5-.7 1.5-1.5v-5" />
+  <!-- Crest knob -->
+  <path d="M11.5 4.5V2.8M9.8 2.8h3.4" />
+</svg>

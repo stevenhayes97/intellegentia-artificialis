@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Frog</title>
+  <!-- Body from the front -->
+  <path d="M5 12.5c0-2.5 2.1-4.4 4.4-4.8.6-1.6 1.6-2.4 2.6-2.4s2 .8 2.6 2.4c2.3.4 4.4 2.3 4.4 4.8 0 3.6-3 6-7 6s-7-2.4-7-6z" />
+  <!-- Bulging eyes -->
+  <circle cx="8.7" cy="7.5" r="2" />
+  <circle cx="15.3" cy="7.5" r="2" />
+  <!-- Mouth -->
+  <path d="M8.5 13c2.2 1.2 4.8 1.2 7 0" />
+  <!-- Splayed legs and webbed feet -->
+  <path d="M7 17 4 20.5M4 20.5H2M4 20.5v1.5M17 17l3 3.5M20 20.5h2M20 20.5v1.5" />
+  <circle cx="8.7" cy="7.5" r="0.7" fill="currentColor" stroke="none" />
+  <circle cx="15.3" cy="7.5" r="0.7" fill="currentColor" stroke="none" />
+</svg>

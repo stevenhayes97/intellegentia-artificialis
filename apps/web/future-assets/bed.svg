@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Bed (couch)</title>
+  <!-- Frame with raised head-board -->
+  <path d="M2.5 9v10.5M21.5 13.5v6M2.5 15.5h19M2.5 13h19" />
+  <!-- Pillow and cover -->
+  <path d="M4.5 13v-1.8C4.5 10 5.5 9.3 7 9.3h1.2c1.2 0 2 .8 2 2V13" />
+  <path d="M10.2 13v-1.5h11.3V13" />
+  <!-- Feet -->
+  <path d="M2.5 19.5h1.5M20 19.5h1.5" />
+</svg>

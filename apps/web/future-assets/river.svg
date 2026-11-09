@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>River between reedy banks</title>
+  <!-- Reeds on the far bank -->
+  <path d="M5 7.5V3.5M6.8 7.5l1-3M3.2 7.5l-1-2.6M17 7.5V4.5M18.8 7.5l.9-2.4" />
+  <!-- Far and near banks -->
+  <path d="M1.5 7.5h21M1.5 19.5h21" />
+  <!-- Current -->
+  <path d="M2.5 11.5c1.6 0 1.6-1.2 3.2-1.2s1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.2 1.2" />
+  <path d="M2.5 15.5c1.6 0 1.6-1.2 3.2-1.2s1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.2 1.2" />
+</svg>

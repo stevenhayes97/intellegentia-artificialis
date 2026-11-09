@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Key</title>
+  <!-- Ring bow -->
+  <circle cx="6.5" cy="12" r="3.5" />
+  <!-- Shaft -->
+  <path d="M10 12h11.5" />
+  <!-- Bit with wards -->
+  <path d="M17.5 12v3.5M20.5 12v3.5M17.5 15.5h3M19 12v2" />
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>City gate</title>
+  <!-- Two towers -->
+  <path d="M2.5 21.5V6.5h5v15M16.5 21.5V6.5h5v15" />
+  <!-- Battlements -->
+  <path d="M2.5 6.5V4.5h1.6v2M5.9 6.5V4.5h1.6v2M16.5 6.5V4.5h1.6v2M19.9 6.5V4.5h1.6v2" />
+  <!-- Wall over the arch -->
+  <path d="M7.5 9h9" />
+  <!-- Arched gateway -->
+  <path d="M9 21.5v-6a3 3 0 0 1 6 0v6" />
+  <path d="M1.5 21.5h21" />
+</svg>

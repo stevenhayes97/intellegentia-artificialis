@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Arched bridge</title>
+  <!-- Deck and parapet -->
+  <path d="M1.5 8.5h21M1.5 11h21" />
+  <!-- Three arches on piers -->
+  <path d="M1.5 11v3.5a3.4 3.4 0 0 1 6.8 0V20M15.7 20v-5.5a3.4 3.4 0 0 1 6.8 0V11" />
+  <path d="M8.3 20v-5.5a3.7 3.7 0 0 1 7.4 0" />
+  <!-- River -->
+  <path d="M1.5 20.5c1 0 1.4-.8 2.4-.8M20.1 19.7c1 0 1.4.8 2.4.8M10 20.5c.8 0 1.2-.8 2-.8s1.2.8 2 .8" />
+</svg>

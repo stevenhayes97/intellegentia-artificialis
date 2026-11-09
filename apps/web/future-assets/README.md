@@ -79,6 +79,135 @@ One emblem per god rather than a picture of the god: the twelve Dii Consentes, p
 | `janus.svg` | Janus | Key of the gates |
 | `saturn.svg` | Saturn | Sickle |
 
+## Everyday nouns
+
+Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (death → skull, victory → laurel wreath, justice → scales, liberty → felt cap, war → crossed swords, time → hourglass, love → heart). Purely abstract nouns (hunger, hope, anger) have no icon. Some words reuse an existing icon instead of a new file: peace and olive → `pantheon/minerva.svg` (olive branch), grain → `pantheon/ceres.svg`, lyre → `pantheon/apollo.svg`, hammer → `pantheon/vulcan.svg`, sickle → `pantheon/saturn.svg`, sea → `wave.svg`, night → `moon.svg`, day → `sun.svg`, wisdom → `owl.svg`, bull → `cow.svg`, she-wolf → `wolf.svg`.
+
+### Nature
+
+| File | Subject | Latin |
+| --- | --- | --- |
+| `tree.svg` | Tree | arbor, quercus |
+| `water.svg` | Water (drops) | aqua |
+| `fire.svg` | Fire (flames) | flamma, ignis |
+| `mountain.svg` | Mountain | mons, montanus |
+| `river.svg` | River between reedy banks | amnis, flumen, fluvius |
+| `forest.svg` | Forest | nemus, silva |
+| `island.svg` | Island with a palm tree | insula |
+| `snow.svg` | Snowflake | nix |
+| `rain.svg` | Rain cloud | imber, pluvia |
+| `wind.svg` | Wind | ventus |
+| `leaf.svg` | Leaf | folium |
+| `rose.svg` | Rose | rosa |
+| `stone.svg` | Stones (a heap of rocks) | lapis, saxum |
+
+### Animals
+
+| File | Subject | Latin |
+| --- | --- | --- |
+| `bird.svg` | Bird perched | avis |
+| `fish.svg` | Fish | piscis |
+| `snake.svg` | Snake | anguis, coluber, serpens |
+| `bee.svg` | Bee | apis, mel |
+| `cat.svg` | Cat sitting | feles, felis |
+| `sheep.svg` | Sheep | agnus, ovis |
+| `pig.svg` | Pig | aper, porcus, sus, verres |
+| `goat.svg` | Goat | caper, capra, haedus |
+| `stag.svg` | Stag | cervus |
+| `hare.svg` | Hare | lepus |
+| `bear.svg` | Bear | ursus |
+| `rooster.svg` | Rooster | gallus |
+| `dove.svg` | Dove in flight | columba |
+| `elephant.svg` | Elephant | elephantus |
+| `mouse.svg` | Mouse | mus |
+| `dolphin.svg` | Dolphin leaping | delphinus |
+| `tortoise.svg` | Tortoise | testudo |
+| `fox.svg` | Fox | vulpes |
+| `frog.svg` | Frog | rana |
+
+### Buildings and places
+
+| File | Subject | Latin |
+| --- | --- | --- |
+| `house.svg` | Roman house (domus) | casa, domus, villa |
+| `gate.svg` | City gate | porta |
+| `door.svg` | Door | ianua |
+| `wall.svg` | Wall of squared stones | maceria, moenia, murus, paries |
+| `road.svg` | Road running to the horizon, with a milestone | via |
+| `city.svg` | Walled city | oppidum, urbs |
+| `bridge.svg` | Arched bridge | pons |
+| `tower.svg` | Tower | turris |
+| `column.svg` | Column | columna |
+| `altar.svg` | Altar with a flame | ara |
+| `well.svg` | Well | puteus |
+
+### Objects
+
+| File | Subject | Latin |
+| --- | --- | --- |
+| `book.svg` | Book | codex, liber |
+| `scroll.svg` | Scroll (volumen) | volumen |
+| `letter.svg` | Letter (sealed) | epistola, epistula |
+| `wax-tablet.svg` | Wax tablet and stylus | tabella, tabula |
+| `table.svg` | Table | mensa |
+| `chair.svg` | Chair | sella |
+| `bed.svg` | Bed (couch) | lectus |
+| `lamp.svg` | Oil lamp (lucerna) | lucerna, lumen, lux |
+| `torch.svg` | Torch | fax, taeda |
+| `key.svg` | Key | clavis |
+| `ring.svg` | Signet ring | anulus |
+| `crown.svg` | Crown | corona, diadema |
+| `laurel-wreath.svg` | Laurel wreath | gloria, laurea, laurus, triumphus, victoria |
+| `helmet.svg` | Helmet (galea) in profile | cassis, galea |
+| `cuirass.svg` | Cuirass (lorica) | lorica, thorax |
+| `toga.svg` | Toga | toga |
+| `sandal.svg` | Sandal | calceus, cothurnus, crepida, soccus, solea |
+| `coin.svg` | Coins (denarii) | denarius, nomisma, nummus, pecunia |
+| `trumpet.svg` | Trumpet (tuba) | bucina, tuba |
+| `cup.svg` | Cup (two-handled) | calix, poculum |
+| `amphora.svg` | Amphora | amphora |
+| `knife.svg` | Knife | culter |
+| `axe.svg` | Axe | securis |
+| `dagger.svg` | Dagger (pugio) | pugio, sica |
+| `ladder.svg` | Ladder | scala |
+| `wheel.svg` | Wheel | rota |
+| `oar.svg` | Oar | remus |
+| `anchor.svg` | Anchor | ancora |
+| `mirror.svg` | Hand mirror | speculum |
+| `feather.svg` | Feather (quill) | penna, pluma |
+| `standard.svg` | Standard (vexillum) | signifer, vexillarius, vexillum |
+
+### Food
+
+| File | Subject | Latin |
+| --- | --- | --- |
+| `bread.svg` | Loaf of bread | panis |
+| `cheese.svg` | Cheese | caseus |
+| `egg.svg` | Egg | ovum |
+| `apple.svg` | Apple | malum, pomum |
+
+### Body
+
+| File | Subject | Latin |
+| --- | --- | --- |
+| `eye.svg` | Eye | oculus |
+| `hand.svg` | Hand | manus |
+| `foot.svg` | Foot in profile | pes |
+| `tooth.svg` | Tooth | dens |
+| `bone.svg` | Bone | os |
+| `heart.svg` | Heart | amor, cor |
+| `skull.svg` | Skull | mors |
+
+### Emblems
+
+| File | Subject | Latin |
+| --- | --- | --- |
+| `hourglass.svg` | Hourglass | hora, tempus |
+| `scales.svg` | Scales (balance) | iustitia, libra, statera, trutina |
+| `pileus.svg` | Felt cap of liberty (pilleus) | libertas, pilleus |
+| `crossed-swords.svg` | Crossed swords | bellum, proelium, pugna |
+| `mask.svg` | Theatre mask | persona |
+
 ## Conventions
 
 - `viewBox="0 0 24 24"`, `fill="none"`, `stroke="currentColor"`, `stroke-width="1.5"`, round caps and joins. Small details (eyes, laurel leaves) are filled with `currentColor`.

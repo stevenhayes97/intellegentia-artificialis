@@ -47,6 +47,21 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("Mercurius", SLUGS), "pantheon/mercury");
   });
 
+  it("maps only the concrete homograph, not its namesakes", () => {
+    const slugs = new Set([...SLUGS, "fire", "apple", "bone", "rooster"]);
+    assert.equal(svgSlugForWordKey("flamma1", slugs, "flame"), "fire");
+    assert.equal(svgSlugForWordKey("malum2", slugs, "apple"), "apple");
+    assert.equal(svgSlugForWordKey("malum1", slugs, null), null);
+    assert.equal(svgSlugForWordKey("os2", slugs, "bone"), "bone");
+    assert.equal(svgSlugForWordKey("os1", slugs, "mouth"), null);
+    assert.equal(svgSlugForWordKey("gallus1", slugs, "cock"), "rooster");
+    assert.equal(svgSlugForWordKey("Gallus2", slugs, null), null);
+  });
+
+  it("maps abstract nouns with an obvious emblem", () => {
+    assert.equal(svgSlugForWordKey("pax1", SLUGS, "peace"), "pantheon/minerva");
+  });
+
   it("returns null when nothing matches", () => {
     assert.equal(svgSlugForWordKey("zzznope", SLUGS), null);
   });
