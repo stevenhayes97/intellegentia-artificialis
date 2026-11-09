@@ -8,8 +8,8 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 
 | Severity | Check | Count |
 | --- | --- | --- |
-| P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 8,812 / 18,944 (46.5%) |
-| P1 | Adjective rows (any `adj…` label) with declension = NULL | 441 / 10,538 (4.2%) |
+| P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 8,768 / 18,944 (46.3%) |
+| P1 | Adjective rows (any `adj…` label) with declension = NULL | 398 / 10,539 (3.8%) |
 | P1 | Rows with part_of_speech = NULL | 3,558 / 51,601 (6.9%) |
 | P1 | Verbs stored as nouns (principal parts in title_genitive, a gender assigned) | 0 |
 | P1 | Nouns with declension = NULL | 374 / 25,203 (1.5%) |
@@ -17,9 +17,9 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P1 | Entries whose curated ranks have a gap | 0 / 11,775 (0.0%) |
 | P1 | Headers cut at a bracket, with the rest filed as sense 1 | 11 / 51,601 (0.0%) |
 | P1 | Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`) | 1,600 / 51,601 (3.1%) |
-| P1 | Verb rows whose header has no readable conjugation digit | 3,355 / 7,454 (45.0%) |
-| P2 | Distinct non-canonical part_of_speech values | 161 |
-| P2 | Rows with a concatenated / non-canonical label | 2,387 / 51,601 (4.6%) |
+| P1 | Verb rows whose header has no readable conjugation digit | 3,046 / 7,454 (40.9%) |
+| P2 | Distinct non-canonical part_of_speech values | 160 |
+| P2 | Rows with a concatenated / non-canonical label | 2,386 / 51,601 (4.6%) |
 | P2 | Labelled rows whose header contradicts the label (adjective/verb header under another label) | 7 / 51,601 (0.0%) |
 | P2 | Adjectives stored as nouns (title_genitive is `a, um`) | 0 / 25,203 (0.0%) |
 | P2 | Nouns with no genitive | 168 / 25,203 (0.7%) |
@@ -45,7 +45,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Curated sentences for entries without curated definitions | 0 / 8,386 (0.0%) |
 | P3 | curated_tags coverage | 96 / 11,775 (0.8%) |
 | P3 | Duplicate English definitions within one entry | 0 |
-| P3 | Rows whose columns differ from raw_json | 20,450 / 51,601 (39.6%) |
+| P3 | Rows whose columns differ from raw_json | 20,494 / 51,601 (39.7%) |
 | P3 | raw_json uses the misspelt key `alternative_genative` | 1,737 / 51,601 (3.4%) |
 | P3 | Entries without a pronunciation | 24 / 51,345 (0.0%) |
 | P3 | Pronunciations built from the bare entry key (no vowel quantities) | 37 / 51,321 (0.1%) |
@@ -82,31 +82,31 @@ The importer filled `title_orthography`, `title_genitive`, `declension`, and `ge
 | family | rows | has orthography | has genitive | has declension | has gender |
 | --- | --- | --- | --- | --- | --- |
 | noun | 25,203 | 25,199 (100.0%) | 25,035 (99.3%) | 24,829 (98.5%) | 23,989 (95.2%) |
-| adjective | 10,538 | 10,097 (95.8%) | 10,097 (95.8%) | 10,097 (95.8%) | 0 (0.0%) |
+| adjective | 10,539 | 10,141 (96.2%) | 10,141 (96.2%) | 10,141 (96.2%) | 0 (0.0%) |
 | verb | 7,454 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | (none) | 3,558 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | adverb | 2,547 | 5 (0.2%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| participle (P. a.) | 2,005 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| participle (P. a.) | 2,004 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | other | 296 | 30 (10.1%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 
-**P1 · Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty):** 8,812 of 18,944 (46.5%)
+**P1 · Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty):** 8,768 of 18,944 (46.3%)
 
 The importer filled these only for nouns; `db-fixes/0004` fills adjectives. Code that reads `title_orthography` (search display, suggestions, paradigm lookup) has nothing for these rows and falls back to the entry key. Verbs are not counted: their principal parts stay in `main_notes`.
 
 
 ## 3. Adjectives: missing declension class
 
-**P1 · Adjective rows (any `adj…` label) with declension = NULL:** 441 of 10,538 (4.2%)
+**P1 · Adjective rows (any `adj…` label) with declension = NULL:** 398 of 10,539 (3.8%)
 
 `db-fixes/0004` fills these from the header in `main_notes`. Shapes of the headers still unfilled:
 
 | header shape in main_notes | rows | examples |
 | --- | --- | --- |
-| adj-1/2 | 28 | appotus: ap -pōtus (adp-), a, um, (ad i… · Centumgeminus: Centum -gĕmĭ… |
-| adj-3 | 11 | assimilis: as -sĭmĭlis (ads-, Ritschl, Ba… · cussiliris: cussĭlīris, i… |
+| adj-1/2 | 11 | in3: ĭn -actŭōsus, a, um · in6: ĭn -aequātus, a, um · in8: ĭn -exāmĭnā… |
+| adj-3 | 6 | cussiliris: cussĭlīris, is, e, root sku-, … · in4: ĭn -aequābĭlis, e ·… |
 | adj-3 one-termination | 13 | argyraspis: argyraspis, ĭdis · Baccheis: Bacchēĭs, ĭdis · boreotis: bŏ… |
 | verb | 1 | Olynthus: Ŏlynthus or -os, 1, f., = Ὄλ… |
-| unrecognised | 388 | acapnos: ăcapnos, on · accola: accŏla, ae · acephalus: ăcĕphălus, i · … |
+| unrecognised | 367 | acapnos: ăcapnos, on · accola: accŏla, ae · acephalus: ăcĕphălus, i · … |
 
 `adj-1/2` = `-us, a, um` / `-er, (e)ra, (e)rum` (first/second declension); `adj-3` = `-is, e` / `ācer, cris, cre`; one-termination = `fēlix, īcis`, `ingens, ntis`. Rows under `verb` or `unrecognised` are mostly mislabelled (see §4) or headers that open with a long parenthetical.
 
@@ -138,11 +138,11 @@ Core textbook adjectives. `altus1` (`P. a.P. a.P. a.P. a.`) is labelled as a par
 
 ## 4. Part-of-speech labels
 
-**P2 · Distinct non-canonical part_of_speech values:** 161
+**P2 · Distinct non-canonical part_of_speech values:** 160
 
 The converter appended every label it found anywhere in the article, so values such as `adj.adv.`, `v. a.P. a.adv.`, `adv.adj.adv.` (magnus) and `v. a.prep.P. a.adv.` (amo) appear. `classifyPart()` only looks at the prefix, so `adv.adj.adv.` on *magnus* is classed as `other`, not adjective.
 
-**P2 · Rows with a concatenated / non-canonical label:** 2,387 of 51,601 (4.6%)
+**P2 · Rows with a concatenated / non-canonical label:** 2,386 of 51,601 (4.6%)
 
 | label | rows |
 | --- | --- |
@@ -415,7 +415,7 @@ Learners see these words (they have curated glosses), but the UI cannot say what
 | --- | --- |
 | noun | 4665 |
 | verb | 3133 |
-| adjective | 2018 |
+| adjective | 2019 |
 | adj.adv. | 428 |
 | adverb | 353 |
 | v. a.P. a. | 285 |
@@ -437,7 +437,7 @@ Tags: animal 14, catholic 6, religion 14, roman 41, sea 8, war 13. Tagging has b
 
 ## 10. raw_json drift and import quirks
 
-**P3 · Rows whose columns differ from raw_json:** 20,450 of 51,601 (39.6%)
+**P3 · Rows whose columns differ from raw_json:** 20,494 of 51,601 (39.7%)
 
 Expected for rows repaired by `db-fixes/` (raw_json is kept as the import record). Any later re-import from raw_json would undo those repairs.
 
@@ -534,9 +534,9 @@ Left behind when a header fix moved the header into its own columns and only bra
 | abrupte | adverb |  |
 | abscise | adverb |  |
 
-**P1 · Verb rows whose header has no readable conjugation digit:** 3,355 of 7,454 (45.0%)
+**P1 · Verb rows whose header has no readable conjugation digit:** 3,046 of 7,454 (40.9%)
 
-985 are curated. `parseVerbHeader()` needs `<lemma>, <parts>, <1-4>` before any parenthesis, so these get no conjugation table: the digit is missing (`vŏco, āvi, ātum (…), 1` has it only after a parenthesis), or the header was cut (see the split-header check above).
+688 are curated. `parseVerbHeader()` needs `<lemma>, <parts>, <1-4>` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (`ab-brĕvĭo, āre`), the digit is missing, or the header was cut (see the split-header check above).
 
 | entry_key | label | header |
 | --- | --- | --- |

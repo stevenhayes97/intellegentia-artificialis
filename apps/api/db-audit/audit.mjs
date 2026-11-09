@@ -559,9 +559,20 @@ section("12. Split headers and stub senses");
   table([...stubOnly].slice(0, EXAMPLES).map((key) => ({ entry_key: key, label: entries.find((e) => e.entry_key === key)?.part_of_speech, curated: curatedKeys().has(key) ? "yes" : "" })));
 
   const verbs = entries.filter((e) => family(e.part_of_speech) === "verb");
-  const noDigit = verbs.filter((e) => !VERB.test((e.main_notes ?? "").trim().slice(0, 160)));
+  // parseVerbHeader() skips balanced parentheses ("vŏco, āvi, ātum (…), 1"), so the check does too.
+  const withoutParens = (text) => {
+    let out = "";
+    let depth = 0;
+    for (const ch of text) {
+      if (ch === "(") depth += 1;
+      else if (ch === ")" && depth > 0) depth -= 1;
+      else if (depth === 0) out += ch;
+    }
+    return out;
+  };
+  const noDigit = verbs.filter((e) => !VERB.test(withoutParens((e.main_notes ?? "").trim().slice(0, 900)).slice(0, 160)));
   finding("P1", "Verb rows whose header has no readable conjugation digit", noDigit.length, verbs.length,
-    `${fmt(noDigit.filter((e) => curatedKeys().has(e.entry_key)).length)} are curated. \`parseVerbHeader()\` needs \`<lemma>, <parts>, <1-4>\` before any parenthesis, so these get no conjugation table: the digit is missing (\`vŏco, āvi, ātum (…), 1\` has it only after a parenthesis), or the header was cut (see the split-header check above).`);
+    `${fmt(noDigit.filter((e) => curatedKeys().has(e.entry_key)).length)} are curated. \`parseVerbHeader()\` needs \`<lemma>, <parts>, <1-4>\` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (\`ab-brĕvĭo, āre\`), the digit is missing, or the header was cut (see the split-header check above).`);
   table(noDigit.slice(0, EXAMPLES).map((e) => ({ entry_key: e.entry_key, label: e.part_of_speech, header: clip(e.main_notes, 50) })));
 
   const markedHeadwords = entries.filter((e) => /[†‡_*]/.test(e.title_orthography ?? ""));
