@@ -26,6 +26,7 @@ describe("web /api proxy", () => {
               workflow: "generate",
               received: JSON.parse(body),
               forwardedFor: req.headers["x-forwarded-for"] ?? null,
+              forwardedTutorSession: req.headers["x-tutor-session"] ?? null,
             }),
           );
         });
@@ -74,6 +75,21 @@ describe("web /api proxy", () => {
     await once(web, "close");
     upstream.close();
     await once(upstream, "close");
+  });
+
+  it("forwards X-Tutor-Session on proxied tutor calls", async () => {
+    const sessionId = "11111111-1111-4111-8111-111111111111";
+    const res = await fetch(`${webBase}/api/generate`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Tutor-Session": sessionId,
+      },
+      body: JSON.stringify({ direction: "en-la", difficulty: "beginner" }),
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.forwardedTutorSession, sessionId);
   });
 
   it("forwards POST /api/generate to the upstream API_URL", async () => {

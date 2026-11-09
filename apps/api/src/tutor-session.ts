@@ -117,11 +117,19 @@ export function isTutorSessionId(value: string): boolean {
   return SESSION_ID.test(value);
 }
 
-export async function createTutorSession(): Promise<{ ok: true; sessionId: string }> {
+export async function createTutorSession(): Promise<{ ok: true; sessionId: string; ready: true }> {
   if (!tutorWarmSessionEnabled()) {
     throw Object.assign(new Error("Tutor warm sessions are not available."), { status: 503 });
   }
-  return { ok: true, sessionId: openSession(randomUUID(), "created").id };
+  const session = openSession(randomUUID(), "created");
+  const started = Date.now();
+  await waitForTutorSessionReady(session.id);
+  magisterLog("tutor_session.ready", {
+    sessionId: session.id,
+    agents: session.slots.size,
+    durationMs: Date.now() - started,
+  });
+  return { ok: true, sessionId: session.id, ready: true };
 }
 
 /**

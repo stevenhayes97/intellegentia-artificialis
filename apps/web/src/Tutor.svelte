@@ -72,21 +72,41 @@
   let tenses = $state("");
   let notes = $state("");
   let batch = $state<Batch | null>(null);
-  let status = $state("Set the language and difficulty, then ask for a sentence.");
+  let status = $state("Warming the tutor…");
   let error = $state("");
   let busy = $state(false);
   let translationEl = $state<HTMLTextAreaElement | undefined>();
   let practiceEl = $state<HTMLElement | undefined>();
   let tutorSession = $state<TutorSessionHandle | null>(null);
   let tutorUnmounted = false;
+  let tutorSessionOpen: Promise<TutorSessionHandle | null> | null = null;
+
+  function startTutorSession(): Promise<TutorSessionHandle | null> {
+    if (!tutorSessionOpen) {
+      tutorSessionOpen = openTutorSession().then((handle) => {
+        if (tutorUnmounted) {
+          handle?.close();
+          return null;
+        }
+        tutorSession = handle;
+        return handle;
+      });
+    }
+    return tutorSessionOpen;
+  }
+
+  async function tutorSessionIdForRequest(): Promise<string | undefined> {
+    if (tutorSession?.id) return tutorSession.id;
+    const handle = await startTutorSession();
+    return handle?.id;
+  }
 
   onMount(() => {
-    void openTutorSession().then((handle) => {
-      if (tutorUnmounted) {
-        handle?.close();
-        return;
+    void startTutorSession().then(() => {
+      if (tutorUnmounted) return;
+      if (batch === null && !busy && status === "Warming the tutor…") {
+        status = "Set the language and difficulty, then ask for a sentence.";
       }
-      tutorSession = handle;
     });
   });
 
@@ -152,7 +172,7 @@
     practiceEl?.scrollIntoView({ block: "center" });
 
     try {
-      const sentences = await generateSentences(request, tutorSession?.id);
+      const sentences = await generateSentences(request, await tutorSessionIdForRequest());
       batch = {
         direction: request.direction,
         difficulty: request.difficulty,
@@ -196,7 +216,7 @@
           referenceTranslation: current.sentence.referenceTranslation,
           studentTranslation: current.translation,
         },
-        tutorSession?.id,
+        await tutorSessionIdForRequest(),
       );
       if (current) current.grade = grade;
       status = "Edit the translation and grade again, or ask for a new passage.";
