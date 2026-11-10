@@ -84,16 +84,6 @@ function findInflectedFormMatches(
   );
 }
 
-/** True when `rawQuery` is a Lewis & Short headword or an attested inflected form (not English gloss hits). */
-export function isAttestedLatinForm(
-  rawQuery: string,
-  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
-): boolean {
-  const form = normalizeSearch(rawQuery);
-  if (!form) return false;
-  return findInflectedFormMatches(form, letterform).length > 0;
-}
-
 export function searchForms(
   rawQuery: string,
   letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,

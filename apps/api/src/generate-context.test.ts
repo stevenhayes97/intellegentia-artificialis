@@ -5,12 +5,42 @@ import {
   unknownLatinTokens,
   validateGeneratedSentences,
 } from "./generate-context.ts";
+import { dictionaryDb } from "./dictionary/db.ts";
 import type { Sentence } from "./magister.ts";
 
 describe("unknownLatinTokens", () => {
   it("accepts attested inflected forms", () => {
     assert.deepEqual(unknownLatinTokens("Puella in forum ambulat."), []);
     assert.deepEqual(unknownLatinTokens("In horto canto."), []);
+  });
+
+  it("accepts ordinary textbook sentences", () => {
+    const sentences = [
+      "Puella est in horto.",
+      "Agricolae in agris laborant et servi aquam portant.",
+      "Milites urbem magnam oppugnaverunt.",
+      "Mater filiae pulchram rosam dedit.",
+      "Nomen mihi est Marcus.",
+      "Rex, qui hostes vicerat, Romam rediit.",
+      "Caesar dixit se cum exercitu venturum esse.",
+      "Pueri, cum magistrum vidissent, tacuerunt.",
+      "Hannibal elephantos trans Alpes duxit ut Romanos terreret.",
+      "Senatus populusque Romanus pacem petivit.",
+    ];
+    for (const sentence of sentences) {
+      assert.deepEqual(unknownLatinTokens(sentence), [], sentence);
+    }
+  });
+
+  it("accepts the app's own example sentences", () => {
+    const rows = dictionaryDb.prepare("SELECT latin FROM curated_sentences").all() as Array<{ latin: string }>;
+    const flagged = rows.filter((row) => unknownLatinTokens(row.latin).length > 0);
+    assert.ok(rows.length > 1000);
+    // A handful use Greek endings or spellings the dictionary lacks (Cybelen, geneseos).
+    assert.ok(
+      flagged.length <= rows.length / 200,
+      `${flagged.length} of ${rows.length} flagged, e.g. ${flagged.slice(0, 5).map((row) => row.latin).join(" | ")}`,
+    );
   });
 
   it("flags invented or malformed forms", () => {
@@ -24,6 +54,14 @@ describe("unknownLatinTokens", () => {
 
   it("accepts enclitic -ne on a verb form", () => {
     assert.deepEqual(unknownLatinTokens("Ambulatne puella in forum?"), []);
+  });
+
+  it("accepts enclitic -que after a form ending in -uis", () => {
+    assert.deepEqual(unknownLatinTokens("Cum amicis suisque venit."), []);
+  });
+
+  it("flags every English word of an English sentence that is not also Latin", () => {
+    assert.deepEqual(unknownLatinTokens("The girl walks."), ["the", "girl", "walks"]);
   });
 });
 
