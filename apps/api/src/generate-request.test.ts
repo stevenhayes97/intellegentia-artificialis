@@ -176,8 +176,26 @@ describe("generate prompt", () => {
       { direction: "la-en", difficulty: "advanced", count: 2 },
     );
     assert.equal(sentences.length, 1);
-    assert.equal(sentences[0]?.sourceText, "The sailor sails.");
+    assert.equal(sentences[0]?.sourceText, "Nauta navigat.");
+    assert.equal(sentences[0]?.referenceTranslation, "The sailor sails.");
     assert.equal(sentences[0]?.sourceLanguage, "la");
     assert.equal(sentences[0]?.targetLanguage, "en");
+  });
+
+  it("reads latin and english field names for Latin source", () => {
+    const sentences = readGeneratedSentences(
+      {
+        sentences: [
+          {
+            latin: "Puer in via ambulat.",
+            english: "The boy walks on the road.",
+          },
+        ],
+      },
+      { direction: "la-en", difficulty: "beginner", count: 1 },
+    );
+    assert.equal(sentences.length, 1);
+    assert.equal(sentences[0]?.sourceText, "Puer in via ambulat.");
+    assert.equal(sentences[0]?.referenceTranslation, "The boy walks on the road.");
   });
 });

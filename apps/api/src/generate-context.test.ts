@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  rectifyBilingualFields,
   unknownLatinTokens,
   validateGeneratedSentences,
 } from "./generate-context.ts";
@@ -23,6 +24,36 @@ describe("unknownLatinTokens", () => {
 
   it("accepts enclitic -ne on a verb form", () => {
     assert.deepEqual(unknownLatinTokens("Ambulatne puella in forum?"), []);
+  });
+});
+
+describe("rectifyBilingualFields", () => {
+  it("swaps when Latin→English fields are reversed", () => {
+    const fixed = rectifyBilingualFields(
+      "The girl walks in the garden.",
+      "Puella in horto ambulat.",
+      "la",
+    );
+    assert.equal(fixed.sourceText, "Puella in horto ambulat.");
+    assert.equal(fixed.referenceTranslation, "The girl walks in the garden.");
+  });
+
+  it("swaps when English→Latin fields are reversed", () => {
+    const fixed = rectifyBilingualFields(
+      "Puella in horto ambulat.",
+      "The girl walks in the garden.",
+      "en",
+    );
+    assert.equal(fixed.sourceText, "The girl walks in the garden.");
+    assert.equal(fixed.referenceTranslation, "Puella in horto ambulat.");
+  });
+
+  it("leaves correct Latin→English fields alone", () => {
+    const sourceText = "Puella in horto ambulat.";
+    const referenceTranslation = "The girl walks in the garden.";
+    const fixed = rectifyBilingualFields(sourceText, referenceTranslation, "la");
+    assert.equal(fixed.sourceText, sourceText);
+    assert.equal(fixed.referenceTranslation, referenceTranslation);
   });
 });
 
