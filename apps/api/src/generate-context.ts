@@ -51,6 +51,30 @@ function isKnownLatinToken(token: string): boolean {
   return false;
 }
 
+/**
+ * Magister often leaves English in `sourceText` even when `sourceLanguage` is `la`.
+ * Swap fields when the Latin side is clearly in the wrong slot so dictionary checks pass.
+ */
+export function rectifyBilingualFields(
+  sourceText: string,
+  referenceTranslation: string,
+  expectedSource: "en" | "la",
+): { sourceText: string; referenceTranslation: string } {
+  if (!sourceText.trim() || !referenceTranslation.trim()) {
+    return { sourceText, referenceTranslation };
+  }
+  const sourceUnknown = unknownLatinTokens(sourceText).length;
+  const refUnknown = unknownLatinTokens(referenceTranslation).length;
+  if (expectedSource === "la") {
+    if (sourceUnknown > refUnknown && refUnknown === 0 && sourceUnknown > 0) {
+      return { sourceText: referenceTranslation, referenceTranslation: sourceText };
+    }
+  } else if (sourceUnknown < refUnknown && sourceUnknown === 0 && refUnknown > 0) {
+    return { sourceText: referenceTranslation, referenceTranslation: sourceText };
+  }
+  return { sourceText, referenceTranslation };
+}
+
 export function unknownLatinTokens(text: string): string[] {
   const seen = new Set<string>();
   const unknown: string[] = [];
@@ -85,6 +109,11 @@ export function formatLatinValidationFeedback(issues: LatinValidationIssue[]): s
 
 export function buildGenerateContext(input: GenerateInput, validationFeedback?: string): string {
   const parts = [GENERATE_DICTIONARY_CONTEXT];
+  parts.push(
+    input.direction === "la-en"
+      ? "Put Latin in sourceText (what the student sees) and English in referenceTranslation."
+      : "Put English in sourceText (what the student sees) and Latin in referenceTranslation.",
+  );
   const count = input.count ?? 3;
   if (count > 1) {
     parts.push(PASSAGE_GENERATE_CONTEXT);

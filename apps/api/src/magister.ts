@@ -7,6 +7,7 @@ export type { Grading };
 import {
   buildGenerateContext,
   formatLatinValidationFeedback,
+  rectifyBilingualFields,
   validateGeneratedSentences,
 } from "./generate-context.ts";
 import { mergeGeneratedPassage } from "./passage.ts";
@@ -411,14 +412,26 @@ function normalizeSentence(
 ): Sentence | null {
   const rec = asRecord(item);
   if (!rec) return null;
-  const sourceText =
+  const latin = asString(rec.latin);
+  const english = asString(rec.english);
+  let sourceText =
     asString(rec.sourceText) || asString(rec.text) || asString(rec.sentence);
-  const referenceTranslation =
+  let referenceTranslation =
     asString(rec.referenceTranslation) ||
     asString(rec.translation) ||
     asString(rec.targetText) ||
     asString(rec.target);
+  if (latin && english) {
+    if (source === "la") {
+      sourceText = sourceText || latin;
+      referenceTranslation = referenceTranslation || english;
+    } else {
+      sourceText = sourceText || english;
+      referenceTranslation = referenceTranslation || latin;
+    }
+  }
   if (!sourceText || !referenceTranslation) return null;
+  ({ sourceText, referenceTranslation } = rectifyBilingualFields(sourceText, referenceTranslation, source));
 
   let hints: string[] = [];
   if (Array.isArray(rec.hints)) {
