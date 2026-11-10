@@ -508,6 +508,85 @@ if (!hasPronunciations) {
 }
 
 // ---------------------------------------------------------------------------
+section("12. Split headers and stub senses");
+{
+  const firstSense = new Map(
+    all(`
+      SELECT s.entry_key, s.sense_text FROM senses s
+      WHERE s.parent_sense_id IS NULL
+        AND s.sort_key = (SELECT MIN(x.sort_key) FROM senses x WHERE x.entry_key = s.entry_key AND x.parent_sense_id IS NULL)
+    `).map((r) => [r.entry_key, r.sense_text ?? ""]),
+  );
+  // True when `notes` leaves a "(" or "[" open and `sense` closes it.
+  const continues = (notes, sense) => {
+    let paren = 0;
+    let square = 0;
+    let opened = false;
+    for (const ch of [...(notes ?? ""), "\u0000", ...(sense ?? "")]) {
+      if (ch === "\u0000") {
+        if (paren <= 0 && square <= 0) return false;
+        opened = true;
+        continue;
+      }
+      if (ch === "(") paren += 1;
+      else if (ch === ")") paren -= 1;
+      else if (ch === "[") square += 1;
+      else if (ch === "]") square -= 1;
+      if (opened && paren <= 0 && square <= 0) return true;
+    }
+    return false;
+  };
+  const split = entries.filter((e) => firstSense.has(e.entry_key) && continues(e.main_notes, firstSense.get(e.entry_key)));
+  finding("P1", "Headers cut at a bracket, with the rest filed as sense 1", split.length, total,
+    "`main_notes` opens a `(` or `[` that the first sense closes (`dūco, xi, ctum, 3 (` + `Imp. duc; … 27), cf. Goth. …`), so the principal parts, endings or gender sit in a sense. `db-fixes/0022` rejoins them; what is left either has a first sense made only of header text that cannot be removed (it has sub-senses or is the only sense) or a bracket the first sense never closes.");
+  table(split.slice(0, EXAMPLES).map((e) => ({ entry_key: e.entry_key, label: e.part_of_speech, main_notes_end: clip((e.main_notes ?? "").slice(-40), 40), sense_1: clip(firstSense.get(e.entry_key), 40) })));
+
+  const punctuationOnly = entries.filter((e) => /^[\s(),;:.[\]]+$/.test(e.main_notes ?? "") );
+  finding("P2", "main_notes that are only punctuation (`(`, `), ,`)", punctuationOnly.length, total,
+    "Left behind when a header fix moved the header into its own columns and only brackets or commas remained. Word pages show the stray characters.");
+  table(punctuationOnly.slice(0, EXAMPLES).map((e) => ({ entry_key: e.entry_key, label: e.part_of_speech, main_notes: JSON.stringify(e.main_notes) })));
+
+  // "Fin." / "Fin. B." / "P. a. fin." point to the end of another article
+  // (usually the adjective an adverb is formed from); they are not meanings.
+  const STUB = /^(?:P\.\s*a\.\s*)?fin\.(?:\s*[A-Z]\.?)?$|^Adv{1,2}\.?$/i;
+  const senseStubs = all(`SELECT entry_key, path, sense_text FROM senses`).filter((r) => STUB.test((r.sense_text ?? "").trim()));
+  const stubOnly = new Set(senseStubs.map((r) => r.entry_key));
+  for (const r of all(`SELECT entry_key, sense_text FROM senses`)) {
+    if (!STUB.test((r.sense_text ?? "").trim())) stubOnly.delete(r.entry_key);
+  }
+  finding("P1", "Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`)", stubOnly.size, total,
+    `${fmt(senseStubs.length)} such senses in all. Mostly adverbs (*male*, *valde*, *fortiter*) whose meaning is printed at the end of the adjective article; their word page shows "Fin." as the definition.`);
+  table([...stubOnly].slice(0, EXAMPLES).map((key) => ({ entry_key: key, label: entries.find((e) => e.entry_key === key)?.part_of_speech, curated: curatedKeys().has(key) ? "yes" : "" })));
+
+  const verbs = entries.filter((e) => family(e.part_of_speech) === "verb");
+  // parseVerbHeader() skips balanced parentheses ("vŏco, āvi, ātum (…), 1"), so the check does too.
+  const withoutParens = (text) => {
+    let out = "";
+    let depth = 0;
+    for (const ch of text) {
+      if (ch === "(") depth += 1;
+      else if (ch === ")" && depth > 0) depth -= 1;
+      else if (depth === 0) out += ch;
+    }
+    return out;
+  };
+  const noDigit = verbs.filter((e) => !VERB.test(withoutParens((e.main_notes ?? "").trim().slice(0, 900)).slice(0, 160)));
+  finding("P1", "Verb rows whose header has no readable conjugation digit", noDigit.length, verbs.length,
+    `${fmt(noDigit.filter((e) => curatedKeys().has(e.entry_key)).length)} are curated. \`parseVerbHeader()\` needs \`<lemma>, <parts>, <1-4>\` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (\`ab-brĕvĭo, āre\`), the digit is missing, or the header was cut (see the split-header check above).`);
+  table(noDigit.slice(0, EXAMPLES).map((e) => ({ entry_key: e.entry_key, label: e.part_of_speech, header: clip(e.main_notes, 50) })));
+
+  const markedHeadwords = entries.filter((e) => /[†‡_*]/.test(e.title_orthography ?? ""));
+  finding("P3", "Headwords containing `†`, `‡`, `_` or `*`", markedHeadwords.length, total,
+    "Editorial marks and length-mark residue kept in `title_orthography` (`† moecha`); they show on word pages and break exact matching.");
+  table(markedHeadwords.slice(0, EXAMPLES).map((e) => ({ entry_key: e.entry_key, orthography: e.title_orthography })));
+
+  const oddGenitives = nouns.filter((e) => /[äëïöüÿ]|\p{Lu}{2,}/u.test(e.title_genitive ?? ""));
+  finding("P3", "Noun genitives in capitals or with diaeresis letters (`COLLEGIVS, ii`, `önis`)", oddGenitives.length, nouns.length,
+    "Inscription forms and OCR-style ö/ü for ō/ū. The declension rules fold macrons, not diaereses, so these are misread.");
+  table(oddGenitives.slice(0, EXAMPLES).map((e) => ({ entry_key: e.entry_key, orthography: e.title_orthography, genitive: e.title_genitive })));
+}
+
+// ---------------------------------------------------------------------------
 const order = { P1: 0, P2: 1, P3: 2, "—": 3 };
 const summaryLines = ["## Summary", "", "| Severity | Check | Count |", "| --- | --- | --- |"];
 for (const s of [...summary].sort((a, b) => order[a.severity] - order[b.severity])) {

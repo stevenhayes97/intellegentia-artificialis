@@ -1,10 +1,10 @@
 {
   "entry-extra-is-empty": 1,
-  "non-noun-non-verb-rows-with-no-parsed-headword": 8834,
-  "adjective-rows-with-declension-null": 460,
-  "distinct-non-canonical-part-of-speech-values": 162,
-  "rows-with-a-concatenated-non-canonical-label": 2389,
-  "rows-with-part-of-speech-null": 3559,
+  "non-noun-non-verb-rows-with-no-parsed-headword": 8768,
+  "adjective-rows-with-declension-null": 398,
+  "distinct-non-canonical-part-of-speech-values": 160,
+  "rows-with-a-concatenated-non-canonical-label": 2386,
+  "rows-with-part-of-speech-null": 3558,
   "labelled-rows-whose-header-contradicts-the-label": 7,
   "verbs-stored-as-nouns": 0,
   "nouns-with-declension-null": 374,
@@ -21,7 +21,7 @@
   "duplicate-or": 0,
   "empty-sense-text": 29,
   "entries-with-no-senses-at-all": 6708,
-  "senses-with-a-quotation-glued-to-its-citation": 49503,
+  "senses-with-a-quotation-glued-to-its-citation": 49122,
   "embedded-headwords-with-no-entry-of-their-own": 0,
   "orphan-forms": 0,
   "duplicate": 187,
@@ -36,5 +36,11 @@
   "entries-without-a-pronunciation": 24,
   "orphan-or-spurious-rows-in-pronunciations": 0,
   "pronunciations-built-from-the-bare-entry-key": 37,
-  "pronunciations-whose-accent-depends-on-an-unmarked-penult": 744
+  "pronunciations-whose-accent-depends-on-an-unmarked-penult": 744,
+  "headers-cut-at-a-bracket-with-the-rest-filed-as-sense-1": 11,
+  "main-notes-that-are-only-punctuation": 538,
+  "entries-whose-only-senses-are-cross-reference-stubs": 1600,
+  "verb-rows-whose-header-has-no-readable-conjugation-digit": 3046,
+  "headwords-containing-or": 58,
+  "noun-genitives-in-capitals-or-with-diaeresis-letters": 11
 }

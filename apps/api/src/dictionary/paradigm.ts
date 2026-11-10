@@ -77,7 +77,7 @@ export function parseVerbHeader(notes: string | null, key: string): VerbHeader |
   const masked = maskLemmaParenthesis(loose, lemma);
   const head = masked.loose.split("(")[0] ?? loose;
   const match = /,\s*([1-4])(?=\s*(?:,|$))/.exec(head);
-  if (!match || match.index === undefined) return null;
+  if (!match || match.index === undefined) return parseVerbHeaderPastParentheses(trimmed, lemma);
 
   const looseEnd = match.index + match[0].length;
   const origin = indexAt(looseEnd - 1);
@@ -99,6 +99,72 @@ export function parseVerbHeader(notes: string | null, key: string): VerbHeader |
     lemma,
     presentHasAlternate: first.includes(" or "),
   };
+}
+
+/**
+ * Fallback for headers whose digit comes after a parenthesis that is not right
+ * after the lemma: `vŏco, āvi, ātum (inf. vocarier, Plaut. …), 1, v. a.` or
+ * `dūco, xi, ctum (imp. duc; …), 3`. Every balanced parenthesis is skipped, and
+ * the digit must follow the lemma within four short principal parts, so
+ * citation numbers later in the article are never read as the conjugation.
+ * The skipped parentheses are left out of the clause.
+ */
+function parseVerbHeaderPastParentheses(trimmed: string, lemma: string): VerbHeader | null {
+  const { loose, indexAt } = loosen(trimmed, 900);
+  if (!loose.startsWith(lemma)) return null;
+
+  // Loose indices kept once balanced parentheses are removed; stop at one that never closes.
+  const kept: number[] = [];
+  const spans: Array<[number, number]> = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < loose.length; i += 1) {
+    const ch = loose[i];
+    if (ch === "(") {
+      if (depth === 0) start = i;
+      depth += 1;
+    } else if (ch === ")" && depth > 0) {
+      depth -= 1;
+      if (depth === 0) spans.push([start, i + 1]);
+    } else if (depth === 0) {
+      kept.push(i);
+    }
+  }
+  // Text inside a parenthesis that never closes is not kept either.
+  if (!spans.length) return null;
+  const compact = kept.map((i) => loose[i]).join("");
+
+  const part = String.raw`[^,.;:()\[\]]{1,30}`;
+  const match = new RegExp(String.raw`^${escapeRegExp(lemma)}\s*(?:,${part}){0,4}?,\s*([1-4])(?=\s*(?:,|$))`).exec(compact);
+  if (!match) return null;
+
+  const digitLoose = kept[match[0].length - 1];
+  const origin = indexAt(digitLoose);
+  if (origin == null) return null;
+
+  let clause = "";
+  let from = 0;
+  for (const [a, b] of spans) {
+    const spanStart = indexAt(a);
+    const spanEnd = indexAt(b) ?? trimmed.length;
+    if (spanStart == null || spanStart > origin) break;
+    clause += trimmed.slice(from, spanStart);
+    from = spanEnd;
+  }
+  clause += trimmed.slice(from, origin + 1);
+  clause = clause.replace(/\s+,/g, ",").replace(/\s{2,}/g, " ").trim();
+
+  const first = compact.slice(0, compact.indexOf(","));
+  return {
+    clause,
+    conjugation: Number(match[1]),
+    lemma,
+    presentHasAlternate: first.includes(" or "),
+  };
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 /**

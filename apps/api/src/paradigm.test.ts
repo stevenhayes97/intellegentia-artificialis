@@ -120,3 +120,22 @@ describe("parseVerbHeader with a parenthesis after the lemma", () => {
     assert.equal(header?.clause, "bālo, āvi, ātum, 1");
   });
 });
+
+describe("parseVerbHeader with a parenthesis before the digit", () => {
+  it("reads the digit after a parenthesis among the principal parts", () => {
+    const header = parseVerbHeader("vŏco, āvi, ātum (inf. vocarier, Plaut. Capt. 5, 4, 27), 1,  and n.", "voco");
+    assert.equal(header?.conjugation, 1);
+    assert.equal(header?.clause, "vŏco, āvi, ātum, 1");
+    assert.equal(conjugationTable(header)?.rows[0]?.cells[0], "voco");
+  });
+
+  it("skips nested parentheses and parts between them", () => {
+    const header = parseVerbHeader("rŭo, ŭi, ŭtum (ruiturus, a, um, Ov. M. 4, 459 (al. ruit)), 3, v. n.", "ruo");
+    assert.equal(header?.conjugation, 3);
+    assert.equal(header?.clause, "rŭo, ŭi, ŭtum, 3");
+  });
+
+  it("does not read citation numbers after the principal parts", () => {
+    assert.equal(parseVerbHeader("porto, āvi, ātum (al. 4), root por-; v. Cic. Fam. 1, 2, 3", "porto"), null);
+  });
+});
