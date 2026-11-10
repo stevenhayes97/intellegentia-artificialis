@@ -725,7 +725,15 @@ export async function generateSentences(input: GenerateInput, tutorSessionId?: s
       return mergeGeneratedPassage(sentences);
     }
     logSentenceGenerateError("generate.dictionary_validation_failed", "Generated Latin failed dictionary checks.", {
-      details: { attempt, issueCount: issues.length },
+      details: {
+        attempt,
+        issueCount: issues.length,
+        issues: issues.map((issue) => ({
+          sentenceId: issue.sentenceId,
+          field: issue.field,
+          unknownTokens: issue.unknownTokens,
+        })),
+      },
     });
     validationFeedback = formatLatinValidationFeedback(issues);
   }
