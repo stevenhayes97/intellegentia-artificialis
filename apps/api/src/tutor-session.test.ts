@@ -14,6 +14,10 @@ import {
   tutorSessionTestHooks,
   waitForTutorSessionReady,
 } from "./tutor-session.ts";
+import { magisterAuditEnabled } from "./magister-audit.ts";
+
+/** magister + auditor × generate + grade when audit is on; magister only when off. */
+const expectedWarmAgentSlots = magisterAuditEnabled() ? 4 : 2;
 
 describe("tutor session", () => {
   afterEach(() => {
@@ -75,7 +79,7 @@ describe("tutor session", () => {
 
     const { sessionId } = await createTutorSession();
     await waitForTutorSessionReady(sessionId);
-    assert.equal(tutorSessionAgentCountForTests(sessionId), 4);
+    assert.equal(tutorSessionAgentCountForTests(sessionId), expectedWarmAgentSlots);
 
     await runTutorSessionAgent(sessionId, "magister", "generate", "gen-1", { model: "m" });
     await runTutorSessionAgent(sessionId, "magister", "grade", "grade-1", { model: "m" });
@@ -154,7 +158,7 @@ describe("tutor session", () => {
 
     const promise = createTutorSession();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    assert.equal(agentsStarted, 4, "all warm slots should start before create returns");
+    assert.equal(agentsStarted, expectedWarmAgentSlots, "all warm slots should start before create returns");
     let settled = false;
     void promise.then(() => {
       settled = true;
@@ -165,6 +169,6 @@ describe("tutor session", () => {
     releaseWarm?.();
     const body = await promise;
     assert.equal(body.ready, true);
-    assert.equal(tutorSessionAgentCountForTests(body.sessionId), 4);
+    assert.equal(tutorSessionAgentCountForTests(body.sessionId), expectedWarmAgentSlots);
   });
 });
