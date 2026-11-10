@@ -16,6 +16,14 @@ describe("unknownLatinTokens", () => {
     assert.deepEqual(unknownLatinTokens("Puellax foro ambulat."), ["puellax"]);
     assert.deepEqual(unknownLatinTokens("Puella in forums ambulat."), ["forums"]);
   });
+
+  it("accepts enclitic -que on a declined noun", () => {
+    assert.deepEqual(unknownLatinTokens("Puer puellaque in horto ambulant."), []);
+  });
+
+  it("accepts enclitic -ne on a verb form", () => {
+    assert.deepEqual(unknownLatinTokens("Ambulatne puella in forum?"), []);
+  });
 });
 
 describe("validateGeneratedSentences", () => {

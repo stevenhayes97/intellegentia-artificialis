@@ -62,13 +62,10 @@ const FORM_RANK = 0;
 
 type RankedMatch = { rank: number; match: WordSuggestion };
 
-export function searchForms(
-  rawQuery: string,
+function findInflectedFormMatches(
+  form: string,
   letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
-): SuggestionList {
-  const form = normalizeSearch(rawQuery);
-  if (!form) return { ok: true, query: "", matches: [] };
-
+): WordSuggestion[] {
   const found = new Map<string, RankedMatch>();
   for (const lemma of [form, ...lemmaCandidates(form)]) {
     for (const variant of ijKeyVariants(lemma)) {
@@ -79,6 +76,35 @@ export function searchForms(
       }
     }
   }
+  return applyPrimaryGlosses(
+    [...found.values()]
+      .sort((left, right) => left.rank - right.rank || compareKeys(left.match.key, right.match.key))
+      .map((item) => item.match)
+      .slice(0, SUGGESTION_LIMIT),
+  );
+}
+
+/** True when `rawQuery` is a Lewis & Short headword or an attested inflected form (not English gloss hits). */
+export function isAttestedLatinForm(
+  rawQuery: string,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): boolean {
+  const form = normalizeSearch(rawQuery);
+  if (!form) return false;
+  return findInflectedFormMatches(form, letterform).length > 0;
+}
+
+export function searchForms(
+  rawQuery: string,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): SuggestionList {
+  const form = normalizeSearch(rawQuery);
+  if (!form) return { ok: true, query: "", matches: [] };
+
+  const found = new Map<string, RankedMatch>();
+  for (const match of findInflectedFormMatches(form, letterform)) {
+    found.set(match.key, { rank: FORM_RANK, match });
+  }
 
   const phrase = englishPhrase(rawQuery);
   if (phrase) {
@@ -88,12 +114,10 @@ export function searchForms(
     }
   }
 
-  const matches = applyPrimaryGlosses(
-    [...found.values()]
-      .sort((left, right) => left.rank - right.rank || compareKeys(left.match.key, right.match.key))
-      .map((item) => item.match)
-      .slice(0, SUGGESTION_LIMIT),
-  );
+  const matches = [...found.values()]
+    .sort((left, right) => left.rank - right.rank || compareKeys(left.match.key, right.match.key))
+    .map((item) => item.match)
+    .slice(0, SUGGESTION_LIMIT);
   return { ok: true, query: form, matches };
 }
 
