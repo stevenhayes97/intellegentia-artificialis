@@ -1,5 +1,5 @@
-import { isAttestedLatinForm } from "./dictionary/search.ts";
-import { isEncliticQueToken, tokenize } from "./lexicon.ts";
+import { isRecognizedLatinForm } from "./dictionary/form-recognizer.ts";
+import { tokenize } from "./lexicon.ts";
 import type { GenerateInput } from "./magister.ts";
 import { PASSAGE_GENERATE_CONTEXT } from "./passage.ts";
 
@@ -29,24 +29,12 @@ export function latinSurface(
   return { field: "referenceTranslation", text: sentence.referenceTranslation };
 }
 
-/** Accept enclitic particles (-que, -ne, -ve) when the stem is an attested dictionary form. */
+/** A recognized form, or one with an enclitic particle (-que, -ne, -ve) on it. */
 function isKnownLatinToken(token: string): boolean {
-  if (isAttestedLatinForm(token)) return true;
-  if (isEncliticQueToken(token)) {
-    const stem = token.slice(0, -3);
-    return stem.length >= 2 && isAttestedLatinForm(stem);
-  }
-  if (token.length > 3 && token.endsWith("ne")) {
-    const stem = token.slice(0, -2);
-    if (stem.length >= 2 && !isAttestedLatinForm(token) && isAttestedLatinForm(stem)) {
-      return true;
-    }
-  }
-  if (token.length > 3 && token.endsWith("ve") && !token.endsWith("que")) {
-    const stem = token.slice(0, -2);
-    if (stem.length >= 2 && !isAttestedLatinForm(token) && isAttestedLatinForm(stem)) {
-      return true;
-    }
+  if (isRecognizedLatinForm(token)) return true;
+  for (const enclitic of ["que", "ne", "ve"]) {
+    const stem = token.slice(0, -enclitic.length);
+    if (token.endsWith(enclitic) && stem.length >= 2 && isRecognizedLatinForm(stem)) return true;
   }
   return false;
 }
