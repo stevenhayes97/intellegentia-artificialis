@@ -4,6 +4,7 @@ import rateLimit from "express-rate-limit";
 import { tutorAccessLog } from "./access-log.ts";
 import { tutorTrace } from "./magister-log.ts";
 import { allowedWebOrigins } from "./origin.ts";
+import { requestLogDb } from "./request-log-db.ts";
 import { dailyRouter } from "./routes/daily.ts";
 import { generateRouter } from "./routes/generate.ts";
 import { gradeRouter } from "./routes/grade.ts";
@@ -46,6 +47,7 @@ export function createApp() {
     }),
   );
   app.use(tutorAccessLog());
+  app.use(requestLogDb());
   app.use(express.json());
   app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (err instanceof SyntaxError) {
