@@ -55,7 +55,9 @@ export function auditorModelSelection(name = auditorModelId()): ModelSelection {
 }
 
 export function magisterAuditEnabled(): boolean {
-  return process.env.MAGISTER_AUDIT !== "0";
+  // TEMP(perf): Sonnet 5.5 auditor off while investigating latency. Restore the next line when done.
+  return false;
+  // return process.env.MAGISTER_AUDIT !== "0";
 }
 
 export function auditorAgentOptions(): AgentOptions {

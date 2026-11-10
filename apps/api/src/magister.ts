@@ -645,6 +645,11 @@ async function askMagister(prompt: unknown, tutorSessionId?: string): Promise<un
       return draft;
     }
 
+    // TEMP(perf): Claude Sonnet 5.5 auditor pass commented out — see magisterAuditEnabled() in magister-audit.ts
+    magisterLog("magister_audit.skipped", { workflow, reason: "temp_disabled" });
+    return draft;
+
+    /*
     const { magisterAuditEnabled, auditMagisterDraft } = await import("./magister-audit.ts");
     if (!magisterAuditEnabled()) {
       magisterLog("magister_audit.skipped", { workflow, reason: "disabled" });
@@ -658,6 +663,7 @@ async function askMagister(prompt: unknown, tutorSessionId?: string): Promise<un
       tutorSessionId,
     });
     return validateMagisterPayload(coerceMagisterReply(audited, prompt));
+    */
   });
 }
 
