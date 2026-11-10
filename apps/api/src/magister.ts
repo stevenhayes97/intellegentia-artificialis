@@ -18,6 +18,7 @@ import {
   tutorTraceMagisterError,
 } from "./magister-log.ts";
 import { mottoForGrade, type Motto } from "./phrases";
+import { logSentenceGenerateError, logSentenceGenerateInfo } from "./sentence-generate-log.ts";
 
 export type Direction = "en-la" | "la-en";
 export type Difficulty = "beginner" | "intermediate" | "advanced";
@@ -604,6 +605,11 @@ async function askMagisterPrimary(prompt: unknown, tutorSessionId?: string): Pro
     } catch (err) {
       lastError = err instanceof Error ? err.message : String(err);
       if (agentText) lastAgentText = agentText;
+      const { agentResponse } = formatAgentResponseForLog(lastAgentText);
+      logSentenceGenerateError("magister.parse_failed", lastError, {
+        agentResponse,
+        details: { tryIndex, role: "magister" },
+      });
       tutorTraceMagisterError("magister.parse_failed", err, lastAgentText, { tryIndex, role: "magister" });
       if (process.env.MAGISTER_DEBUG === "1") {
         console.error("magister parse failed:", lastError);
@@ -616,6 +622,11 @@ async function askMagisterPrimary(prompt: unknown, tutorSessionId?: string): Pro
     }
   }
 
+  const { agentResponse } = formatAgentResponseForLog(lastAgentText);
+  logSentenceGenerateError("magister.exhausted_retries", lastError, {
+    agentResponse,
+    details: { role: "magister" },
+  });
   tutorTraceMagisterError("magister.exhausted_retries", new Error(lastError), lastAgentText, {
     role: "magister",
   });
@@ -656,6 +667,7 @@ export async function generateSentences(input: GenerateInput, tutorSessionId?: s
   let validationFeedback: string | undefined;
   let parsedAnySentences = false;
   for (let attempt = 0; attempt < GENERATE_LATIN_VALIDATION_ATTEMPTS; attempt += 1) {
+    const prompt = generatePrompt(input, { validationFeedback });
     magisterLog("generate.validation_attempt", {
       attempt,
       direction: input.direction,
@@ -663,9 +675,30 @@ export async function generateSentences(input: GenerateInput, tutorSessionId?: s
       count: input.count ?? 1,
       hasValidationFeedback: Boolean(validationFeedback),
     });
-    const raw = await askMagister(generatePrompt(input, { validationFeedback }), tutorSessionId);
+    logSentenceGenerateInfo("generate.validation_attempt", {
+      prompt,
+      details: {
+        attempt,
+        direction: input.direction,
+        difficulty: input.difficulty,
+        count: input.count ?? 1,
+        hasValidationFeedback: Boolean(validationFeedback),
+      },
+    });
+    const raw = await askMagister(prompt, tutorSessionId);
     const sentences = readGeneratedSentences(raw, input);
     if (sentences.length === 0) {
+      const { agentResponse, agentResponseChars } = formatAgentResponseForLog(JSON.stringify(raw));
+      logSentenceGenerateError("generate.no_sentences", "Generate response had no usable sentences.", {
+        agentResponse,
+        details: {
+          attempt,
+          direction: input.direction,
+          difficulty: input.difficulty,
+          agentResponseChars,
+          ...summarizeGeneratePayload(raw),
+        },
+      });
       tutorTrace("generate.no_sentences", {
         attempt,
         direction: input.direction,
@@ -680,15 +713,23 @@ export async function generateSentences(input: GenerateInput, tutorSessionId?: s
     parsedAnySentences = true;
     const issues = validateGeneratedSentences(sentences);
     if (issues.length === 0) {
+      logSentenceGenerateInfo("generate.validation_ok", {
+        details: { attempt, sentenceCount: sentences.length },
+      });
       return mergeGeneratedPassage(sentences);
     }
+    logSentenceGenerateError("generate.dictionary_validation_failed", "Generated Latin failed dictionary checks.", {
+      details: { attempt, issueCount: issues.length },
+    });
     validationFeedback = formatLatinValidationFeedback(issues);
   }
-  fail(
-    parsedAnySentences
-      ? "Generated Latin did not match the dictionary inflection tables."
-      : "Generate response was missing the sentence.",
-  );
+  const terminalMessage = parsedAnySentences
+    ? "Generated Latin did not match the dictionary inflection tables."
+    : "Generate response was missing the sentence.";
+  logSentenceGenerateError("generate.validation_exhausted", terminalMessage, {
+    details: { attempts: GENERATE_LATIN_VALIDATION_ATTEMPTS, parsedAnySentences },
+  });
+  fail(terminalMessage);
 }
 
 export type GradeInput = {
