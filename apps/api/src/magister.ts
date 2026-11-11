@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
@@ -459,7 +460,10 @@ export function generatePrompt(
     workflow: "generate",
     sourceLanguage: sourceLanguage(input.direction),
     count: input.count ?? 3,
-    context: buildGenerateContext(input, options?.validationFeedback),
+    context: buildGenerateContext(input, {
+      validationFeedback: options?.validationFeedback,
+      varietyNonce: randomBytes(4).toString("hex"),
+    }),
   };
   if (input.theme) prompt.theme = input.theme;
   prompt.difficulty = input.difficulty;
@@ -680,6 +684,8 @@ async function askMagister(prompt: unknown, tutorSessionId?: string): Promise<un
 const GENERATE_LATIN_VALIDATION_ATTEMPTS = 3;
 
 export async function generateSentences(input: GenerateInput, tutorSessionId?: string): Promise<Sentence[]> {
+  const { rotateTutorGenerateIfDirectionChanged } = await import("./tutor-session.ts");
+  rotateTutorGenerateIfDirectionChanged(tutorSessionId, sourceLanguage(input.direction));
   let validationFeedback: string | undefined;
   let parsedAnySentences = false;
   for (let attempt = 0; attempt < GENERATE_LATIN_VALIDATION_ATTEMPTS; attempt += 1) {

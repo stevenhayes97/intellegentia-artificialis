@@ -13,6 +13,12 @@ type GeneratedSentence = {
 export const GENERATE_DICTIONARY_CONTEXT =
   "Latin in every referenceTranslation (English source) or sourceText (Latin source) must use only Lewis & Short vocabulary from this app's dictionary. Every Latin word must appear as an attested inflected form of a dictionary headword (correct case, number, gender, person, tense, and mood). Do not invent words, stems, or endings that are not in the dictionary — no made-up Neo-Latin or modern calques like beginner apps sometimes use. Lewis & Short headwords that happen to be medieval or later Latin are fine when they are in the file; still prefer common classical textbook vocabulary (Wheelock / Cambridge / Ecce Romani range) over rare or modern-sounding lemmas when either works. When the student translates into Latin, the referenceTranslation must be fully grammatical Latin built from those attested forms.";
 
+export const GENERATE_THEME_CONTEXT =
+  "When theme is set, treat it as a creative brief, not a caption. Build a concrete miniature scene with people, action, and place; add at least one vivid detail that fits the theme. If the theme is long or lists several ideas, weave them into one coherent moment instead of quoting the theme verbatim, echoing its wording, or reducing it to a bare keyword stub.";
+
+export const GENERATE_VARIETY_CONTEXT =
+  "When no theme is set, choose a fresh everyday classical vignette (market, home, school, road, farm, bath, dinner, harbor, countryside, games, and the like). Each new generate request must differ clearly from your earlier sentences in this conversation: new setting, characters, and vocabulary—even when sourceLanguage flips between English and Latin. Do not paraphrase or mirror a prior exercise.";
+
 export type LatinValidationIssue = {
   sentenceId: string;
   field: "sourceText" | "referenceTranslation";
@@ -103,7 +109,12 @@ export function buildThemeGenerateContext(theme: string): string {
   return `The student requested the practice theme "${label}". Every item must clearly belong to that theme: use concrete, engaging details (people, places, actions, or objects tied to the theme), not generic sentences that could fit any topic. When count is greater than 1, the whole connected passage must express this theme throughout—same setting or narrative thread on-theme, not unrelated one-liners. On each sentence, set the optional theme field to a short label that reflects the request (you may refine wording slightly). Do not ignore the theme or substitute a different subject.`;
 }
 
-export function buildGenerateContext(input: GenerateInput, validationFeedback?: string): string {
+export type GenerateContextOptions = {
+  validationFeedback?: string;
+  varietyNonce?: string;
+};
+
+export function buildGenerateContext(input: GenerateInput, options?: GenerateContextOptions): string {
   const parts = [GENERATE_DICTIONARY_CONTEXT];
   parts.push(
     input.direction === "la-en"
@@ -115,15 +126,20 @@ export function buildGenerateContext(input: GenerateInput, validationFeedback?: 
     parts.push(PASSAGE_GENERATE_CONTEXT);
   }
   if (input.theme?.trim()) {
+    parts.push(GENERATE_THEME_CONTEXT);
     parts.push(buildThemeGenerateContext(input.theme));
+  } else {
+    parts.push(GENERATE_VARIETY_CONTEXT);
+    const nonce = options?.varietyNonce?.trim() || "vary";
+    parts.push(`Variety token (for your choices only; do not mention in output): ${nonce}.`);
   }
   if (input.vocabulary?.trim()) {
     parts.push(
       `When possible, include or build around these lemmas: ${input.vocabulary.trim()}. Still use only attested inflected forms from the dictionary.`,
     );
   }
-  if (validationFeedback?.trim()) {
-    parts.push(validationFeedback.trim());
+  if (options?.validationFeedback?.trim()) {
+    parts.push(options.validationFeedback.trim());
   }
   return parts.join(" ");
 }

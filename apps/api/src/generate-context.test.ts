@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  GENERATE_THEME_CONTEXT,
+  GENERATE_VARIETY_CONTEXT,
   buildGenerateContext,
   buildThemeGenerateContext,
   rectifyBilingualFields,
@@ -31,17 +33,27 @@ describe("buildThemeGenerateContext", () => {
 });
 
 describe("buildGenerateContext", () => {
-  it("includes theme guidance only when the request has a theme", () => {
-    const withTheme = buildGenerateContext({
+  it("asks to elaborate when a theme is set", () => {
+    const context = buildGenerateContext({
       direction: "en-la",
       difficulty: "beginner",
-      theme: "the farm",
+      theme: "a merchant haggling in the forum",
     });
-    assert.match(withTheme, /the farm/);
-    assert.match(withTheme, /practice theme/i);
+    assert.ok(context.includes(GENERATE_THEME_CONTEXT));
+    assert.match(context, /a merchant haggling in the forum/);
+    assert.match(context, /practice theme/i);
+    assert.ok(!context.includes(GENERATE_VARIETY_CONTEXT));
+  });
 
-    const withoutTheme = buildGenerateContext({ direction: "en-la", difficulty: "beginner" });
-    assert.doesNotMatch(withoutTheme, /practice theme/i);
+  it("asks for variety and a nonce when no theme is set", () => {
+    const context = buildGenerateContext(
+      { direction: "la-en", difficulty: "intermediate", count: 1 },
+      { varietyNonce: "a1b2c3d4" },
+    );
+    assert.ok(context.includes(GENERATE_VARIETY_CONTEXT));
+    assert.ok(context.includes("a1b2c3d4"));
+    assert.ok(!context.includes(GENERATE_THEME_CONTEXT));
+    assert.doesNotMatch(context, /practice theme/i);
   });
 });
 

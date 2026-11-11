@@ -399,6 +399,27 @@ describe("dictionary word API", () => {
     assert.equal(searchI.query, "eius");
   });
 
+  it("lookup returns curated glosses for a matching form", async () => {
+    const response = await fetch(`${base}/api/lookup?q=puellam`);
+    assert.equal(response.status, 200);
+    const body = (await response.json()) as {
+      ok: boolean;
+      word: { key: string; definitions: Array<{ rank: number; text: string }> } | null;
+    };
+    assert.equal(body.ok, true);
+    assert.ok(body.word);
+    assert.equal(body.word.key, "puella");
+    assert.ok(body.word.definitions.length > 0);
+  });
+
+  it("lookup returns null when there is no curated match", async () => {
+    const response = await fetch(`${base}/api/lookup?q=zznotaword`);
+    assert.equal(response.status, 200);
+    const body = (await response.json()) as { ok: boolean; word: unknown };
+    assert.equal(body.ok, true);
+    assert.equal(body.word, null);
+  });
+
   it("letterform=j keeps Lewis & Short J in displayed Latin", async () => {
     const classical = await getWord(base, "ejus");
     assert.equal(classical.word.headword, "eius");
