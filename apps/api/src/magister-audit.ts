@@ -2,6 +2,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions, type ModelSelection } from "@cursor/sdk";
 import { magisterLog, magisterTimed, tutorTraceMagisterError } from "./magister-log.ts";
+import { REASONING_EFFORT_SUFFIX } from "./model-selection.ts";
 import {
   coerceMagisterReply,
   extractJsonObject,
@@ -44,8 +45,6 @@ export function auditorModelId(): string {
   const fromEnv = process.env.MAGISTER_AUDITOR_MODEL?.trim();
   return fromEnv || DEFAULT_AUDITOR_MODEL;
 }
-
-const REASONING_EFFORT_SUFFIX = /^(.+)-(low|medium|high|xhigh|max)$/;
 
 /** The Cursor API rejects `claude-sonnet-5-5-medium` as an id; effort is a model parameter. */
 export function auditorModelSelection(name = auditorModelId()): ModelSelection {
