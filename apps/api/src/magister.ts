@@ -1,6 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
+import { magisterModelSelection, modelSelectionLabel } from "./model-selection.ts";
 import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt";
 import { applyLexicalFlexibility, buildGradeContext, type Grading } from "./lexicon";
 export type { Grading };
@@ -73,11 +74,6 @@ export function readGrading(value: unknown): Grading {
   throw Object.assign(new Error("grading must be literal or loose."), { status: 400 });
 }
 
-function magisterModelId(): string {
-  const fromEnv = process.env.MAGISTER_MODEL?.trim();
-  return fromEnv || "grok-4.7-fast";
-}
-
 export function magisterAgentOptions(): AgentOptions {
   const apiKey = process.env.CURSOR_API_KEY;
   if (!apiKey) {
@@ -88,7 +84,7 @@ export function magisterAgentOptions(): AgentOptions {
 
   return {
     apiKey,
-    model: { id: magisterModelId() },
+    model: magisterModelSelection(),
     tools: [],
     local: {
       cwd: tutorRoot,
@@ -174,7 +170,8 @@ function warmTarget(prompt: unknown, tutorSessionId: string | undefined): WarmTa
 }
 
 async function runMagisterAgent(message: string, warm?: WarmTarget): Promise<string> {
-  const model = magisterAgentOptions().model?.id ?? "unknown";
+  const selection = magisterAgentOptions().model ?? { id: "unknown" };
+  const model = modelSelectionLabel(selection);
   return magisterTimed("cursor_agent", { model, role: "magister", warm: Boolean(warm) }, async () => {
     if (warm) {
       const { runTutorSessionAgent } = await import("./tutor-session.ts");
