@@ -144,6 +144,7 @@ describe("dictionary word API", () => {
     const roma = await getWord(base, "Roma");
     assert.equal(roma.word.class, "noun");
     assert.equal(roma.word.partOfSpeech, "noun");
+    assert.equal(roma.word.properNameKind, "proper_noun");
     assert.equal(roma.word.principal, "Rōma, ae");
     assert.equal(roma.word.gender, "F");
 

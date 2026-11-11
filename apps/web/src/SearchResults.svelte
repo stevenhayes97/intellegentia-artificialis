@@ -89,6 +89,11 @@
                 <tr>
                   <td>
                     <a class="lemma" lang="la" href="#word/{encodeURIComponent(match.key)}">{match.headword}</a>
+                    {#if match.properNameKind === "proper_noun"}
+                      <abbr class="proper-mark" title="Proper noun">pn</abbr>
+                    {:else if match.properNameKind === "proper_adjective"}
+                      <abbr class="proper-mark" title="Proper adjective (gentilic)">pa</abbr>
+                    {/if}
                   </td>
                   <td class="def">
                     {#if match.gloss}
@@ -249,6 +254,22 @@
     max-width: 100%;
     overflow-wrap: anywhere;
     hyphens: auto;
+  }
+
+  .proper-mark {
+    margin-left: 0.35rem;
+    padding: 0.05rem 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 0.2rem;
+    font-family: var(--display);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+    color: var(--muted);
+    vertical-align: super;
+    cursor: help;
   }
 
   .def {

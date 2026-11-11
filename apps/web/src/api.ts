@@ -573,6 +573,8 @@ export async function gradeTranslation(
 
 export type WordClass = "noun" | "verb" | "adjective" | "other";
 
+export type ProperNameKind = "proper_noun" | "proper_adjective";
+
 export type WordMatch = {
   key: string;
   headword: string;
@@ -581,6 +583,7 @@ export type WordMatch = {
   gloss: string | null;
   declension: number | null;
   conjugation: number | null;
+  properNameKind: ProperNameKind | null;
 };
 
 export type WordSuggestions = {
@@ -622,6 +625,7 @@ export type WordPage = {
     declension: number | null;
     conjugation: number | null;
     gloss: string | null;
+    properNameKind: ProperNameKind | null;
   };
   pronunciation: PronunciationGuide | null;
   table: WordTable | null;
@@ -631,6 +635,13 @@ export type WordPage = {
 };
 
 const WORD_CLASSES = new Set<WordClass>(["noun", "verb", "adjective", "other"]);
+const PROPER_NAME_KINDS = new Set<ProperNameKind>(["proper_noun", "proper_adjective"]);
+
+function readProperNameKind(value: unknown): ProperNameKind | null {
+  return typeof value === "string" && PROPER_NAME_KINDS.has(value as ProperNameKind)
+    ? (value as ProperNameKind)
+    : null;
+}
 
 export async function suggestWords(query: string): Promise<WordSuggestions> {
   return readSuggestions(
@@ -706,6 +717,7 @@ function readMatch(value: unknown): WordMatch[] {
     gloss: typeof value.gloss === "string" ? value.gloss : null,
     declension: typeof value.declension === "number" ? value.declension : null,
     conjugation: typeof value.conjugation === "number" ? value.conjugation : null,
+    properNameKind: readProperNameKind(value.properNameKind),
   }];
 }
 
@@ -725,6 +737,7 @@ function readWordPage(value: unknown): WordPage | null {
       declension: typeof word.declension === "number" ? word.declension : null,
       conjugation: typeof word.conjugation === "number" ? word.conjugation : null,
       gloss: typeof word.gloss === "string" ? word.gloss : null,
+      properNameKind: readProperNameKind(word.properNameKind),
     },
     pronunciation: readPronunciation(value.pronunciation),
     table: readTable(value.table),
