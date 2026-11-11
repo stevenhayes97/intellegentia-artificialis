@@ -23,7 +23,7 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 - **api** `WEB_ORIGIN` — the web service’s public origin (`https://…`), so CORS allows the browser; comma-separate if you use more than one URL
 - **api** `REQUEST_TIMEOUT_MS` — optional HTTP socket timeout for long generate/grade calls (default `300000`, max `600000`)
 - **api** warm sessions — tutor agents live in process memory on a single API instance; keep the API service at one replica (or sticky routing) so `POST /api/tutor/session` and `X-Tutor-Session` on generate/grade hit the same pod
-- **api** `MAGISTER_MODEL` — optional primary Cursor model (default `grok-4.7`)
+- **api** `MAGISTER_MODEL` — optional primary Cursor model (default `grok-4.7-fast`)
 - **api** `MAGISTER_LOG=1` — optional verbose Magister timing on stderr (`component":"magister"`); tutor HTTP and failures always log as `"component":"tutor"` (search deploy logs for `"event":"generate.no_sentences"`, `"event":"magister.parse_failed"`, or `"event":"http.generate.failed"`)
 - **api** `MAGISTER_AUDIT=0` — skip the Sonnet auditor pass when isolating generate failures
 - **web** `API_URL` — upstream tutor API host (server-side proxy target; the browser uses same-origin `/api/…`)
