@@ -655,6 +655,58 @@ export async function searchWords(query: string): Promise<WordSuggestions> {
   );
 }
 
+export type CuratedLookup = {
+  query: string;
+  word: {
+    key: string;
+    headword: string;
+    definitions: Array<{ rank: number; text: string }>;
+  } | null;
+};
+
+function readCuratedLookup(data: unknown): CuratedLookup {
+  if (!isRecord(data) || data.ok !== true) {
+    throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
+  }
+  const query = typeof data.query === "string" ? data.query : "";
+  if (data.word === null) {
+    return { query, word: null };
+  }
+  if (!isRecord(data.word) || typeof data.word.key !== "string" || typeof data.word.headword !== "string") {
+    throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
+  }
+  const definitions = Array.isArray(data.word.definitions)
+    ? data.word.definitions.flatMap((item) => {
+        if (!isRecord(item) || typeof item.rank !== "number" || typeof item.text !== "string") return [];
+        const text = item.text.trim();
+        if (!text) return [];
+        return [{ rank: item.rank, text }];
+      })
+    : [];
+  return {
+    query,
+    word: {
+      key: data.word.key,
+      headword: data.word.headword,
+      definitions,
+    },
+  };
+}
+
+/** Lightweight dictionary lookup: curated glosses only, when the form matches. */
+export async function lookupCuratedWord(query: string): Promise<CuratedLookup> {
+  const trimmed = query.trim();
+  if (!trimmed) {
+    return { query: "", word: null };
+  }
+  const data = await getJson(withLatinLetterform(`/api/lookup?q=${encodeURIComponent(trimmed)}`));
+  const result = readCuratedLookup(data);
+  if (result.word && result.word.definitions.length === 0) {
+    return { query: result.query, word: null };
+  }
+  return result;
+}
+
 function readSuggestions(data: unknown): WordSuggestions {
   if (!isRecord(data) || !Array.isArray(data.matches)) {
     throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
