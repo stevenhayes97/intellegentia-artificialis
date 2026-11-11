@@ -75,7 +75,7 @@ export function readGrading(value: unknown): Grading {
 
 function magisterModelId(): string {
   const fromEnv = process.env.MAGISTER_MODEL?.trim();
-  return fromEnv || "grok-4.7";
+  return fromEnv || "grok-4.7-fast";
 }
 
 export function magisterAgentOptions(): AgentOptions {
