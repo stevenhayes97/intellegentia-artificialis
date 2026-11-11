@@ -95,6 +95,14 @@ export function formatLatinValidationFeedback(issues: LatinValidationIssue[]): s
   return `Regenerate every sentence. Fix the Latin so each word is an attested dictionary form with correct endings. Problems: ${parts.join("; ")}.`;
 }
 
+/** User-facing theme from the generate form; echoed in the Magister `context` string (API agent uses settingSources: []). */
+export function buildThemeGenerateContext(theme: string): string {
+  const trimmed = theme.trim();
+  if (!trimmed) return "";
+  const label = trimmed.replace(/"/g, "'");
+  return `The student requested the practice theme "${label}". Every item must clearly belong to that theme: use concrete, engaging details (people, places, actions, or objects tied to the theme), not generic sentences that could fit any topic. When count is greater than 1, the whole connected passage must express this theme throughout—same setting or narrative thread on-theme, not unrelated one-liners. On each sentence, set the optional theme field to a short label that reflects the request (you may refine wording slightly). Do not ignore the theme or substitute a different subject.`;
+}
+
 export function buildGenerateContext(input: GenerateInput, validationFeedback?: string): string {
   const parts = [GENERATE_DICTIONARY_CONTEXT];
   parts.push(
@@ -105,6 +113,9 @@ export function buildGenerateContext(input: GenerateInput, validationFeedback?: 
   const count = input.count ?? 3;
   if (count > 1) {
     parts.push(PASSAGE_GENERATE_CONTEXT);
+  }
+  if (input.theme?.trim()) {
+    parts.push(buildThemeGenerateContext(input.theme));
   }
   if (input.vocabulary?.trim()) {
     parts.push(

@@ -1,12 +1,49 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  buildGenerateContext,
+  buildThemeGenerateContext,
   rectifyBilingualFields,
   unknownLatinTokens,
   validateGeneratedSentences,
 } from "./generate-context.ts";
 import { dictionaryDb } from "./dictionary/db.ts";
 import type { Sentence } from "./magister.ts";
+
+describe("buildThemeGenerateContext", () => {
+  it("returns empty for blank theme", () => {
+    assert.equal(buildThemeGenerateContext(""), "");
+    assert.equal(buildThemeGenerateContext("   "), "");
+  });
+
+  it("embeds the theme and asks for engaging on-theme sentences", () => {
+    const text = buildThemeGenerateContext("daily life in the forum");
+    assert.match(text, /daily life in the forum/);
+    assert.match(text, /engaging/i);
+    assert.match(text, /Do not ignore the theme/);
+  });
+
+  it("escapes double quotes in the theme", () => {
+    const text = buildThemeGenerateContext('life "in" Rome');
+    assert.match(text, /life 'in' Rome/);
+    assert.doesNotMatch(text, /life "in" Rome/);
+  });
+});
+
+describe("buildGenerateContext", () => {
+  it("includes theme guidance only when the request has a theme", () => {
+    const withTheme = buildGenerateContext({
+      direction: "en-la",
+      difficulty: "beginner",
+      theme: "the farm",
+    });
+    assert.match(withTheme, /the farm/);
+    assert.match(withTheme, /practice theme/i);
+
+    const withoutTheme = buildGenerateContext({ direction: "en-la", difficulty: "beginner" });
+    assert.doesNotMatch(withoutTheme, /practice theme/i);
+  });
+});
 
 describe("unknownLatinTokens", () => {
   it("accepts attested inflected forms", () => {

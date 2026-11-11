@@ -104,6 +104,8 @@ describe("generate prompt", () => {
     assert.equal(typeof prompt.context, "string");
     assert.ok(String(prompt.context).includes(GENERATE_DICTIONARY_CONTEXT));
     assert.ok(String(prompt.context).includes("agricola"));
+    assert.ok(String(prompt.context).includes("the farm"));
+    assert.match(String(prompt.context), /practice theme/i);
   });
 
   it("leaves theme off when the request has none", () => {
@@ -111,6 +113,7 @@ describe("generate prompt", () => {
     assert.equal("theme" in prompt, false);
     assert.equal(prompt.sourceLanguage, "en");
     assert.equal(prompt.count, 1);
+    assert.doesNotMatch(String(prompt.context), /practice theme/i);
   });
 
   it("asks for a connected passage when count is greater than 1", () => {

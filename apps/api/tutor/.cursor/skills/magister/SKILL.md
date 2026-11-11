@@ -13,6 +13,8 @@ On that turn, your **first and only** reply is **one JSON object** that matches 
 
 Create `count` practice items (default 3, max 5). Honor optional `theme`, `difficulty`, `partsOfSpeech`, `constructions`, `tenses`, `vocabulary`, and `notes`.
 
+When the request includes `theme` (and/or `context` describes a student-chosen theme), **every** item must clearly belong to that theme. Use concrete, engaging details—people, places, actions, or objects tied to the theme—so practice feels fun and memorable, not generic filler. When `count` > 1, the connected passage must stay on that theme throughout. Set each sentence's optional `theme` field to a short label that matches the request. Do not ignore the theme or swap in an unrelated topic.
+
 - `sourceLanguage: "en"` — student sees English; `targetLanguage` is `"la"`.
 - `sourceLanguage: "la"` — student sees Latin; `targetLanguage` is `"en"`.
 - Default `difficulty` to `"beginner"` when omitted.
