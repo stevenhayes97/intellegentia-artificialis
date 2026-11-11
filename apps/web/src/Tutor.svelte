@@ -4,8 +4,10 @@
   import {
     generateSentences,
     gradeTranslation,
+    lookupCuratedWord,
     openTutorSession,
     practiceRequest,
+    type CuratedLookup,
     type TutorSessionHandle,
     type Difficulty,
     type Direction,
@@ -80,6 +82,10 @@
   let tutorSession = $state<TutorSessionHandle | null>(null);
   let tutorUnmounted = false;
   let tutorSessionOpen: Promise<TutorSessionHandle | null> | null = null;
+  let lookupQuery = $state("");
+  let lookupBusy = $state(false);
+  let lookupResult = $state<CuratedLookup | null>(null);
+  let lookupError = $state("");
 
   function startTutorSession(): Promise<TutorSessionHandle | null> {
     if (!tutorSessionOpen) {
@@ -142,6 +148,32 @@
     return "Translate the passage, then grade it.";
   }
 
+  function resetWordLookup(): void {
+    lookupQuery = "";
+    lookupResult = null;
+    lookupError = "";
+    lookupBusy = false;
+  }
+
+  async function submitWordLookup(event?: SubmitEvent) {
+    event?.preventDefault();
+    lookupError = "";
+    const query = lookupQuery.trim();
+    if (!query) {
+      lookupResult = null;
+      return;
+    }
+    lookupBusy = true;
+    try {
+      lookupResult = await lookupCuratedWord(query);
+    } catch (err) {
+      lookupResult = null;
+      lookupError = err instanceof Error ? err.message : "Could not look up that word.";
+    } finally {
+      lookupBusy = false;
+    }
+  }
+
   async function requestSentence(event: SubmitEvent) {
     event.preventDefault();
     error = "";
@@ -166,6 +198,7 @@
     }
 
     batch = null;
+    resetWordLookup();
     busy = true;
     status = request.count !== undefined && request.count > 1 ? "Asking for sentences…" : "Asking for a sentence…";
     await tick();
@@ -457,6 +490,46 @@
         </ul>
       </details>
     {/if}
+
+    <section class="word-lookup" aria-label="Word lookup">
+      <h2 class="word-lookup-title">Word lookup</h2>
+      <form class="word-lookup-form" onsubmit={submitWordLookup}>
+        <label class="visually-hidden" for="word-lookup">Latin or English word</label>
+        <input
+          id="word-lookup"
+          type="text"
+          bind:value={lookupQuery}
+          disabled={lookupBusy}
+          maxlength="80"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck={false}
+          lang={item.sentence.sourceLanguage === "la" ? "la" : "en"}
+          placeholder={item.sentence.sourceLanguage === "la"
+            ? "Type a word from the sentence"
+            : "Type an English word from the sentence"}
+        />
+        <button type="submit" class="secondary" disabled={lookupBusy || lookupQuery.trim().length === 0}>
+          {lookupBusy ? "Looking…" : "Look up"}
+        </button>
+      </form>
+      {#if lookupError}
+        <p class="word-lookup-note error">{lookupError}</p>
+      {:else if lookupResult?.word}
+        <div class="word-lookup-result">
+          <p class="word-lookup-head">
+            <a lang="la" href={`#word/${encodeURIComponent(lookupResult.word.key)}`}>{lookupResult.word.headword}</a>
+          </p>
+          <ul>
+            {#each lookupResult.word.definitions as def (def.rank)}
+              <li>{def.text}</li>
+            {/each}
+          </ul>
+        </div>
+      {:else if lookupResult && lookupQuery.trim().length > 0 && !lookupBusy}
+        <p class="word-lookup-note">No custom definition for that word.</p>
+      {/if}
+    </section>
 
     {#if !item.submitted}
       <p class="fortune" lang="la">Bonam Fortunam!</p>
@@ -927,5 +1000,75 @@
   ul {
     margin: 0.4rem 0 0;
     padding-left: 1.2rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .word-lookup {
+    margin: 0.75rem 0 1rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+  }
+
+  .word-lookup-title {
+    margin: 0 0 0.65rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .word-lookup-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+
+  .word-lookup-form input {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  .word-lookup-form button {
+    flex: 0 0 auto;
+  }
+
+  .word-lookup-head {
+    margin: 0.75rem 0 0.35rem;
+    font-family: var(--display);
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+  }
+
+  .word-lookup-head a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .word-lookup-head a:hover {
+    text-decoration: underline;
+  }
+
+  .word-lookup-note {
+    margin: 0.65rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .word-lookup-result ul {
+    margin: 0.25rem 0 0;
+    color: var(--ink);
   }
 </style>
