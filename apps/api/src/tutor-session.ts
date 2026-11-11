@@ -33,6 +33,9 @@ const WORKFLOWS: TutorSessionWorkflow[] = ["generate", "grade"];
 
 const sessions = new Map<string, TutorSession>();
 
+/** Prior generate sourceLanguage per session (warm chat otherwise reuses the last scene). */
+const lastGenerateSourceLanguage = new Map<string, "en" | "la">();
+
 /** Test hook: replace agent creation during warm-up. */
 export const tutorSessionTestHooks: {
   createAgent?: (role: TutorSessionAgentRole) => Promise<SDKAgent>;
@@ -173,6 +176,7 @@ export function closeTutorSession(sessionId: string): boolean {
   const session = sessions.get(sessionId);
   if (!session) return false;
   sessions.delete(sessionId);
+  lastGenerateSourceLanguage.delete(sessionId);
   if (session.idleTimer) clearTimeout(session.idleTimer);
   for (const slot of session.slots.values()) slot.agent.close();
   session.slots.clear();
@@ -188,11 +192,28 @@ export function discardTutorSessionAgent(
   sessionId: string | undefined,
   role: TutorSessionAgentRole,
   workflow: TutorSessionWorkflow,
+  reason = "bad_reply",
 ): void {
   if (!sessionId) return;
   const session = sessions.get(sessionId);
   if (!session) return;
-  dropSlot(session, slotKey(role, workflow), "bad_reply");
+  dropSlot(session, slotKey(role, workflow), reason);
+}
+
+/**
+ * Warm generate agents remember prior exercises; swapping English↔Latin without a new
+ * theme otherwise yields near-duplicate scenes. Rotate the agent when direction flips.
+ */
+export function rotateTutorGenerateIfDirectionChanged(
+  sessionId: string | undefined,
+  sourceLanguage: "en" | "la",
+): void {
+  if (!sessionId) return;
+  const previous = lastGenerateSourceLanguage.get(sessionId);
+  if (previous && previous !== sourceLanguage) {
+    discardTutorSessionAgent(sessionId, "magister", "generate", "direction_changed");
+  }
+  lastGenerateSourceLanguage.set(sessionId, sourceLanguage);
 }
 
 /** Returns agent text, or `null` when no warm agent is available and callers should use `Agent.prompt`. */

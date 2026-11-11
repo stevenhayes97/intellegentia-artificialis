@@ -7,6 +7,7 @@ import {
   createTutorSession,
   discardTutorSessionAgent,
   readTutorSessionHeader,
+  rotateTutorGenerateIfDirectionChanged,
   runTutorSessionAgent,
   touchTutorSession,
   tutorSessionAgentCountForTests,
@@ -129,6 +130,38 @@ describe("tutor session", () => {
     touchTutorSession(sessionId);
     mock.timers.tick(TUTOR_SESSION_IDLE_MS - 1000);
     assert.equal(tutorSessionCountForTests(), 1, "a touch restarts the idle window");
+  });
+
+  it("drops the warm generate agent when source language flips", async () => {
+    process.env.CURSOR_API_KEY = "test-key";
+    const created: Array<{ role: string; closed: boolean }> = [];
+    tutorSessionTestHooks.createAgent = async (role) => {
+      const record = { role, closed: false };
+      created.push(record);
+      return {
+        agentId: `fake-${created.length}`,
+        model: undefined,
+        async send() {
+          return { wait: async () => ({ id: "run", status: "finished", result: "{}" }) };
+        },
+        close() {
+          record.closed = true;
+        },
+      } as unknown as SDKAgent;
+    };
+
+    const { sessionId } = await createTutorSession();
+    await waitForTutorSessionReady(sessionId);
+    await runTutorSessionAgent(sessionId, "magister", "generate", "gen-en", { model: "m" });
+
+    rotateTutorGenerateIfDirectionChanged(sessionId, "en");
+    const generateAgentsBefore = created.filter((c) => c.role === "magister");
+    assert.equal(generateAgentsBefore.filter((c) => c.closed).length, 0);
+
+    rotateTutorGenerateIfDirectionChanged(sessionId, "la");
+    assert.equal(generateAgentsBefore.filter((c) => c.closed).length, 1);
+    await runTutorSessionAgent(sessionId, "magister", "generate", "gen-la", { model: "m" });
+    assert.equal(created.filter((c) => c.role === "magister").length, 3);
   });
 
   it("readTutorSessionHeader trims the header value", () => {

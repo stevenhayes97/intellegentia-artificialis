@@ -1,12 +1,37 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  GENERATE_THEME_CONTEXT,
+  GENERATE_VARIETY_CONTEXT,
+  buildGenerateContext,
   rectifyBilingualFields,
   unknownLatinTokens,
   validateGeneratedSentences,
 } from "./generate-context.ts";
 import { dictionaryDb } from "./dictionary/db.ts";
 import type { Sentence } from "./magister.ts";
+
+describe("buildGenerateContext", () => {
+  it("asks to elaborate when a theme is set", () => {
+    const context = buildGenerateContext({
+      direction: "en-la",
+      difficulty: "beginner",
+      theme: "a merchant haggling in the forum",
+    });
+    assert.ok(context.includes(GENERATE_THEME_CONTEXT));
+    assert.ok(!context.includes(GENERATE_VARIETY_CONTEXT));
+  });
+
+  it("asks for variety and a nonce when no theme is set", () => {
+    const context = buildGenerateContext(
+      { direction: "la-en", difficulty: "intermediate", count: 1 },
+      { varietyNonce: "a1b2c3d4" },
+    );
+    assert.ok(context.includes(GENERATE_VARIETY_CONTEXT));
+    assert.ok(context.includes("a1b2c3d4"));
+    assert.ok(!context.includes(GENERATE_THEME_CONTEXT));
+  });
+});
 
 describe("unknownLatinTokens", () => {
   it("accepts attested inflected forms", () => {
