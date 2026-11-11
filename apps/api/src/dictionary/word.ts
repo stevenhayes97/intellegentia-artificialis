@@ -10,6 +10,7 @@ import {
 import { displayMarkedParadigmTable } from "./marked-latin.ts";
 import { paradigmTableFromEntry } from "./paradigm-lookup.ts";
 import { partOfSpeechLabel } from "./part-of-speech.ts";
+import { properNameKind, type ProperNameKind } from "./proper-name.ts";
 import {
   classifyPart,
   conjugationTable,
@@ -49,6 +50,7 @@ export type WordDetail = {
     declension: number | null;
     conjugation: number | null;
     gloss: string | null;
+    properNameKind: ProperNameKind | null;
   };
   pronunciation: PronunciationGuide | null;
   table: ParadigmTable | null;
@@ -115,6 +117,7 @@ export function loadWord(
   if (!entry) return null;
 
   const className = classifyPart(entry.part_of_speech);
+  const nameKind = properNameKind(entry.entry_key, className);
   const orthography = blankToNull(entry.title_orthography);
   const genitive = blankToNull(entry.title_genitive);
   const header = className === "verb" ? parseVerbHeader(entry.main_notes, entry.entry_key) : null;
@@ -160,6 +163,7 @@ export function loadWord(
       declension: asInt(entry.declension),
       conjugation: header?.conjugation ?? null,
       gloss,
+      properNameKind: nameKind,
     },
     pronunciation: loadPronunciation(entry.entry_key, letterform),
     table: displayMarkedParadigmTable(

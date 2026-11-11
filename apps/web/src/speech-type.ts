@@ -1,4 +1,4 @@
-import type { WordClass, WordMatch } from "./api";
+import type { ProperNameKind, WordClass, WordMatch } from "./api";
 import { formatRomanNumeral, normalizeRomanDisplay } from "./roman.ts";
 
 export {
@@ -27,8 +27,15 @@ export function formatDeclensionLabel(label: string): string {
   return normalizeRomanDisplay(label.trim());
 }
 
+export function properNameSpeechLabel(kind: ProperNameKind): string {
+  return kind === "proper_noun" ? "proper noun" : "proper adjective";
+}
+
 /** Part of speech word, e.g. "noun", "adverb", "participial adjective"; null when unknown. */
-export function speechLabel(word: Pick<WordMatch, "class" | "partOfSpeech">): string | null {
+export function speechLabel(
+  word: Pick<WordMatch, "class" | "partOfSpeech" | "properNameKind">,
+): string | null {
+  if (word.properNameKind) return properNameSpeechLabel(word.properNameKind);
   const label = word.partOfSpeech?.trim();
   if (label) return label;
   return word.class === "other" ? null : word.class;

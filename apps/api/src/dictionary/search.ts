@@ -18,6 +18,7 @@ import {
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import { partOfSpeechLabel } from "./part-of-speech.ts";
+import { properNameKind } from "./proper-name.ts";
 import { SUGGESTION_LIMIT, type SuggestionList, type WordSuggestion } from "./suggest.ts";
 
 const byLemma = dictionaryDb.prepare(`
@@ -144,14 +145,16 @@ function producesForm(row: EntryRow, form: string): boolean {
 function toMatch(row: EntryRow, letterform: LatinLetterform): WordSuggestion {
   const partOfSpeech = row.part_of_speech?.trim() || null;
   const numbers = paradigmNumbers(row);
+  const className = classifyPart(partOfSpeech);
   return {
     key: row.entry_key,
     headword: displayHeadword(row.entry_key, row.title_orthography, letterform),
     partOfSpeech: partOfSpeechLabel(row),
-    class: classifyPart(partOfSpeech),
+    class: className,
     gloss: row.gloss?.trim() || null,
     declension: numbers.declension,
     conjugation: numbers.conjugation,
+    properNameKind: properNameKind(row.entry_key, className),
   };
 }
 

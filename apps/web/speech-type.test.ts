@@ -13,6 +13,7 @@ function match(partial: Partial<WordMatch> & Pick<WordMatch, "key" | "headword" 
     gloss: null,
     declension: null,
     conjugation: null,
+    properNameKind: null,
     ...partial,
   };
 }
@@ -38,6 +39,21 @@ describe("formatConjugationRoman", () => {
 });
 
 describe("formatSpeechType", () => {
+  it("labels capitalized names as proper nouns with declension", () => {
+    assert.equal(
+      formatSpeechType(
+        match({
+          key: "Roma",
+          headword: "Roma",
+          class: "noun",
+          declension: 1,
+          properNameKind: "proper_noun",
+        }),
+      ),
+      "proper noun (I)",
+    );
+  });
+
   it("adds declension in Roman numerals for nouns", () => {
     assert.equal(
       formatSpeechType(match({ key: "puella", headword: "puella", class: "noun", declension: 1 })),

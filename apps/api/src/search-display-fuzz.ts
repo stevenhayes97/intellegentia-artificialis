@@ -162,6 +162,7 @@ function assertWordBundleDisplay(query: string, key: string, detail: DisplayBund
     gloss: w.gloss,
     declension: w.declension,
     conjugation: w.conjugation,
+    properNameKind: w.properNameKind,
   };
   const matchFail = assertMatchDisplay(asMatch, query, key, stage);
   if (matchFail) return matchFail;
@@ -299,6 +300,7 @@ function runDirectQuery(query: string, key: string, failures: Failure[]): { matc
       gloss: match.gloss,
       declension: match.declension,
       conjugation: match.conjugation,
+      properNameKind: match.properNameKind,
     };
     const fail = assertMatchDisplay(asMatch, query, key, "direct_search_match");
     if (fail) failures.push(fail);
