@@ -21,7 +21,8 @@
       "default": 3
     },
     "theme": {
-      "type": "string"
+      "type": "string",
+      "description": "Student-chosen subject; every generated sentence must express this theme with concrete, engaging detail."
     },
     "difficulty": {
       "type": "string",

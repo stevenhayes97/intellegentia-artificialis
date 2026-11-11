@@ -4,12 +4,33 @@ import {
   GENERATE_THEME_CONTEXT,
   GENERATE_VARIETY_CONTEXT,
   buildGenerateContext,
+  buildThemeGenerateContext,
   rectifyBilingualFields,
   unknownLatinTokens,
   validateGeneratedSentences,
 } from "./generate-context.ts";
 import { dictionaryDb } from "./dictionary/db.ts";
 import type { Sentence } from "./magister.ts";
+
+describe("buildThemeGenerateContext", () => {
+  it("returns empty for blank theme", () => {
+    assert.equal(buildThemeGenerateContext(""), "");
+    assert.equal(buildThemeGenerateContext("   "), "");
+  });
+
+  it("embeds the theme and asks for engaging on-theme sentences", () => {
+    const text = buildThemeGenerateContext("daily life in the forum");
+    assert.match(text, /daily life in the forum/);
+    assert.match(text, /engaging/i);
+    assert.match(text, /Do not ignore the theme/);
+  });
+
+  it("escapes double quotes in the theme", () => {
+    const text = buildThemeGenerateContext('life "in" Rome');
+    assert.match(text, /life 'in' Rome/);
+    assert.doesNotMatch(text, /life "in" Rome/);
+  });
+});
 
 describe("buildGenerateContext", () => {
   it("asks to elaborate when a theme is set", () => {
@@ -19,6 +40,8 @@ describe("buildGenerateContext", () => {
       theme: "a merchant haggling in the forum",
     });
     assert.ok(context.includes(GENERATE_THEME_CONTEXT));
+    assert.match(context, /a merchant haggling in the forum/);
+    assert.match(context, /practice theme/i);
     assert.ok(!context.includes(GENERATE_VARIETY_CONTEXT));
   });
 
@@ -30,6 +53,7 @@ describe("buildGenerateContext", () => {
     assert.ok(context.includes(GENERATE_VARIETY_CONTEXT));
     assert.ok(context.includes("a1b2c3d4"));
     assert.ok(!context.includes(GENERATE_THEME_CONTEXT));
+    assert.doesNotMatch(context, /practice theme/i);
   });
 });
 

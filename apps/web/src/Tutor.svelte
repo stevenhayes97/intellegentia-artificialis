@@ -349,7 +349,7 @@
         placeholder="daily life in the forum"
         aria-describedby="theme-hint"
       />
-      <p class="hint" id="theme-hint">Optional. Leave this blank and Magister chooses the subject.</p>
+      <p class="hint" id="theme-hint">Optional. When you add a theme, every sentence will follow it—leave blank and Magister chooses the subject.</p>
     </div>
 
     <div class="field">
