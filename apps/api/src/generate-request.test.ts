@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { parseGenerateBody } from "./generate-request.ts";
-import { GENERATE_DICTIONARY_CONTEXT, GENERATE_THEME_CONTEXT } from "./generate-context.ts";
+import {
+  GENERATE_DICTIONARY_CONTEXT,
+  GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT,
+  GENERATE_THEME_CONTEXT,
+} from "./generate-context.ts";
 import { PASSAGE_GENERATE_CONTEXT } from "./passage.ts";
 import { generatePrompt, readGeneratedSentences } from "./magister.ts";
 
@@ -116,6 +120,7 @@ describe("generate prompt", () => {
     assert.equal(prompt.count, 1);
     assert.doesNotMatch(String(prompt.context), /practice theme/i);
     assert.match(String(prompt.context), /Variety token/);
+    assert.ok(String(prompt.context).includes(GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT));
   });
 
   it("asks for a connected passage when count is greater than 1", () => {
