@@ -249,6 +249,64 @@ export type CreateGradeReportIssueResult =
   | { ok: true; issueUrl: string; issueNumber: number }
   | { ok: false; code: "not_configured" | "github_failed"; message: string };
 
+const GRADE_REPORT_LABEL_DESCRIPTION = "Grading dispute or tutor feedback from the Sentences UI";
+const GRADE_REPORT_LABEL_COLOR = "FBCA04";
+
+function githubApiHeaders(token: string): Record<string, string> {
+  return {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "intellegentia-artificialis-grade-report",
+  };
+}
+
+/** Creates `tutor-grading` when missing; idempotent if the label already exists. */
+export async function ensureGradeReportLabel(options: {
+  repo: string;
+  token: string;
+  fetchImpl?: typeof fetch;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const [owner, repo] = options.repo.split("/");
+  if (!owner || !repo) {
+    return { ok: false, message: "Invalid GitHub repository slug." };
+  }
+
+  const getRes = await fetchImpl(
+    `https://api.github.com/repos/${owner}/${repo}/labels/${encodeURIComponent(GRADE_REPORT_LABEL)}`,
+    {
+      method: "GET",
+      headers: githubApiHeaders(options.token),
+    },
+  );
+  if (getRes.ok) {
+    return { ok: true };
+  }
+  if (getRes.status !== 404) {
+    const text = await getRes.text();
+    return { ok: false, message: `GitHub returned ${getRes.status} checking label: ${text.slice(0, 200)}` };
+  }
+
+  const createRes = await fetchImpl(`https://api.github.com/repos/${owner}/${repo}/labels`, {
+    method: "POST",
+    headers: githubApiHeaders(options.token),
+    body: JSON.stringify({
+      name: GRADE_REPORT_LABEL,
+      description: GRADE_REPORT_LABEL_DESCRIPTION,
+      color: GRADE_REPORT_LABEL_COLOR,
+    }),
+  });
+
+  if (createRes.status === 201 || createRes.status === 422) {
+    return { ok: true };
+  }
+
+  const text = await createRes.text();
+  return { ok: false, message: `GitHub returned ${createRes.status} creating label: ${text.slice(0, 200)}` };
+}
+
 export async function createGradeReportIssue(
   input: GradeReportInput,
   options: {
@@ -263,15 +321,14 @@ export async function createGradeReportIssue(
     return { ok: false, code: "github_failed", message: "Invalid GitHub repository slug." };
   }
 
+  const labelReady = await ensureGradeReportLabel(options);
+  if (!labelReady.ok) {
+    return { ok: false, code: "github_failed", message: labelReady.message };
+  }
+
   const res = await fetchImpl(`https://api.github.com/repos/${owner}/${repo}/issues`, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${options.token}`,
-      Accept: "application/vnd.github+json",
-      "Content-Type": "application/json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "intellegentia-artificialis-grade-report",
-    },
+    headers: githubApiHeaders(options.token),
     body: JSON.stringify({
       title: gradeReportTitle(input),
       body: gradeReportBody(input),

@@ -29,6 +29,7 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 - **api** `MAGISTER_AUDIT=0` — skip the Sonnet auditor pass when isolating generate failures
 - **api** `GRADE_REPORT_GITHUB_TOKEN` — fine-scoped token with `issues: write` on this repo so Sentences can file `tutor-grading` disputes via `POST /api/grade-report` (falls back to a pre-filled GitHub draft in the browser when unset)
 - **api** `GRADE_REPORT_GITHUB_REPO` — optional `owner/repo` override (default `stevenhayes97/intellegentia-artificialis`)
+- **label** `tutor-grading` — create once with `npm run labels:tutor-grading` (same token env as above), or let the API create it on the first filed dispute after the label-bootstrap deploy
 - **web** `API_URL` — upstream tutor API host (server-side proxy target; the browser uses same-origin `/api/…`)
 - **web** deploy logs — search `"component":"tutor-web"` for `proxy.in`, `proxy.failed`, and `client.report` when the UI shows a generic tutor error
 
