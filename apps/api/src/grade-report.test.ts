@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   createGradeReportIssue,
+  ensureGradeReportLabel,
   gradeReportBody,
   gradeReportTitle,
   readGradeReportBody,
@@ -80,14 +81,65 @@ describe("grade-report", () => {
     );
   });
 
+  it("ensures the tutor-grading label before creating an issue", async () => {
+    const calls: string[] = [];
+    const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
+      const target = String(url);
+      const method = init?.method ?? "GET";
+      calls.push(`${method} ${target}`);
+      if (target.includes("/labels/") && method === "GET") {
+        return new Response("Not Found", { status: 404 });
+      }
+      if (target.endsWith("/labels") && method === "POST") {
+        return new Response(JSON.stringify({ name: "tutor-grading" }), { status: 201 });
+      }
+      if (target.endsWith("/issues") && method === "POST") {
+        return new Response(JSON.stringify({ html_url: "https://github.com/o/r/issues/42", number: 42 }), {
+          status: 201,
+        });
+      }
+      return new Response("unexpected", { status: 500 });
+    }) as typeof fetch;
+
+    const result = await createGradeReportIssue(sampleInput, {
+      repo: "o/r",
+      token: "ghs_test",
+      fetchImpl,
+    });
+
+    assert.equal(result.ok, true);
+    assert.ok(calls.some((c) => c.includes("/labels/") && c.startsWith("GET ")));
+    assert.ok(calls.some((c) => c.includes("/labels") && c.startsWith("POST ") && !c.includes("/labels/")));
+  });
+
+  it("ensureGradeReportLabel is idempotent when the label exists", async () => {
+    const fetchImpl = (async (url: string | URL | Request) => {
+      if (String(url).includes("/labels/tutor-grading")) {
+        return new Response(JSON.stringify({ name: "tutor-grading" }), { status: 200 });
+      }
+      return new Response("unexpected", { status: 500 });
+    }) as typeof fetch;
+
+    const result = await ensureGradeReportLabel({ repo: "o/r", token: "t", fetchImpl });
+    assert.deepEqual(result, { ok: true });
+  });
+
   it("creates a GitHub issue via fetch", async () => {
     const calls: { url: string; init?: RequestInit }[] = [];
     const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
-      calls.push({ url: String(url), init });
-      return new Response(JSON.stringify({ html_url: "https://github.com/o/r/issues/42", number: 42 }), {
-        status: 201,
-        headers: { "content-type": "application/json" },
-      });
+      const target = String(url);
+      const method = init?.method ?? "GET";
+      calls.push({ url: target, init });
+      if (target.includes("/labels/") && method === "GET") {
+        return new Response(JSON.stringify({ name: "tutor-grading" }), { status: 200 });
+      }
+      if (target.endsWith("/issues") && method === "POST") {
+        return new Response(JSON.stringify({ html_url: "https://github.com/o/r/issues/42", number: 42 }), {
+          status: 201,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Response("unexpected", { status: 500 });
     }) as typeof fetch;
 
     const result = await createGradeReportIssue(sampleInput, {
@@ -101,8 +153,9 @@ describe("grade-report", () => {
       assert.equal(result.issueNumber, 42);
       assert.equal(result.issueUrl, "https://github.com/o/r/issues/42");
     }
-    assert.equal(calls.length, 1);
-    const body = JSON.parse(String(calls[0]?.init?.body));
+    const issueCall = calls.find((c) => c.url.endsWith("/issues"));
+    assert.ok(issueCall);
+    const body = JSON.parse(String(issueCall?.init?.body));
     assert.deepEqual(body.labels, ["tutor-grading"]);
   });
 });
