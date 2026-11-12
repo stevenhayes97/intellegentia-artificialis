@@ -1,3 +1,5 @@
+import { GITHUB_REPO } from "./project.ts";
+
 export type GradeReportKind = "dispute" | "report";
 export type GradeReportDirection = "en-la" | "la-en";
 export type GradeReportDifficulty = "beginner" | "intermediate" | "advanced";
@@ -113,8 +115,6 @@ export function gradeReportMarkdown(payload: GradeReportPayload): string {
 
   return lines.join("\n");
 }
-
-const GITHUB_REPO = "stevenhayes97/intellegentia-artificialis";
 
 /** Opens GitHub issue composer when the API cannot file automatically. */
 export function gradeReportDraftUrl(payload: GradeReportPayload): string {
