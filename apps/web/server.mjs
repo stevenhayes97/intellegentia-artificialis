@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { handleApiProxy, handleClientReport, isApiPath, readProxyTimeoutMs } from "./api-proxy.mjs";
-import { readDeployInfo } from "./deploy-info.mjs";
+import { readDeployInfo } from "./deploy-info.ts";
 import { CLIENT_REPORT_PATH } from "./client-report-path.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
