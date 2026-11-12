@@ -54,6 +54,37 @@ describe("web server", () => {
     assert.deepEqual(await res.json(), { ok: true });
   });
 
+  it("GET /deploy-info", async () => {
+    await writeFile(
+      join(distDir, "build-meta.json"),
+      JSON.stringify({ builtAt: "2026-03-20T12:00:00.000Z" }) + "\n",
+    );
+    const prev = {
+      RAILWAY_ENVIRONMENT_NAME: process.env.RAILWAY_ENVIRONMENT_NAME,
+      RAILWAY_GIT_COMMIT_SHA: process.env.RAILWAY_GIT_COMMIT_SHA,
+      RAILWAY_SERVICE_NAME: process.env.RAILWAY_SERVICE_NAME,
+    };
+    process.env.RAILWAY_ENVIRONMENT_NAME = "production";
+    process.env.RAILWAY_GIT_COMMIT_SHA = "d0beb8f5c55b36df7d674d55965a23b8d54ad69b";
+    process.env.RAILWAY_SERVICE_NAME = "web";
+    try {
+      const res = await fetch(`${base}/deploy-info`);
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get("cache-control"), "no-store");
+      const body = await res.json();
+      assert.equal(body.ok, true);
+      assert.equal(body.status, "live");
+      assert.equal(body.environment, "production");
+      assert.equal(body.deployedAt, "2026-03-20T12:00:00.000Z");
+      assert.match(body.github.commitUrl, /d0beb8f5/);
+    } finally {
+      for (const [key, value] of Object.entries(prev)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+
   it("injects a same-origin API_URL for the browser", async () => {
     const res = await fetch(`${base}/config.js`);
     assert.equal(res.status, 200);

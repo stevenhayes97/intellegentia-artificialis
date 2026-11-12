@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { handleApiProxy, handleClientReport, isApiPath, readProxyTimeoutMs } from "./api-proxy.mjs";
+import { readDeployInfo } from "./deploy-info.ts";
 import { CLIENT_REPORT_PATH } from "./client-report-path.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -77,6 +78,21 @@ export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTim
     if (path === "/health") {
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
       res.end(JSON.stringify({ ok: true }));
+      return;
+    }
+
+    if (path === "/deploy-info" && (req.method === "GET" || req.method === "HEAD")) {
+      const info = await readDeployInfo(root);
+      const body = JSON.stringify(info);
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      if (req.method === "HEAD") {
+        res.end();
+        return;
+      }
+      res.end(body);
       return;
     }
 
