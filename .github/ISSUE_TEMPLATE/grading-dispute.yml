@@ -1,0 +1,59 @@
+name: Grading dispute
+description: Report a problem with a translation grade from the Sentences tutor (not a dictionary or app bug)
+title: "Grading dispute: "
+labels:
+  - tutor-grading
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template when a **grade, answer key, or feedback** from the Sentences tab looks wrong.
+        For Lewis & Short entry fixes, open a dictionary issue instead. For broken UI or API behavior, use **bug**.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Report type
+      options:
+        - Dispute grade (my translation should be accepted)
+        - Report grading issue (answer key or feedback looks wrong)
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: Source sentence
+      description: The sentence the student translated
+    validations:
+      required: true
+
+  - type: textarea
+    id: student
+    attributes:
+      label: Student translation
+    validations:
+      required: true
+
+  - type: textarea
+    id: reference
+    attributes:
+      label: Reference translation (answer key)
+    validations:
+      required: false
+
+  - type: textarea
+    id: tutor
+    attributes:
+      label: Tutor feedback and model answer
+      description: Score, verdict, feedback, corrected translation, and notes from the result panel
+    validations:
+      required: true
+
+  - type: textarea
+    id: comment
+    attributes:
+      label: Your explanation
+      description: Why you are filing this report
+    validations:
+      required: false

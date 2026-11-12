@@ -2,6 +2,7 @@
   import { onDestroy, onMount, tick } from "svelte";
   import athena from "./assets/athena-giustiniani.jpg";
   import {
+    fileGradeReport,
     generateSentences,
     gradeTranslation,
     lookupCuratedWord,
@@ -16,6 +17,7 @@
     type Sentence,
     type Verdict,
   } from "./api";
+  import { gradeReportDraftUrl, type GradeReportKind } from "./grade-report";
   import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 
   const SENTENCE_COUNT_OPTIONS = [1, 2, 3, 4, 5] as const;
@@ -86,6 +88,16 @@
   let lookupBusy = $state(false);
   let lookupResult = $state<CuratedLookup | null>(null);
   let lookupError = $state("");
+  let reportComment = $state("");
+  let reportBusy = $state(false);
+  let reportNotice = $state("");
+  let reportIssueUrl = $state("");
+
+  function resetGradeReport() {
+    reportComment = "";
+    reportNotice = "";
+    reportIssueUrl = "";
+  }
 
   function startTutorSession(): Promise<TutorSessionHandle | null> {
     if (!tutorSessionOpen) {
@@ -199,6 +211,7 @@
 
     batch = null;
     resetWordLookup();
+    resetGradeReport();
     busy = true;
     status = request.count !== undefined && request.count > 1 ? "Asking for sentences…" : "Asking for a sentence…";
     await tick();
@@ -232,6 +245,7 @@
     const current = batch?.items[0];
     if (!batch || !current || busy) return;
     error = "";
+    resetGradeReport();
     current.submitted = true;
     current.grade = null;
     busy = true;
@@ -260,6 +274,53 @@
       error = err instanceof Error ? err.message : "Could not grade the translation.";
     } finally {
       busy = false;
+    }
+  }
+
+  async function submitGradeReport(kind: GradeReportKind) {
+    const current = batch?.items[0];
+    if (!batch || !current?.grade || reportBusy || current.grade.verdict === "needs_attempt") return;
+
+    reportBusy = true;
+    reportNotice = "";
+    reportIssueUrl = "";
+
+    const payload = {
+      kind,
+      direction: batch.direction,
+      difficulty: batch.difficulty,
+      grading,
+      sourceText: current.sentence.sourceText,
+      referenceTranslation: current.sentence.referenceTranslation,
+      studentTranslation: current.translation,
+      sentenceId: current.sentence.id,
+      comment: reportComment.trim() || undefined,
+      grade: {
+        score: current.grade.score,
+        verdict: current.grade.verdict,
+        feedback: current.grade.feedback,
+        correctedTranslation: current.grade.correctedTranslation,
+        nuanceNotes: current.grade.nuanceNotes,
+        errors: current.grade.errors,
+      },
+    };
+
+    try {
+      const result = await fileGradeReport(payload);
+      if (result.ok) {
+        reportIssueUrl = result.issueUrl;
+        reportNotice = `Filed GitHub issue #${result.issueNumber}.`;
+        return;
+      }
+      if (result.code === "not_configured") {
+        const url = gradeReportDraftUrl(payload);
+        window.open(url, "_blank", "noopener,noreferrer");
+        reportNotice = "Reporting is not configured on the server; opened GitHub with a pre-filled issue draft.";
+        return;
+      }
+      reportNotice = result.message;
+    } finally {
+      reportBusy = false;
     }
   }
 </script>
@@ -604,6 +665,48 @@
             {/each}
           </ul>
         {/if}
+
+        <div class="grade-report">
+          <h3>Disagree with this grade?</h3>
+          <p class="grade-report-lede">
+            Send your attempt, the answer key, and the tutor’s feedback to the repo as a
+            <code>tutor-grading</code> issue (separate from dictionary data or app bugs).
+          </p>
+          <label for="report-comment">Optional comment</label>
+          <textarea
+            id="report-comment"
+            bind:value={reportComment}
+            rows={3}
+            disabled={reportBusy}
+            placeholder="Why should this grade or answer key be reconsidered?"
+          ></textarea>
+          <div class="grade-report-actions">
+            <button
+              type="button"
+              class="secondary"
+              disabled={reportBusy}
+              onclick={() => void submitGradeReport("dispute")}
+            >
+              {reportBusy ? "Sending…" : "Dispute grade"}
+            </button>
+            <button
+              type="button"
+              class="secondary"
+              disabled={reportBusy}
+              onclick={() => void submitGradeReport("report")}
+            >
+              {reportBusy ? "Sending…" : "Report grading issue"}
+            </button>
+          </div>
+          {#if reportNotice}
+            <p class="grade-report-notice" aria-live="polite">
+              {reportNotice}
+              {#if reportIssueUrl}
+                <a href={reportIssueUrl} target="_blank" rel="noopener noreferrer">View issue</a>
+              {/if}
+            </p>
+          {/if}
+        </div>
       {/if}
     </section>
     {/if}
@@ -889,6 +992,41 @@
     border-radius: var(--radius);
     padding: 1.1rem 1.25rem;
     overflow-wrap: break-word;
+  }
+
+  .grade-report {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .grade-report h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+  }
+
+  .grade-report-lede {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .grade-report-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.65rem;
+  }
+
+  .grade-report-notice {
+    margin: 0.75rem 0 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .grade-report-notice a {
+    margin-left: 0.35rem;
   }
 
   .sentence {

@@ -1,5 +1,6 @@
 import type { DailyNoun, Declension } from "./word-of-the-day";
 import { CLIENT_REPORT_PATH } from "./client-report-path.ts";
+import type { GradeReportPayload } from "./grade-report.ts";
 import { mergePracticePassage } from "./passage.ts";
 import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 
@@ -569,6 +570,68 @@ export async function gradeTranslation(
     throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);
   }
   return grade;
+}
+
+export type GradeReportResult =
+  | { ok: true; issueUrl: string; issueNumber: number }
+  | { ok: false; code: "not_configured" | "invalid_request" | "rate_limited" | "failed"; message: string };
+
+/** Files a grading dispute on GitHub (server) when configured. */
+export async function fileGradeReport(payload: GradeReportPayload): Promise<GradeReportResult> {
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase()}/api/grade-report`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    reportClientFetchFailure("/api/grade-report", err);
+    return { ok: false, code: "failed", message: GENERIC_TUTOR_OFFLINE };
+  }
+
+  if (response.status === 429) {
+    return { ok: false, code: "rate_limited", message: RATE_LIMIT_MESSAGE };
+  }
+
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    return { ok: false, code: "failed", message: GENERIC_TUTOR_UNAVAILABLE };
+  }
+
+  if (!isRecord(data)) {
+    return { ok: false, code: "failed", message: GENERIC_TUTOR_UNAVAILABLE };
+  }
+
+  if (response.status === 503 && data.ok === false && isRecord(data.error) && data.error.code === "not_configured") {
+    const message =
+      typeof data.error.message === "string" ? data.error.message : "Grade reporting is not configured.";
+    return { ok: false, code: "not_configured", message };
+  }
+
+  if (response.status === 400 && data.ok === false) {
+    return {
+      ok: false,
+      code: "invalid_request",
+      message: invalidRequestMessage(data, "Could not file this report."),
+    };
+  }
+
+  if (!response.ok || data.ok !== true) {
+    const message =
+      isRecord(data.error) && typeof data.error.message === "string"
+        ? data.error.message
+        : GENERIC_TUTOR_UNAVAILABLE;
+    return { ok: false, code: "failed", message };
+  }
+
+  if (typeof data.issueUrl !== "string" || typeof data.issueNumber !== "number") {
+    return { ok: false, code: "failed", message: GENERIC_TUTOR_UNAVAILABLE };
+  }
+
+  return { ok: true, issueUrl: data.issueUrl, issueNumber: data.issueNumber };
 }
 
 export type WordClass = "noun" | "verb" | "adjective" | "other";
