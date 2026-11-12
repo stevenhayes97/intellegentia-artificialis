@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT,
   GENERATE_THEME_CONTEXT,
   GENERATE_VARIETY_CONTEXT,
   buildGenerateContext,
@@ -54,6 +55,16 @@ describe("buildGenerateContext", () => {
     assert.ok(context.includes("a1b2c3d4"));
     assert.ok(!context.includes(GENERATE_THEME_CONTEXT));
     assert.doesNotMatch(context, /practice theme/i);
+  });
+
+  it("asks to mark invariant English nouns for English→Latin", () => {
+    const context = buildGenerateContext({ direction: "en-la", difficulty: "beginner", count: 1 });
+    assert.ok(context.includes(GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT));
+  });
+
+  it("does not ask for invariant English noun markers for Latin→English", () => {
+    const context = buildGenerateContext({ direction: "la-en", difficulty: "beginner", count: 1 });
+    assert.ok(!context.includes(GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT));
   });
 });
 

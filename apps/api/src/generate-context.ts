@@ -19,6 +19,10 @@ export const GENERATE_THEME_CONTEXT =
 export const GENERATE_VARIETY_CONTEXT =
   "When no theme is set, choose a fresh everyday classical vignette (market, home, school, road, farm, bath, dinner, harbor, countryside, games, and the like). Each new generate request must differ clearly from your earlier sentences in this conversation: new setting, characters, and vocabulary—even when sourceLanguage flips between English and Latin. Do not paraphrase or mirror a prior exercise.";
 
+/** English→Latin: mark invariant singular/plural nouns when number is not obvious from the English surface form. */
+export const GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT =
+  'English→Latin items: some English nouns look the same in singular and plural (e.g. sheep, fish, deer, moose, trout, species). The student must know the Latin number. When number is not already obvious from English—verb agreement, a/an/the, numerals or quantifiers (one, two, many, several), or other clear syntax—mark the noun in sourceText with an asterisk and the number in parentheses immediately after it, before any punctuation at that word: sheep* (plural), fish* (singular). Example: a verbless phrase like "with sheep" for cum ovibus → "with sheep* (plural)". Do not add the marker when number is clear ("The sheep are grazing", "A fish swims", "two deer run"). The referenceTranslation must use the same number.';
+
 export type LatinValidationIssue = {
   sentenceId: string;
   field: "sourceText" | "referenceTranslation";
@@ -121,6 +125,9 @@ export function buildGenerateContext(input: GenerateInput, options?: GenerateCon
       ? "Put Latin in sourceText (what the student sees) and English in referenceTranslation."
       : "Put English in sourceText (what the student sees) and Latin in referenceTranslation.",
   );
+  if (input.direction === "en-la") {
+    parts.push(GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT);
+  }
   const count = input.count ?? 3;
   if (count > 1) {
     parts.push(PASSAGE_GENERATE_CONTEXT);
