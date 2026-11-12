@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite";
-import { readDeployInfo } from "./deploy-info.mjs";
+import { readDeployInfo } from "./deploy-info.ts";
 
 function buildMetaPlugin(): Plugin {
   return {
