@@ -152,6 +152,31 @@ describe("express app", () => {
     assert.equal(body.error.message, "theme must be text.");
   });
 
+  it("POST /api/grade-report returns not_configured without a token", async () => {
+    const res = await fetch(`${base}/api/grade-report`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        kind: "dispute",
+        direction: "en-la",
+        sourceText: "Hi",
+        studentTranslation: "Salve",
+        grade: {
+          score: 3,
+          verdict: "partial",
+          feedback: "x",
+          correctedTranslation: "Salve",
+          nuanceNotes: [],
+          errors: [],
+        },
+      }),
+    });
+    assert.equal(res.status, 503);
+    const body = (await res.json()) as { ok: boolean; error: { code: string } };
+    assert.equal(body.ok, false);
+    assert.equal(body.error.code, "not_configured");
+  });
+
   it("rejects a non-JSON body", async () => {
     const res = await fetch(`${base}/api/generate`, {
       method: "POST",

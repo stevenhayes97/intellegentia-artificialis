@@ -12,6 +12,8 @@ export default defineRailway(() => {
       RAILPACK_NODE_VERSION: "22",
       CURSOR_API_KEY: preserve(),
       WEB_ORIGIN: preserve(),
+      GRADE_REPORT_GITHUB_TOKEN: preserve(),
+      GRADE_REPORT_GITHUB_REPO: preserve(),
     },
   });
 

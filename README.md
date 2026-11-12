@@ -27,6 +27,8 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 - **api** `MAGISTER_FAST` — set to `0` to disable fast mode (default on; passed as SDK `model.params`)
 - **api** `MAGISTER_LOG=1` — optional verbose Magister timing on stderr (`component":"magister"`); tutor HTTP and failures always log as `"component":"tutor"` (search deploy logs for `"event":"generate.no_sentences"`, `"event":"magister.parse_failed"`, or `"event":"http.generate.failed"`)
 - **api** `MAGISTER_AUDIT=0` — skip the Sonnet auditor pass when isolating generate failures
+- **api** `GRADE_REPORT_GITHUB_TOKEN` — fine-scoped token with `issues: write` on this repo so Sentences can file `tutor-grading` disputes via `POST /api/grade-report` (falls back to a pre-filled GitHub draft in the browser when unset)
+- **api** `GRADE_REPORT_GITHUB_REPO` — optional `owner/repo` override (default `stevenhayes97/intellegentia-artificialis`)
 - **web** `API_URL` — upstream tutor API host (server-side proxy target; the browser uses same-origin `/api/…`)
 - **web** deploy logs — search `"component":"tutor-web"` for `proxy.in`, `proxy.failed`, and `client.report` when the UI shows a generic tutor error
 
