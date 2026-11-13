@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   claude:
-    if: github.event.label.name == 'claude'
+    if: github.event.label.name == 'tutor-grading'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
