@@ -1,13 +1,14 @@
 name: claude-issue
 
-# Start Claude Code when the `claude` label is added to an issue.
-# Claude reads the issue, works on a new branch, comments with progress,
-# and links a pull request when it is done.
+# Analyze tutor-grading disputes filed from the Sentences tab (or the
+# grading-dispute issue template). Claude reasons about whether the grade was
+# fair under the Magister rules; if yes, it closes the issue. If not, it opens
+# a PR that adjusts the agent rules for human review.
 # Auth: repository secret CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`).
 
 on:
   issues:
-    types: [labeled]
+    types: [opened, labeled]
 
 concurrency:
   group: claude-issue-${{ github.event.issue.number }}
@@ -15,7 +16,9 @@ concurrency:
 
 jobs:
   claude:
-    if: github.event.label.name == 'tutor-grading'
+    if: >
+      (github.event.action == 'labeled' && github.event.label.name == 'tutor-grading') ||
+      (github.event.action == 'opened' && contains(join(github.event.issue.labels.*.name, ','), 'tutor-grading'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -40,8 +43,59 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          label_trigger: claude
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # Disputes may be filed by students without repo write access.
+          allowed_non_write_users: "*"
+          label_trigger: tutor-grading
+          track_progress: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            ISSUE NUMBER: ${{ github.event.issue.number }}
+
+            You are reviewing a Latin tutor grading dispute (label `tutor-grading`).
+
+            ## Goal
+            Decide whether the tutor's grade was correct under this repo's Magister grading rules.
+            Do not re-grade as a new tutor from scratch; adjudicate the filed dispute against the
+            documented rules and classical Latin pedagogy in this repository.
+
+            ## Context to read first
+            1. The issue title and body (source sentence, student translation, reference, score,
+               verdict, feedback, errors, reporter comment, grading mode).
+            2. Grading rules (keep both root and API mirrors in sync if you edit any):
+               - `.cursor/skills/magister/SKILL.md` and `apps/api/tutor/.cursor/skills/magister/SKILL.md`
+               - `AGENTS.md` and `apps/api/tutor/AGENTS.md`
+               - `.cursor/rules/magister.mdc`
+            3. Grade response shape in `agent/schemas/grade.response.json` if needed.
+
+            ## Decision
+            Reason carefully. Honor `literal` vs `loose` grading from the issue. Macrons are optional.
+            Accept grammatical `et` vs `-que`. Under lenient grading, near-synonyms and fitting glosses
+            can be fully correct. Under strict English→Latin, stay close to the reference; under strict
+            Latin→English, idiomatic English is fine.
+
+            ### If the grade was correct (or the dispute does not justify a rule change)
+            1. Comment on the issue with a short clear explanation (cite the rule / why the student
+               answer was rightly marked down, or why the answer key/feedback is fine).
+            2. Close the issue with `gh issue close ${{ github.event.issue.number }} --comment "..."`.
+            3. Do not edit files, do not open a branch or PR.
+
+            ### If the grade was not correct (tutor too harsh, wrong key, missing accepted variant, etc.)
+            1. Make a minimal rules change so future grading handles this case correctly. Prefer
+               `.cursor/skills/magister/SKILL.md` (and its `apps/api/tutor/` mirror). Update
+               `AGENTS.md` / `.cursor/rules/magister.mdc` (and mirrors) only when the summary must
+               match. Keep root and `apps/api/tutor/` copies identical for any file you touch.
+            2. Do not change dictionary data, app code, or unrelated docs unless essential to the rule.
+            3. Run `npm test -- apps/api/src/tutor-context.test.ts` (or `npm test` if you touch more).
+            4. Commit on a new branch, push, and **create a pull request** with
+               `mcp__github__create_pull_request` (or `gh pr create`). Link issue
+               #${{ github.event.issue.number }}. Title/body should explain the dispute outcome and
+               the rule change for human review. Leave the issue open for the PR to close it
+               (use `Fixes #${{ github.event.issue.number }}` in the PR body).
+            5. Comment on the issue with your verdict and the PR link.
+
+            Stay scoped: only analyze this grading dispute and either close it or propose a rules PR.
           claude_args: |
             --max-turns 60
-            --allowedTools "Bash(npm:*),Bash(node:*),Bash(npx:*),Bash(git:*),Bash(ls:*),Bash(cat:*)"
-            --append-system-prompt "Read and follow AGENTS.md at the repository root before making changes. Run npm test before finishing. If you change apps/api/lewis_short.db, do it only through a numbered script in apps/api/db-fixes/, then run npm run db:fix and npm run db:audit and commit the refreshed apps/api/db-audit/REPORT.md and metrics.json."
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(npm:*),Bash(node:*),Bash(npx:*),Bash(git:*),Bash(gh:*),Bash(ls:*),Bash(cat:*),mcp__github__create_pull_request,mcp__github__update_issue,mcp__github__add_issue_comment,mcp__github__get_issue,mcp__github__list_issues"
+            --append-system-prompt "Read and follow AGENTS.md and the magister skill before judging. Only close the issue when the tutor grade was fair; only open a PR when the rules need a change. Never invent dictionary lemmas. Keep apps/api/tutor mirrors identical to repo-root AGENTS.md and magister SKILL.md when editing them."
