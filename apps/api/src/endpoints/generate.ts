@@ -9,6 +9,8 @@ import {
   logSentenceGenerateInfo,
   runWithSentenceGenerateLog,
 } from "../sentence-generate-log.ts";
+import { tutorAsyncRequested } from "../tutor-async.ts";
+import { createTutorJob } from "../tutor-jobs.ts";
 import { readTutorSessionHeader } from "../tutor-session.ts";
 import { sendError } from "../validate.ts";
 
@@ -33,6 +35,57 @@ export const generate: RequestHandler = async (req, res) => {
   }
 
   const input = parsed.value;
+
+  if (tutorAsyncRequested(req)) {
+    const job = createTutorJob("generate", tutorSessionId, () =>
+      runWithSentenceGenerateLog({ requestId, tutorSessionId, theme: input.theme }, async () => {
+        logSentenceGenerateInfo("http.generate.start", {
+          prompt: generatePrompt(input),
+          details: {
+            direction: input.direction,
+            difficulty: input.difficulty,
+            count: input.count ?? 1,
+          },
+        });
+        try {
+          const sentences = await magisterTimed(
+            "http.generate",
+            {
+              direction: input.direction,
+              difficulty: input.difficulty,
+              count: input.count ?? 1,
+            },
+            () => generateSentences(input, tutorSessionId),
+          );
+          logSentenceGenerateInfo("http.generate.ok", {
+            details: { sentenceCount: sentences.length, httpStatus: 200 },
+          });
+          magisterLog("http.generate.response", { sentenceCount: sentences.length });
+          return { ok: true, workflow: "generate", sentences };
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          const status =
+            err && typeof err === "object" && "status" in err
+              ? Number((err as { status: unknown }).status)
+              : 500;
+          logSentenceGenerateError("http.generate.failed", message, {
+            details: { httpStatus: status },
+          });
+          tutorTrace("http.generate.failed", { message, status, requestId });
+          magisterLog("http.generate.failed", { message, status });
+          throw err;
+        }
+      }),
+    );
+    res.status(202).json({
+      ok: true,
+      async: true,
+      jobId: job.id,
+      status: "pending",
+      workflow: "generate",
+    });
+    return;
+  }
 
   await runWithSentenceGenerateLog(
     { requestId, tutorSessionId, theme: input.theme },

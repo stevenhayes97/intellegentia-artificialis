@@ -1,6 +1,7 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { sendError } from "../validate.ts";
+import { tutorJob } from "../endpoints/tutor-job.ts";
 import {
   closeTutorSession,
   createTutorSession,
@@ -9,6 +10,15 @@ import {
 } from "../tutor-session.ts";
 
 export const tutorSessionRouter = Router();
+
+tutorSessionRouter.get(
+  "/tutor/job/:jobId",
+  rateLimit({
+    windowMs: 60000,
+    limit: 120,
+  }),
+  tutorJob,
+);
 
 tutorSessionRouter.post(
   "/tutor/session/:sessionId/touch",
