@@ -26,6 +26,8 @@ type TutorSession = {
   slots: Map<string, AgentSlot>;
   warmPromise: Promise<void>;
   idleTimer: ReturnType<typeof setTimeout> | null;
+  /** While > 0, idle shutdown is deferred (long Magister turns / async jobs). */
+  idleHoldCount: number;
   chain: Promise<unknown>;
 };
 
@@ -57,11 +59,39 @@ function slotKey(role: TutorSessionAgentRole, workflow: TutorSessionWorkflow): s
 }
 
 function scheduleIdleClose(session: TutorSession): void {
+  if (session.idleHoldCount > 0) {
+    if (session.idleTimer) {
+      clearTimeout(session.idleTimer);
+      session.idleTimer = null;
+    }
+    return;
+  }
   if (session.idleTimer) clearTimeout(session.idleTimer);
   session.idleTimer = setTimeout(() => {
     magisterLog("tutor_session.idle_close", { sessionId: session.id });
     closeTutorSession(session.id);
   }, TUTOR_SESSION_IDLE_MS);
+}
+
+export function holdTutorSessionIdle(sessionId: string | undefined): void {
+  if (!sessionId || !sessions.has(sessionId)) return;
+  const session = sessions.get(sessionId);
+  if (!session) return;
+  session.idleHoldCount += 1;
+  if (session.idleTimer) {
+    clearTimeout(session.idleTimer);
+    session.idleTimer = null;
+  }
+}
+
+export function releaseTutorSessionIdle(sessionId: string | undefined): void {
+  if (!sessionId || !sessions.has(sessionId)) return;
+  const session = sessions.get(sessionId);
+  if (!session) return;
+  session.idleHoldCount = Math.max(0, session.idleHoldCount - 1);
+  if (session.idleHoldCount === 0) {
+    scheduleIdleClose(session);
+  }
 }
 
 function enqueueSessionWork<T>(session: TutorSession, work: () => Promise<T>): Promise<T> {
@@ -156,6 +186,7 @@ function openSession(id: string, event: "created" | "reopened"): TutorSession {
     slots: new Map(),
     warmPromise: Promise.resolve(),
     idleTimer: null,
+    idleHoldCount: 0,
     chain: Promise.resolve(),
   };
   sessions.set(id, session);
@@ -237,6 +268,8 @@ export async function runTutorSessionAgent(
   await session.warmPromise;
 
   return enqueueSessionWork(session, async () => {
+    holdTutorSessionIdle(sessionId);
+    try {
     if (!sessions.has(sessionId)) return null;
     const key = slotKey(role, workflow);
     if (!session.slots.has(key)) {
@@ -312,6 +345,9 @@ export async function runTutorSessionAgent(
     if (slot.turns >= TUTOR_SESSION_MAX_TURNS) dropSlot(session, key, "max_turns");
     scheduleIdleClose(session);
     return result.result ?? "";
+    } finally {
+      releaseTutorSessionIdle(sessionId);
+    }
   });
 }
 

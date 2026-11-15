@@ -8,13 +8,50 @@ globalThis.window = { API_URL: "http://tutor.test" };
 
 const originalFetch = globalThis.fetch;
 
+const ASYNC_GENERATE_JOB_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const ASYNC_GRADE_JOB_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+
 afterEach(() => {
   globalThis.fetch = originalFetch;
   globalThis.window = { API_URL: "http://tutor.test" } as typeof window;
 });
 
-function stubFetch(build: () => Response): void {
-  globalThis.fetch = (async () => build()) as typeof fetch;
+type FetchHandler = (url: string, init?: RequestInit) => Response | Promise<Response>;
+
+function stubFetch(build: FetchHandler | (() => Response)): void {
+  const handler: FetchHandler =
+    build.length === 0 ? () => (build as () => Response)() : (build as FetchHandler);
+  globalThis.fetch = (async (input, init) => handler(String(input), init)) as typeof fetch;
+}
+
+function stubTutorGenerateSuccess(doneBody: typeof sentenceBody = sentenceBody): void {
+  stubFetch((url, init) => {
+    if (url.includes("/api/tutor/job/")) {
+      return Response.json({ ...doneBody, status: "done", jobId: ASYNC_GENERATE_JOB_ID });
+    }
+    if (url.includes("/api/generate") && init?.method === "POST") {
+      return Response.json(
+        { ok: true, async: true, jobId: ASYNC_GENERATE_JOB_ID, status: "pending" },
+        { status: 202 },
+      );
+    }
+    return Response.json(doneBody);
+  });
+}
+
+function stubTutorGradeSuccess(doneBody: typeof gradeBody = gradeBody): void {
+  stubFetch((url, init) => {
+    if (url.includes("/api/tutor/job/")) {
+      return Response.json({ ...doneBody, status: "done", jobId: ASYNC_GRADE_JOB_ID });
+    }
+    if (url.includes("/api/grade") && init?.method === "POST") {
+      return Response.json(
+        { ok: true, async: true, jobId: ASYNC_GRADE_JOB_ID, status: "pending" },
+        { status: 202 },
+      );
+    }
+    return Response.json(doneBody);
+  });
 }
 
 function rateLimitResponse(): Response {
@@ -161,7 +198,7 @@ describe("generate and grade errors", () => {
   });
 
   it("returns a sentence when generate succeeds", async () => {
-    stubFetch(() => Response.json(sentenceBody));
+    stubTutorGenerateSuccess();
     const sentences = await generateSentences({ direction: "en-la", difficulty: "beginner" });
     assert.equal(sentences[0]?.sourceText, "The farmer walks.");
     assert.equal(sentences[0]?.referenceTranslation, "Agricola ambulat.");
@@ -169,21 +206,32 @@ describe("generate and grade errors", () => {
 
   it("sends the menu fields and merges multi-sentence responses into one passage", async () => {
     let body: unknown;
-    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
-      body = JSON.parse(String(init?.body));
-      return Response.json({
-        ...sentenceBody,
-        sentences: [
-          { ...sentenceBody.sentences[0], theme: "the farm" },
-          {
-            ...sentenceBody.sentences[0],
-            id: "sent_2",
-            sourceText: "The sailor sails.",
-            referenceTranslation: "Nauta navigat.",
-          },
-          { id: "sent_bad", sourceLanguage: "en" },
-        ],
-      });
+    const doneBody = {
+      ...sentenceBody,
+      sentences: [
+        { ...sentenceBody.sentences[0], theme: "the farm" },
+        {
+          ...sentenceBody.sentences[0],
+          id: "sent_2",
+          sourceText: "The sailor sails.",
+          referenceTranslation: "Nauta navigat.",
+        },
+        { id: "sent_bad", sourceLanguage: "en" },
+      ],
+    };
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      const path = String(url);
+      if (path.includes("/api/tutor/job/")) {
+        return Response.json({ ...doneBody, status: "done", jobId: ASYNC_GENERATE_JOB_ID });
+      }
+      if (path.includes("/api/generate") && init?.method === "POST") {
+        body = JSON.parse(String(init?.body));
+        return Response.json(
+          { ok: true, async: true, jobId: ASYNC_GENERATE_JOB_ID, status: "pending" },
+          { status: 202 },
+        );
+      }
+      return Response.json(doneBody);
     }) as typeof fetch;
 
     const request = practiceRequest({
@@ -232,7 +280,7 @@ describe("generate and grade errors", () => {
   });
 
   it("returns a grade when grade succeeds", async () => {
-    stubFetch(() => Response.json(gradeBody));
+    stubTutorGradeSuccess();
     const grade = await gradeTranslation({
       direction: "en-la",
       difficulty: "beginner",
@@ -246,8 +294,18 @@ describe("generate and grade errors", () => {
 
   it("sends the chosen grading style and defaults to literal", async () => {
     let body: unknown;
-    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
-      body = JSON.parse(String(init?.body));
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      const path = String(url);
+      if (path.includes("/api/tutor/job/")) {
+        return Response.json({ ...gradeBody, status: "done", jobId: ASYNC_GRADE_JOB_ID });
+      }
+      if (path.includes("/api/grade") && init?.method === "POST") {
+        body = JSON.parse(String(init?.body));
+        return Response.json(
+          { ok: true, async: true, jobId: ASYNC_GRADE_JOB_ID, status: "pending" },
+          { status: 202 },
+        );
+      }
       return Response.json(gradeBody);
     }) as typeof fetch;
 
@@ -292,8 +350,33 @@ describe("generate and grade errors", () => {
     );
   });
 
+  it("requests async generate and grade from the tutor", async () => {
+    let asyncHeader: string | undefined;
+    stubFetch((url, init) => {
+      if (url.includes("/api/generate") && init?.method === "POST") {
+        const headers = init.headers as Record<string, string>;
+        asyncHeader = headers["X-Tutor-Async"];
+        return Response.json(
+          { ok: true, async: true, jobId: ASYNC_GENERATE_JOB_ID, status: "pending" },
+          { status: 202 },
+        );
+      }
+      if (url.includes("/api/tutor/job/")) {
+        return Response.json({ ...sentenceBody, status: "done", jobId: ASYNC_GENERATE_JOB_ID });
+      }
+      return Response.json(sentenceBody);
+    });
+    await generateSentences({ direction: "en-la", difficulty: "beginner" });
+    assert.equal(asyncHeader, "1");
+  });
+
   it("still reports a non-JSON failure that is not a cap", async () => {
-    stubFetch(() => new Response("nope", { status: 500, headers: { "content-type": "text/plain" } }));
+    stubFetch((url, init) => {
+      if (url.includes("/api/generate") && init?.method === "POST") {
+        return new Response("nope", { status: 500, headers: { "content-type": "text/plain" } });
+      }
+      return new Response("nope", { status: 500, headers: { "content-type": "text/plain" } });
+    });
     await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
       assert.ok(err instanceof ApiError);
       assert.equal(err.message, "The tutor is temporarily unavailable. Try again in a moment.");
@@ -318,12 +401,18 @@ describe("generate and grade errors", () => {
   });
 
   it("hides tutor_failed details from the UI", async () => {
-    stubFetch(() =>
-      Response.json(
+    stubFetch((url, init) => {
+      if (url.includes("/api/generate") && init?.method === "POST") {
+        return Response.json(
+          { ok: false, error: { code: "tutor_failed", message: "Magister agent timeout after 120s" } },
+          { status: 500 },
+        );
+      }
+      return Response.json(
         { ok: false, error: { code: "tutor_failed", message: "Magister agent timeout after 120s" } },
         { status: 500 },
-      ),
-    );
+      );
+    });
     await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
       assert.ok(err instanceof ApiError);
       assert.equal(err.message, "The tutor is temporarily unavailable. Try again in a moment.");

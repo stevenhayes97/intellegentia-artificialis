@@ -26,7 +26,17 @@ describe("generate UI contract fixture", () => {
   });
 
   it("generateSentences accepts the golden body over fetch", async () => {
-    globalThis.fetch = (async () => Response.json(apiResponse)) as typeof fetch;
+    const jobId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      const path = String(url);
+      if (path.includes("/api/tutor/job/")) {
+        return Response.json({ ...apiResponse, status: "done", jobId });
+      }
+      if (path.includes("/api/generate") && init?.method === "POST") {
+        return Response.json({ ok: true, async: true, jobId, status: "pending" }, { status: 202 });
+      }
+      return Response.json(apiResponse);
+    }) as typeof fetch;
     const sentences = await generateSentences({
       direction: fixture.request.direction,
       difficulty: fixture.request.difficulty,

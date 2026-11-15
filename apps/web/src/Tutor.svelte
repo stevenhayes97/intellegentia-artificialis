@@ -7,6 +7,7 @@
     gradeTranslation,
     lookupCuratedWord,
     openTutorSession,
+    resumeTutorJobPolling,
     practiceRequest,
     type CuratedLookup,
     type TutorSessionHandle,
@@ -119,13 +120,22 @@
     return handle?.id;
   }
 
+  function onVisibilityChange() {
+    if (document.visibilityState === "visible") {
+      tutorSession?.touch();
+      resumeTutorJobPolling();
+    }
+  }
+
   onMount(() => {
+    document.addEventListener("visibilitychange", onVisibilityChange);
     void startTutorSession().then(() => {
       if (tutorUnmounted) return;
       if (batch === null && !busy && status === "Warming the tutor…") {
         status = "Set the language and difficulty, then ask for a sentence.";
       }
     });
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   });
 
   onDestroy(() => {

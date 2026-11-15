@@ -6,7 +6,9 @@ import {
   closeAllTutorSessionsForTests,
   createTutorSession,
   discardTutorSessionAgent,
+  holdTutorSessionIdle,
   readTutorSessionHeader,
+  releaseTutorSessionIdle,
   rotateTutorGenerateIfDirectionChanged,
   runTutorSessionAgent,
   touchTutorSession,
@@ -25,6 +27,28 @@ describe("tutor session", () => {
     tutorSessionTestHooks.createAgent = undefined;
     closeAllTutorSessionsForTests();
     mock.timers.reset();
+  });
+
+  it("defers idle shutdown while work holds the session", async () => {
+    process.env.CURSOR_API_KEY = "test-key";
+    mock.timers.enable({ apis: ["setTimeout"] });
+    tutorSessionTestHooks.createAgent = async () =>
+      ({
+        agentId: "fake",
+        model: undefined,
+        async send() {
+          return { wait: async () => ({ id: "run", status: "finished", result: "{}" }) };
+        },
+        close() {},
+      }) as unknown as SDKAgent;
+
+    const { sessionId } = await createTutorSession();
+    holdTutorSessionIdle(sessionId);
+    mock.timers.tick(TUTOR_SESSION_IDLE_MS + 1);
+    assert.equal(tutorSessionCountForTests(), 1);
+    releaseTutorSessionIdle(sessionId);
+    mock.timers.tick(TUTOR_SESSION_IDLE_MS + 1);
+    assert.equal(tutorSessionCountForTests(), 0);
   });
 
   it("closes after idle timeout", async () => {

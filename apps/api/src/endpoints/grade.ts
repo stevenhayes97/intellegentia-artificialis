@@ -1,6 +1,8 @@
 import type { RequestHandler } from "express";
 import { magisterLog, magisterTimed } from "../magister-log.ts";
 import { gradeTranslation, readGrading, type Difficulty, type Direction } from "../magister.ts";
+import { tutorAsyncRequested } from "../tutor-async.ts";
+import { createTutorJob } from "../tutor-jobs.ts";
 import { readTutorSessionHeader } from "../tutor-session.ts";
 import { DIFFICULTIES, DIRECTIONS, sendError } from "../validate.ts";
 
@@ -33,6 +35,38 @@ export const grade: RequestHandler = async (req, res) => {
   }
 
   const tutorSessionId = readTutorSessionHeader(req);
+
+  if (tutorAsyncRequested(req)) {
+    const gradeInput = {
+      direction,
+      difficulty: difficulty && DIFFICULTIES.has(difficulty) ? difficulty : undefined,
+      sourceText,
+      studentTranslation,
+      referenceTranslation,
+      grading,
+    };
+    const job = createTutorJob("grade", tutorSessionId, async () =>
+      magisterTimed(
+        "http.grade",
+        {
+          direction,
+          difficulty: gradeInput.difficulty,
+          grading,
+          sourceChars: sourceText.length,
+          studentChars: studentTranslation.length,
+        },
+        () => gradeTranslation(gradeInput, tutorSessionId),
+      ),
+    );
+    res.status(202).json({
+      ok: true,
+      async: true,
+      jobId: job.id,
+      status: "pending",
+      workflow: "grade",
+    });
+    return;
+  }
 
   try {
     const result = await magisterTimed(

@@ -72,6 +72,43 @@ const GENERIC_TUTOR_UNAVAILABLE = "The tutor is temporarily unavailable. Try aga
 const GENERIC_TUTOR_OFFLINE = "Could not reach the tutor.";
 const GENERIC_DICTIONARY_UNAVAILABLE = "The dictionary is temporarily unavailable.";
 
+/** Poll long-running generate/grade jobs so mobile tab suspension does not drop tutor work. */
+const TUTOR_JOB_POLL_MS = 1_500;
+const TUTOR_JOB_MAX_WAIT_MS = 600_000;
+const TUTOR_ASYNC_HEADER = "X-Tutor-Async";
+
+let resumeTutorJobPoll: (() => void) | null = null;
+
+function tutorRequestHeaders(tutorSessionId?: string, asyncJob = false): Record<string, string> {
+  const headers = tutorSessionHeaders(tutorSessionId);
+  if (asyncJob) headers[TUTOR_ASYNC_HEADER] = "1";
+  return headers;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function waitUntilPageVisible(): Promise<void> {
+  if (typeof document === "undefined" || document.visibilityState === "visible") {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        document.removeEventListener("visibilitychange", onVisible);
+        resolve();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+  });
+}
+
+/** Call when the tab becomes visible again so an in-flight tutor job keeps polling. */
+export function resumeTutorJobPolling(): void {
+  resumeTutorJobPoll?.();
+}
+
 const DIFFICULTIES = new Set<Difficulty>(["beginner", "intermediate", "advanced"]);
 const GRADINGS = new Set<Grading>(["literal", "loose"]);
 const DECLENSION_NAMES = new Set<Declension>(["I", "II", "III", "IV", "V"]);
@@ -199,17 +236,116 @@ function tutorSessionHeaders(tutorSessionId?: string): Record<string, string> {
   return headers;
 }
 
+function tutorJobStatus(data: unknown): string {
+  if (!isRecord(data) || typeof data.status !== "string") return "";
+  return data.status;
+}
+
+async function waitForTutorJob(jobId: string, invalidMessage: string): Promise<unknown> {
+  const started = Date.now();
+
+  return new Promise((resolve, reject) => {
+    let settled = false;
+
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      resumeTutorJobPoll = null;
+      fn();
+    };
+
+    const poll = async (): Promise<void> => {
+      if (settled) return;
+      try {
+        while (Date.now() - started < TUTOR_JOB_MAX_WAIT_MS) {
+          if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+            await waitUntilPageVisible();
+            if (settled) return;
+          }
+
+          const data = await requestJson(
+            `/api/tutor/job/${encodeURIComponent(jobId)}`,
+            { method: "GET" },
+            GENERIC_TUTOR_OFFLINE,
+            invalidMessage,
+          );
+
+          const status = tutorJobStatus(data);
+          if (status === "done") {
+            finish(() => resolve(data));
+            return;
+          }
+          if (status === "failed" || (isRecord(data) && data.ok === false)) {
+            finish(() => reject(new ApiError(userFacingHttpError(data, 500, invalidMessage))));
+            return;
+          }
+
+          await sleep(TUTOR_JOB_POLL_MS);
+        }
+        finish(() => reject(new ApiError(invalidMessage)));
+      } catch (err) {
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+          await waitUntilPageVisible();
+          if (!settled) {
+            await poll();
+          }
+          return;
+        }
+        finish(() => reject(err instanceof ApiError ? err : new ApiError(invalidMessage)));
+      }
+    };
+
+    resumeTutorJobPoll = () => {
+      void poll();
+    };
+    void poll();
+  });
+}
+
 async function postJson(path: string, body: unknown, tutorSessionId?: string): Promise<unknown> {
-  return requestJson(
-    path,
-    {
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase()}${path}`, {
       method: "POST",
-      headers: tutorSessionHeaders(tutorSessionId),
+      headers: tutorRequestHeaders(tutorSessionId, true),
       body: JSON.stringify(body),
-    },
-    GENERIC_TUTOR_OFFLINE,
-    GENERIC_TUTOR_UNAVAILABLE,
-  );
+    });
+  } catch (err) {
+    reportClientFetchFailure(path, err);
+    throw new ApiError(GENERIC_TUTOR_OFFLINE);
+  }
+
+  if (response.status === 429) {
+    throw new ApiError(RATE_LIMIT_MESSAGE);
+  }
+
+  if (response.status === 202) {
+    let data: unknown;
+    try {
+      data = await response.json();
+    } catch {
+      reportClientFetchFailure(path, "async_response_not_json");
+      throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);
+    }
+    if (isRecord(data) && typeof data.jobId === "string" && data.jobId.trim()) {
+      return waitForTutorJob(data.jobId.trim(), GENERIC_TUTOR_UNAVAILABLE);
+    }
+    throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);
+  }
+
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    reportClientFetchFailure(path, "response_not_json");
+    throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);
+  }
+
+  if (!response.ok || (isRecord(data) && data.ok === false)) {
+    throw new ApiError(userFacingHttpError(data, response.status, GENERIC_TUTOR_UNAVAILABLE));
+  }
+
+  return data;
 }
 
 export type TutorSessionHandle = {

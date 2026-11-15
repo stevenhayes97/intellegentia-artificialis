@@ -76,6 +76,37 @@ describe("POST /api/generate UI contract (stubbed Magister)", () => {
     );
   });
 
+  it("completes async generate via job polling", async () => {
+    magisterTestHooks.askMagisterOverride = async () => fixture.magisterSuccess;
+
+    const res = await fetch(`${base}/api/generate`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-tutor-async": "1",
+        "x-forwarded-for": "203.0.113.79",
+      },
+      body: JSON.stringify(generateUiContractRequestBody(fixture)),
+    });
+    assert.equal(res.status, 202);
+    const accepted = (await res.json()) as { jobId: string; status: string };
+    assert.equal(accepted.status, "pending");
+    assert.ok(accepted.jobId);
+
+    let pollBody: Record<string, unknown> | null = null;
+    for (let i = 0; i < 40; i += 1) {
+      const poll = await fetch(`${base}/api/tutor/job/${accepted.jobId}`, {
+        headers: { "x-forwarded-for": "203.0.113.79" },
+      });
+      pollBody = (await poll.json()) as Record<string, unknown>;
+      if (pollBody.status === "done") break;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    assert.ok(pollBody);
+    assert.equal(pollBody.status, "done");
+    assert.equal(pollBody.workflow, "generate");
+  });
+
   it("matches the golden HTTP envelope shape", async () => {
     magisterTestHooks.askMagisterOverride = async () => fixture.magisterSuccess;
 
