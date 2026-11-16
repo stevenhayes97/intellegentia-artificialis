@@ -6,9 +6,11 @@ name: claude-issue
 # a PR that adjusts the agent rules for human review.
 # Auth: repository secret CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`).
 
+# Only `labeled`: an issue opened with the label already on it fires both
+# `opened` and `labeled`, which ran Claude twice and pushed two branches.
 on:
   issues:
-    types: [opened, labeled]
+    types: [labeled]
 
 concurrency:
   group: claude-issue-${{ github.event.issue.number }}
@@ -16,9 +18,7 @@ concurrency:
 
 jobs:
   claude:
-    if: >
-      (github.event.action == 'labeled' && github.event.label.name == 'tutor-grading') ||
-      (github.event.action == 'opened' && contains(join(github.event.issue.labels.*.name, ','), 'tutor-grading'))
+    if: github.event.label.name == 'tutor-grading'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -46,8 +46,9 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # Disputes may be filed by students without repo write access.
           allowed_non_write_users: "*"
-          label_trigger: tutor-grading
-          track_progress: true
+          # No `track_progress` / `label_trigger`: those force the action's tag mode,
+          # which pre-creates a branch and tells Claude to leave a "Create PR" link
+          # instead of opening the pull request. A bare `prompt` runs in agent mode.
           prompt: |
             REPO: ${{ github.repository }}
             ISSUE NUMBER: ${{ github.event.issue.number }}
