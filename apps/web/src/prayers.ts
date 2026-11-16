@@ -36,7 +36,7 @@ export const PRAYERS: readonly Prayer[] = [
   },
   {
     id: "gloria-in-excelsis",
-    latinTitle: "Gloria in excelsis",
+    latinTitle: "Gloria",
     englishTitle: "Glory to God",
     latinText: [
       "Gloria in excelsis Deo,",
@@ -87,7 +87,7 @@ export const PRAYERS: readonly Prayer[] = [
   },
   {
     id: "gloria-patri",
-    latinTitle: "Gloria Patri",
+    latinTitle: "Doxology",
     englishTitle: "Glory be",
     latinText: [
       "Gloria Patri, et Filio, et Spiritui Sancto.",

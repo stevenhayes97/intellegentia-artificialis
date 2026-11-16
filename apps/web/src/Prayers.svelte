@@ -20,8 +20,8 @@
     <p class="where">Saint Peter's Basilica, Rome</p>
     <h1>Common prayers</h1>
     <p class="lede">
-      Ecclesiastical Latin with an English rendering for study and devotion. <em>Gloria Patri</em> is the short
-      doxology often called the Glory be.
+      Ecclesiastical Latin with an English rendering for study and devotion. The <em>Doxology</em> is the short Glory be
+      at the end of psalms and many devotions.
     </p>
 
     <div class="picker">
