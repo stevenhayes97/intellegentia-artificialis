@@ -5,11 +5,21 @@
   import Declensions from "./Declensions.svelte";
   import Dictionary from "./Dictionary.svelte";
   import Home from "./Home.svelte";
+  import Prayers from "./Prayers.svelte";
   import SearchResults from "./SearchResults.svelte";
   import Tutor from "./Tutor.svelte";
   import WordDetail from "./WordDetail.svelte";
 
-  type Screen = "home" | "dictionary" | "declensions" | "conjugations" | "sentences" | "word" | "search" | "about";
+  type Screen =
+    | "home"
+    | "dictionary"
+    | "declensions"
+    | "conjugations"
+    | "sentences"
+    | "prayers"
+    | "word"
+    | "search"
+    | "about";
 
   function decodeQuery(value: string): string {
     try {
@@ -29,6 +39,7 @@
     if (hash === "dictionary") return { screen: "dictionary", query: "" };
     if (hash.startsWith("search/")) return { screen: "search", query: decodeQuery(hash.slice("search/".length)) };
     if (hash === "about") return { screen: "about", query: "" };
+    if (hash === "prayers" || hash === "common-prayers") return { screen: "prayers", query: "" };
     return { screen: "home", query: "" };
   }
 
@@ -43,6 +54,7 @@
       declensions: "Declensions",
       conjugations: "Conjugations",
       sentences: "Sentences",
+      prayers: "Common prayers",
       search: "Results",
       about: "About",
     };
@@ -110,6 +122,7 @@
       <a href="#declensions" aria-current={screen === "declensions" ? "page" : undefined}>Declensions</a>
       <a href="#conjugations" aria-current={screen === "conjugations" ? "page" : undefined}>Conjugations</a>
       <a href="#sentences" aria-current={screen === "sentences" ? "page" : undefined}>Sentences</a>
+      <a href="#prayers" aria-current={screen === "prayers" ? "page" : undefined}>Prayers</a>
       <a href="#about" aria-current={screen === "about" ? "page" : undefined}>About</a>
     </nav>
   </header>
@@ -126,6 +139,8 @@
     <SearchResults query={searchQuery} />
   {:else if screen === "about"}
     <About />
+  {:else if screen === "prayers"}
+    <Prayers />
   {:else if screen === "dictionary"}
     <Dictionary />
   {:else}
