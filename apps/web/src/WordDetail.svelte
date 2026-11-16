@@ -4,6 +4,7 @@
   import { formatConjugationRoman, formatDeclensionRoman, speechLabel } from "./speech-type";
   import PronunciationCadence from "./PronunciationCadence.svelte";
   import { genderAgreementNote, genderDisplayLabel } from "./gender";
+  import { prepositionSpellingGuide } from "./preposition-spelling";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
   import { wordGlossIconHtml } from "./word-gloss-icons";
 
@@ -51,6 +52,9 @@
     page ? genderAgreementNote(page.word.key, page.word.gender) : null,
   );
   const glossIcon = $derived(page ? wordGlossIconHtml(wordKey, page.word.gloss) : null);
+  const prepositionSpelling = $derived(
+    page ? prepositionSpellingGuide(page.word.key) : null,
+  );
 </script>
 
 {#snippet senseList(nodes: SenseNode[])}
@@ -96,6 +100,39 @@
       {/if}
       {#if genderNote}
         <p class="gender-note">{genderNote}</p>
+      {/if}
+
+      {#if prepositionSpelling}
+        <section class="prep-spelling">
+          <h2>Spelling before the next word</h2>
+          <p class="prep-spelling-intro">{prepositionSpelling.intro}</p>
+          <div class="table-wrap">
+            <table class="prep-spelling-table">
+              <thead>
+                <tr>
+                  <th scope="col">When the next word begins with</th>
+                  <th scope="col">Write</th>
+                  <th scope="col">Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each prepositionSpelling.rows as row (row.context)}
+                  <tr>
+                    <th scope="row">{row.context}</th>
+                    <td lang="la" class="prep-form">{row.form}</td>
+                    <td>
+                      <span lang="la">{row.exampleLatin}</span>
+                      <span class="prep-example-gloss">({row.exampleEnglish})</span>
+                    </td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+          {#if prepositionSpelling.extraNote}
+            <p class="prep-spelling-note">{prepositionSpelling.extraNote}</p>
+          {/if}
+        </section>
       {/if}
       {#if page.word.gloss || glossIcon}
         <div class="gloss-block">
@@ -289,6 +326,32 @@
     font-size: 0.85rem;
     line-height: 1.45;
     text-align: center;
+    color: var(--muted);
+  }
+
+  .prep-spelling-intro,
+  .prep-spelling-note {
+    margin: 0 0 0.65rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .prep-spelling-note {
+    margin-top: 0.65rem;
+    margin-bottom: 0;
+    font-size: 0.85rem;
+  }
+
+  .prep-spelling-table .prep-form {
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+  }
+
+  .prep-example-gloss {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.88rem;
     color: var(--muted);
   }
 
