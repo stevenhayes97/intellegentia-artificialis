@@ -19,7 +19,10 @@
   <article class="card">
     <p class="where">Saint Peter's Basilica, Rome</p>
     <h1>Common prayers</h1>
-    <p class="lede">Ecclesiastical Latin with an English rendering for study and devotion.</p>
+    <p class="lede">
+      Ecclesiastical Latin with an English rendering for study and devotion. <em>Gloria Patri</em> is the short
+      doxology often called the Glory be.
+    </p>
 
     <div class="picker">
       <label for="prayer-select">Prayer</label>
