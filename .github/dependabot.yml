@@ -19,6 +19,12 @@ updates:
         update-types:
           - patch
           - minor
+    ignore:
+      # svelte-check resolves the `typescript` package and still requires 6.x.
+      # TypeScript 7 stays on the `@typescript/native` alias (`npm:typescript@7`).
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: /

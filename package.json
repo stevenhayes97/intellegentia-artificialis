@@ -29,6 +29,6 @@
     "@typescript/native": "npm:typescript@^7.0.2",
     "railway": "^3.17.0",
     "tsx": "^4.23.15",
-    "typescript": "~7.0.2"
+    "typescript": "~6.0.3"
   }
 }
