@@ -12,7 +12,7 @@
     "deepmerge": "npm:@stackline/deepmerge@1.1.2"
   },
   "scripts": {
-    "example": "tsx examples/sdk-example.ts",
+    "example": "tsx --env-file-if-exists=apps/api/.env examples/sdk-example.ts",
     "dev:api": "npm run dev -w api",
     "dev:web": "npm run dev -w web",
     "test": "npm test -w api && npm test -w web",

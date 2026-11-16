@@ -42,9 +42,14 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 
 Needs Node.js 22.13+ and a Cursor API key from [Cursor Dashboard → Integrations](https://cursor.com/dashboard/integrations).
 
+Put the Cursor API key in gitignored `apps/api/.env`. `npm run dev:api` loads that file. `npm start` does not, so production still uses the service environment.
+
+```
+CURSOR_API_KEY=cursor_...
+```
+
 ```powershell
 npm install
-$env:CURSOR_API_KEY = "cursor_..."
 npm run dev:api
 ```
 
@@ -61,10 +66,11 @@ Open `http://localhost:5173`. Vite serves the Svelte page, which talks to `http:
 Requires Node.js 22.13+ and a Cursor API key from [Cursor Dashboard → Integrations](https://cursor.com/dashboard/integrations).
 
 ```powershell
-$env:CURSOR_API_KEY = "cursor_..."
 npm install
 npm run example
 ```
+
+The example reads `CURSOR_API_KEY` from `apps/api/.env`, or from the environment when that variable is already set.
 
 [`examples/sdk-example.ts`](examples/sdk-example.ts) is a minimal `@cursor/sdk` script: it asks Grok 4.7 for one beginner English sentence, then submits a (deliberately imperfect) Latin translation for a grade. The HTTP API in `apps/api` uses the same Cursor Agent SDK loop.
 

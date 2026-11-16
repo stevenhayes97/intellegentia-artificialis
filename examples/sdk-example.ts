@@ -1,12 +1,12 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
-import { extractJsonObject, magisterUserMessage } from "../apps/api/src/magister.ts";
+import { extractJsonObject, magisterUserMessage } from "../apps/api/src/magister";
 
 const tutorRoot = join(dirname(fileURLToPath(import.meta.url)), "../apps/api/tutor");
 
 if (!process.env.CURSOR_API_KEY) {
-  console.error("Set CURSOR_API_KEY before running this example.");
+  console.error("Set CURSOR_API_KEY in apps/api/.env or the environment before running this example.");
   process.exit(1);
 }
 
