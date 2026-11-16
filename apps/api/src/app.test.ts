@@ -8,8 +8,16 @@ import { createApp } from "./app.ts";
 describe("express app", () => {
   let server: Server;
   let base: string;
+  // A token in the environment (GitHub Actions, the Claude action) would make
+  // /api/grade-report file a real issue instead of answering not_configured.
+  const tokenVars = ["GRADE_REPORT_GITHUB_TOKEN", "GITHUB_TOKEN"] as const;
+  const savedTokens = new Map<string, string | undefined>();
 
   before(async () => {
+    for (const name of tokenVars) {
+      savedTokens.set(name, process.env[name]);
+      delete process.env[name];
+    }
     server = createApp().listen(0, "127.0.0.1");
     await once(server, "listening");
     const { port } = server.address() as AddressInfo;
@@ -19,6 +27,9 @@ describe("express app", () => {
   after(async () => {
     server.close();
     await once(server, "close");
+    for (const [name, value] of savedTokens) {
+      if (value !== undefined) process.env[name] = value;
+    }
   });
 
   it("GET /health", async () => {
