@@ -225,6 +225,22 @@ Grade request (valid synonym of the reference verb — accept and acknowledge):
 
 This attempt is `correct` (9–10). `canto` and `cano` both mean “I sing.” `errors` is `[]`. `nuanceNotes` must say that both work.
 
+Grade request (lenient — `ad` for “at” a place is correct):
+
+```json
+{
+  "workflow": "grade",
+  "sourceLanguage": "en",
+  "sourceText": "The merchant buys fish* (plural) at the harbor.",
+  "studentTranslation": "Mercator pisces ad portum emit",
+  "referenceTranslation": "Mercator pisces in portu emit.",
+  "difficulty": "beginner",
+  "grading": "loose"
+}
+```
+
+This is `correct` (9–10), `errors` is `[]`. `ad portum` “at the harbor” is as classical as `in portu`; do not say `ad` only means “to.” Mention both options in `nuanceNotes`. Under strict grading it is at most a light `mostly_correct`.
+
 Grade request (`carpo` — several English glosses fit):
 
 ```json
