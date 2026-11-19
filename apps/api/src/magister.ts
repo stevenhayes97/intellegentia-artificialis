@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
 import { magisterModelSelection, modelSelectionLabel } from "./model-selection.ts";
 import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt";
+import { polishGradeErrors } from "./grade-errors.ts";
 import { applyLexicalFlexibility, buildGradeContext, type Grading } from "./lexicon";
 export type { Grading };
 import {
@@ -244,7 +245,7 @@ function normalizeCoercedErrors(errors: unknown): Array<{ span: string; issue: s
       asString(err.issue) || asString(err.reason) || asString(err.detail) || asString(err.message);
     const fix = asString(err.fix) || asString(err.expected) || asString(err.suggestion);
     if (!issue && !span) return [];
-    return [{ span, issue: issue || span, fix }];
+    return [{ span, issue: issue || "See feedback for what to change.", fix }];
   });
 }
 
@@ -531,7 +532,11 @@ export function readGeneratedSentences(raw: unknown, input: GenerateInput): Sent
   return sentences.slice(0, input.count ?? 3);
 }
 
-function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResult {
+function normalizeGrade(
+  raw: unknown,
+  referenceTranslation?: string,
+  studentTranslation?: string,
+): GradeResult {
   const rec = asRecord(raw) ?? {};
   if (isNoAttemptPayload(raw)) {
     const err = asRecord(rec.error);
@@ -568,8 +573,10 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
             fix: asString(err.fix) || asString(err.expected) || asString(err.suggestion),
           };
         })
-        .filter((entry) => entry.issue)
+        .filter((entry) => entry.issue || entry.span)
     : [];
+
+  const correctedTranslation = asString(rec.correctedTranslation) || referenceTranslation || "";
 
   const nuanceNotes = Array.isArray(rec.nuanceNotes)
     ? rec.nuanceNotes.filter((note): note is string => typeof note === "string")
@@ -580,10 +587,14 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
     workflow: "grade",
     score,
     verdict,
-    correctedTranslation: asString(rec.correctedTranslation) || referenceTranslation || "",
+    correctedTranslation: correctedTranslation,
     feedback,
     nuanceNotes,
-    errors,
+    errors: polishGradeErrors(errors, {
+      feedback,
+      correctedTranslation,
+      studentTranslation: studentTranslation ?? asString(rec.studentTranslation),
+    }),
     motto: mottoForGrade({ verdict, score }),
   };
 }
@@ -810,7 +821,7 @@ export async function gradeTranslation(input: GradeInput, tutorSessionId?: strin
     tutorSessionId,
   );
 
-  const grade = applyLexicalFlexibility(normalizeGrade(raw, input.referenceTranslation), {
+  const grade = applyLexicalFlexibility(normalizeGrade(raw, input.referenceTranslation, attempt), {
     direction: input.direction,
     sourceText: input.sourceText,
     studentTranslation: attempt,
