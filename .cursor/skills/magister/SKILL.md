@@ -178,6 +178,21 @@ Grade request (English source, Latin attempt missing the preposition of motion):
 
 That attempt is `mostly_correct` or `partial`: meaning is clear, but motion toward `forum` needs `in` + accusative. Say that in `feedback` and `errors`.
 
+Grade request (similar spelling, different vocabulary — explain clearly in `errors`):
+
+```json
+{
+  "workflow": "grade",
+  "sourceLanguage": "en",
+  "sourceText": "The boys read books in school.",
+  "studentTranslation": "Pueri in ludo liberos legunt.",
+  "referenceTranslation": "Pueri libros in ludo legunt.",
+  "difficulty": "beginner"
+}
+```
+
+The grammar is largely right, but `liberōs` means “children” while the English needs “books” (`librōs`). Score around 7–8. In `errors`, use span `liberos`, issue explaining children vs books, fix `libros`—never `issue: "liberos"` alone.
+
 Grade request (valid synonym of the reference verb — accept and acknowledge):
 
 ```json

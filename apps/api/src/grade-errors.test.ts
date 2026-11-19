@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { polishGradeErrors } from "./grade-errors.ts";
+import { polishGradeErrors, suggestReplacementToken } from "./grade-errors.ts";
 
 describe("polishGradeErrors", () => {
   it("replaces an issue that only repeats the span", () => {
@@ -9,9 +9,22 @@ describe("polishGradeErrors", () => {
       correctedTranslation: "Pueri libros in ludo legunt.",
       studentTranslation: "liberos",
     });
-    assert.match(out.issue, /one word|full sentence/i);
-    assert.match(out.fix, /Pueri libros/);
+    assert.match(out.issue, /children.*books/i);
+    assert.equal(out.fix, "libros");
     assert.notEqual(out.issue.trim().toLowerCase(), "liberos");
+  });
+
+  it("explains liberos vs libros on a full sentence", () => {
+    const student = "Pueri in ludo liberos legunt.";
+    const model = "Pueri libros in ludo legunt.";
+    assert.equal(suggestReplacementToken("liberos", student, model), "libros");
+    const [out] = polishGradeErrors([{ span: "liberos", issue: "liberos", fix: "" }], {
+      feedback: "Wrong object.",
+      correctedTranslation: model,
+      studentTranslation: student,
+    });
+    assert.match(out.issue, /children.*books/i);
+    assert.equal(out.fix, "libros");
   });
 
   it("keeps a substantive issue and fix", () => {
