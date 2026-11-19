@@ -4,6 +4,8 @@ import { tokenize } from "./lexicon.ts";
 
 export const GENERIC_GRADE_FEEDBACK = "Review the corrected translation and try again.";
 
+export const CORRECT_GRADE_FEEDBACK = "Your translation matches the reference.";
+
 export type GradePedagogyInput = {
   direction: Direction;
   studentTranslation: string;
@@ -169,6 +171,14 @@ export function applyGradePedagogy<T extends GradeLike>(grade: T, input: GradePe
         }
       }
     }
+  }
+
+  if (
+    verdict === "correct" &&
+    errors.length === 0 &&
+    isUnhelpfulGradeFeedback(feedback)
+  ) {
+    feedback = CORRECT_GRADE_FEEDBACK;
   }
 
   return {

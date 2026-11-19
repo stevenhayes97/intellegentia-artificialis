@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  CORRECT_GRADE_FEEDBACK,
   GENERIC_GRADE_FEEDBACK,
   applyGradePedagogy,
   isUnhelpfulGradeFeedback,
@@ -43,6 +44,27 @@ describe("applyGradePedagogy — declension vs case", () => {
     assert.match(result.feedback, /very close/i);
     assert.equal(result.errors[0]?.span, "porto");
     assert.equal(result.errors[0]?.fix, "portu");
+  });
+
+  it("replaces generic feedback on a correct grade", () => {
+    const result = applyGradePedagogy(
+      {
+        score: 10,
+        verdict: "correct",
+        correctedTranslation: "Pastor aquam ad oves portat.",
+        feedback: GENERIC_GRADE_FEEDBACK,
+        nuanceNotes: [],
+        errors: [],
+      },
+      {
+        direction: "en-la",
+        studentTranslation: "Pastor aquam ad oves portat",
+        referenceTranslation: "Pastor aquam ad oves portat.",
+      },
+    );
+
+    assert.equal(result.verdict, "correct");
+    assert.equal(result.feedback, CORRECT_GRADE_FEEDBACK);
   });
 
   it("does not rewrite specific model feedback", () => {
