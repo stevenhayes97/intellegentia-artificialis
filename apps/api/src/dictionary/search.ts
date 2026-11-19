@@ -16,10 +16,20 @@ import {
   tableContains,
 } from "./paradigm.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
+import { englishPhrase, searchEnglishGlosses } from "./english-gloss.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import { partOfSpeechLabel } from "./part-of-speech.ts";
 import { properNameKind } from "./proper-name.ts";
 import { SUGGESTION_LIMIT, type SuggestionList, type WordSuggestion } from "./suggest.ts";
+
+export type SearchMode = "dictionary" | "english";
+
+export type SearchFormsOptions = {
+  letterform?: LatinLetterform;
+  mode?: SearchMode;
+  /** Latin reference text for English gloss disambiguation. */
+  contextLatin?: string;
+};
 
 const byLemma = dictionaryDb.prepare(`
   SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
@@ -28,21 +38,6 @@ const byLemma = dictionaryDb.prepare(`
   LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
   WHERE e.entry_key = ? COLLATE NOCASE
      OR e.entry_key GLOB ?
-`);
-
-// English -> Latin: scan every custom definition, not just the rank-1 gloss.
-// An entry surfaces once, at its best (lowest) matching rank; ties fall back to the key.
-const byDefinition = dictionaryDb.prepare(`
-  SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
-         e.declension, e.gender, e.main_notes, g.definition AS gloss,
-         MIN(d.rank) AS match_rank
-  FROM curated_definitions d
-  JOIN entries e ON e.entry_key = d.entry_key
-  LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
-  WHERE UPPER(d.definition) LIKE UPPER(?) ESCAPE '\\'
-  GROUP BY e.entry_key
-  ORDER BY match_rank, e.entry_key COLLATE NOCASE, e.entry_key
-  LIMIT ${SUGGESTION_LIMIT}
 `);
 
 type EntryRow = {
@@ -56,9 +51,7 @@ type EntryRow = {
   gloss: string | null;
 };
 
-type DefinitionRow = EntryRow & { match_rank: number };
-
-/** Latin form hits sort ahead of every definition rank. */
+/** Latin form hits sort ahead of every English gloss tier in dictionary mode. */
 const FORM_RANK = 0;
 
 type RankedMatch = { rank: number; match: WordSuggestion };
@@ -87,9 +80,26 @@ function findInflectedFormMatches(
 
 export function searchForms(
   rawQuery: string,
-  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+  letterformOrOptions: LatinLetterform | SearchFormsOptions = DEFAULT_LATIN_LETTERFORM,
+  legacyLetterform?: LatinLetterform,
 ): SuggestionList {
+  const options: SearchFormsOptions =
+    typeof letterformOrOptions === "string"
+      ? { letterform: letterformOrOptions }
+      : letterformOrOptions;
+  const letterform = options.letterform ?? legacyLetterform ?? DEFAULT_LATIN_LETTERFORM;
+  const mode = options.mode ?? "dictionary";
+
   const form = normalizeSearch(rawQuery);
+  if (mode === "english") {
+    const { stopword, matches } = searchEnglishGlosses(rawQuery, {
+      letterform,
+      contextLatin: options.contextLatin,
+    });
+    if (stopword) return { ok: true, query: englishPhrase(rawQuery).toLowerCase(), matches: [] };
+    return { ok: true, query: form || englishPhrase(rawQuery).toLowerCase().replace(/\s+/g, ""), matches };
+  }
+
   if (!form) return { ok: true, query: "", matches: [] };
 
   const found = new Map<string, RankedMatch>();
@@ -99,9 +109,15 @@ export function searchForms(
 
   const phrase = englishPhrase(rawQuery);
   if (phrase) {
-    for (const row of byDefinition.all(likeContains(phrase)) as DefinitionRow[]) {
-      if (found.has(row.entry_key)) continue;
-      found.set(row.entry_key, { rank: row.match_rank, match: toMatch(row, letterform) });
+    const { matches: englishMatches } = searchEnglishGlosses(rawQuery, {
+      letterform,
+      contextLatin: options.contextLatin,
+    });
+    let glossRank = 10;
+    for (const match of englishMatches) {
+      if (found.has(match.key)) continue;
+      found.set(match.key, { rank: glossRank, match });
+      glossRank += 1;
     }
   }
 
@@ -110,15 +126,6 @@ export function searchForms(
     .map((item) => item.match)
     .slice(0, SUGGESTION_LIMIT);
   return { ok: true, query: form, matches };
-}
-
-/** Keep spaces so multi-word English ("young girl") can match inside a definition. */
-function englishPhrase(raw: string): string {
-  return raw.trim().replace(/\s+/g, " ");
-}
-
-function likeContains(phrase: string): string {
-  return `%${phrase.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
 }
 
 function producesForm(row: EntryRow, form: string): boolean {

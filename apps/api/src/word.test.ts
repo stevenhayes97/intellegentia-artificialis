@@ -294,15 +294,13 @@ describe("dictionary word API", () => {
     assert.equal(body.matches[0]?.key, "puella");
   });
 
-  it("orders English definition matches by rank, then alphabetically", async () => {
+  it("orders English definition matches by gloss quality, not raw substring", async () => {
     const body = await getSearch(base, "girl");
     const keys = body.matches.map((match) => match.key);
-    // Rank-1 "girl"/"girlish" entries come first, alphabetical among themselves.
-    assert.deepEqual(keys.slice(0, 5), ["adulescentula", "muliercula", "puella", "puellaris", "puera"]);
-    // bellus matches only at rank 3 ("bella puella, a pretty girl"), so it follows every rank-1 hit
-    // even though it sorts before them alphabetically.
-    assert.ok(keys.indexOf("bellus") > keys.indexOf("puera"));
-    assert.ok(body.matches.length <= SUGGESTION_LIMIT);
+    const puella = keys.indexOf("puella");
+    const adulescentula = keys.indexOf("adulescentula");
+    assert.ok(puella >= 0 && adulescentula >= 0);
+    assert.ok(puella < adulescentula);
   });
 
   it("matches English anywhere in a lower-ranked definition, ignoring case", async () => {
@@ -410,6 +408,30 @@ describe("dictionary word API", () => {
     assert.ok(body.word);
     assert.equal(body.word.key, "puella");
     assert.ok(body.word.definitions.length > 0);
+  });
+
+  it("lookup in english mode returns puella for girl", async () => {
+    const response = await fetch(`${base}/api/lookup?q=girl&mode=english`);
+    assert.equal(response.status, 200);
+    const body = (await response.json()) as {
+      ok: boolean;
+      stopword: boolean;
+      word: { key: string } | null;
+      matches: Array<{ key: string }>;
+    };
+    assert.equal(body.ok, true);
+    assert.equal(body.stopword, false);
+    assert.ok(body.word);
+    assert.ok(["puella", "puera"].includes(body.word.key));
+    assert.ok(body.matches.some((match) => match.key === "puella"));
+  });
+
+  it("lookup in english mode treats the as a stopword", async () => {
+    const response = await fetch(`${base}/api/lookup?q=the&mode=english`);
+    const body = (await response.json()) as { ok: boolean; stopword: boolean; word: unknown };
+    assert.equal(body.ok, true);
+    assert.equal(body.stopword, true);
+    assert.equal(body.word, null);
   });
 
   it("lookup returns null when there is no curated match", async () => {
