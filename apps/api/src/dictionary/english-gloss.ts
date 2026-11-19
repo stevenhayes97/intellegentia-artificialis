@@ -1,0 +1,358 @@
+import { dictionaryDb } from "./db.ts";
+import {
+  DEFAULT_LATIN_LETTERFORM,
+  displayHeadword,
+  foldLatin,
+  lemmaFromKey,
+  type LatinLetterform,
+} from "./latin.ts";
+import { applyPrimaryGlosses } from "./gloss-loader.ts";
+import { paradigmNumbers } from "./match-meta.ts";
+import { partOfSpeechLabel } from "./part-of-speech.ts";
+import { classifyPart } from "./paradigm.ts";
+import { properNameKind } from "./proper-name.ts";
+import { SUGGESTION_LIMIT, type WordSuggestion } from "./suggest.ts";
+
+const ENGLISH_STOPWORDS = new Set([
+  "a",
+  "an",
+  "and",
+  "as",
+  "at",
+  "be",
+  "but",
+  "by",
+  "for",
+  "from",
+  "he",
+  "her",
+  "him",
+  "his",
+  "i",
+  "if",
+  "in",
+  "into",
+  "is",
+  "it",
+  "its",
+  "me",
+  "my",
+  "no",
+  "not",
+  "of",
+  "on",
+  "or",
+  "she",
+  "so",
+  "than",
+  "that",
+  "the",
+  "their",
+  "them",
+  "then",
+  "there",
+  "they",
+  "this",
+  "to",
+  "too",
+  "us",
+  "was",
+  "we",
+  "were",
+  "what",
+  "when",
+  "who",
+  "with",
+  "you",
+  "your",
+]);
+
+/** Lower is better. */
+export const GLOSS_TIER_EXACT = 0;
+export const GLOSS_TIER_LEADING = 1;
+export const GLOSS_TIER_BOUNDARY_RANK1 = 2;
+export const GLOSS_TIER_BOUNDARY_LOWER = 3;
+export const GLOSS_TIER_SUBSTRING = 4;
+
+export type GlossMatchScore = {
+  tier: number;
+  definitionRank: number;
+  lemmaLength: number;
+  inContext: boolean;
+};
+
+type GlossCandidateRow = {
+  entry_key: string;
+  title_orthography: string | null;
+  part_of_speech: string | null;
+  title_genitive: string | null;
+  declension: number | null;
+  gender: string | null;
+  main_notes: string | null;
+  gloss: string | null;
+  def_rank: number;
+  definition: string;
+};
+
+const CANDIDATE_LIMIT = 200;
+
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (character) => `\\${character}`);
+}
+
+function likeContains(phrase: string): string {
+  return `%${escapeLike(phrase)}%`;
+}
+
+function normalizeEnglishPhrase(raw: string): string {
+  return raw.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+/** Keep spaces so multi-word English ("young girl") can match inside a definition. */
+export function englishPhrase(raw: string): string {
+  return raw.trim().replace(/\s+/g, " ");
+}
+
+export function isEnglishStopword(phrase: string): boolean {
+  const normalized = normalizeEnglishPhrase(phrase);
+  if (!normalized || normalized.includes(" ")) return false;
+  return ENGLISH_STOPWORDS.has(normalized);
+}
+
+/** Simple learner English variants (stem) with guards for very short tokens. */
+export function englishQueryVariants(raw: string): string[] {
+  const phrase = normalizeEnglishPhrase(raw);
+  if (!phrase) return [];
+
+  const variants = new Set<string>([phrase]);
+  if (phrase.includes(" ")) return [...variants];
+
+  if (phrase.length >= 5 && phrase.endsWith("ing") && phrase.length > 5) {
+    const stem = phrase.slice(0, -3);
+    if (stem.endsWith(stem.slice(-1))) variants.add(stem.slice(0, -1));
+    variants.add(stem);
+  }
+  if (phrase.length >= 4 && phrase.endsWith("ied")) {
+    variants.add(`${phrase.slice(0, -3)}y`);
+  }
+  if (phrase.length >= 4 && phrase.endsWith("ed")) {
+    const base = phrase.slice(0, -2);
+    variants.add(base);
+    if (base.endsWith(base.slice(-1)) && base.length >= 4) variants.add(base.slice(0, -1));
+  }
+  if (phrase.length >= 4 && phrase.endsWith("es")) {
+    variants.add(phrase.slice(0, -2));
+    variants.add(phrase.slice(0, -1));
+  }
+  if (phrase.length >= 3 && phrase.endsWith("s") && !phrase.endsWith("ss")) {
+    variants.add(phrase.slice(0, -1));
+  }
+
+  return [...variants];
+}
+
+function foldEnglish(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase();
+}
+
+function leadingSense(definition: string): string {
+  const head = definition.split(/[,;]/, 1)[0]?.trim() ?? "";
+  return foldEnglish(head);
+}
+
+function glossSegments(definition: string): string[] {
+  return definition
+    .split(/[,;]/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function phraseWordBoundaryRegex(phrase: string): RegExp {
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const spaced = escaped.replace(/\s+/g, "\\s+");
+  return new RegExp(`(?:^|[^\\p{L}])${spaced}(?:[^\\p{L}]|$)`, "iu");
+}
+
+export function scoreEnglishDefinition(
+  phrase: string,
+  variants: readonly string[],
+  definitionRank: number,
+  definition: string,
+): GlossMatchScore | null {
+  const foldedDef = foldEnglish(definition);
+  const variantSet = [...new Set(variants.map(foldEnglish))];
+  const isMultiWord = variantSet.some((v) => v.includes(" "));
+  const rank1 = definitionRank === 1;
+
+  let best: GlossMatchScore | null = null;
+  const consider = (tier: number) => {
+    const candidate: GlossMatchScore = { tier, definitionRank, lemmaLength: 0, inContext: false };
+    if (!best || compareGlossScores(candidate, best) < 0) best = candidate;
+  };
+
+  if (rank1) {
+    for (const variant of variantSet) {
+      if (foldedDef === variant) consider(GLOSS_TIER_EXACT);
+    }
+    const lead = leadingSense(definition);
+    for (const variant of variantSet) {
+      if (lead === variant) consider(GLOSS_TIER_LEADING);
+    }
+  }
+
+  if (!isMultiWord) {
+    for (const variant of variantSet) {
+      const boundary = phraseWordBoundaryRegex(variant);
+      if (glossSegments(definition).some((segment) => boundary.test(segment))) {
+        consider(rank1 ? GLOSS_TIER_BOUNDARY_RANK1 : GLOSS_TIER_BOUNDARY_LOWER);
+      }
+    }
+  } else {
+    for (const variant of variantSet) {
+      const boundary = phraseWordBoundaryRegex(variant);
+      if (boundary.test(definition)) {
+        consider(rank1 ? GLOSS_TIER_BOUNDARY_RANK1 : GLOSS_TIER_BOUNDARY_LOWER);
+      }
+    }
+  }
+
+  const tierBeforeSubstring = best?.tier;
+  if (tierBeforeSubstring === undefined || tierBeforeSubstring > GLOSS_TIER_SUBSTRING) {
+    for (const variant of variantSet) {
+      if (variant.length < 3) continue;
+      if (foldedDef.includes(variant)) consider(GLOSS_TIER_SUBSTRING);
+    }
+  }
+
+  return best;
+}
+
+export function compareGlossScores(left: GlossMatchScore, right: GlossMatchScore): number {
+  if (left.tier !== right.tier) return left.tier - right.tier;
+  if (left.inContext !== right.inContext) return left.inContext ? -1 : 1;
+  if (left.definitionRank !== right.definitionRank) return left.definitionRank - right.definitionRank;
+  if (left.lemmaLength !== right.lemmaLength) return left.lemmaLength - right.lemmaLength;
+  return 0;
+}
+
+export function latinContextLemmas(referenceLatin: string | undefined): Set<string> {
+  const lemmas = new Set<string>();
+  if (!referenceLatin?.trim()) return lemmas;
+  const tokens = referenceLatin.match(/[\p{L}]+/gu) ?? [];
+  for (const token of tokens) {
+    lemmas.add(foldLatin(token).replace(/[0-9]+$/, ""));
+  }
+  return lemmas;
+}
+
+function fetchGlossCandidates(phrases: readonly string[]): GlossCandidateRow[] {
+  const patterns = [...new Set(phrases.map(likeContains))];
+  if (patterns.length === 0) return [];
+
+  const exactPatterns = phrases.map((p) => foldEnglish(p));
+  const whereParts = patterns.map(() => "UPPER(d.definition) LIKE UPPER(?) ESCAPE '\\'");
+  const exactParts = exactPatterns.map(() => "(d.rank = 1 AND LOWER(TRIM(d.definition)) = ?)");
+
+  const sql = `
+    SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
+           e.declension, e.gender, e.main_notes, g.definition AS gloss,
+           d.rank AS def_rank, d.definition
+    FROM curated_definitions d
+    JOIN entries e ON e.entry_key = d.entry_key
+    LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
+    WHERE ${whereParts.join(" OR ")} OR ${exactParts.join(" OR ")}
+    LIMIT ${CANDIDATE_LIMIT}
+  `;
+  const params = [...patterns, ...exactPatterns];
+  return dictionaryDb.prepare(sql).all(...params) as GlossCandidateRow[];
+}
+
+type EntryRow = GlossCandidateRow;
+
+function toMatch(row: EntryRow, letterform: LatinLetterform): WordSuggestion {
+  const partOfSpeech = row.part_of_speech?.trim() || null;
+  const numbers = paradigmNumbers(row);
+  const className = classifyPart(partOfSpeech);
+  return {
+    key: row.entry_key,
+    headword: displayHeadword(row.entry_key, row.title_orthography, letterform),
+    partOfSpeech: partOfSpeechLabel(row),
+    class: className,
+    gloss: row.gloss?.trim() || null,
+    declension: numbers.declension,
+    conjugation: numbers.conjugation,
+    properNameKind: properNameKind(row.entry_key, className),
+  };
+}
+
+function compareKeys(left: string, right: string): number {
+  const folded = left.toLowerCase().localeCompare(right.toLowerCase());
+  if (folded !== 0) return folded;
+  if (left < right) return -1;
+  if (left > right) return 1;
+  return 0;
+}
+
+export type EnglishGlossSearchOptions = {
+  letterform?: LatinLetterform;
+  /** Boost entries whose lemma appears in the Latin reference sentence. */
+  contextLatin?: string;
+  limit?: number;
+};
+
+export type EnglishGlossSearchResult = {
+  phrase: string;
+  stopword: boolean;
+  matches: WordSuggestion[];
+};
+
+export function searchEnglishGlosses(
+  rawQuery: string,
+  options: EnglishGlossSearchOptions = {},
+): EnglishGlossSearchResult {
+  const letterform = options.letterform ?? DEFAULT_LATIN_LETTERFORM;
+  const limit = options.limit ?? SUGGESTION_LIMIT;
+  const phrase = englishPhrase(rawQuery);
+  if (!phrase) return { phrase: "", stopword: false, matches: [] };
+
+  if (isEnglishStopword(phrase)) {
+    return { phrase, stopword: true, matches: [] };
+  }
+
+  const variants = englishQueryVariants(phrase);
+  const rows = fetchGlossCandidates(variants);
+  const contextLemmas = latinContextLemmas(options.contextLatin);
+
+  const bestByKey = new Map<
+    string,
+    { score: GlossMatchScore; row: GlossCandidateRow }
+  >();
+
+  for (const row of rows) {
+    const score = scoreEnglishDefinition(phrase, variants, row.def_rank, row.definition);
+    if (!score) continue;
+
+    score.lemmaLength = lemmaFromKey(row.entry_key).length;
+    score.inContext = contextLemmas.has(lemmaFromKey(row.entry_key));
+
+    const existing = bestByKey.get(row.entry_key);
+    if (!existing || compareGlossScores(score, existing.score) < 0) {
+      bestByKey.set(row.entry_key, { score, row });
+    }
+  }
+
+  const ranked = [...bestByKey.entries()].sort((left, right) => {
+    const byScore = compareGlossScores(left[1].score, right[1].score);
+    if (byScore !== 0) return byScore;
+    return compareKeys(left[0], right[0]);
+  });
+
+  const matches = applyPrimaryGlosses(
+    ranked.slice(0, limit).map(([, item]) => toMatch(item.row, letterform)),
+  );
+
+  return { phrase, stopword: false, matches };
+}

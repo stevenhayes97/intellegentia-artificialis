@@ -1,10 +1,22 @@
 import { dictionaryDb } from "./db.ts";
 import { DEFAULT_LATIN_LETTERFORM, displayHeadword, type LatinLetterform } from "./latin.ts";
-import { searchForms } from "./search.ts";
+import { isEnglishStopword } from "./english-gloss.ts";
+import { searchForms, type SearchFormsOptions, type SearchMode } from "./search.ts";
+import type { WordSuggestion } from "./suggest.ts";
+
+export const LOOKUP_MATCH_LIMIT = 10;
+
+export type CuratedLookupOptions = {
+  letterform?: LatinLetterform;
+  mode?: SearchMode;
+  contextLatin?: string;
+};
 
 export type CuratedLookupResult = {
   ok: true;
   query: string;
+  stopword: boolean;
+  matches: WordSuggestion[];
   word: {
     key: string;
     headword: string;
@@ -25,40 +37,68 @@ const entryHeadword = dictionaryDb.prepare(`
   WHERE entry_key = ?
 `);
 
-/** Resolve a single query to curated learner glosses only (no Lewis & Short). */
-export function lookupCurated(
-  rawQuery: string,
-  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
-): CuratedLookupResult {
-  const trimmed = rawQuery.trim();
-  if (!trimmed) {
-    return { ok: true, query: "", word: null };
-  }
-
-  const { query, matches } = searchForms(trimmed, letterform);
-  if (matches.length === 0) {
-    return { ok: true, query, word: null };
-  }
-
-  const key = matches[0].key;
+function wordFromKey(
+  key: string,
+  matches: WordSuggestion[],
+  letterform: LatinLetterform,
+): CuratedLookupResult["word"] {
   const rows = curatedByKey.all(key) as Array<{ rank: number; definition: string }>;
-  if (rows.length === 0) {
-    return { ok: true, query, word: null };
-  }
+  if (rows.length === 0) return null;
 
   const entry = entryHeadword.get(key) as { entry_key: string; title_orthography: string | null } | undefined;
+  const fallback = matches.find((match) => match.key === key);
   const headword =
     entry !== undefined
       ? displayHeadword(entry.entry_key, entry.title_orthography, letterform)
-      : matches[0].headword;
+      : (fallback?.headword ?? key);
+
+  return {
+    key,
+    headword,
+    definitions: rows.map((row) => ({ rank: row.rank, text: row.definition.trim() })).filter((row) => row.text),
+  };
+}
+
+/** Resolve a query to curated learner glosses only (no Lewis & Short). */
+export function lookupCurated(
+  rawQuery: string,
+  options: CuratedLookupOptions = {},
+): CuratedLookupResult {
+  const letterform = options.letterform ?? DEFAULT_LATIN_LETTERFORM;
+  const trimmed = rawQuery.trim();
+  if (!trimmed) {
+    return { ok: true, query: "", stopword: false, matches: [], word: null };
+  }
+
+  const searchOptions: SearchFormsOptions = {
+    letterform,
+    mode: options.mode,
+    contextLatin: options.contextLatin,
+  };
+  const stopword = options.mode === "english" && isEnglishStopword(trimmed);
+
+  const { query, matches: allMatches } = searchForms(trimmed, searchOptions);
+  const matches = allMatches.slice(0, LOOKUP_MATCH_LIMIT);
+
+  if (stopword || matches.length === 0) {
+    return { ok: true, query, stopword, matches: [], word: null };
+  }
+
+  const word = wordFromKey(matches[0].key, matches, letterform);
 
   return {
     ok: true,
     query,
-    word: {
-      key,
-      headword,
-      definitions: rows.map((row) => ({ rank: row.rank, text: row.definition.trim() })).filter((row) => row.text),
-    },
+    stopword: false,
+    matches,
+    word,
   };
-};
+}
+
+/** Load curated glosses for one entry key (tutor disambiguation pick). */
+export function lookupCuratedByKey(
+  key: string,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): CuratedLookupResult["word"] {
+  return wordFromKey(key, [], letterform);
+}

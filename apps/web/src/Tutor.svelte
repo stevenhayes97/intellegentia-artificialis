@@ -10,6 +10,7 @@
     resumeTutorJobPolling,
     practiceRequest,
     type CuratedLookup,
+    type WordMatch,
     type TutorSessionHandle,
     type Difficulty,
     type Direction,
@@ -18,6 +19,7 @@
     type Sentence,
     type Verdict,
   } from "./api";
+  import { formatSpeechType } from "./speech-type";
   import { gradeReportDraftUrl, type GradeReportKind } from "./grade-report";
   import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 
@@ -89,6 +91,7 @@
   let lookupBusy = $state(false);
   let lookupResult = $state<CuratedLookup | null>(null);
   let lookupError = $state("");
+  let lookupPickKey = $state<string | null>(null);
   let reportComment = $state("");
   let reportBusy = $state(false);
   let reportNotice = $state("");
@@ -175,22 +178,71 @@
     lookupResult = null;
     lookupError = "";
     lookupBusy = false;
+    lookupPickKey = null;
+  }
+
+  function lookupModeForSentence(sentence: Sentence): "english" | "dictionary" {
+    return sentence.sourceLanguage === "en" ? "english" : "dictionary";
+  }
+
+  function showLookupChoices(result: CuratedLookup): boolean {
+    if (result.matches.length <= 1) return false;
+    const key = result.word?.key;
+    return result.matches.some((match) => match.key !== key);
   }
 
   async function submitWordLookup(event?: SubmitEvent) {
     event?.preventDefault();
     lookupError = "";
+    lookupPickKey = null;
     const query = lookupQuery.trim();
     if (!query) {
       lookupResult = null;
       return;
     }
+    const sentence = batch?.items[0]?.sentence;
+    if (!sentence) return;
     lookupBusy = true;
     try {
-      lookupResult = await lookupCuratedWord(query);
+      lookupResult = await lookupCuratedWord(query, {
+        mode: lookupModeForSentence(sentence),
+        context: sentence.sourceLanguage === "en" ? sentence.referenceTranslation : undefined,
+      });
+      lookupPickKey = lookupResult.word?.key ?? null;
     } catch (err) {
       lookupResult = null;
       lookupError = err instanceof Error ? err.message : "Could not look up that word.";
+    } finally {
+      lookupBusy = false;
+    }
+  }
+
+  function selectLookupMatch(match: WordMatch): void {
+    if (!lookupResult) return;
+    lookupPickKey = match.key;
+    const cached =
+      lookupResult.word?.key === match.key && lookupResult.word.definitions.length > 0
+        ? lookupResult.word
+        : null;
+    lookupResult = {
+      ...lookupResult,
+      word: cached ?? { key: match.key, headword: match.headword, definitions: [] },
+    };
+    if (!cached) void reloadLookupPick(match.key);
+  }
+
+  async function reloadLookupPick(key: string): Promise<void> {
+    const sentence = batch?.items[0]?.sentence;
+    if (!sentence) return;
+    lookupBusy = true;
+    try {
+      const picked = await lookupCuratedWord(key, { mode: "dictionary" });
+      if (lookupPickKey !== key || !lookupResult) return;
+      if (picked.word) {
+        lookupResult = { ...lookupResult, word: picked.word };
+      }
+    } catch {
+      /* keep the table row visible without glosses */
     } finally {
       lookupBusy = false;
     }
@@ -586,6 +638,52 @@
       </form>
       {#if lookupError}
         <p class="word-lookup-note error">{lookupError}</p>
+      {:else if lookupResult?.stopword}
+        <p class="word-lookup-note">That English function word does not map to one Latin headword.</p>
+      {:else if lookupResult && showLookupChoices(lookupResult)}
+        <p class="word-lookup-note">Several Latin words match. Choose the one you need.</p>
+        <div class="word-lookup-choices">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Latin</th>
+                <th scope="col">Definition</th>
+                <th scope="col">Part of speech</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each lookupResult.matches as match (match.key)}
+                <tr class:selected={lookupPickKey === match.key}>
+                  <td>
+                    <button
+                      type="button"
+                      class="word-lookup-pick"
+                      lang="la"
+                      disabled={lookupBusy}
+                      onclick={() => selectLookupMatch(match)}
+                    >
+                      {match.headword}
+                    </button>
+                  </td>
+                  <td>{match.gloss ?? "—"}</td>
+                  <td>{formatSpeechType(match)}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        {#if lookupResult.word && lookupResult.word.definitions.length > 0}
+          <div class="word-lookup-result">
+            <p class="word-lookup-head">
+              <a lang="la" href={`#word/${encodeURIComponent(lookupResult.word.key)}`}>{lookupResult.word.headword}</a>
+            </p>
+            <ul>
+              {#each lookupResult.word.definitions as def (def.rank)}
+                <li>{def.text}</li>
+              {/each}
+            </ul>
+          </div>
+        {/if}
       {:else if lookupResult?.word}
         <div class="word-lookup-result">
           <p class="word-lookup-head">
@@ -1218,5 +1316,45 @@
   .word-lookup-result ul {
     margin: 0.25rem 0 0;
     color: var(--ink);
+  }
+
+  .word-lookup-choices {
+    overflow-x: auto;
+    margin-top: 0.5rem;
+  }
+
+  .word-lookup-choices table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  .word-lookup-choices th,
+  .word-lookup-choices td {
+    padding: 0.35rem 0.45rem;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  .word-lookup-choices tr.selected td {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  .word-lookup-pick {
+    font-family: var(--display);
+    font-size: 1rem;
+    color: var(--accent);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+
+  .word-lookup-pick:disabled {
+    opacity: 0.6;
+    cursor: wait;
   }
 </style>
