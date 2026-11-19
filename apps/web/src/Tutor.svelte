@@ -181,6 +181,17 @@
     lookupPickKey = null;
   }
 
+  let lookupCanClear = $derived(
+    !lookupBusy &&
+      (lookupQuery.trim().length > 0 || lookupResult !== null || lookupError.length > 0),
+  );
+
+  async function clearWordLookup(): Promise<void> {
+    resetWordLookup();
+    await tick();
+    document.getElementById("word-lookup")?.focus();
+  }
+
   function lookupModeForSentence(sentence: Sentence): "english" | "dictionary" {
     return sentence.sourceLanguage === "en" ? "english" : "dictionary";
   }
@@ -615,7 +626,19 @@
     {/if}
 
     <section class="word-lookup" aria-label="Word lookup">
-      <h2 class="word-lookup-title">Word lookup</h2>
+      <div class="word-lookup-top">
+        <h2 class="word-lookup-title">Word lookup</h2>
+        {#if lookupCanClear}
+          <button
+            type="button"
+            class="secondary word-lookup-clear"
+            onclick={() => void clearWordLookup()}
+            aria-label="Clear word lookup and hide results"
+          >
+            Clear lookup
+          </button>
+        {/if}
+      </div>
       <form class="word-lookup-form" onsubmit={submitWordLookup}>
         <label class="visually-hidden" for="word-lookup">Latin or English word</label>
         <input
@@ -1268,11 +1291,38 @@
     background: color-mix(in srgb, var(--card) 92%, transparent);
   }
 
+  .word-lookup-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
   .word-lookup-title {
-    margin: 0 0 0.65rem;
+    margin: 0;
     font-size: 0.95rem;
     font-weight: 600;
     letter-spacing: 0.02em;
+  }
+
+  .word-lookup-clear {
+    min-height: 2.35rem;
+    padding: 0 0.9rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  @media (max-width: 520px) {
+    .word-lookup-top {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .word-lookup-clear {
+      width: 100%;
+    }
   }
 
   .word-lookup-form {
