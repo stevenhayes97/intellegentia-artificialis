@@ -5,6 +5,11 @@ import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
 import { magisterModelSelection, modelSelectionLabel } from "./model-selection.ts";
 import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt";
 import { polishGradeErrors } from "./grade-errors.ts";
+import {
+  GENERIC_GRADE_FEEDBACK,
+  applyGradePedagogy,
+  reconcileVerdictWithScore,
+} from "./grade-pedagogy.ts";
 import { applyLexicalFlexibility, buildGradeContext, type Grading } from "./lexicon";
 export type { Grading };
 import {
@@ -294,14 +299,16 @@ export function coerceMagisterReply(parsed: unknown, prompt: unknown): unknown {
       feedback = errors.map((entry) => entry.issue).join(" ");
     }
     if (!feedback) {
-      feedback = "Review the corrected translation and try again.";
+      feedback = GENERIC_GRADE_FEEDBACK;
     }
+
+    const alignedVerdict = reconcileVerdictWithScore(verdict, score);
 
     return {
       ok: true,
       workflow: "grade",
       score,
-      verdict,
+      verdict: alignedVerdict,
       correctedTranslation: asString(rec.correctedTranslation),
       feedback,
       nuanceNotes: Array.isArray(rec.nuanceNotes)
@@ -532,11 +539,7 @@ export function readGeneratedSentences(raw: unknown, input: GenerateInput): Sent
   return sentences.slice(0, input.count ?? 3);
 }
 
-function normalizeGrade(
-  raw: unknown,
-  referenceTranslation?: string,
-  studentTranslation?: string,
-): GradeResult {
+function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResult {
   const rec = asRecord(raw) ?? {};
   if (isNoAttemptPayload(raw)) {
     const err = asRecord(rec.error);
@@ -547,13 +550,15 @@ function normalizeGrade(
   const feedback = asString(rec.feedback);
   const verdictRaw =
     asString(rec.verdict) || asString(rec.grade) || asString(rec.category);
-  const verdict =
-    normalizeVerdictLabel(verdictRaw) ??
-    (score !== null ? verdictFromScore(score) : null);
+  const verdictRawLabel = normalizeVerdictLabel(verdictRaw);
+  const verdictFromModel =
+    verdictRawLabel ?? (score !== null ? verdictFromScore(score) : null);
 
-  if (score === null || !verdict || !feedback) {
+  if (score === null || !verdictFromModel || !feedback) {
     fail("Grade response was missing required fields.");
   }
+
+  const verdict = reconcileVerdictWithScore(verdictFromModel, score);
 
   if (verdict === "needs_attempt") {
     return noAttemptResult(feedback);
@@ -590,11 +595,7 @@ function normalizeGrade(
     correctedTranslation: correctedTranslation,
     feedback,
     nuanceNotes,
-    errors: polishGradeErrors(errors, {
-      feedback,
-      correctedTranslation,
-      studentTranslation: studentTranslation ?? asString(rec.studentTranslation),
-    }),
+    errors,
     motto: mottoForGrade({ verdict, score }),
   };
 }
@@ -821,12 +822,27 @@ export async function gradeTranslation(input: GradeInput, tutorSessionId?: strin
     tutorSessionId,
   );
 
-  const grade = applyLexicalFlexibility(normalizeGrade(raw, input.referenceTranslation, attempt), {
-    direction: input.direction,
-    sourceText: input.sourceText,
-    studentTranslation: attempt,
-    referenceTranslation: input.referenceTranslation,
-    grading,
-  });
+  const polished = applyGradePedagogy(
+    applyLexicalFlexibility(normalizeGrade(raw, input.referenceTranslation), {
+      direction: input.direction,
+      sourceText: input.sourceText,
+      studentTranslation: attempt,
+      referenceTranslation: input.referenceTranslation,
+      grading,
+    }),
+    {
+      direction: input.direction,
+      studentTranslation: attempt,
+      referenceTranslation: input.referenceTranslation,
+    },
+  );
+  const grade = {
+    ...polished,
+    errors: polishGradeErrors(polished.errors, {
+      feedback: polished.feedback,
+      correctedTranslation: polished.correctedTranslation,
+      studentTranslation: attempt,
+    }),
+  };
   return { ...grade, motto: mottoForGrade({ verdict: grade.verdict, score: grade.score }) };
 }
