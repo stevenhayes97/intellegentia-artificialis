@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { after, before, describe, it } from "node:test";
 import { createApp } from "./app.ts";
+import { CORRECT_GRADE_FEEDBACK } from "./grade-pedagogy.ts";
 import { coerceMagisterReply, extractJsonObject, magisterTestHooks } from "./magister.ts";
 import { MOTTOS, PERFECT_MOTTOS } from "./phrases.ts";
 
@@ -39,6 +40,20 @@ describe("coerceMagisterReply", () => {
     assert.equal(coerced.verdict, "mostly_correct");
     assert.equal(coerced.score, 8);
     assert.match(String(coerced.feedback), /cano/i);
+  });
+
+  it("uses encouraging feedback when a perfect grade omits feedback", () => {
+    const coerced = coerceMagisterReply(
+      {
+        score: 10,
+        verdict: "correct",
+        correctedTranslation: "Pastor aquam ad oves portat.",
+        errors: [],
+      },
+      { workflow: "grade" },
+    ) as Record<string, unknown>;
+
+    assert.equal(coerced.feedback, CORRECT_GRADE_FEEDBACK);
   });
 });
 

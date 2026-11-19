@@ -6,6 +6,7 @@ import { magisterModelSelection, modelSelectionLabel } from "./model-selection.t
 import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt";
 import { polishGradeErrors } from "./grade-errors.ts";
 import {
+  CORRECT_GRADE_FEEDBACK,
   GENERIC_GRADE_FEEDBACK,
   applyGradePedagogy,
   reconcileVerdictWithScore,
@@ -298,11 +299,15 @@ export function coerceMagisterReply(parsed: unknown, prompt: unknown): unknown {
     if (!feedback && errors.length > 0) {
       feedback = errors.map((entry) => entry.issue).join(" ");
     }
-    if (!feedback) {
-      feedback = GENERIC_GRADE_FEEDBACK;
-    }
 
     const alignedVerdict = reconcileVerdictWithScore(verdict, score);
+
+    if (!feedback) {
+      feedback =
+        alignedVerdict === "correct" && errors.length === 0
+          ? CORRECT_GRADE_FEEDBACK
+          : GENERIC_GRADE_FEEDBACK;
+    }
 
     return {
       ok: true,
