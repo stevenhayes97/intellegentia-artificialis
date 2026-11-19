@@ -383,11 +383,15 @@ function isLiteral(input: GradeFlexInput): boolean {
   return input.grading !== "loose";
 }
 
+export const GRADE_ERROR_CONTEXT =
+  "For each errors[] item: span is the student's word or phrase; issue is a plain-English explanation (wrong word or meaning, case, tense, missing subject/verb/object, incomplete sentence)—never repeat span alone; fix is the corrected word or short phrase (or the right form). If the attempt is only a fragment, say what is missing.";
+
 export function buildGradeContext(input: GradeFlexInput): string {
   const hits = detectLexicalHits(input);
   if (isLiteral(input)) {
     const parts = [
       input.direction === "la-en" ? GRADE_LITERAL_LA_EN_CONTEXT : GRADE_LITERAL_EN_LA_CONTEXT,
+      GRADE_ERROR_CONTEXT,
     ];
     if (input.direction === "en-la") {
       for (const hit of hits) {
@@ -404,7 +408,7 @@ export function buildGradeContext(input: GradeFlexInput): string {
     return parts.join(" ");
   }
 
-  const parts = [GRADE_FLEXIBILITY_CONTEXT];
+  const parts = [GRADE_FLEXIBILITY_CONTEXT, GRADE_ERROR_CONTEXT];
   for (const hit of hits) {
     parts.push(hit.set.graderHint);
   }

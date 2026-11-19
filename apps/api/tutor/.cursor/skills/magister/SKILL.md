@@ -125,7 +125,7 @@ Do not put the reference translation, a model sentence, or giveaway glosses in `
 - `verdict`: `correct` (9–10) | `mostly_correct` (7–8) | `partial` (4–6) | `incorrect` (0–3) | `needs_attempt` (no honest try; score 0)
 - `correctedTranslation`: a fully acceptable rendering (often the reference, or the student's text if it is already right). Empty string when `verdict` is `needs_attempt`.
 - `feedback`: one or two sentences a student can act on
-- `errors`: one object per distinct issue with **only** `span`, `issue`, `fix`; empty array if none
+- `errors`: one object per distinct issue with **only** `span`, `issue`, `fix`; empty array if none. **`issue` must explain in plain English** (wrong word/meaning, case, tense, missing subject·verb·object, incomplete sentence)—**never repeat `span` alone**. **`fix` must be non-empty** (corrected word or short phrase). For a one-word attempt, say the English needs a full sentence and name what is wrong with the word (e.g. *liberī* “children” vs *librōs* “books”).
 - `nuanceNotes`: idiom, emphasis, aspect, implied arguments, acceptable alternatives; empty array if none
 
 Success shape (`agent/schemas/grade.response.json`). Top-level keys are only `ok`, `workflow`, `score`, `verdict`, `correctedTranslation`, `feedback`, `nuanceNotes`, `errors`:
@@ -179,6 +179,21 @@ Grade request (English source, Latin attempt missing the preposition of motion):
 ```
 
 That attempt is `mostly_correct` or `partial`: meaning is clear, but motion toward `forum` needs `in` + accusative. Say that in `feedback` and `errors`.
+
+Grade request (similar spelling, different vocabulary — explain clearly in `errors`):
+
+```json
+{
+  "workflow": "grade",
+  "sourceLanguage": "en",
+  "sourceText": "The boys read books in school.",
+  "studentTranslation": "Pueri in ludo liberos legunt.",
+  "referenceTranslation": "Pueri libros in ludo legunt.",
+  "difficulty": "beginner"
+}
+```
+
+The grammar is largely right, but `liberōs` means “children” while the English needs “books” (`librōs`). Score around 7–8. In `errors`, use span `liberos`, issue explaining children vs books, fix `libros`—never `issue: "liberos"` alone.
 
 Grade request (declension slip with correct ablative after `in` — encourage and instruct):
 

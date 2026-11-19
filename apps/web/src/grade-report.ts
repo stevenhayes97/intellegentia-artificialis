@@ -1,3 +1,4 @@
+import { formatGradeErrorLine } from "./grade-errors.ts";
 import { GITHUB_REPO } from "./project.ts";
 
 export type GradeReportKind = "dispute" | "report";
@@ -45,7 +46,16 @@ const KIND_LABEL: Record<GradeReportKind, string> = {
 
 function formatErrors(errors: GradeReportError[]): string {
   if (errors.length === 0) return "_None listed._\n";
-  return errors.map((e) => `- **${e.span}**: ${e.issue} → ${e.fix}`).join("\n") + "\n";
+  return (
+    errors
+      .map((e) => {
+        const line = formatGradeErrorLine(e);
+        const spanPrefix = e.span ? `**${e.span}**: ` : "";
+        const body = line.startsWith(`${e.span}: `) ? line.slice(e.span.length + 2) : line;
+        return `- ${spanPrefix}${body}`;
+      })
+      .join("\n") + "\n"
+  );
 }
 
 function formatNotes(notes: string[]): string {

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { Agent, CursorAgentError, type AgentOptions } from "@cursor/sdk";
 import { magisterModelSelection, modelSelectionLabel } from "./model-selection.ts";
 import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt";
+import { polishGradeErrors } from "./grade-errors.ts";
 import {
   GENERIC_GRADE_FEEDBACK,
   applyGradePedagogy,
@@ -249,7 +250,7 @@ function normalizeCoercedErrors(errors: unknown): Array<{ span: string; issue: s
       asString(err.issue) || asString(err.reason) || asString(err.detail) || asString(err.message);
     const fix = asString(err.fix) || asString(err.expected) || asString(err.suggestion);
     if (!issue && !span) return [];
-    return [{ span, issue: issue || span, fix }];
+    return [{ span, issue: issue || "See feedback for what to change.", fix }];
   });
 }
 
@@ -577,8 +578,10 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
             fix: asString(err.fix) || asString(err.expected) || asString(err.suggestion),
           };
         })
-        .filter((entry) => entry.issue)
+        .filter((entry) => entry.issue || entry.span)
     : [];
+
+  const correctedTranslation = asString(rec.correctedTranslation) || referenceTranslation || "";
 
   const nuanceNotes = Array.isArray(rec.nuanceNotes)
     ? rec.nuanceNotes.filter((note): note is string => typeof note === "string")
@@ -589,7 +592,7 @@ function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResul
     workflow: "grade",
     score,
     verdict,
-    correctedTranslation: asString(rec.correctedTranslation) || referenceTranslation || "",
+    correctedTranslation: correctedTranslation,
     feedback,
     nuanceNotes,
     errors,
@@ -819,7 +822,7 @@ export async function gradeTranslation(input: GradeInput, tutorSessionId?: strin
     tutorSessionId,
   );
 
-  const grade = applyGradePedagogy(
+  const polished = applyGradePedagogy(
     applyLexicalFlexibility(normalizeGrade(raw, input.referenceTranslation), {
       direction: input.direction,
       sourceText: input.sourceText,
@@ -833,5 +836,13 @@ export async function gradeTranslation(input: GradeInput, tutorSessionId?: strin
       referenceTranslation: input.referenceTranslation,
     },
   );
+  const grade = {
+    ...polished,
+    errors: polishGradeErrors(polished.errors, {
+      feedback: polished.feedback,
+      correctedTranslation: polished.correctedTranslation,
+      studentTranslation: attempt,
+    }),
+  };
   return { ...grade, motto: mottoForGrade({ verdict: grade.verdict, score: grade.score }) };
 }

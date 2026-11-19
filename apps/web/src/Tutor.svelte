@@ -784,7 +784,12 @@
           <p><strong>Issues</strong></p>
           <ul>
             {#each item.grade.errors as issue, issueIndex (issueIndex)}
-              <li><strong>{issue.span}</strong>: {issue.issue} → {issue.fix}</li>
+              <li>
+                {#if issue.span}
+                  <strong>{issue.span}</strong>:
+                {/if}
+                {issue.issue}{#if issue.fix.trim()} → {issue.fix}{/if}
+              </li>
             {/each}
           </ul>
         {/if}

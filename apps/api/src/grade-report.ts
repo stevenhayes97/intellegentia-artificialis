@@ -171,7 +171,14 @@ export function gradeReportTitle(input: GradeReportInput): string {
 
 function formatErrors(errors: GradeReportError[]): string {
   if (errors.length === 0) return "_None listed._\n";
-  return errors.map((e) => `- **${e.span}**: ${e.issue} → ${e.fix}`).join("\n") + "\n";
+  return (
+    errors
+      .map((e) => {
+        const arrow = e.fix.trim() ? ` → ${e.fix}` : "";
+        return e.span ? `- **${e.span}**: ${e.issue}${arrow}` : `- ${e.issue}${arrow}`;
+      })
+      .join("\n") + "\n"
+  );
 }
 
 function formatNotes(notes: string[]): string {
