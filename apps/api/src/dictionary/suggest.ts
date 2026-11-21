@@ -20,6 +20,7 @@ export type WordSuggestion = {
   partOfSpeech: string | null;
   class: WordClass;
   gloss: string | null;
+  gender: string | null;
   declension: number | null;
   conjugation: number | null;
   properNameKind: ProperNameKind | null;
@@ -32,7 +33,7 @@ export type SuggestionList = {
 };
 
 const suggestionSelect = `
-  SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.declension, e.main_notes,
+  SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.declension, e.gender, e.main_notes,
          g.definition AS gloss
   FROM entries e
   LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
@@ -43,6 +44,7 @@ type SuggestionRow = {
   title_orthography: string | null;
   part_of_speech: string | null;
   declension: number | null;
+  gender: string | null;
   main_notes: string | null;
   gloss: string | null;
 };
@@ -73,6 +75,7 @@ export function suggestWords(
       partOfSpeech: partOfSpeechLabel(row),
       class: className,
       gloss: row.gloss?.trim() || null,
+      gender: row.gender?.trim() || null,
       declension: numbers.declension,
       conjugation: numbers.conjugation,
       properNameKind: properNameKind(row.entry_key, className),

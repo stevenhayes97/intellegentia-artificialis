@@ -66,6 +66,12 @@ describe("searchEnglishGlosses", () => {
     assert.ok(puella < adulescentula);
   });
 
+  it("includes gender on noun matches", () => {
+    const puella = searchEnglishGlosses("girl").matches.find((match) => match.key === "puella");
+    assert.ok(puella);
+    assert.equal(puella.gender, "F");
+  });
+
   it("finds walk verbs from walks", () => {
     const keys = searchEnglishGlosses("walks").matches.map((match) => match.key);
     assert.ok(keys.includes("ambulo"));

@@ -11,6 +11,7 @@ function match(partial: Partial<WordMatch> & Pick<WordMatch, "key" | "headword" 
   return {
     partOfSpeech: null,
     gloss: null,
+    gender: null,
     declension: null,
     conjugation: null,
     properNameKind: null,
@@ -46,22 +47,34 @@ describe("formatSpeechType", () => {
           key: "Roma",
           headword: "Roma",
           class: "noun",
+          gender: "F",
           declension: 1,
           properNameKind: "proper_noun",
         }),
       ),
-      "proper noun (I)",
+      "proper noun · feminine (I)",
     );
   });
 
   it("adds declension in Roman numerals for nouns", () => {
     assert.equal(
-      formatSpeechType(match({ key: "puella", headword: "puella", class: "noun", declension: 1 })),
-      "noun (I)",
+      formatSpeechType(
+        match({ key: "puella", headword: "puella", class: "noun", gender: "F", declension: 1 }),
+      ),
+      "noun · feminine (I)",
     );
     assert.equal(
-      formatSpeechType(match({ key: "corpus", headword: "corpus", class: "noun", declension: 3 })),
-      "noun (III)",
+      formatSpeechType(
+        match({ key: "corpus", headword: "corpus", class: "noun", gender: "N", declension: 3 }),
+      ),
+      "noun · neuter (III)",
+    );
+  });
+
+  it("shows gender for nouns without declension", () => {
+    assert.equal(
+      formatSpeechType(match({ key: "manus", headword: "manus", class: "noun", gender: "F", partOfSpeech: "noun" })),
+      "noun · feminine",
     );
   });
 

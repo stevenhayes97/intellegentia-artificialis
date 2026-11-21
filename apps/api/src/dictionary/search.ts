@@ -159,6 +159,7 @@ function toMatch(row: EntryRow, letterform: LatinLetterform): WordSuggestion {
     partOfSpeech: partOfSpeechLabel(row),
     class: className,
     gloss: row.gloss?.trim() || null,
+    gender: row.gender?.trim() || null,
     declension: numbers.declension,
     conjugation: numbers.conjugation,
     properNameKind: properNameKind(row.entry_key, className),

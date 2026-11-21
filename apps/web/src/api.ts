@@ -780,6 +780,7 @@ export type WordMatch = {
   partOfSpeech: string | null;
   class: WordClass;
   gloss: string | null;
+  gender: string | null;
   declension: number | null;
   conjugation: number | null;
   properNameKind: ProperNameKind | null;
@@ -983,6 +984,7 @@ function readMatch(value: unknown): WordMatch[] {
     partOfSpeech: typeof value.partOfSpeech === "string" ? value.partOfSpeech : null,
     class: value.class as WordClass,
     gloss: typeof value.gloss === "string" ? value.gloss : null,
+    gender: typeof value.gender === "string" ? value.gender : null,
     declension: typeof value.declension === "number" ? value.declension : null,
     conjugation: typeof value.conjugation === "number" ? value.conjugation : null,
     properNameKind: readProperNameKind(value.properNameKind),
