@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import { ApiError, fetchDailyNoun, generateBody, generateSentences, gradeTranslation, practiceRequest } from "./src/api.ts";
+import {
+  ApiError,
+  fetchDailyNoun,
+  generateBody,
+  generateSentences,
+  gradeTranslation,
+  practiceRequest,
+  readGovernment,
+} from "./src/api.ts";
 
 const CAP_MESSAGE = "Try again in LX seconds, since you have reached your current cap.";
 
@@ -418,5 +426,41 @@ describe("generate and grade errors", () => {
       assert.equal(err.message, "The tutor is temporarily unavailable. Try again in a moment.");
       return true;
     });
+  });
+});
+
+describe("readGovernment", () => {
+  it("reads curated case patterns and drops unknown cases and usages", () => {
+    const government = readGovernment({
+      source: "curated",
+      patterns: [
+        {
+          cases: ["dative", "vocative"],
+          role: "the person obeyed",
+          example: { latin: "Milites duci parent.", english: "The soldiers obey the leader." },
+          usage: "sometimes",
+        },
+        { cases: ["locative"], role: "ignored" },
+      ],
+      note: "Takes the dative.",
+    });
+    assert.deepEqual(government, {
+      source: "curated",
+      patterns: [
+        {
+          cases: ["dative"],
+          role: "the person obeyed",
+          example: { latin: "Milites duci parent.", english: "The soldiers obey the leader." },
+          usage: null,
+        },
+      ],
+      note: "Takes the dative.",
+    });
+  });
+
+  it("returns null for missing or empty government", () => {
+    assert.equal(readGovernment(null), null);
+    assert.equal(readGovernment({ source: "curated", patterns: [] }), null);
+    assert.equal(readGovernment({ source: "guess", patterns: [{ cases: ["dative"], role: "" }] }), null);
   });
 });

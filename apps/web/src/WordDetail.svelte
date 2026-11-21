@@ -1,6 +1,6 @@
 <script lang="ts">
   import forum from "./assets/forum-romanum-columns.jpg";
-  import { ApiError, fetchWord, type SenseNode, type WordPage } from "./api";
+  import { ApiError, fetchWord, type GovernmentUsage, type SenseNode, type WordPage } from "./api";
   import { formatConjugationRoman, formatDeclensionRoman, speechLabel } from "./speech-type";
   import PronunciationCadence from "./PronunciationCadence.svelte";
   import { genderAgreementNote, genderDisplayLabel } from "./gender";
@@ -55,6 +55,15 @@
   const prepositionSpelling = $derived(
     page ? prepositionSpellingGuide(page.word.key) : null,
   );
+  const government = $derived(page?.government ?? null);
+
+  const USAGE_LABELS: Record<GovernmentUsage, string> = {
+    common: "usual",
+    rare: "rare",
+    poetic: "poetic",
+    "ante-classical": "early Latin",
+    "post-classical": "late Latin",
+  };
 </script>
 
 {#snippet senseList(nodes: SenseNode[])}
@@ -143,6 +152,38 @@
             <div class="gloss-icon" class:gloss-icon--solo={!page.word.gloss}>{@html glossIcon}</div>
           {/if}
         </div>
+      {/if}
+
+      {#if government}
+        <section class="government">
+          <h2>{government.source === "curated" ? "Case usage" : "Constructions in Lewis & Short"}</h2>
+          <ul class="government-list">
+            {#each government.patterns as pattern, index (index)}
+              <li>
+                <span class="case-tags">
+                  {#each pattern.cases as governed, caseIndex (governed)}
+                    {#if caseIndex > 0}<span class="case-or">or</span>{/if}
+                    <span class="case-tag case-{governed}">{governed}</span>
+                  {/each}
+                </span>
+                {#if pattern.role || pattern.usage}
+                  <span class="case-role">
+                    {pattern.role}{#if pattern.usage}{#if pattern.role}{" "}{/if}<span class="case-usage">({USAGE_LABELS[pattern.usage]})</span>{/if}
+                  </span>
+                {/if}
+                {#if pattern.example}
+                  <span class="case-example">
+                    <span lang="la">{pattern.example.latin}</span>
+                    <span class="case-example-gloss">{pattern.example.english}</span>
+                  </span>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+          {#if government.note}
+            <p class="government-note">{government.note}</p>
+          {/if}
+        </section>
       {/if}
 
       {#if page.pronunciation}
@@ -353,6 +394,85 @@
     margin-top: 0.1rem;
     font-size: 0.88rem;
     color: var(--muted);
+  }
+
+  .government-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .government-list li {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, auto) 1fr;
+    gap: 0.15rem 0.75rem;
+    align-items: baseline;
+  }
+
+  .case-tags {
+    grid-row: span 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem;
+  }
+
+  .case-tag {
+    font-family: var(--display);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .case-or {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .case-role {
+    font-size: 0.95rem;
+  }
+
+  .case-usage {
+    color: var(--muted);
+  }
+
+  .case-example {
+    grid-column: 2;
+  }
+
+  .case-example [lang="la"] {
+    font-size: 1.02rem;
+  }
+
+  .case-example-gloss {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .government-note {
+    margin: 0.75rem 0 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  @media (max-width: 30rem) {
+    .government-list li {
+      grid-template-columns: 1fr;
+    }
+
+    .case-tags {
+      grid-row: auto;
+    }
+
+    .case-example {
+      grid-column: 1;
+    }
   }
 
   .gloss-block {
