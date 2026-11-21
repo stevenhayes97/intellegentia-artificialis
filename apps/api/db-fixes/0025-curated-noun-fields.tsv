@@ -1,0 +1,109 @@
+# Noun headword fields for curated learner nouns whose header the parser misread
+# (fix 0025). Columns: entry_key, title_orthography, title_genitive, gender,
+# declension (empty = NULL). Read by hand from each Lewis & Short header in
+# main_notes / sense 1. Genitives are the ending as Lewis & Short prints it, or
+# the full form where the ending alone does not expand (cor, cordis).
+#
+# Fifth-declension nouns that Lewis & Short gives as "em, ē (other cases not in
+# use)" get the textbook genitive "ēi" so they decline (canities, series, ...).
+# Indeclinables (alpha, fas, instar, mane, theta) are already right and are not
+# listed; nefas only gains its missing "indecl.".
+entry_key	title_orthography	title_genitive	gender	declension
+adulescentia	ădŭlescentĭa	ae	F	1
+aequidici	aequĭdĭci	ōrum	M	2
+alabaster	ălăbaster	tri	M	2
+altaria	altārĭa	ium	N	3
+amor	ămor	ōris	M	3
+area	ārĕa	ae	F	1
+aurugo	aurūgo	ĭnis	F	3
+barbitos	barbĭtŏs	i	M	2
+calamister	călămister	tri	M	2
+canis1	cănis	is	Comm	3
+canities	cānĭtĭes	ēi	F	5
+captura	captūra	ae	F	1
+caries	cărĭes	ēi	F	5
+carnificina	carnĭfĭcīna	ae	F	1
+casus1	cāsus	ūs	M	4
+cauda	cauda	ae	F	1
+chelys	chĕlys	yos	F	3
+citrus	cītrus	i	F	2
+clamor	clāmor	ōris	M	3
+classis	classis	is	F	3
+clyster	clyster	ēris	M	3
+coitus2	cŏĭtus	ūs	M	4
+collatus2	collātus	ūs	M	4
+color	cŏlor	ōris	M	3
+colus	cŏlus	ūs	F	4
+contrectatio	contrectātĭo	ōnis	F	3
+conubium	cōnūbĭum	ii	N	2
+cor	cor	cordis	N	3
+corruptio	corruptĭo	ōnis	F	3
+decemviri	dĕcem-vĭri	ōrum	M	2
+dementia	dēmentĭa	ae	F	1
+diapason	dĭăpāsōn	indecl.	N
+disciplina	discīplīna	ae	F	1
+drachma	drachma	ae	F	1
+eluvies	ēlŭvĭes	ēi	F	5
+era	ĕra	ae	F	1
+faenum	faenum	i	N	2
+far	far	farris	N	3
+febris	fēbris	is	F	3
+fibula	fībŭla	ae	F	1
+fluvius	flŭvĭus	ii	M	2
+grates	grātes	ium	F	3
+gustatus	gustātus	ūs	M	4
+halos	hălōs	ō	F	2
+heres	hēres	ēdis	Comm	3
+hircus	hircus	i	M	2
+holus	hŏlus	ĕris	N	3
+honor	hŏnor	ōris	M	3
+hordeum	hordĕum	i	N	2
+inquilinus1	inquĭlīnus	i	Comm	2
+labor2	lăbor	ōris	M	3
+lacrima	lācrĭma	ae	F	1
+lingulaca	lingŭlāca	ae	Comm	1
+luxus3	luxus	ūs	M	4
+mel	mĕl	mellis	N	3
+mensa	mensa	ae	F	1
+mulleus	mullĕus	i	M	2
+munia	mūnĭa	ium	N	3
+munimentum	mūnīmentum	i	N	2
+nefas	nĕ-fas	indecl.	N
+obses	obses	ĭdis	Comm	3
+odor	ŏdor	ōris	M	3
+olea	ŏlĕa	ae	F	1
+opprobrium	opprōbrĭum	i	N	2
+paelex	paelex	ĭcis	F	3
+paroecia	păroecĭa	ae	F	1
+parma1	parma	ae	F	1
+patrona	pātrōna	ae	F	1
+pecu	pĕcu	ūs	N	4
+penna	penna	ae	F	1
+persona	persōna	ae	F	1
+piper	pĭper	ĕris	N	3
+pomerium	pōmērĭum	ii	N	2
+procella	prŏcella	ae	F	1
+proquaestore	prōquaestōre	indecl.	M
+provincia	prōvincĭa	ae	F	1
+quindecimvir	quindĕcimvir	i	M	2
+rabies	răbĭes	ēi	F	5
+reliquiae	rēlĭquĭae	ārum	F	1
+remulcum	rĕmulcum	i	N	2
+renes	rēnes	um	M	3
+sanies	sănĭes	ēi	F	5
+scabies	scăbĭes	ēi	F	5
+series	sĕrĭes	ēi	F	5
+sexus	sexus	ūs	M	4
+subluvies	sublŭvĭes	ēi	F	5
+supellex	sŭpellex	supellectĭlis	F	3
+suspicio2	suspīcĭo	ōnis	F	3
+tegimen	tĕgĭmen	ĭnis	N	3
+temeritas	tĕmĕrĭtas	ātis	F	3
+terra	terra	ae	F	1
+tigris1	tīgris	is or ĭdis	Comm	3
+torquis	torquis	is	M	3
+trepidatio	trĕpĭdātĭo	ōnis	F	3
+tristities	tristĭtĭes	ēi	F	5
+vates	vātes	is	Comm	3
+vicis	vĭcis	vĭcis	F	3
+vinculum	vincŭlum	i	N	2
