@@ -141,7 +141,7 @@ describe("dictionary word API", () => {
 
     const apto = await getWord(base, "apto");
     assert.equal(apto.word.conjugation, 1);
-    assert.equal(apto.table?.rows[0]?.cells[1], "aptabam");
+    assert.equal(apto.table?.rows[0]?.cells[1], "āptabam");
 
     const meditor = await getWord(base, "meditor");
     assert.equal(meditor.word.partOfSpeech, "verb");

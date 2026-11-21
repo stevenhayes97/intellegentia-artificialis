@@ -79,4 +79,15 @@ describe("marked paradigm tables", () => {
     assert.deepEqual(rows.Ablative, ["senātū", "senātibus"]);
     assert.deepEqual(rows.Vocative, ["senātus", "senātūs"]);
   });
+
+  it("marks conjugation cells from Lewis & Short principal parts", () => {
+    const body = loadWord("amo");
+    assert.equal(body.table?.kind, "conjugation");
+    const cells = body.table?.rows[0]?.cells ?? [];
+    assert.equal(cells[0], "amo");
+    assert.equal(cells[1], "āmabam");
+    assert.equal(cells[2], "āmabo");
+    assert.equal(cells[3], "āmavi");
+    assert.match(cells[4] ?? "", /āmav/);
+  });
 });
