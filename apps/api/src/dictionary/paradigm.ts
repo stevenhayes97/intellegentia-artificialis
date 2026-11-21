@@ -28,6 +28,8 @@ export type AdjectiveHeader = {
   lemma: string;
   masculine: string;
   pattern: "aum" | "three-e";
+  /** -er adjectives: true when the e survives in the oblique stem (miser, misera), false when it drops (pulcher, pulchra). */
+  keepsE?: boolean;
 };
 
 const CASES = ["Nominative", "Genitive", "Dative", "Accusative", "Ablative", "Vocative"];
@@ -226,6 +228,16 @@ export function parseAdjectiveHeader(notes: string | null, key: string): Adjecti
   const masculine = masculineFromNotes(trimmed, lemma);
   if (!masculine) return null;
 
+  if (/(?:er|ir)$/.test(lemma)) {
+    // `pulcher, chra, chrum` / `mĭser, ĕra, ĕrum`: the feminine fragment says whether the e stays.
+    const er = new RegExp(`^${escapeRegExp(lemma)}\\s*,\\s*([a-z]*r)a\\s*,\\s*[a-z]*rum(?=[\\s,;:]|$)`).exec(head);
+    if (er && er.index !== undefined) {
+      const origin = indexAt(er.index + er[0].length - 1);
+      const clause = origin == null ? trimmed : trimmed.slice(0, origin + 1).trim();
+      return { clause, lemma, masculine, pattern: "aum", keepsE: er[1].startsWith("er") };
+    }
+  }
+
   const aum = /,\s*a,?\s*um(?=[\s,;:]|$)/.exec(head);
   if (aum && aum.index !== undefined) {
     const origin = indexAt(aum.index + aum[0].length - 1);
@@ -331,7 +343,7 @@ function adjectiveDeclensionTable(entry: {
 
   if (resolved.pattern === "aum") {
     if (entry.declension !== null && entry.declension !== 1 && entry.declension !== 2) return null;
-    return aumAdjectiveTable(resolved.masculine, entry.key);
+    return aumAdjectiveTable(resolved.masculine, entry.key, resolved.keepsE);
   }
   if (entry.declension !== null && entry.declension !== 3) return null;
   return threeEAdjectiveTable(resolved.masculine);
@@ -342,9 +354,11 @@ export function resolveAdjectivePattern(
   key: string,
   declension: number | null,
   orthography: string | null = null,
-): { masculine: string; pattern: "aum" | "three-e" } | null {
+): { masculine: string; pattern: "aum" | "three-e"; keepsE?: boolean } | null {
   const header = parseAdjectiveHeader(notes, key);
-  if (header) return { masculine: header.masculine, pattern: header.pattern };
+  if (header) {
+    return { masculine: header.masculine, pattern: header.pattern, keepsE: header.keepsE };
+  }
 
   const trimmed = notes?.trim() ?? "";
   const lemma = lemmaFromKey(key);
@@ -357,10 +371,21 @@ export function resolveAdjectivePattern(
   if (word.endsWith("us") && (declension === null || declension === 1 || declension === 2)) {
     return { masculine, pattern: "aum" };
   }
+  if (word.endsWith("er") && (declension === null || declension === 1 || declension === 2)) {
+    return { masculine, pattern: "aum", keepsE: keepsE(word) };
+  }
   if (word.endsWith("is") && (declension === null || declension === 3)) {
     return { masculine, pattern: "three-e" };
   }
   return null;
+}
+
+/** -er adjectives whose e stays in the oblique stem when the header gives no feminine to read. */
+const KEEPS_E = new Set(["asper", "miser", "tener", "liber", "lacer", "prosper", "exter", "dexter"]);
+
+export function keepsE(word: string): boolean {
+  // Compounds in -fer / -ger keep it (mortifer, armiger); aeger and its kin drop it.
+  return KEEPS_E.has(word) || word.endsWith("fer") || /iger$/.test(word);
 }
 
 function masculineFromNotes(trimmed: string, lemma: string): string | null {
@@ -384,7 +409,7 @@ function masculineFromOrthography(orthography: string | null, lemma: string): st
  */
 export const PRONOMINAL_ADJECTIVES = new Set(["unus", "nullus", "ullus", "solus1", "totus1"]);
 
-function aumAdjectiveTable(masculine: string, key = ""): ParadigmTable | null {
+function aumAdjectiveTable(masculine: string, key = "", keepE?: boolean): ParadigmTable | null {
   const word = foldLatin(masculine);
   if (!/^[a-z]+$/.test(word)) return null;
 
@@ -411,8 +436,8 @@ function aumAdjectiveTable(masculine: string, key = ""): ParadigmTable | null {
   }
 
   if (word.endsWith("er") || word.endsWith("ir")) {
-    const stem = word.slice(0, -2) + "r";
-      return declineAdjectiveGenders(
+    const stem = word.endsWith("ir") || (keepE ?? keepsE(word)) ? word : `${word.slice(0, -2)}r`;
+    return declineAdjectiveGenders(
       [word, `${stem}i`, `${stem}o`, `${stem}um`, `${stem}o`, word],
       endings(stem, ["a", "ae", "ae", "am", "ā", "a"]),
       endings(stem, ["um", "i", "o", "um", "o", "um"]),

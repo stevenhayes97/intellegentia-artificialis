@@ -82,6 +82,29 @@ describe("dictionary word API", () => {
     assert.equal(forte, "forte");
   });
 
+  it("returns comparative and superlative tables only for degrees the dictionary attests", async () => {
+    const nominative = (table: { rows: Array<{ label: string; cells: string[] }> } | null | undefined) =>
+      table?.rows.find((row) => row.label === "Nominative")?.cells;
+
+    const fortis = (await getWord(base, "fortis")).degrees;
+    assert.equal(nominative(fortis?.comparative)?.[0], "fortior");
+    assert.equal(nominative(fortis?.superlative)?.[3], "fortissimī");
+
+    const pulcher = (await getWord(base, "pulcher1")).degrees;
+    assert.equal(nominative(pulcher?.superlative)?.[0], "pulcherrimus");
+
+    const bonus = (await getWord(base, "bonus")).degrees;
+    assert.equal(nominative(bonus?.comparative)?.[0], "melior");
+
+    const novus = (await getWord(base, "novus")).degrees;
+    assert.equal(novus?.comparative, null);
+    assert.ok(nominative(novus?.superlative));
+
+    for (const key of ["omnis", "aureus", "unus"]) {
+      assert.equal((await getWord(base, key)).degrees, null, key);
+    }
+  });
+
   it("returns a fourth-conjugation table for audio", async () => {
     const body = await getWord(base, "audio");
     assert.equal(body.word.class, "verb");
