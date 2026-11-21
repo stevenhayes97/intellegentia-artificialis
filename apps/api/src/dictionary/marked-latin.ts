@@ -2,7 +2,13 @@ import { expandGenitive } from "./daily.ts";
 import { pluraleTantum, thirdDeclensionStem, vocativeInI } from "./noun-stems.ts";
 import { foldLatin, formatLatin, type LatinLetterform } from "./latin.ts";
 import type { ParadigmTable, WordClass } from "./paradigm.ts";
-import { PRONOMINAL_ADJECTIVES, keepsE, parseAdjectiveHeader, resolveAdjectivePattern } from "./paradigm.ts";
+import {
+  PRONOMINAL_ADJECTIVES,
+  keepsE,
+  parseAdjectiveHeader,
+  parseVerbHeader,
+  resolveAdjectivePattern,
+} from "./paradigm.ts";
 
 const MACRON = "\u0304";
 
@@ -18,6 +24,10 @@ export type ParadigmMarkInput = {
 
 /** Apply Lewis & Short vowel marks to generated paradigm cells when we can infer them. */
 export function markParadigmTable(table: ParadigmTable, input: ParadigmMarkInput): ParadigmTable {
+  if (table.kind === "conjugation") {
+    const references = collectReferences(input);
+    return references.length === 0 ? table : markByReferences(table, references);
+  }
   if (table.kind !== "declension") return table;
 
   const pattern = buildMarkedDeclensionPattern(input);
@@ -82,6 +92,15 @@ function collectReferences(input: ParadigmMarkInput): string[] {
   if (input.className === "adjective" && input.mainNotes && input.key) {
     const header = parseAdjectiveHeader(input.mainNotes, input.key);
     if (header?.masculine) refs.push(header.masculine);
+  }
+  if (input.className === "verb" && input.mainNotes && input.key) {
+    const header = parseVerbHeader(input.mainNotes, input.key);
+    if (header?.clause) {
+      for (const piece of header.clause.split(",")) {
+        const trimmed = piece.trim();
+        if (trimmed) refs.push(trimmed);
+      }
+    }
   }
   return refs;
 }
@@ -388,6 +407,11 @@ function markByReferences(table: ParadigmTable, references: string[]): ParadigmT
       cells: row.cells.map(() => normalizeDisplay(marked[cellIndex++])),
     })),
   };
+}
+
+/** Mark vowel length on one form using Lewis & Short reference spellings (paradigm tests, conjugation). */
+export function markLatinFromReferences(unmarked: string, references: readonly string[]): string {
+  return applyReferenceMarks(unmarked, references);
 }
 
 function applyReferenceMarks(unmarked: string, references: readonly string[]): string {
