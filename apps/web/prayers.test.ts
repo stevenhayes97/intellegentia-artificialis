@@ -4,10 +4,10 @@ import { PRAYERS, prayerById, prayerLabel } from "./src/prayers.ts";
 
 describe("prayers", () => {
   it("lists common prayers with bilingual labels", () => {
-    assert.equal(PRAYERS.length, 3);
+    assert.equal(PRAYERS.length, 4);
     assert.deepEqual(
       PRAYERS.map((prayer) => prayer.id),
-      ["pater-noster", "gloria-in-excelsis", "gloria-patri"],
+      ["pater-noster", "gloria-in-excelsis", "gloria-patri", "veni-creator-spiritus"],
     );
 
     const pater = prayerById("pater-noster");
@@ -24,5 +24,11 @@ describe("prayers", () => {
     assert.equal(prayerLabel(gloryBe), "Doxology (Glory be)");
     assert.match(gloryBe.latinText, /^Gloria Patri/);
     assert.match(gloryBe.englishText, /^Glory be to the Father/);
+
+    const veni = prayerById("veni-creator-spiritus");
+    assert.ok(veni);
+    assert.equal(prayerLabel(veni), "Veni, Creator Spiritus (Come, Holy Spirit)");
+    assert.match(veni.latinText, /^Veni, Creator Spiritus/);
+    assert.match(veni.englishText, /^Come, Holy Spirit, Creator blest/);
   });
 });
