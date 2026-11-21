@@ -129,6 +129,24 @@ describe("noun tables", () => {
     assert.equal(column("hostis", 0)[4], "hoste");
   });
 
+  it("keeps the stem i before -īs in -ius adjectives", () => {
+    // Columns: M. sg., F. sg., N. sg., M. pl., F. pl., N. pl.
+    assert.equal(column("medius1", 3)[2], "mediīs");
+    assert.equal(column("medius1", 4)[4], "mediīs");
+    assert.equal(column("nuntius", 5)[2], "nuntiīs");
+    assert.equal(column("bonus", 3)[2], "bonīs");
+    assert.equal(column("unus", 0)[1], "ūnīus");
+  });
+
+  it("declines third-declension -is, -e adjectives as i-stems", () => {
+    assert.equal(column("omnis", 0)[4], "omnī");
+    assert.equal(column("omnis", 2)[0], "omne");
+    assert.equal(column("omnis", 3)[1], "omnium");
+    assert.equal(column("omnis", 3)[2], "omnibus");
+    assert.equal(column("omnis", 5)[0], "omnia");
+    assert.equal(column("fortis", 4)[4], "fortibus");
+  });
+
   it("keeps the stem i before -īs in -ia and -ius nouns", () => {
     assert.equal(column("provincia", 1)[2], "prōvinciīs");
     assert.equal(column("gloria", 1)[4], "glōriīs");
