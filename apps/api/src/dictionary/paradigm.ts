@@ -88,9 +88,20 @@ export function parseVerbHeader(notes: string | null, key: string): VerbHeader |
   const masked = maskLemmaParenthesis(loose, lemma);
   const head = masked.loose.split("(")[0] ?? loose;
   const match = /,\s*([1-4])(?=\s*(?:,|$))/.exec(head);
-  if (!match || match.index === undefined) return parseVerbHeaderPastParentheses(trimmed, lemma);
-
-  const looseEnd = match.index + match[0].length;
+  let conjugation: number;
+  let looseEnd: number;
+  if (match && match.index !== undefined) {
+    conjugation = Number(match[1]);
+    looseEnd = match.index + match[0].length;
+  } else {
+    // The digit may follow a parenthesis further along; failing that, the principal
+    // parts may end with the infinitive and no digit (`do, dedi, datum, dare`).
+    const pastParentheses = parseVerbHeaderPastParentheses(trimmed, lemma);
+    if (pastParentheses) return pastParentheses;
+    const found = infinitiveConjugation(head, lemma);
+    if (!found) return null;
+    ({ conjugation, looseEnd } = found);
+  }
   const origin = indexAt(looseEnd - 1);
   if (origin == null) return null;
 
@@ -106,11 +117,30 @@ export function parseVerbHeader(notes: string | null, key: string): VerbHeader |
   const first = head.slice(0, head.indexOf(","));
   return {
     clause: clause.trim(),
-    conjugation: Number(match[1]),
+    conjugation,
     lemma,
     presentHasAlternate: first.includes(" or "),
     intransitive: INTRANSITIVE_LABEL.test(trimmed.slice(origin + 1)),
   };
+}
+
+/**
+ * Some headers end the principal parts with the infinitive and no digit:
+ * `do, dĕdi, dătum, dăre`, `aucto, āre`, `albĕo, ēre`. The infinitive (a bare ending or
+ * the whole word) names the conjugation. Vowel length is not trusted (a few headers
+ * carry stray marks): -ere belongs to the 2nd conjugation exactly when the lemma ends in
+ * -eo. `looseEnd` is one past the infinitive's last letter in `head`.
+ */
+function infinitiveConjugation(head: string, lemma: string): { conjugation: number; looseEnd: number } | null {
+  const part = String.raw`[^,.;:()\[\]]{1,30}`;
+  const match = new RegExp(
+    String.raw`^${escapeRegExp(lemma)}\s*(?:,${part}){0,3}?,\s*[a-z]{0,12}?([aei])re(?=\s*(?:,|$))`,
+  ).exec(head);
+  if (!match) return null;
+
+  const vowel = match[1];
+  const conjugation = vowel === "a" ? 1 : vowel === "i" ? 4 : lemma.endsWith("eo") ? 2 : 3;
+  return { conjugation, looseEnd: match.index + match[0].length };
 }
 
 /**

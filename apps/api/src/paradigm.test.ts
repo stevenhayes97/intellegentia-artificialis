@@ -140,6 +140,57 @@ describe("parseVerbHeader with a parenthesis before the digit", () => {
   });
 });
 
+describe("parseVerbHeader with the infinitive instead of a digit", () => {
+  const DO = "do, dĕdi, dătum, dăre (also in a longer form, dănunt = dant, Pac.; cf. Paul. ex Fest. p. 68, 12 Müll.)";
+
+  it("takes the conjugation from the infinitive and ends the clause there", () => {
+    const header = parseVerbHeader(DO, "do1");
+    assert.equal(header?.conjugation, 1);
+    assert.equal(header?.clause, "do, dĕdi, dătum, dăre");
+    assert.equal(parseVerbHeader("aucto, āre", "aucto")?.conjugation, 1);
+    assert.equal(parseVerbHeader("vīso, ĕre, 3", "viso")?.conjugation, 3);
+    assert.equal(parseVerbHeader("sĕpĕlĭo, īre", "sepelio")?.conjugation, 4);
+    assert.equal(parseVerbHeader("augesco, ĕre", "augesco")?.conjugation, 3);
+  });
+
+  it("tells -ēre from -ĕre by the lemma, whatever vowel length the header marks", () => {
+    assert.equal(parseVerbHeader("albĕo, ēre, id.", "albeo")?.conjugation, 2);
+    assert.equal(parseVerbHeader("crŭcĭfīgo, ēre", "crucifigo")?.conjugation, 3);
+  });
+
+  it("keeps a digit that follows a parenthesis ahead of the infinitive", () => {
+    const header = parseVerbHeader("būlīmo, āre (rare), āvi, ātum, 1", "bulimo");
+    assert.equal(header?.clause, "būlīmo, āre, āvi, ātum, 1");
+  });
+
+  it("conjugates do with its short a and the perfect dedi", () => {
+    const table = conjugationTable(parseVerbHeader(DO, "do1"));
+    assert.ok(table);
+    // Cells run: indicative active (6 tenses), indicative passive (6), subjunctive active (4), passive (4).
+    assert.equal(table.columns.length, 21);
+    const cell = (person: number, column: number) => table.rows[person]?.cells[column];
+    assert.deepEqual(table.rows.map((row) => row.cells[0]), ["do", "das", "dat", "damus", "datis", "dant"]);
+    assert.equal(cell(0, 1), "dabam");
+    assert.equal(cell(0, 2), "dabo");
+    assert.equal(cell(0, 3), "dedi");
+    assert.equal(cell(2, 4), "dederat");
+    assert.equal(cell(2, 9), "datus est");
+    assert.equal(cell(0, 6), "dor");
+    // Present subjunctive is dem, not dam.
+    assert.equal(cell(0, 12), "dem");
+    assert.equal(cell(0, 13), "darem");
+    const forms = Object.fromEntries((table.forms ?? []).map((item) => [item.label, item.value]));
+    assert.equal(forms["Imperative"], "da, date");
+    assert.equal(forms["Present infinitive"], "dare");
+    assert.equal(forms["Future infinitive"], "daturus esse");
+    assert.equal(forms["Gerund"], "dandi");
+  });
+
+  it("leaves irregular infinitive headers without a table", () => {
+    assert.equal(conjugationTable(parseVerbHeader("ăb-ĕo, ĭvi or ii, ītum, īre", "abeo")), null);
+  });
+});
+
 describe("conjugationTable for the full regular paradigm", () => {
   function verb(notes: string, key: string) {
     const table = conjugationTable(parseVerbHeader(notes, key));
