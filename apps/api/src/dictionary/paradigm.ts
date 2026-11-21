@@ -1,4 +1,5 @@
 import { foldLatin, lemmaFromKey } from "./latin.ts";
+import { vocativeInI } from "./noun-stems.ts";
 
 export type WordClass = "noun" | "verb" | "adjective" | "other";
 
@@ -235,10 +236,9 @@ export function declensionTable(entry: {
 
   if (entry.declension === 2 && genitive === "i" && gender === "M" && word.endsWith("us")) {
     const stem = word.slice(0, -2);
-    return decline(
-      endings(stem, ["us", "i", "o", "um", "o", "e"]),
-      endings(stem, ["i", "orum", "is", "os", "is", "i"]),
-    );
+    const singular = endings(stem, ["us", "i", "o", "um", "o", "e"]);
+    if (vocativeInI(orthography)) singular[5] = `${word.slice(0, -3)}i`;
+    return decline(singular, endings(stem, ["i", "orum", "is", "os", "is", "i"]));
   }
 
   if (entry.declension === 2 && gender === "M" && (word.endsWith("er") || word.endsWith("ir"))) {

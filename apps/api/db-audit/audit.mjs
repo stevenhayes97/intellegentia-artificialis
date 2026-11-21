@@ -245,11 +245,20 @@ const verbNouns = all(`
   SELECT entry_key, title_orthography, title_genitive, gender
   FROM entries
   WHERE part_of_speech = 'noun'
-    AND (title_genitive GLOB '*, [1-4]' OR title_genitive GLOB '*, [1-4] *')
+    AND (
+      -- principal parts ending in a conjugation digit: "ātus, 1", "questus, 3"
+      title_genitive GLOB '*, [1-4]' OR title_genitive GLOB '*, [1-4] *'
+      -- perfect and supine: "tŭdi, tūsum", "stĭti, ātum", "sŭēvi, sŭētum"
+      OR title_genitive GLOB '*[iī], *[ts]um'
+      -- a bare infinitive: "āre" (fulguro), "ĕre" (phthisisco)
+      OR title_genitive GLOB '*[āēĕī]re'
+      -- a deponent's perfect participle after an -or lemma: "dē-fungor, functus"
+      OR (title_orthography GLOB '*or' AND title_genitive GLOB '*[tcsx]us' AND title_genitive NOT GLOB '* *')
+    )
   ORDER BY entry_key
 `);
 finding("P1", "Verbs stored as nouns (principal parts in title_genitive, a gender assigned)", verbNouns.length, null,
-  "Includes common deponents (*miror*, *queror*, *conor*, *glorior*, *mentior*, *recordor*). They get a noun label and a bogus gender, and no conjugation table.");
+  "Includes common deponents (*miror*, *queror*, *conor*, *glorior*, *mentior*, *recordor*). They get a noun label and a bogus gender, and no conjugation table. Matches a conjugation digit, a perfect + supine pair (`tŭdi, tūsum`), a bare infinitive (`āre`), or a deponent participle after an `-or` lemma (`functus`).");
 table(verbNouns);
 
 // ---------------------------------------------------------------------------
@@ -258,6 +267,7 @@ const nouns = entries.filter((e) => e.part_of_speech === "noun");
 const nounNullDecl = nouns.filter((e) => e.declension == null);
 finding("P1", "Nouns with declension = NULL", nounNullDecl.length, nouns.length,
   "`deriveDeclension()` in `daily.ts` and `declensionNumber()` in `paradigm-lookup.ts` re-derive some of these at runtime, but `search.ts`/`declensionTable()` and `match-meta.ts` use the stored value as is.");
+
 const declOf = (gen, orth) => {
   const g = fold(gen).split(/\s+(?:or|and)\s+/)[0].trim();
   const o = fold(orth);
@@ -289,6 +299,28 @@ table(
       examples: rows.slice(0, EXAMPLES).map((r) => `${r.title_orthography}, ${r.title_genitive ?? "∅"}`).join(" · "),
     })),
 );
+
+// Learner-facing subset: curated nouns are what the tutor and word pages show.
+// Indeclinables (genitive "indecl.") rightly have no declension.
+const curatedNounGaps = all(`
+  SELECT e.entry_key, e.title_orthography, e.title_genitive, e.gender, e.declension
+  FROM entries e
+  WHERE e.part_of_speech = 'noun'
+    AND EXISTS (SELECT 1 FROM curated_definitions d WHERE d.entry_key = e.entry_key AND d.rank = 1)
+    AND (
+      e.gender IS NULL OR ifnull(e.title_genitive, '') = '' OR e.title_orthography IS NULL
+      OR (e.declension IS NULL AND e.title_genitive IS NOT 'indecl.')
+    )
+  ORDER BY e.entry_key
+`);
+const curatedNounCount = all(`
+  SELECT COUNT(*) AS n FROM entries e
+  WHERE e.part_of_speech = 'noun'
+    AND EXISTS (SELECT 1 FROM curated_definitions d WHERE d.entry_key = e.entry_key AND d.rank = 1)
+`)[0].n;
+finding("P1", "Curated nouns missing gender, genitive or declension", curatedNounGaps.length, curatedNounCount,
+  "Curated learner nouns (a rank-1 curated definition) with no gender, no genitive, no headword, or no declension when the genitive is not `indecl.`. These are the words students see, so a gap here means a missing or wrong table on a word page. Fix with a hand-read TSV, as in `db-fixes/0025-curated-noun-fields.tsv`.");
+table(curatedNounGaps.slice(0, EXAMPLES * 2));
 const missing45 = (nounDeclBuckets["4 (-us, -us)"]?.length ?? 0) + (nounDeclBuckets["5 (-es, -ei)"]?.length ?? 0);
 finding("P1", "Nouns with a fourth- or fifth-declension genitive but no declension", missing45, nouns.length,
   "The original converter only mapped -ae → 1, -i → 2, -is → 3; `db-fixes/0005` sets 4 and 5. What is left is mostly Greek names in -ō with genitive -ūs (Sapphō, ēcho), left NULL on purpose.");
@@ -318,10 +350,11 @@ finding("P3", "Noun headwords containing spaces or commas (`sub -dĭăcŏnus`, `
 table(spaceOrth.slice(0, EXAMPLES).map((e) => ({ entry_key: e.entry_key, orthography: e.title_orthography, genitive: e.title_genitive })));
 
 // Genitives each declension can print, including plurale tantum (-ārum, -ōrum,
-// -(i)um, -uum) and Greek forms (-ēs for first, -os and -ūs after -ō for third).
+// -(i)um, -uum) and Greek forms (-ēs for first, Attic -ō for second as in
+// hălōs, ō, -os and -ūs after -ō for third).
 const DECLENSION_GENITIVES = {
   1: /(?:ae|arum|es)$/,
-  2: /(?:i|orum)$/,
+  2: /(?:i|orum)$|^o$/,
   3: /(?:is|um|os|us)$/,
   4: /(?:us|uum)$/,
   5: /ei$/,

@@ -13,6 +13,7 @@ import {
   type ParadigmTable,
   type WordClass,
 } from "./paradigm.ts";
+import { pluraleTantum, thirdDeclensionStem, vocativeInI } from "./noun-stems.ts";
 import { loadWord } from "./word.ts";
 
 export type ParadigmHit = {
@@ -135,6 +136,13 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
   const nominative = (row.title_orthography?.trim() || lemmaFromKey(row.entry_key)).replace(/-/g, "");
   const ending = row.title_genitive?.trim() ?? "";
   if (!nominative || !ending) return null;
+
+  const plural = pluraleTantum(nominative, ending);
+  if (plural) {
+    const stem = foldLatin(nominative).slice(0, -plural.strip.length);
+    return declinePlural(plural.endings.map((suffix) => stem + foldLatin(suffix)));
+  }
+
   const expanded = expandGenitive(nominative, ending);
   const declension = declensionNumber(row.declension, ending);
   if (!expanded || !declension) return null;
@@ -150,7 +158,9 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
   }
   if (declension === 2 && nom.endsWith("us") && gen.endsWith("i")) {
     const stem = nom.slice(0, -2);
-    return decline(stemEndings(stem, ["us", "i", "o", "um", "o", "e"]), stemEndings(stem, ["i", "orum", "is", "os", "is", "i"]));
+    const singular = stemEndings(stem, ["us", "i", "o", "um", "o", "e"]);
+    if (vocativeInI(nominative)) singular[5] = `${nom.slice(0, -3)}i`;
+    return decline(singular, stemEndings(stem, ["i", "orum", "is", "os", "is", "i"]));
   }
   if (declension === 2 && nom.endsWith("um") && gen.endsWith("i")) {
     const stem = nom.slice(0, -2);
@@ -165,15 +175,24 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
   }
   if (declension === 3 && gen.endsWith("is") && gen.length > 2) {
     const stem = gen.slice(0, -2);
+    const kind = thirdDeclensionStem(nominative, expanded, row.gender);
+    const genPl = kind === "consonant" ? `${stem}um` : `${stem}ium`;
+    if (neuter && kind === "pure") {
+      return decline(
+        [nom, gen, `${stem}i`, nom, `${stem}i`, nom],
+        [`${stem}ia`, genPl, `${stem}ibus`, `${stem}ia`, `${stem}ibus`, `${stem}ia`],
+      );
+    }
     if (neuter) {
       return decline(
         [nom, gen, `${stem}i`, nom, `${stem}e`, nom],
-        [`${stem}a`, `${stem}um`, `${stem}ibus`, `${stem}a`, `${stem}ibus`, `${stem}a`],
+        [`${stem}a`, genPl, `${stem}ibus`, `${stem}a`, `${stem}ibus`, `${stem}a`],
       );
     }
+    const [accusative, ablative] = kind === "pure" ? [`${stem}im`, `${stem}i`] : [`${stem}em`, `${stem}e`];
     return decline(
-      [nom, gen, `${stem}i`, `${stem}em`, `${stem}e`, nom],
-      [`${stem}es`, `${stem}um`, `${stem}ibus`, `${stem}es`, `${stem}ibus`, `${stem}es`],
+      [nom, gen, `${stem}i`, accusative, ablative, nom],
+      [`${stem}es`, genPl, `${stem}ibus`, `${stem}es`, `${stem}ibus`, `${stem}es`],
     );
   }
   if (declension === 4 && nom.endsWith("us")) {
@@ -240,6 +259,15 @@ function decline(singular: string[], plural: string[]): ParadigmTable {
       label,
       cells: [singular[index] ?? "", plural[index] ?? ""],
     })),
+  };
+}
+
+/** Table for a plural-only noun: no singular column. */
+function declinePlural(plural: string[]): ParadigmTable {
+  return {
+    kind: "declension",
+    columns: ["Case", "Plural"],
+    rows: CASES.map((label, index) => ({ label, cells: [plural[index] ?? ""] })),
   };
 }
 

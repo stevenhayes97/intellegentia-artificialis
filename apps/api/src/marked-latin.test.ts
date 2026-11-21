@@ -52,7 +52,8 @@ describe("marked paradigm tables", () => {
     let checked = 0;
     for (const { entry_key } of keys) {
       const table = loadWord(entry_key)?.table;
-      if (!table) continue;
+      // Plural-only nouns (Īdūs, uum) have no singular column to check.
+      if (!table || !table.columns.includes("Singular")) continue;
       const genitive = table.rows.find((row) => row.label === "Genitive")?.cells[0] ?? "";
       assert.match(genitive, /ūs$/, entry_key);
       checked += 1;
