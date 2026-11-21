@@ -1,4 +1,5 @@
 import type { ProperNameKind, WordClass, WordMatch } from "./api";
+import { genderDisplayLabel } from "./gender.ts";
 import { formatRomanNumeral, normalizeRomanDisplay } from "./roman.ts";
 
 export {
@@ -59,12 +60,21 @@ export function formatSpeechType(match: WordMatch): string {
   const label = baseLabel(match);
   if (!showsParadigmType(match, label)) return label;
 
-  const number = match.class === "verb" ? match.conjugation : match.declension;
-  if (number == null) return label;
+  const gender =
+    match.class === "noun" && match.gender?.trim()
+      ? genderDisplayLabel(match.gender)
+      : null;
 
+  const number = match.class === "verb" ? match.conjugation : match.declension;
   const roman =
-    match.class === "verb"
-      ? formatConjugationRoman(number)
-      : formatDeclensionRoman(match.class, number);
-  return roman ? `${label} (${normalizeRomanDisplay(roman)})` : label;
+    number == null
+      ? null
+      : match.class === "verb"
+        ? formatConjugationRoman(number)
+        : formatDeclensionRoman(match.class, number);
+  const paradigm = roman ? ` (${normalizeRomanDisplay(roman)})` : "";
+
+  if (gender) return `${label} · ${gender}${paradigm}`;
+  if (paradigm) return `${label}${paradigm}`;
+  return label;
 }
