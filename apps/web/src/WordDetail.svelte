@@ -1,7 +1,12 @@
 <script lang="ts">
   import forum from "./assets/forum-romanum-columns.jpg";
   import { ApiError, fetchWord, type GovernmentUsage, type SenseNode, type WordPage } from "./api";
-  import { formatConjugationRoman, formatDeclensionRoman, speechLabel } from "./speech-type";
+  import {
+    formatConjugationRoman,
+    formatDeclensionRoman,
+    principalWithoutConjugation,
+    speechLabel,
+  } from "./speech-type";
   import PronunciationCadence from "./PronunciationCadence.svelte";
   import { genderAgreementNote, genderDisplayLabel } from "./gender";
   import { prepositionSpellingGuide } from "./preposition-spelling";
@@ -48,6 +53,18 @@
       : null,
   );
   const speech = $derived(page ? speechLabel(page.word) : null);
+  const metaParts = $derived.by(() => {
+    if (!page) return [];
+    const parts: Array<{ label: string; numeral?: string }> = [];
+    if (speech) parts.push({ label: speech });
+    if (page.word.gender) parts.push({ label: genderDisplayLabel(page.word.gender) });
+    if (declensionRoman) parts.push({ label: "declension", numeral: declensionRoman });
+    if (conjugationRoman) parts.push({ label: "conjugation", numeral: conjugationRoman });
+    return parts;
+  });
+  const principal = $derived(
+    page?.word.principal ? principalWithoutConjugation(page.word.principal, conjugationRoman) : null,
+  );
   const genderNote = $derived(
     page ? genderAgreementNote(page.word.key, page.word.gender) : null,
   );
@@ -96,15 +113,12 @@
       <p class="note">{error}</p>
     {:else if page}
       <h1 lang="la">{page.word.headword}</h1>
-      {#if page.word.principal}
-        <p class="principal" lang="la">{page.word.principal}</p>
+      {#if principal}
+        <p class="principal" lang="la">{principal}</p>
       {/if}
-      {#if speech || page.word.gender || declensionRoman || conjugationRoman}
+      {#if metaParts.length > 0}
         <p class="meta">
-          {speech ?? ""}
-          {#if page.word.gender}{#if speech}· {/if}{genderDisplayLabel(page.word.gender)}{/if}
-          {#if declensionRoman}{#if speech || page.word.gender}· {/if}declension <span class="numeral">{declensionRoman}</span>{/if}
-          {#if conjugationRoman}{#if speech || page.word.gender || declensionRoman}· {/if}conjugation <span class="numeral">{conjugationRoman}</span>{/if}
+          {#each metaParts as part, index (part.label)}{#if index > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span class="numeral">{part.numeral}</span>{/if}{/each}
         </p>
       {/if}
       {#if genderNote}
