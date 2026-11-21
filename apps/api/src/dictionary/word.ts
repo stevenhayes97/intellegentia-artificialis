@@ -20,6 +20,11 @@ import {
   type ParadigmTable,
   type WordClass,
 } from "./paradigm.ts";
+import {
+  curatedVerbGovernment,
+  lewisShortVerbGovernment,
+  type VerbGovernment,
+} from "./verb-government.ts";
 
 export type SenseNode = {
   path: string;
@@ -54,6 +59,8 @@ export type WordDetail = {
   };
   pronunciation: PronunciationGuide | null;
   table: ParadigmTable | null;
+  /** Cases the verb takes (e.g. pareo + dative); null for non-verbs and unknown verbs. */
+  government: VerbGovernment | null;
   customDefinition: Array<{ rank: number; text: string }>;
   customSentence: { latin: string; english: string } | null;
   lewisShort: SenseNode[];
@@ -124,6 +131,10 @@ export function loadWord(
   const definitions = definitionsByKey.all(entry.entry_key) as Array<{ rank: number; definition: string }>;
   const sentence = sentenceByKey.get(entry.entry_key) as { latin: string; english: string } | undefined;
   const gloss = definitions.find((item) => item.rank === 1)?.definition ?? null;
+  const senseRows = sensesByKey.all(entry.entry_key) as SenseRow[];
+  const government =
+    curatedVerbGovernment(entry.entry_key, letterform) ??
+    (className === "verb" ? lewisShortVerbGovernment(senseRows.map((row) => row.sense_text)) : null);
 
   const principalRaw =
     (className === "noun" || className === "adjective") && orthography && genitive
@@ -179,11 +190,12 @@ export function loadWord(
       },
       letterform,
     ),
+    government,
     customDefinition: definitions.map((item) => ({ rank: item.rank, text: item.definition })),
     customSentence: sentence
       ? { latin: formatLatin(sentence.latin, letterform), english: sentence.english }
       : null,
-    lewisShort: senseTree(sensesByKey.all(entry.entry_key) as SenseRow[]),
+    lewisShort: senseTree(senseRows),
   };
 }
 

@@ -813,6 +813,24 @@ export type PronunciationGuide = {
   source: "title_orthography" | "main_notes" | "entry_key";
 };
 
+export type GovernedCase = "nominative" | "genitive" | "dative" | "accusative" | "ablative";
+
+export type GovernmentUsage = "common" | "rare" | "poetic" | "ante-classical" | "post-classical";
+
+export type GovernmentPattern = {
+  cases: GovernedCase[];
+  role: string;
+  example: { latin: string; english: string } | null;
+  usage: GovernmentUsage | null;
+};
+
+/** Cases a verb takes: curated textbook patterns, or constructions Lewis & Short names. */
+export type VerbGovernment = {
+  source: "curated" | "lewis_short";
+  patterns: GovernmentPattern[];
+  note: string | null;
+};
+
 export type WordPage = {
   word: {
     key: string;
@@ -828,6 +846,7 @@ export type WordPage = {
   };
   pronunciation: PronunciationGuide | null;
   table: WordTable | null;
+  government: VerbGovernment | null;
   customDefinition: Array<{ rank: number; text: string }>;
   customSentence: { latin: string; english: string } | null;
   lewisShort: SenseNode[];
@@ -1009,6 +1028,7 @@ function readWordPage(value: unknown): WordPage | null {
     },
     pronunciation: readPronunciation(value.pronunciation),
     table: readTable(value.table),
+    government: readGovernment(value.government),
     customDefinition: readDefinitions(value.customDefinition),
     customSentence: readSentencePair(value.customSentence),
     lewisShort: readSenses(value.lewisShort),
@@ -1038,6 +1058,37 @@ function readPronunciation(value: unknown): PronunciationGuide | null {
     simplified: value.simplified,
     stressCertain: value.stressCertain,
     source,
+  };
+}
+
+const GOVERNED_CASES = new Set<GovernedCase>(["nominative", "genitive", "dative", "accusative", "ablative"]);
+const GOVERNMENT_USAGES = new Set<GovernmentUsage>(["common", "rare", "poetic", "ante-classical", "post-classical"]);
+
+export function readGovernment(value: unknown): VerbGovernment | null {
+  if (!isRecord(value) || (value.source !== "curated" && value.source !== "lewis_short")) return null;
+  if (!Array.isArray(value.patterns)) return null;
+  const patterns = value.patterns.flatMap((item): GovernmentPattern[] => {
+    if (!isRecord(item) || !Array.isArray(item.cases)) return [];
+    const cases = item.cases.filter(
+      (entry): entry is GovernedCase => typeof entry === "string" && GOVERNED_CASES.has(entry as GovernedCase),
+    );
+    if (cases.length === 0) return [];
+    const usage =
+      typeof item.usage === "string" && GOVERNMENT_USAGES.has(item.usage as GovernmentUsage)
+        ? (item.usage as GovernmentUsage)
+        : null;
+    return [{
+      cases,
+      role: typeof item.role === "string" ? item.role : "",
+      example: readSentencePair(item.example),
+      usage,
+    }];
+  });
+  if (patterns.length === 0) return null;
+  return {
+    source: value.source,
+    patterns,
+    note: typeof value.note === "string" && value.note.trim() ? value.note : null,
   };
 }
 
