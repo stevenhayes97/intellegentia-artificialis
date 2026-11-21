@@ -23,6 +23,15 @@ export function formatConjugationRoman(conjugation: number): string | null {
   return formatRomanNumeral(conjugation);
 }
 
+/**
+ * Lewis & Short principal parts end with the conjugation digit (`ămo, āvi, ātum, 1`).
+ * Drop it when the page already shows the conjugation as a Roman numeral.
+ */
+export function principalWithoutConjugation(principal: string, conjugationRoman: string | null): string {
+  if (!conjugationRoman) return principal;
+  return principal.replace(/,\s*[1-4]\s*$/, "");
+}
+
 /** Declension/conjugation label from the API (word of the day), always uppercase. */
 export function formatDeclensionLabel(label: string): string {
   return normalizeRomanDisplay(label.trim());

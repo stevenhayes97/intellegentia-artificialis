@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import type { WordMatch } from "./src/api.ts";
 import {
   formatConjugationRoman,
+  principalWithoutConjugation,
   formatDeclensionRoman,
   formatSpeechType,
 } from "./src/speech-type.ts";
@@ -130,5 +131,17 @@ describe("formatSpeechType", () => {
 
   it("shows a dash, never 'other', when the part of speech is unknown", () => {
     assert.equal(formatSpeechType(match({ key: "x", headword: "x", class: "other" })), "—");
+  });
+});
+
+describe("principalWithoutConjugation", () => {
+  it("drops the trailing conjugation digit when the numeral is shown", () => {
+    assert.equal(principalWithoutConjugation("ămo, āvi, ātum, 1", "I"), "ămo, āvi, ātum");
+    assert.equal(principalWithoutConjugation("audĭo, īvi or ii, itum, 4", "IV"), "audĭo, īvi or ii, itum");
+  });
+
+  it("keeps the digit when there is no numeral, and leaves other principal parts alone", () => {
+    assert.equal(principalWithoutConjugation("ămo, āvi, ātum, 1", null), "ămo, āvi, ātum, 1");
+    assert.equal(principalWithoutConjugation("pŭella, ae", "I"), "pŭella, ae");
   });
 });
