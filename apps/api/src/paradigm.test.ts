@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { adjectiveDegreeTables, conjugationTable, declensionTable, parseVerbHeader } from "./dictionary/paradigm.ts";
+import { adjectiveDegreeTables } from "./dictionary/adjective-degrees.ts";
+import { conjugationTable, declensionTable, parseVerbHeader } from "./dictionary/paradigm.ts";
 
 function genitives(orthography: string, genitive: string): [string, string] | null {
   const table = declensionTable({ className: "noun", declension: 2, gender: "M", orthography, genitive });
@@ -58,32 +59,75 @@ describe("declensionTable for adjectives", () => {
   });
 });
 
-describe("adjectiveDegreeTables", () => {
-  const degrees = (key: string, mainNotes: string, declension: number | null = null) =>
-    adjectiveDegreeTables({ declension, orthography: null, mainNotes, key });
-  const row = (t: { rows: Array<{ label: string; cells: string[] }> } | undefined, label: string) =>
-    t?.rows.find((r) => r.label === label)?.cells;
+describe("-er adjectives", () => {
+  const table = (key: string, mainNotes: string) =>
+    declensionTable({ className: "adjective", declension: 1, gender: null, orthography: null, genitive: null, mainNotes, key });
+  const nominative = (t: ReturnType<typeof table>) => t?.rows.find((r) => r.label === "Nominative")?.cells;
+  const genitive = (t: ReturnType<typeof table>) => t?.rows.find((r) => r.label === "Genitive")?.cells;
 
-  it("declines a regular a, um comparative and superlative", () => {
-    const d = degrees("bellus", "bellus, a, um, adj.");
-    assert.deepEqual(row(d?.comparative, "Nominative"), ["bellior", "bellior", "bellius", "belliores", "belliores", "belliora"]);
-    assert.deepEqual(row(d?.comparative, "Genitive")?.slice(0, 3), ["bellioris", "bellioris", "bellioris"]);
-    assert.deepEqual(row(d?.comparative, "Ablative")?.slice(0, 3), ["belliore", "belliore", "belliore"]);
-    assert.deepEqual(row(d?.superlative, "Nominative"), ["bellissimus", "bellissima", "bellissimum", "bellissimi", "bellissimae", "bellissima"]);
+  it("drops the e when the feminine is -chra, -gra", () => {
+    const pulcher = table("pulcher1", "pulcher, chra, chrum, and less correctly pulcer, cra, crum, adj.");
+    assert.deepEqual(nominative(pulcher), ["pulcher", "pulchra", "pulchrum", "pulchri", "pulchrae", "pulchra"]);
+    assert.equal(genitive(table("aeger", "aeger, gra, grum, adj."))?.[0], "aegri");
   });
 
-  it("handles third-declension and -lis adjectives", () => {
+  it("keeps the e when the feminine is -era", () => {
+    const miser = table("miser", "mĭser, ĕra, ĕrum, adj.");
+    assert.deepEqual(nominative(miser), ["miser", "misera", "miserum", "miseri", "miserae", "misera"]);
+    assert.equal(genitive(table("tener", "tĕner, ĕra, ĕrum, adj."))?.[0], "teneri");
+  });
+
+  it("falls back to the spelling when the header has no feminine", () => {
+    assert.equal(genitive(table("asper1", "asper, ĕra, ĕrum,  (aspra = aspera"))?.[0], "asperi");
+  });
+});
+
+describe("adjectiveDegreeTables", () => {
+  const degrees = (key: string, mainNotes: string, declension: number | null = null, isAttested?: (f: string) => boolean) =>
+    adjectiveDegreeTables({ declension, orthography: null, mainNotes, key }, { isAttested });
+  const row = (t: { rows: Array<{ label: string; cells: string[] }> } | null | undefined, label: string) =>
+    t?.rows.find((r) => r.label === label)?.cells;
+
+  it("declines a regular a, um comparative and superlative with long vowels", () => {
+    const d = degrees("bellus", "bellus, a, um, adj.");
+    assert.deepEqual(row(d?.comparative, "Nominative"), ["bellior", "bellior", "bellius", "belliōrēs", "belliōrēs", "belliōra"]);
+    assert.deepEqual(row(d?.comparative, "Genitive")?.slice(0, 3), ["belliōris", "belliōris", "belliōris"]);
+    assert.deepEqual(row(d?.comparative, "Ablative")?.slice(0, 3), ["belliōre", "belliōre", "belliōre"]);
+    assert.deepEqual(row(d?.superlative, "Nominative"), ["bellissimus", "bellissima", "bellissimum", "bellissimī", "bellissimae", "bellissima"]);
+    assert.equal(row(d?.superlative, "Ablative")?.[1], "bellissimā");
+  });
+
+  it("keeps the headword's vowel marks in the stem", () => {
+    const d = degrees("facilis", "făcĭlis, e", 3);
+    assert.equal(row(d?.superlative, "Nominative")?.[0], "făcĭllimus");
+    assert.equal(row(d?.comparative, "Accusative")?.[2], "făcĭlius");
+  });
+
+  it("handles third-declension and -er adjectives", () => {
     assert.equal(row(degrees("fortis", "fortis, e", 3)?.superlative, "Nominative")?.[0], "fortissimus");
     assert.equal(row(degrees("fortis", "fortis, e", 3)?.comparative, "Accusative")?.[2], "fortius");
-    assert.equal(row(degrees("facilis", "facilis, e", 3)?.superlative, "Nominative")?.[0], "facillimus");
+    const pulcher = degrees("pulcher1", "pulcher, chra, chrum, adj.", 1);
+    assert.equal(row(pulcher?.superlative, "Nominative")?.[0], "pulcherrimus");
+    assert.equal(row(pulcher?.comparative, "Nominative")?.[0], "pulchrior");
+    const miser = degrees("miser", "mĭser, ĕra, ĕrum, adj.", 1);
+    assert.equal(row(miser?.superlative, "Nominative")?.[0], "mĭserrimus");
+    assert.equal(row(miser?.comparative, "Nominative")?.[0], "mĭserior");
   });
 
   it("uses suppletive degrees and skips pronominal adjectives", () => {
     const bonus = degrees("bonus", "bonus, a, um");
     assert.equal(row(bonus?.comparative, "Nominative")?.[0], "melior");
+    assert.equal(row(bonus?.comparative, "Genitive")?.[0], "meliōris");
     assert.equal(row(bonus?.superlative, "Nominative")?.[0], "optimus");
-    assert.equal(row(degrees("parvus", "parvus, a, um")?.comparative, "Genitive")?.[0], "minoris");
+    assert.equal(row(degrees("parvus", "parvus, a, um")?.comparative, "Genitive")?.[0], "minōris");
     assert.equal(degrees("unus", "unus, a, um", 1), null);
+  });
+
+  it("omits a degree the dictionary does not attest", () => {
+    const onlySuperlative = degrees("novus", "novus, a, um", 1, (f) => f.startsWith("novissim"));
+    assert.equal(onlySuperlative?.comparative, null);
+    assert.equal(row(onlySuperlative?.superlative, "Nominative")?.[0], "novissimus");
+    assert.equal(degrees("aureus", "aureus, a, um", 1, () => false), null);
   });
 });
 

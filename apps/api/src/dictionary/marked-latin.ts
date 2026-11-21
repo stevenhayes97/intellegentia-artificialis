@@ -2,7 +2,7 @@ import { expandGenitive } from "./daily.ts";
 import { pluraleTantum, thirdDeclensionStem, vocativeInI } from "./noun-stems.ts";
 import { foldLatin, formatLatin, type LatinLetterform } from "./latin.ts";
 import type { ParadigmTable, WordClass } from "./paradigm.ts";
-import { PRONOMINAL_ADJECTIVES, parseAdjectiveHeader, resolveAdjectivePattern } from "./paradigm.ts";
+import { PRONOMINAL_ADJECTIVES, keepsE, parseAdjectiveHeader, resolveAdjectivePattern } from "./paradigm.ts";
 
 const MACRON = "\u0304";
 
@@ -276,7 +276,8 @@ function buildMarkedAdjectivePattern(input: ParadigmMarkInput): DeclensionPatter
       );
     }
     if (word.endsWith("er") || word.endsWith("ir")) {
-      const stemMarked = dropMarkedSuffix(masculine, "r") + "r";
+      const keepE = word.endsWith("ir") || (resolved.keepsE ?? keepsE(word));
+      const stemMarked = keepE ? masculine : (dropMarkedSuffix(masculine, "er") ?? "") + "r";
       return adjectivePattern(
         [masculine, ...joinStemSuffixes(stemMarked, ["ī", "ō", "um", "ō"]), masculine],
         joinStemSuffixes(stemMarked, ["a", "ae", "ae", "am", "ā", "a"]),
@@ -502,7 +503,7 @@ function attachSuffix(stem: string, suffix: string, mergeI: boolean): string {
   return stem + suffix;
 }
 
-function dropMarkedSuffix(value: string, foldedSuffix: string): string | null {
+export function dropMarkedSuffix(value: string, foldedSuffix: string): string | null {
   const folded = foldLatin(value);
   if (!folded.endsWith(foldedSuffix)) return null;
   const keep = folded.length - foldedSuffix.length;
@@ -529,7 +530,11 @@ export function displayMarkedParadigmTable(
   letterform: LatinLetterform,
 ): ParadigmTable | null {
   if (!table) return null;
-  const marked = markParadigmTable(table, input);
+  return formatParadigmTable(markParadigmTable(table, input), letterform);
+}
+
+/** Render a table's Latin cells in the requested I/J letterform. */
+export function formatParadigmTable(marked: ParadigmTable, letterform: LatinLetterform): ParadigmTable {
   return {
     ...marked,
     rows: marked.rows.map((row) => ({

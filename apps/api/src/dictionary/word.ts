@@ -7,14 +7,15 @@ import {
   normalizeSearch,
   type LatinLetterform,
 } from "./latin.ts";
-import { displayMarkedParadigmTable } from "./marked-latin.ts";
+import { adjectiveDegreeTables } from "./adjective-degrees.ts";
+import { isAttestedDegreeForm } from "./degree-attestation.ts";
+import { displayMarkedParadigmTable, formatParadigmTable } from "./marked-latin.ts";
 import { paradigmTableFromEntry } from "./paradigm-lookup.ts";
 import { partOfSpeechLabel } from "./part-of-speech.ts";
 import { properNameKind, type ProperNameKind } from "./proper-name.ts";
 import {
   classifyPart,
   conjugationTable,
-  adjectiveDegreeTables,
   declensionTable,
   adjectivePrincipalClause,
   parseVerbHeader,
@@ -60,8 +61,8 @@ export type WordDetail = {
   };
   pronunciation: PronunciationGuide | null;
   table: ParadigmTable | null;
-  /** Comparative and superlative tables for adjectives; null otherwise. */
-  degrees: { comparative: ParadigmTable; superlative: ParadigmTable } | null;
+  /** Attested comparative and superlative tables for adjectives; each is null when the dictionary shows none. */
+  degrees: { comparative: ParadigmTable | null; superlative: ParadigmTable | null } | null;
   /** Cases the verb takes (e.g. pareo + dative); null for non-verbs and unknown verbs. */
   government: VerbGovernment | null;
   customDefinition: Array<{ rank: number; text: string }>;
@@ -118,6 +119,29 @@ const pronunciationByKey = dictionaryDb.prepare(`
   FROM pronunciations
   WHERE entry_key = ?
 `);
+
+function adjectiveDegrees(
+  entry: EntryRow,
+  className: WordClass,
+  orthography: string | null,
+  letterform: LatinLetterform,
+): WordDetail["degrees"] {
+  if (className !== "adjective") return null;
+  const degrees = adjectiveDegreeTables(
+    {
+      declension: asInt(entry.declension),
+      orthography,
+      mainNotes: entry.main_notes,
+      key: entry.entry_key,
+    },
+    { isAttested: isAttestedDegreeForm },
+  );
+  if (!degrees) return null;
+  return {
+    comparative: degrees.comparative && formatParadigmTable(degrees.comparative, letterform),
+    superlative: degrees.superlative && formatParadigmTable(degrees.superlative, letterform),
+  };
+}
 
 export function loadWord(
   rawKey: string,
@@ -193,15 +217,7 @@ export function loadWord(
       },
       letterform,
     ),
-    degrees:
-      className === "adjective"
-        ? adjectiveDegreeTables({
-            declension: asInt(entry.declension),
-            orthography,
-            mainNotes: entry.main_notes,
-            key: entry.entry_key,
-          })
-        : null,
+    degrees: adjectiveDegrees(entry, className, orthography, letterform),
     government,
     customDefinition: definitions.map((item) => ({ rank: item.rank, text: item.definition })),
     customSentence: sentence
