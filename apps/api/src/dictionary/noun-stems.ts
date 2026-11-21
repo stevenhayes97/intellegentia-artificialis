@@ -11,7 +11,9 @@ import { foldLatin } from "./latin.ts";
  *                (urbs, urbis; nox, noctis; cor, cordis; os, ossis)
  *              - nominatives in -ns or -rs (cliēns, ars, adulēscēns)
  *   pure       neuters in -e, -al, -ar (mare, animal, exemplar): abl. sg. -ī,
- *              nom./acc. pl. -ia, gen. pl. -ium
+ *              nom./acc. pl. -ia, gen. pl. -ium; and the masculine/feminine
+ *              nouns in -is listed in PURE_I_STEMS (turris, turrim, turrī):
+ *              acc. sg. -im, abl. sg. -ī, gen. pl. -ium
  *
  * Neuters in -al/-ar are pure i-stems only when the genitive has a long ā
  * (animālis, exemplāris); nectar, nectaris is a consonant stem, and a genitive
@@ -32,6 +34,29 @@ const CONSONANT_STEM_EXCEPTIONS = new Set([
   "volucris",
 ]);
 
+/**
+ * Masculine and feminine nouns in -is with acc. sg. -im and abl. sg. -ī
+ * (A&G §§ 75–76). Always: sitis, tussis, amussis, rāvis, būris, cucumis,
+ * Tiberis. Usually, and so in textbook tables: febris, puppis, turris,
+ * secūris, restis, sēmentis. Others (nāvis, clāvis, ignis) only sometimes
+ * take -im/-ī and keep -em/-e here.
+ */
+const PURE_I_STEMS = new Set([
+  "amussis",
+  "buris",
+  "cucumis",
+  "febris",
+  "puppis",
+  "ravis",
+  "restis",
+  "securis",
+  "sementis",
+  "sitis",
+  "Tiberis",
+  "tussis",
+  "turris",
+]);
+
 export function thirdDeclensionStem(
   nominative: string,
   genitive: string,
@@ -42,6 +67,8 @@ export function thirdDeclensionStem(
   if (!gen.endsWith("is") || gen.length <= 2) return "consonant";
   if (CONSONANT_STEM_EXCEPTIONS.has(nom)) return "consonant";
   const stem = gen.slice(0, -2);
+  const bare = nominative.replace(/-/g, "").normalize("NFD").replace(/\p{M}/gu, "");
+  if (PURE_I_STEMS.has(nom) || PURE_I_STEMS.has(bare)) return "pure";
   const neuter = (gender?.trim()[0] ?? "").toUpperCase() === "N";
 
   if (neuter) {
@@ -55,6 +82,20 @@ export function thirdDeclensionStem(
   }
   if (syllables(nom) === 1 && /[^aeiouy]{2}$/.test(stem)) return "mixed";
   return "consonant";
+}
+
+/**
+ * Whether a second-declension noun in -ius has its vocative in -ī rather
+ * than -ie (A&G § 49 c): proper names (Vergilius, Vergilī; Mercurius,
+ * Mercurī) and fīlius and genius (fīlī, genī). Other common nouns in -ius
+ * keep -ie (nuntie).
+ */
+export function vocativeInI(nominative: string): boolean {
+  const bare = nominative.replace(/-/g, "").trim();
+  const nom = foldLatin(bare);
+  if (!nom.endsWith("ius") || nom.length <= 3) return false;
+  if (nom === "filius" || nom === "genius") return true;
+  return /^\p{Lu}/u.test(bare);
 }
 
 function syllables(word: string): number {

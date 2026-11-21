@@ -1,5 +1,5 @@
 import { expandGenitive } from "./daily.ts";
-import { pluraleTantum, thirdDeclensionStem } from "./noun-stems.ts";
+import { pluraleTantum, thirdDeclensionStem, vocativeInI } from "./noun-stems.ts";
 import { foldLatin, formatLatin, type LatinLetterform } from "./latin.ts";
 import type { ParadigmTable, WordClass } from "./paradigm.ts";
 import { PRONOMINAL_ADJECTIVES, parseAdjectiveHeader, resolveAdjectivePattern } from "./paradigm.ts";
@@ -128,8 +128,12 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
   if (declension === 2 && gender === "M" && nomFold.endsWith("us") && genFold.endsWith("i")) {
     const stem = dropMarkedSuffix(nominative, "us");
     if (!stem) return null;
+    const singular = joinNounSuffixes(stem, ["us", "ī", "ō", "um", "ō", "e"]);
+    // fīlius, fīlī; Vergilius, Vergilī: the stem's i becomes long ī.
+    const iStem = vocativeInI(nominative) ? dropMarkedSuffix(nominative, "ius") : null;
+    if (iStem) singular[5] = `${iStem}ī`;
     return twoColumn(
-      joinNounSuffixes(stem, ["us", "ī", "ō", "um", "ō", "e"]),
+      singular,
       joinNounSuffixes(stem, ["ī", "ōrum", "īs", "ōs", "īs", "ī"]),
     );
   }
@@ -174,8 +178,7 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
       );
     }
     const [dative] = joinNounSuffixes(stem, ["i"]);
-    const [accusative] = joinNounSuffixes(stem, ["em"]);
-    const [ablative] = joinNounSuffixes(stem, ["e"]);
+    const [accusative, ablative] = joinNounSuffixes(stem, kind === "pure" ? ["im", "ī"] : ["em", "e"]);
     return twoColumn(
       [nominative, genitive, dative, accusative, ablative, nominative],
       joinNounSuffixes(stem, ["es", genPl, "ibus", "es", "ibus", "es"]),

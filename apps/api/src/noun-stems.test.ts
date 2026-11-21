@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { pluraleTantum, thirdDeclensionStem } from "./dictionary/noun-stems.ts";
+import { pluraleTantum, thirdDeclensionStem, vocativeInI } from "./dictionary/noun-stems.ts";
 import { loadWord } from "./dictionary/word.ts";
 
 function column(key: string, index: number): string[] {
@@ -32,10 +32,27 @@ describe("thirdDeclensionStem", () => {
     assert.equal(thirdDeclensionStem("exemplar", "exemplāris", "N"), "pure");
   });
 
+  it("finds turris-type pure i-stems", () => {
+    assert.equal(thirdDeclensionStem("turris", "turris", "F"), "pure");
+    assert.equal(thirdDeclensionStem("fēbris", "fēbris", "F"), "pure");
+    assert.equal(thirdDeclensionStem("Tĭbĕris", "Tĭbĕris", "M"), "pure");
+    assert.equal(thirdDeclensionStem("nāvis", "nāvis", "F"), "mixed");
+  });
+
   it("honours the textbook -um exceptions", () => {
     for (const [nom, gen] of [["canis", "canis"], ["iuvenis", "iuvenis"], ["vātēs", "vātis"], ["parens", "parentis"]]) {
       assert.equal(thirdDeclensionStem(nom, gen, "M"), "consonant", nom);
     }
+  });
+});
+
+describe("vocativeInI", () => {
+  it("covers proper names, filius and genius only", () => {
+    assert.equal(vocativeInI("fīlius"), true);
+    assert.equal(vocativeInI("gĕnĭus"), true);
+    assert.equal(vocativeInI("Vergilius"), true);
+    assert.equal(vocativeInI("nuntius"), false);
+    assert.equal(vocativeInI("amīcus"), false);
   });
 });
 
@@ -86,6 +103,30 @@ describe("noun tables", () => {
       assert.deepEqual(table?.columns, ["Case", "Plural"], key);
       assert.deepEqual(column(key, 0), forms, key);
     }
+  });
+
+  it("gives -ius proper names, filius and genius a vocative in -ī", () => {
+    assert.equal(column("filius", 0)[5], "fīlī");
+    assert.equal(column("genius", 0)[5], "genī");
+    assert.equal(column("Vergilius", 0)[5], "Vergilī");
+    assert.equal(column("amicus2", 0)[5], "amīce");
+    assert.equal(column("dominus", 0)[5], "domine");
+  });
+
+  it("gives turris-type nouns accusative -im and ablative -ī", () => {
+    for (const [key, accusative, ablative] of [
+      ["turris", "turrim", "turrī"],
+      ["febris", "fēbrim", "fēbrī"],
+      ["sitis", "sitim", "sitī"],
+      ["puppis", "puppim", "puppī"],
+    ] as const) {
+      const singular = column(key, 0);
+      assert.equal(singular[3], accusative, key);
+      assert.equal(singular[4], ablative, key);
+      assert.equal(column(key, 1)[1].endsWith("ium"), true, key);
+    }
+    assert.equal(column("navis", 0)[3], "nāvem");
+    assert.equal(column("hostis", 0)[4], "hoste");
   });
 
   it("keeps the stem i before -īs in -ia and -ius nouns", () => {

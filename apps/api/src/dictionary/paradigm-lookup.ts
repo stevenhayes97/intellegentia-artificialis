@@ -13,7 +13,7 @@ import {
   type ParadigmTable,
   type WordClass,
 } from "./paradigm.ts";
-import { pluraleTantum, thirdDeclensionStem } from "./noun-stems.ts";
+import { pluraleTantum, thirdDeclensionStem, vocativeInI } from "./noun-stems.ts";
 import { loadWord } from "./word.ts";
 
 export type ParadigmHit = {
@@ -158,7 +158,9 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
   }
   if (declension === 2 && nom.endsWith("us") && gen.endsWith("i")) {
     const stem = nom.slice(0, -2);
-    return decline(stemEndings(stem, ["us", "i", "o", "um", "o", "e"]), stemEndings(stem, ["i", "orum", "is", "os", "is", "i"]));
+    const singular = stemEndings(stem, ["us", "i", "o", "um", "o", "e"]);
+    if (vocativeInI(nominative)) singular[5] = `${nom.slice(0, -3)}i`;
+    return decline(singular, stemEndings(stem, ["i", "orum", "is", "os", "is", "i"]));
   }
   if (declension === 2 && nom.endsWith("um") && gen.endsWith("i")) {
     const stem = nom.slice(0, -2);
@@ -187,8 +189,9 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
         [`${stem}a`, genPl, `${stem}ibus`, `${stem}a`, `${stem}ibus`, `${stem}a`],
       );
     }
+    const [accusative, ablative] = kind === "pure" ? [`${stem}im`, `${stem}i`] : [`${stem}em`, `${stem}e`];
     return decline(
-      [nom, gen, `${stem}i`, `${stem}em`, `${stem}e`, nom],
+      [nom, gen, `${stem}i`, accusative, ablative, nom],
       [`${stem}es`, genPl, `${stem}ibus`, `${stem}es`, `${stem}ibus`, `${stem}es`],
     );
   }
