@@ -536,5 +536,8 @@ export function displayMarkedParadigmTable(
       ...row,
       cells: row.cells.map((cell) => formatLatin(cell, letterform)),
     })),
+    ...(marked.forms
+      ? { forms: marked.forms.map((form) => ({ ...form, value: formatLatin(form.value, letterform) })) }
+      : {}),
   };
 }

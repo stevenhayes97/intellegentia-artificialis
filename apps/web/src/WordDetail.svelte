@@ -14,6 +14,7 @@
     principalWithoutConjugation,
     speechLabel,
   } from "./speech-type";
+  import ParadigmTable from "./ParadigmTable.svelte";
   import PronunciationCadence from "./PronunciationCadence.svelte";
   import { genderAgreementNote, genderDisplayLabel } from "./gender";
   import { prepositionSpellingGuide } from "./preposition-spelling";
@@ -236,27 +237,7 @@
       {#if page.table}
         <section>
           <h2>{page.table.kind === "declension" ? "Declension" : "Conjugation"}</h2>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  {#each page.table.columns as column}
-                    <th scope="col">{column}</th>
-                  {/each}
-                </tr>
-              </thead>
-              <tbody>
-                {#each page.table.rows as row}
-                  <tr>
-                    <th scope="row">{row.label}</th>
-                    {#each row.cells as cell}
-                      <td lang="la">{cell}</td>
-                    {/each}
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
-          </div>
+          <ParadigmTable table={page.table} />
         </section>
       {/if}
 

@@ -139,3 +139,89 @@ describe("parseVerbHeader with a parenthesis before the digit", () => {
     assert.equal(parseVerbHeader("porto, āvi, ātum (al. 4), root por-; v. Cic. Fam. 1, 2, 3", "porto"), null);
   });
 });
+
+describe("conjugationTable for the full regular paradigm", () => {
+  function verb(notes: string, key: string) {
+    const table = conjugationTable(parseVerbHeader(notes, key));
+    assert.ok(table, key);
+    const cell = (group: string, tense: string, person = 0) => {
+      let column = 0;
+      for (const item of table.groups ?? []) {
+        if (item.label === group) {
+          const index = table.columns.slice(column + 1, column + 1 + item.span).indexOf(tense);
+          return index < 0 ? undefined : table.rows[person]?.cells[column + index];
+        }
+        column += item.span;
+      }
+      return undefined;
+    };
+    const form = (label: string) => table.forms?.find((item) => item.label === label)?.value;
+    return { table, cell, form };
+  }
+
+  it("builds every tense, mood, and voice from abbreviated principal parts", () => {
+    const { cell, form } = verb("dūco, xi, ctum, 3", "duco");
+    assert.equal(cell("Indicative active", "Present", 1), "ducis");
+    assert.equal(cell("Indicative active", "Perfect"), "duxi");
+    assert.equal(cell("Indicative active", "Future perfect", 5), "duxerint");
+    assert.equal(cell("Indicative passive", "Future", 1), "duceris");
+    assert.equal(cell("Indicative passive", "Perfect", 3), "ducti sumus");
+    assert.equal(cell("Subjunctive active", "Imperfect"), "ducerem");
+    assert.equal(cell("Subjunctive active", "Pluperfect", 2), "duxisset");
+    assert.equal(cell("Subjunctive passive", "Present", 5), "ducantur");
+    assert.equal(form("Imperative"), "duc, ducite");
+    assert.equal(form("Perfect passive participle"), "ductus, -a, -um");
+    assert.equal(form("Future infinitive"), "ducturus esse");
+  });
+
+  it("follows each conjugation's present system", () => {
+    assert.equal(verb("ămo, āvi, ātum, 1", "amo").cell("Subjunctive active", "Present"), "amem");
+    assert.equal(verb("mŏnĕo, ŭi, ĭtum, 2", "moneo").cell("Subjunctive active", "Present"), "moneam");
+    const capio = verb("căpĭo, cēpi, captum, 3", "capio1");
+    assert.equal(capio.cell("Indicative passive", "Present", 1), "caperis");
+    assert.equal(capio.cell("Subjunctive active", "Imperfect"), "caperem");
+    assert.equal(capio.form("Gerund"), "capiendi");
+    const audio = verb("audĭo, īvi or ii, itum, 4", "audio");
+    assert.equal(audio.cell("Indicative active", "Future"), "audiam");
+    assert.equal(audio.form("Present passive infinitive"), "audiri");
+  });
+
+  it("joins principal parts to the verb the way Lewis & Short abbreviates them", () => {
+    const perfect = (notes: string, key: string) => verb(notes, key).cell("Indicative active", "Perfect");
+    const participle = (notes: string, key: string) => verb(notes, key).form("Perfect passive participle");
+    assert.equal(perfect("ămo, āvi, ātum, 1", "amo"), "amavi");
+    assert.equal(perfect("dēlĕo, lēvi, lētum, 2", "deleo"), "delevi");
+    assert.equal(perfect("mănĕo, nsi, nsum, 2", "maneo"), "mansi");
+    assert.equal(participle("rē-spondĕo, di, sum, 2", "respondeo"), "responsus, -a, -um");
+    assert.equal(perfect("scrībo, psi, ptum, 3", "scribo"), "scripsi");
+    assert.equal(perfect("flecto, xi, xum, 3", "flecto"), "flexi");
+    assert.equal(participle("cŏquo, xi, ctum, 3", "coquo"), "coctus, -a, -um");
+    assert.equal(perfect("sentĭo, si, sum, 4", "sentio"), "sensi");
+    assert.equal(perfect("con-sisto, stĭti, stĭtum, 3", "consisto"), "constiti");
+    assert.equal(perfect("red-do, dĭdi, dĭtum, 3", "reddo"), "reddidi");
+    assert.equal(perfect("intellĕgo, exi, ectum, 3", "intellego"), "intellexi");
+    assert.equal(perfect("ăpĕrĭo, ĕrŭi, ertum, 4", "aperio"), "aperui");
+    assert.equal(perfect("ăgo, ēgi, actum, 3", "ago"), "egi");
+    assert.equal(perfect("dĭrĭmo, ēmi, emptum, 3", "dirimo"), "diremi");
+    assert.equal(perfect("suspĭcĭo, spexi, spectum, 3", "suspicio1"), "suspexi");
+    assert.equal(perfect("īnĭcĭo, jēci, jectum, 3", "inicio"), "inieci");
+    assert.equal(perfect("stătŭo, ŭi, ūtum, 3", "statuo"), "statui");
+    assert.equal(participle("con-cŭpisco, cŭpīvi or cŭpii, ītum, 3", "concupisco"), "concupitus, -a, -um");
+  });
+
+  it("leaves out tenses whose principal part is missing", () => {
+    const timeo = verb("tĭmĕo, ŭi, 2", "timeo");
+    assert.equal(timeo.cell("Indicative active", "Perfect"), "timui");
+    assert.equal(timeo.cell("Indicative passive", "Perfect"), undefined);
+    assert.equal(timeo.form("Perfect passive participle"), undefined);
+    const bare = verb("inter-nĭtĕo, 2", "interniteo");
+    assert.equal(bare.table.columns.includes("Perfect"), false);
+    assert.equal(bare.cell("Indicative active", "Present", 2), "internitet");
+  });
+
+  it("drops the passive for verbs Lewis & Short labels intransitive", () => {
+    const { table } = verb("fŭgĭo, fūgi, fŭgĭtum, 3, v. n.", "fugio");
+    assert.deepEqual(table.groups?.map((group) => group.label), ["Indicative active", "Subjunctive active"]);
+    assert.equal(table.note, undefined);
+  });
+});
