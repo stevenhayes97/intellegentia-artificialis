@@ -437,10 +437,22 @@ describe("readGovernment", () => {
         {
           cases: ["dative", "vocative"],
           role: "the person obeyed",
-          example: { latin: "Milites duci parent.", english: "The soldiers obey the leader." },
           usage: "sometimes",
         },
         { cases: ["locative"], role: "ignored" },
+      ],
+      examples: [
+        {
+          latin: "Milites duci parent.",
+          english: "The soldiers obey the leader.",
+          segments: [
+            { text: "Milites ", case: null },
+            { text: "duci", case: "dative" },
+            { text: " parent.", case: "vocative" },
+          ],
+        },
+        { latin: "Sine segmentis.", english: "Without segments." },
+        { english: "No Latin." },
       ],
       note: "Takes the dative.",
     });
@@ -450,8 +462,23 @@ describe("readGovernment", () => {
         {
           cases: ["dative"],
           role: "the person obeyed",
-          example: { latin: "Milites duci parent.", english: "The soldiers obey the leader." },
           usage: null,
+        },
+      ],
+      examples: [
+        {
+          latin: "Milites duci parent.",
+          english: "The soldiers obey the leader.",
+          segments: [
+            { text: "Milites ", case: null },
+            { text: "duci", case: "dative" },
+            { text: " parent.", case: null },
+          ],
+        },
+        {
+          latin: "Sine segmentis.",
+          english: "Without segments.",
+          segments: [{ text: "Sine segmentis.", case: null }],
         },
       ],
       note: "Takes the dative.",

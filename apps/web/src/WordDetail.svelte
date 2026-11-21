@@ -1,6 +1,13 @@
 <script lang="ts">
   import forum from "./assets/forum-romanum-columns.jpg";
-  import { ApiError, fetchWord, type GovernmentUsage, type SenseNode, type WordPage } from "./api";
+  import {
+    ApiError,
+    fetchWord,
+    type GovernedCase,
+    type GovernmentUsage,
+    type SenseNode,
+    type WordPage,
+  } from "./api";
   import {
     formatConjugationRoman,
     formatDeclensionRoman,
@@ -80,6 +87,14 @@
     poetic: "poetic",
     "ante-classical": "early Latin",
     "post-classical": "late Latin",
+  };
+
+  const CASE_ABBREVIATIONS: Record<GovernedCase, string> = {
+    nominative: "nom.",
+    genitive: "gen.",
+    dative: "dat.",
+    accusative: "acc.",
+    ablative: "abl.",
   };
 </script>
 
@@ -168,38 +183,6 @@
         </div>
       {/if}
 
-      {#if government}
-        <section class="government">
-          <h2>{government.source === "curated" ? "Case usage" : "Constructions in Lewis & Short"}</h2>
-          <ul class="government-list">
-            {#each government.patterns as pattern, index (index)}
-              <li>
-                <span class="case-tags">
-                  {#each pattern.cases as governed, caseIndex (governed)}
-                    {#if caseIndex > 0}<span class="case-or">or</span>{/if}
-                    <span class="case-tag case-{governed}">{governed}</span>
-                  {/each}
-                </span>
-                {#if pattern.role || pattern.usage}
-                  <span class="case-role">
-                    {pattern.role}{#if pattern.usage}{#if pattern.role}{" "}{/if}<span class="case-usage">({USAGE_LABELS[pattern.usage]})</span>{/if}
-                  </span>
-                {/if}
-                {#if pattern.example}
-                  <span class="case-example">
-                    <span lang="la">{pattern.example.latin}</span>
-                    <span class="case-example-gloss">{pattern.example.english}</span>
-                  </span>
-                {/if}
-              </li>
-            {/each}
-          </ul>
-          {#if government.note}
-            <p class="government-note">{government.note}</p>
-          {/if}
-        </section>
-      {/if}
-
       {#if page.pronunciation}
         {@const guide = page.pronunciation}
         {@const stressLabel = stressSyllableLabel(guide.stressSyllable, guide.syllableCount)}
@@ -283,6 +266,45 @@
           {#each rankedDefinitions as item (item.rank)}
             <p class="sense">{item.text}</p>
           {/each}
+        </section>
+      {/if}
+
+      {#if government}
+        <section class="government">
+          <h2>{government.source === "curated" ? "Case usage" : "Constructions in Lewis & Short"}</h2>
+          <div class="construction">
+            {#each government.patterns as pattern, index (index)}
+              <p class="construction-row">
+                <span class="construction-verb" lang="la" aria-hidden={index > 0}>{index === 0 ? page.word.headword : ""}</span>
+                <span class="construction-case">
+                  <span class="construction-plus" aria-hidden="true">+</span>
+                  {#each pattern.cases as governed, caseIndex (governed)}
+                    {#if caseIndex > 0}<span class="case-or">or</span>{/if}
+                    <span class="case-tag case-{governed}">{governed}</span>
+                  {/each}
+                </span>
+                {#if pattern.role || pattern.usage}
+                  <span class="construction-role">
+                    {pattern.role}{#if pattern.usage}{#if pattern.role}{" "}{/if}<span class="case-usage">({USAGE_LABELS[pattern.usage]})</span>{/if}
+                  </span>
+                {/if}
+              </p>
+            {/each}
+          </div>
+          {#if government.examples.length > 0}
+            <h3 class="government-subhead">{government.examples.length === 1 ? "Example" : "Examples"}</h3>
+            <ol class="case-examples">
+              {#each government.examples as example, index (index)}
+                <li>
+                  <p class="case-example-latin" lang="la">{#each example.segments as segment, segmentIndex (segmentIndex)}{#if segment.case}<span class="governed" title={segment.case}><span class="governed-word">{segment.text}</span><span class="governed-label" aria-label={segment.case}>{CASE_ABBREVIATIONS[segment.case]}</span></span>{:else}{segment.text}{/if}{/each}</p>
+                  <p class="case-example-english">{example.english}</p>
+                </li>
+              {/each}
+            </ol>
+          {/if}
+          {#if government.note}
+            <p class="government-note"><span class="government-note-label">Note</span> {government.note}</p>
+          {/if}
         </section>
       {/if}
 
@@ -410,32 +432,40 @@
     color: var(--muted);
   }
 
-  .government-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .construction {
     display: grid;
-    gap: 0.6rem;
-  }
-
-  .government-list li {
-    display: grid;
-    grid-template-columns: minmax(6.5rem, auto) 1fr;
-    gap: 0.15rem 0.75rem;
+    grid-template-columns: auto auto 1fr;
+    gap: 0.3rem 0.6rem;
     align-items: baseline;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
   }
 
-  .case-tags {
-    grid-row: span 2;
+  .construction-row {
+    display: contents;
+  }
+
+  .construction-verb {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .construction-case {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.3rem;
+    white-space: nowrap;
+  }
+
+  .construction-plus {
+    color: var(--muted);
   }
 
   .case-tag {
     font-family: var(--display);
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--accent);
@@ -446,7 +476,7 @@
     color: var(--muted);
   }
 
-  .case-role {
+  .construction-role {
     font-size: 0.95rem;
   }
 
@@ -454,17 +484,61 @@
     color: var(--muted);
   }
 
-  .case-example {
-    grid-column: 2;
+  .government-subhead {
+    margin: 1rem 0 0.4rem;
+    font-family: var(--display);
+    font-size: 0.7rem;
+    font-weight: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
-  .case-example [lang="la"] {
-    font-size: 1.02rem;
+  .case-examples {
+    margin: 0;
+    padding-left: 1.6rem;
+    display: grid;
+    gap: 0.7rem;
   }
 
-  .case-example-gloss {
-    display: block;
-    font-size: 0.88rem;
+  .case-examples li::marker {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .case-example-latin {
+    margin: 0;
+    font-size: 1.08rem;
+    font-style: italic;
+    line-height: 2;
+  }
+
+  .governed {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.15;
+    vertical-align: top;
+    padding-top: 0.2rem;
+  }
+
+  .governed-word {
+    font-weight: 600;
+    color: var(--accent);
+    border-bottom: 1px solid currentColor;
+  }
+
+  .governed-label {
+    font-family: var(--display);
+    font-size: 0.62rem;
+    font-style: normal;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .case-example-english {
+    margin: 0.1rem 0 0;
+    font-size: 0.9rem;
     color: var(--muted);
   }
 
@@ -475,17 +549,22 @@
     color: var(--muted);
   }
 
+  .government-note-label {
+    margin-right: 0.3rem;
+    font-family: var(--display);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
   @media (max-width: 30rem) {
-    .government-list li {
-      grid-template-columns: 1fr;
+    .construction {
+      grid-template-columns: auto 1fr;
     }
 
-    .case-tags {
-      grid-row: auto;
-    }
-
-    .case-example {
-      grid-column: 1;
+    .construction-role {
+      grid-column: 2;
     }
   }
 

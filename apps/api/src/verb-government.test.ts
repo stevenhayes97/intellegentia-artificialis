@@ -13,21 +13,37 @@ describe("verb case government", () => {
     assert.deepEqual(missing, []);
   });
 
-  it("gives every curated pattern a role and every curated verb at least one example", () => {
+  it("gives every curated pattern a role and every curated verb a case-marked example", () => {
     for (const key of curatedGovernmentKeys()) {
       const government = curatedVerbGovernment(key);
       assert.ok(government, key);
       assert.ok(government.patterns.length > 0, key);
       assert.ok(government.patterns.every((pattern) => pattern.role.trim()), key);
-      assert.ok(government.patterns.some((pattern) => pattern.example), key);
+      assert.ok(government.examples.length > 0, key);
+      const cases = new Set(government.patterns.flatMap((pattern) => pattern.cases));
+      for (const example of government.examples) {
+        const marked = example.segments.filter((segment) => segment.case);
+        assert.ok(marked.length > 0, `${key}: ${example.latin}`);
+        for (const segment of marked) assert.ok(cases.has(segment.case!), `${key}: ${segment.text}`);
+        assert.doesNotMatch(example.latin, /[\[\]]/, key);
+      }
     }
+  });
+
+  it("splits examples into plain and case-marked runs", () => {
+    assert.deepEqual(loadWord("do1")?.government?.examples[0]?.segments, [
+      { text: "Puellae", case: "dative" },
+      { text: " ", case: null },
+      { text: "rosam", case: "accusative" },
+      { text: " do.", case: null },
+    ]);
   });
 
   it("shows special dative verbs on the word page", () => {
     const government = loadWord("pareo")?.government;
     assert.equal(government?.source, "curated");
     assert.deepEqual(government?.patterns[0]?.cases, ["dative"]);
-    assert.equal(government?.patterns[0]?.example?.latin, "Milites duci parent.");
+    assert.equal(government?.examples[0]?.latin, "Milites duci parent.");
     assert.match(government?.note ?? "", /dative, not the accusative/);
 
     for (const key of ["credo", "noceo", "persuadeo", "parco", "studeo", "faveo", "ignosco", "impero"]) {
@@ -48,8 +64,8 @@ describe("verb case government", () => {
   });
 
   it("follows the letterform in Latin examples and marked note words, not English text", () => {
-    assert.equal(loadWord("jubeo", "i")?.government?.patterns[0]?.example?.latin, "Dux milites pugnare iubet.");
-    assert.equal(loadWord("jubeo", "j")?.government?.patterns[0]?.example?.latin, "Dux milites pugnare jubet.");
+    assert.equal(loadWord("jubeo", "i")?.government?.examples[0]?.latin, "Dux milites pugnare iubet.");
+    assert.equal(loadWord("jubeo", "j")?.government?.examples[0]?.latin, "Dux milites pugnare jubet.");
     const note = loadWord("impero", "i")?.government?.note ?? "";
     assert.match(note, /Compare iubeo/);
     assert.match(note, /subjunctive/);

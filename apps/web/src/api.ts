@@ -821,14 +821,23 @@ export type GovernmentUsage = "common" | "rare" | "poetic" | "ante-classical" | 
 export type GovernmentPattern = {
   cases: GovernedCase[];
   role: string;
-  example: { latin: string; english: string } | null;
   usage: GovernmentUsage | null;
+};
+
+/** A run of an example sentence; `case` is set on the words the verb governs. */
+export type GovernmentExampleSegment = { text: string; case: GovernedCase | null };
+
+export type GovernmentExample = {
+  latin: string;
+  english: string;
+  segments: GovernmentExampleSegment[];
 };
 
 /** Cases a verb takes: curated textbook patterns, or constructions Lewis & Short names. */
 export type VerbGovernment = {
   source: "curated" | "lewis_short";
   patterns: GovernmentPattern[];
+  examples: GovernmentExample[];
   note: string | null;
 };
 
@@ -1082,7 +1091,6 @@ export function readGovernment(value: unknown): VerbGovernment | null {
     return [{
       cases,
       role: typeof item.role === "string" ? item.role : "",
-      example: readSentencePair(item.example),
       usage,
     }];
   });
@@ -1090,8 +1098,29 @@ export function readGovernment(value: unknown): VerbGovernment | null {
   return {
     source: value.source,
     patterns,
+    examples: readGovernmentExamples(value.examples),
     note: typeof value.note === "string" && value.note.trim() ? value.note : null,
   };
+}
+
+function readGovernmentCase(value: unknown): GovernedCase | null {
+  return typeof value === "string" && GOVERNED_CASES.has(value as GovernedCase) ? (value as GovernedCase) : null;
+}
+
+function readGovernmentExamples(value: unknown): GovernmentExample[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item): GovernmentExample[] => {
+    const pair = readSentencePair(item);
+    if (!pair || !isRecord(item)) return [];
+    const segments = Array.isArray(item.segments)
+      ? item.segments.flatMap((segment): GovernmentExampleSegment[] =>
+          isRecord(segment) && typeof segment.text === "string"
+            ? [{ text: segment.text, case: readGovernmentCase(segment.case) }]
+            : [],
+        )
+      : [];
+    return [{ ...pair, segments: segments.length > 0 ? segments : [{ text: pair.latin, case: null }] }];
+  });
 }
 
 function readTable(value: unknown): WordTable | null {
