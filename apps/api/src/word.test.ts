@@ -88,7 +88,22 @@ describe("dictionary word API", () => {
     assert.equal(body.word.conjugation, 4);
     assert.equal(body.word.principal, "audĭo, īvi or ii, itum, 4");
     assert.equal(body.table?.kind, "conjugation");
-    assert.deepEqual(body.table?.columns, ["Person", "Present", "Imperfect", "Future"]);
+    assert.deepEqual(body.table?.columns.slice(0, 7), [
+      "Person",
+      "Present",
+      "Imperfect",
+      "Future",
+      "Perfect",
+      "Pluperfect",
+      "Future perfect",
+    ]);
+    assert.deepEqual(body.table?.groups?.map((group) => group.label), [
+      "Indicative active",
+      "Indicative passive",
+      "Subjunctive active",
+      "Subjunctive passive",
+    ]);
+    assert.equal(body.table?.rows[0]?.cells[3], "audivi");
     assert.equal(body.table?.rows[0]?.cells[0], "audio");
     assert.equal(body.table?.rows[1]?.cells[0], "audis");
     assert.equal(body.table?.rows[2]?.cells[0], "audit");

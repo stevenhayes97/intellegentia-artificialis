@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ApiError, fetchParadigm, type ParadigmHit } from "./api";
+  import ParadigmTable from "./ParadigmTable.svelte";
 
   let { kind }: { kind: "noun" | "verb" } = $props();
 
@@ -78,25 +79,7 @@
       {/if}
       {#if hit.table}
         <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                {#each hit.table.columns as column}
-                  <th scope="col">{column}</th>
-                {/each}
-              </tr>
-            </thead>
-            <tbody>
-              {#each hit.table.rows as row}
-                <tr>
-                  <th scope="row">{row.label}</th>
-                  {#each row.cells as cell}
-                    <td lang="la">{cell}</td>
-                  {/each}
-                </tr>
-              {/each}
-            </tbody>
-          </table>
+          <ParadigmTable table={hit.table} surface="var(--card)" large />
         </div>
       {:else}
         <p class="message">This word is in the dictionary. A full paradigm table is not available for it.</p>
@@ -114,9 +97,7 @@
   label,
   .message,
   .gloss,
-  .principal,
-  thead th,
-  th[scope="row"] {
+  .principal {
     color: var(--muted);
   }
 
@@ -209,40 +190,7 @@
   }
 
   .table-wrap {
-    overflow-x: auto;
     margin-top: 1rem;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  th,
-  td {
-    padding: 0.32rem 0.75rem 0.32rem 0;
-    text-align: left;
-    vertical-align: baseline;
-    border-bottom: 1px solid var(--line);
-    font-weight: normal;
-    white-space: nowrap;
-  }
-
-  thead th {
-    padding-bottom: 0.4rem;
-    border-bottom-color: var(--rule);
-    font-family: var(--display);
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
-  }
-
-  tbody tr:last-child th,
-  tbody tr:last-child td {
-    border-bottom-color: var(--rule);
-  }
-
-  td {
-    font-size: 1.15rem;
   }
 
   .close {

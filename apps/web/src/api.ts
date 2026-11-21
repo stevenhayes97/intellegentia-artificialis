@@ -801,6 +801,11 @@ export type WordTable = {
   kind: "declension" | "conjugation";
   columns: string[];
   rows: Array<{ label: string; cells: string[] }>;
+  /** Header cells spanning the columns after the first ("Indicative active" over six tenses). */
+  groups: Array<{ label: string; span: number }>;
+  /** Forms outside the person grid: infinitives, imperatives, participles. */
+  forms: Array<{ label: string; value: string }>;
+  note: string | null;
 };
 
 export type PronunciationGuide = {
@@ -1123,7 +1128,7 @@ function readGovernmentExamples(value: unknown): GovernmentExample[] {
   });
 }
 
-function readTable(value: unknown): WordTable | null {
+export function readTable(value: unknown): WordTable | null {
   if (!isRecord(value) || (value.kind !== "declension" && value.kind !== "conjugation")) return null;
   if (!Array.isArray(value.columns) || !Array.isArray(value.rows)) return null;
   const columns = value.columns.filter((item): item is string => typeof item === "string");
@@ -1132,7 +1137,30 @@ function readTable(value: unknown): WordTable | null {
     const cells = row.cells.filter((cell): cell is string => typeof cell === "string");
     return [{ label: row.label, cells }];
   });
-  return { kind: value.kind, columns, rows };
+  const groups = Array.isArray(value.groups)
+    ? value.groups.flatMap((group) =>
+        isRecord(group) && typeof group.label === "string" && typeof group.span === "number" && group.span > 0
+          ? [{ label: group.label, span: group.span }]
+          : [],
+      )
+    : [];
+  const spanned = groups.reduce((total, group) => total + group.span, 0);
+  const forms = Array.isArray(value.forms)
+    ? value.forms.flatMap((form) =>
+        isRecord(form) && typeof form.label === "string" && typeof form.value === "string"
+          ? [{ label: form.label, value: form.value }]
+          : [],
+      )
+    : [];
+  return {
+    kind: value.kind,
+    columns,
+    rows,
+    // Groups that do not cover the columns after the first would misalign the header.
+    groups: spanned === columns.length - 1 ? groups : [],
+    forms,
+    note: typeof value.note === "string" && value.note.trim() ? value.note : null,
+  };
 }
 
 function readDefinitions(value: unknown): Array<{ rank: number; text: string }> {

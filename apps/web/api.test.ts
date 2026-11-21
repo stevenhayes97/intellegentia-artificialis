@@ -8,6 +8,7 @@ import {
   gradeTranslation,
   practiceRequest,
   readGovernment,
+  readTable,
 } from "./src/api.ts";
 
 const CAP_MESSAGE = "Try again in LX seconds, since you have reached your current cap.";
@@ -489,5 +490,40 @@ describe("readGovernment", () => {
     assert.equal(readGovernment(null), null);
     assert.equal(readGovernment({ source: "curated", patterns: [] }), null);
     assert.equal(readGovernment({ source: "guess", patterns: [{ cases: ["dative"], role: "" }] }), null);
+  });
+});
+
+describe("readTable", () => {
+  it("reads conjugation groups, non-finite forms, and the note", () => {
+    const table = readTable({
+      kind: "conjugation",
+      columns: ["Person", "Present", "Perfect", "Present"],
+      rows: [{ label: "I", cells: ["duco", "duxi", "ducor"] }],
+      groups: [
+        { label: "Indicative active", span: 2 },
+        { label: "Indicative passive", span: 1 },
+        { label: "Broken", span: 0 },
+      ],
+      forms: [{ label: "Imperative", value: "duc, ducite" }, { label: "Bad" }],
+      note: "Passive note.",
+    });
+    assert.deepEqual(table?.groups, [
+      { label: "Indicative active", span: 2 },
+      { label: "Indicative passive", span: 1 },
+    ]);
+    assert.deepEqual(table?.forms, [{ label: "Imperative", value: "duc, ducite" }]);
+    assert.equal(table?.note, "Passive note.");
+  });
+
+  it("drops groups that do not cover the columns and defaults older tables", () => {
+    const table = readTable({
+      kind: "conjugation",
+      columns: ["Person", "Present", "Imperfect", "Future"],
+      rows: [{ label: "I", cells: ["amo", "amabam", "amabo"] }],
+      groups: [{ label: "Indicative active", span: 2 }],
+    });
+    assert.deepEqual(table?.groups, []);
+    assert.deepEqual(table?.forms, []);
+    assert.equal(table?.note, null);
   });
 });
