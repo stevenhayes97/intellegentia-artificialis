@@ -14,6 +14,7 @@ import { properNameKind, type ProperNameKind } from "./proper-name.ts";
 import {
   classifyPart,
   conjugationTable,
+  adjectiveDegreeTables,
   declensionTable,
   adjectivePrincipalClause,
   parseVerbHeader,
@@ -59,6 +60,8 @@ export type WordDetail = {
   };
   pronunciation: PronunciationGuide | null;
   table: ParadigmTable | null;
+  /** Comparative and superlative tables for adjectives; null otherwise. */
+  degrees: { comparative: ParadigmTable; superlative: ParadigmTable } | null;
   /** Cases the verb takes (e.g. pareo + dative); null for non-verbs and unknown verbs. */
   government: VerbGovernment | null;
   customDefinition: Array<{ rank: number; text: string }>;
@@ -190,6 +193,15 @@ export function loadWord(
       },
       letterform,
     ),
+    degrees:
+      className === "adjective"
+        ? adjectiveDegreeTables({
+            declension: asInt(entry.declension),
+            orthography,
+            mainNotes: entry.main_notes,
+            key: entry.entry_key,
+          })
+        : null,
     government,
     customDefinition: definitions.map((item) => ({ rank: item.rank, text: item.definition })),
     customSentence: sentence

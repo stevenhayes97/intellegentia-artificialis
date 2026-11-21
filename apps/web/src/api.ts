@@ -861,6 +861,8 @@ export type WordPage = {
   };
   pronunciation: PronunciationGuide | null;
   table: WordTable | null;
+  /** Comparative and superlative tables, shown under the positive for adjectives. */
+  degrees: { comparative: WordTable; superlative: WordTable } | null;
   government: VerbGovernment | null;
   customDefinition: Array<{ rank: number; text: string }>;
   customSentence: { latin: string; english: string } | null;
@@ -1044,11 +1046,19 @@ function readWordPage(value: unknown): WordPage | null {
     },
     pronunciation: readPronunciation(value.pronunciation),
     table: readTable(value.table),
+    degrees: readDegrees(value.degrees),
     government: readGovernment(value.government),
     customDefinition: readDefinitions(value.customDefinition),
     customSentence: readSentencePair(value.customSentence),
     lewisShort: readSenses(value.lewisShort),
   };
+}
+
+function readDegrees(value: unknown): WordPage["degrees"] {
+  if (!isRecord(value)) return null;
+  const comparative = readTable(value.comparative);
+  const superlative = readTable(value.superlative);
+  return comparative && superlative ? { comparative, superlative } : null;
 }
 
 function readPronunciation(value: unknown): PronunciationGuide | null {

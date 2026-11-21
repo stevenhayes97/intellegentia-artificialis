@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { conjugationTable, declensionTable, parseVerbHeader } from "./dictionary/paradigm.ts";
+import { adjectiveDegreeTables, conjugationTable, declensionTable, parseVerbHeader } from "./dictionary/paradigm.ts";
 
 function genitives(orthography: string, genitive: string): [string, string] | null {
   const table = declensionTable({ className: "noun", declension: 2, gender: "M", orthography, genitive });
@@ -55,6 +55,35 @@ describe("declensionTable for adjectives", () => {
     });
     const nominative = table?.rows.find((row) => row.label === "Nominative");
     assert.deepEqual(nominative?.cells, ["fortis", "fortis", "forte", "fortes", "fortes", "fortia"]);
+  });
+});
+
+describe("adjectiveDegreeTables", () => {
+  const degrees = (key: string, mainNotes: string, declension: number | null = null) =>
+    adjectiveDegreeTables({ declension, orthography: null, mainNotes, key });
+  const row = (t: { rows: Array<{ label: string; cells: string[] }> } | undefined, label: string) =>
+    t?.rows.find((r) => r.label === label)?.cells;
+
+  it("declines a regular a, um comparative and superlative", () => {
+    const d = degrees("bellus", "bellus, a, um, adj.");
+    assert.deepEqual(row(d?.comparative, "Nominative"), ["bellior", "bellior", "bellius", "belliores", "belliores", "belliora"]);
+    assert.deepEqual(row(d?.comparative, "Genitive")?.slice(0, 3), ["bellioris", "bellioris", "bellioris"]);
+    assert.deepEqual(row(d?.comparative, "Ablative")?.slice(0, 3), ["belliore", "belliore", "belliore"]);
+    assert.deepEqual(row(d?.superlative, "Nominative"), ["bellissimus", "bellissima", "bellissimum", "bellissimi", "bellissimae", "bellissima"]);
+  });
+
+  it("handles third-declension and -lis adjectives", () => {
+    assert.equal(row(degrees("fortis", "fortis, e", 3)?.superlative, "Nominative")?.[0], "fortissimus");
+    assert.equal(row(degrees("fortis", "fortis, e", 3)?.comparative, "Accusative")?.[2], "fortius");
+    assert.equal(row(degrees("facilis", "facilis, e", 3)?.superlative, "Nominative")?.[0], "facillimus");
+  });
+
+  it("uses suppletive degrees and skips pronominal adjectives", () => {
+    const bonus = degrees("bonus", "bonus, a, um");
+    assert.equal(row(bonus?.comparative, "Nominative")?.[0], "melior");
+    assert.equal(row(bonus?.superlative, "Nominative")?.[0], "optimus");
+    assert.equal(row(degrees("parvus", "parvus, a, um")?.comparative, "Genitive")?.[0], "minoris");
+    assert.equal(degrees("unus", "unus, a, um", 1), null);
   });
 });
 

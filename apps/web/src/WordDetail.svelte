@@ -241,6 +241,17 @@
         </section>
       {/if}
 
+      {#if page.degrees}
+        <section>
+          <h2>Comparative</h2>
+          <ParadigmTable table={page.degrees.comparative} />
+        </section>
+        <section>
+          <h2>Superlative</h2>
+          <ParadigmTable table={page.degrees.superlative} />
+        </section>
+      {/if}
+
       {#if rankedDefinitions.length > 0}
         <section>
           <h2>Definition</h2>

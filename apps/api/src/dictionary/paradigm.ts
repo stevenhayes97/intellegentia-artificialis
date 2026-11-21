@@ -440,6 +440,84 @@ function threeEAdjectiveTable(masculine: string): ParadigmTable | null {
   return declineAdjectiveGenders(mfSingular, mfSingular, nSingular, mfPlural, mfPlural, nPlural);
 }
 
+export type AdjectiveDegrees = {
+  comparative: ParadigmTable;
+  superlative: ParadigmTable;
+};
+
+/** Suppletive degrees: Lewis & Short entry key -> [comparative m./f., comparative n., superlative]. */
+const IRREGULAR_DEGREES: Record<string, readonly [string, string, string]> = {
+  bonus: ["melior", "melius", "optimus"],
+  malus1: ["peior", "peius", "pessimus"],
+  malus: ["peior", "peius", "pessimus"],
+  magnus: ["maior", "maius", "maximus"],
+  parvus: ["minor", "minus", "minimus"],
+};
+
+/** -lis adjectives whose superlative is -limus (facillimus), not -lissimus. */
+const LIMUS_ADJECTIVES = new Set(["facilis", "difficilis", "similis", "dissimilis", "gracilis", "humilis"]);
+
+/**
+ * Comparative and superlative tables for an adjective, shown beneath the positive table.
+ * Regular formation only (stem + -ior/-ius, stem + -issimus; -er adjectives take -rimus;
+ * the six -lis adjectives take -limus), plus a few suppletive pairs. Returns null when the
+ * positive pattern cannot be resolved or the adjective takes no degrees (pronominal adjectives).
+ */
+export function adjectiveDegreeTables(entry: {
+  declension: number | null;
+  orthography: string | null;
+  mainNotes?: string | null;
+  key?: string;
+}): AdjectiveDegrees | null {
+  const key = entry.key ?? "";
+  if (PRONOMINAL_ADJECTIVES.has(key)) return null;
+
+  const resolved = resolveAdjectivePattern(entry.mainNotes ?? null, key, entry.declension, entry.orthography);
+  if (!resolved) return null;
+  const word = foldLatin(resolved.masculine);
+  if (!/^[a-z]+$/.test(word)) return null;
+  if (resolved.pattern === "aum" && entry.declension !== null && entry.declension !== 1 && entry.declension !== 2) {
+    return null;
+  }
+  if (resolved.pattern === "three-e" && entry.declension !== null && entry.declension !== 3) return null;
+
+  let comparativeMasc: string;
+  let comparativeNeut: string;
+  let superlative: string;
+  const irregular = IRREGULAR_DEGREES[key];
+  if (irregular) {
+    [comparativeMasc, comparativeNeut, superlative] = irregular;
+  } else {
+    let stem: string;
+    if (word.endsWith("us")) stem = word.slice(0, -2);
+    else if (word.endsWith("is")) stem = word.slice(0, -2);
+    else if (word.endsWith("er") || word.endsWith("ir")) stem = word.slice(0, -2) + "r";
+    else return null;
+    comparativeMasc = `${stem}ior`;
+    comparativeNeut = `${stem}ius`;
+    if (word.endsWith("er") || word.endsWith("ir")) superlative = `${word}rimus`;
+    else if (LIMUS_ADJECTIVES.has(word)) superlative = `${stem}limus`;
+    else superlative = `${stem}issimus`;
+  }
+
+  const superlativeTable = aumAdjectiveTable(superlative);
+  if (!superlativeTable) return null;
+  return {
+    comparative: comparativeTable(comparativeMasc, comparativeNeut),
+    superlative: superlativeTable,
+  };
+}
+
+/** Comparatives decline like third-declension consonant stems: -or/-us, -oris, -ori, -orem, -ore. */
+function comparativeTable(masculine: string, neuter: string): ParadigmTable {
+  const oblique = masculine;
+  const mfSingular = [masculine, `${oblique}is`, `${oblique}i`, `${oblique}em`, `${oblique}e`, masculine];
+  const nSingular = [neuter, `${oblique}is`, `${oblique}i`, neuter, `${oblique}e`, neuter];
+  const mfPlural = [`${oblique}es`, `${oblique}um`, `${oblique}ibus`, `${oblique}es`, `${oblique}ibus`, `${oblique}es`];
+  const nPlural = [`${oblique}a`, `${oblique}um`, `${oblique}ibus`, `${oblique}a`, `${oblique}ibus`, `${oblique}a`];
+  return declineAdjectiveGenders(mfSingular, mfSingular, nSingular, mfPlural, mfPlural, nPlural);
+}
+
 function declineAdjectiveGenders(
   mSg: string[],
   fSg: string[],
