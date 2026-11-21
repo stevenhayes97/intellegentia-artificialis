@@ -1,4 +1,5 @@
 import { expandGenitive } from "./daily.ts";
+import { pluraleTantum, thirdDeclensionStem } from "./noun-stems.ts";
 import { foldLatin, formatLatin, type LatinLetterform } from "./latin.ts";
 import type { ParadigmTable, WordClass } from "./paradigm.ts";
 import { PRONOMINAL_ADJECTIVES, parseAdjectiveHeader, resolveAdjectivePattern } from "./paradigm.ts";
@@ -87,6 +88,7 @@ function collectReferences(input: ParadigmMarkInput): string[] {
 
 type DeclensionPattern =
   | { layout: "two-column"; singular: string[]; plural: string[] }
+  | { layout: "plural-only"; plural: string[] }
   | { layout: "adjective"; columns: string[][] };
 
 function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPattern | null {
@@ -98,6 +100,13 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
   const nominative = input.orthography?.trim().replace(/-/g, "") ?? "";
   const ending = input.genitive?.trim() ?? "";
   if (!nominative || !ending) return null;
+
+  const plural = pluraleTantum(nominative, ending);
+  if (plural) {
+    const stem = dropMarkedSuffix(nominative, plural.strip);
+    if (!stem) return null;
+    return { layout: "plural-only", plural: joinNounSuffixes(stem, plural.endings) };
+  }
 
   const genitive = expandGenitive(nominative, ending);
   if (!genitive) return null;
@@ -111,8 +120,8 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
     const stem = dropMarkedSuffix(nominative, "a");
     if (!stem) return null;
     return twoColumn(
-      joinStemSuffixes(stem, ["a", "ae", "ae", "am", "ā", "a"]),
-      joinStemSuffixes(stem, ["ae", "ārum", "īs", "ās", "īs", "ae"]),
+      joinNounSuffixes(stem, ["a", "ae", "ae", "am", "ā", "a"]),
+      joinNounSuffixes(stem, ["ae", "ārum", "īs", "ās", "īs", "ae"]),
     );
   }
 
@@ -120,8 +129,8 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
     const stem = dropMarkedSuffix(nominative, "us");
     if (!stem) return null;
     return twoColumn(
-      joinStemSuffixes(stem, ["us", "ī", "ō", "um", "ō", "e"]),
-      joinStemSuffixes(stem, ["ī", "ōrum", "īs", "ōs", "īs", "ī"]),
+      joinNounSuffixes(stem, ["us", "ī", "ō", "um", "ō", "e"]),
+      joinNounSuffixes(stem, ["ī", "ōrum", "īs", "ōs", "īs", "ī"]),
     );
   }
 
@@ -129,38 +138,47 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
     const stem = dropMarkedSuffix(nominative, "um");
     if (!stem) return null;
     return twoColumn(
-      joinStemSuffixes(stem, ["um", "ī", "ō", "um", "ō", "um"]),
-      joinStemSuffixes(stem, ["a", "ōrum", "īs", "a", "īs", "a"]),
+      joinNounSuffixes(stem, ["um", "ī", "ō", "um", "ō", "um"]),
+      joinNounSuffixes(stem, ["a", "ōrum", "īs", "a", "īs", "a"]),
     );
   }
 
   if (declension === 2 && gender === "M" && (nomFold.endsWith("er") || nomFold.endsWith("ir")) && genFold.endsWith("i")) {
     const stem = dropMarkedSuffix(genitive, "i");
     if (!stem) return null;
-    const [genSg, datSg, accSg, ablSg] = joinStemSuffixes(stem, ["i", "o", "um", "o"]);
+    const [genSg, datSg, accSg, ablSg] = joinNounSuffixes(stem, ["i", "o", "um", "o"]);
     return twoColumn(
       [nominative, genSg, datSg, accSg, ablSg, nominative],
-      joinStemSuffixes(stem, ["i", "orum", "is", "os", "is", "i"]),
+      joinNounSuffixes(stem, ["i", "orum", "is", "os", "is", "i"]),
     );
   }
 
   if (declension === 3 && genFold.endsWith("is") && genFold.length > 2) {
     const stem = dropMarkedSuffix(genitive, "is");
     if (!stem) return null;
-    if (gender === "N") {
-      const [dative] = joinStemSuffixes(stem, ["i"]);
-      const [ablative] = joinStemSuffixes(stem, ["e"]);
+    const kind = thirdDeclensionStem(nominative, genitive, input.gender);
+    const genPl = kind === "consonant" ? "um" : "ium";
+    if (gender === "N" && kind === "pure") {
+      const [dative, ablative] = joinNounSuffixes(stem, ["i", "ī"]);
       return twoColumn(
         [nominative, genitive, dative, nominative, ablative, nominative],
-        joinStemSuffixes(stem, ["a", "um", "ibus", "a", "ibus", "a"]),
+        joinNounSuffixes(stem, ["ia", genPl, "ibus", "ia", "ibus", "ia"]),
       );
     }
-    const [dative] = joinStemSuffixes(stem, ["i"]);
-    const [accusative] = joinStemSuffixes(stem, ["em"]);
-    const [ablative] = joinStemSuffixes(stem, ["e"]);
+    if (gender === "N") {
+      const [dative] = joinNounSuffixes(stem, ["i"]);
+      const [ablative] = joinNounSuffixes(stem, ["e"]);
+      return twoColumn(
+        [nominative, genitive, dative, nominative, ablative, nominative],
+        joinNounSuffixes(stem, ["a", genPl, "ibus", "a", "ibus", "a"]),
+      );
+    }
+    const [dative] = joinNounSuffixes(stem, ["i"]);
+    const [accusative] = joinNounSuffixes(stem, ["em"]);
+    const [ablative] = joinNounSuffixes(stem, ["e"]);
     return twoColumn(
       [nominative, genitive, dative, accusative, ablative, nominative],
-      joinStemSuffixes(stem, ["es", "um", "ibus", "es", "ibus", "es"]),
+      joinNounSuffixes(stem, ["es", genPl, "ibus", "es", "ibus", "es"]),
     );
   }
 
@@ -168,10 +186,10 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
   if (declension === 4 && gender === "N" && nomFold.endsWith("u") && genFold.endsWith("us")) {
     const stem = dropMarkedSuffix(nominative, "u");
     if (!stem) return null;
-    const [long, genSg] = joinStemSuffixes(stem, ["ū", "ūs"]);
+    const [long, genSg] = joinNounSuffixes(stem, ["ū", "ūs"]);
     return twoColumn(
       [long, genSg, long, long, long, long],
-      joinStemSuffixes(stem, ["ua", "uum", "ibus", "ua", "ibus", "ua"]),
+      joinNounSuffixes(stem, ["ua", "uum", "ibus", "ua", "ibus", "ua"]),
     );
   }
 
@@ -179,14 +197,14 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
     const stem = dropMarkedSuffix(nominative, "us");
     if (!stem) return null;
     if (gender === "N") {
-      const [genSg, datSg, ablSg] = joinStemSuffixes(stem, ["ūs", "ū", "ū"]);
+      const [genSg, datSg, ablSg] = joinNounSuffixes(stem, ["ūs", "ū", "ū"]);
       return twoColumn(
         [nominative, genSg, datSg, nominative, ablSg, nominative],
-        joinStemSuffixes(stem, ["ua", "uum", "ibus", "ua", "ibus", "ua"]),
+        joinNounSuffixes(stem, ["ua", "uum", "ibus", "ua", "ibus", "ua"]),
       );
     }
-    const [genSg, datSg, accSg, ablSg] = joinStemSuffixes(stem, ["ūs", "uī", "um", "ū"]);
-    const [nomPl, genPl, datPl, accPl, ablPl, vocPl] = joinStemSuffixes(stem, [
+    const [genSg, datSg, accSg, ablSg] = joinNounSuffixes(stem, ["ūs", "uī", "um", "ū"]);
+    const [nomPl, genPl, datPl, accPl, ablPl, vocPl] = joinNounSuffixes(stem, [
       "ūs",
       "uum",
       "ibus",
@@ -203,8 +221,8 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
   if (declension === 5 && nomFold.endsWith("es") && genFold.endsWith("ei")) {
     const stem = dropMarkedSuffix(nominative, "es");
     if (!stem) return null;
-    const [accSg, ablSg] = joinStemSuffixes(stem, ["em", "e"]);
-    const [genPl, datPl, ablPl] = joinStemSuffixes(stem, ["erum", "ebus", "ebus"]);
+    const [accSg, ablSg] = joinNounSuffixes(stem, ["em", "e"]);
+    const [genPl, datPl, ablPl] = joinNounSuffixes(stem, ["erum", "ebus", "ebus"]);
     return twoColumn(
       [nominative, genitive, genitive, accSg, ablSg, nominative],
       [nominative, genPl, datPl, nominative, ablPl, nominative],
@@ -309,6 +327,16 @@ function applyPattern(table: ParadigmTable, pattern: DeclensionPattern): Paradig
           normalizeDisplay(pattern.singular[index] ?? row.cells[0]),
           normalizeDisplay(pattern.plural[index] ?? row.cells[1]),
         ],
+      })),
+    };
+  }
+  if (pattern.layout === "plural-only") {
+    if (table.columns.length !== 2 || pattern.plural.length !== table.rows.length) return null;
+    return {
+      ...table,
+      rows: table.rows.map((row, index) => ({
+        ...row,
+        cells: [normalizeDisplay(pattern.plural[index] ?? row.cells[0])],
       })),
     };
   }
@@ -443,13 +471,22 @@ function commonPrefixLength(left: string, right: string): number {
 }
 
 function joinStemSuffixes(stem: string, suffixes: readonly string[]): string[] {
-  return suffixes.map((suffix) => attachSuffix(stem, suffix));
+  return suffixes.map((suffix) => attachSuffix(stem, suffix, true));
 }
 
-function attachSuffix(stem: string, suffix: string): string {
+/**
+ * Noun endings never merge a stem-final i with an ending's i: glōri + īs is
+ * glōriīs, fīli + īs is fīliīs. (Adjective oblique stems already end in the
+ * i of the ending: omni + ium is omnium, ali + īus is alīus.)
+ */
+function joinNounSuffixes(stem: string, suffixes: readonly string[]): string[] {
+  return suffixes.map((suffix) => attachSuffix(stem, suffix, false));
+}
+
+function attachSuffix(stem: string, suffix: string, mergeI: boolean): string {
   const stemFold = foldLatin(stem);
   const suffixFold = foldLatin(suffix);
-  if (stemFold.endsWith("i") && suffixFold.startsWith("i") && suffixFold.length > 1) {
+  if (mergeI && stemFold.endsWith("i") && suffixFold.startsWith("i") && suffixFold.length > 1) {
     return stem + suffix.slice(baseLength(suffix, suffixFold.length - 1));
   }
   const last = stemFold.at(-1) ?? "";
