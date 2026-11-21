@@ -58,17 +58,20 @@
       {/each}
     </tbody>
   </table>
+  {#if table.forms.length > 0}
+    <table class="verb-forms" class:large>
+      <caption>Other forms</caption>
+      <tbody>
+        {#each table.forms as form (form.label)}
+          <tr>
+            <th scope="row">{form.label}</th>
+            <td lang="la">{form.value}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  {/if}
 </div>
-{#if table.forms.length > 0}
-  <dl class="verb-forms">
-    {#each table.forms as form (form.label)}
-      <div>
-        <dt>{form.label}</dt>
-        <dd lang="la">{form.value}</dd>
-      </div>
-    {/each}
-  </dl>
-{/if}
 {#if table.note}
   <p class="table-note">{table.note}</p>
 {/if}
@@ -102,7 +105,8 @@
     font-weight: normal;
   }
 
-  .large td {
+  .large td,
+  .verb-forms.large td {
     font-size: 1.15rem;
   }
 
@@ -159,26 +163,30 @@
   }
 
   .verb-forms {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    gap: 0.35rem 1.25rem;
-    margin: 0.9rem 0 0;
+    width: 100%;
+    margin-top: 0.15rem;
+    border-top: 1px solid var(--rule);
   }
 
-  .verb-forms div {
-    display: grid;
-    grid-template-columns: 9.5rem 1fr;
-    gap: 0.5rem;
-    align-items: baseline;
-  }
-
-  .verb-forms dt {
-    font-size: 0.82rem;
+  .verb-forms caption {
+    padding: 0.55rem 0 0.3rem;
+    text-align: left;
+    caption-side: top;
+    font-family: var(--display);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
     color: var(--muted);
   }
 
-  .verb-forms dd {
-    margin: 0;
+  .verb-forms th[scope="row"] {
+    padding-right: 1rem;
+    white-space: normal;
+    vertical-align: baseline;
+  }
+
+  .paradigm-wide + .verb-forms {
+    width: 100%;
+    min-width: 100%;
   }
 
   .table-note {
