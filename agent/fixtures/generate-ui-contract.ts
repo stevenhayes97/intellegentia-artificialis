@@ -6,7 +6,7 @@ export type GenerateUiContractFixture = {
   description: string;
   request: {
     direction: "en-la" | "la-en";
-    difficulty: "beginner" | "intermediate" | "advanced";
+    difficulty: "beginner" | "elementary" | "intermediate" | "advanced";
     count: number;
     theme?: string;
   };
@@ -17,7 +17,7 @@ export type GenerateUiContractFixture = {
       id: string;
       sourceLanguage: "en" | "la";
       targetLanguage: "en" | "la";
-      difficulty: "beginner" | "intermediate" | "advanced";
+      difficulty: "beginner" | "elementary" | "intermediate" | "advanced";
       theme?: string;
       sourceText: string;
       hints: string[];

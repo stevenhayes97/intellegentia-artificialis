@@ -3,7 +3,7 @@ import { GITHUB_REPO } from "./project.ts";
 
 export type GradeReportKind = "dispute" | "report";
 export type GradeReportDirection = "en-la" | "la-en";
-export type GradeReportDifficulty = "beginner" | "intermediate" | "advanced";
+export type GradeReportDifficulty = "beginner" | "elementary" | "intermediate" | "advanced";
 export type GradeReportGrading = "literal" | "loose";
 
 export type GradeReportError = {

@@ -129,7 +129,10 @@ export function readGradeReportBody(body: unknown): GradeReportInput {
   const grading = readGrading(raw.grading);
   const grade = readGradeReportSnapshot(raw.grade);
   const difficulty =
-    raw.difficulty === "beginner" || raw.difficulty === "intermediate" || raw.difficulty === "advanced"
+    raw.difficulty === "beginner" ||
+    raw.difficulty === "elementary" ||
+    raw.difficulty === "intermediate" ||
+    raw.difficulty === "advanced"
       ? raw.difficulty
       : undefined;
   const sentenceId =

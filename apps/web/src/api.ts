@@ -5,7 +5,7 @@ import { mergePracticePassage } from "./passage.ts";
 import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 
 export type Direction = "en-la" | "la-en";
-export type Difficulty = "beginner" | "intermediate" | "advanced";
+export type Difficulty = "beginner" | "elementary" | "intermediate" | "advanced";
 export type Grading = "literal" | "loose";
 export type Verdict = "correct" | "mostly_correct" | "partial" | "incorrect" | "needs_attempt";
 
@@ -109,7 +109,7 @@ export function resumeTutorJobPolling(): void {
   resumeTutorJobPoll?.();
 }
 
-const DIFFICULTIES = new Set<Difficulty>(["beginner", "intermediate", "advanced"]);
+const DIFFICULTIES = new Set<Difficulty>(["beginner", "elementary", "intermediate", "advanced"]);
 const GRADINGS = new Set<Grading>(["literal", "loose"]);
 const DECLENSION_NAMES = new Set<Declension>(["I", "II", "III", "IV", "V"]);
 
@@ -538,7 +538,7 @@ export function generateBody(request: SentenceRequest): Record<string, unknown> 
     throw new ApiError("direction must be en-la or la-en.");
   }
   if (!DIFFICULTIES.has(request.difficulty)) {
-    throw new ApiError("difficulty must be beginner, intermediate, or advanced.");
+    throw new ApiError("difficulty must be beginner, elementary, intermediate, or advanced.");
   }
 
   const body: Record<string, unknown> = {

@@ -32,7 +32,7 @@ export function parseGenerateBody(
     if (typeof record.difficulty !== "string" || !DIFFICULTIES.has(record.difficulty as Difficulty)) {
       return {
         ok: false,
-        message: "difficulty must be beginner, intermediate, or advanced.",
+        message: "difficulty must be beginner, elementary, intermediate, or advanced.",
       };
     }
     difficulty = record.difficulty as Difficulty;
