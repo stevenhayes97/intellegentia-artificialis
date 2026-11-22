@@ -258,7 +258,8 @@ describe("parseVerbHeader with the infinitive instead of a digit", () => {
     assert.equal(cell(0, 12), "dem");
     assert.equal(cell(0, 13), "darem");
     const forms = Object.fromEntries((table.forms ?? []).map((item) => [item.label, item.value]));
-    assert.equal(forms["Imperative"], "da, date");
+    assert.deepEqual(table.imperative?.rows, [{ label: "Present", cells: ["dā", "date"] }]);
+    assert.equal(forms["Imperative"], undefined, "the imperative has its own table");
     assert.equal(forms["Present infinitive"], "dare");
     assert.equal(forms["Future infinitive"], "daturus esse");
     assert.equal(forms["Gerund"], "dandi");
@@ -289,7 +290,7 @@ describe("conjugationTable for the full regular paradigm", () => {
   }
 
   it("builds every tense, mood, and voice from abbreviated principal parts", () => {
-    const { cell, form } = verb("dūco, xi, ctum, 3", "duco");
+    const { table, cell, form } = verb("dūco, xi, ctum, 3", "duco");
     assert.equal(cell("Indicative active", "Present", 1), "ducis");
     assert.equal(cell("Indicative active", "Perfect"), "duxi");
     assert.equal(cell("Indicative active", "Future perfect", 5), "duxerint");
@@ -298,7 +299,7 @@ describe("conjugationTable for the full regular paradigm", () => {
     assert.equal(cell("Subjunctive active", "Imperfect"), "ducerem");
     assert.equal(cell("Subjunctive active", "Pluperfect", 2), "duxisset");
     assert.equal(cell("Subjunctive passive", "Present", 5), "ducantur");
-    assert.equal(form("Imperative"), "duc, ducite");
+    assert.deepEqual(table.imperative?.rows[0]?.cells, ["duc", "ducite"]);
     assert.equal(form("Perfect passive participle"), "ductus, -a, -um");
     assert.equal(form("Future infinitive"), "ducturus esse");
   });
@@ -313,6 +314,33 @@ describe("conjugationTable for the full regular paradigm", () => {
     const audio = verb("audĭo, īvi or ii, itum, 4", "audio");
     assert.equal(audio.cell("Indicative active", "Future"), "audiam");
     assert.equal(audio.form("Present passive infinitive"), "audiri");
+  });
+
+  it("gives the present imperative in its own table, with the long ending vowels marked", () => {
+    const imperative = (notes: string, key: string) => {
+      const { table } = verb(notes, key);
+      assert.deepEqual(table.imperative?.columns, ["Tense", "you (sg.)", "you (pl.)"], key);
+      assert.equal(table.forms?.some((item) => item.label === "Imperative"), false, key);
+      return table.imperative?.rows.find((row) => row.label === "Present")?.cells;
+    };
+    assert.deepEqual(imperative("ămo, āvi, ātum, 1", "amo"), ["amā", "amāte"]);
+    assert.deepEqual(imperative("mŏnĕo, ŭi, ĭtum, 2", "moneo"), ["monē", "monēte"]);
+    assert.deepEqual(imperative("rĕgo, xi, ctum, 3", "rego"), ["rege", "regite"]);
+    assert.deepEqual(imperative("căpĭo, cēpi, captum, 3", "capio1"), ["cape", "capite"]);
+    assert.deepEqual(imperative("audĭo, īvi or ii, itum, 4", "audio"), ["audī", "audīte"]);
+    // dīc, dūc, fac, and the compounds that keep the simple verb's vowel.
+    assert.deepEqual(imperative("dīco, xi, ctum, 3", "dico2"), ["dic", "dicite"]);
+    assert.deepEqual(imperative("ad-dūco, xi, ctum, 3", "adduco"), ["adduc", "adducite"]);
+    assert.deepEqual(imperative("făcĭo, fēci, factum, 3", "facio"), ["fac", "facite"]);
+    assert.deepEqual(imperative("pătĕ-făcĭo, fēci, factum, 3", "patefacio"), ["patefac", "patefacite"]);
+    assert.deepEqual(imperative("con-fĭcĭo, fēci, fectum, 3", "conficio"), ["confice", "conficite"]);
+    // indĭco, āre "point out" is first conjugation, not a compound of dīco.
+    assert.deepEqual(imperative("in-dĭco, āvi, ātum, 1", "indico1"), ["indicā", "indicāte"]);
+    // Deponents: passive in form.
+    assert.deepEqual(imperative("hortor, ātus, 1", "hortor"), ["hortāre", "hortāminī"]);
+    assert.deepEqual(imperative("sĕquor, cūtus, 3", "sequor"), ["sequere", "sequiminī"]);
+    assert.deepEqual(imperative("pătĭor, passus, 3", "patior"), ["patere", "patiminī"]);
+    assert.deepEqual(imperative("largĭor, ītus, 4", "largior"), ["largīre", "largīminī"]);
   });
 
   it("joins principal parts to the verb the way Lewis & Short abbreviates them", () => {

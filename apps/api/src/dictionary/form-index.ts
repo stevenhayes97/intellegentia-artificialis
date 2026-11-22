@@ -7,12 +7,30 @@ import { allEntryTables } from "./word.ts";
  * i/j and u/v as the tables spell them), mapped to the entry keys whose tables contain it.
  * Built once on first use: lets a search for "vidit", "regis" or "cepit" find video, rex
  * and capio, which guessing the lemma from the ending cannot.
+ *
+ * Imperatives (vide, ama, dic) are kept apart: they are short and often spelled like a
+ * form of another word (rege is also the ablative of rex), so search ranks an entry found
+ * only through its imperative after one whose person or case grid holds the form. The
+ * irregular verbs' imperatives (es, ī, fer, nōlī) count as grid forms: those verbs are the
+ * common words the spellings stand for (fer is fero, not the subjunctive of for, fārī).
  */
-let index: Map<string, string[]> | null = null;
+type FormIndex = {
+  grid: Map<string, string[]>;
+  imperative: Map<string, string[]>;
+};
 
+let index: FormIndex | null = null;
+
+/** Entries whose declension or conjugation grid holds the form (or an irregular verb's imperative). */
 export function entriesWithForm(form: string): readonly string[] {
   index ??= buildIndex();
-  return index.get(foldLatin(form)) ?? [];
+  return index.grid.get(foldLatin(form)) ?? [];
+}
+
+/** Regular verbs that have the form as an imperative and nowhere in their grid. */
+export function entriesWithImperative(form: string): readonly string[] {
+  index ??= buildIndex();
+  return index.imperative.get(foldLatin(form)) ?? [];
 }
 
 /** Build the index now (at server start) so the first search does not pay for it. */
@@ -20,31 +38,43 @@ export function warmFormIndex(): void {
   index ??= buildIndex();
 }
 
-function buildIndex(): Map<string, string[]> {
-  const built = new Map<string, string[]>();
-  for (const { key, tables } of allEntryTables()) {
-    for (const form of tableForms(tables)) {
-      const keys = built.get(form);
-      if (!keys) built.set(form, [key]);
-      else if (keys[keys.length - 1] !== key) keys.push(key);
+function buildIndex(): FormIndex {
+  const built: FormIndex = { grid: new Map(), imperative: new Map() };
+  const add = (map: Map<string, string[]>, form: string, key: string) => {
+    const keys = map.get(form);
+    if (!keys) map.set(form, [key]);
+    else if (keys[keys.length - 1] !== key) keys.push(key);
+  };
+  for (const { key, tables, irregular } of allEntryTables()) {
+    const grid = tableForms(tables);
+    for (const form of grid) add(built.grid, form, key);
+    for (const form of imperativeForms(tables)) {
+      if (!grid.has(form)) add(irregular ? built.grid : built.imperative, form, key);
     }
   }
   return built;
 }
 
-/** Distinct single-word forms in the tables, folded. */
+/** Distinct single-word forms in the tables' grids, folded. */
 export function tableForms(tables: readonly ParadigmTable[]): Set<string> {
+  return cellForms(tables.flatMap((table) => table.rows));
+}
+
+/** Distinct imperative forms in the tables, folded. */
+export function imperativeForms(tables: readonly ParadigmTable[]): Set<string> {
+  return cellForms(tables.flatMap((table) => table.imperative?.rows ?? []));
+}
+
+function cellForms(rows: ReadonlyArray<{ cells: readonly string[] }>): Set<string> {
   const forms = new Set<string>();
-  for (const table of tables) {
-    for (const row of table.rows) {
-      for (const cell of row.cells) {
-        // Variants are separated by commas or slashes; in a phrase ("amātus sum") only the
-        // first word belongs to this entry, the rest is an auxiliary.
-        for (const variant of cell.split(/[,/]/)) {
-          const word = variant.trim().split(/\s+/)[0] ?? "";
-          const folded = foldLatin(word).replace(/[^a-z]/g, "");
-          if (folded) forms.add(folded);
-        }
+  for (const row of rows) {
+    for (const cell of row.cells) {
+      // Variants are separated by commas or slashes; in a phrase ("amātus sum") only the
+      // first word belongs to this entry, the rest is an auxiliary.
+      for (const variant of cell.split(/[,/]/)) {
+        const word = variant.trim().split(/\s+/)[0] ?? "";
+        const folded = foldLatin(word).replace(/[^a-z]/g, "");
+        if (folded) forms.add(folded);
       }
     }
   }

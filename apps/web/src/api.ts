@@ -803,9 +803,17 @@ export type WordTable = {
   rows: Array<{ label: string; cells: string[] }>;
   /** Header cells spanning the columns after the first ("Indicative active" over six tenses). */
   groups: Array<{ label: string; span: number }>;
-  /** Forms outside the person grid: infinitives, imperatives, participles. */
+  /** Present imperative (amā, amāte): one row per tense, singular and plural columns; null when the verb has none. */
+  imperative: WordImperative | null;
+  /** Forms outside the person grid: infinitives, participles. */
   forms: Array<{ label: string; value: string }>;
   note: string | null;
+};
+
+export type WordImperative = {
+  /** Header cells: the row-label column, then "you (sg.)" and "you (pl.)". */
+  columns: string[];
+  rows: Array<{ label: string; cells: string[] }>;
 };
 
 export type PronunciationGuide = {
@@ -1138,15 +1146,27 @@ function readGovernmentExamples(value: unknown): GovernmentExample[] {
   });
 }
 
-export function readTable(value: unknown): WordTable | null {
-  if (!isRecord(value) || (value.kind !== "declension" && value.kind !== "conjugation")) return null;
-  if (!Array.isArray(value.columns) || !Array.isArray(value.rows)) return null;
-  const columns = value.columns.filter((item): item is string => typeof item === "string");
-  const rows = value.rows.flatMap((row) => {
+function readRows(value: unknown[]): Array<{ label: string; cells: string[] }> {
+  return value.flatMap((row) => {
     if (!isRecord(row) || typeof row.label !== "string" || !Array.isArray(row.cells)) return [];
     const cells = row.cells.filter((cell): cell is string => typeof cell === "string");
     return [{ label: row.label, cells }];
   });
+}
+
+function readImperative(value: unknown): WordImperative | null {
+  if (!isRecord(value) || !Array.isArray(value.columns) || !Array.isArray(value.rows)) return null;
+  const columns = value.columns.filter((item): item is string => typeof item === "string");
+  // Every row needs a cell under each header after the first, or the table would misalign.
+  const rows = readRows(value.rows).filter((row) => row.cells.length === columns.length - 1);
+  return columns.length > 1 && rows.length > 0 ? { columns, rows } : null;
+}
+
+export function readTable(value: unknown): WordTable | null {
+  if (!isRecord(value) || (value.kind !== "declension" && value.kind !== "conjugation")) return null;
+  if (!Array.isArray(value.columns) || !Array.isArray(value.rows)) return null;
+  const columns = value.columns.filter((item): item is string => typeof item === "string");
+  const rows = readRows(value.rows);
   const groups = Array.isArray(value.groups)
     ? value.groups.flatMap((group) =>
         isRecord(group) && typeof group.label === "string" && typeof group.span === "number" && group.span > 0
@@ -1168,6 +1188,7 @@ export function readTable(value: unknown): WordTable | null {
     rows,
     // Groups that do not cover the columns after the first would misalign the header.
     groups: spanned === columns.length - 1 ? groups : [],
+    imperative: readImperative(value.imperative),
     forms,
     note: typeof value.note === "string" && value.note.trim() ? value.note : null,
   };

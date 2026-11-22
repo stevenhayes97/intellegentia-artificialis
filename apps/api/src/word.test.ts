@@ -4,6 +4,7 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
 import { createApp } from "./app.ts";
+import { searchForms, suggestWithForms } from "./dictionary/search.ts";
 import { SUGGESTION_LIMIT, type SuggestionList } from "./dictionary/suggest.ts";
 import type { SenseNode, WordDetail } from "./dictionary/word.ts";
 
@@ -406,6 +407,44 @@ describe("dictionary word API", () => {
     ]) {
       const body = await getSuggestions(base, form);
       assert.equal(body.matches[0]?.key, key, form);
+    }
+  });
+
+  it("finds a verb from its imperative", async () => {
+    // Over HTTP once (the rate limit caps requests per test run), then through the search functions.
+    assert.equal((await getSuggestions(base, "vide")).matches[0]?.key, "video");
+    assert.ok((await getSearch(base, "vide")).matches.some((match) => match.key === "video"));
+    for (const [form, key] of [
+      ["vide", "video"],
+      ["videte", "video"],
+      ["amate", "amo"],
+      ["audi", "audio"],
+      ["dic", "dico2"],
+      ["duc", "duco"],
+      ["fac", "facio"],
+      ["fer", "fero"],
+      ["este", "sum1"],
+      ["noli", "nolo"],
+      ["hortare", "hortor"],
+      ["sequimini", "sequor"],
+    ]) {
+      assert.equal(suggestWithForms(form).matches[0]?.key, key, `${form} suggests ${key} first`);
+      assert.ok(searchForms(form).matches.some((match) => match.key === key), `${form} → ${key}`);
+    }
+    // ama is also a headword (a cross-reference to hama), which keeps first place.
+    const ama = suggestWithForms("ama");
+    assert.deepEqual(ama.matches.slice(0, 2).map((match) => match.key), ["ama", "amo"]);
+  });
+
+  it("ranks a grid form ahead of another word's imperative spelled the same", async () => {
+    // rege is the ablative of rex and the imperative of rego; lege of lex and of lego.
+    for (const [form, first, imperative] of [
+      ["rege", "rex1", "rego"],
+      ["lege", "lex", "lego2"],
+    ]) {
+      const keys = suggestWithForms(form).matches.map((match) => match.key);
+      assert.equal(keys[0], first, form);
+      assert.ok(keys.includes(imperative), `${form} also lists ${imperative}: ${keys.join(", ")}`);
     }
   });
 

@@ -66,11 +66,14 @@ export function latinTokensInParadigmValue(value: string): string[] {
   return tokens;
 }
 
+/** Grid cells, then imperative cells, in order. */
+function paradigmCells(table: ParadigmTable): string[] {
+  return [...table.rows, ...(table.imperative?.rows ?? [])].flatMap((row) => row.cells);
+}
+
 export function collectParadigmLatinStrings(table: ParadigmTable): string[] {
   const out: string[] = [];
-  for (const row of table.rows) {
-    for (const cell of row.cells) out.push(...latinTokensInParadigmValue(cell));
-  }
+  for (const cell of paradigmCells(table)) out.push(...latinTokensInParadigmValue(cell));
   for (const form of table.forms ?? []) out.push(...latinTokensInParadigmValue(form.value));
   return out;
 }
@@ -88,8 +91,8 @@ export function paradigmTableLongVowelViolations(
   marked: ParadigmTable,
 ): Array<{ form: string; message: string }> {
   const violations: Array<{ form: string; message: string }> = [];
-  const unmarkedCells = unmarked.rows.flatMap((row) => row.cells);
-  const markedCells = marked.rows.flatMap((row) => row.cells);
+  const unmarkedCells = paradigmCells(unmarked);
+  const markedCells = paradigmCells(marked);
   for (let index = 0; index < unmarkedCells.length; index += 1) {
     const before = unmarkedCells[index] ?? "";
     const after = markedCells[index] ?? "";
@@ -150,8 +153,8 @@ export function markedParadigmTableFromEntry(entry: DictionaryEntryRow): Paradig
 
 function paradigmTableCellsEqual(left: ParadigmTable | null, right: ParadigmTable | null): boolean {
   if (!left || !right) return left === right;
-  const l = left.rows.flatMap((row) => row.cells).concat((left.forms ?? []).map((item) => item.value));
-  const r = right.rows.flatMap((row) => row.cells).concat((right.forms ?? []).map((item) => item.value));
+  const l = paradigmCells(left).concat((left.forms ?? []).map((item) => item.value));
+  const r = paradigmCells(right).concat((right.forms ?? []).map((item) => item.value));
   if (l.length !== r.length) return false;
   for (let index = 0; index < l.length; index += 1) {
     if (formatLatin(l[index] ?? "", "i") !== formatLatin(r[index] ?? "", "i")) return false;

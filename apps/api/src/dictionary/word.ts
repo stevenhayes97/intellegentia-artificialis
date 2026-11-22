@@ -191,11 +191,12 @@ const allEntries = dictionaryDb.prepare(`
 
 /**
  * Every entry with the unformatted tables its word page shows (paradigm, then adjective
- * comparative and superlative). Used to build the inflected-form search index.
+ * comparative and superlative). Used to build the inflected-form search index. `irregular`
+ * marks the hand-written tables of sum, eo, fero, nolo, fio and their compounds.
  */
-export function* allEntryTables(): Generator<{ key: string; tables: ParadigmTable[] }> {
+export function* allEntryTables(): Generator<{ key: string; tables: ParadigmTable[]; irregular: boolean }> {
   for (const entry of allEntries.iterate() as Iterable<EntryRow>) {
-    const { className, orthography, curated, table } = entryParadigm(entry);
+    const { className, orthography, curated, irregular, table } = entryParadigm(entry);
     const tables: ParadigmTable[] = [];
     const main = curated ?? table;
     if (main) tables.push(main);
@@ -212,7 +213,7 @@ export function* allEntryTables(): Generator<{ key: string; tables: ParadigmTabl
       if (degrees?.comparative) tables.push(degrees.comparative);
       if (degrees?.superlative) tables.push(degrees.superlative);
     }
-    if (tables.length) yield { key: entry.entry_key, tables };
+    if (tables.length) yield { key: entry.entry_key, tables, irregular: Boolean(irregular) };
   }
 }
 

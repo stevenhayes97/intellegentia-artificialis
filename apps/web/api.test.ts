@@ -504,14 +504,25 @@ describe("readTable", () => {
         { label: "Indicative passive", span: 1 },
         { label: "Broken", span: 0 },
       ],
-      forms: [{ label: "Imperative", value: "duc, ducite" }, { label: "Bad" }],
+      imperative: {
+        columns: ["Tense", "you (sg.)", "you (pl.)"],
+        rows: [
+          { label: "Present", cells: ["dūc", "dūcite"] },
+          { label: "Broken", cells: ["dūc"] },
+        ],
+      },
+      forms: [{ label: "Present infinitive", value: "ducere" }, { label: "Bad" }],
       note: "Passive note.",
     });
     assert.deepEqual(table?.groups, [
       { label: "Indicative active", span: 2 },
       { label: "Indicative passive", span: 1 },
     ]);
-    assert.deepEqual(table?.forms, [{ label: "Imperative", value: "duc, ducite" }]);
+    assert.deepEqual(table?.imperative, {
+      columns: ["Tense", "you (sg.)", "you (pl.)"],
+      rows: [{ label: "Present", cells: ["dūc", "dūcite"] }],
+    });
+    assert.deepEqual(table?.forms, [{ label: "Present infinitive", value: "ducere" }]);
     assert.equal(table?.note, "Passive note.");
   });
 
@@ -523,6 +534,7 @@ describe("readTable", () => {
       groups: [{ label: "Indicative active", span: 2 }],
     });
     assert.deepEqual(table?.groups, []);
+    assert.equal(table?.imperative, null);
     assert.deepEqual(table?.forms, []);
     assert.equal(table?.note, null);
   });

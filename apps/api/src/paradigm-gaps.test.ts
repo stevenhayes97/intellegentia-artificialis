@@ -38,6 +38,10 @@ function caseCell(table: ParadigmTable | null | undefined, label: string, column
 const form = (table: ParadigmTable | null | undefined, label: string) =>
   table?.forms?.find((item) => item.label === label)?.value;
 
+/** Present imperative singular and plural, "amā, amāte", or undefined when the verb has none. */
+const imperative = (table: ParadigmTable | null | undefined) =>
+  table?.imperative?.rows.find((row) => row.label === "Present")?.cells.join(", ");
+
 const word = (key: string) => {
   const loaded = loadWord(key);
   assert.ok(loaded, `no entry ${key}`);
@@ -86,7 +90,7 @@ describe("irregular verbs", () => {
     assert.equal(conjugationCell(eo.table, "Indicative active", "Future", 0), "ībō");
     assert.equal(conjugationCell(eo.table, "Indicative active", "Perfect", 1), "īstī");
     assert.equal(conjugationCell(eo.table, "Subjunctive active", "Imperfect", 0), "īrem");
-    assert.equal(form(eo.table, "Imperative"), "ī, īte");
+    assert.equal(imperative(eo.table), "ī, īte");
     assert.equal(form(eo.table, "Gerund"), "eundī");
 
     const redeo = word("redeo").table;
@@ -97,7 +101,7 @@ describe("irregular verbs", () => {
 
     const queo = word("queo").table;
     assert.equal(conjugationCell(queo, "Indicative active", "Present", 5), "queunt");
-    assert.equal(form(queo, "Imperative"), undefined, "queo has no imperative");
+    assert.equal(imperative(queo), undefined, "queo has no imperative");
   });
 
   it("conjugates fero and its assimilating compounds in both voices", () => {
@@ -109,7 +113,7 @@ describe("irregular verbs", () => {
     assert.equal(conjugationCell(fero, "Subjunctive active", "Imperfect", 0), "ferrem");
     assert.equal(form(fero, "Present infinitive"), "ferre");
     assert.equal(form(fero, "Present passive infinitive"), "ferrī");
-    assert.equal(form(fero, "Imperative"), "fer, ferte");
+    assert.equal(imperative(fero), "fer, ferte");
 
     const affero = word("affero").table;
     assert.equal(conjugationCell(affero, "Indicative active", "Present", 1), "affers");
@@ -133,7 +137,7 @@ describe("irregular verbs", () => {
 
     const nolo = word("nolo").table;
     assert.equal(conjugationCell(nolo, "Indicative active", "Present", 1), "nōn vīs");
-    assert.equal(form(nolo, "Imperative"), "nōlī, nōlīte");
+    assert.equal(imperative(nolo), "nōlī, nōlīte");
     assert.equal(form(nolo, "Present infinitive"), "nolle");
 
     const malo = word("malo").table;
@@ -202,7 +206,7 @@ describe("deponent and semi-deponent verbs", () => {
     assert.equal(conjugationCell(hortor, "Subjunctive", "Present", 0), "horter");
     assert.equal(conjugationCell(hortor, "Subjunctive", "Imperfect", 0), "hortarer");
     assert.equal(conjugationCell(hortor, "Subjunctive", "Pluperfect", 2), "hortatus esset");
-    assert.equal(form(hortor, "Imperative"), "hortare, hortamini");
+    assert.equal(imperative(hortor), "hortāre, hortāminī");
     assert.equal(form(hortor, "Present infinitive"), "hortari");
     assert.equal(form(hortor, "Perfect infinitive"), "hortatus esse");
     assert.equal(form(hortor, "Future infinitive"), "hortaturus esse");
@@ -223,7 +227,7 @@ describe("deponent and semi-deponent verbs", () => {
     assert.equal(conjugationCell(sequor, "Indicative", "Future", 0), "sequar");
     assert.equal(conjugationCell(sequor, "Indicative", "Perfect", 0), "secutus sum");
     assert.equal(form(sequor, "Present infinitive"), "sequi");
-    assert.equal(form(sequor, "Imperative"), "sequere, sequimini");
+    assert.equal(imperative(sequor), "sequere, sequiminī");
 
     const patior = table("pătĭor, passus, 3", "patior");
     assert.equal(conjugationCell(patior, "Indicative", "Present", 0), "patior");
@@ -261,11 +265,14 @@ describe("deponent and semi-deponent verbs", () => {
     assert.equal(conjugationCell(audeo, "Subjunctive", "Pluperfect", 0), "ausus essem");
     assert.equal(form(audeo, "Present infinitive"), "audere");
     assert.equal(form(audeo, "Perfect infinitive"), "ausus esse");
-    assert.equal(form(audeo, "Imperative"), undefined);
+    // The present system is active, so the imperative is too: sapere audē.
+    assert.equal(imperative(audeo), "audē, audēte");
 
     const gaudeo = table("gaudĕo, gāvīsus, 2", "gaudeo");
     assert.equal(conjugationCell(gaudeo, "Indicative", "Present", 0), "gaudeo");
     assert.equal(conjugationCell(gaudeo, "Indicative", "Perfect", 0), "gavisus sum");
+    assert.equal(imperative(gaudeo), "gaudē, gaudēte");
+    assert.equal(imperative(table("sŏlĕo, ĭtus, 2", "soleo")), undefined, "soleo has no imperative in use");
   });
 
   it("keeps a verb with a perfect principal part regular, even if a participle is listed", () => {

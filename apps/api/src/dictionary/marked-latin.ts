@@ -120,7 +120,37 @@ function markConjugation(table: ParadigmTable, input: ParadigmMarkInput): Paradi
   return {
     ...table,
     rows: table.rows.map((row, index) => ({ ...row, cells: row.cells.map((_, column) => marked[column]?.[index] ?? "") })),
+    ...(table.imperative
+      ? {
+          imperative: {
+            ...table.imperative,
+            rows: table.imperative.rows.map((row) => ({
+              ...row,
+              cells: row.cells.map((cell) => markKeepingOwn(cell, referencesFor.present)),
+            })),
+          },
+        }
+      : {}),
   };
+}
+
+/**
+ * Mark the stem from the references and keep the long vowels the generator already wrote
+ * in the ending: the lemma gives dīc- (dīco) and the generator -ā (amā), -ēte (monēte).
+ * A breve in a reference never shortens a vowel the generator marked long (audĭo, audī).
+ */
+function markKeepingOwn(cell: string, references: readonly string[]): string {
+  const own = lettersWithMarks(cell);
+  const referenced = applyReferenceMarks(cell, references);
+  const fromReferences = lettersWithMarks(referenced);
+  const target = own.map((letter) => letter.char).join("");
+  if (!target || fromReferences.map((letter) => letter.char).join("") !== target) return normalizeDisplay(cell);
+  const marks = own.map((letter, index): VowelMark | undefined =>
+    letter.mark === "long" || fromReferences[index]?.mark === "long" ? "long" : undefined,
+  );
+  const rendered = renderMarked(target, marks);
+  // A proper-noun verb (Christianizo) keeps the capital the references gave the grid.
+  return /^\p{Lu}/u.test(referenced) ? rendered.charAt(0).toUpperCase() + rendered.slice(1) : rendered;
 }
 
 function collectReferences(input: ParadigmMarkInput): string[] {
@@ -627,6 +657,17 @@ export function formatParadigmTable(marked: ParadigmTable, letterform: LatinLett
       ...row,
       cells: row.cells.map((cell) => formatLatin(cell, letterform)),
     })),
+    ...(marked.imperative
+      ? {
+          imperative: {
+            ...marked.imperative,
+            rows: marked.imperative.rows.map((row) => ({
+              ...row,
+              cells: row.cells.map((cell) => formatLatin(cell, letterform)),
+            })),
+          },
+        }
+      : {}),
     ...(marked.forms
       ? { forms: marked.forms.map((form) => ({ ...form, value: formatLatin(form.value, letterform) })) }
       : {}),
