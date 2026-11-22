@@ -393,9 +393,33 @@ describe("dictionary word API", () => {
     assert.equal(imperium.gloss, "command, empire");
   });
 
-  it("keeps the recommendation list a prefix match", async () => {
-    const body = await getSuggestions(base, "puellis");
-    assert.equal(body.matches.some((match) => match.key === "puella"), false);
+  it("puts the headword of an inflected form first in the recommendation list", async () => {
+    for (const [form, key] of [
+      ["puellis", "puella"],
+      ["agricolam", "agricola1"],
+      ["videt", "video"],
+      ["vidit", "video"],
+      ["regem", "rex1"],
+      ["corporis", "corpus"],
+      ["cepit", "capio1"],
+      ["fuit", "sum1"],
+    ]) {
+      const body = await getSuggestions(base, form);
+      assert.equal(body.matches[0]?.key, key, form);
+    }
+  });
+
+  it("finds perfect stems and third-declension oblique forms on a submitted search", async () => {
+    for (const [form, key] of [
+      ["rexit", "rego"],
+      ["militem", "miles"],
+      ["portu", "portus"],
+      ["maior", "magnus1"],
+      ["huius", "hic1"],
+    ]) {
+      const body = await getSearch(base, form);
+      assert.ok(body.matches.some((match) => match.key === key), `${form} → ${key}`);
+    }
   });
 
   it("404s an unknown key", async () => {

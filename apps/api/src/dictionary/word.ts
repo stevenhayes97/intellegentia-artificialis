@@ -145,13 +145,8 @@ function adjectiveDegrees(
   };
 }
 
-export function loadWord(
-  rawKey: string,
-  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
-): WordDetail | null {
-  const entry = findEntry(rawKey.trim());
-  if (!entry) return null;
-
+/** Word class and unformatted paradigm for an entry: the same table the word page shows. */
+function entryParadigm(entry: EntryRow) {
   const listedClass = tableClass(entry.part_of_speech, entry.main_notes, entry.entry_key);
   // Irregular verbs are named by entry key; the converter filed some under another label (possum: "P. a.").
   const irregular = irregularVerb(entry.entry_key, { isVerb: listedClass === "verb" });
@@ -165,10 +160,71 @@ export function loadWord(
       });
   // Pronouns and numerals are not nouns, verbs or adjectives, whatever label the dictionary gave them.
   const className: WordClass = irregular ? "verb" : pronoun ? "other" : listedClass;
-  const nameKind = properNameKind(entry.entry_key, className);
   const orthography = blankToNull(entry.title_orthography);
   const genitive = blankToNull(entry.title_genitive);
   const header = className === "verb" ? parseVerbHeader(entry.main_notes, entry.entry_key) : null;
+  // Hand-marked tables (irregular verbs, pronouns, numerals) are shipped as written, not run through macron marking.
+  const curated: ParadigmTable | null = irregular?.table ?? pronoun?.table ?? null;
+  let table =
+    className === "verb"
+      ? conjugationTable(header)
+      : declensionTable({
+          className,
+          declension: asInt(entry.declension),
+          gender: blankToNull(entry.gender),
+          orthography,
+          genitive,
+          mainNotes: entry.main_notes,
+          key: entry.entry_key,
+        });
+  if (!table && className === "noun") {
+    table = paradigmTableFromEntry(entry);
+  }
+  return { className, irregular, pronoun, orthography, genitive, header, curated, table };
+}
+
+const allEntries = dictionaryDb.prepare(`
+  SELECT entry_key, part_of_speech, title_orthography, title_genitive,
+         declension, gender, main_notes
+  FROM entries
+`);
+
+/**
+ * Every entry with the unformatted tables its word page shows (paradigm, then adjective
+ * comparative and superlative). Used to build the inflected-form search index.
+ */
+export function* allEntryTables(): Generator<{ key: string; tables: ParadigmTable[] }> {
+  for (const entry of allEntries.iterate() as Iterable<EntryRow>) {
+    const { className, orthography, curated, table } = entryParadigm(entry);
+    const tables: ParadigmTable[] = [];
+    const main = curated ?? table;
+    if (main) tables.push(main);
+    if (className === "adjective") {
+      const degrees = adjectiveDegreeTables(
+        {
+          declension: asInt(entry.declension),
+          orthography,
+          mainNotes: entry.main_notes,
+          key: entry.entry_key,
+        },
+        { isAttested: isAttestedDegreeForm },
+      );
+      if (degrees?.comparative) tables.push(degrees.comparative);
+      if (degrees?.superlative) tables.push(degrees.superlative);
+    }
+    if (tables.length) yield { key: entry.entry_key, tables };
+  }
+}
+
+export function loadWord(
+  rawKey: string,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): WordDetail | null {
+  const entry = findEntry(rawKey.trim());
+  if (!entry) return null;
+
+  const { className, irregular, pronoun, orthography, genitive, header, curated, table } = entryParadigm(entry);
+  const nameKind = properNameKind(entry.entry_key, className);
   const definitions = definitionsByKey.all(entry.entry_key) as Array<{ rank: number; definition: string }>;
   const sentence = sentenceByKey.get(entry.entry_key) as { latin: string; english: string } | undefined;
   const gloss = definitions.find((item) => item.rank === 1)?.definition ?? null;
@@ -189,23 +245,6 @@ export function loadWord(
             : null;
   const principal = principalRaw ? formatLatin(principalRaw, letterform) : null;
 
-  // Hand-marked tables (irregular verbs, pronouns, numerals) are shipped as written, not run through macron marking.
-  const curated: ParadigmTable | null = irregular?.table ?? pronoun?.table ?? null;
-  let table =
-    className === "verb"
-      ? conjugationTable(header)
-      : declensionTable({
-          className,
-          declension: asInt(entry.declension),
-          gender: blankToNull(entry.gender),
-          orthography,
-          genitive,
-          mainNotes: entry.main_notes,
-          key: entry.entry_key,
-        });
-  if (!table && className === "noun") {
-    table = paradigmTableFromEntry(entry);
-  }
   const shipped = curated
     ? formatParadigmTable(curated, letterform)
     : displayMarkedParadigmTable(

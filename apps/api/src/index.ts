@@ -1,4 +1,5 @@
 import { app } from "./app.ts";
+import { warmFormIndex } from "./dictionary/form-index.ts";
 // import { initLogTable } from "./db/postgres.ts";
 import { magisterLog, magisterLogEnabled, tutorTrace } from "./magister-log.ts";
 import { readRequestTimeoutMs } from "./request-timeout.ts";
@@ -16,6 +17,8 @@ const port = Number(process.env.PORT) || 3000;
 const requestTimeoutMs = readRequestTimeoutMs();
 const server = app.listen(port, () => {
   console.log(`api listening on http://localhost:${port}`);
+  // Build the inflected-form search index once the port is open, so the first search is fast.
+  setImmediate(warmFormIndex);
   tutorTrace("api.boot", {
     requestTimeoutMs,
     magisterAudit: process.env.MAGISTER_AUDIT !== "0",
