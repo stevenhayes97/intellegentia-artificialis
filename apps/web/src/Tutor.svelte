@@ -704,7 +704,7 @@
         {#if lookupResult.word && lookupResult.word.definitions.length > 0}
           <div class="word-lookup-result">
             <p class="word-lookup-head">
-              <a lang="la" href={`#word/${encodeURIComponent(lookupResult.word.key)}`}>{lookupResult.word.headword}</a>
+              <a lang="la" href={`#word/${encodeURIComponent(lookupResult.word.key)}`} target="_blank" rel="noopener">{lookupResult.word.headword}</a>
             </p>
             <ul>
               {#each lookupResult.word.definitions as def (def.rank)}
@@ -716,7 +716,7 @@
       {:else if lookupResult?.word}
         <div class="word-lookup-result">
           <p class="word-lookup-head">
-            <a lang="la" href={`#word/${encodeURIComponent(lookupResult.word.key)}`}>{lookupResult.word.headword}</a>
+            <a lang="la" href={`#word/${encodeURIComponent(lookupResult.word.key)}`} target="_blank" rel="noopener">{lookupResult.word.headword}</a>
           </p>
           <ul>
             {#each lookupResult.word.definitions as def (def.rank)}
