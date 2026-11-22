@@ -51,7 +51,6 @@ const candidates = dictionaryDb.prepare(`
 `);
 
 const CASES = ["Nominative", "Genitive", "Dative", "Accusative", "Ablative", "Vocative"];
-const PERSONS = ["I", "you (sg.)", "he, she, it", "we", "you (pl.)", "they"];
 
 /** Exact Latin headword from the Lewis & Short file, with a paradigm table when one can be built. */
 export function lookupParadigm(
@@ -116,7 +115,6 @@ function rank(row: EntryRow, table: ParadigmTable | null, prefer: "noun" | "verb
 
 function extraTable(row: EntryRow): ParadigmTable | null {
   if (classifyPart(row.part_of_speech) === "noun") return textbookNoun(row);
-  if (lemmaFromKey(row.entry_key) === "sum") return sumTable();
   return null;
 }
 
@@ -142,6 +140,10 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
     const stem = foldLatin(nominative).slice(0, -plural.strip.length);
     return declinePlural(plural.endings.map((suffix) => stem + foldLatin(suffix)));
   }
+
+  if (/^indecl\.?$/i.test(ending)) return indeclinableNoun(nominative);
+  const greek = greekNoun(nominative, ending, declensionNumber(row.declension, ending));
+  if (greek) return greek;
 
   const expanded = expandGenitive(nominative, ending);
   const declension = declensionNumber(row.declension, ending);
@@ -225,6 +227,68 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
   return null;
 }
 
+const GREEK_FIRST_PLURAL = ["ae", "arum", "is", "as", "is", "ae"] as const;
+const GREEK_SECOND_PLURAL = ["i", "orum", "is", "os", "is", "i"] as const;
+
+/**
+ * Greek nouns of the first and second declensions, which Latin borrowed with their own
+ * endings: acalēphē, ēs (-e, -es, -ae, -en, -e); Acestēs, ae and Aenēas, ae (accusative -en / -an,
+ * vocative -e / -a); acanos, i (-os … accusative -on, vocative -e) and acanthion, i (-on).
+ * The tail printed after the headword names the pattern; nothing is built from a guess.
+ */
+function greekNoun(nominative: string, ending: string, declension: number | null): ParadigmTable | null {
+  const nom = foldLatin(nominative);
+  const gen = foldLatin(ending);
+  if (!/^[a-z]{3,}$/.test(nom) || !/^[a-z]+$/.test(gen)) return null;
+
+  const sameAs = (suffix: string, length: number) => nom.length > length && nom.endsWith(suffix);
+  if (declension === 1 && gen === "es" && sameAs("e", 1)) {
+    const stem = nom.slice(0, -1);
+    return decline(stemEndings(stem, ["e", "es", "ae", "en", "e", "e"]), stemEndings(stem, GREEK_FIRST_PLURAL), GREEK_NOTES.firstE);
+  }
+  if (declension === 1 && gen === "ae" && sameAs("es", 2)) {
+    const stem = nom.slice(0, -2);
+    return decline(stemEndings(stem, ["es", "ae", "ae", "en", "e", "e"]), stemEndings(stem, GREEK_FIRST_PLURAL), GREEK_NOTES.firstEs);
+  }
+  if (declension === 1 && gen === "ae" && sameAs("as", 2)) {
+    const stem = nom.slice(0, -2);
+    return decline(stemEndings(stem, ["as", "ae", "ae", "an", "a", "a"]), stemEndings(stem, GREEK_FIRST_PLURAL), GREEK_NOTES.firstAs);
+  }
+  if (declension === 2 && (gen === "i" || gen === "ii") && sameAs("os", 2)) {
+    const stem = nom.slice(0, -2);
+    return decline(stemEndings(stem, ["os", "i", "o", "on", "o", "e"]), stemEndings(stem, GREEK_SECOND_PLURAL), GREEK_NOTES.secondOs);
+  }
+  if (declension === 2 && (gen === "i" || gen === "ii") && sameAs("on", 2)) {
+    const stem = nom.slice(0, -2);
+    return decline(
+      stemEndings(stem, ["on", "i", "o", "on", "o", "on"]),
+      stemEndings(stem, ["a", "orum", "is", "a", "is", "a"]),
+      GREEK_NOTES.secondOn,
+    );
+  }
+  return null;
+}
+
+const GREEK_NOTES = {
+  firstE: "A Greek noun of the first declension: the singular ends in -ē, -ēs, -ae, -ēn, -ē. Latin texts often Latinize it (accusative -am, ablative -ā).",
+  firstEs: "A Greek masculine of the first declension: nominative -ēs, accusative -ēn, ablative and vocative -ē. Latin texts often Latinize it (accusative -am, ablative and vocative -ā).",
+  firstAs: "A Greek masculine of the first declension: nominative -ās, accusative -ān, ablative and vocative -ā. Latin texts often Latinize the accusative to -am.",
+  secondOs: "A Greek noun of the second declension: it differs from the Latin -us nouns in the nominative -os, the accusative -on (also written -um) and the vocative -e.",
+  secondOn: "A Greek neuter of the second declension: nominative and accusative -on (also written -um in Latin texts).",
+} as const;
+
+/** A foreign or Hebrew name with no inflection: one form serves every case. */
+function indeclinableNoun(nominative: string): ParadigmTable | null {
+  const form = foldLatin(nominative);
+  if (!/^[a-z]+$/.test(form)) return null;
+  return {
+    kind: "declension",
+    columns: ["Case", "Singular and plural"],
+    rows: CASES.map((label) => ({ label, cells: [form] })),
+    note: "Indeclinable: the same form is used in every case and number.",
+  };
+}
+
 function declensionNumber(stored: number | bigint | null, genitive: string): number | null {
   const value = typeof stored === "bigint" ? Number(stored) : stored;
   if (value === 1 || value === 2 || value === 3 || value === 4 || value === 5) return value;
@@ -237,21 +301,7 @@ function declensionNumber(stored: number | bigint | null, genitive: string): num
   return null;
 }
 
-function sumTable(): ParadigmTable {
-  const present = ["sum", "es", "est", "sumus", "estis", "sunt"];
-  const imperfect = ["eram", "eras", "erat", "eramus", "eratis", "erant"];
-  const future = ["ero", "eris", "erit", "erimus", "eritis", "erunt"];
-  return {
-    kind: "conjugation",
-    columns: ["Person", "Present", "Imperfect", "Future"],
-    rows: PERSONS.map((label, index) => ({
-      label,
-      cells: [present[index] ?? "", imperfect[index] ?? "", future[index] ?? ""],
-    })),
-  };
-}
-
-function decline(singular: string[], plural: string[]): ParadigmTable {
+function decline(singular: string[], plural: string[], note?: string): ParadigmTable {
   return {
     kind: "declension",
     columns: ["Case", "Singular", "Plural"],
@@ -259,6 +309,7 @@ function decline(singular: string[], plural: string[]): ParadigmTable {
       label,
       cells: [singular[index] ?? "", plural[index] ?? ""],
     })),
+    ...(note ? { note } : {}),
   };
 }
 

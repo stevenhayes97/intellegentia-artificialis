@@ -1,3 +1,4 @@
+import { expandGenitive } from "./daily.ts";
 import { foldLatin, lemmaFromKey } from "./latin.ts";
 import { vocativeInI } from "./noun-stems.ts";
 
@@ -72,6 +73,34 @@ export function classifyPart(partOfSpeech: string | null): WordClass {
   return "other";
 }
 
+/**
+ * Class used to build tables. A participial adjective (`doctus, a, um`; "P. a.") is an
+ * adjective for declension even though its label does not say so. Only entries whose
+ * header reads as adjective endings qualify, so a bare participle stays "other".
+ */
+export function tableClass(partOfSpeech: string | null, mainNotes: string | null, key: string): WordClass {
+  const listed = classifyPart(partOfSpeech);
+  if (listed !== "other") return listed;
+  const label = partOfSpeech?.trim() ?? "";
+  // The converter put the label of a derived word first ("P. a.v. dep.": nascor); a verb label
+  // further on plus a header that reads as principal parts means the headword is the verb.
+  if (VERB_LABEL.test(label) && parseVerbHeader(mainNotes, key)) return "verb";
+  if (/^p\.\s*a\./i.test(label) && parseAdjectiveHeader(mainNotes, key)) return "adjective";
+  return listed;
+}
+
+const VERB_LABEL = /\bv\.\s*(?:a|n|dep|freq|inch|impers)\b/i;
+
+/**
+ * Principal parts for verbs whose notes the dictionary file garbled, as Lewis & Short print them.
+ * loquor reads "cātus (quūtus)" for cūtus, which would build "locatus sum"; utor's notes stop
+ * after a long parenthesis, before any principal part.
+ */
+const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
+  loquor: "lŏquor, lŏcūtus, 3",
+  utor: "ūtor, ūsus, 3",
+};
+
 /** `…, 1, v. n.`: the label right after the digit says the verb is intransitive. */
 const INTRANSITIVE_LABEL = /^\s*,?\s*v\.\s*n\./;
 
@@ -80,7 +109,7 @@ const INTRANSITIVE_LABEL = /^\s*,?\s*v\.\s*n\./;
  * `audĭo, īvi or ii, itum, 4` keeps the "or" in the perfect; that is not an alternate present.
  */
 export function parseVerbHeader(notes: string | null, key: string): VerbHeader | null {
-  const trimmed = notes?.trim() ?? "";
+  const trimmed = HEADER_OVERRIDES[key] ?? notes?.trim() ?? "";
   const lemma = lemmaFromKey(key);
   if (!trimmed || !lemma) return null;
 
@@ -89,7 +118,9 @@ export function parseVerbHeader(notes: string | null, key: string): VerbHeader |
 
   const masked = maskLemmaParenthesis(loose, lemma);
   const head = masked.loose.split("(")[0] ?? loose;
-  const match = /,\s*([1-4])(?=\s*(?:,|$))/.exec(head);
+  const found = /,\s*([1-4])(?=\s*(?:[,;]|$))/.exec(head);
+  // A digit that cannot belong to this lemma (caveo "3") is a citation number, not the conjugation.
+  const match = found && conjugationFitsLemma(lemma, Number(found[1])) ? found : null;
   let conjugation: number;
   let looseEnd: number;
   if (match && match.index !== undefined) {
@@ -100,7 +131,7 @@ export function parseVerbHeader(notes: string | null, key: string): VerbHeader |
     // parts may end with the infinitive and no digit (`do, dedi, datum, dare`).
     const pastParentheses = parseVerbHeaderPastParentheses(trimmed, lemma);
     if (pastParentheses) return pastParentheses;
-    const found = infinitiveConjugation(head, lemma);
+    const found = infinitiveConjugation(head, lemma) ?? deponentInfinitive(head, lemma) ?? inferredConjugation(head, lemma);
     if (!found) return null;
     ({ conjugation, looseEnd } = found);
   }
@@ -146,6 +177,85 @@ function infinitiveConjugation(head: string, lemma: string): { conjugation: numb
 }
 
 /**
+ * Deponents end their principal parts with a passive infinitive and no digit:
+ * `ad-murmŭror, ātus, āri`, `con-vescor, vesci`, `compartĭor, īri`. -āri is the first
+ * conjugation, -ēri the second (lemma in -eor), -īri the fourth (-ior); a bare -i
+ * after a consonant is the third (loqui, ūti, frui; grĕdi for the -ior verbs).
+ */
+function deponentInfinitive(head: string, lemma: string): { conjugation: number; looseEnd: number } | null {
+  if (!lemma.endsWith("or")) return null;
+  const part = String.raw`[^,.;:()\[\]]{1,30}`;
+  const match = new RegExp(
+    String.raw`^${escapeRegExp(lemma)}\s*(?:,${part}){0,3}?,\s*([a-z]{1,12}i)(?=\s*(?:[,.]|$))`,
+  ).exec(head);
+  if (!match) return null;
+
+  const infinitive = match[1];
+  let conjugation: number;
+  if (/arei?$/.test(infinitive) || infinitive.endsWith("ari")) conjugation = 1;
+  else if (infinitive.endsWith("eri")) conjugation = lemma.endsWith("eor") ? 2 : 0;
+  else if (infinitive.endsWith("iri")) conjugation = lemma.endsWith("ior") ? 4 : 0;
+  else conjugation = 3;
+  if (!conjugation) return null;
+  return { conjugation, looseEnd: match.index + match[0].length };
+}
+
+/**
+ * Headers with principal parts but no digit and no infinitive: `ăb-ŏlesco, ēvi, no`,
+ * `ad-hospĭto, āvi`, `ăd-hortor, ātus`. The conjugation is read only where the lemma and
+ * a principal part leave no doubt: -sco is third, -eo second, -āvi first, -ātus first,
+ * -īvi / -ii on -io fourth, and a deponent's -ior with -ītus fourth. `no` (no supine) is
+ * not part of the clause.
+ */
+/** Abbreviations that can follow the lemma where a principal part would: "no" for no supine, "id." for "the same". */
+const NOT_PRINCIPAL_PART = new Set(["no", "id", "ib", "cf", "qs", "sc", "al", "ap", "v", "q"]);
+
+function inferredConjugation(head: string, lemma: string): { conjugation: number; looseEnd: number } | null {
+  const part = String.raw`[a-z]{1,15}(?:\s+(?:or|and)\s+[a-z]{1,15}|\s+sum)?`;
+  const match = new RegExp(String.raw`^${escapeRegExp(lemma)}\s*((?:,\s*${part}){1,3})(?=\s*(?:[,.;]|$))`).exec(head);
+  if (!match) return null;
+
+  // Walk the pieces; "no" (no supine), "id." and the like end the principal parts.
+  let offset = match.index + match[0].length - match[1].length;
+  let looseEnd = -1;
+  const pieces: string[] = [];
+  for (const raw of match[1].split(",").slice(1)) {
+    offset += 1;
+    const piece = raw.trim();
+    if (!piece || NOT_PRINCIPAL_PART.has(piece)) break;
+    pieces.push(piece);
+    looseEnd = offset + raw.trimEnd().length;
+    offset += raw.length;
+  }
+  if (pieces.length === 0) return null;
+  const has = (pattern: RegExp) =>
+    pieces.some((piece) =>
+      piece
+        .replace(/\s+sum$/, "")
+        .split(/\s+(?:or|and)\s+/)
+        .some((alt) => pattern.test(alt)),
+    );
+
+  let conjugation = 0;
+  if (lemma.endsWith("or")) {
+    if (has(/atus$/)) conjugation = 1;
+    else if (lemma.endsWith("eor")) conjugation = has(/(?:itus|sus)$/) ? 2 : 0;
+    else if (lemma.endsWith("ior")) conjugation = has(/itus$/) ? 4 : has(/(?:sus|tus)$/) ? 3 : 0;
+    else if (has(/(?:sus|tus)$/)) conjugation = 3;
+  } else if (lemma.endsWith("sco")) {
+    conjugation = 3;
+  } else if (lemma.endsWith("eo")) {
+    // ex-eo, ĭi / ab-eo, īvi: the perfect of eo and its compounds, which are irregular, not second.
+    conjugation = has(/^(?:ii|ivi)$/) ? 0 : 2;
+  } else if (lemma.endsWith("io")) {
+    conjugation = has(/^(?:ivi|ii)$/) || has(/^itum$/) ? 4 : 0;
+  } else if (lemma.endsWith("o") && !lemma.endsWith("eo")) {
+    conjugation = has(/^avi$/) || has(/^atum$/) ? 1 : 0;
+  }
+  return conjugation ? { conjugation, looseEnd } : null;
+}
+
+/**
  * Fallback for headers whose digit comes after a parenthesis that is not right
  * after the lemma: `vŏco, āvi, ātum (inf. vocarier, Plaut. …), 1, v. a.` or
  * `dūco, xi, ctum (imp. duc; …), 3`. Every balanced parenthesis is skipped, and
@@ -179,8 +289,8 @@ function parseVerbHeaderPastParentheses(trimmed: string, lemma: string): VerbHea
   const compact = kept.map((i) => loose[i]).join("");
 
   const part = String.raw`[^,.;:()\[\]]{1,30}`;
-  const match = new RegExp(String.raw`^${escapeRegExp(lemma)}\s*(?:,${part}){0,4}?,\s*([1-4])(?=\s*(?:,|$))`).exec(compact);
-  if (!match) return null;
+  const match = new RegExp(String.raw`^${escapeRegExp(lemma)}\s*(?:,${part}){0,4}?,\s*([1-4])(?=\s*(?:[,;]|$))`).exec(compact);
+  if (!match || !conjugationFitsLemma(lemma, Number(match[1]))) return null;
 
   const digitLoose = kept[match[0].length - 1];
   const origin = indexAt(digitLoose);
@@ -206,6 +316,21 @@ function parseVerbHeaderPastParentheses(trimmed: string, lemma: string): VerbHea
     presentHasAlternate: first.includes(" or "),
     intransitive: INTRANSITIVE_LABEL.test(trimmed.slice(origin + 1)),
   };
+}
+
+/**
+ * Whether a conjugation number can go with a lemma. -eo is never third (caveo "3" is a
+ * citation number) and a deponent -eor is second; -io is never second; other -o is first or
+ * third; any other deponent -or goes.
+ * Digits that pass are not proof (a citation can still read 1 or 4), only the impossible are refused.
+ */
+function conjugationFitsLemma(lemma: string, conjugation: number): boolean {
+  if (lemma.endsWith("eor")) return conjugation === 2;
+  if (lemma.endsWith("or")) return true;
+  if (lemma.endsWith("eo")) return conjugation !== 3;
+  if (lemma.endsWith("io")) return conjugation !== 2;
+  if (lemma.endsWith("o")) return conjugation === 1 || conjugation === 3;
+  return true;
 }
 
 function escapeRegExp(text: string): string {
@@ -234,7 +359,9 @@ export function parseAdjectiveHeader(notes: string | null, key: string): Adjecti
     if (er && er.index !== undefined) {
       const origin = indexAt(er.index + er[0].length - 1);
       const clause = origin == null ? trimmed : trimmed.slice(0, origin + 1).trim();
-      return { clause, lemma, masculine, pattern: "aum", keepsE: er[1].startsWith("er") };
+      // The fragment is the tail of the feminine from its last consonant cluster: mĭser, ĕra (miser-a,
+      // so the e stays), alter, tĕra (alter-a), pulcher, chra (pulchra, so it drops).
+      return { clause, lemma, masculine, pattern: "aum", keepsE: foldLatin(masculine).endsWith(er[1]) };
     }
   }
 
@@ -330,6 +457,7 @@ export function adjectivePrincipalClause(
 function adjectiveDeclensionTable(entry: {
   declension: number | null;
   orthography: string | null;
+  genitive?: string | null;
   mainNotes?: string | null;
   key?: string;
 }): ParadigmTable | null {
@@ -339,14 +467,122 @@ function adjectiveDeclensionTable(entry: {
     entry.declension,
     entry.orthography,
   );
-  if (!resolved) return null;
-
-  if (resolved.pattern === "aum") {
-    if (entry.declension !== null && entry.declension !== 1 && entry.declension !== 2) return null;
-    return aumAdjectiveTable(resolved.masculine, entry.key, resolved.keepsE);
+  if (resolved) {
+    if (resolved.pattern === "aum") {
+      if (entry.declension === null || entry.declension === 1 || entry.declension === 2) {
+        return aumAdjectiveTable(resolved.masculine, entry.key, resolved.keepsE);
+      }
+    } else if (entry.declension === null || entry.declension === 3) {
+      return threeEAdjectiveTable(resolved.masculine);
+    }
   }
-  if (entry.declension !== null && entry.declension !== 3) return null;
-  return threeEAdjectiveTable(resolved.masculine);
+  // felix, ingens, vetus, melior, acer: third-declension adjectives named by their genitive.
+  if (entry.declension === 3) return thirdDeclensionAdjectiveTable(entry);
+  return null;
+}
+
+/** Genitive from the headword and the tail Lewis & Short prints: biceps, cĭpĭtis; amens, mentis; fēlix, īcis. */
+function expandAdjectiveGenitive(nominative: string, fragment: string): string | null {
+  const nom = nominative.trim().replace(/-/g, "");
+  const tail = fragment.trim();
+  const nomFold = foldLatin(nom);
+  const tailFold = foldLatin(tail);
+  if (!/^[a-z]+$/.test(nomFold) || !/^[a-z]+$/.test(tailFold)) return null;
+  // A tail that begins with a consonant of the nominative restarts the word there: bi + cipitis.
+  if (!/^[aeiou]/.test(tailFold)) {
+    const bases = [...nom.normalize("NFD")].reduce<number[]>((found, character, index) => {
+      if (!/\p{M}/u.test(character)) found.push(index);
+      return found;
+    }, []);
+    for (let at = bases.length - 1; at >= 1; at -= 1) {
+      if (foldLatin(nom.normalize("NFD")[bases[at]] ?? "") !== tailFold[0]) continue;
+      const candidate = nom.normalize("NFD").slice(0, bases[at]).normalize("NFC") + tail;
+      if (foldLatin(candidate).endsWith("is")) return candidate;
+    }
+  }
+  return expandGenitive(nom, tail);
+}
+
+/** One-ending adjectives that decline as consonant stems (abl. -e, gen. pl. -um) despite ending in -x or -ns. */
+const CONSONANT_STEM_ADJECTIVES = new Set(["supplex"]);
+/** One-ending adjectives that are i-stems without ending in -ns or -x. */
+const I_STEM_ADJECTIVES = new Set(["par", "dispar", "impar", "compar", "teres"]);
+
+function thirdDeclensionAdjectiveTable(entry: {
+  orthography: string | null;
+  genitive?: string | null;
+}): ParadigmTable | null {
+  const orthography = entry.orthography?.trim() ?? "";
+  const pieces = (entry.genitive ?? "").split(",").map((piece) => piece.trim());
+  const fragment = pieces[0] ?? "";
+  if (!orthography || !fragment) return null;
+
+  const nominative = foldLatin(orthography.replace(/-/g, ""));
+  const genitive = foldLatin(expandAdjectiveGenitive(orthography, fragment) ?? "");
+  if (!/^[a-z]+$/.test(nominative) || !/^[a-z]+is$/.test(genitive) || genitive.length < 4) return null;
+  const stem = genitive.slice(0, -2);
+
+  const iStemPlural = (neuterNominative: string) => ({
+    masculine: [`${stem}es`, `${stem}ium`, `${stem}ibus`, `${stem}es`, `${stem}ibus`, `${stem}es`],
+    neuter: [`${neuterNominative}`, `${stem}ium`, `${stem}ibus`, `${neuterNominative}`, `${stem}ibus`, `${neuterNominative}`],
+  });
+
+  // acer, acris, acre / celer, celeris, celere: three endings, the feminine is the genitive's nominative.
+  if (pieces.length > 1 && pieces[1] && /^[a-z]*e$/.test(foldLatin(pieces[1])) && /(?:er|ris)$/.test(nominative + genitive)) {
+    const feminine = genitive;
+    const neuter = `${stem}e`;
+    const singular = (nom: string, acc: string) => [nom, genitive, `${stem}i`, acc, `${stem}i`, nom];
+    const plural = iStemPlural(`${stem}ia`);
+    return declineAdjectiveGenders(
+      singular(nominative, `${stem}em`),
+      singular(feminine, `${stem}em`),
+      [neuter, genitive, `${stem}i`, neuter, `${stem}i`, neuter],
+      plural.masculine,
+      plural.masculine,
+      plural.neuter,
+    );
+  }
+
+  // melior, melius: comparatives are consonant stems with a separate neuter.
+  if (nominative.endsWith("ior") && genitive.endsWith("oris")) {
+    const neuter = `${nominative.slice(0, -2)}us`;
+    return declineAdjectiveGenders(
+      [nominative, genitive, `${stem}i`, `${stem}em`, `${stem}e`, nominative],
+      [nominative, genitive, `${stem}i`, `${stem}em`, `${stem}e`, nominative],
+      [neuter, genitive, `${stem}i`, neuter, `${stem}e`, neuter],
+      [`${stem}es`, `${stem}um`, `${stem}ibus`, `${stem}es`, `${stem}ibus`, `${stem}es`],
+      [`${stem}es`, `${stem}um`, `${stem}ibus`, `${stem}es`, `${stem}ibus`, `${stem}es`],
+      [`${stem}a`, `${stem}um`, `${stem}ibus`, `${stem}a`, `${stem}ibus`, `${stem}a`],
+    );
+  }
+
+  const iStem =
+    I_STEM_ADJECTIVES.has(nominative) ||
+    (!CONSONANT_STEM_ADJECTIVES.has(nominative) && /(?:ns|x)$/.test(nominative));
+  if (iStem) {
+    const plural = iStemPlural(`${stem}ia`);
+    const masculine = [nominative, genitive, `${stem}i`, `${stem}em`, `${stem}i`, nominative];
+    return declineAdjectiveGenders(
+      masculine,
+      masculine,
+      [nominative, genitive, `${stem}i`, nominative, `${stem}i`, nominative],
+      plural.masculine,
+      plural.masculine,
+      plural.neuter,
+    );
+  }
+
+  // vetus, veteris; pauper, pauperis; memor, memoris; aenipes, aenipedis.
+  const masculine = [nominative, genitive, `${stem}i`, `${stem}em`, `${stem}e`, nominative];
+  const plural = [`${stem}es`, `${stem}um`, `${stem}ibus`, `${stem}es`, `${stem}ibus`, `${stem}es`];
+  return declineAdjectiveGenders(
+    masculine,
+    masculine,
+    [nominative, genitive, `${stem}i`, nominative, `${stem}e`, nominative],
+    plural,
+    plural,
+    [`${stem}a`, `${stem}um`, `${stem}ibus`, `${stem}a`, `${stem}ibus`, `${stem}a`],
+  );
 }
 
 export function resolveAdjectivePattern(
@@ -381,7 +617,7 @@ export function resolveAdjectivePattern(
 }
 
 /** -er adjectives whose e stays in the oblique stem when the header gives no feminine to read. */
-const KEEPS_E = new Set(["asper", "miser", "tener", "liber", "lacer", "prosper", "exter", "dexter"]);
+const KEEPS_E = new Set(["alter", "asper", "miser", "tener", "liber", "lacer", "prosper", "exter", "dexter"]);
 
 export function keepsE(word: string): boolean {
   // Compounds in -fer / -ger keep it (mortifer, armiger); aeger and its kin drop it.
@@ -407,7 +643,7 @@ function masculineFromOrthography(orthography: string | null, lemma: string): st
  * (ūnīus, ūnī; nullīus, nullī). Keyed by entry, since tōtus "whole" (totus1)
  * folds to the same spelling as the regular tŏtus "so many" (totus2).
  */
-export const PRONOMINAL_ADJECTIVES = new Set(["unus", "nullus", "ullus", "solus1", "totus1"]);
+export const PRONOMINAL_ADJECTIVES = new Set(["unus", "nullus", "ullus", "solus1", "totus1", "alter", "neuter"]);
 
 function aumAdjectiveTable(masculine: string, key = "", keepE?: boolean): ParadigmTable | null {
   const word = foldLatin(masculine);
@@ -437,6 +673,17 @@ function aumAdjectiveTable(masculine: string, key = "", keepE?: boolean): Paradi
 
   if (word.endsWith("er") || word.endsWith("ir")) {
     const stem = word.endsWith("ir") || (keepE ?? keepsE(word)) ? word : `${word.slice(0, -2)}r`;
+    // alter, neuter: pronominal genitive -īus and dative -ī in every gender.
+    if (PRONOMINAL_ADJECTIVES.has(key)) {
+      return declineAdjectiveGenders(
+        [word, `${stem}ius`, `${stem}i`, `${stem}um`, `${stem}o`, word],
+        endings(stem, ["a", "ius", "i", "am", "ā", "a"]),
+        endings(stem, ["um", "ius", "i", "um", "o", "um"]),
+        endings(stem, ["i", "orum", "is", "os", "is", "i"]),
+        endings(stem, ["ae", "arum", "is", "as", "is", "ae"]),
+        endings(stem, ["a", "orum", "is", "a", "is", "a"]),
+      );
+    }
     return declineAdjectiveGenders(
       [word, `${stem}i`, `${stem}o`, `${stem}um`, `${stem}o`, word],
       endings(stem, ["a", "ae", "ae", "am", "ā", "a"]),
@@ -491,13 +738,33 @@ function declineAdjectiveGenders(
 }
 
 export function conjugationTable(header: VerbHeader | null): ParadigmTable | null {
-  if (!header || header.presentHasAlternate || header.lemma.endsWith("or")) return null;
-  if (IRREGULARS.has(header.lemma)) return null;
-
+  if (!header || header.presentHasAlternate) return null;
   const { lemma, conjugation } = header;
+  // sum, eo, fero, … are built by irregular-verbs.ts; volo "to fly" (1) is regular.
+  if (IRREGULARS.has(lemma) && conjugation !== 1) return null;
+
+  const deponent = lemma.endsWith("or");
   let pattern: VerbPattern | null = null;
   let stem = "";
-  if (conjugation === 1 && lemma.endsWith("o")) {
+  if (deponent) {
+    // hortor (1), vereor (2), sequor (3), patior (3, -io), largior (4): the stem is the lemma without -or / -ior.
+    if (conjugation === 1) {
+      pattern = "1";
+      stem = lemma.slice(0, -2);
+    } else if (conjugation === 2 && lemma.endsWith("eor")) {
+      pattern = "2";
+      stem = lemma.slice(0, -3);
+    } else if (conjugation === 3 && lemma.endsWith("ior")) {
+      pattern = "3io";
+      stem = lemma.slice(0, -3);
+    } else if (conjugation === 3 && !lemma.endsWith("eor")) {
+      pattern = "3";
+      stem = lemma.slice(0, -2);
+    } else if (conjugation === 4 && lemma.endsWith("ior")) {
+      pattern = "4";
+      stem = lemma.slice(0, -3);
+    }
+  } else if (conjugation === 1 && lemma.endsWith("o")) {
     pattern = "1";
     stem = lemma.slice(0, -1);
   } else if (conjugation === 2 && lemma.endsWith("eo")) {
@@ -514,7 +781,20 @@ export function conjugationTable(header: VerbHeader | null): ParadigmTable | nul
     stem = lemma.slice(0, -2);
   }
   if (!pattern) return null;
-  return conjugate(lemma, stem, pattern, principalStems(header, pattern, stem), !header.intransitive);
+
+  if (deponent) {
+    const parts = principalStems(header, pattern, stem, true);
+    // First-conjugation deponents always form the participle in -ātus, listed or not (adosculor, āri).
+    if (conjugation === 1 && !parts.supine) parts.supine = `${stem}at`;
+    return conjugate(lemma, stem, pattern, parts, "deponent");
+  }
+  const principal = principalStems(header, pattern, stem);
+  if (!principal.perfect && !principal.supine) {
+    // audeo, ausus; gaudeo, gāvīsus: only a participle is listed, so the perfect is deponent in form.
+    const participial = principalStems(header, pattern, stem, true);
+    if (participial.supine && !participial.supineFutureOnly) return conjugate(lemma, stem, pattern, participial, "semi");
+  }
+  return conjugate(lemma, stem, pattern, principal, header.intransitive ? "intransitive" : "transitive");
 }
 
 type VerbPattern = "1" | "2" | "3" | "3io" | "4";
@@ -625,12 +905,25 @@ type PrincipalStems = {
   supineFutureOnly: boolean;
 };
 
+/**
+ * How a verb takes its endings:
+ * - transitive: active and passive throughout;
+ * - intransitive: active, and the passive only impersonally;
+ * - deponent: passive in form (hortor), active in meaning, with active participles;
+ * - semi: active in the present system, deponent in the perfect (audeo, ausus sum).
+ */
+type Voice = "transitive" | "intransitive" | "deponent" | "semi";
+
+const DEPONENT_NOTE = "Deponent verbs are passive in form but active in meaning: hortor means “I encourage”.";
+const SEMI_DEPONENT_NOTE =
+  "Semi-deponent: the present system is active, but the perfect system is formed like a deponent (participle + sum) with an active meaning.";
+
 function conjugate(
   lemma: string,
   stem: string,
   pattern: VerbPattern,
   principal: PrincipalStems,
-  passive: boolean,
+  voice: Voice,
 ): ParadigmTable {
   const system = PRESENT_SYSTEMS[pattern];
   const { perfect, supine } = principal;
@@ -644,30 +937,87 @@ function conjugate(
   const short = lemma === "facio" || /d[iu]co$/.test(lemma) ? lemma.slice(0, -1) : null;
   const imperativeSingular = short ?? stem + system.imperative[0];
 
-  const blocks: Array<{ group: string; tenses: string[]; columns: Array<readonly string[] | null> }> = [
-    {
-      group: "Indicative active",
-      tenses: INDICATIVE_TENSES,
-      columns: [
-        endings(stem, system.present),
-        endings(stem + system.imperfect, ACTIVE_ENDINGS),
-        endings(stem, system.future),
-        withPerfect(PERFECT),
-        withPerfect(PLUPERFECT),
-        withPerfect(FUTURE_PERFECT),
-      ],
-    },
-    {
-      group: "Subjunctive active",
-      tenses: SUBJUNCTIVE_TENSES,
-      columns: [
-        endings(stem + system.subjunctive, ACTIVE_ENDINGS),
-        endings(stem + system.infinitive, ACTIVE_ENDINGS),
-        withPerfect(PERFECT_SUBJUNCTIVE),
-        withPerfect(PLUPERFECT_SUBJUNCTIVE),
-      ],
-    },
-  ];
+  const deponent = voice === "deponent";
+  const semi = voice === "semi";
+  const passive = voice === "transitive" || voice === "intransitive" ? voice === "transitive" : false;
+
+  let blocks: Array<{ group: string; tenses: string[]; columns: Array<readonly string[] | null> }>;
+  if (deponent) {
+    blocks = [
+      {
+        group: "Indicative",
+        tenses: INDICATIVE_TENSES,
+        columns: [
+          endings(stem, system.presentPassive),
+          endings(stem + system.imperfect, PASSIVE_ENDINGS),
+          endings(stem, system.futurePassive),
+          compound(SUM_PRESENT),
+          compound(SUM_IMPERFECT),
+          compound(SUM_FUTURE),
+        ],
+      },
+      {
+        group: "Subjunctive",
+        tenses: SUBJUNCTIVE_TENSES,
+        columns: [
+          endings(stem + system.subjunctive, PASSIVE_ENDINGS),
+          endings(stem + system.infinitive, PASSIVE_ENDINGS),
+          compound(SUM_SUBJUNCTIVE),
+          compound(SUM_IMPERFECT_SUBJUNCTIVE),
+        ],
+      },
+    ];
+  } else if (semi) {
+    blocks = [
+      {
+        group: "Indicative",
+        tenses: INDICATIVE_TENSES,
+        columns: [
+          endings(stem, system.present),
+          endings(stem + system.imperfect, ACTIVE_ENDINGS),
+          endings(stem, system.future),
+          compound(SUM_PRESENT),
+          compound(SUM_IMPERFECT),
+          compound(SUM_FUTURE),
+        ],
+      },
+      {
+        group: "Subjunctive",
+        tenses: SUBJUNCTIVE_TENSES,
+        columns: [
+          endings(stem + system.subjunctive, ACTIVE_ENDINGS),
+          endings(stem + system.infinitive, ACTIVE_ENDINGS),
+          compound(SUM_SUBJUNCTIVE),
+          compound(SUM_IMPERFECT_SUBJUNCTIVE),
+        ],
+      },
+    ];
+  } else {
+    blocks = [
+      {
+        group: "Indicative active",
+        tenses: INDICATIVE_TENSES,
+        columns: [
+          endings(stem, system.present),
+          endings(stem + system.imperfect, ACTIVE_ENDINGS),
+          endings(stem, system.future),
+          withPerfect(PERFECT),
+          withPerfect(PLUPERFECT),
+          withPerfect(FUTURE_PERFECT),
+        ],
+      },
+      {
+        group: "Subjunctive active",
+        tenses: SUBJUNCTIVE_TENSES,
+        columns: [
+          endings(stem + system.subjunctive, ACTIVE_ENDINGS),
+          endings(stem + system.infinitive, ACTIVE_ENDINGS),
+          withPerfect(PERFECT_SUBJUNCTIVE),
+          withPerfect(PLUPERFECT_SUBJUNCTIVE),
+        ],
+      },
+    ];
+  }
   if (passive) {
     blocks.splice(1, 0, {
       group: "Indicative passive",
@@ -707,22 +1057,37 @@ function conjugate(
     if (span > 0) groups.push({ label: block.group, span });
   }
 
-  const forms: Array<{ label: string; value: string }> = [
-    { label: "Imperative", value: `${imperativeSingular}, ${stem}${system.imperative[1]}` },
-    { label: "Present infinitive", value: stem + system.infinitive },
-  ];
-  if (passive) forms.push({ label: "Present passive infinitive", value: stem + system.infinitivePassive });
-  if (perfect) forms.push({ label: "Perfect infinitive", value: `${perfect}isse` });
-  if (passive && participlePassive) forms.push({ label: "Perfect passive infinitive", value: `${participlePassive}us esse` });
-  if (supine) forms.push({ label: "Future infinitive", value: `${supine}urus esse` });
+  // A future participle on mortu-: morior, moriturus, not mortuurus.
+  const future = supine ? (supine.endsWith("u") ? `${supine.slice(0, -2)}itur` : `${supine}ur`) : null;
+
+  const forms: Array<{ label: string; value: string }> = [];
+  if (deponent) {
+    // The imperative is the present infinitive's form (hortāre) and the second person plural in -minī.
+    forms.push({ label: "Imperative", value: `${stem}${system.infinitive}, ${system.presentPassive[4] ? stem + system.presentPassive[4] : ""}` });
+    forms.push({ label: "Present infinitive", value: stem + system.infinitivePassive });
+  } else {
+    if (!semi) forms.push({ label: "Imperative", value: `${imperativeSingular}, ${stem}${system.imperative[1]}` });
+    forms.push({ label: "Present infinitive", value: stem + system.infinitive });
+    if (passive) forms.push({ label: "Present passive infinitive", value: stem + system.infinitivePassive });
+    if (perfect) forms.push({ label: "Perfect infinitive", value: `${perfect}isse` });
+  }
+  if ((passive || deponent || semi) && participlePassive) {
+    forms.push({ label: "Perfect " + (passive ? "passive " : "") + "infinitive", value: `${participlePassive}us esse` });
+  }
+  if (future) forms.push({ label: "Future infinitive", value: `${future}us esse` });
   forms.push({
     label: "Present participle",
     value: `${stem}${system.participle}ns, ${stem}${system.participle}ntis`,
   });
-  if (participlePassive) forms.push({ label: "Perfect passive participle", value: `${participlePassive}us, -a, -um` });
-  if (supine) forms.push({ label: "Future participle", value: `${supine}urus, -a, -um` });
+  if (participlePassive) {
+    forms.push({
+      label: passive ? "Perfect passive participle" : "Perfect participle",
+      value: `${participlePassive}us, -a, -um`,
+    });
+  }
+  if (future) forms.push({ label: "Future participle", value: `${future}us, -a, -um` });
   forms.push({ label: "Gerund", value: `${stem}${system.participle}ndi` });
-  if (passive) forms.push({ label: "Gerundive", value: `${stem}${system.participle}ndus, -a, -um` });
+  if (passive || deponent) forms.push({ label: "Gerundive", value: `${stem}${system.participle}ndus, -a, -um` });
 
   return {
     kind: "conjugation",
@@ -733,9 +1098,13 @@ function conjugate(
       cells: filled.map((forms) => forms[index] ?? ""),
     })),
     forms,
-    note: passive
-      ? "Intransitive verbs use the passive only impersonally, in the third person singular (e.g. ventum est, “they came”)."
-      : undefined,
+    note: deponent
+      ? DEPONENT_NOTE
+      : semi
+        ? SEMI_DEPONENT_NOTE
+        : passive
+          ? "Intransitive verbs use the passive only impersonally, in the third person singular (e.g. ventum est, “they came”)."
+          : undefined,
   };
 }
 
@@ -745,7 +1114,13 @@ function conjugate(
  * parts to the simplex after the hyphen (constit-). A part that cannot be joined
  * one way only is left out, and the tenses built on it are not shown.
  */
-export function principalStems(header: VerbHeader, pattern: VerbPattern, stem: string): PrincipalStems {
+export function principalStems(
+  header: VerbHeader,
+  pattern: VerbPattern,
+  stem: string,
+  /** Read a participle in -us (hortātus, ausus) as the supine; infinitives and perfects are skipped. */
+  participial = false,
+): PrincipalStems {
   const result: PrincipalStems = { perfect: null, supine: null, supineFutureOnly: false };
   const clause = foldLatin(header.clause.replace(/\([^()]*\)/g, "")).toLowerCase();
   const pieces = clause.split(",").map((piece) => piece.trim());
@@ -760,8 +1135,10 @@ export function principalStems(header: VerbHeader, pattern: VerbPattern, stem: s
 
   for (const raw of pieces.slice(1)) {
     if (/^[1-4]$/.test(raw)) break;
-    const part = raw.split(/\s+(?:or|and)\s+/)[0]?.trim() ?? "";
-    if (!/^[a-z]+$/.test(part)) continue;
+    const listed = raw.replace(/\s+sum$/, "").split(/\s+(?:or|and)\s+/)[0]?.trim() ?? "";
+    if (!/^[a-z]+$/.test(listed)) continue;
+    if (participial && /i$/.test(listed)) continue;
+    const part = participial && listed.endsWith("us") ? `${listed.slice(0, -2)}um` : listed;
     // rē-ĭcĭo, reiēci: the part already carries the prefix.
     const whole = prefix && part.startsWith(prefix) && part.length > prefix.length + 2;
     const join = (piece: string) => (whole ? piece.slice(prefix.length) : joinPrincipalPart(simplex, simplexStem, piece, pattern));

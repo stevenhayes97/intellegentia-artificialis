@@ -41,7 +41,7 @@ describe("lookupParadigm", () => {
     assert.equal(amo?.word.class, "verb");
     assert.equal(amo?.table?.kind, "conjugation");
     assert.equal(cell(amo, "I", 0), "amo");
-    assert.equal(cell(amo, "they", 2), "āmabunt");
+    assert.equal(cell(amo, "they", 2), "amabunt");
 
     const sum = lookupParadigm("sum", "verb");
     assert.equal(cell(sum, "I", 0), "sum");

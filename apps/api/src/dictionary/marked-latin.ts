@@ -24,10 +24,7 @@ export type ParadigmMarkInput = {
 
 /** Apply Lewis & Short vowel marks to generated paradigm cells when we can infer them. */
 export function markParadigmTable(table: ParadigmTable, input: ParadigmMarkInput): ParadigmTable {
-  if (table.kind === "conjugation") {
-    const references = collectReferences(input);
-    return references.length === 0 ? table : markByReferences(table, references);
-  }
+  if (table.kind === "conjugation") return markConjugation(table, input);
   if (table.kind !== "declension") return table;
 
   const pattern = buildMarkedDeclensionPattern(input);
@@ -78,6 +75,51 @@ function fixFirstDeclensionConfusableSingles(
           }
         : row,
     ),
+  };
+}
+
+/**
+ * Mark a conjugation from the principal parts, each reference only on the forms it describes.
+ * The lemma's marks carry the present system; the perfect piece (āvi, ēvi) the perfect system;
+ * the participle (ātus, ūsus) the "participle + sum" forms. Handing every mark to every form
+ * leaked the participle's long ā into present forms (nāscor from nātus, gāudeo from gāvīsus).
+ */
+function markConjugation(table: ParadigmTable, input: ParadigmMarkInput): ParadigmTable {
+  const header = input.mainNotes && input.key ? parseVerbHeader(input.mainNotes, input.key) : null;
+  if (!header) return table;
+
+  const pieces = header.clause.split(",").map((piece) => piece.trim()).filter(Boolean);
+  const lemma = pieces.slice(0, 1);
+  const perfect: string[] = [];
+  const participle: string[] = [];
+  for (const piece of pieces.slice(1)) {
+    for (const alternative of piece.split(/\s+(?:or|and)\s+/)) {
+      const letters = foldLatin(alternative).replace(/[^a-z]/g, "");
+      if (/(?:um|us|urus)$/.test(letters)) participle.push(alternative);
+      else if (/i$/.test(letters) && !/(?:re|ri)$/.test(letters)) perfect.push(alternative);
+    }
+  }
+  if (lemma.length === 0) return table;
+
+  const referencesFor = {
+    present: lemma,
+    perfect: [...lemma, ...perfect],
+    participle: [...lemma, ...participle],
+  };
+  const columns = table.columns.length - 1;
+  const marked = Array.from({ length: columns }, (_, column) => {
+    const cells = table.rows.map((row) => row.cells[column] ?? "");
+    const tense = table.columns[column + 1] ?? "";
+    const kind = cells.some((cell) => cell.includes(" "))
+      ? "participle"
+      : /^(?:Perfect|Pluperfect|Future perfect)$/.test(tense)
+        ? "perfect"
+        : "present";
+    return markCellList(cells, referencesFor[kind]);
+  });
+  return {
+    ...table,
+    rows: table.rows.map((row, index) => ({ ...row, cells: row.cells.map((_, column) => marked[column]?.[index] ?? "") })),
   };
 }
 
@@ -262,6 +304,8 @@ function buildMarkedAdjectivePattern(input: ParadigmMarkInput): DeclensionPatter
     input.orthography,
   );
   if (!resolved) return null;
+  // acer, acris, acre has the -er shape of a second-declension adjective but declines in the third.
+  if (resolved.pattern === "aum" && input.declension === 3) return null;
 
   const masculine = resolved.masculine;
   const word = foldLatin(masculine);
@@ -297,6 +341,16 @@ function buildMarkedAdjectivePattern(input: ParadigmMarkInput): DeclensionPatter
     if (word.endsWith("er") || word.endsWith("ir")) {
       const keepE = word.endsWith("ir") || (resolved.keepsE ?? keepsE(word));
       const stemMarked = keepE ? masculine : (dropMarkedSuffix(masculine, "er") ?? "") + "r";
+      if (PRONOMINAL_ADJECTIVES.has(input.key ?? "")) {
+        return adjectivePattern(
+          [masculine, ...joinStemSuffixes(stemMarked, ["īus", "ī", "um", "ō"]), masculine],
+          joinStemSuffixes(stemMarked, ["a", "īus", "ī", "am", "ā", "a"]),
+          joinStemSuffixes(stemMarked, ["um", "īus", "ī", "um", "ō", "um"]),
+          joinStemSuffixes(stemMarked, ["ī", "ōrum", "īs", "ōs", "īs", "ī"]),
+          joinStemSuffixes(stemMarked, ["ae", "ārum", "īs", "ās", "īs", "ae"]),
+          joinStemSuffixes(stemMarked, ["a", "ōrum", "īs", "a", "īs", "a"]),
+        );
+      }
       return adjectivePattern(
         [masculine, ...joinStemSuffixes(stemMarked, ["ī", "ō", "um", "ō"]), masculine],
         joinStemSuffixes(stemMarked, ["a", "ae", "ae", "am", "ā", "a"]),
@@ -379,8 +433,23 @@ function applyPattern(table: ParadigmTable, pattern: DeclensionPattern): Paradig
 }
 
 function markByReferences(table: ParadigmTable, references: string[]): ParadigmTable {
-  let refs = [...references];
-  const cells = table.rows.flatMap((row) => row.cells);
+  const marked = markCellList(
+    table.rows.flatMap((row) => row.cells),
+    references,
+  );
+  let cellIndex = 0;
+  return {
+    ...table,
+    rows: table.rows.map((row) => ({
+      ...row,
+      cells: row.cells.map(() => marked[cellIndex++]),
+    })),
+  };
+}
+
+/** Mark each cell from the references, and let forms that came out marked mark the ones that share their stem. */
+function markCellList(cells: string[], references: string[]): string[] {
+  const refs = [...references];
   const marked = cells.map((cell) => applyReferenceMarks(cell, refs));
 
   for (let round = 0; round < 6; round += 1) {
@@ -399,14 +468,7 @@ function markByReferences(table: ParadigmTable, references: string[]): ParadigmT
     if (!changed) break;
   }
 
-  let cellIndex = 0;
-  return {
-    ...table,
-    rows: table.rows.map((row) => ({
-      ...row,
-      cells: row.cells.map(() => normalizeDisplay(marked[cellIndex++])),
-    })),
-  };
+  return marked.map(normalizeDisplay);
 }
 
 /** Mark vowel length on one form using Lewis & Short reference spellings (paradigm tests, conjugation). */
