@@ -58,20 +58,20 @@
       {/each}
     </tbody>
   </table>
-  {#if table.forms.length > 0}
-    <table class="verb-forms" class:large>
-      <caption>Other forms</caption>
-      <tbody>
-        {#each table.forms as form (form.label)}
-          <tr>
-            <th scope="row">{form.label}</th>
-            <td lang="la">{form.value}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  {/if}
 </div>
+{#if table.forms.length > 0}
+  <table class="verb-forms" class:large>
+    <caption>Other forms</caption>
+    <tbody>
+      {#each table.forms as form (form.label)}
+        <tr>
+          <th scope="row">{form.label}</th>
+          <td lang="la">{form.value}</td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+{/if}
 {#if table.note}
   <p class="table-note">{table.note}</p>
 {/if}
@@ -184,9 +184,9 @@
     vertical-align: baseline;
   }
 
-  .paradigm-wide + .verb-forms {
-    width: 100%;
-    min-width: 100%;
+  /* The scrolling wrap already draws the dividing rule. */
+  .table-wrap--wide + .verb-forms {
+    border-top: 0;
   }
 
   .table-note {
