@@ -7,20 +7,19 @@ import {
   normalizeSearch,
   type LatinLetterform,
 } from "./latin.ts";
-import {
-  classifyPart,
-  conjugationTable,
-  declensionTable,
-  lemmaCandidates,
-  parseVerbHeader,
-  tableContains,
-} from "./paradigm.ts";
+import { classifyPart } from "./paradigm.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { englishPhrase, searchEnglishGlosses } from "./english-gloss.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import { partOfSpeechLabel } from "./part-of-speech.ts";
 import { properNameKind } from "./proper-name.ts";
-import { SUGGESTION_LIMIT, type SuggestionList, type WordSuggestion } from "./suggest.ts";
+import {
+  SUGGESTION_LIMIT,
+  suggestWords,
+  type SuggestionList,
+  type WordSuggestion,
+} from "./suggest.ts";
+import { entriesWithForm } from "./form-index.ts";
 
 export type SearchMode = "dictionary" | "english";
 
@@ -37,7 +36,7 @@ const byLemma = dictionaryDb.prepare(`
   FROM entries e
   LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
   WHERE e.entry_key = ? COLLATE NOCASE
-     OR e.entry_key GLOB ?
+     OR lower(e.entry_key) GLOB ?
 `);
 
 type EntryRow = {
@@ -56,19 +55,42 @@ const FORM_RANK = 0;
 
 type RankedMatch = { rank: number; match: WordSuggestion };
 
-function findInflectedFormMatches(
+const byKey = dictionaryDb.prepare(`
+  SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
+         e.declension, e.gender, e.main_notes, g.definition AS gloss
+  FROM entries e
+  LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
+  WHERE e.entry_key = ?
+`);
+
+/** Headword itself, then entries with a curated gloss (the common words), then key order. */
+const HEADWORD_RANK = 0;
+const GLOSSED_RANK = 1;
+const UNGLOSSED_RANK = 2;
+
+export function findInflectedFormMatches(
   form: string,
   letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
 ): WordSuggestion[] {
   const found = new Map<string, RankedMatch>();
-  for (const lemma of [form, ...lemmaCandidates(form)]) {
-    for (const variant of ijKeyVariants(lemma)) {
-      const glob = `${variant}[0-9]*`;
-      for (const row of byLemma.all(variant, glob) as EntryRow[]) {
-        if (found.has(row.entry_key) || !producesForm(row, form)) continue;
-        found.set(row.entry_key, { rank: FORM_RANK, match: toMatch(row, letterform) });
-      }
-    }
+  const add = (row: EntryRow) => {
+    if (found.has(row.entry_key)) return;
+    const headword =
+      lemmaFromKey(row.entry_key) === form ||
+      normalizeSearch(row.title_orthography?.trim() ?? "") === form;
+    const rank = headword ? HEADWORD_RANK : row.gloss?.trim() ? GLOSSED_RANK : UNGLOSSED_RANK;
+    found.set(row.entry_key, { rank, match: toMatch(row, letterform) });
+  };
+
+  // Every form the word pages print, looked up directly (covers perfect stems and
+  // third-declension oblique stems: vidit → video, regis → rex).
+  for (const key of entriesWithForm(form)) {
+    const row = byKey.get(key) as EntryRow | undefined;
+    if (row) add(row);
+  }
+  // Headwords spelled like the query (including words with no generated table).
+  for (const variant of ijKeyVariants(form)) {
+    for (const row of byLemma.all(variant, `${variant}[0-9]*`) as EntryRow[]) add(row);
   }
   return applyPrimaryGlosses(
     [...found.values()]
@@ -76,6 +98,26 @@ function findInflectedFormMatches(
       .map((item) => item.match)
       .slice(0, SUGGESTION_LIMIT),
   );
+}
+
+/**
+ * Type-ahead suggestions: dictionary words the typed text is an inflected form of
+ * (videt → video, agricolam → agricola), then headwords and glosses that start with it.
+ */
+export function suggestWithForms(
+  rawQuery: string,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): SuggestionList {
+  const prefix = suggestWords(rawQuery, letterform);
+  if (!prefix.query) return prefix;
+  const seen = new Set<string>();
+  const matches: WordSuggestion[] = [];
+  for (const match of [...findInflectedFormMatches(prefix.query, letterform), ...prefix.matches]) {
+    if (seen.has(match.key)) continue;
+    seen.add(match.key);
+    matches.push(match);
+  }
+  return { ...prefix, matches: matches.slice(0, SUGGESTION_LIMIT) };
 }
 
 export function searchForms(
@@ -126,27 +168,6 @@ export function searchForms(
     .map((item) => item.match)
     .slice(0, SUGGESTION_LIMIT);
   return { ok: true, query: form, matches };
-}
-
-function producesForm(row: EntryRow, form: string): boolean {
-  if (lemmaFromKey(row.entry_key) === form) return true;
-  const orthography = row.title_orthography?.trim() ?? "";
-  if (orthography && normalizeSearch(orthography) === form) return true;
-
-  const className = classifyPart(row.part_of_speech);
-  const table =
-    className === "verb"
-      ? conjugationTable(parseVerbHeader(row.main_notes, row.entry_key))
-      : declensionTable({
-          className,
-          declension: typeof row.declension === "number" ? row.declension : null,
-          gender: row.gender,
-          orthography: row.title_orthography,
-          genitive: row.title_genitive,
-          mainNotes: row.main_notes,
-          key: row.entry_key,
-        });
-  return tableContains(table, form);
 }
 
 function toMatch(row: EntryRow, letterform: LatinLetterform): WordSuggestion {

@@ -165,7 +165,7 @@
       {#if suggestError}
         <p class="empty">{suggestError}</p>
       {:else if settledQuery === query && query.trim() && matches.length === 0 && !suggesting}
-        <p class="empty">No matches among headwords. Submit the search to look through inflected forms.</p>
+        <p class="empty">No matching Latin words. Submit the search to look through English meanings too.</p>
       {:else if matches.length > 0}
         <ul>
           {#each matches as match (match.key)}
