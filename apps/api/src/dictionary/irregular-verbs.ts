@@ -1,5 +1,5 @@
 import { lemmaFromKey } from "./latin.ts";
-import type { ParadigmTable } from "./paradigm.ts";
+import { imperativeTable, type ImperativeTable, type ParadigmTable } from "./paradigm.ts";
 
 /**
  * Conjugation tables for the irregular verbs, which no stem-and-ending rule can build:
@@ -48,7 +48,12 @@ const append = (stem: string, suffixes: Forms): string[] => suffixes.map((suffix
 const periphrastic = (participle: string, auxiliary: Forms): string[] =>
   auxiliary.map((form, index) => `${participle}${FACTUS[index]} ${form}`);
 
-function build(blocks: Block[], forms: Array<{ label: string; value: string }>, note?: string): ParadigmTable {
+function build(
+  blocks: Block[],
+  forms: Array<{ label: string; value: string }>,
+  note?: string,
+  imperative?: ImperativeTable,
+): ParadigmTable {
   const columns = ["Person"];
   const groups: Array<{ label: string; span: number }> = [];
   const filled: Forms[] = [];
@@ -67,6 +72,7 @@ function build(blocks: Block[], forms: Array<{ label: string; value: string }>, 
     columns,
     groups,
     rows: PERSONS.map((label, index) => ({ label, cells: filled.map((cells) => cells[index] ?? "") })),
+    ...(imperative ? { imperative } : {}),
     forms,
     ...(note ? { note } : {}),
   };
@@ -119,7 +125,6 @@ function sumTable(spec: SumSpec): ParadigmTable {
   const perfectSystemForms = perfectSystem(spec.perfect);
 
   const forms: Array<{ label: string; value: string }> = [];
-  if (spec.imperative) forms.push({ label: "Imperative", value: `${e("es")}, ${e("este")}` });
   forms.push({ label: "Present infinitive", value: ess("esse") });
   forms.push({ label: "Perfect infinitive", value: `${spec.perfect}isse` });
   if (spec.futureParticiple) {
@@ -155,6 +160,7 @@ function sumTable(spec: SumSpec): ParadigmTable {
     ),
     forms,
     spec.note,
+    spec.imperative ? imperativeTable(e("es"), e("este")) : undefined,
   );
 }
 
@@ -261,7 +267,6 @@ function eoTable(prefix: string): ParadigmTable {
           { label: "Present participle", value: `${p("iēns")}, ${p("euntis")}` },
         ]
       : [
-          { label: "Imperative", value: `${p("ī")}, ${p("īte")}` },
           { label: "Present infinitive", value: p("īre") },
           { label: "Perfect infinitive", value: p("īsse") },
           { label: "Future infinitive", value: `${p("itūrus")} esse` },
@@ -273,6 +278,7 @@ function eoTable(prefix: string): ParadigmTable {
     defective
       ? "Queo and nequeo conjugate like eo but are defective: no imperative, no gerund, no supine, and the passive is rare (quītur, “it can be done”). They are used with an infinitive (nōn queō dīcere, “I cannot say”)."
       : EO_NOTE,
+    defective ? undefined : imperativeTable(p("ī"), p("īte")),
   );
 }
 
@@ -410,7 +416,6 @@ function feroVerb(key: string): IrregularVerb | null {
       },
     ],
     [
-      { label: "Imperative", value: `${prefix}fer, ${prefix}ferte` },
       { label: "Present infinitive", value: `${prefix}ferre` },
       { label: "Present passive infinitive", value: `${prefix}ferrī` },
       { label: "Perfect infinitive", value: `${perfect}isse` },
@@ -422,6 +427,8 @@ function feroVerb(key: string): IrregularVerb | null {
       { label: "Gerund", value: `${prefix}ferendī` },
       { label: "Gerundive", value: `${prefix}ferendus, -a, -um` },
     ],
+    undefined,
+    imperativeTable(`${prefix}fer`, `${prefix}ferte`),
   );
   return {
     principal: `${prefix}ferō, ${prefix}ferre, ${perfect}ī, ${supineStem}um`,
@@ -441,6 +448,8 @@ type ModalSpec = {
   subjunctive: Forms;
   imperfectSubjunctive: Forms;
   forms: Array<{ label: string; value: string }>;
+  /** Present imperative singular and plural; volo and malo have none. */
+  imperative?: readonly [string, string];
   note: string;
 };
 
@@ -467,6 +476,7 @@ function modalVerb(spec: ModalSpec): IrregularVerb {
       ),
       spec.forms,
       spec.note,
+      spec.imperative ? imperativeTable(...spec.imperative) : undefined,
     ),
   };
 }
@@ -499,11 +509,11 @@ function nolo(): IrregularVerb {
     subjunctive: ["nōlim", "nōlīs", "nōlit", "nōlīmus", "nōlītis", "nōlint"],
     imperfectSubjunctive: ["nollem", "nollēs", "nollet", "nollēmus", "nollētis", "nollent"],
     forms: [
-      { label: "Imperative", value: "nōlī, nōlīte" },
       { label: "Present infinitive", value: "nolle" },
       { label: "Perfect infinitive", value: "nōluisse" },
       { label: "Present participle", value: "nōlēns, nōlentis" },
     ],
+    imperative: ["nōlī", "nōlīte"],
     note: "Nolo is ne + volo. The imperative nōlī + infinitive forbids (nōlī timēre, “do not be afraid”); nōn vīs, nōn vult, nōn vultis are written as two words.",
   });
 }
@@ -551,13 +561,13 @@ function fioTable(participle: string, base: string): ParadigmTable {
       ],
     ),
     [
-      { label: "Imperative", value: `${base}fī, ${base}fīte` },
       { label: "Present infinitive", value: `${base}fierī` },
       { label: "Perfect infinitive", value: `${participle}us esse` },
       { label: "Future infinitive", value: `${participle}um īrī` },
       { label: "Perfect passive participle", value: `${participle}us, -a, -um` },
     ],
     FIO_NOTE,
+    imperativeTable(`${base}fī`, `${base}fīte`),
   );
 }
 

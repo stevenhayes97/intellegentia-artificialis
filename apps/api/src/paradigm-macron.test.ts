@@ -108,6 +108,34 @@ describe("unit: generated declension and conjugation tables keep macrons", () =>
     assert.equal(future, "amabo");
   });
 
+  it("marks the present imperative: long ending vowels from the generator, the stem from the lemma", () => {
+    const cases: Array<[string, string, string]> = [
+      ["amo", "amā", "amāte"],
+      ["moneo", "monē", "monēte"],
+      ["video", "vidē", "vidēte"],
+      ["rego", "rege", "regite"],
+      ["capio1", "cape", "capite"],
+      ["audio", "audī", "audīte"],
+      ["dico2", "dīc", "dīcite"],
+      ["duco", "dūc", "dūcite"],
+      ["facio", "fac", "facite"],
+      ["hortor", "hortāre", "hortāminī"],
+      ["largior", "largīre", "largīminī"],
+      // Hand-written irregular tables.
+      ["sum1", "es", "este"],
+      ["eo1", "ī", "īte"],
+      ["fero", "fer", "ferte"],
+      ["nolo", "nōlī", "nōlīte"],
+    ];
+    for (const [key, singular, plural] of cases) {
+      const imperative = loadWord(key)?.table?.imperative;
+      assert.deepEqual(imperative?.rows, [{ label: "Present", cells: [singular, plural] }], key);
+    }
+    for (const key of ["volo1", "malo", "possum"]) {
+      assert.equal(loadWord(key)?.table?.imperative, undefined, `${key} has no imperative`);
+    }
+  });
+
   it("never removes macrons that the generator already encoded", () => {
     const entry = dictionaryDb
       .prepare(

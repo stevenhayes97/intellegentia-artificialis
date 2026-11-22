@@ -19,7 +19,7 @@ import {
   type SuggestionList,
   type WordSuggestion,
 } from "./suggest.ts";
-import { entriesWithForm } from "./form-index.ts";
+import { entriesWithForm, entriesWithImperative } from "./form-index.ts";
 
 export type SearchMode = "dictionary" | "english";
 
@@ -63,22 +63,37 @@ const byKey = dictionaryDb.prepare(`
   WHERE e.entry_key = ?
 `);
 
-/** Headword itself, then entries with a curated gloss (the common words), then key order. */
+/**
+ * Headword itself, then entries with a curated gloss (the common words), then key order.
+ * Within each gloss tier an entry reached only through its imperative comes after one whose
+ * grid holds the form: rege finds rex (ablative) before rego (imperative).
+ */
 const HEADWORD_RANK = 0;
 const GLOSSED_RANK = 1;
-const UNGLOSSED_RANK = 2;
+const GLOSSED_IMPERATIVE_RANK = 2;
+const UNGLOSSED_RANK = 3;
+const UNGLOSSED_IMPERATIVE_RANK = 4;
 
 export function findInflectedFormMatches(
   form: string,
   letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
 ): WordSuggestion[] {
   const found = new Map<string, RankedMatch>();
-  const add = (row: EntryRow) => {
+  const add = (row: EntryRow, imperative = false) => {
     if (found.has(row.entry_key)) return;
     const headword =
       lemmaFromKey(row.entry_key) === form ||
       normalizeSearch(row.title_orthography?.trim() ?? "") === form;
-    const rank = headword ? HEADWORD_RANK : row.gloss?.trim() ? GLOSSED_RANK : UNGLOSSED_RANK;
+    const glossed = Boolean(row.gloss?.trim());
+    const rank = headword
+      ? HEADWORD_RANK
+      : imperative
+        ? glossed
+          ? GLOSSED_IMPERATIVE_RANK
+          : UNGLOSSED_IMPERATIVE_RANK
+        : glossed
+          ? GLOSSED_RANK
+          : UNGLOSSED_RANK;
     found.set(row.entry_key, { rank, match: toMatch(row, letterform) });
   };
 
@@ -87,6 +102,11 @@ export function findInflectedFormMatches(
   for (const key of entriesWithForm(form)) {
     const row = byKey.get(key) as EntryRow | undefined;
     if (row) add(row);
+  }
+  // Imperatives (vide → video, dic → dico), ranked after the grid hits above.
+  for (const key of entriesWithImperative(form)) {
+    const row = byKey.get(key) as EntryRow | undefined;
+    if (row) add(row, true);
   }
   // Headwords spelled like the query (including words with no generated table).
   for (const variant of ijKeyVariants(form)) {

@@ -10,10 +10,27 @@ export type ParadigmTable = {
   rows: Array<{ label: string; cells: string[] }>;
   /** Header cells spanning the columns after the first, e.g. "Indicative active" over six tenses. */
   groups?: Array<{ label: string; span: number }>;
-  /** Forms outside the person grid: infinitives, imperatives, participles. */
+  /**
+   * Commands, outside the person grid: one row per tense ("Present") with the second person
+   * singular and plural (amā, amāte). Absent when the verb has no imperative (possum, volo).
+   */
+  imperative?: ImperativeTable;
+  /** Forms outside the person grid: infinitives, participles. */
   forms?: Array<{ label: string; value: string }>;
   note?: string;
 };
+
+export type ImperativeTable = {
+  columns: string[];
+  rows: Array<{ label: string; cells: string[] }>;
+};
+
+export const IMPERATIVE_COLUMNS = ["Tense", "you (sg.)", "you (pl.)"];
+
+/** Present imperative, second person singular and plural: imperativeTable("amā", "amāte"). */
+export function imperativeTable(singular: string, plural: string): ImperativeTable {
+  return { columns: [...IMPERATIVE_COLUMNS], rows: [{ label: "Present", cells: [singular, plural] }] };
+}
 
 export type VerbHeader = {
   clause: string;
@@ -809,7 +826,10 @@ type PresentSystem = {
   /** Present infinitive ending, which is also the imperfect subjunctive stem. */
   infinitive: string;
   infinitivePassive: string;
+  /** Present imperative endings, marked: amā, amāte; rege, regite. */
   imperative: readonly [string, string];
+  /** A deponent's present imperative, passive in form: hortāre, hortāminī. */
+  deponentImperative: readonly [string, string];
   participle: string;
 };
 
@@ -824,7 +844,8 @@ const PRESENT_SYSTEMS: Readonly<Record<VerbPattern, PresentSystem>> = {
     subjunctive: "e",
     infinitive: "are",
     infinitivePassive: "ari",
-    imperative: ["a", "ate"],
+    imperative: ["ā", "āte"],
+    deponentImperative: ["āre", "āminī"],
     participle: "a",
   },
   "2": {
@@ -836,7 +857,8 @@ const PRESENT_SYSTEMS: Readonly<Record<VerbPattern, PresentSystem>> = {
     subjunctive: "ea",
     infinitive: "ere",
     infinitivePassive: "eri",
-    imperative: ["e", "ete"],
+    imperative: ["ē", "ēte"],
+    deponentImperative: ["ēre", "ēminī"],
     participle: "e",
   },
   "3": {
@@ -849,6 +871,7 @@ const PRESENT_SYSTEMS: Readonly<Record<VerbPattern, PresentSystem>> = {
     infinitive: "ere",
     infinitivePassive: "i",
     imperative: ["e", "ite"],
+    deponentImperative: ["ere", "iminī"],
     participle: "e",
   },
   "3io": {
@@ -861,6 +884,7 @@ const PRESENT_SYSTEMS: Readonly<Record<VerbPattern, PresentSystem>> = {
     infinitive: "ere",
     infinitivePassive: "i",
     imperative: ["e", "ite"],
+    deponentImperative: ["ere", "iminī"],
     participle: "ie",
   },
   "4": {
@@ -872,7 +896,8 @@ const PRESENT_SYSTEMS: Readonly<Record<VerbPattern, PresentSystem>> = {
     subjunctive: "ia",
     infinitive: "ire",
     infinitivePassive: "iri",
-    imperative: ["i", "ite"],
+    imperative: ["ī", "īte"],
+    deponentImperative: ["īre", "īminī"],
     participle: "ie",
   },
 };
@@ -914,6 +939,24 @@ type PrincipalStems = {
  */
 type Voice = "transitive" | "intransitive" | "deponent" | "semi";
 
+/**
+ * dīc, dūc, fac drop the -e of the present imperative singular (fer is in irregular-verbs.ts).
+ * Compounds of dīco and dūco do too (ēdūc, addīc), and so do the compounds that keep -facio
+ * (calefac, patefac); those in -ficio keep it (cōnfice). indĭco, āre and ēdŭco, āre are first
+ * conjugation and regular (indicā, ēducā).
+ */
+function shortImperative(lemma: string, pattern: VerbPattern): string | null {
+  if (pattern === "3" && /d[iu]co$/.test(lemma)) return lemma.slice(0, -1);
+  if (pattern === "3io" && lemma.endsWith("facio")) return lemma.slice(0, -2);
+  return null;
+}
+
+/** do and the compounds that stay in the first conjugation (circumdo, vēnumdo); addo, reddo are third. */
+const DO_VERBS = /^(?:circum|pessum|pessun|venum|venun|satis)?do$/;
+
+/** Semi-deponents with no imperative in use: soleo and its compounds, fido. */
+const NO_IMPERATIVE = /^(?:fido|\w*soleo)$/;
+
 const DEPONENT_NOTE = "Deponent verbs are passive in form but active in meaning: hortor means “I encourage”.";
 const SEMI_DEPONENT_NOTE =
   "Semi-deponent: the present system is active, but the perfect system is formed like a deponent (participle + sum) with an active meaning.";
@@ -934,11 +977,17 @@ function conjugate(
       ? auxiliary.map((form, index) => `${participlePassive}${index < 3 ? "us" : "i"} ${form}`)
       : null;
 
-  const short = lemma === "facio" || /d[iu]co$/.test(lemma) ? lemma.slice(0, -1) : null;
-  const imperativeSingular = short ?? stem + system.imperative[0];
-
   const deponent = voice === "deponent";
   const semi = voice === "semi";
+  const imperative = deponent
+    ? imperativeTable(stem + system.deponentImperative[0], stem + system.deponentImperative[1])
+    : semi && NO_IMPERATIVE.test(lemma)
+      ? undefined
+      : imperativeTable(
+          shortImperative(lemma, pattern) ?? stem + system.imperative[0],
+          // do keeps its short a outside dās and dā: dā, date.
+          DO_VERBS.test(lemma) ? `${stem}ate` : stem + system.imperative[1],
+        );
   const passive = voice === "transitive" || voice === "intransitive" ? voice === "transitive" : false;
 
   let blocks: Array<{ group: string; tenses: string[]; columns: Array<readonly string[] | null> }>;
@@ -1062,11 +1111,8 @@ function conjugate(
 
   const forms: Array<{ label: string; value: string }> = [];
   if (deponent) {
-    // The imperative is the present infinitive's form (hortāre) and the second person plural in -minī.
-    forms.push({ label: "Imperative", value: `${stem}${system.infinitive}, ${system.presentPassive[4] ? stem + system.presentPassive[4] : ""}` });
     forms.push({ label: "Present infinitive", value: stem + system.infinitivePassive });
   } else {
-    if (!semi) forms.push({ label: "Imperative", value: `${imperativeSingular}, ${stem}${system.imperative[1]}` });
     forms.push({ label: "Present infinitive", value: stem + system.infinitive });
     if (passive) forms.push({ label: "Present passive infinitive", value: stem + system.infinitivePassive });
     if (perfect) forms.push({ label: "Perfect infinitive", value: `${perfect}isse` });
@@ -1097,6 +1143,7 @@ function conjugate(
       label,
       cells: filled.map((forms) => forms[index] ?? ""),
     })),
+    ...(imperative ? { imperative } : {}),
     forms,
     note: deponent
       ? DEPONENT_NOTE
@@ -1297,7 +1344,9 @@ export function lemmaCandidates(form: string): string[] {
 export function tableContains(table: ParadigmTable | null, form: string): boolean {
   if (!table) return false;
   const folded = foldLatin(form);
-  return table.rows.some((row) => row.cells.some((cell) => foldLatin(cell) === folded));
+  return [...table.rows, ...(table.imperative?.rows ?? [])].some((row) =>
+    row.cells.some((cell) => foldLatin(cell) === folded),
+  );
 }
 
 function flatEndings(

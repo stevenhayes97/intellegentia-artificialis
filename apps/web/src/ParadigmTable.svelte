@@ -59,6 +59,28 @@
     </tbody>
   </table>
 </div>
+{#if table.imperative}
+  <table class="verb-imperative" class:large>
+    <caption>Imperative</caption>
+    <thead>
+      <tr>
+        {#each table.imperative.columns as column, index (index)}
+          <th scope="col">{column}</th>
+        {/each}
+      </tr>
+    </thead>
+    <tbody>
+      {#each table.imperative.rows as row (row.label)}
+        <tr>
+          <th scope="row">{row.label}</th>
+          {#each row.cells as cell, index (index)}
+            <td lang="la">{cell}</td>
+          {/each}
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+{/if}
 {#if table.forms.length > 0}
   <table class="verb-forms" class:large>
     <caption>Other forms</caption>
@@ -106,6 +128,7 @@
   }
 
   .large td,
+  .verb-imperative.large td,
   .verb-forms.large td {
     font-size: 1.15rem;
   }
@@ -162,10 +185,27 @@
     box-shadow: 1px 0 0 var(--line);
   }
 
+  .verb-imperative,
   .verb-forms {
     width: 100%;
     margin-top: 0.15rem;
     border-top: 1px solid var(--rule);
+  }
+
+  /* The imperative is a mood of its own: its caption reads like the grid's mood headers. */
+  .verb-imperative caption {
+    padding: 0.55rem 0 0.3rem;
+    text-align: left;
+    caption-side: top;
+    font-family: var(--display);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .verb-imperative th[scope="row"] {
+    padding-right: 1rem;
   }
 
   .verb-forms caption {
@@ -185,8 +225,13 @@
   }
 
   /* The scrolling wrap already draws the dividing rule. */
+  .table-wrap--wide + .verb-imperative,
   .table-wrap--wide + .verb-forms {
     border-top: 0;
+  }
+
+  .verb-imperative + .verb-forms {
+    margin-top: 0.6rem;
   }
 
   .table-note {
