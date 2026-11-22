@@ -53,6 +53,8 @@
 
   const DIFFICULTY_HINT: Record<Difficulty, string> = {
     beginner: "Short clauses, common words, the present tense, and basic cases.",
+    elementary:
+      "Slightly longer main clauses; present, imperfect, and future; more prepositions—no subordinate clauses yet.",
     intermediate: "Subordinate clauses, more cases and tenses, and textbook constructions.",
     advanced: "Longer sentences, less common constructions, and richer idiom.",
   };
@@ -442,6 +444,10 @@
         <label>
           <input type="radio" name="sentence-difficulty" value="beginner" bind:group={difficulty} />
           Beginner
+        </label>
+        <label>
+          <input type="radio" name="sentence-difficulty" value="elementary" bind:group={difficulty} />
+          Elementary
         </label>
         <label>
           <input type="radio" name="sentence-difficulty" value="intermediate" bind:group={difficulty} />

@@ -19,7 +19,8 @@ When the request includes `theme` (and/or `context` describes a student-chosen t
 - `sourceLanguage: "la"` — student sees Latin; `targetLanguage` is `"en"`.
 - Default `difficulty` to `"beginner"` when omitted.
 - Beginner: short clauses, common vocab, present indicative, basic cases.
-- Intermediate: subordinate clauses, more cases/tenses, typical textbook constructions.
+- Elementary: slightly longer **main-clause** sentences; present, imperfect, and future indicative; accusative and ablative with common prepositions (`in`, `ad`, `cum`, `ab`, `ex`); coordination with `et` or enclitic `-que`; **no** subordinate clauses (`quod`, `cum` temporal/causal, `ubi`, `quī`, etc.).
+- Intermediate: subordinate clauses, more cases/tenses (e.g. perfect), typical textbook constructions.
 - Advanced: period-style sentences, less common constructions, richer idiom.
 - Use Wheelock / Cambridge / Ecce Romani range vocabulary unless `vocabulary` or `notes` say otherwise.
 - **Dictionary Latin only.** Every Latin word in `sourceText` (Latin source) or `referenceTranslation` (English source) must be an attested inflected form of a Lewis & Short headword in this app's dictionary — correct case, number, gender, person, tense, and mood. Do not invent stems, endings, or lemmas that are not in the file (no made-up Neo-Latin or modern calques). Headwords that are in Lewis & Short, including medieval or later Latin entries, are allowed; prefer Wheelock / Cambridge / Ecce Romani range vocabulary for beginners over rare or modern-sounding words when either fits. When `context` is present on a generate request, follow it exactly.

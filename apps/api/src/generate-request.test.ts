@@ -28,6 +28,13 @@ describe("parseGenerateBody", () => {
     });
   });
 
+  it("accepts elementary difficulty", () => {
+    const parsed = parseGenerateBody({ direction: "en-la", difficulty: "elementary" });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.value.difficulty, "elementary");
+  });
+
   it("keeps a full generate request", () => {
     const parsed = parseGenerateBody({
       direction: "la-en",

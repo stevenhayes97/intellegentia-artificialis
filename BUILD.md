@@ -128,7 +128,7 @@ Request body from the UI:
 ```
 
 - `direction`: `en-la` or `la-en`
-- `difficulty`: `beginner` | `intermediate` | `advanced`
+- `difficulty`: `beginner` | `elementary` | `intermediate` | `advanced`
 
 Agent JSON response (API returns this to the UI):
 
@@ -204,7 +204,7 @@ Generate user prompt template:
 ```
 Create one practice item.
 direction: {en-la|la-en}
-difficulty: {beginner|intermediate|advanced}
+difficulty: {beginner|elementary|intermediate|advanced}
 
 Return JSON:
 {
@@ -224,7 +224,7 @@ Grade user prompt template:
 ```
 Grade this translation.
 direction: {en-la|la-en}
-difficulty: {beginner|intermediate|advanced}
+difficulty: {beginner|elementary|intermediate|advanced}
 sourceText: "..."
 referenceTranslation: "..."
 studentTranslation: "..."

@@ -29,9 +29,10 @@ import {
 } from "./magister-log.ts";
 import { mottoForGrade, type Motto } from "./phrases";
 import { logSentenceGenerateError, logSentenceGenerateInfo } from "./sentence-generate-log.ts";
+import { parseDifficulty } from "./validate.ts";
 
 export type Direction = "en-la" | "la-en";
-export type Difficulty = "beginner" | "intermediate" | "advanced";
+export type Difficulty = "beginner" | "elementary" | "intermediate" | "advanced";
 
 export type Sentence = {
   id: string;
@@ -491,11 +492,7 @@ export function generatePrompt(
 export function generateInputFromRequest(request: Record<string, unknown>): GenerateInput {
   const source = asString(request.sourceLanguage);
   const direction: Direction = source === "la" ? "la-en" : "en-la";
-  const difficultyRaw = asString(request.difficulty);
-  const difficulty: Difficulty =
-    difficultyRaw === "intermediate" || difficultyRaw === "advanced"
-      ? difficultyRaw
-      : "beginner";
+  const difficulty = parseDifficulty(asString(request.difficulty));
   const countRaw = Number(request.count);
   const count =
     Number.isInteger(countRaw) && countRaw >= 1 && countRaw <= 5 ? countRaw : undefined;
