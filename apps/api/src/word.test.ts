@@ -141,11 +141,19 @@ describe("dictionary word API", () => {
 
     const apto = await getWord(base, "apto");
     assert.equal(apto.word.conjugation, 1);
-    assert.equal(apto.table?.rows[0]?.cells[1], "āptabam");
+    // The long ā of āvi marks the perfect system, not the present: aptābam would be wrong.
+    assert.equal(apto.table?.rows[0]?.cells[1], "aptabam");
 
     const meditor = await getWord(base, "meditor");
     assert.equal(meditor.word.partOfSpeech, "verb");
-    assert.equal(meditor.table, null); // deponent: no table rather than a wrong one
+    // A deponent is passive in form with an active meaning, and has no passive voice of its own.
+    assert.equal(meditor.table?.kind, "conjugation");
+    assert.deepEqual(
+      meditor.table?.groups?.map((group) => group.label),
+      ["Indicative", "Subjunctive"],
+    );
+    assert.equal(meditor.table?.rows[0]?.cells[0], "meditor");
+    assert.equal(meditor.table?.rows[0]?.cells[3], "meditatus sum");
   });
 
   it("returns puer as a second-declension masculine noun that keeps its e", async () => {

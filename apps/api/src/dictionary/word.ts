@@ -8,17 +8,19 @@ import {
   type LatinLetterform,
 } from "./latin.ts";
 import { adjectiveDegreeTables } from "./adjective-degrees.ts";
+import { irregularVerb } from "./irregular-verbs.ts";
+import { pronounParadigm } from "./pronouns.ts";
 import { isAttestedDegreeForm } from "./degree-attestation.ts";
 import { displayMarkedParadigmTable, formatParadigmTable } from "./marked-latin.ts";
 import { paradigmTableFromEntry } from "./paradigm-lookup.ts";
 import { partOfSpeechLabel } from "./part-of-speech.ts";
 import { properNameKind, type ProperNameKind } from "./proper-name.ts";
 import {
-  classifyPart,
   conjugationTable,
   declensionTable,
   adjectivePrincipalClause,
   parseVerbHeader,
+  tableClass,
   type ParadigmTable,
   type WordClass,
 } from "./paradigm.ts";
@@ -150,7 +152,19 @@ export function loadWord(
   const entry = findEntry(rawKey.trim());
   if (!entry) return null;
 
-  const className = classifyPart(entry.part_of_speech);
+  const listedClass = tableClass(entry.part_of_speech, entry.main_notes, entry.entry_key);
+  // Irregular verbs are named by entry key; the converter filed some under another label (possum: "P. a.").
+  const irregular = irregularVerb(entry.entry_key, { isVerb: listedClass === "verb" });
+  const pronoun = irregular
+    ? null
+    : pronounParadigm({
+        key: entry.entry_key,
+        orthography: entry.title_orthography,
+        genitive: entry.title_genitive,
+        mainNotes: entry.main_notes,
+      });
+  // Pronouns and numerals are not nouns, verbs or adjectives, whatever label the dictionary gave them.
+  const className: WordClass = irregular ? "verb" : pronoun ? "other" : listedClass;
   const nameKind = properNameKind(entry.entry_key, className);
   const orthography = blankToNull(entry.title_orthography);
   const genitive = blankToNull(entry.title_genitive);
@@ -166,13 +180,17 @@ export function loadWord(
   const principalRaw =
     (className === "noun" || className === "adjective") && orthography && genitive
       ? `${orthography}, ${genitive}`
-      : className === "verb" && header
-        ? header.clause
-        : className === "adjective"
-          ? adjectivePrincipalClause(entry.main_notes, entry.entry_key, asInt(entry.declension))
-          : null;
+      : irregular
+        ? irregular.principal
+        : className === "verb" && header
+          ? header.clause
+          : className === "adjective"
+            ? adjectivePrincipalClause(entry.main_notes, entry.entry_key, asInt(entry.declension))
+            : null;
   const principal = principalRaw ? formatLatin(principalRaw, letterform) : null;
 
+  // Hand-marked tables (irregular verbs, pronouns, numerals) are shipped as written, not run through macron marking.
+  const curated: ParadigmTable | null = irregular?.table ?? pronoun?.table ?? null;
   let table =
     className === "verb"
       ? conjugationTable(header)
@@ -188,6 +206,21 @@ export function loadWord(
   if (!table && className === "noun") {
     table = paradigmTableFromEntry(entry);
   }
+  const shipped = curated
+    ? formatParadigmTable(curated, letterform)
+    : displayMarkedParadigmTable(
+        table,
+        {
+          className,
+          orthography,
+          genitive,
+          gender: blankToNull(entry.gender),
+          declension: asInt(entry.declension),
+          mainNotes: entry.main_notes,
+          key: entry.entry_key,
+        },
+        letterform,
+      );
 
   return {
     ok: true,
@@ -195,7 +228,9 @@ export function loadWord(
       key: entry.entry_key,
       headword: displayHeadword(entry.entry_key, orthography, letterform),
       principal,
-      partOfSpeech: partOfSpeechLabel(entry),
+      partOfSpeech: irregular
+        ? "verb"
+        : (pronoun?.partOfSpeech ?? (className === "verb" ? "verb" : partOfSpeechLabel(entry))),
       class: className,
       gender: blankToNull(entry.gender),
       declension: asInt(entry.declension),
@@ -204,19 +239,7 @@ export function loadWord(
       properNameKind: nameKind,
     },
     pronunciation: loadPronunciation(entry.entry_key, letterform),
-    table: displayMarkedParadigmTable(
-      table,
-      {
-        className,
-        orthography,
-        genitive,
-        gender: blankToNull(entry.gender),
-        declension: asInt(entry.declension),
-        mainNotes: entry.main_notes,
-        key: entry.entry_key,
-      },
-      letterform,
-    ),
+    table: shipped,
     degrees: adjectiveDegrees(entry, className, orthography, letterform),
     government,
     customDefinition: definitions.map((item) => ({ rank: item.rank, text: item.definition })),

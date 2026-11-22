@@ -103,8 +103,9 @@ describe("unit: generated declension and conjugation tables keep macrons", () =>
     assert.ok(marked);
     const perfect = marked.rows[0]?.cells[3];
     assert.equal(perfect, "āmavi");
+    // The perfect's long ā must not leak into the present system: amābō has a short first a.
     const future = marked.rows[0]?.cells[2];
-    assert.equal(future, "āmabo");
+    assert.equal(future, "amabo");
   });
 
   it("never removes macrons that the generator already encoded", () => {

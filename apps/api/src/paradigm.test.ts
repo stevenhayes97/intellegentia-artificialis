@@ -209,7 +209,12 @@ describe("parseVerbHeader with a parenthesis before the digit", () => {
   });
 
   it("does not read citation numbers after the principal parts", () => {
-    assert.equal(parseVerbHeader("porto, āvi, ātum (al. 4), root por-; v. Cic. Fam. 1, 2, 3", "porto"), null);
+    // The 4 and the 3 are a variant reading and a citation; the conjugation is 1, from -āvi.
+    const header = parseVerbHeader("porto, āvi, ātum (al. 4), root por-; v. Cic. Fam. 1, 2, 3", "porto");
+    assert.equal(header?.conjugation, 1);
+    assert.equal(header?.clause, "porto, āvi, ātum");
+    // No principal part says which conjugation it is, so nothing is read from the citation.
+    assert.equal(parseVerbHeader("zzo (al. 4), root zz-; v. Cic. Fam. 1, 2, 3", "zzo"), null);
   });
 });
 
