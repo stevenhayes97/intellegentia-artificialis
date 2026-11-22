@@ -18,7 +18,30 @@
 
   let { query }: { query: string } = $props();
 
+  let draft = $state(query);
+
+  $effect(() => {
+    draft = query;
+  });
+
   let trimmed = $derived(query.trim());
+
+  async function onSearch(event: SubmitEvent) {
+    event.preventDefault();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    const next = draft.trim();
+    if (next.length < 2) {
+      location.hash = `search/${encodeURIComponent(next)}`;
+      return;
+    }
+    try {
+      const result = await searchWords(next);
+      if (navigateIfSingleSearchMatch(result.matches)) return;
+    } catch {
+      /* fall through to results page */
+    }
+    location.hash = `search/${encodeURIComponent(next)}`;
+  }
   let matches = $state<WordMatch[] | null>(null);
   let error = $state("");
   let requestId = 0;
@@ -60,9 +83,21 @@
   <article class="card">
     <p class="where">Colosseum, Rome</p>
     <h1>Results</h1>
-    {#if trimmed}
-      <p class="lede">{trimmed}</p>
-    {/if}
+
+    <form class="lookup" onsubmit={onSearch}>
+      <label for="lookup-results">Look up a word</label>
+      <div class="search">
+        <input
+          id="lookup-results"
+          type="search"
+          bind:value={draft}
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Latin or English"
+        />
+        <button type="submit">Search</button>
+      </div>
+    </form>
 
     <div class="results" aria-live="polite">
       {#if trimmed.length < 2}
@@ -163,9 +198,9 @@
   }
 
   .where,
-  .lede,
   .empty,
-  .credit {
+  .credit,
+  label {
     color: var(--muted);
   }
 
@@ -177,23 +212,58 @@
     letter-spacing: 0.18em;
   }
 
-  .lede {
-    margin: 0.4rem 0 0;
-    text-align: center;
-    font-size: 1.15rem;
-    overflow-wrap: anywhere;
+  label {
+    display: block;
+    margin: 1rem 0 0.35rem;
+    font-size: 0.95rem;
   }
 
-  .lede::after {
-    content: "";
-    display: block;
-    width: 4rem;
-    margin: 1rem auto 0;
-    border-top: 1px solid var(--rule);
+  .search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  input,
+  button {
+    font: inherit;
+    height: 2.75rem;
+  }
+
+  input {
+    flex: 1 1 14rem;
+    min-width: 0;
+    padding: 0 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--ink);
+  }
+
+  input:focus-visible {
+    border-color: var(--accent);
+  }
+
+  button {
+    padding: 0 1.2rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fffdf8;
+    font-family: var(--display);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--accent-dark);
   }
 
   .results {
     margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
   }
 
   .table-wrap {
@@ -340,6 +410,8 @@
     color: inherit;
   }
 
+  input:focus-visible,
+  button:focus-visible,
   a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
