@@ -301,7 +301,7 @@ describe("generate and grade errors", () => {
     assert.equal(grade.verdict, "mostly_correct");
   });
 
-  it("sends the chosen grading style and defaults to literal", async () => {
+  it("sends the chosen grading style and defaults to loose", async () => {
     let body: unknown;
     globalThis.fetch = (async (url: string, init?: RequestInit) => {
       const path = String(url);
@@ -335,7 +335,7 @@ describe("generate and grade errors", () => {
       referenceTranslation: "The girl walks.",
       studentTranslation: "The girl walks.",
     });
-    assert.equal((body as { grading: string }).grading, "literal");
+    assert.equal((body as { grading: string }).grading, "loose");
   });
 
   it("rejects an unknown grading style before calling the tutor", async () => {

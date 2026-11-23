@@ -696,7 +696,7 @@ export async function gradeTranslation(
   },
   tutorSessionId?: string,
 ): Promise<GradeResult> {
-  const grading = input.grading ?? "literal";
+  const grading = input.grading ?? "loose";
   if (!GRADINGS.has(grading)) {
     throw new ApiError("grading must be literal or loose.");
   }
