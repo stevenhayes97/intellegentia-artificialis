@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  genderAgreementNote,
   genderDisplayLabel,
+  genderMetaLabel,
+  generalAgreementGender,
   isCommonGender,
 } from "./src/gender.ts";
 
@@ -23,30 +24,26 @@ describe("gender display", () => {
   });
 });
 
-describe("genderAgreementNote", () => {
-  it("states masculine general agreement for canis with felēs contrast", () => {
-    const note = genderAgreementNote("canis1", "Comm");
-    assert.ok(note);
-    assert.match(note, /canēs bonī/);
-    assert.match(note, /felēs bonae/);
-    assert.match(note, /masculine/);
+describe("generalAgreementGender", () => {
+  it("defaults common nouns to masculine", () => {
+    assert.equal(generalAgreementGender("miles", "Comm"), "masculine");
+    assert.equal(generalAgreementGender("judex", "Com.f"), "masculine");
   });
 
-  it("covers feles for general feminine agreement", () => {
-    const note = genderAgreementNote("feles", "F");
-    assert.ok(note);
-    assert.match(note, /felēs bonae/);
-    assert.match(note, /canēs bonī/);
+  it("uses a leading F and curated entries", () => {
+    assert.equal(generalAgreementGender("x", "F.comm"), "feminine");
+    assert.equal(generalAgreementGender("canis1", "Comm"), "masculine");
+  });
+});
+
+describe("genderMetaLabel", () => {
+  it("shows common nouns with their given gender", () => {
+    assert.equal(genderMetaLabel("miles", "Comm"), "common / masculine");
+    assert.equal(genderMetaLabel("x", "F.comm"), "common / feminine");
   });
 
-  it("gives a generic common-gender note with canis and felēs examples", () => {
-    const note = genderAgreementNote("civis", "Comm");
-    assert.ok(note);
-    assert.match(note, /canēs bonī/);
-    assert.match(note, /felēs bonae/);
-  });
-
-  it("returns null for ordinary masculine nouns", () => {
-    assert.equal(genderAgreementNote("puer", "M"), null);
+  it("leaves other genders as plain labels", () => {
+    assert.equal(genderMetaLabel("puer", "M"), "masculine");
+    assert.equal(genderMetaLabel("feles", "F"), "feminine");
   });
 });

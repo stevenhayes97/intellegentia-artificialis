@@ -16,7 +16,7 @@
   } from "./speech-type";
   import ParadigmTable from "./ParadigmTable.svelte";
   import PronunciationCadence from "./PronunciationCadence.svelte";
-  import { genderAgreementNote, genderDisplayLabel } from "./gender";
+  import { genderMetaLabel } from "./gender";
   import { prepositionSpellingGuide } from "./preposition-spelling";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
   import { wordGlossIconHtml } from "./word-gloss-icons";
@@ -66,16 +66,13 @@
     if (!page) return [];
     const parts: Array<{ label: string; numeral?: string }> = [];
     if (speech) parts.push({ label: speech });
-    if (page.word.gender) parts.push({ label: genderDisplayLabel(page.word.gender) });
+    if (page.word.gender) parts.push({ label: genderMetaLabel(page.word.key, page.word.gender) });
     if (declensionRoman) parts.push({ label: "declension", numeral: declensionRoman });
     if (conjugationRoman) parts.push({ label: "conjugation", numeral: conjugationRoman });
     return parts;
   });
   const principal = $derived(
     page?.word.principal ? principalWithoutConjugation(page.word.principal, conjugationRoman) : null,
-  );
-  const genderNote = $derived(
-    page ? genderAgreementNote(page.word.key, page.word.gender) : null,
   );
   const glossIcon = $derived(page ? wordGlossIconHtml(wordKey, page.word.gloss) : null);
   const prepositionSpelling = $derived(
@@ -148,9 +145,6 @@
         <p class="meta">
           {#each metaParts as part, index (part.label)}{#if index > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span class="numeral">{part.numeral}</span>{/if}{/each}
         </p>
-      {/if}
-      {#if genderNote}
-        <p class="gender-note">{genderNote}</p>
       {/if}
 
       {#if prepositionSpelling}
@@ -425,16 +419,6 @@
 
   .meta {
     font-size: 0.95rem;
-  }
-
-  .gender-note {
-    margin: 0.45rem 0 0;
-    max-width: 32rem;
-    margin-inline: auto;
-    font-size: 0.85rem;
-    line-height: 1.45;
-    text-align: center;
-    color: var(--muted);
   }
 
   .prep-spelling-intro,
