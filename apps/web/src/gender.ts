@@ -59,9 +59,3 @@ export function genderMetaLabel(entryKey: string, gender: string): string {
   if (label !== "common") return label;
   return `common / ${generalAgreementGender(entryKey, gender)}`;
 }
-
-/** Short agreement note for nouns that need one (felēs). Null otherwise. */
-export function genderAgreementNote(entryKey: string): string | null {
-  if (entryKey === "feles") return "Feminine even for a tomcat or cats in general: felēs bonae.";
-  return null;
-}

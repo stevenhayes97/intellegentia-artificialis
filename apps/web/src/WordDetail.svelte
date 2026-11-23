@@ -16,7 +16,7 @@
   } from "./speech-type";
   import ParadigmTable from "./ParadigmTable.svelte";
   import PronunciationCadence from "./PronunciationCadence.svelte";
-  import { genderAgreementNote, genderMetaLabel } from "./gender";
+  import { genderMetaLabel } from "./gender";
   import { prepositionSpellingGuide } from "./preposition-spelling";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
   import { wordGlossIconHtml } from "./word-gloss-icons";
@@ -72,9 +72,6 @@
   });
   const principal = $derived(
     page?.word.principal ? principalWithoutConjugation(page.word.principal, conjugationRoman) : null,
-  );
-  const genderNote = $derived(
-    page ? genderAgreementNote(page.word.key) : null,
   );
   const glossIcon = $derived(page ? wordGlossIconHtml(wordKey, page.word.gloss) : null);
   const prepositionSpelling = $derived(
@@ -136,9 +133,6 @@
         <p class="meta">
           {#each metaParts as part, index (part.label)}{#if index > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span class="numeral">{part.numeral}</span>{/if}{/each}
         </p>
-      {/if}
-      {#if genderNote}
-        <p class="gender-note">{genderNote}</p>
       {/if}
 
       {#if prepositionSpelling}
@@ -390,15 +384,6 @@
     font-size: 0.95rem;
   }
 
-  .gender-note {
-    margin: 0.45rem 0 0;
-    max-width: 32rem;
-    margin-inline: auto;
-    font-size: 0.85rem;
-    line-height: 1.45;
-    text-align: center;
-    color: var(--muted);
-  }
   .prep-spelling-intro,
   .prep-spelling-note {
     margin: 0 0 0.65rem;

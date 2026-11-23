@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  genderAgreementNote,
   genderDisplayLabel,
   genderMetaLabel,
   generalAgreementGender,
@@ -46,16 +45,5 @@ describe("genderMetaLabel", () => {
   it("leaves other genders as plain labels", () => {
     assert.equal(genderMetaLabel("puer", "M"), "masculine");
     assert.equal(genderMetaLabel("feles", "F"), "feminine");
-  });
-});
-
-describe("genderAgreementNote", () => {
-  it("keeps a short note for felēs", () => {
-    assert.match(genderAgreementNote("feles") ?? "", /felēs bonae/);
-  });
-
-  it("returns null for other nouns", () => {
-    assert.equal(genderAgreementNote("miles"), null);
-    assert.equal(genderAgreementNote("puer"), null);
   });
 });
