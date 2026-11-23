@@ -1,5 +1,3 @@
-import type { WordTable } from "./api";
-
 /** Lewis & Short gender codes as stored on dictionary entries. */
 export function genderDisplayLabel(gender: string): string {
   const trimmed = gender.trim();
@@ -51,59 +49,19 @@ export function generalAgreementGender(entryKey: string, gender: string): Agreem
   return head === "F" ? "feminine" : "masculine";
 }
 
-export type GenderAgreement =
-  | {
-      kind: "common";
-      /** Given gender: agreement when speaking of the kind in general. */
-      general: AgreementGender;
-      /** e.g. "mīlitēs bonī"; null when the paradigm has no plural. */
-      generalExample: string | null;
-      /** e.g. ["mīles bonus", "mīles bona"]; null without a nominative singular. */
-      specificExamples: [string, string] | null;
-    }
-  | { kind: "note"; text: string };
-
-function firstForm(cell: string | undefined): string | null {
-  const form = cell?.split(/\s*(?:,|\/|\bor\b)\s*/)[0]?.trim();
-  return form && form !== "—" && form !== "-" ? form : null;
-}
-
-function nominatives(table: WordTable | null): { singular: string | null; plural: string | null } {
-  if (!table || table.kind !== "declension") return { singular: null, plural: null };
-  const row = table.rows.find((r) => r.label === "Nominative");
-  if (!row) return { singular: null, plural: null };
-  const sgIndex = table.columns.indexOf("Singular") - 1;
-  const plIndex = table.columns.indexOf("Plural") - 1;
-  return {
-    singular: sgIndex >= 0 ? firstForm(row.cells[sgIndex]) : null,
-    plural: plIndex >= 0 ? firstForm(row.cells[plIndex]) : null,
-  };
-}
-
 /**
- * Agreement guidance shown under a noun's meta line. Common-gender nouns get the given
- * (general) gender plus examples built from the word's own forms; felēs gets a short note.
- * Returns null when there is nothing useful to say.
+ * Gender label for a word's meta line. Common nouns show their given gender too
+ * ("common / masculine"): that gender is used for the kind in general, the actual
+ * sex for a particular person or animal.
  */
-export function genderAgreement(
-  entryKey: string,
-  gender: string | null,
-  table: WordTable | null = null,
-): GenderAgreement | null {
-  if (entryKey === "feles") {
-    return {
-      kind: "note",
-      text: "Feminine even for a tomcat or cats in general: felēs bonae.",
-    };
-  }
-  if (!gender || !isCommonGender(gender)) return null;
+export function genderMetaLabel(entryKey: string, gender: string): string {
+  const label = genderDisplayLabel(gender);
+  if (label !== "common") return label;
+  return `common / ${generalAgreementGender(entryKey, gender)}`;
+}
 
-  const general = generalAgreementGender(entryKey, gender);
-  const { singular, plural } = nominatives(table);
-  return {
-    kind: "common",
-    general,
-    generalExample: plural ? `${plural} ${general === "masculine" ? "bonī" : "bonae"}` : null,
-    specificExamples: singular ? [`${singular} bonus`, `${singular} bona`] : null,
-  };
+/** Short agreement note for nouns that need one (felēs). Null otherwise. */
+export function genderAgreementNote(entryKey: string): string | null {
+  if (entryKey === "feles") return "Feminine even for a tomcat or cats in general: felēs bonae.";
+  return null;
 }

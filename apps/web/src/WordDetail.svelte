@@ -16,7 +16,7 @@
   } from "./speech-type";
   import ParadigmTable from "./ParadigmTable.svelte";
   import PronunciationCadence from "./PronunciationCadence.svelte";
-  import { genderAgreement, genderDisplayLabel } from "./gender";
+  import { genderAgreementNote, genderMetaLabel } from "./gender";
   import { prepositionSpellingGuide } from "./preposition-spelling";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
   import { wordGlossIconHtml } from "./word-gloss-icons";
@@ -65,7 +65,7 @@
     if (!page) return [];
     const parts: Array<{ label: string; numeral?: string }> = [];
     if (speech) parts.push({ label: speech });
-    if (page.word.gender) parts.push({ label: genderDisplayLabel(page.word.gender) });
+    if (page.word.gender) parts.push({ label: genderMetaLabel(page.word.key, page.word.gender) });
     if (declensionRoman) parts.push({ label: "declension", numeral: declensionRoman });
     if (conjugationRoman) parts.push({ label: "conjugation", numeral: conjugationRoman });
     return parts;
@@ -74,7 +74,7 @@
     page?.word.principal ? principalWithoutConjugation(page.word.principal, conjugationRoman) : null,
   );
   const genderNote = $derived(
-    page ? genderAgreement(page.word.key, page.word.gender, page.table) : null,
+    page ? genderAgreementNote(page.word.key) : null,
   );
   const glossIcon = $derived(page ? wordGlossIconHtml(wordKey, page.word.gloss) : null);
   const prepositionSpelling = $derived(
@@ -137,23 +137,8 @@
           {#each metaParts as part, index (part.label)}{#if index > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span class="numeral">{part.numeral}</span>{/if}{/each}
         </p>
       {/if}
-      {#if genderNote?.kind === "common"}
-        <dl class="gender-note">
-          <div>
-            <dt>In general</dt>
-            <dd>
-              {genderNote.general}{#if genderNote.generalExample}{" · "}<span lang="la">{genderNote.generalExample}</span>{/if}
-            </dd>
-          </div>
-          <div>
-            <dt>A particular one</dt>
-            <dd>
-              its actual sex{#if genderNote.specificExamples}{" · "}<span lang="la">{genderNote.specificExamples[0]}</span>{" / "}<span lang="la">{genderNote.specificExamples[1]}</span>{/if}
-            </dd>
-          </div>
-        </dl>
-      {:else if genderNote}
-        <p class="gender-note">{genderNote.text}</p>
+      {#if genderNote}
+        <p class="gender-note">{genderNote}</p>
       {/if}
 
       {#if prepositionSpelling}
@@ -414,36 +399,6 @@
     text-align: center;
     color: var(--muted);
   }
-
-  dl.gender-note {
-    display: grid;
-    gap: 0.15rem;
-  }
-
-  dl.gender-note div {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: baseline;
-    gap: 0 0.5rem;
-  }
-
-  dl.gender-note dt {
-    font-family: var(--display);
-    font-size: 0.66rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  dl.gender-note dd {
-    margin: 0;
-  }
-
-  dl.gender-note [lang="la"] {
-    font-style: italic;
-    color: var(--ink, inherit);
-  }
-
   .prep-spelling-intro,
   .prep-spelling-note {
     margin: 0 0 0.65rem;

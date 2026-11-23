@@ -1,24 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { WordTable } from "./src/api.ts";
 import {
-  genderAgreement,
+  genderAgreementNote,
   genderDisplayLabel,
+  genderMetaLabel,
   generalAgreementGender,
   isCommonGender,
 } from "./src/gender.ts";
-
-function nounTable(singular: string, plural: string): WordTable {
-  return {
-    kind: "declension",
-    columns: ["Case", "Singular", "Plural"],
-    rows: [{ label: "Nominative", cells: [singular, plural] }],
-    groups: [],
-    imperative: null,
-    forms: [],
-    note: null,
-  };
-}
 
 describe("gender display", () => {
   it("labels canonical and variant common-gender codes", () => {
@@ -49,42 +37,25 @@ describe("generalAgreementGender", () => {
   });
 });
 
-describe("genderAgreement", () => {
-  it("gives general and particular agreement from the word's own forms", () => {
-    const note = genderAgreement("miles", "Comm", nounTable("mīles", "mīlitēs"));
-    assert.deepEqual(note, {
-      kind: "common",
-      general: "masculine",
-      generalExample: "mīlitēs bonī",
-      specificExamples: ["mīles bonus", "mīles bona"],
-    });
+describe("genderMetaLabel", () => {
+  it("shows common nouns with their given gender", () => {
+    assert.equal(genderMetaLabel("miles", "Comm"), "common / masculine");
+    assert.equal(genderMetaLabel("x", "F.comm"), "common / feminine");
   });
 
-  it("covers canis with masculine general agreement", () => {
-    const note = genderAgreement("canis1", "Comm", nounTable("canis", "canēs"));
-    assert.equal(note?.kind, "common");
-    if (note?.kind !== "common") return;
-    assert.equal(note.generalExample, "canēs bonī");
+  it("leaves other genders as plain labels", () => {
+    assert.equal(genderMetaLabel("puer", "M"), "masculine");
+    assert.equal(genderMetaLabel("feles", "F"), "feminine");
   });
+});
 
-  it("omits examples without a paradigm", () => {
-    const note = genderAgreement("civis", "Comm");
-    assert.deepEqual(note, {
-      kind: "common",
-      general: "masculine",
-      generalExample: null,
-      specificExamples: null,
-    });
-  });
-
+describe("genderAgreementNote", () => {
   it("keeps a short note for felēs", () => {
-    const note = genderAgreement("feles", "F");
-    assert.equal(note?.kind, "note");
-    if (note?.kind !== "note") return;
-    assert.match(note.text, /felēs bonae/);
+    assert.match(genderAgreementNote("feles") ?? "", /felēs bonae/);
   });
 
-  it("returns null for ordinary masculine nouns", () => {
-    assert.equal(genderAgreement("puer", "M"), null);
+  it("returns null for other nouns", () => {
+    assert.equal(genderAgreementNote("miles"), null);
+    assert.equal(genderAgreementNote("puer"), null);
   });
 });
