@@ -1,3 +1,5 @@
+import type { WordTable } from "./api";
+
 /** Lewis & Short gender codes as stored on dictionary entries. */
 export function genderDisplayLabel(gender: string): string {
   const trimmed = gender.trim();
@@ -26,43 +28,82 @@ export function isCommonGender(gender: string): boolean {
   return /\.comm\b/.test(lower) || lower.endsWith(".comm");
 }
 
-/** Default adjective agreement for general statements (sex unspecified), when curated. */
-export const GENERAL_REFERENCE_AGREEMENT: Readonly<Record<string, "masculine" | "feminine">> = {
+type AgreementGender = "masculine" | "feminine";
+
+/**
+ * Curated gender for general statements (the kind as a whole, sex unspecified) where it
+ * differs from the masculine default or the dictionary code is misleading.
+ */
+export const GENERAL_REFERENCE_AGREEMENT: Readonly<Record<string, AgreementGender>> = {
   canis1: "masculine",
 };
 
-const CANIS_FELES_COMPARISON =
-  "Canis is common gender and usually takes masculine agreement for dogs in general (canēs bonī). Felēs is feminine, so general statements about cats use the feminine (felēs bonae).";
+/**
+ * The noun's given gender for general statements. Curated entries win; then a leading
+ * M/F in the code ("M.comm", "F.comm"); otherwise masculine, the Latin default for
+ * common nouns used generically. Trailing letters ("Comm.f") are not trusted: the import
+ * appended every m./f. it found in the article.
+ */
+export function generalAgreementGender(entryKey: string, gender: string): AgreementGender {
+  const curated = GENERAL_REFERENCE_AGREEMENT[entryKey];
+  if (curated) return curated;
+  const head = gender.trim()[0]?.toUpperCase();
+  return head === "F" ? "feminine" : "masculine";
+}
+
+export type GenderAgreement =
+  | {
+      kind: "common";
+      /** Given gender: agreement when speaking of the kind in general. */
+      general: AgreementGender;
+      /** e.g. "mīlitēs bonī"; null when the paradigm has no plural. */
+      generalExample: string | null;
+      /** e.g. ["mīles bonus", "mīles bona"]; null without a nominative singular. */
+      specificExamples: [string, string] | null;
+    }
+  | { kind: "note"; text: string };
+
+function firstForm(cell: string | undefined): string | null {
+  const form = cell?.split(/\s*(?:,|\/|\bor\b)\s*/)[0]?.trim();
+  return form && form !== "—" && form !== "-" ? form : null;
+}
+
+function nominatives(table: WordTable | null): { singular: string | null; plural: string | null } {
+  if (!table || table.kind !== "declension") return { singular: null, plural: null };
+  const row = table.rows.find((r) => r.label === "Nominative");
+  if (!row) return { singular: null, plural: null };
+  const sgIndex = table.columns.indexOf("Singular") - 1;
+  const plIndex = table.columns.indexOf("Plural") - 1;
+  return {
+    singular: sgIndex >= 0 ? firstForm(row.cells[sgIndex]) : null,
+    plural: plIndex >= 0 ? firstForm(row.cells[plIndex]) : null,
+  };
+}
 
 /**
- * Pedagogical note for agreement in general statements (not a particular named animal).
- * Returns null when we have nothing useful to say for this entry.
+ * Agreement guidance shown under a noun's meta line. Common-gender nouns get the given
+ * (general) gender plus examples built from the word's own forms; felēs gets a short note.
+ * Returns null when there is nothing useful to say.
  */
-export function genderAgreementNote(entryKey: string, gender: string | null): string | null {
+export function genderAgreement(
+  entryKey: string,
+  gender: string | null,
+  table: WordTable | null = null,
+): GenderAgreement | null {
   if (entryKey === "feles") {
-    return (
-      "Felēs is feminine; general statements about cats—even without a particular cat—use feminine agreement (felēs bonae). " +
-      CANIS_FELES_COMPARISON
-    );
+    return {
+      kind: "note",
+      text: "Feminine even for a tomcat or cats in general: felēs bonae.",
+    };
   }
+  if (!gender || !isCommonGender(gender)) return null;
 
-  const general = GENERAL_REFERENCE_AGREEMENT[entryKey];
-  if (general && gender && isCommonGender(gender)) {
-    const generalLabel = general === "masculine" ? "masculine" : "feminine";
-    return (
-      `Common gender: one animal may be masculine or feminine (canis bonus or canis bona). ` +
-      `For dogs in general—not a particular dog—agreement is usually ${generalLabel} (canēs bonī). ` +
-      `Felēs is feminine for cats in general (felēs bonae).`
-    );
-  }
-
-  if (gender && isCommonGender(gender)) {
-    return (
-      "Common gender: the noun may be masculine or feminine for a particular person or animal. " +
-      "When you mean the kind in general or sex is unspecified, agreement depends on the word—for example, " +
-      CANIS_FELES_COMPARISON.toLowerCase()
-    );
-  }
-
-  return null;
+  const general = generalAgreementGender(entryKey, gender);
+  const { singular, plural } = nominatives(table);
+  return {
+    kind: "common",
+    general,
+    generalExample: plural ? `${plural} ${general === "masculine" ? "bonī" : "bonae"}` : null,
+    specificExamples: singular ? [`${singular} bonus`, `${singular} bona`] : null,
+  };
 }
