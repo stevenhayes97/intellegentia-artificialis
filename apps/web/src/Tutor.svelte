@@ -70,9 +70,9 @@
     loose: "Natural wording. A near-synonym or a fitting sense of a broad word can be fully correct.",
   };
 
-  let sourceLanguage = $state<"en" | "la">("la");
+  let sourceLanguage = $state<"en" | "la">("en");
   let difficulty = $state<Difficulty>("beginner");
-  let grading = $state<Grading>("literal");
+  let grading = $state<Grading>("loose");
   let theme = $state("");
   let sentenceCount = $state<number | null>(3);
   let vocabulary = $state("");
@@ -465,12 +465,12 @@
       <legend>Grading</legend>
       <div class="radios">
         <label>
-          <input type="radio" name="grading" value="literal" bind:group={grading} />
-          Strict
-        </label>
-        <label>
           <input type="radio" name="grading" value="loose" bind:group={grading} />
           Lenient
+        </label>
+        <label>
+          <input type="radio" name="grading" value="literal" bind:group={grading} />
+          Strict
         </label>
       </div>
       <p class="hint" id="grading-hint">{GRADING_HINT[grading]}</p>
