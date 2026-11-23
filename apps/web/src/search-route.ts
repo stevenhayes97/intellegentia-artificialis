@@ -1,3 +1,5 @@
+import { clearSearchReturn } from "./search-return.ts";
+
 /** When full search returns one row, skip the results table and open word detail. */
 export function hashForSingleSearchMatch(matches: readonly { key: string }[]): string | null {
   if (matches.length !== 1) return null;
@@ -11,6 +13,7 @@ export function replaceLocationHash(hash: string): void {
 export function navigateIfSingleSearchMatch(matches: readonly { key: string }[]): boolean {
   const hash = hashForSingleSearchMatch(matches);
   if (!hash) return false;
+  clearSearchReturn();
   replaceLocationHash(hash);
   return true;
 }

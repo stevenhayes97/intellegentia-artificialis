@@ -20,6 +20,7 @@
   import { prepositionSpellingGuide } from "./preposition-spelling";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
   import { wordGlossIconHtml } from "./word-gloss-icons";
+  import { readSearchReturn, searchReturnHash } from "./search-return";
 
   let { wordKey }: { wordKey: string } = $props();
 
@@ -97,6 +98,14 @@
     accusative: "acc.",
     ablative: "abl.",
   };
+
+  const searchReturn = $derived(searchReturnHash());
+  const searchReturnLabel = $derived.by(() => {
+    const query = readSearchReturn();
+    if (query == null) return null;
+    const trimmed = query.trim();
+    return trimmed ? `Back to search for “${trimmed}”` : "Back to search";
+  });
 </script>
 
 {#snippet senseList(nodes: SenseNode[])}
@@ -113,6 +122,9 @@
 {/snippet}
 
 <main class="detail">
+  {#if searchReturn && searchReturnLabel}
+    <a class="back-search" href={searchReturn} aria-label={searchReturnLabel}>← Back to search</a>
+  {/if}
   <img
     class="ground"
     src={forum}
@@ -331,6 +343,31 @@
     position: relative;
     min-height: calc(100vh - 3.25rem);
     padding: 2.5rem 1.25rem 3rem;
+  }
+
+  .back-search {
+    position: absolute;
+    z-index: 2;
+    top: 1rem;
+    left: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--sheet);
+    box-shadow: var(--shadow);
+    font-family: var(--display);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--accent);
+  }
+
+  .back-search:hover {
+    color: var(--ink);
+    border-color: var(--rule);
   }
 
   .ground {
