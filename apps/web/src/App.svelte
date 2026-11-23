@@ -9,6 +9,7 @@
   import SearchResults from "./SearchResults.svelte";
   import Tutor from "./Tutor.svelte";
   import WordDetail from "./WordDetail.svelte";
+  import { clearSearchReturn, consumeSearchReturnPending } from "./search-return";
 
   type Screen =
     | "home"
@@ -44,6 +45,7 @@
   }
 
   const initialRoute = readRoute();
+  if (initialRoute.screen === "word") clearSearchReturn();
   let screen = $state<Screen>(initialRoute.screen);
   let searchQuery = $state(initialRoute.query);
 
@@ -67,6 +69,11 @@
 
   function onHashChange() {
     const route = readRoute();
+    if (route.screen === "word") {
+      if (!consumeSearchReturnPending()) clearSearchReturn();
+    } else {
+      clearSearchReturn();
+    }
     screen = route.screen;
     searchQuery = route.query;
     showTop();

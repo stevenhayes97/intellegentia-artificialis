@@ -14,6 +14,7 @@
   import colosseum from "./assets/colosseum-rome.jpg";
   import { searchWords, type WordMatch } from "./api";
   import { navigateIfSingleSearchMatch } from "./search-route";
+  import { markSearchReturn } from "./search-return";
   import { formatSpeechType } from "./speech-type";
 
   let { query }: { query: string } = $props();
@@ -123,7 +124,12 @@
               {#each matches as match (match.key)}
                 <tr>
                   <td>
-                    <a class="lemma" lang="la" href="#word/{encodeURIComponent(match.key)}">{match.headword}</a>
+                    <a
+                      class="lemma"
+                      lang="la"
+                      href="#word/{encodeURIComponent(match.key)}"
+                      onclick={() => markSearchReturn(trimmed)}
+                    >{match.headword}</a>
                     {#if match.properNameKind === "proper_noun"}
                       <abbr class="proper-mark" title="Proper noun">pn</abbr>
                     {:else if match.properNameKind === "proper_adjective"}
