@@ -248,26 +248,85 @@ export function latinContextLemmas(referenceLatin: string | undefined): Set<stri
   return lemmas;
 }
 
+const GLOSS_CANDIDATE_SELECT = `
+  SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
+         e.declension, e.gender, e.main_notes, g.definition AS gloss,
+         d.rank AS def_rank, d.definition
+  FROM curated_definitions d
+  JOIN entries e ON e.entry_key = d.entry_key
+  LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
+`;
+
+function glossRowKey(row: GlossCandidateRow): string {
+  return `${row.entry_key}\0${row.def_rank}`;
+}
+
+function mergeGlossCandidates(
+  into: Map<string, GlossCandidateRow>,
+  rows: GlossCandidateRow[],
+): void {
+  for (const row of rows) into.set(glossRowKey(row), row);
+}
+
+/**
+ * High-quality gloss hits first: exact rank-1 and leading-sense equals are not crowded out
+ * by arbitrary LIKE '%eat%' rows under LIMIT.
+ */
 function fetchGlossCandidates(phrases: readonly string[]): GlossCandidateRow[] {
-  const patterns = [...new Set(phrases.map(likeContains))];
-  if (patterns.length === 0) return [];
+  const folded = [...new Set(phrases.map((p) => foldEnglish(p)).filter(Boolean))];
+  if (folded.length === 0) return [];
 
-  const exactPatterns = phrases.map((p) => foldEnglish(p));
-  const whereParts = patterns.map(() => "UPPER(d.definition) LIKE UPPER(?) ESCAPE '\\'");
-  const exactParts = exactPatterns.map(() => "(d.rank = 1 AND LOWER(TRIM(d.definition)) = ?)");
+  const byRow = new Map<string, GlossCandidateRow>();
 
-  const sql = `
-    SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
-           e.declension, e.gender, e.main_notes, g.definition AS gloss,
-           d.rank AS def_rank, d.definition
-    FROM curated_definitions d
-    JOIN entries e ON e.entry_key = d.entry_key
-    LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
-    WHERE ${whereParts.join(" OR ")} OR ${exactParts.join(" OR ")}
-    LIMIT ${CANDIDATE_LIMIT}
-  `;
-  const params = [...patterns, ...exactPatterns];
-  return dictionaryDb.prepare(sql).all(...params) as GlossCandidateRow[];
+  const exactPlaceholders = folded.map(() => "?").join(", ");
+  mergeGlossCandidates(
+    byRow,
+    dictionaryDb
+      .prepare(
+        `${GLOSS_CANDIDATE_SELECT}
+         WHERE d.rank = 1 AND LOWER(TRIM(d.definition)) IN (${exactPlaceholders})`,
+      )
+      .all(...folded) as GlossCandidateRow[],
+  );
+
+  const leadingPlaceholders = folded.map(() => "?").join(", ");
+  mergeGlossCandidates(
+    byRow,
+    dictionaryDb
+      .prepare(
+        `${GLOSS_CANDIDATE_SELECT}
+         WHERE d.rank = 1 AND LOWER(TRIM(
+           CASE
+             WHEN INSTR(d.definition, ',') > 0
+               THEN SUBSTR(d.definition, 1, INSTR(d.definition, ',') - 1)
+             WHEN INSTR(d.definition, ';') > 0
+               THEN SUBSTR(d.definition, 1, INSTR(d.definition, ';') - 1)
+             ELSE d.definition
+           END
+         )) IN (${leadingPlaceholders})`,
+      )
+      .all(...folded) as GlossCandidateRow[],
+  );
+
+  const remaining = CANDIDATE_LIMIT - byRow.size;
+  if (remaining > 0) {
+    const patterns = [...new Set(phrases.map(likeContains))];
+    if (patterns.length > 0) {
+      const whereParts = patterns.map(() => "UPPER(d.definition) LIKE UPPER(?) ESCAPE '\\'");
+      mergeGlossCandidates(
+        byRow,
+        dictionaryDb
+          .prepare(
+            `${GLOSS_CANDIDATE_SELECT}
+             WHERE ${whereParts.join(" OR ")}
+             LIMIT ${remaining}`,
+          )
+          .all(...patterns) as GlossCandidateRow[],
+      );
+    }
+  }
+
+  return [...byRow.values()];
 }
 
 type EntryRow = GlossCandidateRow;
@@ -307,6 +366,8 @@ export type EnglishGlossSearchOptions = {
 export type EnglishGlossSearchResult = {
   phrase: string;
   stopword: boolean;
+  /** Lowest (best) gloss tier among returned matches; null when there are no matches. */
+  bestTier: number | null;
   matches: WordSuggestion[];
 };
 
@@ -317,10 +378,10 @@ export function searchEnglishGlosses(
   const letterform = options.letterform ?? DEFAULT_LATIN_LETTERFORM;
   const limit = options.limit ?? SUGGESTION_LIMIT;
   const phrase = englishPhrase(rawQuery);
-  if (!phrase) return { phrase: "", stopword: false, matches: [] };
+  if (!phrase) return { phrase: "", stopword: false, bestTier: null, matches: [] };
 
   if (isEnglishStopword(phrase)) {
-    return { phrase, stopword: true, matches: [] };
+    return { phrase, stopword: true, bestTier: null, matches: [] };
   }
 
   const variants = englishQueryVariants(phrase);
@@ -351,9 +412,13 @@ export function searchEnglishGlosses(
     return compareKeys(left[0], right[0]);
   });
 
-  const matches = applyPrimaryGlosses(
-    ranked.slice(0, limit).map(([, item]) => toMatch(item.row, letterform)),
-  );
+  const scored = ranked.slice(0, limit);
+  const matches = applyPrimaryGlosses(scored.map(([, item]) => toMatch(item.row, letterform)));
 
-  return { phrase, stopword: false, matches };
+  const bestTier =
+    scored.length === 0
+      ? null
+      : scored.reduce((best, [, item]) => Math.min(best, item.score.tier), scored[0][1].score.tier);
+
+  return { phrase, stopword: false, bestTier, matches };
 }
