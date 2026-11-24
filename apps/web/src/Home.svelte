@@ -137,7 +137,14 @@
       <h2>Word of the day</h2>
       {#if noun}
         <p class="line">
-          <span lang="la">{noun.nominative} / {noun.genitive}</span><span class="declension numeral" aria-label={DECLENSIONS[noun.declension]}> · {formatDeclensionLabel(noun.declension)}</span>
+          <span lang="la"
+            >{noun.nominative},
+            {#if noun.genitiveStem && noun.genitiveEnding}
+              <strong class="daily-stem">{noun.genitiveStem}</strong>{noun.genitiveEnding}
+            {:else}
+              {noun.genitive}
+            {/if}</span
+          ><span class="declension numeral" aria-label={DECLENSIONS[noun.declension]}> · {formatDeclensionLabel(noun.declension)}</span>
         </p>
         <p class="gloss">{noun.definition}</p>
       {:else if problem}
@@ -217,6 +224,10 @@
     max-width: 40rem;
     margin: 0 auto;
     padding: 1.35rem 1.25rem 0;
+  }
+
+  .daily-stem {
+    font-weight: 650;
   }
 
   .where,

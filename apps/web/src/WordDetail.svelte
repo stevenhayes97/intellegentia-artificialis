@@ -11,9 +11,9 @@
   import {
     formatConjugationRoman,
     formatDeclensionRoman,
-    principalWithoutConjugation,
     speechLabel,
   } from "./speech-type";
+  import PrincipalLine from "./PrincipalLine.svelte";
   import ParadigmTable from "./ParadigmTable.svelte";
   import PronunciationCadence from "./PronunciationCadence.svelte";
   import { genderMetaLabel } from "./gender";
@@ -71,9 +71,6 @@
     if (conjugationRoman) parts.push({ label: "conjugation", numeral: conjugationRoman });
     return parts;
   });
-  const principal = $derived(
-    page?.word.principal ? principalWithoutConjugation(page.word.principal, conjugationRoman) : null,
-  );
   const glossIcon = $derived(page ? wordGlossIconHtml(wordKey, page.word.gloss) : null);
   const prepositionSpelling = $derived(
     page ? prepositionSpellingGuide(page.word.key) : null,
@@ -138,8 +135,12 @@
       <p class="note">{error}</p>
     {:else if page}
       <h1 lang="la">{page.word.headword}</h1>
-      {#if principal}
-        <p class="principal" lang="la">{principal}</p>
+      {#if page.word.principal}
+        <PrincipalLine
+          principal={page.word.principal}
+          highlight={page.word.principalHighlight}
+          conjugationRoman={conjugationRoman}
+        />
       {/if}
       {#if metaParts.length > 0}
         <p class="meta">
@@ -410,9 +411,13 @@
     letter-spacing: 0.05em;
   }
 
-  .principal,
   .meta,
   .def {
+    margin: 0.15rem 0 0;
+    text-align: center;
+  }
+
+  :global(.principal) {
     margin: 0.15rem 0 0;
     text-align: center;
   }

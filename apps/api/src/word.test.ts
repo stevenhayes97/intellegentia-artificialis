@@ -28,7 +28,8 @@ describe("dictionary word API", () => {
     const body = await getWord(base, "puella");
     assert.equal(body.word.key, "puella");
     assert.equal(body.word.headword, "pŭella");
-    assert.equal(body.word.principal, "pŭella, ae");
+    assert.equal(body.word.principal, "pŭella, pŭellae");
+    assert.deepEqual(body.word.principalHighlight, { genitiveStem: "pŭell", genitiveEnding: "ae" });
     assert.equal(body.word.class, "noun");
     assert.equal(body.word.gloss, "girl");
     assert.equal(body.word.declension, 1);
@@ -162,7 +163,8 @@ describe("dictionary word API", () => {
     assert.equal(body.word.class, "noun");
     assert.equal(body.word.partOfSpeech, "noun");
     assert.equal(body.word.headword, "pŭer");
-    assert.equal(body.word.principal, "pŭer, ĕri");
+    assert.equal(body.word.principal, "pŭer, pŭĕri");
+    assert.deepEqual(body.word.principalHighlight, { genitiveStem: "pŭĕr", genitiveEnding: "i" });
     assert.equal(body.word.gender, "M");
     assert.equal(body.word.declension, 2);
     assert.equal(body.word.gloss, "boy");
@@ -178,7 +180,8 @@ describe("dictionary word API", () => {
   it("returns nouns the converter had filed under other parts of speech", async () => {
     const magister = await getWord(base, "magister");
     assert.equal(magister.word.class, "noun");
-    assert.equal(magister.word.principal, "măgister, tri");
+    assert.equal(magister.word.principal, "măgister, măgistri");
+    assert.deepEqual(magister.word.principalHighlight, { genitiveStem: "măgistr", genitiveEnding: "i" });
     assert.equal(magister.word.declension, 2);
     const genitive = magister.table?.rows.find((row) => row.label === "Genitive");
     assert.deepEqual(genitive?.cells, ["magistri", "magistrorum"]);
@@ -192,12 +195,14 @@ describe("dictionary word API", () => {
     assert.equal(roma.word.class, "noun");
     assert.equal(roma.word.partOfSpeech, "noun");
     assert.equal(roma.word.properNameKind, "proper_noun");
-    assert.equal(roma.word.principal, "Rōma, ae");
+    assert.equal(roma.word.principal, "Rōma, Rōmae");
+    assert.deepEqual(roma.word.principalHighlight, { genitiveStem: "Rōm", genitiveEnding: "ae" });
     assert.equal(roma.word.gender, "F");
 
     const rex = await getWord(base, "rex1");
     assert.equal(rex.word.class, "noun");
     assert.equal(rex.word.principal, "rex, rēgis");
+    assert.deepEqual(rex.word.principalHighlight, { genitiveStem: "rēg", genitiveEnding: "is" });
     assert.equal(rex.word.declension, 3);
 
     const vir = await getWord(base, "vir");

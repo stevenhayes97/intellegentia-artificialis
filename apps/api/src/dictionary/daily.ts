@@ -6,12 +6,15 @@ import {
   lemmaFromKey,
   type LatinLetterform,
 } from "./latin.ts";
+import { nounPrincipalHighlight } from "./noun-principal.ts";
 
 export type Declension = "I" | "II" | "III" | "IV" | "V";
 
 export type DailyNoun = {
   nominative: string;
   genitive: string;
+  genitiveStem: string | null;
+  genitiveEnding: string | null;
   declension: Declension;
   definition: string;
 };
@@ -207,9 +210,22 @@ export function wordOfTheDay(
 }
 
 function toDailyNounDisplay(entry: DailyNounEntry, letterform: LatinLetterform): DailyNoun {
+  const declensionNumber =
+    entry.declension === "I"
+      ? 1
+      : entry.declension === "II"
+        ? 2
+        : entry.declension === "III"
+          ? 3
+          : entry.declension === "IV"
+            ? 4
+            : 5;
+  const highlight = nounPrincipalHighlight(entry.nominative, entry.genitive, declensionNumber, null);
   return {
     nominative: formatLatin(entry.nominative, letterform),
     genitive: formatLatin(entry.genitive, letterform),
+    genitiveStem: highlight ? formatLatin(highlight.genitiveStem, letterform) : null,
+    genitiveEnding: highlight ? formatLatin(highlight.genitiveEnding, letterform) : null,
     declension: entry.declension,
     definition: entry.definition,
   };

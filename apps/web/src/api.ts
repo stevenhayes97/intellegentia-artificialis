@@ -649,9 +649,13 @@ function readDailyNoun(value: unknown): DailyNoun | null {
   if (!DECLENSION_NAMES.has(declension as Declension)) {
     return null;
   }
+  const genitiveStem = typeof value.genitiveStem === "string" ? value.genitiveStem : null;
+  const genitiveEnding = typeof value.genitiveEnding === "string" ? value.genitiveEnding : null;
   return {
     nominative: value.nominative,
     genitive: value.genitive,
+    genitiveStem,
+    genitiveEnding,
     declension: declension as Declension,
     definition: value.definition,
   };
@@ -854,11 +858,17 @@ export type VerbGovernment = {
   note: string | null;
 };
 
+export type NounPrincipalHighlight = {
+  genitiveStem: string;
+  genitiveEnding: string;
+};
+
 export type WordPage = {
   word: {
     key: string;
     headword: string;
     principal: string | null;
+    principalHighlight: NounPrincipalHighlight | null;
     partOfSpeech: string | null;
     class: WordClass;
     gender: string | null;
@@ -1034,6 +1044,12 @@ function readMatch(value: unknown): WordMatch[] {
   }];
 }
 
+function readPrincipalHighlight(value: unknown): NounPrincipalHighlight | null {
+  if (!isRecord(value)) return null;
+  if (typeof value.genitiveStem !== "string" || typeof value.genitiveEnding !== "string") return null;
+  return { genitiveStem: value.genitiveStem, genitiveEnding: value.genitiveEnding };
+}
+
 function readWordPage(value: unknown): WordPage | null {
   if (!isRecord(value) || !isRecord(value.word)) return null;
   const word = value.word;
@@ -1044,6 +1060,7 @@ function readWordPage(value: unknown): WordPage | null {
       key: word.key,
       headword: word.headword,
       principal: typeof word.principal === "string" ? word.principal : null,
+      principalHighlight: readPrincipalHighlight(word.principalHighlight),
       partOfSpeech: typeof word.partOfSpeech === "string" ? word.partOfSpeech : null,
       class: word.class as WordClass,
       gender: typeof word.gender === "string" ? word.gender : null,

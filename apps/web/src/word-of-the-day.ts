@@ -11,6 +11,8 @@ export type Declension = keyof typeof DECLENSIONS;
 export type DailyNoun = {
   nominative: string;
   genitive: string;
+  genitiveStem: string | null;
+  genitiveEnding: string | null;
   declension: Declension;
   definition: string;
 };
