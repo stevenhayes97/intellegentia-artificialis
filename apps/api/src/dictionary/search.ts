@@ -9,7 +9,11 @@ import {
 } from "./latin.ts";
 import { classifyPart } from "./paradigm.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
-import { englishPhrase, searchEnglishGlosses } from "./english-gloss.ts";
+import {
+  englishPhrase,
+  GLOSS_TIER_LEADING,
+  searchEnglishGlosses,
+} from "./english-gloss.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import { partOfSpeechLabel } from "./part-of-speech.ts";
 import { properNameKind } from "./proper-name.ts";
@@ -164,20 +168,30 @@ export function searchForms(
 
   if (!form) return { ok: true, query: "", matches: [] };
 
+  const phrase = englishPhrase(rawQuery);
+  const english =
+    phrase.length > 0
+      ? searchEnglishGlosses(rawQuery, {
+          letterform,
+          contextLatin: options.contextLatin,
+        })
+      : null;
+  const preferEnglish =
+    english?.bestTier !== null &&
+    english?.bestTier !== undefined &&
+    english.bestTier <= GLOSS_TIER_LEADING;
+
   const found = new Map<string, RankedMatch>();
   for (const match of findInflectedFormMatches(form, letterform)) {
+    if (preferEnglish && lemmaFromKey(match.key) !== form) continue;
     found.set(match.key, { rank: FORM_RANK, match });
   }
 
-  const phrase = englishPhrase(rawQuery);
-  if (phrase) {
-    const { matches: englishMatches } = searchEnglishGlosses(rawQuery, {
-      letterform,
-      contextLatin: options.contextLatin,
-    });
-    let glossRank = 10;
-    for (const match of englishMatches) {
-      if (found.has(match.key)) continue;
+  if (english && !english.stopword) {
+    let glossRank = preferEnglish ? FORM_RANK : 10;
+    for (const match of english.matches) {
+      const existing = found.get(match.key);
+      if (existing && existing.rank <= glossRank) continue;
       found.set(match.key, { rank: glossRank, match });
       glossRank += 1;
     }

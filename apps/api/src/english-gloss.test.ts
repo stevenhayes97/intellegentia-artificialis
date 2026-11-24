@@ -86,4 +86,12 @@ describe("searchEnglishGlosses", () => {
     assert.equal(withContext[0], "puella");
     assert.ok(plain.indexOf("puella") >= 0);
   });
+
+  it("finds eat verbs ahead of substring noise", () => {
+    const keys = searchEnglishGlosses("eat").matches.map((match) => match.key);
+    assert.ok(keys.includes("edo1"));
+    assert.ok(keys.includes("vescor"));
+    assert.ok(keys.indexOf("edo1") < keys.indexOf("ambedo"));
+    assert.equal(searchEnglishGlosses("eat").bestTier, GLOSS_TIER_EXACT);
+  });
 });
