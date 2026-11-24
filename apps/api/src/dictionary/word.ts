@@ -29,6 +29,7 @@ import {
   lewisShortVerbGovernment,
   type VerbGovernment,
 } from "./verb-government.ts";
+import { formatNounPrincipal, type NounPrincipalHighlight } from "./noun-principal.ts";
 
 export type SenseNode = {
   path: string;
@@ -53,6 +54,8 @@ export type WordDetail = {
     key: string;
     headword: string;
     principal: string | null;
+    /** Genitive principal part split for display (noun stem bold, case ending plain). */
+    principalHighlight: NounPrincipalHighlight | null;
     partOfSpeech: string | null;
     class: WordClass;
     gender: string | null;
@@ -234,8 +237,12 @@ export function loadWord(
     curatedVerbGovernment(entry.entry_key, letterform) ??
     (className === "verb" ? lewisShortVerbGovernment(senseRows.map((row) => row.sense_text)) : null);
 
+  const nounPrincipal =
+    className === "noun" && orthography && genitive
+      ? formatNounPrincipal(orthography, genitive, asInt(entry.declension), blankToNull(entry.gender), letterform)
+      : null;
   const principalRaw =
-    (className === "noun" || className === "adjective") && orthography && genitive
+    className === "adjective" && orthography && genitive
       ? `${orthography}, ${genitive}`
       : irregular
         ? irregular.principal
@@ -244,7 +251,9 @@ export function loadWord(
           : className === "adjective"
             ? adjectivePrincipalClause(entry.main_notes, entry.entry_key, asInt(entry.declension))
             : null;
-  const principal = principalRaw ? formatLatin(principalRaw, letterform) : null;
+  const principal =
+    nounPrincipal?.principal ?? (principalRaw ? formatLatin(principalRaw, letterform) : null);
+  const principalHighlight = nounPrincipal?.highlight ?? null;
 
   const shipped = curated
     ? formatParadigmTable(curated, letterform)
@@ -268,6 +277,7 @@ export function loadWord(
       key: entry.entry_key,
       headword: displayHeadword(entry.entry_key, orthography, letterform),
       principal,
+      principalHighlight,
       partOfSpeech: irregular
         ? "verb"
         : (pronoun?.partOfSpeech ?? (className === "verb" ? "verb" : partOfSpeechLabel(entry))),
