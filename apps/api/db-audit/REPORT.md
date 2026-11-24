@@ -24,7 +24,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P2 | Labelled rows whose header contradicts the label (adjective/verb header under another label) | 7 / 51,601 (0.0%) |
 | P2 | Adjectives stored as nouns (title_genitive is `a, um`) | 0 / 25,189 (0.0%) |
 | P2 | Nouns with no genitive | 123 / 25,189 (0.5%) |
-| P2 | Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`) | 1,180 / 25,189 (4.7%) |
+| P2 | Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`) | 1,179 / 25,189 (4.7%) |
 | P2 | Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`) | 647 / 25,189 (2.6%) |
 | P2 | Entries with no senses at all (definition only in main_notes) | 6,708 / 51,601 (13.0%) |
 | P2 | Embedded headwords with no entry of their own | 0 / 101,570 (0.0%) |
@@ -254,9 +254,9 @@ _none_
 | aithales | ăīthăles | (evergreen) |
 | Alba Aemilus | Alba Aemilus |  |
 
-**P2 · Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`):** 1,180 of 25,189 (4.7%)
+**P2 · Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`):** 1,179 of 25,189 (4.7%)
 
-85 distinct non-canonical values. Every "m./f./n." found anywhere in the article was appended, so `acer1` (maple, neuter) is `N.f`. Code reads only the first letter, which is usually right; `Com`/`Comm` variants are inconsistent spellings of common gender.
+84 distinct non-canonical values. Every "m./f./n." found anywhere in the article was appended, so `acer1` (maple, neuter) is `N.f`. Code reads only the first letter, which is usually right; `Com`/`Comm` variants are inconsistent spellings of common gender.
 
 | gender | rows |
 | --- | --- |

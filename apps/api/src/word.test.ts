@@ -229,6 +229,17 @@ describe("dictionary word API", () => {
     assert.equal(felix.word.declension, 3);
   });
 
+  it("returns a second-declension neuter table for balneum", async () => {
+    const body = await getWord(base, "balneum");
+    assert.equal(body.word.class, "noun");
+    assert.equal(body.word.declension, 2);
+    assert.equal(body.word.gender, "N");
+    assert.equal(body.word.principal, "balnĕum, balnĕi");
+    assert.equal(body.table?.kind, "declension");
+    assert.deepEqual(body.table?.rows.find((row) => row.label === "Nominative")?.cells, ["balneum", "balnea"]);
+    assert.deepEqual(body.table?.rows.find((row) => row.label === "Genitive")?.cells, ["balneī", "balneōrum"]);
+  });
+
   it("returns a third-declension neuter table for corpus and iter", async () => {
     for (const key of ["corpus", "iter"] as const) {
       const body = await getWord(base, key);
