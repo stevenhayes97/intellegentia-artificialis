@@ -240,6 +240,18 @@ describe("dictionary word API", () => {
     assert.deepEqual(body.table?.rows.find((row) => row.label === "Genitive")?.cells, ["balneī", "balneōrum"]);
   });
 
+  it("returns sagittarius as a second-declension masculine noun", async () => {
+    const body = await getWord(base, "sagittarius");
+    assert.equal(body.word.class, "noun");
+    assert.equal(body.word.declension, 2);
+    assert.equal(body.word.gender, "M");
+    assert.equal(body.table?.kind, "declension");
+    assert.deepEqual(body.table?.rows.find((row) => row.label === "Nominative")?.cells, [
+      "sagittārius",
+      "sagittāriī",
+    ]);
+  });
+
   it("returns a third-declension neuter table for corpus and iter", async () => {
     for (const key of ["corpus", "iter"] as const) {
       const body = await getWord(base, key);
