@@ -394,6 +394,11 @@ function headwordFor(row) {
   const tidy = (text) => (key.includes(" ") ? text : text.replace(/\s+/g, ""));
   const ortho = row.title_orthography?.trim();
   if (ortho && fold(ortho) === target) return { text: tidy(ortho), source: "title_orthography" };
+  // Keys the converter cut at "ĭn -aequābĭlis" (in4, per2, umi) name only the prefix;
+  // the headword is the whole compound, without its division hyphen.
+  if (ortho && /-/.test(ortho) && fold(ortho.split("-")[0]) === target) {
+    return { text: ortho.replace(/[\s-]+/g, ""), source: "title_orthography" };
+  }
   // The shortest prefix of main_notes that spells the key. Glosses often run the
   // headword into the definition ("ĭnermatarmis spoliat"), so it need not end at a space.
   const lead = (row.main_notes ?? "").trim().normalize("NFD");

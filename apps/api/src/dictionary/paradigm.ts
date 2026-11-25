@@ -102,7 +102,8 @@ export function tableClass(partOfSpeech: string | null, mainNotes: string | null
   // The converter put the label of a derived word first ("P. a.v. dep.": nascor); a verb label
   // further on plus a header that reads as principal parts means the headword is the verb.
   if (VERB_LABEL.test(label) && parseVerbHeader(mainNotes, key)) return "verb";
-  if (/^p\.\s*a\./i.test(label) && parseAdjectiveHeader(mainNotes, key)) return "adjective";
+  // praeditus ("prae-dĭtus, a, um, Part.") is labelled "participle" rather than "P. a.".
+  if (/^(?:p\.\s*a\.|participle$)/i.test(label) && parseAdjectiveHeader(mainNotes, key)) return "adjective";
   return listed;
 }
 
@@ -116,6 +117,73 @@ const VERB_LABEL = /\bv\.\s*(?:a|n|dep|freq|inch|impers)\b/i;
 const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
   loquor: "lŏquor, lŏcūtus, 3",
   utor: "ūtor, ūsus, 3",
+  // Curated verbs whose header the converter cut inside a parenthesis or wrote with
+  // alternates the parser cannot follow ("surgo and surrĭgo (subr-): surrexi and …").
+  abicio: "ab-ĭcĭo, jēci, jectum, 3",
+  anclo: "anclo, āre, 1",
+  annuntio: "an-nuntĭo, āvi, ātum, 1",
+  appello1: "ap-pello, pŭli, pulsum, 3",
+  apprehendo: "ap-prĕhendo, di, sum, 3",
+  averto: "ā-verto, ti, sum, 3",
+  boo: "bŏo, āre, 1",
+  calo1: "călo, āvi, ātum, 1",
+  canesco: "cānesco, nŭi, 3",
+  circumicio: "circum-ĭcĭo, jēci, jectum, 3",
+  comparco: "com-parco, parsi, 3",
+  conitor: "cō-nītor, nīsus, 3",
+  decurro: "dē-curro, curri, cursum, 3",
+  defraudo: "dē-fraudo, āvi, ātum, 1",
+  deliquo: "dē-lĭquo, āre, 1",
+  deprehendo: "dē-prĕhendo, di, sum, 3",
+  designo: "dē-signo, āvi, ātum, 1",
+  deverto: "dē-verto, ti, sum, 3",
+  dido1: "dī-do, dĭdi, dĭtum, 3",
+  dinosco: "dī-nosco, ĕre, 3",
+  dirigo: "dī-rĭgo, rexi, rectum, 3",
+  dispando: "dis-pando, pansum, 3",
+  dissipo: "dis-sĭpo, āvi, ātum, 1",
+  elicio: "ē-lĭcĭo, lĭcŭi, lĭcĭtum, 3",
+  eneco: "ē-nĕco, cŭi, ctum, 1",
+  erodo: "ē-rōdo, si, sum, 3",
+  evello: "ē-vello, velli, vulsum, 3",
+  exdorsuo: "ex-dorsŭo, āre, 1",
+  exsilio: "ex-sĭlĭo, ŭi, 4",
+  exsorbeo: "ex-sorbĕo, ŭi, 2",
+  illucesco: "il-lūcesco, luxi, 3",
+  inalbo: "ĭn-albo, āre, 1",
+  incurro: "in-curro, curri, cursum, 3",
+  infelicito: "infēlīcĭto, āre, 1",
+  insuo: "in-sŭo, ŭi, ūtum, 3",
+  interjacio: "inter-jăcĭo, jēci, jectum, 3",
+  ligurio: "lĭgūrĭo, īvi, ītum, 4",
+  lucesco: "lūcesco, luxi, 3",
+  maledico: "mălĕ-dīco, xi, ctum, 3",
+  nubilo: "nūbĭlo, āre, 1",
+  oboedio: "ŏb-oedĭo, īvi, ītum, 4",
+  offoco: "offōco, āre, 1",
+  ostendo: "ostendo, di, sum, 3",
+  pando2: "pando, pandi, passum, 3",
+  parco: "parco, pĕperci, parsum, 3",
+  pejero: "pējĕro, āvi, ātum, 1",
+  perpluo: "per-plŭo, ĕre, 3",
+  petesso: "pĕtesso, ĕre, 3",
+  polleo: "pollĕo, ēre, 2",
+  praesento: "praesento, āre, 1",
+  prehendo: "prĕhendo, di, sum, 3",
+  punio: "pūnĭo, īvi, ītum, 4",
+  renideo: "rĕ-nīdĕo, ēre, 2",
+  retundo: "rĕ-tundo, tŭdi, tūsum, 3",
+  reverto: "rĕ-verto, ti, sum, 3",
+  semustulo: "sēmustŭlo, āre, 1",
+  suboleo: "sŭb-ŏlĕo, ēre, 2",
+  surgo: "surgo, surrexi, surrectum, 3",
+  tergeo: "tergĕo, si, sum, 2",
+  trado: "trādo, dĭdi, dĭtum, 3",
+  traicio: "trā-ĭcĭo, jēci, jectum, 3",
+  transilio: "trans-ĭlĭo, ŭi, 4",
+  venumdo: "vēnum-do, dĕdi, dătum, 1",
+  vestigo: "vestīgo, āvi, ātum, 1",
+  vilico1: "vīlĭco, āre, 1",
 };
 
 /** `…, 1, v. n.`: the label right after the digit says the verb is intransitive. */
@@ -182,7 +250,8 @@ export function parseVerbHeader(notes: string | null, key: string): VerbHeader |
  * -eo. `looseEnd` is one past the infinitive's last letter in `head`.
  */
 function infinitiveConjugation(head: string, lemma: string): { conjugation: number; looseEnd: number } | null {
-  const part = String.raw`[^,.;:()\[\]]{1,30}`;
+  // "esurio, no perf., itum, ire": "no perf." / "no sup." may stand among the parts.
+  const part = String.raw`(?:\s*no\s+(?:perf|sup)\.(?:\s+n?or\s+sup\.)?|[^,.;:()\[\]]{1,30})`;
   const match = new RegExp(
     String.raw`^${escapeRegExp(lemma)}\s*(?:,${part}){0,3}?,\s*[a-z]{0,12}?([aei])re(?=\s*(?:,|$))`,
   ).exec(head);
@@ -627,6 +696,9 @@ export function resolveAdjectivePattern(
   if (word.endsWith("er") && (declension === null || declension === 1 || declension === 2)) {
     return { masculine, pattern: "aum", keepsE: keepsE(word) };
   }
+  if (word.endsWith("ur") && (declension === null || declension === 1 || declension === 2)) {
+    return { masculine, pattern: "aum", keepsE: true };
+  }
   if (word.endsWith("is") && (declension === null || declension === 3)) {
     return { masculine, pattern: "three-e" };
   }
@@ -660,10 +732,11 @@ function masculineFromOrthography(orthography: string | null, lemma: string): st
  * (ūnīus, ūnī; nullīus, nullī). Keyed by entry, since tōtus "whole" (totus1)
  * folds to the same spelling as the regular tŏtus "so many" (totus2).
  */
-export const PRONOMINAL_ADJECTIVES = new Set(["unus", "nullus", "ullus", "solus1", "totus1", "alter", "neuter"]);
+export const PRONOMINAL_ADJECTIVES = new Set(["unus", "nullus", "nonnullus", "ullus", "solus1", "totus1", "alter", "neuter"]);
 
 function aumAdjectiveTable(masculine: string, key = "", keepE?: boolean): ParadigmTable | null {
-  const word = foldLatin(masculine);
+  // Compound-division hyphens (prae-dĭtus, non-nullus) are not part of the forms.
+  const word = foldLatin(masculine.replace(/-/g, ""));
   if (!/^[a-z]+$/.test(word)) return null;
 
   if (word.endsWith("us")) {
@@ -688,8 +761,9 @@ function aumAdjectiveTable(masculine: string, key = "", keepE?: boolean): Paradi
     );
   }
 
-  if (word.endsWith("er") || word.endsWith("ir")) {
-    const stem = word.endsWith("ir") || (keepE ?? keepsE(word)) ? word : `${word.slice(0, -2)}r`;
+  // satur, sătŭra, sătŭrum keeps the u like miser keeps the e.
+  if (word.endsWith("er") || word.endsWith("ir") || word.endsWith("ur")) {
+    const stem = !word.endsWith("er") || (keepE ?? keepsE(word)) ? word : `${word.slice(0, -2)}r`;
     // alter, neuter: pronominal genitive -īus and dative -ī in every gender.
     if (PRONOMINAL_ADJECTIVES.has(key)) {
       return declineAdjectiveGenders(
@@ -715,7 +789,7 @@ function aumAdjectiveTable(masculine: string, key = "", keepE?: boolean): Paradi
 }
 
 function threeEAdjectiveTable(masculine: string): ParadigmTable | null {
-  const word = foldLatin(masculine);
+  const word = foldLatin(masculine.replace(/-/g, ""));
   if (!word.endsWith("is") || !/^[a-z]+$/.test(word)) return null;
 
   const stem = word.slice(0, -2);
@@ -755,7 +829,8 @@ function declineAdjectiveGenders(
 }
 
 export function conjugationTable(header: VerbHeader | null): ParadigmTable | null {
-  if (!header || header.presentHasAlternate) return null;
+  // "tento or tempto": the table is built for the first spelling, which is the entry's lemma.
+  if (!header) return null;
   const { lemma, conjugation } = header;
   // sum, eo, fero, … are built by irregular-verbs.ts; volo "to fly" (1) is regular.
   if (IRREGULARS.has(lemma) && conjugation !== 1) return null;
@@ -1171,7 +1246,8 @@ export function principalStems(
   const result: PrincipalStems = { perfect: null, supine: null, supineFutureOnly: false };
   const clause = foldLatin(header.clause.replace(/\([^()]*\)/g, "")).toLowerCase();
   const pieces = clause.split(",").map((piece) => piece.trim());
-  const first = pieces[0]?.replace(/\s+/g, "") ?? "";
+  // "ex-istĭmo or existŭmo": the stems follow the first spelling, the entry's own lemma.
+  const first = pieces[0]?.split(/\s+(?:or|and)\s+/)[0]?.replace(/\s+/g, "") ?? "";
   if (first.replace(/-/g, "") !== header.lemma) return result;
 
   const hyphen = first.lastIndexOf("-");

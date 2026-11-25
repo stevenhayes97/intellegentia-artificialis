@@ -147,7 +147,9 @@ export function expandGenitive(nominative: string, genitive: string): string | n
   if (!/^[a-z]+$/.test(nomFold) || !/^[a-z]+$/.test(genFold)) return null;
   if (PLURAL_ENDINGS.has(genFold)) return null;
 
-  const head = nomFold.slice(0, Math.min(2, nomFold.length));
+  // A full genitive repeats the start of the nominative (cordis for cor). For a two-letter
+  // nominative only the first letter carries over (ōs, ōris; ās, assis).
+  const head = nomFold.slice(0, nomFold.length <= 2 ? 1 : 2);
   if (!BARE_ENDINGS.has(genFold) && genFold.startsWith(head) && genFold.length >= nomFold.length) {
     return gen;
   }
@@ -155,6 +157,10 @@ export function expandGenitive(nominative: string, genitive: string): string | n
   let result: string | null = null;
   if ((genFold === "i" || genFold === "ii") && (nomFold.endsWith("er") || nomFold.endsWith("ir"))) {
     result = nom + gen;
+  } else if (genFold === "is" && /[bpm]s$/.test(nomFold)) {
+    // plebs, is; urbs, is; hiems, is: the genitive replaces only the final s.
+    const stem = dropFinalBases(nom, 1);
+    result = stem == null ? null : stem + gen;
   } else if (genFold === "us" && nomFold.endsWith("us")) {
     const stem = dropFinalBases(nom, 2);
     result = stem == null ? null : stem + gen;

@@ -132,7 +132,9 @@ export function paradigmTableFromEntry(row: {
 
 function textbookNoun(row: EntryRow): ParadigmTable | null {
   const nominative = (row.title_orthography?.trim() || lemmaFromKey(row.entry_key)).replace(/-/g, "");
-  const ending = row.title_genitive?.trim() ?? "";
+  // Lewis & Short lists alternate genitives ("ūs and i" on domus, "ŏris or ĭnis" on femur);
+  // the first is the one the stored declension follows.
+  const ending = (row.title_genitive?.trim() ?? "").split(/,?\s+(?:and|or)\s+/)[0]?.trim() ?? "";
   if (!nominative || !ending) return null;
 
   const plural = pluraleTantum(nominative, ending);

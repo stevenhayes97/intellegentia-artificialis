@@ -157,8 +157,8 @@ function collectReferences(input: ParadigmMarkInput): string[] {
   const refs: string[] = [];
   const nominative = input.orthography?.trim().replace(/-/g, "") ?? "";
   if (nominative) refs.push(nominative);
-  if (nominative && input.genitive?.trim()) {
-    const genitive = expandGenitive(nominative, input.genitive.trim());
+  if (nominative && firstGenitive(input.genitive)) {
+    const genitive = expandGenitive(nominative, firstGenitive(input.genitive));
     if (genitive) refs.push(genitive);
   }
   if (input.className === "adjective" && input.mainNotes && input.key) {
@@ -182,6 +182,11 @@ type DeclensionPattern =
   | { layout: "plural-only"; plural: string[] }
   | { layout: "adjective"; columns: string[][] };
 
+/** The first of Lewis & Short's alternate genitives ("ūs and i" on pinus, "ŏris or ĭnis" on femur). */
+function firstGenitive(genitive: string | null | undefined): string {
+  return (genitive?.trim() ?? "").split(/,?\s+(?:and|or)\s+/)[0]?.trim() ?? "";
+}
+
 function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPattern | null {
   if (input.className === "adjective") {
     return buildMarkedAdjectivePattern(input);
@@ -189,7 +194,7 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
   if (input.className !== "noun") return null;
 
   const nominative = input.orthography?.trim().replace(/-/g, "") ?? "";
-  const ending = input.genitive?.trim() ?? "";
+  const ending = firstGenitive(input.genitive);
   if (!nominative || !ending) return null;
 
   const plural = pluraleTantum(nominative, ending);
@@ -337,7 +342,8 @@ function buildMarkedAdjectivePattern(input: ParadigmMarkInput): DeclensionPatter
   // acer, acris, acre has the -er shape of a second-declension adjective but declines in the third.
   if (resolved.pattern === "aum" && input.declension === 3) return null;
 
-  const masculine = resolved.masculine;
+  // Compound-division hyphens (at-tractus, prae-dĭtus) are not part of the forms.
+  const masculine = resolved.masculine.replace(/-/g, "");
   const word = foldLatin(masculine);
   if (!/^[a-z]+$/.test(word)) return null;
 
@@ -368,8 +374,9 @@ function buildMarkedAdjectivePattern(input: ParadigmMarkInput): DeclensionPatter
         join(["a", "ōrum", "īs", "a", "īs", "a"]),
       );
     }
-    if (word.endsWith("er") || word.endsWith("ir")) {
-      const keepE = word.endsWith("ir") || (resolved.keepsE ?? keepsE(word));
+    // satur, sătŭra, sătŭrum keeps its u like miser keeps its e.
+    if (word.endsWith("er") || word.endsWith("ir") || word.endsWith("ur")) {
+      const keepE = !word.endsWith("er") || (resolved.keepsE ?? keepsE(word));
       const stemMarked = keepE ? masculine : (dropMarkedSuffix(masculine, "er") ?? "") + "r";
       if (PRONOMINAL_ADJECTIVES.has(input.key ?? "")) {
         return adjectivePattern(
