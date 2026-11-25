@@ -9,6 +9,7 @@ import {
 } from "./latin.ts";
 import { adjectiveDegreeTables } from "./adjective-degrees.ts";
 import { irregularVerb } from "./irregular-verbs.ts";
+import { irregularNounTable } from "./irregular-nouns.ts";
 import { pronounParadigm } from "./pronouns.ts";
 import { isAttestedDegreeForm } from "./degree-attestation.ts";
 import { displayMarkedParadigmTable, formatParadigmTable } from "./marked-latin.ts";
@@ -167,7 +168,8 @@ function entryParadigm(entry: EntryRow) {
   const genitive = blankToNull(entry.title_genitive);
   const header = className === "verb" ? parseVerbHeader(entry.main_notes, entry.entry_key) : null;
   // Hand-marked tables (irregular verbs, pronouns, numerals) are shipped as written, not run through macron marking.
-  const curated: ParadigmTable | null = irregular?.table ?? pronoun?.table ?? null;
+  const curated: ParadigmTable | null =
+    irregular?.table ?? pronoun?.table ?? (className === "noun" ? irregularNounTable(entry.entry_key) : null);
   let table =
     className === "verb"
       ? conjugationTable(header)

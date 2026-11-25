@@ -6,7 +6,7 @@ import { after, before, describe, it } from "node:test";
 import { createApp } from "./app.ts";
 import { searchForms, suggestWithForms } from "./dictionary/search.ts";
 import { SUGGESTION_LIMIT, type SuggestionList } from "./dictionary/suggest.ts";
-import type { SenseNode, WordDetail } from "./dictionary/word.ts";
+import { loadWord, type SenseNode, type WordDetail } from "./dictionary/word.ts";
 
 describe("dictionary word API", () => {
   let server: Server;
@@ -250,6 +250,58 @@ describe("dictionary word API", () => {
       "sagittārius",
       "sagittāriī",
     ]);
+  });
+
+  it("returns substantives Lewis & Short files under adjective headers as nouns", () => {
+    // nuntĭus, a, um / accŏla, ae: the learner gloss is the noun (messenger, neighbour).
+    for (const [key, nominative, declension] of [
+      ["nuntius", ["nuntius", "nuntiī"], 2],
+      ["philosophus", ["philosophus", "philosophī"], 2],
+      ["accola", ["accola", "accolae"], 1],
+    ] as const) {
+      const body = loadWord(key)!;
+      assert.equal(body.word.class, "noun", key);
+      assert.equal(body.word.declension, declension, key);
+      assert.deepEqual(body.table?.rows.find((row) => row.label === "Nominative")?.cells, nominative, key);
+    }
+  });
+
+  it("builds noun tables the converter's header text used to block", () => {
+    const genitive = (key: string) =>
+      (loadWord(key)!).table?.rows.find((row) => row.label === "Genitive")?.cells;
+    // plaustrum had "ae, F.n"; os had a genitive the expander could not join; pinus lists "ūs and i".
+    assert.deepEqual(genitive("plaustrum"), ["plaustrī", "plaustrōrum"]);
+    assert.deepEqual(genitive("os1"), ["ōris", "ōrum"]);
+    assert.deepEqual(genitive("pinus"), ["pīnūs", "pīnuum"]);
+    assert.deepEqual(genitive("domus"), ["domūs", "domuum, domōrum"]);
+    assert.deepEqual(genitive("sacramentum"), ["sacrāmentī", "sacrāmentōrum"]);
+  });
+
+  it("builds conjugation tables for verbs whose header was cut or has an alternate present", () => {
+    // cibo: "cĭbo, no" + sense 1 "Perf., ātum, 1"; carpo: "3cf."; existimo: "ex-istĭmo or existŭmo".
+    for (const [key, perfect] of [
+      ["cibo", null],
+      ["carpo", "carpsi"],
+      ["existimo", "existimavi"],
+      ["surgo", "surrexi"],
+    ] as const) {
+      const body = loadWord(key)!;
+      assert.equal(body.table?.kind, "conjugation", key);
+      if (perfect) assert.ok(body.table?.rows[0]?.cells.includes(perfect), `${key}: ${body.table?.rows[0]?.cells.join(" ")}`);
+    }
+    assert.ok(loadWord("cibo")?.lewisShort[0]?.text.startsWith("cibus, to give food"));
+  });
+
+  it("declines hyphenated participles and -ur adjectives", () => {
+    for (const [key, nominative] of [
+      ["praeditus", "praeditus"],
+      ["nonnullus", "nonnullus"],
+      ["satur", "satur"],
+    ] as const) {
+      const body = loadWord(key)!;
+      assert.equal(body.word.class, "adjective", key);
+      assert.equal(body.table?.rows.find((row) => row.label === "Nominative")?.cells[0], nominative, key);
+    }
   });
 
   it("returns a third-declension neuter table for corpus and iter", async () => {

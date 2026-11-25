@@ -1,6 +1,7 @@
 import { adjectiveDegreeTables } from "./adjective-degrees.ts";
 import { isAttestedDegreeForm } from "./degree-attestation.ts";
 import { irregularVerb } from "./irregular-verbs.ts";
+import { irregularNounTable } from "./irregular-nouns.ts";
 import { formatLatin } from "./latin.ts";
 import { formatParadigmTable, markParadigmTable, type ParadigmMarkInput } from "./marked-latin.ts";
 import { paradigmTableFromEntry } from "./paradigm-lookup.ts";
@@ -136,6 +137,7 @@ export function unmarkedParadigmTableFromEntry(entry: DictionaryEntryRow): Parad
   // Irregular verbs ship hand-marked tables that skip generation and marking.
   if (irregularVerb(entry.entry_key, { isVerb: input.className === "verb" })) return null;
   if (pronounParadigm({ key: entry.entry_key, orthography: entry.title_orthography, genitive: entry.title_genitive, mainNotes: entry.main_notes })) return null;
+  if (input.className === "noun" && irregularNounTable(entry.entry_key)) return null;
   if (input.className === "verb") {
     return conjugationTable(parseVerbHeader(entry.main_notes, entry.entry_key));
   }

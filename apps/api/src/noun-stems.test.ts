@@ -133,7 +133,7 @@ describe("noun tables", () => {
     // Columns: M. sg., F. sg., N. sg., M. pl., F. pl., N. pl.
     assert.equal(column("medius1", 3)[2], "mediīs");
     assert.equal(column("medius1", 4)[4], "mediīs");
-    assert.equal(column("nuntius", 5)[2], "nuntiīs");
+    assert.equal(column("egregius", 5)[2], "ēgregiīs");
     assert.equal(column("bonus", 3)[2], "bonīs");
     assert.equal(column("unus", 0)[1], "ūnīus");
   });

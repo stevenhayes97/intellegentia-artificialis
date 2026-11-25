@@ -1,0 +1,57 @@
+# Noun headword fields for curated learner entries (fix 0027). Columns:
+# entry_key, title_orthography, title_genitive, gender, declension (empty = NULL).
+# Read by hand from each Lewis & Short header. Rows under another label are
+# relabelled noun: Lewis & Short files these substantives under an adjective
+# header (nuntĭus, a, um), but the learner gloss is the noun ("messenger"), so the
+# word page showed "adjective · declension I/II" next to a noun meaning.
+entry_key	title_orthography	title_genitive	gender	declension
+nuntius	nuntĭus	ii	M	2
+philosophus	phĭlŏsŏphus	i	M	2
+grammaticus1	grammătĭcus	i	M	2
+comoedus	cōmoedus	i	M	2
+notarius	nŏtārĭus	ii	M	2
+signifer	signĭfer	fĕri	M	2
+armiger	armĭger	gĕri	M	2
+praeses	praeses	ĭdis	Comm	3
+essedarius	essĕdārĭus	ii	M	2
+bestiarius	bestĭārĭus	ii	M	2
+cetarius	cētārĭus	ii	M	2
+columbarius	cŏlumbārĭus	ii	M	2
+columnarius	cŏlumnārĭus	ii	M	2
+hortulanus	hortŭlānus	i	M	2
+juvenculus	jŭvencŭlus	i	M	2
+mensarius	mensārĭus	ii	M	2
+munerarius	mūnĕrārĭus	ii	M	2
+navicularius	nāvĭcŭlārĭus	ii	M	2
+nummularius	nummŭlārĭus	ii	M	2
+operarius	ŏpĕrārĭus	ii	M	2
+ostiarius2	ostĭārĭus	ii	M	2
+pullarius	pullārĭus	ii	M	2
+scutarius	scūtārĭus	ii	M	2
+stabularius	stăbŭlārĭus	ii	M	2
+tabularius1	tăbŭlārĭus	ii	M	2
+trigarius	trīgārĭus	ii	M	2
+trimetros	trĭmĕtrŏs	i	M	2
+# First-declension common nouns filed as adjectives (header "accŏla, ae").
+accola	accŏla	ae	Comm	1
+caelicola	caelĭcŏla	ae	Comm	1
+vernula	vernŭla	ae	Comm	1
+lamina	lāmĭna	ae	F	1
+# Nouns already labelled noun whose fields the converter garbled: text from the
+# article in the headword or genitive ("collēgĭum, COLLEGIVS", "i, o, um",
+# "ae, and"), or a wrong genitive and gender ("plaustrum, ae, F.n").
+collegium	collēgĭum	ii	N	2
+filum	fīlum	i	N	2
+tabum	tābum	i	N	2
+delphinus	delphīnus	i	M	2
+segnitia	segnĭtĭa	ae	F	1
+laridum	lārĭdum	i	N	2
+plaustrum	plaustrum	i	N	2
+quadriduum	quādrĭdŭum	i	N	2
+centumviri	centumvĭri	ōrum	M	2
+vas2	vās	vāsis	N	3
+# Mixed second/fourth-declension nouns: the first genitive Lewis & Short gives
+# decides the table (domus has its own hand-written table in irregular-nouns.ts).
+domus	dŏmus	ūs and i	F	4
+pinus	pīnus	ūs and i	F	4
+penus	pĕnus	ūs and i	M.f.n	4
