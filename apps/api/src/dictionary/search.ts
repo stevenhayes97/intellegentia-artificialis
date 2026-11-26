@@ -25,7 +25,7 @@ import {
 } from "./suggest.ts";
 import { entriesWithForm, entriesWithImperative } from "./form-index.ts";
 
-export type SearchMode = "dictionary" | "english";
+export type SearchMode = "dictionary" | "english" | "latin";
 
 export type SearchFormsOptions = {
   letterform?: LatinLetterform;
@@ -130,9 +130,19 @@ export function findInflectedFormMatches(
  */
 export function suggestWithForms(
   rawQuery: string,
-  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+  letterformOrOptions: LatinLetterform | SearchFormsOptions = DEFAULT_LATIN_LETTERFORM,
 ): SuggestionList {
-  const prefix = suggestWords(rawQuery, letterform);
+  const options: SearchFormsOptions =
+    typeof letterformOrOptions === "string"
+      ? { letterform: letterformOrOptions }
+      : letterformOrOptions;
+  const letterform = options.letterform ?? DEFAULT_LATIN_LETTERFORM;
+  const mode = options.mode ?? "dictionary";
+  if (mode === "english") {
+    return searchForms(rawQuery, options);
+  }
+
+  const prefix = suggestWords(rawQuery, { letterform, mode });
   if (!prefix.query) return prefix;
   const seen = new Set<string>();
   const matches: WordSuggestion[] = [];
@@ -170,7 +180,7 @@ export function searchForms(
 
   const phrase = englishPhrase(rawQuery);
   const english =
-    phrase.length > 0
+    mode !== "latin" && phrase.length > 0
       ? searchEnglishGlosses(rawQuery, {
           letterform,
           contextLatin: options.contextLatin,

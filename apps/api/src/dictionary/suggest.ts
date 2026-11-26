@@ -49,21 +49,30 @@ type SuggestionRow = {
   gloss: string | null;
 };
 
+export type SuggestWordsOptions = {
+  letterform?: LatinLetterform;
+  mode?: "dictionary" | "english" | "latin";
+};
+
 export function suggestWords(
   rawQuery: string,
-  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+  letterformOrOptions: LatinLetterform | SuggestWordsOptions = DEFAULT_LATIN_LETTERFORM,
 ): SuggestionList {
+  const options: SuggestWordsOptions =
+    typeof letterformOrOptions === "string" ? { letterform: letterformOrOptions } : letterformOrOptions;
+  const letterform = options.letterform ?? DEFAULT_LATIN_LETTERFORM;
+  const mode = options.mode ?? "dictionary";
   const query = normalizeSearch(rawQuery);
   if (!query) return { ok: true, query: "", matches: [] };
 
   const keyVariants = ijKeyVariants(query);
   const keyClauses = keyVariants.map(() => "e.entry_key LIKE ? ESCAPE '\\'").join(" OR ");
+  const glossClause = mode === "latin" ? "" : " OR g.definition LIKE ? ESCAPE '\\'";
   const sql = `${suggestionSelect}
-  WHERE (${keyClauses})
-     OR g.definition LIKE ? ESCAPE '\\'
+  WHERE (${keyClauses})${glossClause}
   ORDER BY e.entry_key COLLATE NOCASE, e.entry_key
   LIMIT ${SUGGESTION_LIMIT}`;
-  const params = [...keyVariants.map(likePrefix), likePrefix(query)];
+  const params = [...keyVariants.map(likePrefix), ...(mode === "latin" ? [] : [likePrefix(query)])];
   const rows = dictionaryDb.prepare(sql).all(...params) as SuggestionRow[];
   const matches = rows.map((row) => {
     const partOfSpeech = row.part_of_speech?.trim() || null;

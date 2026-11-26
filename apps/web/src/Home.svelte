@@ -16,12 +16,15 @@
   import { onDestroy, onMount } from "svelte";
   import basilica from "./assets/st-peters-basilica.jpg";
   import { ApiError, fetchDailyNoun, searchWords, suggestWords, type WordMatch } from "./api";
+  import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { navigateIfSingleSearchMatch } from "./search-route";
+  import { loadSearchLanguage, type SearchLanguage } from "./search-language";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
   import { formatDeclensionLabel } from "./speech-type";
   import { DECLENSIONS, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
 
   let query = $state("");
+  let searchLanguage = $state<SearchLanguage>(loadSearchLanguage());
   let noun = $state<DailyNoun | null>(null);
   let problem = $state("");
   let matches = $state<WordMatch[]>([]);
@@ -40,7 +43,7 @@
       return;
     }
     try {
-      const result = await searchWords(trimmed);
+      const result = await searchWords(trimmed, searchLanguage);
       if (navigateIfSingleSearchMatch(result.matches)) return;
     } catch {
       /* fall through to results page */
@@ -69,7 +72,7 @@
     suggesting = true;
     suggestError = "";
     try {
-      const result = await suggestWords(current);
+      const result = await suggestWords(current, searchLanguage);
       if (generation !== requestId) return;
       matches = result.matches;
       settledQuery = current;
@@ -153,26 +156,33 @@
     </section>
 
     <form onsubmit={onSearch}>
-      <label for="lookup-home">Look up a word</label>
-      <div class="search">
-        <input
-          id="lookup-home"
-          type="search"
-          bind:value={query}
-          oninput={onQueryInput}
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="Latin or English"
-        />
-        <button type="submit">Search</button>
-      </div>
+      <DictionarySearchBar
+        inputId="lookup-home"
+        bind:query
+        bind:language={searchLanguage}
+        oninput={onQueryInput}
+        onlanguagechange={() => {
+          const current = query.trim();
+          if (!current) return;
+          requestId += 1;
+          void loadSuggestions(current, requestId);
+        }}
+      />
     </form>
 
     <div class="matches" aria-live="polite">
       {#if suggestError}
         <p class="empty">{suggestError}</p>
       {:else if settledQuery === query && query.trim() && matches.length === 0 && !suggesting}
-        <p class="empty">No matching Latin words. Submit the search to look through English meanings too.</p>
+        <p class="empty">
+          {#if searchLanguage === "english"}
+            No matching English definitions yet. Submit the search for the full list.
+          {:else if searchLanguage === "latin"}
+            No matching Latin words. Submit the search for the full list.
+          {:else}
+            No matching Latin words. Submit the search to look through English meanings too.
+          {/if}
+        </p>
       {:else if matches.length > 0}
         <ul>
           {#each matches as match (match.key)}
@@ -298,54 +308,6 @@
     margin: 0.1rem 0 0;
   }
 
-  label {
-    display: block;
-    margin-bottom: 0.35rem;
-    font-size: 0.95rem;
-  }
-
-  .search {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  input,
-  button {
-    font: inherit;
-    height: 2.75rem;
-  }
-
-  input {
-    flex: 1 1 14rem;
-    min-width: 0;
-    padding: 0 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--card);
-    color: var(--ink);
-  }
-
-  input:focus-visible {
-    border-color: var(--accent);
-  }
-
-  button {
-    padding: 0 1.2rem;
-    border: 0;
-    border-radius: var(--radius);
-    background: var(--accent);
-    color: #fffdf8;
-    font-family: var(--display);
-    font-size: 0.8rem;
-    letter-spacing: 0.12em;
-    cursor: pointer;
-  }
-
-  button:hover {
-    background: var(--accent-dark);
-  }
-
   .matches {
     margin-top: 1rem;
   }
@@ -415,8 +377,6 @@
     font-style: italic;
   }
 
-  input:focus-visible,
-  button:focus-visible,
   a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

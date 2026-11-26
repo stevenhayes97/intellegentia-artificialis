@@ -421,6 +421,18 @@ describe("dictionary word API", () => {
     assert.equal(body.matches[0]?.key, "puella");
   });
 
+  it("honors mode=latin by skipping English gloss hits", async () => {
+    const body = await getSearch(base, "girl", undefined, "latin");
+    assert.equal(body.matches.length, 0);
+    const both = await getSearch(base, "girl");
+    assert.ok(both.matches.some((match) => match.key === "puella"));
+  });
+
+  it("honors mode=english for English-only search", async () => {
+    const body = await getSearch(base, "girl", undefined, "english");
+    assert.ok(body.matches.some((match) => match.key === "puella"));
+  });
+
   it("orders English definition matches by gloss quality, not raw substring", async () => {
     const body = await getSearch(base, "girl");
     const keys = body.matches.map((match) => match.key);
@@ -643,9 +655,16 @@ describe("dictionary word API", () => {
   });
 });
 
-async function getSearch(base: string, query: string, letterform?: "i" | "j"): Promise<SuggestionList> {
-  const suffix = letterform ? `&letterform=${letterform}` : "";
-  const response = await fetch(`${base}/api/search?q=${encodeURIComponent(query)}${suffix}`);
+async function getSearch(
+  base: string,
+  query: string,
+  letterform?: "i" | "j",
+  mode?: "latin" | "english" | "dictionary",
+): Promise<SuggestionList> {
+  const params = new URLSearchParams({ q: query });
+  if (letterform) params.set("letterform", letterform);
+  if (mode) params.set("mode", mode);
+  const response = await fetch(`${base}/api/search?${params}`);
   assert.equal(response.status, 200);
   return (await response.json()) as SuggestionList;
 }

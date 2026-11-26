@@ -896,15 +896,24 @@ function readProperNameKind(value: unknown): ProperNameKind | null {
     : null;
 }
 
-export async function suggestWords(query: string): Promise<WordSuggestions> {
+export type SearchLanguage = import("./search-language.ts").SearchLanguage;
+
+function searchQuerySuffix(query: string, language?: SearchLanguage): string {
+  const params = new URLSearchParams({ q: query });
+  if (language === "english") params.set("mode", "english");
+  else if (language === "latin") params.set("mode", "latin");
+  return `?${params}`;
+}
+
+export async function suggestWords(query: string, language?: SearchLanguage): Promise<WordSuggestions> {
   return readSuggestions(
-    await getJson(withLatinLetterform(`/api/words?q=${encodeURIComponent(query)}`)),
+    await getJson(withLatinLetterform(`/api/words${searchQuerySuffix(query, language)}`)),
   );
 }
 
-export async function searchWords(query: string): Promise<WordSuggestions> {
+export async function searchWords(query: string, language?: SearchLanguage): Promise<WordSuggestions> {
   return readSuggestions(
-    await getJson(withLatinLetterform(`/api/search?q=${encodeURIComponent(query)}`)),
+    await getJson(withLatinLetterform(`/api/search${searchQuerySuffix(query, language)}`)),
   );
 }
 

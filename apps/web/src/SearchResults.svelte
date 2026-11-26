@@ -13,13 +13,16 @@
 <script lang="ts">
   import colosseum from "./assets/colosseum-rome.jpg";
   import { searchWords, type WordMatch } from "./api";
+  import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { navigateIfSingleSearchMatch } from "./search-route";
   import { markSearchReturn } from "./search-return";
+  import { loadSearchLanguage, type SearchLanguage } from "./search-language";
   import { formatSpeechType } from "./speech-type";
 
   let { query }: { query: string } = $props();
 
   let draft = $state(query);
+  let searchLanguage = $state<SearchLanguage>(loadSearchLanguage());
 
   $effect(() => {
     draft = query;
@@ -36,7 +39,7 @@
       return;
     }
     try {
-      const result = await searchWords(next);
+      const result = await searchWords(next, searchLanguage);
       if (navigateIfSingleSearchMatch(result.matches)) return;
     } catch {
       /* fall through to results page */
@@ -49,6 +52,7 @@
 
   $effect(() => {
     const current = trimmed;
+    const language = searchLanguage;
     if (current.length < 2) {
       matches = [];
       error = "";
@@ -58,7 +62,7 @@
     const generation = ++requestId;
     matches = null;
     error = "";
-    searchWords(current)
+    searchWords(current, language)
       .then((result) => {
         if (generation !== requestId) return;
         if (navigateIfSingleSearchMatch(result.matches)) return;
@@ -86,18 +90,12 @@
     <h1>Results</h1>
 
     <form class="lookup" onsubmit={onSearch}>
-      <label for="lookup-results">Look up a word</label>
-      <div class="search">
-        <input
-          id="lookup-results"
-          type="search"
-          bind:value={draft}
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="Latin or English"
-        />
-        <button type="submit">Search</button>
-      </div>
+      <DictionarySearchBar
+        inputId="lookup-results"
+        bind:query={draft}
+        bind:language={searchLanguage}
+        labelMargin="results"
+      />
     </form>
 
     <div class="results" aria-live="polite">
@@ -216,54 +214,6 @@
     font-family: var(--display);
     font-size: 0.72rem;
     letter-spacing: 0.18em;
-  }
-
-  label {
-    display: block;
-    margin: 1rem 0 0.35rem;
-    font-size: 0.95rem;
-  }
-
-  .search {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  input,
-  button {
-    font: inherit;
-    height: 2.75rem;
-  }
-
-  input {
-    flex: 1 1 14rem;
-    min-width: 0;
-    padding: 0 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--card);
-    color: var(--ink);
-  }
-
-  input:focus-visible {
-    border-color: var(--accent);
-  }
-
-  button {
-    padding: 0 1.2rem;
-    border: 0;
-    border-radius: var(--radius);
-    background: var(--accent);
-    color: #fffdf8;
-    font-family: var(--display);
-    font-size: 0.8rem;
-    letter-spacing: 0.12em;
-    cursor: pointer;
-  }
-
-  button:hover {
-    background: var(--accent-dark);
   }
 
   .results {
@@ -416,8 +366,6 @@
     color: inherit;
   }
 
-  input:focus-visible,
-  button:focus-visible,
   a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

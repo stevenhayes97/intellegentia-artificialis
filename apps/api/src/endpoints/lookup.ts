@@ -1,16 +1,7 @@
 import type { RequestHandler } from "express";
 import { lookupCurated } from "../dictionary/curated-lookup.ts";
-import type { SearchMode } from "../dictionary/search.ts";
 import { latinLetterform } from "./latin-letterform.ts";
-
-function lookupMode(raw: unknown): SearchMode | undefined {
-  const value = Array.isArray(raw) ? raw[0] : raw;
-  if (typeof value !== "string") return undefined;
-  const folded = value.trim().toLowerCase();
-  if (folded === "english") return "english";
-  if (folded === "dictionary") return "dictionary";
-  return undefined;
-}
+import { parseSearchMode } from "./search-mode.ts";
 
 function lookupContext(raw: unknown): string | undefined {
   const value = Array.isArray(raw) ? raw[0] : raw;
@@ -25,7 +16,7 @@ export const lookup: RequestHandler = (req, res) => {
   res.json(
     lookupCurated(typeof query === "string" ? query : "", {
       letterform: latinLetterform(req),
-      mode: lookupMode(req.query.mode),
+      mode: parseSearchMode(req.query.mode),
       contextLatin: lookupContext(req.query.context),
     }),
   );
