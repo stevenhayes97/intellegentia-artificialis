@@ -42,15 +42,18 @@
 
 <label for={inputId} class:results-label={labelMargin === "results"}>Look up a word</label>
 <div class="search">
-  <input
-    id={inputId}
-    type="search"
-    bind:value={query}
-    {oninput}
-    autocomplete="off"
-    spellcheck="false"
-    placeholder="Latin or English"
-  />
+  <div class="search-row">
+    <input
+      id={inputId}
+      type="search"
+      bind:value={query}
+      {oninput}
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Latin or English"
+    />
+    <button type="submit" class="submit">Search</button>
+  </div>
   <button
     type="button"
     class="advanced-toggle"
@@ -60,7 +63,6 @@
   >
     Advanced
   </button>
-  <button type="submit" class="submit">Search</button>
 </div>
 
 {#if advancedOpen}
@@ -93,7 +95,14 @@
 
   .search {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .search-row {
+    display: flex;
+    width: 100%;
     gap: 0.6rem;
   }
 
@@ -104,7 +113,7 @@
   }
 
   input[type="search"] {
-    flex: 1 1 14rem;
+    flex: 1 1 auto;
     min-width: 0;
     padding: 0 0.8rem;
     border: 1px solid var(--line);
