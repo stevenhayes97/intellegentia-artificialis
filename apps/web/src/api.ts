@@ -3,6 +3,7 @@ import { CLIENT_REPORT_PATH } from "./client-report-path.ts";
 import type { GradeReportPayload } from "./grade-report.ts";
 import { mergePracticePassage } from "./passage.ts";
 import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
+import { partsOfSpeechParam } from "./search-language.ts";
 
 export type Direction = "en-la" | "la-en";
 export type Difficulty = "beginner" | "elementary" | "intermediate" | "advanced";
@@ -898,22 +899,38 @@ function readProperNameKind(value: unknown): ProperNameKind | null {
 
 export type SearchLanguage = import("./search-language.ts").SearchLanguage;
 
-function searchQuerySuffix(query: string, language?: SearchLanguage): string {
+export type PartOfSpeechFilter = import("./search-language.ts").PartOfSpeechFilter;
+
+export function searchQuerySuffix(
+  query: string,
+  language?: SearchLanguage,
+  partsOfSpeech: readonly PartOfSpeechFilter[] = [],
+): string {
   const params = new URLSearchParams({ q: query });
   if (language === "english") params.set("mode", "english");
   else if (language === "latin") params.set("mode", "latin");
+  const pos = language ? partsOfSpeechParam(language, partsOfSpeech) : undefined;
+  if (pos) params.set("pos", pos);
   return `?${params}`;
 }
 
-export async function suggestWords(query: string, language?: SearchLanguage): Promise<WordSuggestions> {
+export async function suggestWords(
+  query: string,
+  language?: SearchLanguage,
+  partsOfSpeech?: readonly PartOfSpeechFilter[],
+): Promise<WordSuggestions> {
   return readSuggestions(
-    await getJson(withLatinLetterform(`/api/words${searchQuerySuffix(query, language)}`)),
+    await getJson(withLatinLetterform(`/api/words${searchQuerySuffix(query, language, partsOfSpeech)}`)),
   );
 }
 
-export async function searchWords(query: string, language?: SearchLanguage): Promise<WordSuggestions> {
+export async function searchWords(
+  query: string,
+  language?: SearchLanguage,
+  partsOfSpeech?: readonly PartOfSpeechFilter[],
+): Promise<WordSuggestions> {
   return readSuggestions(
-    await getJson(withLatinLetterform(`/api/search${searchQuerySuffix(query, language)}`)),
+    await getJson(withLatinLetterform(`/api/search${searchQuerySuffix(query, language, partsOfSpeech)}`)),
   );
 }
 

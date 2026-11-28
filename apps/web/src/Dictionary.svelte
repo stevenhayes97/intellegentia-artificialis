@@ -4,11 +4,17 @@
   import { searchWords, suggestWords, type WordMatch } from "./api";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { navigateIfSingleSearchMatch } from "./search-route";
-  import { loadSearchLanguage, type SearchLanguage } from "./search-language";
+  import {
+    loadPartsOfSpeech,
+    loadSearchLanguage,
+    type PartOfSpeechFilter,
+    type SearchLanguage,
+  } from "./search-language";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
 
   let query = $state("");
   let searchLanguage = $state<SearchLanguage>(loadSearchLanguage());
+  let partsOfSpeech = $state<PartOfSpeechFilter[]>(loadPartsOfSpeech());
   let matches = $state<WordMatch[]>([]);
   let settledQuery = $state("");
   let suggesting = $state(false);
@@ -25,7 +31,7 @@
       return;
     }
     try {
-      const result = await searchWords(trimmed, searchLanguage);
+      const result = await searchWords(trimmed, searchLanguage, partsOfSpeech);
       if (navigateIfSingleSearchMatch(result.matches)) return;
     } catch {
       /* fall through to results page */
@@ -54,7 +60,7 @@
     suggesting = true;
     suggestError = "";
     try {
-      const result = await suggestWords(current, searchLanguage);
+      const result = await suggestWords(current, searchLanguage, partsOfSpeech);
       if (generation !== requestId) return;
       matches = result.matches;
       settledQuery = current;
@@ -90,6 +96,7 @@
         inputId="lookup-dict"
         bind:query
         bind:language={searchLanguage}
+        bind:partsOfSpeech
         oninput={onQueryInput}
         onlanguagechange={() => {
           const current = query.trim();
