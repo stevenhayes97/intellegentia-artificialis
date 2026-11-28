@@ -84,3 +84,63 @@ export function partOfSpeechLabel(row: {
   }
   return null;
 }
+
+/**
+ * Coarse groups learners can filter English search by. Participles count as verbs,
+ * participial adjectives as adjectives; anything rarer (or unlabelled) is "other".
+ */
+export type PartOfSpeechFilter =
+  | "noun"
+  | "verb"
+  | "adjective"
+  | "adverb"
+  | "pronoun"
+  | "preposition"
+  | "conjunction"
+  | "interjection"
+  | "numeral"
+  | "other";
+
+export const PART_OF_SPEECH_FILTERS: readonly PartOfSpeechFilter[] = [
+  "noun",
+  "verb",
+  "adjective",
+  "adverb",
+  "pronoun",
+  "preposition",
+  "conjunction",
+  "interjection",
+  "numeral",
+  "other",
+];
+
+const FILTER_SET = new Set<string>(PART_OF_SPEECH_FILTERS);
+
+export function partOfSpeechFilterGroup(label: PartOfSpeech | null): PartOfSpeechFilter {
+  if (label === "participle") return "verb";
+  if (label === "participial adjective") return "adjective";
+  if (label && FILTER_SET.has(label)) return label as PartOfSpeechFilter;
+  return "other";
+}
+
+/**
+ * Parses `pos=noun,verb` (or repeated `pos=`) into a filter set. Unknown values are
+ * dropped; returns undefined when nothing valid is selected (no filtering).
+ */
+export function parsePartOfSpeechFilters(raw: unknown): Set<PartOfSpeechFilter> | undefined {
+  const values = (Array.isArray(raw) ? raw : [raw])
+    .filter((value): value is string => typeof value === "string")
+    .flatMap((value) => value.split(","))
+    .map((value) => value.trim().toLowerCase())
+    .filter((value): value is PartOfSpeechFilter => FILTER_SET.has(value));
+  return values.length > 0 ? new Set(values) : undefined;
+}
+
+/** True when no filter is set, or the match's part of speech is in one of the groups. */
+export function matchesPartsOfSpeech(
+  partOfSpeech: string | null,
+  filters: ReadonlySet<PartOfSpeechFilter> | undefined,
+): boolean {
+  if (!filters || filters.size === 0) return true;
+  return filters.has(partOfSpeechFilterGroup(partOfSpeech as PartOfSpeech | null));
+}

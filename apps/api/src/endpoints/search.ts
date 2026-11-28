@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { searchForms } from "../dictionary/search.ts";
 import { latinLetterform } from "./latin-letterform.ts";
+import { parsePartOfSpeechFilters } from "../dictionary/part-of-speech.ts";
 import { parseSearchMode } from "./search-mode.ts";
 
 export const search: RequestHandler = (req, res) => {
@@ -11,6 +12,8 @@ export const search: RequestHandler = (req, res) => {
     searchForms(typeof query === "string" ? query : "", {
       letterform: latinLetterform(req),
       mode,
+      partsOfSpeech:
+        mode === "english" || mode === "latin" ? parsePartOfSpeechFilters(req.query.pos) : undefined,
     }),
   );
 };

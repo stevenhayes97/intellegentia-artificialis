@@ -8,7 +8,7 @@ import {
 } from "./latin.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
-import { partOfSpeechLabel } from "./part-of-speech.ts";
+import { matchesPartsOfSpeech, partOfSpeechLabel, type PartOfSpeechFilter } from "./part-of-speech.ts";
 import { classifyPart, type WordClass } from "./paradigm.ts";
 import { properNameKind, type ProperNameKind } from "./proper-name.ts";
 
@@ -52,7 +52,12 @@ type SuggestionRow = {
 export type SuggestWordsOptions = {
   letterform?: LatinLetterform;
   mode?: "dictionary" | "english" | "latin";
+  /** Keep only entries in these part-of-speech groups (all when omitted or empty). */
+  partsOfSpeech?: ReadonlySet<PartOfSpeechFilter>;
 };
+
+/** Rows read before a part-of-speech filter, so filtering does not empty the list. */
+const FILTERED_CANDIDATE_LIMIT = 500;
 
 export function suggestWords(
   rawQuery: string,
@@ -68,10 +73,11 @@ export function suggestWords(
   const keyVariants = ijKeyVariants(query);
   const keyClauses = keyVariants.map(() => "e.entry_key LIKE ? ESCAPE '\\'").join(" OR ");
   const glossClause = mode === "latin" ? "" : " OR g.definition LIKE ? ESCAPE '\\'";
+  const filtered = Boolean(options.partsOfSpeech?.size);
   const sql = `${suggestionSelect}
   WHERE (${keyClauses})${glossClause}
   ORDER BY e.entry_key COLLATE NOCASE, e.entry_key
-  LIMIT ${SUGGESTION_LIMIT}`;
+  LIMIT ${filtered ? FILTERED_CANDIDATE_LIMIT : SUGGESTION_LIMIT}`;
   const params = [...keyVariants.map(likePrefix), ...(mode === "latin" ? [] : [likePrefix(query)])];
   const rows = dictionaryDb.prepare(sql).all(...params) as SuggestionRow[];
   const matches = rows.map((row) => {
@@ -90,7 +96,10 @@ export function suggestWords(
       properNameKind: properNameKind(row.entry_key, className),
     };
   });
-  return { ok: true, query, matches: applyPrimaryGlosses(matches) };
+  const kept = matches
+    .filter((match) => matchesPartsOfSpeech(match.partOfSpeech, options.partsOfSpeech))
+    .slice(0, SUGGESTION_LIMIT);
+  return { ok: true, query, matches: applyPrimaryGlosses(kept) };
 }
 
 function likePrefix(query: string): string {

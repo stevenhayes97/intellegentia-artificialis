@@ -10,7 +10,7 @@
     "build": "vite build",
     "start": "node --experimental-strip-types server.mjs",
     "check": "svelte-check --tsconfig ./tsconfig.json --threshold error --tsgo",
-    "test": "node --experimental-strip-types --test server.test.mjs api-proxy.test.mjs api.test.ts grade-report.test.ts generate-ui-contract.test.ts gender.test.ts preposition-spelling.test.ts word-of-the-day.test.ts suggest-pause.test.ts speech-type.test.ts pronunciation.test.ts roman-numerals.test.ts word-gloss-icons.test.ts prayers.test.ts search-return.test.ts search-route.test.ts"
+    "test": "node --experimental-strip-types --test server.test.mjs api-proxy.test.mjs api.test.ts grade-report.test.ts generate-ui-contract.test.ts gender.test.ts preposition-spelling.test.ts word-of-the-day.test.ts suggest-pause.test.ts speech-type.test.ts pronunciation.test.ts roman-numerals.test.ts word-gloss-icons.test.ts prayers.test.ts search-return.test.ts search-route.test.ts search-language.test.ts"
   },
   "dependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",

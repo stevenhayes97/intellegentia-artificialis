@@ -16,13 +16,19 @@
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { navigateIfSingleSearchMatch } from "./search-route";
   import { markSearchReturn } from "./search-return";
-  import { loadSearchLanguage, type SearchLanguage } from "./search-language";
+  import {
+    loadPartsOfSpeech,
+    loadSearchLanguage,
+    type PartOfSpeechFilter,
+    type SearchLanguage,
+  } from "./search-language";
   import { formatSpeechType } from "./speech-type";
 
   let { query }: { query: string } = $props();
 
   let draft = $state(query);
   let searchLanguage = $state<SearchLanguage>(loadSearchLanguage());
+  let partsOfSpeech = $state<PartOfSpeechFilter[]>(loadPartsOfSpeech());
 
   $effect(() => {
     draft = query;
@@ -39,7 +45,7 @@
       return;
     }
     try {
-      const result = await searchWords(next, searchLanguage);
+      const result = await searchWords(next, searchLanguage, partsOfSpeech);
       if (navigateIfSingleSearchMatch(result.matches)) return;
     } catch {
       /* fall through to results page */
@@ -53,6 +59,7 @@
   $effect(() => {
     const current = trimmed;
     const language = searchLanguage;
+    const pos = partsOfSpeech;
     if (current.length < 2) {
       matches = [];
       error = "";
@@ -62,7 +69,7 @@
     const generation = ++requestId;
     matches = null;
     error = "";
-    searchWords(current, language)
+    searchWords(current, language, pos)
       .then((result) => {
         if (generation !== requestId) return;
         if (navigateIfSingleSearchMatch(result.matches)) return;
@@ -94,6 +101,7 @@
         inputId="lookup-results"
         bind:query={draft}
         bind:language={searchLanguage}
+        bind:partsOfSpeech
         labelMargin="results"
       />
     </form>

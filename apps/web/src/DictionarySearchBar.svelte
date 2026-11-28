@@ -1,7 +1,12 @@
 <script lang="ts">
   import {
+    PART_OF_SPEECH_OPTIONS,
     SEARCH_LANGUAGE_OPTIONS,
+    normalizePartsOfSpeech,
+    savePartsOfSpeech,
     saveSearchLanguage,
+    supportsPartOfSpeechFilter,
+    type PartOfSpeechFilter,
     type SearchLanguage,
   } from "./search-language.ts";
 
@@ -9,6 +14,7 @@
     inputId,
     query = $bindable(""),
     language = $bindable<SearchLanguage>("both"),
+    partsOfSpeech = $bindable<PartOfSpeechFilter[]>([]),
     labelMargin = "normal",
     oninput,
     onlanguagechange,
@@ -16,9 +22,12 @@
     inputId: string;
     query?: string;
     language?: SearchLanguage;
+    /** Part-of-speech filter for English or Latin search; empty means every part of speech. */
+    partsOfSpeech?: PartOfSpeechFilter[];
     /** Extra top margin on the label (used on the results page). */
     labelMargin?: "normal" | "results";
     oninput?: (event: Event) => void;
+    /** Called when the language or the part-of-speech filter changes. */
     onlanguagechange?: () => void;
   } = $props();
 
@@ -29,7 +38,8 @@
   }
 
   function onLanguageChange(event: Event) {
-    const target = event.currentTarget;
+    // The listener sits on the radiogroup, so read the radio from `target`, not `currentTarget`.
+    const target = event.target;
     if (!(target instanceof HTMLInputElement) || target.type !== "radio") return;
     const next = target.value;
     if (next === "both" || next === "english" || next === "latin") {
@@ -37,6 +47,25 @@
       saveSearchLanguage(next);
       onlanguagechange?.();
     }
+  }
+
+  function onPartOfSpeechChange(event: Event) {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement) || target.type !== "checkbox") return;
+    const value = target.value as PartOfSpeechFilter;
+    const next = target.checked
+      ? [...partsOfSpeech, value]
+      : partsOfSpeech.filter((item) => item !== value);
+    partsOfSpeech = normalizePartsOfSpeech(next);
+    savePartsOfSpeech(partsOfSpeech);
+    onlanguagechange?.();
+  }
+
+  function clearPartsOfSpeech() {
+    if (partsOfSpeech.length === 0) return;
+    partsOfSpeech = [];
+    savePartsOfSpeech(partsOfSpeech);
+    onlanguagechange?.();
   }
 </script>
 
@@ -78,6 +107,30 @@
         {/each}
       </div>
     </fieldset>
+    {#if supportsPartOfSpeechFilter(language)}
+      <fieldset class="pos-field">
+        <legend>Part of speech</legend>
+        <p class="pos-hint">
+          {partsOfSpeech.length === 0 ? "Showing every part of speech." : "Showing only the checked types."}
+        </p>
+        <div class="language-options" role="group" aria-label="Part of speech" onchange={onPartOfSpeechChange}>
+          {#each PART_OF_SPEECH_OPTIONS as option (option.value)}
+            <label class="language-option">
+              <input
+                type="checkbox"
+                name="{inputId}-pos"
+                value={option.value}
+                checked={partsOfSpeech.includes(option.value)}
+              />
+              {option.label}
+            </label>
+          {/each}
+        </div>
+        {#if partsOfSpeech.length > 0}
+          <button type="button" class="pos-clear" onclick={clearPartsOfSpeech}>Clear</button>
+        {/if}
+      </fieldset>
+    {/if}
   </div>
 {/if}
 
@@ -172,6 +225,39 @@
     margin: 0;
     padding: 0;
     border: 0;
+  }
+
+  .pos-field {
+    margin: 0.9rem 0 0;
+    padding: 0.85rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .pos-hint {
+    margin: 0.35rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .pos-clear {
+    height: 2rem;
+    margin-top: 0.7rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .pos-clear:hover {
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   legend {

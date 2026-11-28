@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { suggestWithForms } from "../dictionary/search.ts";
 import { latinLetterform } from "./latin-letterform.ts";
+import { parsePartOfSpeechFilters } from "../dictionary/part-of-speech.ts";
 import { parseSearchMode } from "./search-mode.ts";
 
 export const suggest: RequestHandler = (req, res) => {
@@ -11,6 +12,8 @@ export const suggest: RequestHandler = (req, res) => {
     suggestWithForms(typeof query === "string" ? query : "", {
       letterform: latinLetterform(req),
       mode,
+      partsOfSpeech:
+        mode === "english" || mode === "latin" ? parsePartOfSpeechFilters(req.query.pos) : undefined,
     }),
   );
 };

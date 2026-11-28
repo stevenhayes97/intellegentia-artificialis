@@ -15,7 +15,7 @@ import {
   searchEnglishGlosses,
 } from "./english-gloss.ts";
 import { paradigmNumbers } from "./match-meta.ts";
-import { partOfSpeechLabel } from "./part-of-speech.ts";
+import { matchesPartsOfSpeech, partOfSpeechLabel, type PartOfSpeechFilter } from "./part-of-speech.ts";
 import { properNameKind } from "./proper-name.ts";
 import {
   SUGGESTION_LIMIT,
@@ -32,6 +32,8 @@ export type SearchFormsOptions = {
   mode?: SearchMode;
   /** Latin reference text for English gloss disambiguation. */
   contextLatin?: string;
+  /** Keep only entries in these part-of-speech groups (all when omitted or empty). */
+  partsOfSpeech?: ReadonlySet<PartOfSpeechFilter>;
 };
 
 const byLemma = dictionaryDb.prepare(`
@@ -81,6 +83,7 @@ const UNGLOSSED_IMPERATIVE_RANK = 4;
 export function findInflectedFormMatches(
   form: string,
   letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+  partsOfSpeech?: ReadonlySet<PartOfSpeechFilter>,
 ): WordSuggestion[] {
   const found = new Map<string, RankedMatch>();
   const add = (row: EntryRow, imperative = false) => {
@@ -118,6 +121,7 @@ export function findInflectedFormMatches(
   }
   return applyPrimaryGlosses(
     [...found.values()]
+      .filter((item) => matchesPartsOfSpeech(item.match.partOfSpeech, partsOfSpeech))
       .sort((left, right) => left.rank - right.rank || compareKeys(left.match.key, right.match.key))
       .map((item) => item.match)
       .slice(0, SUGGESTION_LIMIT),
@@ -142,11 +146,15 @@ export function suggestWithForms(
     return searchForms(rawQuery, options);
   }
 
-  const prefix = suggestWords(rawQuery, { letterform, mode });
+  const partsOfSpeech = options.partsOfSpeech;
+  const prefix = suggestWords(rawQuery, { letterform, mode, partsOfSpeech });
   if (!prefix.query) return prefix;
   const seen = new Set<string>();
   const matches: WordSuggestion[] = [];
-  for (const match of [...findInflectedFormMatches(prefix.query, letterform), ...prefix.matches]) {
+  for (const match of [
+    ...findInflectedFormMatches(prefix.query, letterform, partsOfSpeech),
+    ...prefix.matches,
+  ]) {
     if (seen.has(match.key)) continue;
     seen.add(match.key);
     matches.push(match);
@@ -171,6 +179,7 @@ export function searchForms(
     const { stopword, matches } = searchEnglishGlosses(rawQuery, {
       letterform,
       contextLatin: options.contextLatin,
+      partsOfSpeech: options.partsOfSpeech,
     });
     if (stopword) return { ok: true, query: englishPhrase(rawQuery).toLowerCase(), matches: [] };
     return { ok: true, query: form || englishPhrase(rawQuery).toLowerCase().replace(/\s+/g, ""), matches };
@@ -184,6 +193,7 @@ export function searchForms(
       ? searchEnglishGlosses(rawQuery, {
           letterform,
           contextLatin: options.contextLatin,
+          partsOfSpeech: options.partsOfSpeech,
         })
       : null;
   const preferEnglish =
@@ -192,7 +202,7 @@ export function searchForms(
     english.bestTier <= GLOSS_TIER_LEADING;
 
   const found = new Map<string, RankedMatch>();
-  for (const match of findInflectedFormMatches(form, letterform)) {
+  for (const match of findInflectedFormMatches(form, letterform, options.partsOfSpeech)) {
     if (preferEnglish && lemmaFromKey(match.key) !== form) continue;
     found.set(match.key, { rank: FORM_RANK, match });
   }
