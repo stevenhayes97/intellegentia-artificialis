@@ -15,7 +15,7 @@ import {
   searchEnglishGlosses,
 } from "./english-gloss.ts";
 import { paradigmNumbers } from "./match-meta.ts";
-import { partOfSpeechLabel } from "./part-of-speech.ts";
+import { partOfSpeechLabel, type PartOfSpeechFilter } from "./part-of-speech.ts";
 import { properNameKind } from "./proper-name.ts";
 import {
   SUGGESTION_LIMIT,
@@ -32,6 +32,8 @@ export type SearchFormsOptions = {
   mode?: SearchMode;
   /** Latin reference text for English gloss disambiguation. */
   contextLatin?: string;
+  /** English mode only: keep entries in these part-of-speech groups. */
+  partsOfSpeech?: ReadonlySet<PartOfSpeechFilter>;
 };
 
 const byLemma = dictionaryDb.prepare(`
@@ -171,6 +173,7 @@ export function searchForms(
     const { stopword, matches } = searchEnglishGlosses(rawQuery, {
       letterform,
       contextLatin: options.contextLatin,
+      partsOfSpeech: options.partsOfSpeech,
     });
     if (stopword) return { ok: true, query: englishPhrase(rawQuery).toLowerCase(), matches: [] };
     return { ok: true, query: form || englishPhrase(rawQuery).toLowerCase().replace(/\s+/g, ""), matches };

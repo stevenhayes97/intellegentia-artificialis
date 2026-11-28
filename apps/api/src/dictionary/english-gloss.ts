@@ -8,7 +8,11 @@ import {
 } from "./latin.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
-import { partOfSpeechLabel } from "./part-of-speech.ts";
+import {
+  partOfSpeechFilterGroup,
+  partOfSpeechLabel,
+  type PartOfSpeechFilter,
+} from "./part-of-speech.ts";
 import { classifyPart } from "./paradigm.ts";
 import { properNameKind } from "./proper-name.ts";
 import { SUGGESTION_LIMIT, type WordSuggestion } from "./suggest.ts";
@@ -361,6 +365,8 @@ export type EnglishGlossSearchOptions = {
   /** Boost entries whose lemma appears in the Latin reference sentence. */
   contextLatin?: string;
   limit?: number;
+  /** Keep only entries in these part-of-speech groups (all when omitted or empty). */
+  partsOfSpeech?: ReadonlySet<PartOfSpeechFilter>;
 };
 
 export type EnglishGlossSearchResult = {
@@ -385,7 +391,10 @@ export function searchEnglishGlosses(
   }
 
   const variants = englishQueryVariants(phrase);
-  const rows = fetchGlossCandidates(variants);
+  const partsOfSpeech = options.partsOfSpeech?.size ? options.partsOfSpeech : null;
+  const rows = fetchGlossCandidates(variants).filter(
+    (row) => !partsOfSpeech || partsOfSpeech.has(partOfSpeechFilterGroup(partOfSpeechLabel(row))),
+  );
   const contextLemmas = latinContextLemmas(options.contextLatin);
 
   const bestByKey = new Map<

@@ -18,13 +18,19 @@
   import { ApiError, fetchDailyNoun, searchWords, suggestWords, type WordMatch } from "./api";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { navigateIfSingleSearchMatch } from "./search-route";
-  import { loadSearchLanguage, type SearchLanguage } from "./search-language";
+  import {
+    loadPartsOfSpeech,
+    loadSearchLanguage,
+    type PartOfSpeechFilter,
+    type SearchLanguage,
+  } from "./search-language";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
   import { formatDeclensionLabel } from "./speech-type";
   import { DECLENSIONS, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
 
   let query = $state("");
   let searchLanguage = $state<SearchLanguage>(loadSearchLanguage());
+  let partsOfSpeech = $state<PartOfSpeechFilter[]>(loadPartsOfSpeech());
   let noun = $state<DailyNoun | null>(null);
   let problem = $state("");
   let matches = $state<WordMatch[]>([]);
@@ -43,7 +49,7 @@
       return;
     }
     try {
-      const result = await searchWords(trimmed, searchLanguage);
+      const result = await searchWords(trimmed, searchLanguage, partsOfSpeech);
       if (navigateIfSingleSearchMatch(result.matches)) return;
     } catch {
       /* fall through to results page */
@@ -72,7 +78,7 @@
     suggesting = true;
     suggestError = "";
     try {
-      const result = await suggestWords(current, searchLanguage);
+      const result = await suggestWords(current, searchLanguage, partsOfSpeech);
       if (generation !== requestId) return;
       matches = result.matches;
       settledQuery = current;
@@ -160,6 +166,7 @@
         inputId="lookup-home"
         bind:query
         bind:language={searchLanguage}
+        bind:partsOfSpeech
         oninput={onQueryInput}
         onlanguagechange={() => {
           const current = query.trim();
