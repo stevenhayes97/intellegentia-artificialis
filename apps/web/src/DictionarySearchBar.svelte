@@ -5,6 +5,7 @@
     normalizePartsOfSpeech,
     savePartsOfSpeech,
     saveSearchLanguage,
+    supportsPartOfSpeechFilter,
     type PartOfSpeechFilter,
     type SearchLanguage,
   } from "./search-language.ts";
@@ -21,7 +22,7 @@
     inputId: string;
     query?: string;
     language?: SearchLanguage;
-    /** Part-of-speech filter for English search; empty means every part of speech. */
+    /** Part-of-speech filter for English or Latin search; empty means every part of speech. */
     partsOfSpeech?: PartOfSpeechFilter[];
     /** Extra top margin on the label (used on the results page). */
     labelMargin?: "normal" | "results";
@@ -106,7 +107,7 @@
         {/each}
       </div>
     </fieldset>
-    {#if language === "english"}
+    {#if supportsPartOfSpeechFilter(language)}
       <fieldset class="pos-field">
         <legend>Part of speech</legend>
         <p class="pos-hint">

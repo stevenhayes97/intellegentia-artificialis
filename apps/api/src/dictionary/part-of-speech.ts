@@ -135,3 +135,12 @@ export function parsePartOfSpeechFilters(raw: unknown): Set<PartOfSpeechFilter> 
     .filter((value): value is PartOfSpeechFilter => FILTER_SET.has(value));
   return values.length > 0 ? new Set(values) : undefined;
 }
+
+/** True when no filter is set, or the match's part of speech is in one of the groups. */
+export function matchesPartsOfSpeech(
+  partOfSpeech: string | null,
+  filters: ReadonlySet<PartOfSpeechFilter> | undefined,
+): boolean {
+  if (!filters || filters.size === 0) return true;
+  return filters.has(partOfSpeechFilterGroup(partOfSpeech as PartOfSpeech | null));
+}

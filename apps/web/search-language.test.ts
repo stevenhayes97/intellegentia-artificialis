@@ -31,11 +31,11 @@ describe("part-of-speech filter", () => {
     assert.deepEqual(normalizePartsOfSpeech(["verb", "noun", "verb", "gerund", 3]), ["noun", "verb"]);
   });
 
-  it("is only sent for English search with a partial selection", () => {
+  it("is only sent for English or Latin search with a partial selection", () => {
     assert.equal(partsOfSpeechParam("english", ["verb", "noun"]), "noun,verb");
+    assert.equal(partsOfSpeechParam("latin", ["noun"]), "noun");
     assert.equal(partsOfSpeechParam("english", []), undefined);
     assert.equal(partsOfSpeechParam("both", ["noun"]), undefined);
-    assert.equal(partsOfSpeechParam("latin", ["noun"]), undefined);
     assert.equal(
       partsOfSpeechParam("english", [
         "noun", "verb", "adjective", "adverb", "pronoun",
@@ -47,6 +47,7 @@ describe("part-of-speech filter", () => {
 
   it("adds pos to the search query string", () => {
     assert.equal(searchQuerySuffix("love", "english", ["noun"]), "?q=love&mode=english&pos=noun");
+    assert.equal(searchQuerySuffix("amo", "latin", ["verb"]), "?q=amo&mode=latin&pos=verb");
     assert.equal(searchQuerySuffix("love", "both", ["noun"]), "?q=love");
   });
 });

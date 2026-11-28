@@ -38,7 +38,7 @@ export function searchLanguageToMode(language: SearchLanguage): "english" | "lat
 }
 const PART_OF_SPEECH_STORAGE_KEY = "dict-search-parts-of-speech";
 
-/** Part-of-speech groups for English search (mirrors the API `pos` parameter). */
+/** Part-of-speech groups for English or Latin search (mirrors the API `pos` parameter). */
 export type PartOfSpeechFilter =
   | "noun"
   | "verb"
@@ -93,15 +93,20 @@ export function savePartsOfSpeech(values: readonly PartOfSpeechFilter[]): void {
   }
 }
 
+/** The part-of-speech filter applies to English or Latin search, not to "both". */
+export function supportsPartOfSpeechFilter(language: SearchLanguage): boolean {
+  return language === "english" || language === "latin";
+}
+
 /**
- * Value for the API `pos` parameter: only sent for English search, and omitted when
- * nothing (or everything) is selected, since both mean "no filter".
+ * Value for the API `pos` parameter: only sent for English or Latin search, and omitted
+ * when nothing (or everything) is selected, since both mean "no filter".
  */
 export function partsOfSpeechParam(
   language: SearchLanguage,
   values: readonly PartOfSpeechFilter[],
 ): string | undefined {
-  if (language !== "english") return undefined;
+  if (!supportsPartOfSpeechFilter(language)) return undefined;
   const normalized = normalizePartsOfSpeech(values);
   if (normalized.length === 0 || normalized.length === PART_OF_SPEECH_OPTIONS.length) return undefined;
   return normalized.join(",");
