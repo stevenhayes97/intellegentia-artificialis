@@ -97,8 +97,9 @@ export function magisterAgentOptions(): AgentOptions {
     tools: [],
     local: {
       cwd: tutorRoot,
-      // Project AGENTS.md describes a coding agent; Magister rules live in the JSON prompt.
-      settingSources: [],
+      // Loads tutor/AGENTS.md and tutor/.cursor/rules/magister.mdc (alwaysApply). With
+      // `tools: []` the agent cannot fetch skills, so the rules ship as an always-on rule.
+      settingSources: ["project"],
     },
   };
 }
