@@ -105,7 +105,7 @@ export function formatLatinValidationFeedback(issues: LatinValidationIssue[]): s
   return `Regenerate every sentence. Fix the Latin so each word is an attested dictionary form with correct endings. Problems: ${parts.join("; ")}.`;
 }
 
-/** User-facing theme from the generate form; echoed in the Magister `context` string (API agent uses settingSources: []). */
+/** User-facing theme from the generate form; echoed in the Magister `context` string. */
 export function buildThemeGenerateContext(theme: string): string {
   const trimmed = theme.trim();
   if (!trimmed) return "";

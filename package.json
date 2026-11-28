@@ -19,6 +19,7 @@
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "db:fix": "node --no-warnings apps/api/db-fixes/run-all.mjs",
     "db:audit": "node --no-warnings apps/api/db-audit/audit.mjs --write",
+    "tutor:sync": "node scripts/sync-tutor-rules.mjs",
     "labels:tutor-grading": "tsx scripts/ensure-tutor-grading-label.mjs",
     "icons:map": "node --no-warnings apps/web/scripts/word-gloss-icon-map.mjs",
     "icons:map:suggest": "node --no-warnings apps/web/scripts/word-gloss-icon-map.mjs --suggest"

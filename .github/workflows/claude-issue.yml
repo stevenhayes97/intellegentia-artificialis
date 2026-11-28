@@ -63,9 +63,10 @@ jobs:
             ## Context to read first
             1. The issue title and body (source sentence, student translation, reference, score,
                verdict, feedback, errors, reporter comment, grading mode).
-            2. Grading rules (keep both root and API mirrors in sync if you edit any):
-               - `.cursor/skills/magister/SKILL.md` and `apps/api/tutor/.cursor/skills/magister/SKILL.md`
-               - `AGENTS.md` and `apps/api/tutor/AGENTS.md`
+            2. Grading rules:
+               - `.cursor/skills/magister/SKILL.md` (source of truth; `apps/api/tutor/.cursor/rules/magister.mdc`
+                 is built from it by `npm run tutor:sync`)
+               - `AGENTS.md` and `apps/api/tutor/AGENTS.md` (tutor-only framing, not a copy)
                - `.cursor/rules/magister.mdc`
             3. Grade response shape in `agent/schemas/grade.response.json` if needed.
 
@@ -83,9 +84,9 @@ jobs:
 
             ### If the grade was not correct (tutor too harsh, wrong key, missing accepted variant, etc.)
             1. Make a minimal rules change so future grading handles this case correctly. Prefer
-               `.cursor/skills/magister/SKILL.md` (and its `apps/api/tutor/` mirror). Update
-               `AGENTS.md` / `.cursor/rules/magister.mdc` (and mirrors) only when the summary must
-               match. Keep root and `apps/api/tutor/` copies identical for any file you touch.
+               `.cursor/skills/magister/SKILL.md`, then run `npm run tutor:sync` to rebuild
+               `apps/api/tutor/.cursor/rules/magister.mdc`. Update `AGENTS.md` /
+               `.cursor/rules/magister.mdc` only when the summary must match.
             2. Do not change dictionary data, app code, or unrelated docs unless essential to the rule.
             3. Run `npm test -- apps/api/src/tutor-context.test.ts` (or `npm test` if you touch more).
             4. Commit on a new branch, push, and **create a pull request** with
