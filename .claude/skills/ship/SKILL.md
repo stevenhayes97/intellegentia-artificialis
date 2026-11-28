@@ -6,6 +6,7 @@ argument-hint: "[optional PR title or note]"
 allowed-tools:
   - Bash(git *)
   - Bash(gh *)
+  - Bash(sleep *)
   - Bash(npm run db:fix*)
   - Bash(npm run db:audit*)
   - Read
@@ -90,12 +91,17 @@ files change) run on every pull request.
    (`mcp__github__enable_pr_auto_merge` or `gh pr merge <n> --auto --squash`).
    If it succeeds, GitHub merges the PR itself once required checks pass. Still
    watch the checks (step 2) so you can report the result.
-2. Watch the checks on the PR's **current head SHA**:
-   - Cloud session: call `subscribe_pr_activity` for the PR and end the turn;
-     CI events wake you. Do not poll with `sleep`.
-   - Local session with `gh`: `gh pr checks <n> --watch --fail-fast` (via
-     Monitor or a background command if foreground waits are blocked).
-   - Otherwise check the head commit's check runs every few minutes.
+2. Poll the checks on the PR's **current head SHA every 10–15 seconds**. The
+   checks usually finish in under a minute, so stay in the turn and keep
+   polling instead of handing off to a long wait:
+   - With `gh`: `gh pr checks <n> --watch --interval 10 --fail-fast`.
+   - With the GitHub MCP tools: read the check runs
+     (`pull_request_read` with `get_check_runs`), wait about 12 seconds
+     (`sleep 12`, or a Monitor until-loop if foreground `sleep` is blocked),
+     and read them again until they all finish.
+   - If they are still running after ~10 minutes, stop polling. In a cloud
+     session, call `subscribe_pr_activity` for the PR and end the turn so CI
+     events wake you.
 3. `db-audit` may push a repaired database back to the branch. If the head SHA
    changes, the earlier results no longer count: wait for the checks on the new
    head.
