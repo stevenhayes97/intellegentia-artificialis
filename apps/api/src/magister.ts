@@ -231,12 +231,32 @@ async function runMagisterAgent(message: string, warm?: WarmTarget): Promise<str
   });
 }
 
+function isMagisterGenerateSuccess(rec: Record<string, unknown>): boolean {
+  if (rec.ok !== true) return false;
+  if (asString(rec.workflow) !== "generate") return false;
+  const sentences = rec.sentences;
+  return Array.isArray(sentences) && sentences.length > 0;
+}
+
+function isMagisterGradeSuccess(rec: Record<string, unknown>): boolean {
+  if (rec.ok !== true) return false;
+  if (asString(rec.workflow) !== "grade") return false;
+  const score = normalizeScore(rec.score);
+  if (score === null) return false;
+  const verdict =
+    normalizeVerdictLabel(asString(rec.verdict)) ||
+    normalizeVerdictLabel(asString(rec.grade)) ||
+    normalizeVerdictLabel(asString(rec.category));
+  if (!verdict) return false;
+  if (verdict === "needs_attempt") return true;
+  return asString(rec.feedback).length > 0;
+}
+
 function isMagisterPayload(parsed: unknown): boolean {
   const rec = asRecord(parsed);
   if (!rec) return false;
   if (rec.ok === false) return true;
-  const workflow = asString(rec.workflow);
-  return workflow === "generate" || workflow === "grade";
+  return isMagisterGenerateSuccess(rec) || isMagisterGradeSuccess(rec);
 }
 
 function normalizeVerdictLabel(raw: string): GradeResult["verdict"] | null {
@@ -262,12 +282,55 @@ function isSentenceLike(value: unknown): boolean {
   return Boolean(rec && (asString(rec.sourceText) || asString(rec.text)));
 }
 
-/** Grok often lists sentences under `items` or `exercises`, or sends one bare sentence. */
-function sentenceLikeItems(rec: Record<string, unknown>): unknown[] {
-  for (const value of Object.values(rec)) {
-    if (Array.isArray(value) && value.length > 0 && value.every(isSentenceLike)) return value;
+function isBilingualLessonItem(value: unknown): boolean {
+  const rec = asRecord(value);
+  return Boolean(rec && asString(rec.latin) && asString(rec.english));
+}
+
+/** Map lesson-style `latin`/`english` pairs into Magister sentence fields. */
+function mapLessonItemToSentence(
+  item: unknown,
+  sourceLanguage: "en" | "la",
+): Record<string, unknown> | null {
+  const rec = asRecord(item);
+  if (!rec) return null;
+  let sourceText =
+    asString(rec.sourceText) || asString(rec.text) || asString(rec.sentence);
+  let referenceTranslation =
+    asString(rec.referenceTranslation) ||
+    asString(rec.translation) ||
+    asString(rec.targetText) ||
+    asString(rec.target);
+  const latin = asString(rec.latin);
+  const english = asString(rec.english);
+  if ((!sourceText || !referenceTranslation) && latin && english) {
+    if (sourceLanguage === "en") {
+      sourceText = sourceText || english;
+      referenceTranslation = referenceTranslation || latin;
+    } else {
+      sourceText = sourceText || latin;
+      referenceTranslation = referenceTranslation || english;
+    }
   }
-  return isSentenceLike(rec) ? [rec] : [];
+  if (!sourceText || !referenceTranslation) return null;
+  return { ...rec, sourceText, referenceTranslation };
+}
+
+/** Grok often lists sentences under `items` or `exercises`, or sends one bare sentence. */
+function sentenceLikeItems(rec: Record<string, unknown>, sourceLanguage: "en" | "la"): unknown[] {
+  for (const value of Object.values(rec)) {
+    if (!Array.isArray(value) || value.length === 0) continue;
+    if (value.every(isSentenceLike)) return value;
+    if (value.every((entry) => isSentenceLike(entry) || isBilingualLessonItem(entry))) {
+      const mapped = value.flatMap((entry) => {
+        const sentence = mapLessonItemToSentence(entry, sourceLanguage);
+        return sentence ? [sentence] : [];
+      });
+      if (mapped.length === value.length) return mapped;
+    }
+  }
+  const flat = mapLessonItemToSentence(rec, sourceLanguage);
+  return flat && (isSentenceLike(flat) || isBilingualLessonItem(rec)) ? [flat] : [];
 }
 
 /** Some model replies omit ok/workflow or use grade/category instead of verdict. */
@@ -280,7 +343,8 @@ export function coerceMagisterReply(parsed: unknown, prompt: unknown): unknown {
     rec.ok !== false &&
     !(Array.isArray(rec.sentences) && rec.sentences.length > 0)
   ) {
-    const items = sentenceLikeItems(rec);
+    const sourceLanguage = asString(promptRec?.sourceLanguage) === "la" ? "la" : "en";
+    const items = sentenceLikeItems(rec, sourceLanguage);
     if (items.length > 0) return { ok: true, workflow: "generate", sentences: items };
   }
   if (isMagisterPayload(parsed)) return parsed;
@@ -325,7 +389,7 @@ export function coerceMagisterReply(parsed: unknown, prompt: unknown): unknown {
     };
   }
 
-  if (workflow === "generate" && Array.isArray(rec.sentences)) {
+  if (workflow === "generate" && Array.isArray(rec.sentences) && rec.sentences.length > 0) {
     return { ok: true, workflow: "generate", sentences: rec.sentences };
   }
 

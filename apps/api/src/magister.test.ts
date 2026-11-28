@@ -32,6 +32,53 @@ describe("coerceMagisterReply for generate", () => {
     const reply = { ok: false, error: { code: "invalid_request", message: "x" } };
     assert.equal(coerceMagisterReply(reply, prompt), reply);
   });
+
+  it("wraps lesson-style latin and english items", () => {
+    const reply = {
+      workflow: "generate",
+      count: 1,
+      items: [{ latin: "Puer in horto est.", english: "The boy is in the garden." }],
+    };
+    assert.deepEqual(coerceMagisterReply(reply, prompt), {
+      ok: true,
+      workflow: "generate",
+      sentences: [
+        {
+          latin: "Puer in horto est.",
+          english: "The boy is in the garden.",
+          sourceText: "The boy is in the garden.",
+          referenceTranslation: "Puer in horto est.",
+        },
+      ],
+    });
+  });
+
+  it("maps latin source lessons with english glosses", () => {
+    const laPrompt = { workflow: "generate", sourceLanguage: "la", difficulty: "beginner", count: 1 };
+    const reply = {
+      items: [{ latin: "Puella librum legit.", english: "The girl reads a book." }],
+    };
+    assert.deepEqual(coerceMagisterReply(reply, laPrompt).sentences[0], {
+      latin: "Puella librum legit.",
+      english: "The girl reads a book.",
+      sourceText: "Puella librum legit.",
+      referenceTranslation: "The girl reads a book.",
+    });
+  });
+
+  it("does not treat a bare workflow echo as a complete payload", () => {
+    const echo = {
+      workflow: "generate",
+      count: 1,
+      items: [{ vocabulary: ["puer", "hortus"] }],
+    };
+    assert.notDeepEqual(coerceMagisterReply(echo, prompt), {
+      ok: true,
+      workflow: "generate",
+      sentences: echo.items,
+    });
+    assert.equal(coerceMagisterReply(echo, prompt), echo);
+  });
 });
 
 describe("magisterUserMessage", () => {
