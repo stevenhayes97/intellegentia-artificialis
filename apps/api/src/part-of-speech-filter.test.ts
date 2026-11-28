@@ -4,7 +4,7 @@ import {
   parsePartOfSpeechFilters,
   partOfSpeechFilterGroup,
 } from "./dictionary/part-of-speech.ts";
-import { searchForms } from "./dictionary/search.ts";
+import { searchForms, suggestWithForms } from "./dictionary/search.ts";
 
 describe("parsePartOfSpeechFilters", () => {
   it("accepts comma-separated and repeated values", () => {
@@ -46,8 +46,30 @@ describe("English search with a part-of-speech filter", () => {
     assert.ok(verbs.every((m) => m.partOfSpeech === "verb"));
   });
 
-  it("is ignored outside English mode", () => {
-    const filtered = searchForms("amo", { mode: "latin", partsOfSpeech: new Set(["noun"]) });
-    assert.ok(filtered.matches.some((m) => m.key === "amo"));
+});
+
+describe("Latin search with a part-of-speech filter", () => {
+  it("filters inflected-form matches", () => {
+    const all = searchForms("amor", { mode: "latin" }).matches.map((m) => m.key);
+    assert.ok(all.includes("amor") && all.includes("amo"));
+
+    const nouns = searchForms("amor", { mode: "latin", partsOfSpeech: new Set(["noun"]) }).matches;
+    assert.ok(nouns.some((m) => m.key === "amor"));
+    assert.ok(nouns.every((m) => m.partOfSpeech === "noun"));
+
+    const verbs = searchForms("amor", { mode: "latin", partsOfSpeech: new Set(["verb"]) }).matches;
+    assert.ok(verbs.some((m) => m.key === "amo"));
+    assert.ok(verbs.every((m) => m.partOfSpeech === "verb" || m.partOfSpeech === "participle"));
+  });
+
+  it("filters type-ahead prefix suggestions beyond the first page", () => {
+    const adjectives = suggestWithForms("am", {
+      mode: "latin",
+      partsOfSpeech: new Set(["adjective"]),
+    }).matches;
+    assert.ok(adjectives.length > 0);
+    assert.ok(
+      adjectives.every((m) => m.partOfSpeech === "adjective" || m.partOfSpeech === "participial adjective"),
+    );
   });
 });
