@@ -157,3 +157,24 @@ describe("applyGradePedagogy — declension vs case", () => {
     assert.equal(result.feedback, specific);
   });
 });
+describe("applyGradePedagogy — inflected alternatives", () => {
+  it("does not add a second note when one names the lemma", () => {
+    const note = "English “teacher” does not show gender, so magister and magistra are both correct here.";
+    const result = applyGradePedagogy(
+      {
+        score: 10,
+        verdict: "correct",
+        correctedTranslation: "Puella magistram videt.",
+        feedback: "Correct.",
+        nuanceNotes: [note],
+        errors: [],
+      },
+      {
+        direction: "en-la",
+        studentTranslation: "Puella magistram videt.",
+        referenceTranslation: "Puella magistrum videt.",
+      },
+    );
+    assert.deepEqual(result.nuanceNotes, [note]);
+  });
+});

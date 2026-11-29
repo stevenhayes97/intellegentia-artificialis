@@ -30,6 +30,12 @@ export type LexicalSet = {
   ackKey: string;
   /** Accepted at full credit even under strict English→Latin grading (structural alternates). */
   literalEquivalent?: boolean;
+  /**
+   * Masculine/feminine pair for an English noun that does not mark gender
+   * (teacher → magister / magistra). Applies only when the English source
+   * carries no gender cue such as he/she/his/her.
+   */
+  genderPair?: boolean;
   graderHint: string;
   acknowledgment: string;
   successFeedback: string;
@@ -197,6 +203,114 @@ export function coordinationLemmas(tokens: readonly string[]): string[] {
   return found;
 }
 
+/** English words that tell the reader a person's gender. */
+const ENGLISH_GENDER_CUES = new Set([
+  "he",
+  "him",
+  "his",
+  "himself",
+  "she",
+  "her",
+  "hers",
+  "herself",
+  "female",
+  "male",
+  "woman",
+  "women",
+  "lady",
+  "ladies",
+  "gentleman",
+  "gentlemen",
+  "mr",
+  "mrs",
+  "ms",
+  "miss",
+]);
+
+export function hasEnglishGenderCue(tokens: readonly string[]): boolean {
+  return tokens.some((token) => ENGLISH_GENDER_CUES.has(token));
+}
+
+/** Second-declension masculine -us forms (amicus, amici, …). */
+function usForms(stem: string): string[] {
+  return ["us", "i", "o", "um", "e", "orum", "is", "os"].map((ending) => stem + ending);
+}
+
+/** Second-declension masculine -er forms that drop the e (magister, magistri, …). */
+function erForms(nominative: string, stem: string): string[] {
+  return [nominative, ...["i", "o", "um", "orum", "is", "os"].map((ending) => stem + ending)];
+}
+
+/** First-declension feminine forms (amica, amicae, …). */
+function aForms(stem: string): string[] {
+  return ["a", "ae", "am", "arum", "is", "as"].map((ending) => stem + ending);
+}
+
+function genderPairSet(options: {
+  id: string;
+  english: readonly string[];
+  gloss: string;
+  masculine: LemmaForms;
+  feminine: LemmaForms;
+}): LexicalSet {
+  const { masculine, feminine, gloss } = options;
+  const pair = `${masculine.lemma} and ${feminine.lemma}`;
+  return {
+    id: options.id,
+    ackKey: masculine.lemma,
+    literalEquivalent: true,
+    genderPair: true,
+    graderHint:
+      `English “${gloss}” does not say whether the person is a man or a woman, and nothing in the sentence says so: ` +
+      `accept ${pair} (any case and number) at full credit under strict or lenient grading. ` +
+      `Do not mark one wrong because the reference used the other, but still check that adjectives and participles agree with the gender the student chose.`,
+    acknowledgment:
+      `English “${gloss}” does not show gender, so ${pair} are both correct here; the reference used only one.`,
+    successFeedback:
+      `Correct. The English does not say whether the ${gloss} is a man or a woman, so ${pair} are both right; the reference is only one valid wording.`,
+    latin: [masculine, feminine],
+    english: options.english,
+  };
+}
+
+const GENDER_PAIR_SETS: readonly LexicalSet[] = [
+  genderPairSet({
+    id: "teacher-magister-magistra",
+    english: ["teacher", "teachers"],
+    gloss: "teacher",
+    masculine: { lemma: "magister", forms: erForms("magister", "magistr") },
+    feminine: { lemma: "magistra", forms: aForms("magistr") },
+  }),
+  genderPairSet({
+    id: "friend-amicus-amica",
+    english: ["friend", "friends"],
+    gloss: "friend",
+    masculine: { lemma: "amicus", forms: usForms("amic") },
+    feminine: { lemma: "amica", forms: aForms("amic") },
+  }),
+  genderPairSet({
+    id: "student-discipulus-discipula",
+    english: ["student", "students", "pupil", "pupils"],
+    gloss: "student",
+    masculine: { lemma: "discipulus", forms: usForms("discipul") },
+    feminine: { lemma: "discipula", forms: aForms("discipul") },
+  }),
+  genderPairSet({
+    id: "slave-servus-serva",
+    english: ["slave", "slaves"],
+    gloss: "slave",
+    masculine: { lemma: "servus", forms: usForms("serv") },
+    feminine: { lemma: "serva", forms: aForms("serv") },
+  }),
+  genderPairSet({
+    id: "neighbor-vicinus-vicina",
+    english: ["neighbor", "neighbors", "neighbour", "neighbours"],
+    gloss: "neighbor",
+    masculine: { lemma: "vicinus", forms: usForms("vicin") },
+    feminine: { lemma: "vicina", forms: aForms("vicin") },
+  }),
+];
+
 export const LEXICAL_SETS: readonly LexicalSet[] = [
   {
     id: "sing-cano-canto",
@@ -254,6 +368,7 @@ export const LEXICAL_SETS: readonly LexicalSet[] = [
     latin: [{ lemma: "et", forms: ["et"] }],
     english: ["and"],
   },
+  ...GENDER_PAIR_SETS,
 ];
 
 export const GRADE_FLEXIBILITY_CONTEXT =
@@ -318,7 +433,14 @@ export function detectLexicalHits(input: GradeFlexInput): LexicalHit[] {
   const studentTokens = tokenize(input.studentTranslation);
   const referenceTokens = tokenize(input.referenceTranslation ?? "");
   const hits: LexicalHit[] = [];
+  const englishSourceGendered =
+    input.direction === "en-la" && hasEnglishGenderCue(sourceTokens);
   for (const set of LEXICAL_SETS) {
+    // The English names the person's gender, so only one Latin form fits:
+    // leave the call to the grader.
+    if (set.genderPair && (englishSourceGendered || input.direction === "la-en")) {
+      continue;
+    }
     const latinLemmasInStudent = lemmasIn(studentTokens, set);
     const latinLemmasInReference = lemmasIn(referenceTokens, set);
     const latinInSource = lemmasIn(sourceTokens, set);
@@ -395,6 +517,10 @@ export function buildGradeContext(input: GradeFlexInput): string {
     ];
     if (input.direction === "en-la") {
       for (const hit of hits) {
+        if (hit.set.genderPair) {
+          parts.push(hit.set.graderHint);
+          continue;
+        }
         if (hit.set.literalEquivalent) {
           continue;
         }
@@ -429,6 +555,16 @@ function errorTargetsSet(
   const haystack = normalizeOrthography(
     `${error.span} ${error.issue} ${error.fix}`,
   );
+  // A real mistake on the gendered noun (wrong case, an adjective that does
+  // not agree) stays; only the masculine-vs-feminine choice is forgiven.
+  if (
+    set.genderPair &&
+    /\bagree|\bagreement\b|\bcase\b|\bdeclension\b|\bending\b|\btense\b/.test(
+      normalizeOrthography(error.issue),
+    )
+  ) {
+    return false;
+  }
   if (haystack.includes(set.ackKey)) {
     return true;
   }

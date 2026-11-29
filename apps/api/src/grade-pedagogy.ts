@@ -200,9 +200,13 @@ function alternativeWordingNote(diff: WordingDifference): string {
 
 function notesMentionDifference(notes: readonly string[], diff: WordingDifference): boolean {
   if (diff.student.length === 0) return notes.length > 0;
+  // A note naming the lemma (magistra) covers inflected forms (magistram).
+  const sameWord = (word: string, token: string) =>
+    word === token ||
+    (Math.min(word.length, token.length) >= 4 && (word.startsWith(token) || token.startsWith(word)));
   return notes.some((note) => {
-    const tokens = new Set(tokenize(note));
-    return diff.student.some((word) => tokens.has(word));
+    const tokens = tokenize(note);
+    return diff.student.some((word) => tokens.some((token) => sameWord(word, token)));
   });
 }
 
