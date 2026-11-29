@@ -246,9 +246,9 @@ export const LEXICAL_SETS: readonly LexicalSet[] = [
     ackKey: "et",
     literalEquivalent: true,
     graderHint:
-      'For English “and” coordinating nouns or adjectives, accept et (Puer et puella) or enclitic -que (Puer puellaque). Do not mark one wrong because the reference used the other when both are grammatical.',
+      'For English “and” coordinating nouns or adjectives, accept et (Mater et pater) or enclitic -que (Mater paterque). Do not mark one wrong because the reference used the other when both are grammatical.',
     acknowledgment:
-      "Both et and enclitic -que are standard for “and.” Puer et puella and Puer puellaque are equally valid when the endings are right.",
+      "Both et and enclitic -que are standard for “and.” Mater et pater and Mater paterque are equally valid when the endings are right.",
     successFeedback:
       "Coordination is correct. et and enclitic -que are both textbook ways to express and; the reference used only one.",
     latin: [{ lemma: "et", forms: ["et"] }],
@@ -257,10 +257,10 @@ export const LEXICAL_SETS: readonly LexicalSet[] = [
 ];
 
 export const GRADE_FLEXIBILITY_CONTEXT =
-  "The reference translation is one valid rendering, not the only one. Accept equally correct lexical alternatives when they fit the source meaning and context. Do not mark a student wrong for a near-synonym (cano / canto for “sing”), for et vs enclitic -que when coordinating with “and” (Puer et puella / Puer puellaque), or for a contextually valid sense of a broad verb (carpo: pick, pluck, gather, harvest, enjoy, seize, and the like). When the student’s wording and the reference both work, score 9–10, verdict correct, errors empty, and name the alternatives in nuanceNotes. Still mark real errors of case, tense, agreement, construction, or meaning.";
+  "The reference translation is one valid rendering, not the only one. Accept equally correct lexical alternatives when they fit the source meaning and context. Do not mark a student wrong for a near-synonym (cano / canto for “sing”), for et vs enclitic -que when coordinating with “and” (Mater et pater / Mater paterque), or for a contextually valid sense of a broad verb (carpo: pick, pluck, gather, harvest, enjoy, seize, and the like). When the student’s wording and the reference both work, score 9–10, verdict correct, errors empty, and name the alternatives in nuanceNotes. Still mark real errors of case, tense, agreement, construction, or meaning.";
 
 export const GRADE_LITERAL_EN_LA_CONTEXT =
-  "Strict grading (English to Latin). Stay close to the source and, when a reference is given, its wording. A near-synonym that keeps the meaning is not fully correct: name the expected word in errors, keep the score at most 8 (mostly_correct) when everything else matches, and set correctedTranslation to the reference. Latin word order may still vary when the endings are right. For coordinating “and,” et and enclitic -que are both fully correct (e.g. Puer et puella and Puer puellaque); do not penalize one because the reference used the other. Macrons stay optional. Do not treat cano and canto as interchangeable.";
+  "Strict grading (English to Latin). Stay close to the source and, when a reference is given, its wording. A near-synonym that keeps the meaning is not fully correct: name the expected word in errors, keep the score at most 8 (mostly_correct) when everything else matches, and set correctedTranslation to the reference. Latin word order may still vary when the endings are right. For coordinating “and,” et and enclitic -que are both fully correct (e.g. Mater et pater and Mater paterque); do not penalize one because the reference used the other. Macrons stay optional. Do not treat cano and canto as interchangeable.";
 
 export const GRADE_LITERAL_LA_EN_CONTEXT =
   "Strict grading (Latin to English). Grade meaning and grammar from the Latin source. The student must render the sentence in normal idiomatic English, not a word-for-word calque. Accept standard English for Latin constructions: dative of possession or reference (e.g. mihi nomen est → “my name is …”), impersonal and interest constructions, partitive and genitive patterns, and similar textbook idioms. When the English faithfully conveys the Latin, score 9–10 with verdict correct even if the wording differs from the reference. Use referenceTranslation as a guide, not a mandatory calque. Still mark wrong meaning, tense, or construction. Macrons stay optional.";

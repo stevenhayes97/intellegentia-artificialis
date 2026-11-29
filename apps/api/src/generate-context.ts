@@ -19,6 +19,13 @@ export const GENERATE_THEME_CONTEXT =
 export const GENERATE_VARIETY_CONTEXT =
   "When no theme is set, choose a fresh everyday classical vignette (market, home, school, road, farm, bath, dinner, harbor, countryside, games, and the like). Each new generate request must differ clearly from your earlier sentences in this conversation: new setting, characters, and vocabulary—even when sourceLanguage flips between English and Latin. Do not paraphrase or mirror a prior exercise.";
 
+/**
+ * Beginner/elementary drafts drift to the same few nominatives. Describe a wide mix instead of
+ * naming the overused nouns, which would only prime the model toward (or against) them.
+ */
+export const GENERATE_SUBJECT_VARIETY_CONTEXT =
+  "Beginner and elementary items: spread subjects across declensions and kinds—family and trades (mater, pater, frater, soror, mercator, miles, medicus, magister, coquus), animals (canis, equus, lupus, avis, ovis), things and nature (ventus, navis, sol, luna, aqua), plural subjects, and first- or second-person subjects implied only by the verb ending (Ambulamus, Videsne). Vary the verb and the object as well, so no two items share the same subject-verb-object frame.";
+
 /** English→Latin: mark invariant singular/plural nouns when number is not obvious from the English surface form. */
 export const GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT =
   'English→Latin items: some English nouns look the same in singular and plural (e.g. sheep, fish, deer, moose, trout, species). The student must know the Latin number. When number is not already obvious from English—verb agreement, a/an/the, numerals or quantifiers (one, two, many, several), or other clear syntax—mark the noun in sourceText with an asterisk and the number in parentheses immediately after it, before any punctuation at that word: sheep* (plural), fish* (singular). Example: a verbless phrase like "with sheep" for cum ovibus → "with sheep* (plural)". Do not add the marker when number is clear ("The sheep are grazing", "A fish swims", "two deer run"). The referenceTranslation must use the same number.';
@@ -127,6 +134,9 @@ export function buildGenerateContext(input: GenerateInput, options?: GenerateCon
   );
   if (input.direction === "en-la") {
     parts.push(GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT);
+  }
+  if (input.difficulty === "beginner" || input.difficulty === "elementary") {
+    parts.push(GENERATE_SUBJECT_VARIETY_CONTEXT);
   }
   const count = input.count ?? 3;
   if (count > 1) {

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT,
+  GENERATE_SUBJECT_VARIETY_CONTEXT,
   GENERATE_THEME_CONTEXT,
   GENERATE_VARIETY_CONTEXT,
   buildGenerateContext,
@@ -55,6 +56,22 @@ describe("buildGenerateContext", () => {
     assert.ok(context.includes("a1b2c3d4"));
     assert.ok(!context.includes(GENERATE_THEME_CONTEXT));
     assert.doesNotMatch(context, /practice theme/i);
+  });
+
+  it("asks beginner and elementary drafts to rotate subjects", () => {
+    for (const difficulty of ["beginner", "elementary"] as const) {
+      const context = buildGenerateContext({ direction: "en-la", difficulty, count: 3 });
+      assert.ok(context.includes(GENERATE_SUBJECT_VARIETY_CONTEXT), difficulty);
+    }
+    for (const difficulty of ["intermediate", "advanced"] as const) {
+      const context = buildGenerateContext({ direction: "en-la", difficulty, count: 3 });
+      assert.ok(!context.includes(GENERATE_SUBJECT_VARIETY_CONTEXT), difficulty);
+    }
+  });
+
+  it("suggests only dictionary-attested subject forms", () => {
+    const lemmas = GENERATE_SUBJECT_VARIETY_CONTEXT.match(/\(([^)]*)\)/g)!.join(" ");
+    assert.deepEqual(unknownLatinTokens(lemmas), []);
   });
 
   it("asks to mark invariant English nouns for English→Latin", () => {
