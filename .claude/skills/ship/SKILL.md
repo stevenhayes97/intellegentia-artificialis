@@ -9,7 +9,12 @@ allowed-tools:
   - Bash(sleep *)
   - Bash(npm run db:fix*)
   - Bash(npm run db:audit*)
+  - Bash(npm run tutor:sync*)
+  - Bash(npm install*)
+  - Bash(npm test*)
   - Read
+  - Edit
+  - Write
   - Grep
   - Glob
   - ToolSearch
@@ -69,7 +74,72 @@ deferred) when they exist; otherwise use the `gh` CLI. Repository:
 6. Push: `git push -u origin <branch>`, retrying network errors up to 4 times
    with backoff (2s, 4s, 8s, 16s). If the push is rejected because the remote
    has commits you lack, `git fetch origin <branch> && git merge --no-edit
-   FETCH_HEAD` and push again. Never force-push.
+   FETCH_HEAD` and push again. Never force-push. If that merge conflicts, follow
+   [Merge conflicts](#merge-conflicts).
+7. Check that the branch merges cleanly into `main`: `git fetch origin main &&
+   git merge --no-edit origin/main`. If it merges cleanly (or is already up to
+   date), push any new merge commit and continue — there is nothing more to do
+   here. If it conflicts, follow [Merge conflicts](#merge-conflicts) before
+   opening the PR.
+
+## Merge conflicts
+
+Skip this section entirely when a merge has no conflicts. Otherwise list the
+conflicted files (`git diff --name-only --diff-filter=U`), read every conflict
+hunk on both sides, and classify **each file** as low risk or risky. The whole
+merge is risky if any one file is.
+
+**Low risk — resolve it yourself, then continue the run:**
+
+- Both sides added independent items next to each other (imports, list or
+  config entries, test cases, exports, doc bullets, changelog lines): keep both,
+  in a sensible order, with no duplicates.
+- Whitespace, formatting, comment, or wording-only changes where the intent of
+  both sides is obvious and they don't contradict each other.
+- One side only renamed/moved something and the other made an unrelated edit
+  nearby: apply the edit to the renamed code.
+- Generated files that the repo can regenerate. Take `main`'s version, then
+  regenerate instead of hand-merging:
+  - `package-lock.json`: `git checkout --theirs package-lock.json` (theirs =
+    `origin/main` during the merge), then `npm install` to re-add this branch's
+    dependency changes.
+  - `apps/api/tutor/.cursor/rules/magister.mdc`: resolve
+    `.cursor/skills/magister/SKILL.md` first, then `npm run tutor:sync`.
+  - `apps/api/lewis_short.db`, `apps/api/db-audit/REPORT.md`, `metrics.json`:
+    low risk **only if** this branch changed the database solely through
+    `apps/api/db-fixes/` scripts. Take `main`'s files, run `npm run db:fix` and
+    `npm run db:audit`, and confirm no problem count went up.
+
+**Risky — do not guess:**
+
+- Both sides changed the same logic (conditions, control flow, function
+  signatures, types, API/JSON shapes, SQL, schemas in `agent/schemas/`) in
+  different ways, or the right answer depends on product intent.
+- Pedagogy or grading rules (`AGENTS.md`, the `magister` skill, tutor prompts)
+  where the two sides say different things.
+- Security, auth, secrets handling, CI workflows, git hooks, or deploy config.
+- One side deleted or substantially rewrote code the other side modified.
+- The database was hand-edited on either side, or `db:audit` counts go up
+  after regenerating.
+- Large hunks you can't fully understand, or more than a handful of
+  conflicted files where you are unsure of any of them.
+
+**After resolving a low-risk conflict:** confirm no conflict markers remain
+(`git diff --check` and a grep for `^<<<<<<<|^=======$|^>>>>>>>`), run
+`npm test` (and `npm run db:audit` if dictionary files were involved), then
+`git add` the files and `git commit --no-edit` to finish the merge. If tests
+fail because of the resolution, treat the merge as risky. Push, and note each
+resolved file and how it was resolved in the PR body and the final report.
+
+**Risky conflicts — stop and flag for review:** `git merge --abort` so the
+branch is left as it was (if the conflict came from updating an existing PR
+branch, leave the PR as it is). Do not merge the PR. If the PR is already open,
+post one comment on it with the summary below; either way, put it in the final
+report and stop. The summary covers, for each risky file: what this branch
+changed, what `main` changed (with the commit or PR that did it, from
+`git log --oneline HEAD...origin/main -- <file>`), why it can't be resolved
+mechanically, and the resolution you'd suggest. Also list any files that were
+low risk so the reviewer sees the whole picture.
 
 ## 2. Open (or reuse) the pull request
 
@@ -116,7 +186,10 @@ files change) run on every pull request.
   squash (`mcp__github__merge_pull_request` with `merge_method: "squash"`, or
   `gh pr merge <n> --squash`). If the merge is blocked because the branch is
   behind `main`, update the branch (`update_pull_request_branch` /
-  `gh pr update-branch <n>`), and return to step 3 for the new head. If it is
+  `gh pr update-branch <n>`), and return to step 3 for the new head. If GitHub
+  can't update it because of conflicts, merge `origin/main` locally (step 1.7),
+  handle them per [Merge conflicts](#merge-conflicts), push, and return to
+  step 3. If it is
   blocked by a required review or another rule you cannot satisfy, stop and
   report what is required.
 - **Any check failed:** do not merge. If auto-merge was enabled, leave it (it
@@ -130,4 +203,6 @@ files change) run on every pull request.
 ## 5. Final report
 
 One short message: PR URL, the commit(s) shipped, each check's result, and
-whether it merged (with the merge commit) or why it did not.
+whether it merged (with the merge commit) or why it did not. If there were merge
+conflicts, say which were resolved and how; if any were risky, lead with
+**Needs review** and the conflict summary.
