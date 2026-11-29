@@ -1,9 +1,8 @@
 <script lang="ts" module>
   const GREETINGS = [
+    // Singular forms only: the page addresses one reader.
     { latin: "Salve.", english: "Hello." },
-    { latin: "Salvete.", english: "Hello." },
     { latin: "Ave.", english: "Hail." },
-    { latin: "Avete.", english: "Hail." },
     { latin: "Heus.", english: "Hey." },
     { latin: "Quid agis?", english: "How are you?" },
     { latin: "Ut vales?", english: "How are you?" },
