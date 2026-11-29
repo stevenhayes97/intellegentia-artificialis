@@ -21,7 +21,7 @@ export const GENERATE_VARIETY_CONTEXT =
 
 /** Beginner/elementary drafts drift to the same few nominatives (puella, puer, agricola); push for a wider rotation. */
 export const GENERATE_SUBJECT_VARIETY_CONTEXT =
-  "Beginner and elementary items: do not default to the same stock subjects (puella, puer, agricola, nauta, servus, Marcus). Rotate subjects across declensions and kinds—family and trades (mater, pater, frater, soror, mercator, miles, medicus, magister, coquus), animals (canis, equus, lupus, avis, ovis), things and nature (ventus, navis, sol, luna, aqua), plural subjects, and first- or second-person subjects implied only by the verb ending (Ambulamus, Videsne). Vary the verb and the object as well, so no two items share the same subject-verb-object frame.";
+  "Beginner and elementary items: stock subjects (puella, puer, agricola, nauta, servus, Marcus) are welcome and should still appear sometimes, but should not be the subject of most items. Mix them with subjects across declensions and kinds—family and trades (mater, pater, frater, soror, mercator, miles, medicus, magister, coquus), animals (canis, equus, lupus, avis, ovis), things and nature (ventus, navis, sol, luna, aqua), plural subjects, and first- or second-person subjects implied only by the verb ending (Ambulamus, Videsne). Vary the verb and the object as well, so no two items share the same subject-verb-object frame.";
 
 /** English→Latin: mark invariant singular/plural nouns when number is not obvious from the English surface form. */
 export const GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT =
