@@ -9,6 +9,7 @@
     openTutorSession,
     resumeTutorJobPolling,
     practiceRequest,
+    TutorRequestCancelled,
     type CuratedLookup,
     type WordMatch,
     type TutorSessionHandle,
@@ -24,6 +25,8 @@
   import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 
   const SENTENCE_COUNT_OPTIONS = [1, 2, 3, 4, 5] as const;
+  /** How long after pressing Grade the student can still cancel and fix the attempt. */
+  const GRADE_CANCEL_WINDOW_SECONDS = 5;
 
   type PracticeItem = {
     sentence: Sentence;
@@ -98,6 +101,42 @@
   let reportBusy = $state(false);
   let reportNotice = $state("");
   let reportIssueUrl = $state("");
+  let gradeCancelSecondsLeft = $state(0);
+  let gradeAbort: AbortController | null = null;
+  let gradeCancelTimer: ReturnType<typeof setInterval> | null = null;
+  /** Bumped on every grade and on cancel so a stale response cannot overwrite newer state. */
+  let gradeRun = 0;
+
+  function stopGradeCancelWindow() {
+    if (gradeCancelTimer !== null) clearInterval(gradeCancelTimer);
+    gradeCancelTimer = null;
+    gradeCancelSecondsLeft = 0;
+  }
+
+  function startGradeCancelWindow() {
+    stopGradeCancelWindow();
+    gradeCancelSecondsLeft = GRADE_CANCEL_WINDOW_SECONDS;
+    gradeCancelTimer = setInterval(() => {
+      gradeCancelSecondsLeft -= 1;
+      if (gradeCancelSecondsLeft <= 0) stopGradeCancelWindow();
+    }, 1000);
+  }
+
+  async function cancelGrade() {
+    const current = batch?.items[0];
+    if (!current || !gradingInProgress || gradeCancelSecondsLeft <= 0) return;
+    gradeRun += 1;
+    gradeAbort?.abort();
+    gradeAbort = null;
+    stopGradeCancelWindow();
+    current.submitted = false;
+    current.grade = null;
+    busy = false;
+    error = "";
+    status = "Grading cancelled. Fix your translation, then grade again.";
+    await tick();
+    translationEl?.focus();
+  }
 
   function resetGradeReport() {
     reportComment = "";
@@ -145,6 +184,7 @@
 
   onDestroy(() => {
     tutorUnmounted = true;
+    stopGradeCancelWindow();
     tutorSession?.close();
     tutorSession = null;
   });
@@ -319,16 +359,22 @@
   async function submitGrade() {
     const current = batch?.items[0];
     if (!batch || !current || busy) return;
+    const run = ++gradeRun;
+    const abort = new AbortController();
+    gradeAbort = abort;
     error = "";
     resetGradeReport();
     current.submitted = true;
     current.grade = null;
     busy = true;
     status = "Grading in progress…";
+    startGradeCancelWindow();
     await tick();
     practiceEl?.scrollIntoView({ block: "nearest" });
 
     try {
+      const sessionId = await tutorSessionIdForRequest();
+      if (run !== gradeRun) return;
       const grade = await gradeTranslation(
         {
           direction: batch.direction,
@@ -338,17 +384,24 @@
           referenceTranslation: current.sentence.referenceTranslation,
           studentTranslation: current.translation,
         },
-        await tutorSessionIdForRequest(),
+        sessionId,
+        abort.signal,
       );
-      if (current) current.grade = grade;
+      if (run !== gradeRun) return;
+      current.grade = grade;
       status = "Edit the translation and grade again, or ask for a new passage.";
     } catch (err) {
+      if (run !== gradeRun || err instanceof TutorRequestCancelled) return;
       const item = batch.items[0];
       if (item) item.grade = null;
       status = "Your translation is still here. Grade again when you are ready.";
       error = err instanceof Error ? err.message : "Could not grade the translation.";
     } finally {
-      busy = false;
+      if (run === gradeRun) {
+        busy = false;
+        gradeAbort = null;
+        stopGradeCancelWindow();
+      }
     }
   }
 
@@ -756,6 +809,16 @@
       <button class="secondary" type="button" onclick={submitGrade} disabled={!canGrade}>
         {gradingInProgress ? "Grading…" : "Grade"}
       </button>
+      {#if gradingInProgress && gradeCancelSecondsLeft > 0}
+        <button
+          class="secondary"
+          type="button"
+          onclick={() => void cancelGrade()}
+          aria-label={`Cancel grading and edit your translation (${gradeCancelSecondsLeft} seconds left)`}
+        >
+          Cancel · {gradeCancelSecondsLeft}s
+        </button>
+      {/if}
     </div>
 
     {#if gradingInProgress}

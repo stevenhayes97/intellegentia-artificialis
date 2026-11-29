@@ -9,6 +9,7 @@ import {
   practiceRequest,
   readGovernment,
   readTable,
+  TutorRequestCancelled,
 } from "./src/api.ts";
 
 const CAP_MESSAGE = "Try again in LX seconds, since you have reached your current cap.";
@@ -336,6 +337,67 @@ describe("generate and grade errors", () => {
       studentTranslation: "The girl walks.",
     });
     assert.equal((body as { grading: string }).grading, "loose");
+  });
+
+  it("stops polling and rejects with TutorRequestCancelled when grading is aborted", async () => {
+    let polls = 0;
+    stubFetch((url, init) => {
+      if (url.includes("/api/tutor/job/")) {
+        polls += 1;
+        return Response.json({ ok: true, status: "pending", jobId: ASYNC_GRADE_JOB_ID });
+      }
+      if (url.includes("/api/grade") && init?.method === "POST") {
+        return Response.json(
+          { ok: true, async: true, jobId: ASYNC_GRADE_JOB_ID, status: "pending" },
+          { status: 202 },
+        );
+      }
+      return Response.json(gradeBody);
+    });
+
+    const abort = new AbortController();
+    const pending = gradeTranslation(
+      {
+        direction: "en-la",
+        difficulty: "beginner",
+        sourceText: "The farmer walks.",
+        referenceTranslation: "Agricola ambulat.",
+        studentTranslation: "Agricola ambulat.",
+      },
+      undefined,
+      abort.signal,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    abort.abort();
+    await assert.rejects(pending, (err: unknown) => {
+      assert.ok(err instanceof TutorRequestCancelled);
+      return true;
+    });
+    const pollsAtCancel = polls;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.ok(polls <= pollsAtCancel + 1);
+  });
+
+  it("does not call the tutor when the grade signal is already aborted", async () => {
+    globalThis.fetch = (() => {
+      throw new Error("fetch should not run");
+    }) as typeof fetch;
+    const abort = new AbortController();
+    abort.abort();
+    await assert.rejects(
+      gradeTranslation(
+        {
+          direction: "en-la",
+          difficulty: "beginner",
+          sourceText: "The farmer walks.",
+          referenceTranslation: "Agricola ambulat.",
+          studentTranslation: "Agricola ambulat.",
+        },
+        undefined,
+        abort.signal,
+      ),
+      (err: unknown) => err instanceof TutorRequestCancelled,
+    );
   });
 
   it("rejects an unknown grading style before calling the tutor", async () => {
