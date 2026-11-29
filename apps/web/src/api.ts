@@ -242,18 +242,39 @@ function tutorJobStatus(data: unknown): string {
   return data.status;
 }
 
-async function waitForTutorJob(jobId: string, invalidMessage: string): Promise<unknown> {
+/** Thrown when the caller aborts a tutor request (e.g. the student cancels grading). */
+export class TutorRequestCancelled extends Error {
+  constructor() {
+    super("Request cancelled.");
+    this.name = "TutorRequestCancelled";
+  }
+}
+
+async function waitForTutorJob(
+  jobId: string,
+  invalidMessage: string,
+  signal?: AbortSignal,
+): Promise<unknown> {
   const started = Date.now();
 
   return new Promise((resolve, reject) => {
     let settled = false;
 
+    const onAbort = () => finish(() => reject(new TutorRequestCancelled()));
+
     const finish = (fn: () => void) => {
       if (settled) return;
       settled = true;
+      signal?.removeEventListener("abort", onAbort);
       resumeTutorJobPoll = null;
       fn();
     };
+
+    if (signal?.aborted) {
+      onAbort();
+      return;
+    }
+    signal?.addEventListener("abort", onAbort);
 
     const poll = async (): Promise<void> => {
       if (settled) return;
@@ -270,6 +291,7 @@ async function waitForTutorJob(jobId: string, invalidMessage: string): Promise<u
             GENERIC_TUTOR_OFFLINE,
             invalidMessage,
           );
+          if (settled) return;
 
           const status = tutorJobStatus(data);
           if (status === "done") {
@@ -282,6 +304,7 @@ async function waitForTutorJob(jobId: string, invalidMessage: string): Promise<u
           }
 
           await sleep(TUTOR_JOB_POLL_MS);
+          if (settled) return;
         }
         finish(() => reject(new ApiError(invalidMessage)));
       } catch (err) {
@@ -303,15 +326,23 @@ async function waitForTutorJob(jobId: string, invalidMessage: string): Promise<u
   });
 }
 
-async function postJson(path: string, body: unknown, tutorSessionId?: string): Promise<unknown> {
+async function postJson(
+  path: string,
+  body: unknown,
+  tutorSessionId?: string,
+  signal?: AbortSignal,
+): Promise<unknown> {
+  if (signal?.aborted) throw new TutorRequestCancelled();
   let response: Response;
   try {
     response = await fetch(`${apiBase()}${path}`, {
       method: "POST",
       headers: tutorRequestHeaders(tutorSessionId, true),
       body: JSON.stringify(body),
+      signal,
     });
   } catch (err) {
+    if (signal?.aborted) throw new TutorRequestCancelled();
     reportClientFetchFailure(path, err);
     throw new ApiError(GENERIC_TUTOR_OFFLINE);
   }
@@ -325,11 +356,12 @@ async function postJson(path: string, body: unknown, tutorSessionId?: string): P
     try {
       data = await response.json();
     } catch {
+      if (signal?.aborted) throw new TutorRequestCancelled();
       reportClientFetchFailure(path, "async_response_not_json");
       throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);
     }
     if (isRecord(data) && typeof data.jobId === "string" && data.jobId.trim()) {
-      return waitForTutorJob(data.jobId.trim(), GENERIC_TUTOR_UNAVAILABLE);
+      return waitForTutorJob(data.jobId.trim(), GENERIC_TUTOR_UNAVAILABLE, signal);
     }
     throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);
   }
@@ -338,6 +370,7 @@ async function postJson(path: string, body: unknown, tutorSessionId?: string): P
   try {
     data = await response.json();
   } catch {
+    if (signal?.aborted) throw new TutorRequestCancelled();
     reportClientFetchFailure(path, "response_not_json");
     throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);
   }
@@ -700,12 +733,13 @@ export async function gradeTranslation(
     grading?: Grading;
   },
   tutorSessionId?: string,
+  signal?: AbortSignal,
 ): Promise<GradeResult> {
   const grading = input.grading ?? "loose";
   if (!GRADINGS.has(grading)) {
     throw new ApiError("grading must be literal or loose.");
   }
-  const data = await postJson("/api/grade", { ...input, grading }, tutorSessionId);
+  const data = await postJson("/api/grade", { ...input, grading }, tutorSessionId, signal);
   const grade = readGrade(data);
   if (!grade) {
     throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);
