@@ -18,8 +18,9 @@ When the request includes `theme` (and/or `context` describes a student-chosen t
 - `sourceLanguage: "en"` — student sees English; `targetLanguage` is `"la"`.
 - `sourceLanguage: "la"` — student sees Latin; `targetLanguage` is `"en"`.
 - Default `difficulty` to `"beginner"` when omitted.
-- Beginner: short clauses, common vocab, present indicative, basic cases.
-- Elementary: slightly longer **main-clause** sentences; present, imperfect, and future indicative; accusative and ablative with common prepositions (`in`, `ad`, `cum`, `ab`, `ex`); coordination with `et` or enclitic `-que`; **no** subordinate clauses (`quod`, `cum` temporal/causal, `ubi`, `quī`, etc.).
+- Beginner: short clauses, common vocab, present indicative in any person and number (not only third-person singular), basic cases (nominative, accusative, ablative after `in` / `cum`), `est` / `sunt` with a noun or adjective, and simple agreeing adjectives.
+- Elementary: slightly longer **main-clause** sentences; present, imperfect, and future indicative; accusative and ablative with common prepositions (`in`, `ad`, `cum`, `ab`, `ex`); simple genitive of possession and dative indirect object; coordination with `et` or enclitic `-que`; **no** subordinate clauses (`quod`, `cum` temporal/causal, `ubi`, `quī`, etc.).
+- Beginner and elementary subject variety: do not default to the same stock nominatives (`puella`, `puer`, `agricola`, `nauta`, `servus`, `Marcus`). Rotate subjects across declensions and kinds: family and trades (`mater`, `pater`, `frater`, `soror`, `mercator`, `miles`, `medicus`, `magister`, `coquus`), animals (`canis`, `equus`, `lupus`, `avis`, `ovis`), things and nature (`ventus`, `navis`, `sol`, `luna`, `aqua`), plural subjects (`amici`, `pueri`, `nautae`), and subjects that are only implied by the verb ending (`Ambulamus`, `Videsne`). Also vary the verb and the object, not just the subject, so two items never share the same subject-verb-object frame.
 - Intermediate: subordinate clauses, more cases/tenses (e.g. perfect), typical textbook constructions.
 - Advanced: period-style sentences, less common constructions, richer idiom.
 - Use Wheelock / Cambridge / Ecce Romani range vocabulary unless `vocabulary` or `notes` say otherwise.
