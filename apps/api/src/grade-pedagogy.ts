@@ -78,7 +78,7 @@ function declensionEncouragingFeedback(hit: DeclensionLookalike): string {
   if (hit.afterIn) {
     return (
       `You were very close: after in for location you correctly used the ablative (${hit.span}), ` +
-      `but the ending belongs to the wrong declension—not the wrong case. ` +
+      `but the ending belongs to the wrong declension - not the wrong case. ` +
       `Use ${hit.fix}, not ${hit.span}; many fourth-declension nouns in -us look like second declension ` +
       `(check the genitive before you pick the ending).`
     );
@@ -130,7 +130,7 @@ function patchDeclensionErrors(
 function noteForLookalike(hit: DeclensionLookalike): string {
   return (
     `Fourth-declension ablative singular ${hit.fix}; ${hit.span} is the second-declension ending ` +
-    `on the same stem. Many nouns in -us are fourth declension—use the genitive to tell them from second.`
+    `on the same stem. Many nouns in -us are fourth declension - use the genitive to tell them from second.`
   );
 }
 

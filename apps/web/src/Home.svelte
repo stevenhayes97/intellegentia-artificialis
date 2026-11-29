@@ -205,7 +205,7 @@
 
     <blockquote class="augustine" lang="la" cite="https://www.thelatinlibrary.com/augustine/confessiones1.shtml">
       <p>Fecisti nos ad te, et inquietum est cor nostrum, donec requiescat in te.</p>
-      <footer>— S. Augustinus, <cite>Confessiones</cite> I.1</footer>
+      <footer>- S. Augustinus, <cite>Confessiones</cite> I.1</footer>
     </blockquote>
 
     <p class="credit">

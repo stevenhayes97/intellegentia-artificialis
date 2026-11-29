@@ -384,7 +384,7 @@ function isLiteral(input: GradeFlexInput): boolean {
 }
 
 export const GRADE_ERROR_CONTEXT =
-  "For each errors[] item: span is the student's word or phrase; issue is a plain-English explanation (wrong word or meaning, case, tense, missing subject/verb/object, incomplete sentence)—never repeat span alone; fix is the corrected word or short phrase (or the right form). If the attempt is only a fragment, say what is missing.";
+  "For each errors[] item: span is the student's word or phrase; issue is a plain-English explanation (wrong word or meaning, case, tense, missing subject/verb/object, incomplete sentence) - never repeat span alone; fix is the corrected word or short phrase (or the right form). If the attempt is only a fragment, say what is missing.";
 
 export function buildGradeContext(input: GradeFlexInput): string {
   const hits = detectLexicalHits(input);

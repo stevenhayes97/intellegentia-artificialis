@@ -44,4 +44,4 @@ export function mergeGeneratedPassage(sentences: Sentence[]): Sentence[] {
 }
 
 export const PASSAGE_GENERATE_CONTEXT =
-  "When count is greater than 1, write exactly that many source-language sentences that form one continuous mini-story or connected scene in order — same characters, setting, and narrative thread. Each sentence must follow logically from the previous. The student translates the whole passage as one block, not unrelated one-liners.";
+  "When count is greater than 1, write exactly that many source-language sentences that form one continuous mini-story or connected scene in order - same characters, setting, and narrative thread. Each sentence must follow logically from the previous. The student translates the whole passage as one block, not unrelated one-liners.";

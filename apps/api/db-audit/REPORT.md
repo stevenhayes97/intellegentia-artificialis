@@ -327,11 +327,11 @@ Expected for true homographs. Listed so homographs whose labels look identical c
 
 ## 7. Senses
 
-**— · Orphan senses (entry_key not in entries):** 0 of 101,552 (0.0%)
+**- · Orphan senses (entry_key not in entries):** 0 of 101,552 (0.0%)
 
-**— · Broken parent links / parent in another entry / depth ≠ parent depth + 1:** 0 of 101,552 (0.0%)
+**- · Broken parent links / parent in another entry / depth ≠ parent depth + 1:** 0 of 101,552 (0.0%)
 
-**— · Duplicate (entry_key, sort_key) or (entry_key, path):** 0
+**- · Duplicate (entry_key, sort_key) or (entry_key, path):** 0
 
 **P3 · Empty sense_text (placeholder parent where the source list opened with a sub-list):** 29 of 101,552 (0.0%)
 
@@ -360,7 +360,7 @@ _none_
 
 ## 8. entry_forms
 
-**— · Orphan forms:** 0 of 8,392 (0.0%)
+**- · Orphan forms:** 0 of 8,392 (0.0%)
 
 | part_of_speech | form_kind | n |
 | --- | --- | --- |
@@ -394,7 +394,7 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 
 ## 9. Curated layers
 
-**— · Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips:** 0
+**- · Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips:** 0
 
 | rank | n |
 | --- | --- |
@@ -485,7 +485,7 @@ Built by `db-fixes/0014-pronunciations.mjs`. The rest are single letters (A, B, 
 | D | main | D, d |
 | F | main | F, f |
 
-**— · Orphan or spurious rows in pronunciations:** 0
+**- · Orphan or spurious rows in pronunciations:** 0
 
 **P3 · Pronunciations built from the bare entry key (no vowel quantities):** 32 of 51,321 (0.1%)
 

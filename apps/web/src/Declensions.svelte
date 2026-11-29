@@ -156,7 +156,7 @@
 
     <p class="note">
       For ordinary places, Latin uses <span lang="la">in</span> with the ablative (<span lang="la">in hortō</span>,
-      “in the garden”). Names of cities and many towns are different: “in Rome” is <span lang="la">Romae</span>—the
+      “in the garden”). Names of cities and many towns are different: “in Rome” is <span lang="la">Romae</span> - the
       genitive ending, with no preposition (<span lang="la">Roma, -ae</span> → <span lang="la">Romae</span>). Other
       city names follow the same idea when the “where” form matches the genitive.
     </p>

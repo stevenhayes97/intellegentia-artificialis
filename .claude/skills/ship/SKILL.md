@@ -35,7 +35,7 @@ allowed-tools:
   - mcp__claude-code-remote__unsubscribe_pr_activity
 ---
 
-# /ship — PR to main, auto-merge on green
+# /ship - PR to main, auto-merge on green
 
 Invoking `/ship` is the user's standing authorization for this whole run: commit,
 push, open the PR, and merge it when CI is green. **Do not stop to ask for
@@ -78,7 +78,7 @@ deferred) when they exist; otherwise use the `gh` CLI. Repository:
    [Merge conflicts](#merge-conflicts).
 7. Check that the branch merges cleanly into `main`: `git fetch origin main &&
    git merge --no-edit origin/main`. If it merges cleanly (or is already up to
-   date), push any new merge commit and continue — there is nothing more to do
+   date), push any new merge commit and continue - there is nothing more to do
    here. If it conflicts, follow [Merge conflicts](#merge-conflicts) before
    opening the PR.
 
@@ -89,7 +89,7 @@ conflicted files (`git diff --name-only --diff-filter=U`), read every conflict
 hunk on both sides, and classify **each file** as low risk or risky. The whole
 merge is risky if any one file is.
 
-**Low risk — resolve it yourself, then continue the run:**
+**Low risk - resolve it yourself, then continue the run:**
 
 - Both sides added independent items next to each other (imports, list or
   config entries, test cases, exports, doc bullets, changelog lines): keep both,
@@ -110,7 +110,7 @@ merge is risky if any one file is.
     `apps/api/db-fixes/` scripts. Take `main`'s files, run `npm run db:fix` and
     `npm run db:audit`, and confirm no problem count went up.
 
-**Risky — do not guess:**
+**Risky - do not guess:**
 
 - Both sides changed the same logic (conditions, control flow, function
   signatures, types, API/JSON shapes, SQL, schemas in `agent/schemas/`) in
@@ -131,7 +131,7 @@ merge is risky if any one file is.
 fail because of the resolution, treat the merge as risky. Push, and note each
 resolved file and how it was resolved in the PR body and the final report.
 
-**Risky conflicts — stop and flag for review:** `git merge --abort` so the
+**Risky conflicts - stop and flag for review:** `git merge --abort` so the
 branch is left as it was (if the conflict came from updating an existing PR
 branch, leave the PR as it is). Do not merge the PR. If the PR is already open,
 post one comment on it with the summary below; either way, put it in the final

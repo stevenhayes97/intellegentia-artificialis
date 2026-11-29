@@ -392,11 +392,11 @@ table(sameLabelDups.slice(0, EXAMPLES));
 // ---------------------------------------------------------------------------
 section("7. Senses");
 const sensesTotal = one(`SELECT COUNT(*) FROM senses`);
-finding("—", "Orphan senses (entry_key not in entries)", one(`SELECT COUNT(*) FROM senses s WHERE NOT EXISTS (SELECT 1 FROM entries e WHERE e.entry_key = s.entry_key)`), sensesTotal);
-finding("—", "Broken parent links / parent in another entry / depth ≠ parent depth + 1",
+finding("-", "Orphan senses (entry_key not in entries)", one(`SELECT COUNT(*) FROM senses s WHERE NOT EXISTS (SELECT 1 FROM entries e WHERE e.entry_key = s.entry_key)`), sensesTotal);
+finding("-", "Broken parent links / parent in another entry / depth ≠ parent depth + 1",
   one(`SELECT COUNT(*) FROM senses s LEFT JOIN senses p ON p.sense_id = s.parent_sense_id
        WHERE s.parent_sense_id IS NOT NULL AND (p.sense_id IS NULL OR p.entry_key <> s.entry_key OR s.depth <> p.depth + 1)`), sensesTotal);
-finding("—", "Duplicate (entry_key, sort_key) or (entry_key, path)",
+finding("-", "Duplicate (entry_key, sort_key) or (entry_key, path)",
   one(`SELECT COUNT(*) FROM (SELECT 1 FROM senses GROUP BY entry_key, sort_key HAVING COUNT(*) > 1)`) +
   one(`SELECT COUNT(*) FROM (SELECT 1 FROM senses GROUP BY entry_key, path HAVING COUNT(*) > 1)`), null);
 const emptySenses = all(`SELECT entry_key, path FROM senses WHERE sense_text IS NULL OR trim(sense_text) = ''`);
@@ -434,7 +434,7 @@ table(gluedRows.slice(0, EXAMPLES).map((r) => {
 // ---------------------------------------------------------------------------
 section("8. entry_forms");
 const formsTotal = one(`SELECT COUNT(*) FROM entry_forms`);
-finding("—", "Orphan forms", one(`SELECT COUNT(*) FROM entry_forms f WHERE NOT EXISTS (SELECT 1 FROM entries e WHERE e.entry_key = f.entry_key)`), formsTotal);
+finding("-", "Orphan forms", one(`SELECT COUNT(*) FROM entry_forms f WHERE NOT EXISTS (SELECT 1 FROM entries e WHERE e.entry_key = f.entry_key)`), formsTotal);
 table(all(`SELECT e.part_of_speech, f.form_kind, COUNT(*) AS n FROM entry_forms f JOIN entries e USING (entry_key) GROUP BY 1, 2`));
 print("Alternate orthographies and genitives exist only for noun rows, for the same reason as §2.");
 print();
@@ -452,7 +452,7 @@ finding("P3", "Fragmentary alternate orthographies (`-on`, `fēn-`)", one(`SELEC
 section("9. Curated layers");
 const defTotal = one(`SELECT COUNT(*) FROM curated_definitions`);
 const defEntries = one(`SELECT COUNT(DISTINCT entry_key) FROM curated_definitions`);
-finding("—", "Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips",
+finding("-", "Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips",
   ["curated_definitions", "curated_sentences", "curated_tags", "curated_skips"].reduce(
     (a, t) => a + one(`SELECT COUNT(*) FROM ${t} c WHERE NOT EXISTS (SELECT 1 FROM entries e WHERE e.entry_key = c.entry_key)`), 0), null);
 table(all(`SELECT rank, COUNT(*) AS n FROM curated_definitions GROUP BY rank ORDER BY rank`));
@@ -529,7 +529,7 @@ if (!hasPronunciations) {
   finding("P3", "Entries without a pronunciation", missing.length, eligible,
     "Built by `db-fixes/0014-pronunciations.mjs`. The rest are single letters (A, B, …) and keys with stray punctuation, which have no headword to pronounce.");
   table(missing.slice(0, EXAMPLES));
-  finding("—", "Orphan or spurious rows in pronunciations", one(`
+  finding("-", "Orphan or spurious rows in pronunciations", one(`
     SELECT COUNT(*) FROM pronunciations p LEFT JOIN entries e USING (entry_key)
     WHERE e.entry_key IS NULL OR e.entry_type = 'spur'`), null);
   const pronounced = one(`SELECT COUNT(*) FROM pronunciations`);
@@ -620,14 +620,14 @@ section("12. Split headers and stub senses");
 }
 
 // ---------------------------------------------------------------------------
-const order = { P1: 0, P2: 1, P3: 2, "—": 3 };
+const order = { P1: 0, P2: 1, P3: 2, "-": 3 };
 const summaryLines = ["## Summary", "", "| Severity | Check | Count |", "| --- | --- | --- |"];
 for (const s of [...summary].sort((a, b) => order[a.severity] - order[b.severity])) {
-  if (s.severity === "—" && s.count === 0) continue;
+  if (s.severity === "-" && s.count === 0) continue;
   summaryLines.push(`| ${s.severity} | ${s.title} | ${fmt(s.count)}${s.total != null ? ` / ${fmt(s.total)} (${pct(s.count, s.total)})` : ""} |`);
 }
 summaryLines.push("");
-summaryLines.push(`Clean checks (0 problems): ${summary.filter((s) => s.severity === "—" && s.count === 0).map((s) => s.title).join("; ")}.`);
+summaryLines.push(`Clean checks (0 problems): ${summary.filter((s) => s.severity === "-" && s.count === 0).map((s) => s.title).join("; ")}.`);
 const placeholder = out.indexOf("SUMMARY_PLACEHOLDER");
 out.splice(placeholder, 1, ...summaryLines);
 const report = `${out.join("\n")}\n`;

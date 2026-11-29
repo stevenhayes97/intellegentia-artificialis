@@ -3,7 +3,7 @@ import type { Direction } from "./lexicon.ts";
 export const NO_ATTEMPT_FEEDBACK =
   "Please try an honest translation first, even if you only know a couple of words. I will grade what you can piece together; I will not give the answer until you have made an attempt.";
 
-/** Whole-message give-ups and “just tell me” requests — not translations. */
+/** Whole-message give-ups and “just tell me” requests - not translations. */
 const REFUSAL_MESSAGES = new Set([
   "idk",
   "idc",

@@ -18,7 +18,7 @@ describe("reconcileVerdictWithScore", () => {
   });
 });
 
-describe("applyGradePedagogy — declension vs case", () => {
+describe("applyGradePedagogy - declension vs case", () => {
   it("replaces generic feedback for in porto vs in portu", () => {
     const result = applyGradePedagogy(
       {

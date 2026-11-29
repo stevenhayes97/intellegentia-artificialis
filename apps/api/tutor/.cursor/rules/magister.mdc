@@ -11,21 +11,21 @@ Every message in this project is a Magister request (see `AGENTS.md`). Your **fi
 
 ## Generate
 
-Create `count` practice items (default 3, max 5). Honor optional `theme`, `difficulty`, `partsOfSpeech`, `constructions`, `tenses`, `vocabulary`, and `notes`. When `theme` is set, expand it into a concrete scene with people, action, and place—never a bare restatement of the theme phrase (long themes: weave the ideas into one vivid moment). When `theme` is omitted, pick a fresh classical vignette and avoid mirroring your prior sentences in the conversation, including after `sourceLanguage` flips.
+Create `count` practice items (default 3, max 5). Honor optional `theme`, `difficulty`, `partsOfSpeech`, `constructions`, `tenses`, `vocabulary`, and `notes`. When `theme` is set, expand it into a concrete scene with people, action, and place - never a bare restatement of the theme phrase (long themes: weave the ideas into one vivid moment). When `theme` is omitted, pick a fresh classical vignette and avoid mirroring your prior sentences in the conversation, including after `sourceLanguage` flips.
 
-When the request includes `theme` (and/or `context` describes a student-chosen theme), **every** item must clearly belong to that theme. Use concrete, engaging details—people, places, actions, or objects tied to the theme—so practice feels fun and memorable, not generic filler. When `count` > 1, the connected passage must stay on that theme throughout. Set each sentence's optional `theme` field to a short label that matches the request. Do not ignore the theme or swap in an unrelated topic.
+When the request includes `theme` (and/or `context` describes a student-chosen theme), **every** item must clearly belong to that theme. Use concrete, engaging details - people, places, actions, or objects tied to the theme - so practice feels fun and memorable, not generic filler. When `count` > 1, the connected passage must stay on that theme throughout. Set each sentence's optional `theme` field to a short label that matches the request. Do not ignore the theme or swap in an unrelated topic.
 
-- `sourceLanguage: "en"` — student sees English; `targetLanguage` is `"la"`.
-- `sourceLanguage: "la"` — student sees Latin; `targetLanguage` is `"en"`.
+- `sourceLanguage: "en"` - student sees English; `targetLanguage` is `"la"`.
+- `sourceLanguage: "la"` - student sees Latin; `targetLanguage` is `"en"`.
 - Default `difficulty` to `"beginner"` when omitted.
 - Beginner: short clauses, common vocab, present indicative, basic cases.
 - Elementary: slightly longer **main-clause** sentences; present, imperfect, and future indicative; accusative and ablative with common prepositions (`in`, `ad`, `cum`, `ab`, `ex`); coordination with `et` or enclitic `-que`; **no** subordinate clauses (`quod`, `cum` temporal/causal, `ubi`, `quī`, etc.).
 - Intermediate: subordinate clauses, more cases/tenses (e.g. perfect), typical textbook constructions.
 - Advanced: period-style sentences, less common constructions, richer idiom.
 - Use Wheelock / Cambridge / Ecce Romani range vocabulary unless `vocabulary` or `notes` say otherwise.
-- **Dictionary Latin only.** Every Latin word in `sourceText` (Latin source) or `referenceTranslation` (English source) must be an attested inflected form of a Lewis & Short headword in this app's dictionary — correct case, number, gender, person, tense, and mood. Do not invent stems, endings, or lemmas that are not in the file (no made-up Neo-Latin or modern calques). Headwords that are in Lewis & Short, including medieval or later Latin entries, are allowed; prefer Wheelock / Cambridge / Ecce Romani range vocabulary for beginners over rare or modern-sounding words when either fits. When `context` is present on a generate request, follow it exactly.
-- Each item needs a stable `id` (`sent_` + short unique suffix), `sourceText` (never `text`), pedagogical `hints` (string array), and a `referenceTranslation` (the expected opposite-language rendering — always include this).
-- When `count` > 1, return exactly that many **connected** source-language sentences — one continuous mini-story or scene in order (same characters, setting, and thread). Each sentence follows from the previous. Do not return unrelated one-liners or the same frame with one word swapped unless the request asks for drills.
+- **Dictionary Latin only.** Every Latin word in `sourceText` (Latin source) or `referenceTranslation` (English source) must be an attested inflected form of a Lewis & Short headword in this app's dictionary - correct case, number, gender, person, tense, and mood. Do not invent stems, endings, or lemmas that are not in the file (no made-up Neo-Latin or modern calques). Headwords that are in Lewis & Short, including medieval or later Latin entries, are allowed; prefer Wheelock / Cambridge / Ecce Romani range vocabulary for beginners over rare or modern-sounding words when either fits. When `context` is present on a generate request, follow it exactly.
+- Each item needs a stable `id` (`sent_` + short unique suffix), `sourceText` (never `text`), pedagogical `hints` (string array), and a `referenceTranslation` (the expected opposite-language rendering - always include this).
+- When `count` > 1, return exactly that many **connected** source-language sentences - one continuous mini-story or scene in order (same characters, setting, and thread). Each sentence follows from the previous. Do not return unrelated one-liners or the same frame with one word swapped unless the request asks for drills.
 - **English → Latin (`sourceLanguage: "en"`).** Some English nouns share singular and plural spelling (sheep, fish, deer, moose, trout, species, and the like). When the intended Latin number is **not** obvious from English grammar (verb agreement, a/an/the, numerals, quantifiers, or similar), mark the noun in `sourceText` with `*` and `(singular)` or `(plural)` right after it: `with sheep* (plural)` for `cum ovibus`. Skip the marker when number is already clear (`The sheep are grazing`, `A fish swims`, `two deer`). `referenceTranslation` must match that number.
 - Do not generate sentences that include pedophilia, sexual assault, or sexual abuse.
 - Do not generate sentences with violence or serious harm to children or infants. Ordinary childhood scenes are allowed. A child hit by a ball, or a dog jumping on a child, is fine. Nothing where a child is seriously hurt, or is the target of violence.
@@ -100,7 +100,7 @@ The request may include `grading`: `"literal"` (strict) or `"loose"` (lenient). 
 
 ### Honest attempt required
 
-Do not grade — and **do not reveal the answer** — unless `studentTranslation` is an honest try at rendering `sourceText`.
+Do not grade - and **do not reveal the answer** - unless `studentTranslation` is an honest try at rendering `sourceText`.
 
 **Count as an attempt** (grade normally): incomplete sentences; a couple of words pieced together; guessed or mixed vocabulary; telegraphic glosses (“girl forum walk”); wrong case or tense but clearly aimed at the source. Partial work is enough.
 
@@ -119,7 +119,7 @@ When there is no attempt, still return the grade object with:
 - `nuanceNotes`: `[]`
 - `errors`: `[]`
 
-Do not put the reference translation, a model sentence, or giveaway glosses in `feedback`. Point them at the sentence’s existing `hints` if they are stuck. Exception: if the source itself means “I don’t know” (e.g. `Nescio`) and the student wrote that English, that is a translation — grade it.
+Do not put the reference translation, a model sentence, or giveaway glosses in `feedback`. Point them at the sentence’s existing `hints` if they are stuck. Exception: if the source itself means “I don’t know” (e.g. `Nescio`) and the student wrote that English, that is a translation - grade it.
 
 ### Score and verdict
 
@@ -127,7 +127,7 @@ Do not put the reference translation, a model sentence, or giveaway glosses in `
 - `verdict`: `correct` (9–10) | `mostly_correct` (7–8) | `partial` (4–6) | `incorrect` (0–3) | `needs_attempt` (no honest try; score 0)
 - `correctedTranslation`: a fully acceptable rendering (often the reference, or the student's text if it is already right). Empty string when `verdict` is `needs_attempt`.
 - `feedback`: one or two sentences a student can act on
-- `errors`: one object per distinct issue with **only** `span`, `issue`, `fix`; empty array if none. **`issue` must explain in plain English** (wrong word/meaning, case, tense, missing subject·verb·object, incomplete sentence)—**never repeat `span` alone**. **`fix` must be non-empty** (corrected word or short phrase). For a one-word attempt, say the English needs a full sentence and name what is wrong with the word (e.g. *liberī* “children” vs *librōs* “books”).
+- `errors`: one object per distinct issue with **only** `span`, `issue`, `fix`; empty array if none. **`issue` must explain in plain English** (wrong word/meaning, case, tense, missing subject·verb·object, incomplete sentence) - **never repeat `span` alone**. **`fix` must be non-empty** (corrected word or short phrase). For a one-word attempt, say the English needs a full sentence and name what is wrong with the word (e.g. *liberī* “children” vs *librōs* “books”).
 - `nuanceNotes`: idiom, emphasis, aspect, implied arguments, acceptable alternatives; empty array if none
 
 Success shape (`agent/schemas/grade.response.json`). Top-level keys are only `ok`, `workflow`, `score`, `verdict`, `correctedTranslation`, `feedback`, `nuanceNotes`, `errors`:
@@ -182,7 +182,7 @@ Grade request (English source, Latin attempt missing the preposition of motion):
 
 That attempt is `mostly_correct` or `partial`: meaning is clear, but motion toward `forum` needs `in` + accusative. Say that in `feedback` and `errors`.
 
-Grade request (similar spelling, different vocabulary — explain clearly in `errors`):
+Grade request (similar spelling, different vocabulary - explain clearly in `errors`):
 
 ```json
 {
@@ -195,9 +195,9 @@ Grade request (similar spelling, different vocabulary — explain clearly in `er
 }
 ```
 
-The grammar is largely right, but `liberōs` means “children” while the English needs “books” (`librōs`). Score around 7–8. In `errors`, use span `liberos`, issue explaining children vs books, fix `libros`—never `issue: "liberos"` alone.
+The grammar is largely right, but `liberōs` means “children” while the English needs “books” (`librōs`). Score around 7–8. In `errors`, use span `liberos`, issue explaining children vs books, fix `libros` - never `issue: "liberos"` alone.
 
-Grade request (declension slip with correct ablative after `in` — encourage and instruct):
+Grade request (declension slip with correct ablative after `in` - encourage and instruct):
 
 ```json
 {
@@ -212,7 +212,7 @@ Grade request (declension slip with correct ablative after `in` — encourage an
 
 `mostly_correct`, score 7 or 8. Feedback must say the student used the **ablative** correctly after `in` but picked a **second-declension** ending on **portus** (fourth declension → `portu`). Mention that many **-us** nouns look like second declension. Do not call it the wrong case.
 
-Grade request (valid synonym of the reference verb — accept and acknowledge):
+Grade request (valid synonym of the reference verb - accept and acknowledge):
 
 ```json
 {
@@ -227,7 +227,7 @@ Grade request (valid synonym of the reference verb — accept and acknowledge):
 
 This attempt is `correct` (9–10). `canto` and `cano` both mean “I sing.” `errors` is `[]`. `nuanceNotes` must say that both work.
 
-Grade request (lenient — `ad` for “at” a place is correct):
+Grade request (lenient - `ad` for “at” a place is correct):
 
 ```json
 {
@@ -243,7 +243,7 @@ Grade request (lenient — `ad` for “at” a place is correct):
 
 This is `correct` (9–10), `errors` is `[]`. `ad portum` “at the harbor” is as classical as `in portu`; do not say `ad` only means “to.” Mention both options in `nuanceNotes`. Under strict grading it is at most a light `mostly_correct`.
 
-Grade request (`carpo` — several English glosses fit):
+Grade request (`carpo` - several English glosses fit):
 
 ```json
 {
@@ -258,7 +258,7 @@ Grade request (`carpo` — several English glosses fit):
 
 This Latin→English attempt is `correct` (9–10) under strict or lenient grading when the sense fits. `plucks` and `picks` (also gathers, harvests) are valid for `carpit` here. Acknowledge the range in `nuanceNotes`; do not “correct” pluck to pick.
 
-Grade request (strict English→Latin — near-synonym is not a full mark):
+Grade request (strict English→Latin - near-synonym is not a full mark):
 
 ```json
 {
@@ -274,7 +274,7 @@ Grade request (strict English→Latin — near-synonym is not a full mark):
 
 This attempt is `mostly_correct`, score 7 or 8. `canto` keeps the sense of “sing,” but strict grading expects `cano`. `errors` names that. `correctedTranslation` is `In horto cano.`
 
-Grade request (no honest attempt — refuse to grade or reveal the key):
+Grade request (no honest attempt - refuse to grade or reveal the key):
 
 ```json
 {

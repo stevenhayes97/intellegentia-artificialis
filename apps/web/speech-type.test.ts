@@ -130,7 +130,7 @@ describe("formatSpeechType", () => {
   });
 
   it("shows a dash, never 'other', when the part of speech is unknown", () => {
-    assert.equal(formatSpeechType(match({ key: "x", headword: "x", class: "other" })), "—");
+    assert.equal(formatSpeechType(match({ key: "x", headword: "x", class: "other" })), "-");
   });
 });
 
