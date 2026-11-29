@@ -560,3 +560,88 @@ describe("applyLexicalFlexibility", () => {
     assert.equal(result.errors.length, 0);
   });
 });
+
+describe("gender-ambiguous nouns (teacher → magister / magistra)", () => {
+  const strictMiss = (span: string, fix: string): GradeLike => ({
+    score: 8,
+    verdict: "mostly_correct",
+    correctedTranslation: "Magister librum legit.",
+    feedback: `Strict grading expects ${fix}, not ${span}.`,
+    nuanceNotes: [],
+    errors: [{ span, issue: "strict grading expects the reference word", fix }],
+  });
+
+  it("gives full credit for magistra against a magister reference under strict grading", () => {
+    const result = applyLexicalFlexibility(strictMiss("magistra", "magister"), {
+      direction: "en-la",
+      sourceText: "The teacher reads a book.",
+      studentTranslation: "Magistra librum legit.",
+      referenceTranslation: "Magister librum legit.",
+      grading: "literal",
+    });
+    assert.equal(result.score, 10);
+    assert.equal(result.verdict, "correct");
+    assert.equal(result.errors.length, 0);
+    assert.equal(result.correctedTranslation, "Magistra librum legit.");
+    assert.ok(result.nuanceNotes.some((note) => /magister/.test(note) && /magistra/.test(note)));
+  });
+
+  it("accepts an inflected feminine form (magistram) under lenient grading", () => {
+    const result = applyLexicalFlexibility(strictMiss("magistram", "magistrum"), {
+      direction: "en-la",
+      sourceText: "The girl sees the teacher.",
+      studentTranslation: "Puella magistram videt.",
+      referenceTranslation: "Puella magistrum videt.",
+      grading: "loose",
+    });
+    assert.equal(result.verdict, "correct");
+    assert.equal(result.errors.length, 0);
+  });
+
+  it("keeps an agreement error on the chosen gender", () => {
+    const result = applyLexicalFlexibility(
+      {
+        score: 7,
+        verdict: "mostly_correct",
+        correctedTranslation: "Magistra bona librum legit.",
+        feedback: "bonus must agree with magistra.",
+        nuanceNotes: [],
+        errors: [{ span: "magistra bonus", issue: "adjective does not agree in gender", fix: "magistra bona" }],
+      },
+      {
+        direction: "en-la",
+        sourceText: "The good teacher reads a book.",
+        studentTranslation: "Magistra bonus librum legit.",
+        referenceTranslation: "Magister bonus librum legit.",
+        grading: "literal",
+      },
+    );
+    assert.equal(result.errors.length, 1);
+    assert.notEqual(result.verdict, "correct");
+  });
+
+  it("does not apply when the English gives the gender", () => {
+    const input = {
+      direction: "en-la" as const,
+      sourceText: "The teacher reads his book.",
+      studentTranslation: "Magistra librum suum legit.",
+      referenceTranslation: "Magister librum suum legit.",
+      grading: "literal" as const,
+    };
+    assert.ok(!detectLexicalHits(input).some((hit) => hit.set.genderPair));
+    const result = applyLexicalFlexibility(strictMiss("magistra", "magister"), input);
+    assert.equal(result.errors.length, 1);
+    assert.equal(result.score, 8);
+  });
+
+  it("adds the gender hint to the strict grading context", () => {
+    const context = buildGradeContext({
+      direction: "en-la",
+      sourceText: "My friend walks to the forum.",
+      studentTranslation: "Amica mea ad forum ambulat.",
+      referenceTranslation: "Amicus meus ad forum ambulat.",
+    });
+    assert.match(context, /amicus and amica/);
+    assert.match(context, /full credit under strict or lenient/);
+  });
+});
