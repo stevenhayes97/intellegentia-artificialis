@@ -15,7 +15,7 @@ const tutorRoot = join(dirname(fileURLToPath(import.meta.url)), "../../tutor");
 export const DEFAULT_AUDITOR_MODEL = "claude-sonnet-5-5-medium";
 
 const AUDITOR_REPLY_SUFFIX =
-  "\n\nAuditor contract: reply with one JSON object only — the corrected Magister success payload. No prose, markdown fences, or tool use. The first character must be { and the last must be }.";
+  "\n\nAuditor contract: reply with one JSON object only - the corrected Magister success payload. No prose, markdown fences, or tool use. The first character must be { and the last must be }.";
 
 export const AUDITOR_SYSTEM_PROMPT = `You are the Magister auditor sub-agent. The primary Magister model (Grok) already produced a draft generate or grade JSON response.
 

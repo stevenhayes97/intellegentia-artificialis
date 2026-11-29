@@ -65,9 +65,9 @@ This app sends student text to Cursor agents (Magister and the auditor) and ship
 
 ## Repo surfaces to check when those files change
 
-- `apps/api/src/` — Express app, generate/grade routes, tutor sessions, magister and auditor calls, logging
-- `apps/web/` — client, `server.mjs`, `api-proxy.mjs` (upstream URL, forwarded headers, timeout)
-- `apps/api/db-fixes/` — shell and SQL built from data
+- `apps/api/src/` - Express app, generate/grade routes, tutor sessions, magister and auditor calls, logging
+- `apps/web/` - client, `server.mjs`, `api-proxy.mjs` (upstream URL, forwarded headers, timeout)
+- `apps/api/db-fixes/` - shell and SQL built from data
 - `.github/workflows/`, `.railway/`
 - Agent instruction mirrors. Root and `apps/api/tutor/` copies of `AGENTS.md` and the magister skill are meant to stay identical; a one-sided edit that changes authority or tool use is a finding
 

@@ -149,7 +149,7 @@
                         <span class="def-sense">{sense}</span>
                       {/each}
                     {:else}
-                      —
+                      -
                     {/if}
                   </td>
                   <td class="pos">{formatSpeechType(match)}</td>

@@ -643,7 +643,7 @@ describe("every generated table is well formed", () => {
     );
   }
 
-  const CELL = /^[\p{L}̄̆ ,\-—]+$/u;
+  const CELL = /^[\p{L}̄̆ ,\-\u2014]+$/u;
 
   it("has full rows, covered columns, and only Latin letters in every cell", () => {
     let checked = 0;

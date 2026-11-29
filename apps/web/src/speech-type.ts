@@ -52,7 +52,7 @@ export function speechLabel(
 }
 
 function baseLabel(match: WordMatch): string {
-  return speechLabel(match) ?? "—";
+  return speechLabel(match) ?? "-";
 }
 
 function showsParadigmType(match: WordMatch, label: string): boolean {

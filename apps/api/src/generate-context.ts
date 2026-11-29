@@ -11,24 +11,24 @@ type GeneratedSentence = {
 };
 
 export const GENERATE_DICTIONARY_CONTEXT =
-  "Latin in every referenceTranslation (English source) or sourceText (Latin source) must use only Lewis & Short vocabulary from this app's dictionary. Every Latin word must appear as an attested inflected form of a dictionary headword (correct case, number, gender, person, tense, and mood). Do not invent words, stems, or endings that are not in the dictionary — no made-up Neo-Latin or modern calques like beginner apps sometimes use. Lewis & Short headwords that happen to be medieval or later Latin are fine when they are in the file; still prefer common classical textbook vocabulary (Wheelock / Cambridge / Ecce Romani range) over rare or modern-sounding lemmas when either works. When the student translates into Latin, the referenceTranslation must be fully grammatical Latin built from those attested forms.";
+  "Latin in every referenceTranslation (English source) or sourceText (Latin source) must use only Lewis & Short vocabulary from this app's dictionary. Every Latin word must appear as an attested inflected form of a dictionary headword (correct case, number, gender, person, tense, and mood). Do not invent words, stems, or endings that are not in the dictionary - no made-up Neo-Latin or modern calques like beginner apps sometimes use. Lewis & Short headwords that happen to be medieval or later Latin are fine when they are in the file; still prefer common classical textbook vocabulary (Wheelock / Cambridge / Ecce Romani range) over rare or modern-sounding lemmas when either works. When the student translates into Latin, the referenceTranslation must be fully grammatical Latin built from those attested forms.";
 
 export const GENERATE_THEME_CONTEXT =
   "When theme is set, treat it as a creative brief, not a caption. Build a concrete miniature scene with people, action, and place; add at least one vivid detail that fits the theme. If the theme is long or lists several ideas, weave them into one coherent moment instead of quoting the theme verbatim, echoing its wording, or reducing it to a bare keyword stub.";
 
 export const GENERATE_VARIETY_CONTEXT =
-  "When no theme is set, choose a fresh everyday classical vignette (market, home, school, road, farm, bath, dinner, harbor, countryside, games, and the like). Each new generate request must differ clearly from your earlier sentences in this conversation: new setting, characters, and vocabulary—even when sourceLanguage flips between English and Latin. Do not paraphrase or mirror a prior exercise.";
+  "When no theme is set, choose a fresh everyday classical vignette (market, home, school, road, farm, bath, dinner, harbor, countryside, games, and the like). Each new generate request must differ clearly from your earlier sentences in this conversation: new setting, characters, and vocabulary - even when sourceLanguage flips between English and Latin. Do not paraphrase or mirror a prior exercise.";
 
 /**
  * Beginner/elementary drafts drift to the same few nominatives. Describe a wide mix instead of
  * naming the overused nouns, which would only prime the model toward (or against) them.
  */
 export const GENERATE_SUBJECT_VARIETY_CONTEXT =
-  "Beginner and elementary items: spread subjects across declensions and kinds—family and trades (mater, pater, frater, soror, mercator, miles, medicus, magister, coquus), animals (canis, equus, lupus, avis, ovis), things and nature (ventus, navis, sol, luna, aqua), plural subjects, and first- or second-person subjects implied only by the verb ending (Ambulamus, Videsne). Vary the verb and the object as well, so no two items share the same subject-verb-object frame.";
+  "Beginner and elementary items: spread subjects across declensions and kinds - family and trades (mater, pater, frater, soror, mercator, miles, medicus, magister, coquus), animals (canis, equus, lupus, avis, ovis), things and nature (ventus, navis, sol, luna, aqua), plural subjects, and first- or second-person subjects implied only by the verb ending (Ambulamus, Videsne). Vary the verb and the object as well, so no two items share the same subject-verb-object frame.";
 
 /** English→Latin: mark invariant singular/plural nouns when number is not obvious from the English surface form. */
 export const GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT =
-  'English→Latin items: some English nouns look the same in singular and plural (e.g. sheep, fish, deer, moose, trout, species). The student must know the Latin number. When number is not already obvious from English—verb agreement, a/an/the, numerals or quantifiers (one, two, many, several), or other clear syntax—mark the noun in sourceText with an asterisk and the number in parentheses immediately after it, before any punctuation at that word: sheep* (plural), fish* (singular). Example: a verbless phrase like "with sheep" for cum ovibus → "with sheep* (plural)". Do not add the marker when number is clear ("The sheep are grazing", "A fish swims", "two deer run"). The referenceTranslation must use the same number.';
+  'English→Latin items: some English nouns look the same in singular and plural (e.g. sheep, fish, deer, moose, trout, species). The student must know the Latin number. When number is not already obvious from English - verb agreement, a/an/the, numerals or quantifiers (one, two, many, several), or other clear syntax - mark the noun in sourceText with an asterisk and the number in parentheses immediately after it, before any punctuation at that word: sheep* (plural), fish* (singular). Example: a verbless phrase like "with sheep" for cum ovibus → "with sheep* (plural)". Do not add the marker when number is clear ("The sheep are grazing", "A fish swims", "two deer run"). The referenceTranslation must use the same number.';
 
 export type LatinValidationIssue = {
   sentenceId: string;
@@ -107,7 +107,7 @@ export function validateGeneratedSentences(sentences: GeneratedSentence[]): Lati
 export function formatLatinValidationFeedback(issues: LatinValidationIssue[]): string {
   const parts = issues.map(
     (issue) =>
-      `${issue.sentenceId} (${issue.field}): not in the Lewis & Short inflection tables — ${issue.unknownTokens.join(", ")}`,
+      `${issue.sentenceId} (${issue.field}): not in the Lewis & Short inflection tables - ${issue.unknownTokens.join(", ")}`,
   );
   return `Regenerate every sentence. Fix the Latin so each word is an attested dictionary form with correct endings. Problems: ${parts.join("; ")}.`;
 }
@@ -117,7 +117,7 @@ export function buildThemeGenerateContext(theme: string): string {
   const trimmed = theme.trim();
   if (!trimmed) return "";
   const label = trimmed.replace(/"/g, "'");
-  return `The student requested the practice theme "${label}". Every item must clearly belong to that theme: use concrete, engaging details (people, places, actions, or objects tied to the theme), not generic sentences that could fit any topic. When count is greater than 1, the whole connected passage must express this theme throughout—same setting or narrative thread on-theme, not unrelated one-liners. On each sentence, set the optional theme field to a short label that reflects the request (you may refine wording slightly). Do not ignore the theme or substitute a different subject.`;
+  return `The student requested the practice theme "${label}". Every item must clearly belong to that theme: use concrete, engaging details (people, places, actions, or objects tied to the theme), not generic sentences that could fit any topic. When count is greater than 1, the whole connected passage must express this theme throughout - same setting or narrative thread on-theme, not unrelated one-liners. On each sentence, set the optional theme field to a short label that reflects the request (you may refine wording slightly). Do not ignore the theme or substitute a different subject.`;
 }
 
 export type GenerateContextOptions = {

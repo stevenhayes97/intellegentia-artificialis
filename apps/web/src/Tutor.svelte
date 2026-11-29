@@ -57,7 +57,7 @@
   const DIFFICULTY_HINT: Record<Difficulty, string> = {
     beginner: "Short clauses, common words, the present tense, and basic cases.",
     elementary:
-      "Slightly longer main clauses; present, imperfect, and future; more prepositions—no subordinate clauses yet.",
+      "Slightly longer main clauses; present, imperfect, and future; more prepositions - no subordinate clauses yet.",
     intermediate: "Subordinate clauses, more cases and tenses, and textbook constructions.",
     advanced: "Longer sentences, less common constructions, and richer idiom.",
   };
@@ -542,7 +542,7 @@
         placeholder="daily life in the forum"
         aria-describedby="theme-hint"
       />
-      <p class="hint" id="theme-hint">Optional. When you add a theme, every sentence will follow it—leave blank and Magister chooses the subject.</p>
+      <p class="hint" id="theme-hint">Optional. When you add a theme, every sentence will follow it - leave blank and Magister chooses the subject.</p>
     </div>
 
     <div class="field">
@@ -747,7 +747,7 @@
                       {match.headword}
                     </button>
                   </td>
-                  <td>{match.gloss ?? "—"}</td>
+                  <td>{match.gloss ?? "-"}</td>
                   <td>{formatSpeechType(match)}</td>
                 </tr>
               {/each}

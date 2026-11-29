@@ -431,7 +431,7 @@ function buildIndex(): Index {
  * "Rōmānus, a, um, adj." under Roma, "Hispānĭa, ae, f." under Hispani.
  */
 const SUB_HEADWORD =
-  /(?:^|Hence,? |[Ss]ubst\.: |— ?)([\p{L}\p{M}-]{3,30})(?: \([^)]{0,60}\))?, ((?:[\p{Ll}\p{M}]{1,10})(?:, [\p{Ll}\p{M}]{1,8}){0,2}), (adj|m|f|n|comm|subst|dim)\./gu;
+  /(?:^|Hence,? |[Ss]ubst\.: |\u2014 ?)([\p{L}\p{M}-]{3,30})(?: \([^)]{0,60}\))?, ((?:[\p{Ll}\p{M}]{1,10})(?:, [\p{Ll}\p{M}]{1,8}){0,2}), (adj|m|f|n|comm|subst|dim)\./gu;
 const SUB_ADVERB = /Adv\.: ([\p{L}\p{M}-]{3,30})[,;]/gu;
 
 function addSubHeadword(

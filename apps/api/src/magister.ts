@@ -105,7 +105,7 @@ export function magisterAgentOptions(): AgentOptions {
 }
 
 const MAGISTER_REPLY_SUFFIX =
-  "\n\nMagister contract: in this turn reply with one JSON object only—no preamble, no plan to read files, no markdown fences, no tool use. The first character of your reply must be { and the last must be }.";
+  "\n\nMagister contract: in this turn reply with one JSON object only - no preamble, no plan to read files, no markdown fences, no tool use. The first character of your reply must be { and the last must be }.";
 
 const MAGISTER_JSON_RETRY_SUFFIX =
   "\n\nYour previous reply was not valid Magister JSON. Reply with ONLY one JSON object matching the request workflow schema. No prose, markdown fences, or tool use. First character {, last character }.";
@@ -738,7 +738,7 @@ async function askMagister(prompt: unknown, tutorSessionId?: string): Promise<un
       return draft;
     }
 
-    // TEMP(perf): Claude Sonnet 5.5 auditor pass commented out — see magisterAuditEnabled() in magister-audit.ts
+    // TEMP(perf): Claude Sonnet 5.5 auditor pass commented out - see magisterAuditEnabled() in magister-audit.ts
     magisterLog("magister_audit.skipped", { workflow, reason: "temp_disabled" });
     return draft;
 

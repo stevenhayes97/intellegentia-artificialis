@@ -29,10 +29,10 @@ Student  →  Web UI (Railway)  →  API (Railway)  →  xAI Grok 4.7
 
 ## What you will ship
 
-1. **Agent contract** — system prompts + JSON shapes for generate and grade.
-2. **API** — `POST /api/generate` and `POST /api/grade`. The API is the only process that holds `XAI_API_KEY`.
-3. **UI** — pick direction, request a sentence, type a translation, submit for a grade.
-4. **Railway** — one project, two public services (`api` and `web`).
+1. **Agent contract** - system prompts + JSON shapes for generate and grade.
+2. **API** - `POST /api/generate` and `POST /api/grade`. The API is the only process that holds `XAI_API_KEY`.
+3. **UI** - pick direction, request a sentence, type a translation, submit for a grade.
+4. **Railway** - one project, two public services (`api` and `web`).
 
 Student loop:
 
@@ -68,7 +68,7 @@ v1 can stay in-memory (no database). Persist later if you want history.
 
 ---
 
-## Phase 0 — Accounts and keys (do this first)
+## Phase 0 - Accounts and keys (do this first)
 
 ### 0.1 Cursor (already done)
 
@@ -108,7 +108,7 @@ You do not need a project yet. Create it when you deploy (Phase 4).
 
 ---
 
-## Phase 1 — Define the Latin tutor agent
+## Phase 1 - Define the Latin tutor agent
 
 The generate/grade JSON contract for Magister now lives in `AGENTS.md` and `agent/schemas/`.
 
@@ -260,7 +260,7 @@ When that returns valid JSON, move on.
 
 ---
 
-## Phase 2 — API that invokes the agent
+## Phase 2 - API that invokes the agent
 
 Stack suggestion: **Node + TypeScript + Fastify** in `apps/api`. Python FastAPI is fine if you prefer; keep the same routes.
 
@@ -335,7 +335,7 @@ curl http://localhost:3000/api/generate `
 
 ---
 
-## Phase 3 — UI
+## Phase 3 - UI
 
 The shipped UI is **Svelte 5 + Vite + TypeScript** in `apps/web`. It stays its own Railway service: root `apps/web`, start `npm start`, healthcheck `GET /health`. `server.mjs` injects `API_URL` at runtime through `/config.js`. Do not bake the API host in with `VITE_API_URL`, and do not fold this app into the Express process.
 
@@ -399,7 +399,7 @@ You can complete a full loop without touching Railway: request → translate →
 
 ---
 
-## Phase 4 — Host API and UI on Railway
+## Phase 4 - Host API and UI on Railway
 
 One Railway **project**, two **services**, same GitHub repo, different root directories.
 
@@ -494,7 +494,7 @@ Common failures:
 
 | Symptom | Likely cause |
 | --- | --- |
-| Web loads, generate fails CORS | `WEB_ORIGIN` on **api** must include the **browser tab URL origin** (scheme + host), not the API hostname. In api logs search for `"event":"cors.rejected"` — the `origin` field is what to add (comma-separate if you use several URLs, e.g. custom domain and `*.up.railway.app`). Redeploy api after changing `WEB_ORIGIN`. |
+| Web loads, generate fails CORS | `WEB_ORIGIN` on **api** must include the **browser tab URL origin** (scheme + host), not the API hostname. In api logs search for `"event":"cors.rejected"` - the `origin` field is what to add (comma-separate if you use several URLs, e.g. custom domain and `*.up.railway.app`). Redeploy api after changing `WEB_ORIGIN`. |
 | Generate 401/403 from xAI | `XAI_API_KEY` not set on **api**, or set on web by mistake |
 | Web calls `localhost:3000` in production | `VITE_API_URL` missing at **build** time; rebuild web after setting it |
 | Build succeeds, site 404 on refresh | Static server not using SPA fallback (`serve -s`) |
@@ -502,7 +502,7 @@ Common failures:
 
 ---
 
-## Phase 5 — Optional hardening (after it works)
+## Phase 5 - Optional hardening (after it works)
 
 - Store generate results in memory keyed by `id`; `/api/grade` looks up `referenceTranslation` so the browser never sees the key
 - Rate-limit `/api/generate` and `/api/grade` (per IP) so a leaked URL cannot burn xAI budget

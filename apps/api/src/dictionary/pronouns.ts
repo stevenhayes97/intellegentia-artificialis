@@ -15,7 +15,7 @@ export type PronounParadigm = {
 };
 
 const CASES = ["Nominative", "Genitive", "Dative", "Accusative", "Ablative", "Vocative"];
-const NONE = "—";
+const NONE = "-";
 
 type Six = readonly string[];
 

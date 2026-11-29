@@ -16,7 +16,7 @@ describe("magisterAuditEnabled", () => {
   });
 
   it("is on by default", () => {
-    // TEMP(perf): magisterAuditEnabled() forced off in magister-audit.ts — expect false until restored.
+    // TEMP(perf): magisterAuditEnabled() forced off in magister-audit.ts - expect false until restored.
     assert.equal(magisterAuditEnabled(), false);
   });
 

@@ -18,7 +18,7 @@ describe("reconcileVerdictWithScore", () => {
   });
 });
 
-describe("applyGradePedagogy — declension vs case", () => {
+describe("applyGradePedagogy - declension vs case", () => {
   it("replaces generic feedback for in porto vs in portu", () => {
     const result = applyGradePedagogy(
       {
@@ -157,7 +157,7 @@ describe("applyGradePedagogy — declension vs case", () => {
     assert.equal(result.feedback, specific);
   });
 });
-describe("applyGradePedagogy — inflected alternatives", () => {
+describe("applyGradePedagogy - inflected alternatives", () => {
   it("does not add a second note when one names the lemma", () => {
     const note = "English “teacher” does not show gender, so magister and magistra are both correct here.";
     const result = applyGradePedagogy(

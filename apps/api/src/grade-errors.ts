@@ -111,11 +111,11 @@ export function polishGradeErrors(
         issue = homograph;
       } else if (isSingleWordAttempt && model) {
         issue =
-          "You submitted only one word. The English needs a full sentence with subject, verb, and other parts—check word choice (similar spellings can mean different things) and build the whole clause.";
+          "You submitted only one word. The English needs a full sentence with subject, verb, and other parts - check word choice (similar spellings can mean different things) and build the whole clause.";
       } else if (replacement) {
-        issue = `"${span}" is not the word the English calls for here—Latin has many similar spellings with different meanings. Use the form that matches the object in the sentence.`;
+        issue = `"${span}" is not the word the English calls for here - Latin has many similar spellings with different meanings. Use the form that matches the object in the sentence.`;
       } else if (span) {
-        issue = `"${span}" does not fit the English meaning or the grammar the sentence needs. Say what is wrong (wrong word, case, tense, or missing pieces)—not the word alone.`;
+        issue = `"${span}" does not fit the English meaning or the grammar the sentence needs. Say what is wrong (wrong word, case, tense, or missing pieces) - not the word alone.`;
       } else {
         issue = "Part of the translation does not match the expected meaning or form.";
       }
