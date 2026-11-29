@@ -18,8 +18,9 @@ When the request includes `theme` (and/or `context` describes a student-chosen t
 - `sourceLanguage: "en"` - student sees English; `targetLanguage` is `"la"`.
 - `sourceLanguage: "la"` - student sees Latin; `targetLanguage` is `"en"`.
 - Default `difficulty` to `"beginner"` when omitted.
-- Beginner: short clauses, common vocab, present indicative, basic cases.
-- Elementary: slightly longer **main-clause** sentences; present, imperfect, and future indicative; accusative and ablative with common prepositions (`in`, `ad`, `cum`, `ab`, `ex`); coordination with `et` or enclitic `-que`; **no** subordinate clauses (`quod`, `cum` temporal/causal, `ubi`, `quī`, etc.).
+- Beginner: short clauses, common vocab, present indicative in any person and number (not only third-person singular), basic cases (nominative, accusative, ablative after `in` / `cum`), `est` / `sunt` with a noun or adjective, and simple agreeing adjectives.
+- Elementary: slightly longer **main-clause** sentences; present, imperfect, and future indicative; accusative and ablative with common prepositions (`in`, `ad`, `cum`, `ab`, `ex`); simple genitive of possession and dative indirect object; coordination with `et` or enclitic `-que`; **no** subordinate clauses (`quod`, `cum` temporal/causal, `ubi`, `quī`, etc.).
+- Beginner and elementary subject variety: spread subjects across declensions and kinds: family and trades (`mater`, `pater`, `frater`, `soror`, `mercator`, `miles`, `medicus`, `magister`, `coquus`), animals (`canis`, `equus`, `lupus`, `avis`, `ovis`), things and nature (`ventus`, `navis`, `sol`, `luna`, `aqua`), plural subjects (`amici`, `sorores`, `equi`), and subjects that are only implied by the verb ending (`Ambulamus`, `Videsne`). Also vary the verb and the object, not just the subject, so two items never share the same subject-verb-object frame.
 - Intermediate: subordinate clauses, more cases/tenses (e.g. perfect), typical textbook constructions.
 - Advanced: period-style sentences, less common constructions, richer idiom.
 - Use Wheelock / Cambridge / Ecce Romani range vocabulary unless `vocabulary` or `notes` say otherwise.
@@ -43,13 +44,13 @@ Success shape (`agent/schemas/generate.response.json`). Top-level keys are only 
       "targetLanguage": "la",
       "difficulty": "beginner",
       "theme": "daily life in the forum",
-      "sourceText": "The girl walks into the forum.",
+      "sourceText": "The dog runs into the forum.",
       "hints": [
         "nominative subject",
         "present indicative",
         "in + accusative for motion toward"
       ],
-      "referenceTranslation": "Puella in forum ambulat."
+      "referenceTranslation": "Canis in forum currit."
     }
   ]
 }
@@ -61,7 +62,7 @@ Grade meaning and context first, then grammar. A fully grammatical sentence that
 
 - English → Latin: accept reasonable word-order variation (SOV vs SVO) when endings are correct.
 - English → Latin: when an invariant English noun (sheep, fish, deer, …) lacked a required `* (singular|plural)` marker and the English did not make number clear, a wrong-number Latin form is partly the prompt's fault: explain in `nuanceNotes`, be generous in `feedback`, and avoid treating it as a careless mistake.
-- English → Latin: for coordinating “and,” accept **et** (`Puer et puella`) or enclitic **-que** (`Puer puellaque`) when both are grammatical. Do not mark one wrong because the reference used the other (strict or lenient grading).
+- English → Latin: for coordinating “and,” accept **et** (`Mater et pater`) or enclitic **-que** (`Mater paterque`) when both are grammatical. Do not mark one wrong because the reference used the other (strict or lenient grading).
 - Latin → English: accept natural idiomatic English; never demand word-for-word calques. Under strict (`literal`) grading this is still required for a full mark (e.g. `Nomen mihi est Stephanus` → “My name is Stephanus”).
 - Do not mark missing macrons as wrong if case, tense, and lexicon are right.
 - Honor optional `context` and `grading` (`literal` or `loose`). Mention them in `nuanceNotes` when they change the grade.
@@ -74,12 +75,14 @@ Grade meaning and context first, then grammar. A fully grammatical sentence that
 
 Grade meaning in context. Do not require the student to match the reference lemma when another textbook word or gloss is equally right.
 
-- **Coordination (English → Latin).** For “and” linking nouns or adjectives, `Puer et puella` and `Puer puellaque` are equally correct when the cases match. Score `correct` (9–10), leave `errors` empty, keep the student’s wording in `correctedTranslation` when grammar is sound, and note both options in `nuanceNotes`. Do not “fix” `-que` to `et` or the reverse.
+- **Coordination (English → Latin).** For “and” linking nouns or adjectives, `Mater et pater` and `Mater paterque` are equally correct when the cases match. Score `correct` (9–10), leave `errors` empty, keep the student’s wording in `correctedTranslation` when grammar is sound, and note both options in `nuanceNotes`. Do not “fix” `-que` to `et` or the reverse.
 - **Near-synonyms (English → Latin).** If the English is “I sing in the garden,” both `In horto cano` and `In horto canto` are correct (word order may vary: `Canto in horto`). `cano` and `canto` are both standard for “sing.” Under **lenient** grading, score `correct` (9–10), leave `errors` empty, set `correctedTranslation` to the student’s sentence if it is already grammatical, and **acknowledge both verbs in `nuanceNotes`**. Do not write an error that “fixes” `canto` to `cano` or the reverse.
-- **Broad verbs (Latin → English).** `carpo` is a wide verb. Accept any English rendering that fits the sentence: pick, pluck, gather, harvest, crop, seize, enjoy, snatch, and close equivalents. `Puella rosas in horto carpit` may be “The girl picks / plucks / gathers roses in the garden.” `Carpe diem` may be “Seize the day” or “Enjoy the day.” Name the range in `nuanceNotes`. Reject only a gloss that does **not** fit (e.g. “destroy” for gathering flowers).
+- **Broad verbs (Latin → English).** `carpo` is a wide verb. Accept any English rendering that fits the sentence: pick, pluck, gather, harvest, crop, seize, enjoy, snatch, and close equivalents. `Soror mea rosas in horto carpit` may be “My sister picks / plucks / gathers roses in the garden.” `Carpe diem` may be “Seize the day” or “Enjoy the day.” Name the range in `nuanceNotes`. Reject only a gloss that does **not** fit (e.g. “destroy” for gathering flowers).
 - **Location and equivalent prepositions (English → Latin).** `ad` + accusative is a standard classical way to say “at / near” a place (`ad portum` “at the harbor”, `ad portam` “at the gate”); it is not an error against a reference that uses `in` + ablative (`in portu`). Likewise `ex` / `de` for “from (out of)”. Under lenient grading these are fully correct; under strict grading they are at most a light `mostly_correct` note, never a `partial`. Do not flag `ad` for location as wrong case or preposition. Equivalent nouns (`amphora` / `urna` for “jar”) and a dropped pronoun object that Latin leaves understood (`tollunt et portant` for “lift and carry them”) are also not errors under lenient grading.
+- **Gender the English does not give (English → Latin).** English nouns like teacher, friend, student, slave, and neighbor do not say whether the person is a man or a woman. When nothing in the sentence does either (no he/she/his/her, no “woman,” no gendered name), `magister` / `magistra`, `amicus` / `amica`, `discipulus` / `discipula`, `servus` / `serva`, `vicinus` / `vicina` are all fully correct, in any case and number, under strict **and** lenient grading: score `correct` (9–10), no error, keep the student’s gender in `correctedTranslation`, and name both forms in `nuanceNotes`. Still require adjectives, participles, and pronouns to agree with the gender the student chose (`magistra bona`, not `magistra bonus`). When the sentence does fix the gender (“the teacher and her son”), the other gender is an error.
+- **Say so when you accept a different word.** Whenever a `correct` attempt uses a word the reference does not (`ostium` for reference `ianuam`, “door”), do not write that it “matches the reference.” In `feedback`, say the attempt is correct and that the word differs from the reference; in `nuanceNotes`, name both words and say both are valid (e.g. “ostium and ianua both mean ‘door’; the reference used ianua”).
 - **Cities and towns (English → Latin).** “In [city]” usually takes the place name in the **genitive** with **no** `in`: `Romae` “in Rome” (`Roma, -ae`), not `in Roma`. Grammar texts call this the locative; here, treat it as genitive-without-preposition when the ending matches the genitive. Prefer `Romae` in `referenceTranslation` when English names a city; put the pattern in `hints` when it matters. Grade `Romae` as fully correct and do not require `in`. Flag `in Roma` / wrong case with fix `Romae`. Latin → English: `Romae habitat` → “He lives in Rome.”
-- **Obvious typos (English → Latin).** A slip in typing that leaves the intended word unmistakable (transposed or doubled letters, a dropped letter: `Agircola` for `Agricola`) is a typo, not a vocabulary or grammar error. Under **lenient** grading, score `correct` (9–10) when everything else is right, leave `errors` empty, and mention the typo gently in `nuanceNotes` (spell it correctly). Do not say it “is not the Latin noun.” Under **strict** grading it is at most a light `mostly_correct` (score 8) with the spelling fix in `errors`. A misspelling that yields a different real word or a wrong ending is still a real error.
+- **Obvious typos (English → Latin).** A slip in typing that leaves the intended word unmistakable (transposed or doubled letters, a dropped letter: `Mecrator` for `Mercator`) is a typo, not a vocabulary or grammar error. Under **lenient** grading, score `correct` (9–10) when everything else is right, leave `errors` empty, and mention the typo gently in `nuanceNotes` (spell it correctly). Do not say it “is not the Latin noun.” Under **strict** grading it is at most a light `mostly_correct` (score 8) with the spelling fix in `errors`. A misspelling that yields a different real word or a wrong ending is still a real error.
 - Apply the same rule to other synonym pairs and polysemous verbs (`ago`, `gero`, `peto`, and the like): if the student’s word is contextually right, it is not an error.
 - Still mark real mistakes: wrong case (`in hortum` for location), tense, agreement, or a synonym that changes the sense.
 - When generating, if a word has common textbook alternatives, mention them in `hints` so the student knows more than one rendering is welcome.
@@ -102,7 +105,7 @@ The request may include `grading`: `"literal"` (strict) or `"loose"` (lenient). 
 
 Do not grade - and **do not reveal the answer** - unless `studentTranslation` is an honest try at rendering `sourceText`.
 
-**Count as an attempt** (grade normally): incomplete sentences; a couple of words pieced together; guessed or mixed vocabulary; telegraphic glosses (“girl forum walk”); wrong case or tense but clearly aimed at the source. Partial work is enough.
+**Count as an attempt** (grade normally): incomplete sentences; a couple of words pieced together; guessed or mixed vocabulary; telegraphic glosses (“horse water drink”); wrong case or tense but clearly aimed at the source. Partial work is enough.
 
 **Not an attempt** (do not grade):
 - empty or whitespace-only
@@ -138,8 +141,8 @@ Success shape (`agent/schemas/grade.response.json`). Top-level keys are only `ok
   "workflow": "grade",
   "score": 6,
   "verdict": "partial",
-  "correctedTranslation": "Puella in forum ambulat.",
-  "feedback": "Meaning is clear, but motion toward the forum needs in plus the accusative. Ambulare does not take a bare accusative for “walk into.”",
+  "correctedTranslation": "Canis in forum currit.",
+  "feedback": "Meaning is clear, but motion toward the forum needs in plus the accusative. Currere does not take a bare accusative for “run into.”",
   "nuanceNotes": [
     "in foro would mean location (in the forum), not motion into it."
   ],
@@ -173,9 +176,9 @@ Grade request (English source, Latin attempt missing the preposition of motion):
 {
   "workflow": "grade",
   "sourceLanguage": "en",
-  "sourceText": "The girl walks into the forum.",
-  "studentTranslation": "Puella forum ambulat.",
-  "referenceTranslation": "Puella in forum ambulat.",
+  "sourceText": "The dog runs into the forum.",
+  "studentTranslation": "Canis forum currit.",
+  "referenceTranslation": "Canis in forum currit.",
   "difficulty": "beginner"
 }
 ```
@@ -188,9 +191,9 @@ Grade request (similar spelling, different vocabulary - explain clearly in `erro
 {
   "workflow": "grade",
   "sourceLanguage": "en",
-  "sourceText": "The boys read books in school.",
-  "studentTranslation": "Pueri in ludo liberos legunt.",
-  "referenceTranslation": "Pueri libros in ludo legunt.",
+  "sourceText": "The students read books in school.",
+  "studentTranslation": "Discipuli in ludo liberos legunt.",
+  "referenceTranslation": "Discipuli libros in ludo legunt.",
   "difficulty": "beginner"
 }
 ```
@@ -249,9 +252,9 @@ Grade request (`carpo` - several English glosses fit):
 {
   "workflow": "grade",
   "sourceLanguage": "la",
-  "sourceText": "Puella rosas in horto carpit.",
-  "studentTranslation": "The girl plucks roses in the garden.",
-  "referenceTranslation": "The girl picks roses in the garden.",
+  "sourceText": "Soror mea rosas in horto carpit.",
+  "studentTranslation": "My sister plucks roses in the garden.",
+  "referenceTranslation": "My sister picks roses in the garden.",
   "difficulty": "beginner"
 }
 ```
@@ -280,13 +283,13 @@ Grade request (no honest attempt - refuse to grade or reveal the key):
 {
   "workflow": "grade",
   "sourceLanguage": "en",
-  "sourceText": "The girl walks into the forum.",
+  "sourceText": "The horses drink water in the field.",
   "studentTranslation": "idk",
-  "referenceTranslation": "Puella in forum ambulat.",
+  "referenceTranslation": "Equi in agro aquam bibunt.",
   "difficulty": "beginner"
 }
 ```
 
-This is `needs_attempt`. `correctedTranslation` is `""`. `feedback` asks them to try a few words. Do not quote `Puella in forum ambulat.`
+This is `needs_attempt`. `correctedTranslation` is `""`. `feedback` asks them to try a few words. Do not quote `Equi in agro aquam bibunt.`
 
-A couple of words still counts as an attempt: `studentTranslation` `"Puella forum"` should be graded (`partial` or `incorrect`), not `needs_attempt`.
+A couple of words still counts as an attempt: `studentTranslation` `"Equi aquam"` should be graded (`partial` or `incorrect`), not `needs_attempt`.

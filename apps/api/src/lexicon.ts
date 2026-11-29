@@ -30,6 +30,12 @@ export type LexicalSet = {
   ackKey: string;
   /** Accepted at full credit even under strict English→Latin grading (structural alternates). */
   literalEquivalent?: boolean;
+  /**
+   * Masculine/feminine pair for an English noun that does not mark gender
+   * (teacher → magister / magistra). Applies only when the English source
+   * carries no gender cue such as he/she/his/her.
+   */
+  genderPair?: boolean;
   graderHint: string;
   acknowledgment: string;
   successFeedback: string;
@@ -197,6 +203,114 @@ export function coordinationLemmas(tokens: readonly string[]): string[] {
   return found;
 }
 
+/** English words that tell the reader a person's gender. */
+const ENGLISH_GENDER_CUES = new Set([
+  "he",
+  "him",
+  "his",
+  "himself",
+  "she",
+  "her",
+  "hers",
+  "herself",
+  "female",
+  "male",
+  "woman",
+  "women",
+  "lady",
+  "ladies",
+  "gentleman",
+  "gentlemen",
+  "mr",
+  "mrs",
+  "ms",
+  "miss",
+]);
+
+export function hasEnglishGenderCue(tokens: readonly string[]): boolean {
+  return tokens.some((token) => ENGLISH_GENDER_CUES.has(token));
+}
+
+/** Second-declension masculine -us forms (amicus, amici, …). */
+function usForms(stem: string): string[] {
+  return ["us", "i", "o", "um", "e", "orum", "is", "os"].map((ending) => stem + ending);
+}
+
+/** Second-declension masculine -er forms that drop the e (magister, magistri, …). */
+function erForms(nominative: string, stem: string): string[] {
+  return [nominative, ...["i", "o", "um", "orum", "is", "os"].map((ending) => stem + ending)];
+}
+
+/** First-declension feminine forms (amica, amicae, …). */
+function aForms(stem: string): string[] {
+  return ["a", "ae", "am", "arum", "is", "as"].map((ending) => stem + ending);
+}
+
+function genderPairSet(options: {
+  id: string;
+  english: readonly string[];
+  gloss: string;
+  masculine: LemmaForms;
+  feminine: LemmaForms;
+}): LexicalSet {
+  const { masculine, feminine, gloss } = options;
+  const pair = `${masculine.lemma} and ${feminine.lemma}`;
+  return {
+    id: options.id,
+    ackKey: masculine.lemma,
+    literalEquivalent: true,
+    genderPair: true,
+    graderHint:
+      `English “${gloss}” does not say whether the person is a man or a woman, and nothing in the sentence says so: ` +
+      `accept ${pair} (any case and number) at full credit under strict or lenient grading. ` +
+      `Do not mark one wrong because the reference used the other, but still check that adjectives and participles agree with the gender the student chose.`,
+    acknowledgment:
+      `English “${gloss}” does not show gender, so ${pair} are both correct here; the reference used only one.`,
+    successFeedback:
+      `Correct. The English does not say whether the ${gloss} is a man or a woman, so ${pair} are both right; the reference is only one valid wording.`,
+    latin: [masculine, feminine],
+    english: options.english,
+  };
+}
+
+const GENDER_PAIR_SETS: readonly LexicalSet[] = [
+  genderPairSet({
+    id: "teacher-magister-magistra",
+    english: ["teacher", "teachers"],
+    gloss: "teacher",
+    masculine: { lemma: "magister", forms: erForms("magister", "magistr") },
+    feminine: { lemma: "magistra", forms: aForms("magistr") },
+  }),
+  genderPairSet({
+    id: "friend-amicus-amica",
+    english: ["friend", "friends"],
+    gloss: "friend",
+    masculine: { lemma: "amicus", forms: usForms("amic") },
+    feminine: { lemma: "amica", forms: aForms("amic") },
+  }),
+  genderPairSet({
+    id: "student-discipulus-discipula",
+    english: ["student", "students", "pupil", "pupils"],
+    gloss: "student",
+    masculine: { lemma: "discipulus", forms: usForms("discipul") },
+    feminine: { lemma: "discipula", forms: aForms("discipul") },
+  }),
+  genderPairSet({
+    id: "slave-servus-serva",
+    english: ["slave", "slaves"],
+    gloss: "slave",
+    masculine: { lemma: "servus", forms: usForms("serv") },
+    feminine: { lemma: "serva", forms: aForms("serv") },
+  }),
+  genderPairSet({
+    id: "neighbor-vicinus-vicina",
+    english: ["neighbor", "neighbors", "neighbour", "neighbours"],
+    gloss: "neighbor",
+    masculine: { lemma: "vicinus", forms: usForms("vicin") },
+    feminine: { lemma: "vicina", forms: aForms("vicin") },
+  }),
+];
+
 export const LEXICAL_SETS: readonly LexicalSet[] = [
   {
     id: "sing-cano-canto",
@@ -246,21 +360,22 @@ export const LEXICAL_SETS: readonly LexicalSet[] = [
     ackKey: "et",
     literalEquivalent: true,
     graderHint:
-      'For English “and” coordinating nouns or adjectives, accept et (Puer et puella) or enclitic -que (Puer puellaque). Do not mark one wrong because the reference used the other when both are grammatical.',
+      'For English “and” coordinating nouns or adjectives, accept et (Mater et pater) or enclitic -que (Mater paterque). Do not mark one wrong because the reference used the other when both are grammatical.',
     acknowledgment:
-      "Both et and enclitic -que are standard for “and.” Puer et puella and Puer puellaque are equally valid when the endings are right.",
+      "Both et and enclitic -que are standard for “and.” Mater et pater and Mater paterque are equally valid when the endings are right.",
     successFeedback:
       "Coordination is correct. et and enclitic -que are both textbook ways to express and; the reference used only one.",
     latin: [{ lemma: "et", forms: ["et"] }],
     english: ["and"],
   },
+  ...GENDER_PAIR_SETS,
 ];
 
 export const GRADE_FLEXIBILITY_CONTEXT =
-  "The reference translation is one valid rendering, not the only one. Accept equally correct lexical alternatives when they fit the source meaning and context. Do not mark a student wrong for a near-synonym (cano / canto for “sing”), for et vs enclitic -que when coordinating with “and” (Puer et puella / Puer puellaque), or for a contextually valid sense of a broad verb (carpo: pick, pluck, gather, harvest, enjoy, seize, and the like). When the student’s wording and the reference both work, score 9–10, verdict correct, errors empty, and name the alternatives in nuanceNotes. Still mark real errors of case, tense, agreement, construction, or meaning.";
+  "The reference translation is one valid rendering, not the only one. Accept equally correct lexical alternatives when they fit the source meaning and context. Do not mark a student wrong for a near-synonym (cano / canto for “sing”), for et vs enclitic -que when coordinating with “and” (Mater et pater / Mater paterque), or for a contextually valid sense of a broad verb (carpo: pick, pluck, gather, harvest, enjoy, seize, and the like). When the student’s wording and the reference both work, score 9–10, verdict correct, errors empty, and name the alternatives in nuanceNotes. Still mark real errors of case, tense, agreement, construction, or meaning.";
 
 export const GRADE_LITERAL_EN_LA_CONTEXT =
-  "Strict grading (English to Latin). Stay close to the source and, when a reference is given, its wording. A near-synonym that keeps the meaning is not fully correct: name the expected word in errors, keep the score at most 8 (mostly_correct) when everything else matches, and set correctedTranslation to the reference. Latin word order may still vary when the endings are right. For coordinating “and,” et and enclitic -que are both fully correct (e.g. Puer et puella and Puer puellaque); do not penalize one because the reference used the other. Macrons stay optional. Do not treat cano and canto as interchangeable.";
+  "Strict grading (English to Latin). Stay close to the source and, when a reference is given, its wording. A near-synonym that keeps the meaning is not fully correct: name the expected word in errors, keep the score at most 8 (mostly_correct) when everything else matches, and set correctedTranslation to the reference. Latin word order may still vary when the endings are right. For coordinating “and,” et and enclitic -que are both fully correct (e.g. Mater et pater and Mater paterque); do not penalize one because the reference used the other. Macrons stay optional. Do not treat cano and canto as interchangeable.";
 
 export const GRADE_LITERAL_LA_EN_CONTEXT =
   "Strict grading (Latin to English). Grade meaning and grammar from the Latin source. The student must render the sentence in normal idiomatic English, not a word-for-word calque. Accept standard English for Latin constructions: dative of possession or reference (e.g. mihi nomen est → “my name is …”), impersonal and interest constructions, partitive and genitive patterns, and similar textbook idioms. When the English faithfully conveys the Latin, score 9–10 with verdict correct even if the wording differs from the reference. Use referenceTranslation as a guide, not a mandatory calque. Still mark wrong meaning, tense, or construction. Macrons stay optional.";
@@ -318,7 +433,14 @@ export function detectLexicalHits(input: GradeFlexInput): LexicalHit[] {
   const studentTokens = tokenize(input.studentTranslation);
   const referenceTokens = tokenize(input.referenceTranslation ?? "");
   const hits: LexicalHit[] = [];
+  const englishSourceGendered =
+    input.direction === "en-la" && hasEnglishGenderCue(sourceTokens);
   for (const set of LEXICAL_SETS) {
+    // The English names the person's gender, so only one Latin form fits:
+    // leave the call to the grader.
+    if (set.genderPair && (englishSourceGendered || input.direction === "la-en")) {
+      continue;
+    }
     const latinLemmasInStudent = lemmasIn(studentTokens, set);
     const latinLemmasInReference = lemmasIn(referenceTokens, set);
     const latinInSource = lemmasIn(sourceTokens, set);
@@ -395,6 +517,10 @@ export function buildGradeContext(input: GradeFlexInput): string {
     ];
     if (input.direction === "en-la") {
       for (const hit of hits) {
+        if (hit.set.genderPair) {
+          parts.push(hit.set.graderHint);
+          continue;
+        }
         if (hit.set.literalEquivalent) {
           continue;
         }
@@ -429,6 +555,16 @@ function errorTargetsSet(
   const haystack = normalizeOrthography(
     `${error.span} ${error.issue} ${error.fix}`,
   );
+  // A real mistake on the gendered noun (wrong case, an adjective that does
+  // not agree) stays; only the masculine-vs-feminine choice is forgiven.
+  if (
+    set.genderPair &&
+    /\bagree|\bagreement\b|\bcase\b|\bdeclension\b|\bending\b|\btense\b/.test(
+      normalizeOrthography(error.issue),
+    )
+  ) {
+    return false;
+  }
   if (haystack.includes(set.ackKey)) {
     return true;
   }
