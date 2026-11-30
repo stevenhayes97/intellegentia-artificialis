@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Salt shaker</title>
   <!-- Domed cap with holes -->
-  <path d="M8 9.5V7.2c0-2.2 1.8-4 4-4s4 1.8 4 4v2.3M7.5 9.5h9" />
-  <!-- Glass body, filled with salt to the line -->
-  <path d="M8 9.5h8l.9 11a1 1 0 0 1-1 1H8.1a1 1 0 0 1-1-1zM7.6 14.5h8.8" />
-  <circle cx="10.6" cy="6.4" r="0.5" fill="currentColor" stroke="none" />
-  <circle cx="13.4" cy="6.4" r="0.5" fill="currentColor" stroke="none" />
-  <circle cx="12" cy="4.9" r="0.5" fill="currentColor" stroke="none" />
+  <path d="M8 9.5V7.6c0-1.9 1.8-3.2 4-3.2s4 1.3 4 3.2v1.9M7.5 9.5h9" />
+  <!-- Glass body, filled with salt to the line, marked S -->
+  <path d="M8 9.5h8l.9 11a1 1 0 0 1-1 1H8.1a1 1 0 0 1-1-1zM7.7 13h8.6" />
+  <!-- S for salt -->
+  <path d="M13.6 15.6c-.3-.6-.9-.9-1.6-.9-1 0-1.6.5-1.6 1.2 0 1.7 3.3 1 3.3 2.8 0 .8-.7 1.3-1.7 1.3-.8 0-1.4-.3-1.7-.9" stroke-width="1.3" />
+  <circle cx="10.6" cy="7" r="0.5" fill="currentColor" stroke="none" />
+  <circle cx="13.4" cy="7" r="0.5" fill="currentColor" stroke="none" />
+  <circle cx="12" cy="5.8" r="0.5" fill="currentColor" stroke="none" />
   <!-- Grains -->
   <g fill="currentColor" stroke="none">
     <rect x="18.6" y="4.2" width="1" height="1" transform="rotate(20 19.1 4.7)" />
