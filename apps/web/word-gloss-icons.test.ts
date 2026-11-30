@@ -62,6 +62,38 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("pax1", SLUGS, "peace"), "pantheon/minerva");
   });
 
+  it("maps theatre words to the comedy and tragedy masks", () => {
+    const slugs = new Set([...SLUGS, "theatre-masks", "mask"]);
+    assert.equal(svgSlugForWordKey("theatrum", slugs, "theatre"), "theatre-masks");
+    assert.equal(svgSlugForWordKey("tragoedia", slugs, "tragedy"), "theatre-masks");
+    assert.equal(svgSlugForWordKey("persona", slugs, "mask"), "mask");
+  });
+
+  it("maps os1 (mouth) to lips without touching os2 (bone)", () => {
+    const slugs = new Set([...SLUGS, "lips", "bone"]);
+    assert.equal(svgSlugForWordKey("os1", slugs, "mouth"), "lips");
+    assert.equal(svgSlugForWordKey("os2", slugs, "bone"), "bone");
+  });
+
+  it("does not match comb inside combat or combination", () => {
+    const slugs = new Set([...SLUGS, "comb"]);
+    assert.equal(svgSlugForWordKey("pecten", slugs, "comb"), "comb");
+    assert.equal(svgSlugForWordKey("dimicatio", slugs, "combat"), null);
+  });
+
+  it("gives Brutus the dagger but leaves the adjective brutus (dull) alone", () => {
+    const slugs = new Set([...SLUGS, "dagger"]);
+    assert.equal(svgSlugForWordKey("Brutus2", slugs, null), "dagger");
+    assert.equal(svgSlugForWordKey("brutus1", slugs, "dull"), null);
+  });
+
+  it("maps milk to the carton and salt to the shaker", () => {
+    const slugs = new Set([...SLUGS, "milk", "salt"]);
+    assert.equal(svgSlugForWordKey("lac", slugs, "milk"), "milk");
+    assert.equal(svgSlugForWordKey("sal", slugs, "salt"), "salt");
+    assert.equal(svgSlugForWordKey("salio1", slugs, "salt"), "salt");
+  });
+
   it("returns null when nothing matches", () => {
     assert.equal(svgSlugForWordKey("zzznope", SLUGS), null);
   });

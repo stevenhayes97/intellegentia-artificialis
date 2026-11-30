@@ -81,7 +81,7 @@ One emblem per god rather than a picture of the god: the twelve Dii Consentes, p
 
 ## Everyday nouns
 
-Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (death → skull, victory → laurel wreath, justice → scales, liberty → felt cap, war → crossed swords, time → hourglass, love → heart). Purely abstract nouns (hunger, hope, anger) have no icon. Some words reuse an existing icon instead of a new file: peace and olive → `pantheon/minerva.svg` (olive branch), grain → `pantheon/ceres.svg`, lyre → `pantheon/apollo.svg`, hammer → `pantheon/vulcan.svg`, sickle → `pantheon/saturn.svg`, sea → `wave.svg`, night → `moon.svg`, day → `sun.svg`, wisdom → `owl.svg`, bull → `cow.svg`, she-wolf → `wolf.svg`.
+Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (death → skull, victory → laurel wreath, justice → scales, liberty → felt cap, war → crossed swords, time → hourglass, love → heart). Purely abstract nouns (hunger, hope, anger) have no icon. Some words reuse an existing icon instead of a new file: peace and olive → `pantheon/minerva.svg` (olive branch), grain → `pantheon/ceres.svg`, lyre → `pantheon/apollo.svg`, hammer → `pantheon/vulcan.svg`, sickle → `pantheon/saturn.svg`, sea → `wave.svg`, night → `moon.svg`, day → `sun.svg`, wisdom → `owl.svg`, bull → `cow.svg`, she-wolf → `wolf.svg`, lily/violet/poppy → `flower.svg`, pine and fig tree → `tree.svg`, ivy → `leaf.svg`, ear of grain → `pantheon/ceres.svg`, fleece → `sheep.svg`, roof → `house.svg`, queen → `crown.svg`, shellfish → `pantheon/venus.svg` (scallop shell), rudder → `oar.svg` (the Roman steering oar), anvil → `pantheon/vulcan.svg`, hearth → `pantheon/vesta.svg`, furnace → `fire.svg`, pickaxe → `axe.svg`, carriage → `cart.svg`, skiff → `boat.svg`, food → `bread.svg`, swallow/thrush/sparrow → `bird.svg`, fort → `tower.svg`, citadel → `city.svg`, Brutus (the noun `Brutus2` only) → `dagger.svg`.
 
 ### Nature
 
@@ -100,6 +100,8 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `leaf.svg` | Leaf | folium |
 | `rose.svg` | Rose | rosa |
 | `stone.svg` | Stones (a heap of rocks) | lapis, saxum |
+| `grass.svg` | Tufts of grass | gramen, herba |
+| `field.svg` | Ploughed field running to the horizon | ager, campus |
 
 ### Animals
 
@@ -124,6 +126,13 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `tortoise.svg` | Tortoise | testudo |
 | `fox.svg` | Fox | vulpes |
 | `frog.svg` | Frog | rana |
+| `donkey.svg` | Donkey's head from the front, long ears | asinus, mulus |
+| `spider.svg` | Spider hanging on its thread | aranea |
+| `scorpion.svg` | Scorpion with raised sting | scorpio, scorpius |
+| `butterfly.svg` | Butterfly | papilio |
+| `ant.svg` | Ant | formica |
+| `octopus.svg` | Octopus | polypus |
+| `nest.svg` | Nest with eggs | nidus |
 
 ### Buildings and places
 
@@ -140,6 +149,7 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `column.svg` | Column | columna |
 | `altar.svg` | Altar with a flame | ara |
 | `well.svg` | Well | puteus |
+| `window.svg` | Arched window | fenestra |
 
 ### Objects
 
@@ -176,6 +186,23 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `mirror.svg` | Hand mirror | speculum |
 | `feather.svg` | Feather (quill) | penna, pluma |
 | `standard.svg` | Standard (vexillum) | signifer, vexillarius, vexillum |
+| `chest.svg` | Chest (arca) with domed lid and lock | arca, cista, thesaurus |
+| `candle.svg` | Candle on a dish | candela, cereus |
+| `chain.svg` | Chain | catena |
+| `comb.svg` | Comb | pecten |
+| `sceptre.svg` | Sceptre | sceptrum |
+| `saw.svg` | Saw | serra |
+| `spade.svg` | Spade | pala |
+| `plough.svg` | Plough (ard) | aratrum |
+| `drum.svg` | Drum | tympanum |
+| `tunic.svg` | Tunic with clavi | tunica, vestis |
+| `basket.svg` | Basket | calathus, corbis |
+| `sack.svg` | Sack tied at the neck | saccus |
+| `die.svg` | Die | alea, tessera |
+| `horn.svg` | Horn | cornu |
+| `wing.svg` | Wing | ala |
+| `wood.svg` | Stacked logs | lignum |
+| `gold.svg` | Gold ingots | aurum |
 
 ### Food
 
@@ -185,6 +212,8 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `cheese.svg` | Cheese | caseus |
 | `egg.svg` | Egg | ovum |
 | `apple.svg` | Apple | malum, pomum |
+| `milk.svg` | Milk carton | lac, lacte |
+| `salt.svg` | Salt shaker | sal, salinum, salio (to salt) |
 
 ### Body
 
@@ -197,6 +226,9 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `bone.svg` | Bone | os |
 | `heart.svg` | Heart | amor, cor |
 | `skull.svg` | Skull | mors |
+| `head.svg` | Head in profile | caput |
+| `ear.svg` | Ear | auris |
+| `lips.svg` | Lips | os (mouth) |
 
 ### Emblems
 
@@ -207,6 +239,7 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `pileus.svg` | Felt cap of liberty (pilleus) | libertas, pilleus |
 | `crossed-swords.svg` | Crossed swords | bellum, proelium, pugna |
 | `mask.svg` | Theatre mask | persona |
+| `theatre-masks.svg` | Comedy and tragedy masks | comoedia, scaena, theatrum, tragoedia |
 
 ## Conventions
 

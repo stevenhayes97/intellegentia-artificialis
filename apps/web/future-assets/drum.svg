@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Drum</title>
+  <!-- Drumhead -->
+  <ellipse cx="12" cy="9.5" rx="8" ry="3.5" />
+  <!-- Shell -->
+  <path d="M4 9.5v6c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5v-6" />
+  <!-- Lacing -->
+  <path d="M6 12.6l2.4 6M10.8 13l2.4 6M15.6 12.8l2.4 5.6M8.4 18.6l2.4-5.6M13.2 19l2.4-6.2" />
+</svg>

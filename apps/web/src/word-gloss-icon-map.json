@@ -165,7 +165,76 @@
     "thorax": "cuirass",
     "montanus": "mountain",
     "signifer": "standard",
-    "vexillarius": "standard"
+    "vexillarius": "standard",
+    "caput": "head",
+    "cornu": "horn",
+    "ala": "wing",
+    "aranea": "spider",
+    "aratrum": "plough",
+    "arca": "chest",
+    "cista": "chest",
+    "thesaurus": "chest",
+    "auris": "ear",
+    "asinus": "donkey",
+    "mulus": "donkey",
+    "candela": "candle",
+    "catena": "chain",
+    "fenestra": "window",
+    "lignum": "wood",
+    "nidus": "nest",
+    "pecten": "comb",
+    "sceptrum": "sceptre",
+    "scorpio": "scorpion",
+    "scorpius": "scorpion",
+    "serra": "saw",
+    "tympanum": "drum",
+    "tunica": "tunic",
+    "vestis": "tunic",
+    "corbis": "basket",
+    "calathus": "basket",
+    "saccus": "sack",
+    "pala": "spade",
+    "alea": "die",
+    "tessera": "die",
+    "papilio": "butterfly",
+    "formica": "ant",
+    "polypus": "octopus",
+    "aurum": "gold",
+    "ager": "field",
+    "herba": "grass",
+    "gramen": "grass",
+    "lilium": "flower",
+    "viola": "flower",
+    "papaver": "flower",
+    "pinus": "tree",
+    "ficus": "tree",
+    "hedera": "leaf",
+    "spica": "pantheon/ceres",
+    "granum": "pantheon/ceres",
+    "vellus": "sheep",
+    "tectum": "house",
+    "regina": "crown",
+    "concha": "pantheon/venus",
+    "gubernaculum": "oar",
+    "incus": "pantheon/vulcan",
+    "dolabra": "axe",
+    "focus": "pantheon/vesta",
+    "caminus": "fire",
+    "carpentum": "cart",
+    "scapha": "boat",
+    "cibus": "bread",
+    "hirundo": "bird",
+    "turdus": "bird",
+    "castrum": "tower",
+    "arx": "city",
+    "theatrum": "theatre-masks",
+    "comoedia": "theatre-masks",
+    "tragoedia": "theatre-masks",
+    "scaena": "theatre-masks",
+    "lac": "milk",
+    "lacte": "milk",
+    "sal": "salt",
+    "salinum": "salt"
   },
   "byEntryKey": {
     "aedes": "cathedral",
@@ -189,7 +258,13 @@
     "malum2": "apple",
     "hora1": "hourglass",
     "manus1": "hand",
-    "os2": "bone"
+    "os2": "bone",
+    "os1": "lips",
+    "campus1": "field",
+    "cereus2": "candle",
+    "passer1": "bird",
+    "brutus2": "dagger",
+    "salio1": "salt"
   },
   "slugKeywords": {
     "legionary": [
@@ -698,6 +773,47 @@
     ],
     "bone": [
       "bone"
+    ],
+    "spider": [
+      "spider"
+    ],
+    "scorpion": [
+      "scorpion"
+    ],
+    "butterfly": [
+      "butterfly"
+    ],
+    "octopus": [
+      "octopus"
+    ],
+    "donkey": [
+      "donkey"
+    ],
+    "candle": [
+      "candle",
+      "taper"
+    ],
+    "sceptre": [
+      "sceptre",
+      "scepter"
+    ],
+    "plough": [
+      "plough",
+      "plow",
+      "ploughshare"
+    ],
+    "basket": [
+      "basket",
+      "wicker basket"
+    ],
+    "nest": [
+      "nest"
+    ],
+    "theatre-masks": [
+      "theatre",
+      "theater",
+      "comedy",
+      "tragedy"
     ]
   }
 }

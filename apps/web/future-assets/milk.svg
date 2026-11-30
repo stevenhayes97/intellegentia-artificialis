@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Milk carton</title>
+  <!-- Front and side panels -->
+  <path d="M4 10h9v11.5H4zM13 10l7-2.5V19l-7 2.5" />
+  <!-- Gable top and sealed fin -->
+  <path d="M4 10l4.5-4.5L13 10M8.5 5.5l7-2.5L20 7.5M8.5 5.5V4l7-2.5V3" />
+  <!-- Milk drop on the label -->
+  <path d="M8.5 12.8c1.4 1.6 2 2.7 2 3.6a2 2 0 0 1-4 0c0-.9.6-2 2-3.6z" />
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Tunic</title>
+  <!-- T-shaped tunic -->
+  <path d="M8 3.5c.6 1.3 2.2 2 4 2s3.4-.7 4-2l5 3-1.8 4-2.7-1.2V21h-9V9.3L4.8 10.5 3 6.5z" />
+  <!-- Belt -->
+  <path d="M7.5 13h9" />
+  <!-- Clavi (stripes) -->
+  <path d="M10 5.4V12M14 5.4V12M10 14v7M14 14v7" stroke-width="1" />
+</svg>
