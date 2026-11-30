@@ -1,6 +1,12 @@
 import type { RequestHandler } from "express";
 import { magisterLog, magisterTimed } from "../magister-log.ts";
-import { gradeTranslation, readGrading, type Difficulty, type Direction } from "../magister.ts";
+import {
+  assertGradeInputText,
+  gradeTranslation,
+  readGrading,
+  type Difficulty,
+  type Direction,
+} from "../magister.ts";
 import { tutorAsyncRequested } from "../tutor-async.ts";
 import { createTutorJob } from "../tutor-jobs.ts";
 import { readTutorSessionHeader } from "../tutor-session.ts";
@@ -29,6 +35,7 @@ export const grade: RequestHandler = async (req, res) => {
   let grading;
   try {
     grading = readGrading(req.body?.grading);
+    assertGradeInputText({ sourceText, studentTranslation: studentTranslation.trim(), referenceTranslation });
   } catch (err) {
     sendError(res, err);
     return;

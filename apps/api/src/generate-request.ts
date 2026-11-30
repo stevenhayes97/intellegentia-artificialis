@@ -1,4 +1,5 @@
 import type { Difficulty, Direction, GenerateInput } from "./magister.ts";
+import { findInputInjection, injectionRejectionMessage } from "./prompt-guard.ts";
 import { DIFFICULTIES, DIRECTIONS } from "./validate.ts";
 
 const THEME_LIMIT = 160;
@@ -59,6 +60,20 @@ export function parseGenerateBody(
   if (!constructions.ok) return constructions;
   const tenses = readList(record.tenses, "tenses");
   if (!tenses.ok) return tenses;
+
+  // Free-text fields reach the Magister agent verbatim. Reject instructions, code, and
+  // off-task requests here so the tutor cannot be repurposed (see prompt-guard.ts).
+  const injected = findInputInjection({
+    theme: theme.value,
+    vocabulary: vocabulary.value,
+    notes: notes.value,
+    partsOfSpeech: partsOfSpeech.value,
+    constructions: constructions.value,
+    tenses: tenses.value,
+  });
+  if (injected) {
+    return { ok: false, message: injectionRejectionMessage(injected.field) };
+  }
 
   return {
     ok: true,
