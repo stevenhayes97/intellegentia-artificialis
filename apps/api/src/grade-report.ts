@@ -1,5 +1,6 @@
 import type { Difficulty, Direction } from "./magister.ts";
 import { readGrading, type Grading } from "./magister.ts";
+import { findInputInjection, injectionRejectionMessage, offTaskReplyReason } from "./prompt-guard.ts";
 
 export type GradeReportKind = "dispute" | "report";
 
@@ -141,6 +142,20 @@ export function readGradeReportBody(body: unknown): GradeReportInput {
     typeof raw.comment === "string" && raw.comment.trim()
       ? truncateField(raw.comment, MAX_COMMENT)
       : undefined;
+
+  // Disputes become GitHub issues that a Claude workflow reads. Reject text that tries to
+  // instruct that agent, and grade snapshots the tutor could never have produced.
+  const injected = findInputInjection({ sourceText, studentTranslation, referenceTranslation, comment });
+  if (injected) {
+    const err = new Error(injectionRejectionMessage(injected.field)) as Error & { status: number };
+    err.status = 400;
+    throw err;
+  }
+  if (offTaskReplyReason(grade)) {
+    const err = new Error("grade snapshot does not look like a tutor grade.") as Error & { status: number };
+    err.status = 400;
+    throw err;
+  }
 
   return {
     kind,
