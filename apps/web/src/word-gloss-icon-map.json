@@ -234,7 +234,13 @@
     "lac": "milk",
     "lacte": "milk",
     "sal": "salt",
-    "salinum": "salt"
+    "salinum": "salt",
+    "puer": "boy",
+    "puellus": "boy",
+    "puella": "girl",
+    "puera": "girl",
+    "adulescentula": "girl",
+    "muliercula": "girl"
   },
   "byEntryKey": {
     "aedes": "cathedral",

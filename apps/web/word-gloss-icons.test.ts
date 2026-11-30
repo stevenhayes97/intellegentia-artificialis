@@ -94,6 +94,13 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("salio1", slugs, "salt"), "salt");
   });
 
+  it("maps boy and girl to their own icons", () => {
+    const slugs = new Set([...SLUGS, "boy", "girl"]);
+    assert.equal(svgSlugForWordKey("puer", slugs, "boy"), "boy");
+    assert.equal(svgSlugForWordKey("puella", slugs, "girl"), "girl");
+    assert.equal(svgSlugForWordKey("puellaris", slugs, "girlish"), null);
+  });
+
   it("returns null when nothing matches", () => {
     assert.equal(svgSlugForWordKey("zzznope", SLUGS), null);
   });
