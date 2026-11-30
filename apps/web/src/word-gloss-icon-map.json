@@ -230,7 +230,11 @@
     "theatrum": "theatre-masks",
     "comoedia": "theatre-masks",
     "tragoedia": "theatre-masks",
-    "scaena": "theatre-masks"
+    "scaena": "theatre-masks",
+    "lac": "milk",
+    "lacte": "milk",
+    "sal": "salt",
+    "salinum": "salt"
   },
   "byEntryKey": {
     "aedes": "cathedral",
@@ -259,7 +263,8 @@
     "campus1": "field",
     "cereus2": "candle",
     "passer1": "bird",
-    "brutus2": "dagger"
+    "brutus2": "dagger",
+    "salio1": "salt"
   },
   "slugKeywords": {
     "legionary": [

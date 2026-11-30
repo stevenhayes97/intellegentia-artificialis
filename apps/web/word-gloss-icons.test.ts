@@ -87,6 +87,13 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("brutus1", slugs, "dull"), null);
   });
 
+  it("maps milk to the carton and salt to the shaker", () => {
+    const slugs = new Set([...SLUGS, "milk", "salt"]);
+    assert.equal(svgSlugForWordKey("lac", slugs, "milk"), "milk");
+    assert.equal(svgSlugForWordKey("sal", slugs, "salt"), "salt");
+    assert.equal(svgSlugForWordKey("salio1", slugs, "salt"), "salt");
+  });
+
   it("returns null when nothing matches", () => {
     assert.equal(svgSlugForWordKey("zzznope", SLUGS), null);
   });

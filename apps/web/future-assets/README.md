@@ -212,6 +212,8 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `cheese.svg` | Cheese | caseus |
 | `egg.svg` | Egg | ovum |
 | `apple.svg` | Apple | malum, pomum |
+| `milk.svg` | Milk carton | lac, lacte |
+| `salt.svg` | Salt shaker | sal, salinum, salio (to salt) |
 
 ### Body
 
