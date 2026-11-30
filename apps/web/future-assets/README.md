@@ -229,6 +229,12 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `head.svg` | Head in profile | caput |
 | `ear.svg` | Ear | auris |
 | `lips.svg` | Lips | os (mouth) |
+| `boy.svg` | Boy in a propeller cap | puellus, puer |
+| `girl.svg` | Girl with pigtails | adulescentula, muliercula, puella, puera |
+| `man.svg` | Man with short hair | vir |
+| `woman.svg` | Woman with long hair | femina, mulier, uxor |
+| `sailor.svg` | Sailor in a white cap and square collar | nauta, navita |
+| `pirate.svg` | Pirate with a tricorn hat and eye patch | pirata |
 
 ### Emblems
 
