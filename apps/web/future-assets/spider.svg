@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Spider hanging on its thread</title>
+  <!-- Thread -->
+  <path d="M12 2v5.5" />
+  <!-- Head and abdomen -->
+  <circle cx="12" cy="9.3" r="1.8" /><circle cx="12" cy="14.6" r="3.2" />
+  <!-- Eight jointed legs -->
+  <path d="M10.6 8.6 7.5 6.2 6 2.5M10.4 9.8 6.2 9 3.5 6.5M10.4 13 6.5 13.4 3.8 16.5M10.8 15.2 8 18 7 21.5M13.4 8.6 16.5 6.2 18 2.5M13.6 9.8 17.8 9 20.5 6.5M13.6 13 17.5 13.4 20.2 16.5M13.2 15.2 16 18 17 21.5" />
+</svg>
