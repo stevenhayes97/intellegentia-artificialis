@@ -240,7 +240,14 @@
     "puella": "girl",
     "puera": "girl",
     "adulescentula": "girl",
-    "muliercula": "girl"
+    "muliercula": "girl",
+    "vir": "man",
+    "femina": "woman",
+    "mulier": "woman",
+    "uxor": "woman",
+    "nauta": "sailor",
+    "navita": "sailor",
+    "pirata": "pirate"
   },
   "byEntryKey": {
     "aedes": "cathedral",
@@ -820,6 +827,16 @@
       "theater",
       "comedy",
       "tragedy"
+    ],
+    "sailor": [
+      "sailor",
+      "seaman",
+      "mariner"
+    ],
+    "pirate": [
+      "pirate",
+      "corsair",
+      "sea-robber"
     ]
   }
 }

@@ -101,6 +101,15 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("puellaris", slugs, "girlish"), null);
   });
 
+  it("maps man, woman, sailor and pirate", () => {
+    const slugs = new Set([...SLUGS, "man", "woman", "sailor", "pirate"]);
+    assert.equal(svgSlugForWordKey("vir", slugs, "man"), "man");
+    assert.equal(svgSlugForWordKey("mulier", slugs, "woman"), "woman");
+    assert.equal(svgSlugForWordKey("nauta", slugs, "sailor"), "sailor");
+    assert.equal(svgSlugForWordKey("pirata", slugs, "pirate"), "pirate");
+    assert.equal(svgSlugForWordKey("homo", slugs, "person"), null);
+  });
+
   it("returns null when nothing matches", () => {
     assert.equal(svgSlugForWordKey("zzznope", SLUGS), null);
   });
