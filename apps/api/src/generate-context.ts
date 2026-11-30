@@ -26,6 +26,13 @@ export const GENERATE_VARIETY_CONTEXT =
 export const GENERATE_SUBJECT_VARIETY_CONTEXT =
   "Beginner and elementary items: spread subjects across declensions and kinds - family and trades (mater, pater, frater, soror, mercator, miles, medicus, magister, coquus), animals (canis, equus, lupus, avis, ovis), things and nature (ventus, navis, sol, luna, aqua), plural subjects, and first- or second-person subjects implied only by the verb ending (Ambulamus, Videsne). Vary the verb and the object as well, so no two items share the same subject-verb-object frame.";
 
+/**
+ * Multi-sentence beginner/elementary drafts used to read as loosely related one-liners, because
+ * subject variety pulled against the passage rule. Pick the cast with variety, then hold it.
+ */
+export const GENERATE_BEGINNER_PASSAGE_CONTEXT =
+  "Beginner and elementary passage: use subject variety only to choose this passage's cast, not to change subjects from sentence to sentence. Write it like the opening reading of a first-year textbook chapter. The first sentence introduces one or two characters and a place (Marcus est puer Romanus. Marcus in villa habitat.). Every later sentence is about those same characters: repeat their name or noun, or let the verb ending carry the subject, and add one small new fact or action that follows from the sentence before. A new person or thing may enter only through its relation to the cast (Marcus canem habet. Canis est magnus.). Link sentences with simple words (et, sed, quoque, tum, deinde, nunc, ibi, saepe, hodie). No sentence should make sense dropped into a different story.";
+
 /** English→Latin: mark invariant singular/plural nouns when number is not obvious from the English surface form. */
 export const GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT =
   'English→Latin items: some English nouns look the same in singular and plural (e.g. sheep, fish, deer, moose, trout, species). The student must know the Latin number. When number is not already obvious from English - verb agreement, a/an/the, numerals or quantifiers (one, two, many, several), or other clear syntax - mark the noun in sourceText with an asterisk and the number in parentheses immediately after it, before any punctuation at that word: sheep* (plural), fish* (singular). Example: a verbless phrase like "with sheep" for cum ovibus → "with sheep* (plural)". Do not add the marker when number is clear ("The sheep are grazing", "A fish swims", "two deer run"). The referenceTranslation must use the same number.';
@@ -135,12 +142,16 @@ export function buildGenerateContext(input: GenerateInput, options?: GenerateCon
   if (input.direction === "en-la") {
     parts.push(GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT);
   }
-  if (input.difficulty === "beginner" || input.difficulty === "elementary") {
+  const count = input.count ?? 3;
+  const early = input.difficulty === "beginner" || input.difficulty === "elementary";
+  if (early) {
     parts.push(GENERATE_SUBJECT_VARIETY_CONTEXT);
   }
-  const count = input.count ?? 3;
   if (count > 1) {
     parts.push(PASSAGE_GENERATE_CONTEXT);
+    if (early) {
+      parts.push(GENERATE_BEGINNER_PASSAGE_CONTEXT);
+    }
   }
   if (input.theme?.trim()) {
     parts.push(GENERATE_THEME_CONTEXT);

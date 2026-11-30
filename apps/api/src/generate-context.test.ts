@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  GENERATE_BEGINNER_PASSAGE_CONTEXT,
   GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT,
   GENERATE_SUBJECT_VARIETY_CONTEXT,
   GENERATE_THEME_CONTEXT,
@@ -67,6 +68,24 @@ describe("buildGenerateContext", () => {
       const context = buildGenerateContext({ direction: "en-la", difficulty, count: 3 });
       assert.ok(!context.includes(GENERATE_SUBJECT_VARIETY_CONTEXT), difficulty);
     }
+  });
+
+  it("asks beginner and elementary passages to keep one cast", () => {
+    for (const difficulty of ["beginner", "elementary"] as const) {
+      const passage = buildGenerateContext({ direction: "la-en", difficulty, count: 3 });
+      assert.ok(passage.includes(GENERATE_BEGINNER_PASSAGE_CONTEXT), difficulty);
+      const single = buildGenerateContext({ direction: "la-en", difficulty, count: 1 });
+      assert.ok(!single.includes(GENERATE_BEGINNER_PASSAGE_CONTEXT), difficulty);
+    }
+    for (const difficulty of ["intermediate", "advanced"] as const) {
+      const passage = buildGenerateContext({ direction: "la-en", difficulty, count: 3 });
+      assert.ok(!passage.includes(GENERATE_BEGINNER_PASSAGE_CONTEXT), difficulty);
+    }
+  });
+
+  it("uses only dictionary-attested Latin in the beginner passage examples", () => {
+    const latin = GENERATE_BEGINNER_PASSAGE_CONTEXT.match(/\(([^)]*)\)/g)!.join(" ");
+    assert.deepEqual(unknownLatinTokens(latin), []);
   });
 
   it("suggests only dictionary-attested subject forms", () => {
