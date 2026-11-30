@@ -81,6 +81,12 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("dimicatio", slugs, "combat"), null);
   });
 
+  it("gives Brutus the dagger but leaves the adjective brutus (dull) alone", () => {
+    const slugs = new Set([...SLUGS, "dagger"]);
+    assert.equal(svgSlugForWordKey("Brutus2", slugs, null), "dagger");
+    assert.equal(svgSlugForWordKey("brutus1", slugs, "dull"), null);
+  });
+
   it("returns null when nothing matches", () => {
     assert.equal(svgSlugForWordKey("zzznope", SLUGS), null);
   });
