@@ -1,4 +1,4 @@
-import { callMagisterModel, magisterEffort, magisterModel } from "./magister-model.ts";
+import { callMagisterModel, magisterEffort, magisterMaxRetries, magisterModel } from "./magister-model.ts";
 import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt";
 import { polishGradeErrors } from "./grade-errors.ts";
 import {
@@ -612,9 +612,10 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
   let lastError = "unknown";
   let lastAgentText = "";
 
-  // Structured outputs guarantee schema-valid JSON, so a retry only happens when the content
-  // fails our own checks (empty fields, off-task text).
-  for (let tryIndex = 0; tryIndex < 2; tryIndex += 1) {
+  // Structured outputs guarantee schema-valid JSON, so a retry only helps when the content fails
+  // our own checks (empty fields, off-task text). Off by default: see MAGISTER_MAX_RETRIES.
+  const tries = 1 + Math.min(magisterMaxRetries(), 1);
+  for (let tryIndex = 0; tryIndex < tries; tryIndex += 1) {
     const body = magisterUserMessage(prompt, { retry: tryIndex > 0 });
     let agentText = "";
     try {
@@ -668,12 +669,12 @@ async function askMagister(prompt: unknown): Promise<unknown> {
   return magisterTimed("ask_magister", { workflow }, () => askMagisterPrimary(prompt));
 }
 
-const GENERATE_LATIN_VALIDATION_ATTEMPTS = 3;
-
 export async function generateSentences(input: GenerateInput): Promise<Sentence[]> {
+  // Each extra attempt is a full paid call. Off by default: see MAGISTER_MAX_RETRIES.
+  const attempts = 1 + magisterMaxRetries();
   let validationFeedback: string | undefined;
   let parsedAnySentences = false;
-  for (let attempt = 0; attempt < GENERATE_LATIN_VALIDATION_ATTEMPTS; attempt += 1) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
     const prompt = generatePrompt(input, { validationFeedback });
     magisterLog("generate.validation_attempt", {
       attempt,
@@ -742,7 +743,7 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
     ? "Generated Latin did not match the dictionary inflection tables."
     : "Generate response was missing the sentence.";
   logSentenceGenerateError("generate.validation_exhausted", terminalMessage, {
-    details: { attempts: GENERATE_LATIN_VALIDATION_ATTEMPTS, parsedAnySentences },
+    details: { attempts, parsedAnySentences },
   });
   fail(terminalMessage);
 }
