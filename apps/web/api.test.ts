@@ -380,7 +380,6 @@ describe("generate and grade errors", () => {
         referenceTranslation: "Agricola ambulat.",
         studentTranslation: "Agricola ambulat.",
       },
-      undefined,
       abort.signal,
     );
     await new Promise((resolve) => setTimeout(resolve, 20));
@@ -409,7 +408,6 @@ describe("generate and grade errors", () => {
           referenceTranslation: "Agricola ambulat.",
           studentTranslation: "Agricola ambulat.",
         },
-        undefined,
         abort.signal,
       ),
       (err: unknown) => err instanceof TutorRequestCancelled,

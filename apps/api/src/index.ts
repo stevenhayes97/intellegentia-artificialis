@@ -2,6 +2,7 @@ import { app } from "./app.ts";
 import { warmFormIndex } from "./dictionary/form-index.ts";
 // import { initLogTable } from "./db/postgres.ts";
 import { magisterLog, magisterLogEnabled, tutorTrace } from "./magister-log.ts";
+import { magisterEffort, magisterModel } from "./magister-model.ts";
 import { readRequestTimeoutMs } from "./request-timeout.ts";
 
 // try {
@@ -21,13 +22,15 @@ const server = app.listen(port, () => {
   setImmediate(warmFormIndex);
   tutorTrace("api.boot", {
     requestTimeoutMs,
-    magisterAudit: process.env.MAGISTER_AUDIT !== "0",
+    magisterModel: magisterModel(),
+    magisterEffort: magisterEffort(),
     magisterDebug: process.env.MAGISTER_DEBUG === "1",
     magisterLog: magisterLogEnabled(),
   });
   magisterLog("api.boot", {
     requestTimeoutMs,
-    magisterAudit: process.env.MAGISTER_AUDIT !== "0",
+    magisterModel: magisterModel(),
+    magisterEffort: magisterEffort(),
     magisterDebug: process.env.MAGISTER_DEBUG === "1",
     logging: magisterLogEnabled(),
   });

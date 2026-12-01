@@ -18,7 +18,6 @@ describe("POST /api/generate UI contract (stubbed Magister)", () => {
   const fixture = loadGenerateUiContractFixture();
 
   before(async () => {
-    process.env.MAGISTER_AUDIT = "0";
     server = createApp().listen(0, "127.0.0.1");
     await once(server, "listening");
     const { port } = server.address() as AddressInfo;
@@ -27,7 +26,6 @@ describe("POST /api/generate UI contract (stubbed Magister)", () => {
 
   after(async () => {
     magisterTestHooks.askMagisterOverride = undefined;
-    delete process.env.MAGISTER_AUDIT;
     server.close();
     await once(server, "close");
   });

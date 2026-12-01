@@ -80,10 +80,8 @@ const TUTOR_ASYNC_HEADER = "X-Tutor-Async";
 
 let resumeTutorJobPoll: (() => void) | null = null;
 
-function tutorRequestHeaders(tutorSessionId?: string, asyncJob = false): Record<string, string> {
-  const headers = tutorSessionHeaders(tutorSessionId);
-  if (asyncJob) headers[TUTOR_ASYNC_HEADER] = "1";
-  return headers;
+function tutorRequestHeaders(): Record<string, string> {
+  return { "Content-Type": "application/json", [TUTOR_ASYNC_HEADER]: "1" };
 }
 
 function sleep(ms: number): Promise<void> {
@@ -230,13 +228,6 @@ async function getJson(path: string): Promise<unknown> {
   );
 }
 
-function tutorSessionHeaders(tutorSessionId?: string): Record<string, string> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  const id = tutorSessionId?.trim();
-  if (id) headers["X-Tutor-Session"] = id;
-  return headers;
-}
-
 function tutorJobStatus(data: unknown): string {
   if (!isRecord(data) || typeof data.status !== "string") return "";
   return data.status;
@@ -326,18 +317,13 @@ async function waitForTutorJob(
   });
 }
 
-async function postJson(
-  path: string,
-  body: unknown,
-  tutorSessionId?: string,
-  signal?: AbortSignal,
-): Promise<unknown> {
+async function postJson(path: string, body: unknown, signal?: AbortSignal): Promise<unknown> {
   if (signal?.aborted) throw new TutorRequestCancelled();
   let response: Response;
   try {
     response = await fetch(`${apiBase()}${path}`, {
       method: "POST",
-      headers: tutorRequestHeaders(tutorSessionId, true),
+      headers: tutorRequestHeaders(),
       body: JSON.stringify(body),
       signal,
     });
@@ -380,65 +366,6 @@ async function postJson(
   }
 
   return data;
-}
-
-export type TutorSessionHandle = {
-  id: string;
-  /** Mark the student as active so the warm agents outlive a long translation. */
-  touch: () => void;
-  close: () => void;
-};
-
-const TUTOR_SESSION_TOUCH_INTERVAL_MS = 30_000;
-
-/** Warm Magister + auditor agents while the user is on the Sentences tab. */
-export async function openTutorSession(): Promise<TutorSessionHandle | null> {
-  let response: Response;
-  try {
-    response = await fetch(`${apiBase()}/api/tutor/session`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: "{}",
-    });
-  } catch (err) {
-    reportClientFetchFailure("/api/tutor/session", err);
-    return null;
-  }
-
-  if (response.status === 503) return null;
-
-  let data: unknown;
-  try {
-    data = await response.json();
-  } catch {
-    return null;
-  }
-
-  if (!response.ok || !isRecord(data) || typeof data.sessionId !== "string" || !data.sessionId.trim()) {
-    return null;
-  }
-
-  const id = data.sessionId.trim();
-  let lastTouch = Date.now();
-  return {
-    id,
-    touch() {
-      const now = Date.now();
-      if (now - lastTouch < TUTOR_SESSION_TOUCH_INTERVAL_MS) return;
-      lastTouch = now;
-      void fetch(`${apiBase()}/api/tutor/session/${encodeURIComponent(id)}/touch`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "{}",
-      }).catch(() => {});
-    },
-    close() {
-      void fetch(`${apiBase()}/api/tutor/session/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        keepalive: true,
-      }).catch(() => {});
-    },
-  };
 }
 
 async function requestJson(
@@ -715,12 +642,9 @@ export function readGenerateApiResponse(data: unknown, requestedTheme = ""): Sen
   return mergePracticePassage(sentences);
 }
 
-export async function generateSentences(
-  request: SentenceRequest,
-  tutorSessionId?: string,
-): Promise<Sentence[]> {
+export async function generateSentences(request: SentenceRequest): Promise<Sentence[]> {
   const body = generateBody(request);
-  const data = await postJson("/api/generate", body, tutorSessionId);
+  const data = await postJson("/api/generate", body);
   const requestedTheme = typeof body.theme === "string" ? body.theme : "";
   return readGenerateApiResponse(data, requestedTheme);
 }
@@ -734,14 +658,13 @@ export async function gradeTranslation(
     studentTranslation: string;
     grading?: Grading;
   },
-  tutorSessionId?: string,
   signal?: AbortSignal,
 ): Promise<GradeResult> {
   const grading = input.grading ?? "loose";
   if (!GRADINGS.has(grading)) {
     throw new ApiError("grading must be literal or loose.");
   }
-  const data = await postJson("/api/grade", { ...input, grading }, tutorSessionId, signal);
+  const data = await postJson("/api/grade", { ...input, grading }, signal);
   const grade = readGrade(data);
   if (!grade) {
     throw new ApiError(GENERIC_TUTOR_UNAVAILABLE);
