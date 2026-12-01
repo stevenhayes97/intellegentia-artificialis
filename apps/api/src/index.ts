@@ -22,14 +22,16 @@ const server = app.listen(port, () => {
   setImmediate(warmFormIndex);
   tutorTrace("api.boot", {
     requestTimeoutMs,
-    magisterModel: magisterModel(),
+    generateModel: magisterModel("generate"),
+    gradeModel: magisterModel("grade"),
     magisterEffort: magisterEffort(),
     magisterDebug: process.env.MAGISTER_DEBUG === "1",
     magisterLog: magisterLogEnabled(),
   });
   magisterLog("api.boot", {
     requestTimeoutMs,
-    magisterModel: magisterModel(),
+    generateModel: magisterModel("generate"),
+    gradeModel: magisterModel("grade"),
     magisterEffort: magisterEffort(),
     magisterDebug: process.env.MAGISTER_DEBUG === "1",
     logging: magisterLogEnabled(),

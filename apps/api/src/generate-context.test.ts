@@ -69,6 +69,22 @@ describe("buildGenerateContext", () => {
     assert.ok(seen.size > 100, `only ${seen.size} distinct scenes in 200 picks`);
   });
 
+  it("offers a wide, duplicate-free scene list", () => {
+    assert.ok(SCENE_SETTINGS.length >= 120, `${SCENE_SETTINGS.length} settings`);
+    assert.ok(SCENE_LEADS.length >= 120, `${SCENE_LEADS.length} leads`);
+    assert.equal(new Set(SCENE_SETTINGS).size, SCENE_SETTINGS.length);
+    assert.equal(new Set(SCENE_LEADS).size, SCENE_LEADS.length);
+  });
+
+  it("names scene leads only with dictionary-attested Latin", () => {
+    const latin = SCENE_LEADS.flatMap((lead) => {
+      const match = lead.match(/\(([^)]*)\)/);
+      return match && !/person/.test(match[1]) ? [match[1]] : [];
+    });
+    assert.ok(latin.length > 100);
+    assert.deepEqual(unknownLatinTokens(latin.join(" ")), []);
+  });
+
   it("asks beginner and elementary drafts to rotate subjects", () => {
     for (const difficulty of ["beginner", "elementary"] as const) {
       const context = buildGenerateContext({ direction: "en-la", difficulty, count: 3 });

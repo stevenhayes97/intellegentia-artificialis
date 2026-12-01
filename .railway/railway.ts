@@ -11,6 +11,11 @@ export default defineRailway(() => {
     env: {
       RAILPACK_NODE_VERSION: "22",
       ANTHROPIC_API_KEY: preserve(),
+      // Optional Claude model ids per workflow. Unset falls back to MAGISTER_MODEL, then
+      // claude-sonnet-5-5. Set the values in the Railway dashboard; preserve() keeps them.
+      MAGISTER_MODEL: preserve(),
+      MAGISTER_GENERATE_MODEL: preserve(),
+      MAGISTER_GRADE_MODEL: preserve(),
       // Kept so rolling back to the Cursor build needs no new secrets. Removing a variable
       // here deletes it from Railway on the next `railway config apply`.
       CURSOR_API_KEY: preserve(),

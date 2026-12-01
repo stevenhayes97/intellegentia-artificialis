@@ -159,7 +159,7 @@ export function magisterUserMessage(prompt: unknown, options?: { retry?: boolean
 }
 
 async function runMagisterAgent(workflow: "generate" | "grade", message: string): Promise<string> {
-  const model = `${magisterModel()}-${magisterEffort()}`;
+  const model = `${magisterModel(workflow)}-${magisterEffort()}`;
   return magisterTimed("claude_call", { model, role: "magister", workflow }, () =>
     callMagisterModel(workflow, message),
   );
