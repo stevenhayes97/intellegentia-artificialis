@@ -685,7 +685,9 @@ function readDailyNoun(value: unknown): DailyNoun | null {
   }
   const genitiveStem = typeof value.genitiveStem === "string" ? value.genitiveStem : null;
   const genitiveEnding = typeof value.genitiveEnding === "string" ? value.genitiveEnding : null;
+  const key = typeof value.key === "string" && value.key.trim() ? value.key : null;
   return {
+    key,
     nominative: value.nominative,
     genitive: value.genitive,
     genitiveStem,

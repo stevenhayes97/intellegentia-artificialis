@@ -9,6 +9,8 @@ export const DECLENSIONS = {
 export type Declension = keyof typeof DECLENSIONS;
 
 export type DailyNoun = {
+  /** Dictionary entry key; links to `#word/<key>`. Null if the API omitted it. */
+  key: string | null;
   nominative: string;
   genitive: string;
   genitiveStem: string | null;

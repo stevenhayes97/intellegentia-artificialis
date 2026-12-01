@@ -191,6 +191,22 @@ describe("generate and grade errors", () => {
     assert.equal(noun.genitive, "pŭellae");
     assert.equal(noun.declension, "I");
     assert.equal(noun.definition, "girl");
+    assert.equal(noun.key, null);
+  });
+
+  it("keeps the dictionary entry key for linking to the full definition", async () => {
+    stubFetch(() =>
+      Response.json({
+        ok: true,
+        key: "puella",
+        nominative: "pŭella",
+        genitive: "pŭellae",
+        declension: "I",
+        definition: "girl",
+      }),
+    );
+    const noun = await fetchDailyNoun();
+    assert.equal(noun.key, "puella");
   });
 
   it("normalizes a lowercase declension label from the API", async () => {
