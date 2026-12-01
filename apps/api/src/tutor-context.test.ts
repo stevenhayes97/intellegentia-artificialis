@@ -3,8 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
-import { magisterAgentOptions } from "./magister.ts";
-import { auditorAgentOptions } from "./magister-audit.ts";
+import { magisterOutputSchema, magisterRequest, magisterSystemPrompt } from "./magister-model.ts";
 
 const apiRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = join(apiRoot, "../..");
@@ -15,19 +14,8 @@ function read(path: string): string {
   return readFileSync(path, "utf8");
 }
 
-function withCursorKey<T>(fn: () => T): T {
-  const previous = process.env.CURSOR_API_KEY;
-  process.env.CURSOR_API_KEY = "test-key";
-  try {
-    return fn();
-  } finally {
-    if (previous === undefined) delete process.env.CURSOR_API_KEY;
-    else process.env.CURSOR_API_KEY = previous;
-  }
-}
-
 describe("tutor project bundled with the API", () => {
-  it("ships the contract the SDK loads from apps/api", () => {
+  it("ships the contract the API sends from apps/api", () => {
     for (const rel of [
       "AGENTS.md",
       ".cursor/rules/magister.mdc",
@@ -45,19 +33,42 @@ describe("tutor project bundled with the API", () => {
     const agents = read(join(tutorRoot, "AGENTS.md"));
     assert.doesNotMatch(agents, /coding agent/i);
     assert.match(agents, /You are Magister/);
-    assert.match(agents, /magister_auditor/);
+    assert.doesNotMatch(agents, /cursor agent|auditor/i);
   });
 
-  it("always applies the magister rule (the agent has no tools to fetch it)", () => {
-    assert.match(read(tutorRule), /^---\n[\s\S]*?alwaysApply: true\n[\s\S]*?---\n/);
+  it("sends AGENTS.md and the magister rule body as the system prompt", () => {
+    const system = magisterSystemPrompt();
+    assert.ok(system.startsWith(read(join(tutorRoot, "AGENTS.md")).trim()));
+    assert.match(system, /\n## Generate\n/);
+    assert.doesNotMatch(system, /alwaysApply/);
   });
 
-  it("loads the tutor project settings for the Magister and auditor agents", () => {
-    withCursorKey(() => {
-      assert.deepEqual(magisterAgentOptions().local?.settingSources, ["project"]);
-      assert.deepEqual(auditorAgentOptions().local?.settingSources, ["project"]);
-      assert.deepEqual(magisterAgentOptions().tools, []);
-    });
+  it("caches the fixed system prompt and keeps per-request data out of it", () => {
+    const generate = magisterRequest("generate", "generate request A", {});
+    const grade = magisterRequest("grade", "grade request B", {});
+    assert.deepEqual(generate.system, grade.system);
+    const [block] = generate.system as Array<{ text: string; cache_control?: unknown }>;
+    assert.deepEqual(block.cache_control, { type: "ephemeral" });
+    assert.doesNotMatch(block.text, /request A|request B/);
+  });
+
+  it("defaults to Claude Sonnet 5.5 at low effort", () => {
+    const request = magisterRequest("grade", "x", {});
+    assert.equal(request.model, "claude-sonnet-5-5");
+    assert.equal(request.output_config?.effort, "low");
+    const overridden = magisterRequest("grade", "x", { MAGISTER_MODEL: "claude-haiku-5-5", MAGISTER_EFFORT: "medium" });
+    assert.equal(overridden.model, "claude-haiku-5-5");
+    assert.equal(overridden.output_config?.effort, "medium");
+  });
+
+  it("builds structured-output schemas without unsupported keywords", () => {
+    for (const workflow of ["generate", "grade"] as const) {
+      const text = JSON.stringify(magisterOutputSchema(workflow));
+      assert.doesNotMatch(text, /"(minimum|maximum|minItems|maxItems|\$schema|\$id)"/);
+      assert.match(text, /"additionalProperties":false/);
+    }
+    const grade = magisterOutputSchema("grade") as { required: string[] };
+    assert.ok(grade.required.includes("verdict"));
   });
 
   it("matches the repo-root originals when this checkout is the monorepo", async () => {

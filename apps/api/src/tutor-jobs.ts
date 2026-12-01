@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { magisterLog } from "./magister-log.ts";
-import { holdTutorSessionIdle, releaseTutorSessionIdle } from "./tutor-session.ts";
 
 export type TutorJobKind = "generate" | "grade";
 export type TutorJobStatus = "pending" | "running" | "done" | "failed";
@@ -13,7 +12,6 @@ type TutorJobRecord = {
   status: TutorJobStatus;
   createdAt: number;
   updatedAt: number;
-  tutorSessionId: string | null;
   result: unknown;
   error: TutorJobError | null;
 };
@@ -23,7 +21,7 @@ const jobs = new Map<string, TutorJobRecord>();
 /** Drop finished jobs after this long; pending/running jobs may live until tutor HTTP timeout. */
 const JOB_RETENTION_MS = 30 * 60 * 1000;
 
-const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const JOB_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function purgeExpiredJobs(): void {
   const now = Date.now();
@@ -36,29 +34,24 @@ function purgeExpiredJobs(): void {
 
 export function createTutorJob(
   kind: TutorJobKind,
-  tutorSessionId: string | undefined,
   work: () => Promise<unknown>,
 ): TutorJobRecord {
   purgeExpiredJobs();
-  const session =
-    tutorSessionId && SESSION_ID.test(tutorSessionId.trim()) ? tutorSessionId.trim() : null;
   const job: TutorJobRecord = {
     id: randomUUID(),
     kind,
     status: "pending",
     createdAt: Date.now(),
     updatedAt: Date.now(),
-    tutorSessionId: session,
     result: null,
     error: null,
   };
   jobs.set(job.id, job);
-  magisterLog("tutor_job.created", { jobId: job.id, kind, tutorSessionId: session });
+  magisterLog("tutor_job.created", { jobId: job.id, kind });
 
   void (async () => {
     job.status = "running";
     job.updatedAt = Date.now();
-    holdTutorSessionIdle(session ?? undefined);
     try {
       const result = await work();
       job.status = "done";
@@ -79,8 +72,6 @@ export function createTutorJob(
       };
       job.updatedAt = Date.now();
       magisterLog("tutor_job.failed", { jobId: job.id, kind, message, status: job.error.status });
-    } finally {
-      releaseTutorSessionIdle(session ?? undefined);
     }
   })();
 
@@ -111,7 +102,7 @@ export type TutorJobSnapshot =
 
 export function getTutorJobSnapshot(jobId: string): TutorJobSnapshot | null {
   const id = jobId.trim();
-  if (!id || !SESSION_ID.test(id)) return null;
+  if (!id || !JOB_ID.test(id)) return null;
   const job = jobs.get(id);
   if (!job) return null;
 

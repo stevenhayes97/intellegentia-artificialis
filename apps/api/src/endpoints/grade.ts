@@ -9,7 +9,6 @@ import {
 } from "../magister.ts";
 import { tutorAsyncRequested } from "../tutor-async.ts";
 import { createTutorJob } from "../tutor-jobs.ts";
-import { readTutorSessionHeader } from "../tutor-session.ts";
 import { DIFFICULTIES, DIRECTIONS, sendError } from "../validate.ts";
 
 export const grade: RequestHandler = async (req, res) => {
@@ -41,8 +40,6 @@ export const grade: RequestHandler = async (req, res) => {
     return;
   }
 
-  const tutorSessionId = readTutorSessionHeader(req);
-
   if (tutorAsyncRequested(req)) {
     const gradeInput = {
       direction,
@@ -52,7 +49,7 @@ export const grade: RequestHandler = async (req, res) => {
       referenceTranslation,
       grading,
     };
-    const job = createTutorJob("grade", tutorSessionId, async () =>
+    const job = createTutorJob("grade", async () =>
       magisterTimed(
         "http.grade",
         {
@@ -62,7 +59,7 @@ export const grade: RequestHandler = async (req, res) => {
           sourceChars: sourceText.length,
           studentChars: studentTranslation.length,
         },
-        () => gradeTranslation(gradeInput, tutorSessionId),
+        () => gradeTranslation(gradeInput),
       ),
     );
     res.status(202).json({
@@ -86,17 +83,14 @@ export const grade: RequestHandler = async (req, res) => {
         studentChars: studentTranslation.length,
       },
       () =>
-        gradeTranslation(
-          {
-            direction,
-            difficulty: difficulty && DIFFICULTIES.has(difficulty) ? difficulty : undefined,
-            sourceText,
-            studentTranslation,
-            referenceTranslation,
-            grading,
-          },
-          tutorSessionId,
-        ),
+        gradeTranslation({
+          direction,
+          difficulty: difficulty && DIFFICULTIES.has(difficulty) ? difficulty : undefined,
+          sourceText,
+          studentTranslation,
+          referenceTranslation,
+          grading,
+        }),
     );
     magisterLog("http.grade.response", { verdict: result.verdict, score: result.score });
     res.json(result);

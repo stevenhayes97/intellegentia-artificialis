@@ -14,7 +14,7 @@ describe("tutor jobs", () => {
   });
 
   it("returns pending then done snapshots", async () => {
-    const job = createTutorJob("generate", undefined, async () => ({
+    const job = createTutorJob("generate", async () => ({
       ok: true,
       workflow: "generate",
       sentences: [],
@@ -37,7 +37,7 @@ describe("tutor jobs", () => {
   });
 
   it("records failures from background work", async () => {
-    const job = createTutorJob("grade", undefined, async () => {
+    const job = createTutorJob("grade", async () => {
       throw Object.assign(new Error("Magister timed out."), { status: 503 });
     });
     await new Promise((resolve) => setTimeout(resolve, 20));

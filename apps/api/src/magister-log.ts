@@ -1,4 +1,4 @@
-/** Structured Magister / Cursor-agent logs for Railway (stderr). Set MAGISTER_LOG=1 on the api service. */
+/** Structured Magister logs for Railway (stderr). Set MAGISTER_LOG=1 on the api service. */
 
 export type MagisterLogFields = Record<string, string | number | boolean | null | undefined>;
 

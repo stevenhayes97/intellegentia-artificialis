@@ -15,19 +15,18 @@ The HTTP API and one-page UI are separate apps: [`apps/api`](apps/api) (Express)
 | `api` | `apps/api` | `npm start` | `GET /health` |
 | `web` | `apps/web` | `npm start` | `GET /health` |
 
-Railway only deploys the files inside a service’s root directory. The API carries its own tutor project in `apps/api/tutor` (the SDK working directory). The UI does not import the API package.
+Railway only deploys the files inside a service’s root directory. The API carries its own tutor contract in `apps/api/tutor` (the system prompt and response schemas it sends to Claude). The UI does not import the API package.
 
 Set these after each service has a public domain. A bare hostname is fine; the apps add `https://`.
 
-- **api** `CURSOR_API_KEY` - Cursor API key
+- **api** `ANTHROPIC_API_KEY` - Claude API key from the [Claude Console](https://platform.claude.com/settings/keys). Set a monthly spend limit there.
 - **api** `WEB_ORIGIN` - the web service’s public origin (`https://…`), so CORS allows the browser; comma-separate if you use more than one URL
 - **api** `REQUEST_TIMEOUT_MS` - optional HTTP socket timeout for long generate/grade calls (default `300000`, max `600000`)
-- **api** warm sessions - tutor agents live in process memory on a single API instance; keep the API service at one replica (or sticky routing) so `POST /api/tutor/session` and `X-Tutor-Session` on generate/grade hit the same pod
-- **api / web** async tutor jobs - the Sentences UI sends `X-Tutor-Async: 1` on generate/grade, gets `202` + `jobId`, and polls `GET /api/tutor/job/:jobId` so work continues if the mobile browser drops the connection; in-memory jobs share the same single-replica constraint as warm sessions
-- **api** `MAGISTER_MODEL` - optional primary Cursor model id (default `grok-4.7`)
-- **api** `MAGISTER_FAST` - set to `0` to disable fast mode (default on; passed as SDK `model.params`)
+- **api / web** async tutor jobs - the Sentences UI sends `X-Tutor-Async: 1` on generate/grade, gets `202` + `jobId`, and polls `GET /api/tutor/job/:jobId` so work continues if the mobile browser drops the connection; in-memory jobs need a single API replica (or sticky routing)
+- **api** `MAGISTER_MODEL` - optional Claude model id (default `claude-sonnet-5-5`)
+- **api** `MAGISTER_EFFORT` - optional effort level (default `low`; `low` | `medium` | `high` | `xhigh` | `max`)
+- **api** cost - every generate and grade call logs `"event":"magister.usage"` with `inputTokens`, `cacheReadTokens`, `cacheWriteTokens`, and `outputTokens`. The Magister rules are a cached system prompt, so after the first call within five minutes `cacheReadTokens` should be about 7,000 and `inputTokens` small
 - **api** `MAGISTER_LOG=1` - optional verbose Magister timing on stderr (`component":"magister"`); tutor HTTP and failures always log as `"component":"tutor"` (search deploy logs for `"event":"generate.no_sentences"`, `"event":"magister.parse_failed"`, or `"event":"http.generate.failed"`)
-- **api** `MAGISTER_AUDIT=0` - skip the Sonnet auditor pass when isolating generate failures
 - **api** `GRADE_REPORT_GITHUB_TOKEN` - fine-scoped token with `issues: write` on this repo so Sentences can file `tutor-grading` disputes via `POST /api/grade-report` (falls back to a pre-filled GitHub draft in the browser when unset)
 - **api** `GRADE_REPORT_GITHUB_REPO` - optional `owner/repo` override (default `stevenhayes97/intellegentia-artificialis`)
 - **label** `tutor-grading` - create once with `npm run labels:tutor-grading` (same token env as above), or let the API create it on the first filed dispute after the label-bootstrap deploy
@@ -40,12 +39,12 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 
 ## Run the API and UI
 
-Needs Node.js 22.13+ and a Cursor API key from [Cursor Dashboard → Integrations](https://cursor.com/dashboard/integrations).
+Needs Node.js 22.13+ and a Claude API key from the [Claude Console](https://platform.claude.com/settings/keys).
 
-Put the Cursor API key in gitignored `apps/api/.env`. `npm run dev:api` loads that file. `npm start` does not, so production still uses the service environment.
+Put the API key in gitignored `apps/api/.env`. `npm run dev:api` loads that file. `npm start` does not, so production still uses the service environment.
 
 ```
-CURSOR_API_KEY=cursor_...
+ANTHROPIC_API_KEY=sk-ant-...
 ```
 
 ```powershell
@@ -61,17 +60,15 @@ npm run dev:web
 
 Open `http://localhost:5173`. Vite serves the Svelte page, which talks to `http://localhost:3000`. `npm start` in `apps/web` serves the production build and still reads `API_URL` at runtime.
 
-## Run the SDK example
+## Run the example
 
-Requires Node.js 22.13+ and a Cursor API key from [Cursor Dashboard → Integrations](https://cursor.com/dashboard/integrations).
+Requires Node.js 22.13+ and a Claude API key.
 
 ```powershell
 npm install
 npm run example
 ```
 
-The example reads `CURSOR_API_KEY` from `apps/api/.env`, or from the environment when that variable is already set.
+The example reads `ANTHROPIC_API_KEY` from `apps/api/.env`, or from the environment when that variable is already set.
 
-[`examples/sdk-example.ts`](examples/sdk-example.ts) is a minimal `@cursor/sdk` script: it asks Grok 4.7 for one beginner English sentence, then submits a (deliberately imperfect) Latin translation for a grade. The HTTP API in `apps/api` uses the same Cursor Agent SDK loop.
-
-The example runs a **local** agent against this repo (`settingSources: ["project"]`, `tools: []`). The prompt is the generate/grade JSON object, so the Magister test contract applies and `tools: []` keeps that run from editing files.
+[`examples/sdk-example.ts`](examples/sdk-example.ts) asks Magister (Claude Sonnet 5.5, low effort) for one beginner English sentence, then submits a deliberately imperfect Latin translation for a grade. It uses the same code as `/api/generate` and `/api/grade`, so it prints the `magister.usage` token lines too.

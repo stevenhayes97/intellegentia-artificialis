@@ -6,13 +6,11 @@
     generateSentences,
     gradeTranslation,
     lookupCuratedWord,
-    openTutorSession,
     resumeTutorJobPolling,
     practiceRequest,
     TutorRequestCancelled,
     type CuratedLookup,
     type WordMatch,
-    type TutorSessionHandle,
     type Difficulty,
     type Direction,
     type GradeResult,
@@ -84,14 +82,11 @@
   let tenses = $state("");
   let notes = $state("");
   let batch = $state<Batch | null>(null);
-  let status = $state("Warming the tutor…");
+  let status = $state("Set the language and difficulty, then ask for a sentence.");
   let error = $state("");
   let busy = $state(false);
   let translationEl = $state<HTMLTextAreaElement | undefined>();
   let practiceEl = $state<HTMLElement | undefined>();
-  let tutorSession = $state<TutorSessionHandle | null>(null);
-  let tutorUnmounted = false;
-  let tutorSessionOpen: Promise<TutorSessionHandle | null> | null = null;
   let lookupQuery = $state("");
   let lookupBusy = $state(false);
   let lookupResult = $state<CuratedLookup | null>(null);
@@ -144,49 +139,19 @@
     reportIssueUrl = "";
   }
 
-  function startTutorSession(): Promise<TutorSessionHandle | null> {
-    if (!tutorSessionOpen) {
-      tutorSessionOpen = openTutorSession().then((handle) => {
-        if (tutorUnmounted) {
-          handle?.close();
-          return null;
-        }
-        tutorSession = handle;
-        return handle;
-      });
-    }
-    return tutorSessionOpen;
-  }
-
-  async function tutorSessionIdForRequest(): Promise<string | undefined> {
-    if (tutorSession?.id) return tutorSession.id;
-    const handle = await startTutorSession();
-    return handle?.id;
-  }
-
   function onVisibilityChange() {
     if (document.visibilityState === "visible") {
-      tutorSession?.touch();
       resumeTutorJobPolling();
     }
   }
 
   onMount(() => {
     document.addEventListener("visibilitychange", onVisibilityChange);
-    void startTutorSession().then(() => {
-      if (tutorUnmounted) return;
-      if (batch === null && !busy && status === "Warming the tutor…") {
-        status = "Set the language and difficulty, then ask for a sentence.";
-      }
-    });
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   });
 
   onDestroy(() => {
-    tutorUnmounted = true;
     stopGradeCancelWindow();
-    tutorSession?.close();
-    tutorSession = null;
   });
 
   let active = $derived(batch?.items[0] ?? null);
@@ -333,7 +298,7 @@
     practiceEl?.scrollIntoView({ block: "center" });
 
     try {
-      const sentences = await generateSentences(request, await tutorSessionIdForRequest());
+      const sentences = await generateSentences(request);
       batch = {
         direction: request.direction,
         difficulty: request.difficulty,
@@ -373,8 +338,6 @@
     practiceEl?.scrollIntoView({ block: "nearest" });
 
     try {
-      const sessionId = await tutorSessionIdForRequest();
-      if (run !== gradeRun) return;
       const grade = await gradeTranslation(
         {
           direction: batch.direction,
@@ -384,7 +347,6 @@
           referenceTranslation: current.sentence.referenceTranslation,
           studentTranslation: current.translation,
         },
-        sessionId,
         abort.signal,
       );
       if (run !== gradeRun) return;
@@ -452,8 +414,6 @@
     }
   }
 </script>
-
-<svelte:window onkeydown={() => tutorSession?.touch()} onpointerdown={() => tutorSession?.touch()} />
 
 <main class="page">
   <figure class="banner">

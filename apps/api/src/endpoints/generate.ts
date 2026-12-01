@@ -11,18 +11,15 @@ import {
 } from "../sentence-generate-log.ts";
 import { tutorAsyncRequested } from "../tutor-async.ts";
 import { createTutorJob } from "../tutor-jobs.ts";
-import { readTutorSessionHeader } from "../tutor-session.ts";
 import { sendError } from "../validate.ts";
 
 export const generate: RequestHandler = async (req, res) => {
   const requestId = randomUUID();
-  const tutorSessionId = readTutorSessionHeader(req);
 
   const parsed = parseGenerateBody(req.body);
   if (!parsed.ok) {
     logSentenceGenerateErrorDetached({
       requestId,
-      tutorSessionId: tutorSessionId ?? null,
       event: "http.generate.invalid_request",
       message: parsed.message,
       details: JSON.stringify({ httpStatus: 400 }),
@@ -37,8 +34,8 @@ export const generate: RequestHandler = async (req, res) => {
   const input = parsed.value;
 
   if (tutorAsyncRequested(req)) {
-    const job = createTutorJob("generate", tutorSessionId, () =>
-      runWithSentenceGenerateLog({ requestId, tutorSessionId, theme: input.theme }, async () => {
+    const job = createTutorJob("generate", () =>
+      runWithSentenceGenerateLog({ requestId, theme: input.theme }, async () => {
         logSentenceGenerateInfo("http.generate.start", {
           prompt: generatePrompt(input),
           details: {
@@ -55,7 +52,7 @@ export const generate: RequestHandler = async (req, res) => {
               difficulty: input.difficulty,
               count: input.count ?? 1,
             },
-            () => generateSentences(input, tutorSessionId),
+            () => generateSentences(input),
           );
           logSentenceGenerateInfo("http.generate.ok", {
             details: { sentenceCount: sentences.length, httpStatus: 200 },
@@ -88,7 +85,7 @@ export const generate: RequestHandler = async (req, res) => {
   }
 
   await runWithSentenceGenerateLog(
-    { requestId, tutorSessionId, theme: input.theme },
+    { requestId, theme: input.theme },
     async () => {
       logSentenceGenerateInfo("http.generate.start", {
         prompt: generatePrompt(input),
@@ -107,7 +104,7 @@ export const generate: RequestHandler = async (req, res) => {
             difficulty: input.difficulty,
             count: input.count ?? 1,
           },
-          () => generateSentences(input, tutorSessionId),
+          () => generateSentences(input),
         );
         logSentenceGenerateInfo("http.generate.ok", {
           details: { sentenceCount: sentences.length, httpStatus: 200 },
