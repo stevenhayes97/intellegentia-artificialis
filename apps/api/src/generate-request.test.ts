@@ -126,7 +126,7 @@ describe("generate prompt", () => {
     assert.equal(prompt.sourceLanguage, "en");
     assert.equal(prompt.count, 1);
     assert.doesNotMatch(String(prompt.context), /practice theme/i);
-    assert.match(String(prompt.context), /Variety token/);
+    assert.match(String(prompt.context), /Scene for this request: .+ at .+\./);
     assert.ok(String(prompt.context).includes(GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT));
   });
 

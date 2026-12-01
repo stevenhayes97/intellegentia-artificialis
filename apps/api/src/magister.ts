@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { callMagisterModel, magisterEffort, magisterModel } from "./magister-model.ts";
 import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt";
 import { polishGradeErrors } from "./grade-errors.ts";
@@ -474,10 +473,7 @@ export function generatePrompt(
     workflow: "generate",
     sourceLanguage: sourceLanguage(input.direction),
     count: input.count ?? 3,
-    context: buildGenerateContext(input, {
-      validationFeedback: options?.validationFeedback,
-      varietyNonce: randomBytes(4).toString("hex"),
-    }),
+    context: buildGenerateContext(input, { validationFeedback: options?.validationFeedback }),
   };
   if (input.theme) prompt.theme = input.theme;
   prompt.difficulty = input.difficulty;

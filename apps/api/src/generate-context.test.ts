@@ -6,6 +6,9 @@ import {
   GENERATE_SUBJECT_VARIETY_CONTEXT,
   GENERATE_THEME_CONTEXT,
   GENERATE_VARIETY_CONTEXT,
+  SCENE_LEADS,
+  SCENE_SETTINGS,
+  pickScene,
   buildGenerateContext,
   buildThemeGenerateContext,
   rectifyBilingualFields,
@@ -48,15 +51,22 @@ describe("buildGenerateContext", () => {
     assert.ok(!context.includes(GENERATE_VARIETY_CONTEXT));
   });
 
-  it("asks for variety and a nonce when no theme is set", () => {
+  it("names a random scene when no theme is set", () => {
     const context = buildGenerateContext(
       { direction: "la-en", difficulty: "intermediate", count: 1 },
-      { varietyNonce: "a1b2c3d4" },
+      { scene: "a sailor (nauta) at a harbor" },
     );
     assert.ok(context.includes(GENERATE_VARIETY_CONTEXT));
-    assert.ok(context.includes("a1b2c3d4"));
+    assert.ok(context.includes("Scene for this request: a sailor (nauta) at a harbor."));
     assert.ok(!context.includes(GENERATE_THEME_CONTEXT));
     assert.doesNotMatch(context, /practice theme/i);
+  });
+
+  it("picks scenes across the whole setting and lead lists", () => {
+    assert.equal(pickScene(() => 0), `${SCENE_LEADS[0]} at ${SCENE_SETTINGS[0]}`);
+    assert.equal(pickScene(() => 0.9999), `${SCENE_LEADS.at(-1)} at ${SCENE_SETTINGS.at(-1)}`);
+    const seen = new Set(Array.from({ length: 200 }, () => pickScene()));
+    assert.ok(seen.size > 100, `only ${seen.size} distinct scenes in 200 picks`);
   });
 
   it("asks beginner and elementary drafts to rotate subjects", () => {
