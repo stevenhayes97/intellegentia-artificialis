@@ -35,6 +35,15 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 
 `WEB_ORIGIN` is still the **page** origin the API should allow when requests include an `Origin` header (including proxied tutor calls). If the UI is at `https://intellegentiaartificialis.ai`, set `WEB_ORIGIN=https://intellegentiaartificialis.ai` on **api** (comma-separate every URL you use to open the site).
 
+### Rolling back the Claude switch
+
+The move from Cursor to Claude for the tutor is one commit, and `CURSOR_API_KEY` stays set on the api service, so the previous build still runs as is.
+
+1. **Fastest:** in Railway, open the **api** service, then **Deployments**, find the last deploy before the switch, and choose **Redeploy** (or **Rollback**). No code change is needed.
+2. **In git:** revert the merge (`git revert -m 1 <merge commit>`) or the commit itself, and push to `main`.
+
+The api and web services can be rolled back separately. The old web app still works against the new API (it skips its warm-session call when the API no longer offers one), and the new web app works against the old API.
+
 `PORT` comes from Railway. Apply the file with `railway config plan` and then `railway config apply` when the CLI is linked to the project.
 
 ## Run the API and UI

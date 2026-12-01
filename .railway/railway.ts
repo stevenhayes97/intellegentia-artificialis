@@ -11,6 +11,9 @@ export default defineRailway(() => {
     env: {
       RAILPACK_NODE_VERSION: "22",
       ANTHROPIC_API_KEY: preserve(),
+      // Kept so rolling back to the Cursor build needs no new secrets. Removing a variable
+      // here deletes it from Railway on the next `railway config apply`.
+      CURSOR_API_KEY: preserve(),
       WEB_ORIGIN: preserve(),
       GRADE_REPORT_GITHUB_TOKEN: preserve(),
       GRADE_REPORT_GITHUB_REPO: preserve(),
