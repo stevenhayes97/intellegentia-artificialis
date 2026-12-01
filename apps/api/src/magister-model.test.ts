@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
 import type Anthropic from "@anthropic-ai/sdk";
-import { callMagisterModel, magisterModelTestHooks } from "./magister-model.ts";
-import { gradeTranslation } from "./magister.ts";
+import { callMagisterModel, magisterMaxRetries, magisterModelTestHooks } from "./magister-model.ts";
+import { generateSentences, gradeTranslation } from "./magister.ts";
 
 function reply(text: string, stop: Anthropic.Beta.BetaStopReason = "end_turn"): Anthropic.Beta.BetaMessage {
   return {
@@ -74,5 +74,62 @@ describe("callMagisterModel", () => {
     assert.equal(sent?.output_config?.format?.type, "json_schema");
     const content = String(sent?.messages[0]?.content);
     assert.match(content, /"studentTranslation":"Puella poetam amat\."/);
+  });
+});
+
+describe("Magister retries", () => {
+  const invented = JSON.stringify({
+    ok: true,
+    workflow: "generate",
+    sentences: [
+      {
+        id: "sent_1",
+        sourceLanguage: "en",
+        targetLanguage: "la",
+        difficulty: "beginner",
+        sourceText: "The girl loves the poet.",
+        hints: [],
+        referenceTranslation: "Zzqxa blorpat.",
+      },
+    ],
+  });
+
+  afterEach(() => {
+    magisterModelTestHooks.create = undefined;
+    delete process.env.MAGISTER_MAX_RETRIES;
+    mock.restoreAll();
+  });
+
+  it("reads MAGISTER_MAX_RETRIES as 0 to 2, default 0", () => {
+    assert.equal(magisterMaxRetries({}), 0);
+    assert.equal(magisterMaxRetries({ MAGISTER_MAX_RETRIES: "1" }), 1);
+    assert.equal(magisterMaxRetries({ MAGISTER_MAX_RETRIES: "9" }), 2);
+    assert.equal(magisterMaxRetries({ MAGISTER_MAX_RETRIES: "nope" }), 0);
+  });
+
+  it("makes one paid call by default when generated Latin fails the dictionary check", async () => {
+    mock.method(console, "error", () => {});
+    let calls = 0;
+    magisterModelTestHooks.create = async () => {
+      calls += 1;
+      return reply(invented);
+    };
+    await assert.rejects(
+      generateSentences({ direction: "en-la", difficulty: "beginner", count: 1 }),
+      /dictionary/,
+    );
+    assert.equal(calls, 1);
+  });
+
+  it("retries up to MAGISTER_MAX_RETRIES extra calls when it is set", async () => {
+    mock.method(console, "error", () => {});
+    process.env.MAGISTER_MAX_RETRIES = "2";
+    let calls = 0;
+    magisterModelTestHooks.create = async () => {
+      calls += 1;
+      return reply(invented);
+    };
+    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner", count: 1 }));
+    assert.equal(calls, 3);
   });
 });

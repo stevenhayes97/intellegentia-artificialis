@@ -35,6 +35,16 @@ export function magisterModel(env: NodeJS.ProcessEnv = process.env): string {
   return env.MAGISTER_MODEL?.trim() || DEFAULT_MAGISTER_MODEL;
 }
 
+/**
+ * Extra Claude calls allowed when a reply fails our own checks (dictionary validation on generate,
+ * empty or off-task content on either workflow). Each retry is a full paid call. Default 0: a
+ * failed check shows the student an error instead. Max 2 (the old behaviour).
+ */
+export function magisterMaxRetries(env: NodeJS.ProcessEnv = process.env): number {
+  const n = Number(env.MAGISTER_MAX_RETRIES?.trim());
+  return Number.isInteger(n) && n > 0 ? Math.min(n, 2) : 0;
+}
+
 export function magisterEffort(env: NodeJS.ProcessEnv = process.env): Effort {
   const raw = env.MAGISTER_EFFORT?.trim().toLowerCase() as Effort | undefined;
   return raw && EFFORTS.has(raw) ? raw : DEFAULT_MAGISTER_EFFORT;

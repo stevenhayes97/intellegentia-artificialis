@@ -17,7 +17,112 @@ export const GENERATE_THEME_CONTEXT =
   "When theme is set, treat it as a creative brief, not a caption. Build a concrete miniature scene with people, action, and place; add at least one vivid detail that fits the theme. If the theme is long or lists several ideas, weave them into one coherent moment instead of quoting the theme verbatim, echoing its wording, or reducing it to a bare keyword stub.";
 
 export const GENERATE_VARIETY_CONTEXT =
-  "When no theme is set, choose a fresh everyday classical vignette (market, home, school, road, farm, bath, dinner, harbor, countryside, games, and the like). Each new generate request must differ clearly from your earlier sentences in this conversation: new setting, characters, and vocabulary - even when sourceLanguage flips between English and Latin. Do not paraphrase or mirror a prior exercise.";
+  "When no theme is set, write an everyday classical vignette built on the scene named below. The scene was picked at random so that each request reads differently: use its setting and lead character, and choose the other people, verbs, and vocabulary to fit it. If the lead cannot work with the other constraints, keep the setting and choose a different lead.";
+
+/** Each request is a fresh call with no memory of earlier ones, so variety has to come from here. */
+export const SCENE_SETTINGS = [
+  "the forum on market day",
+  "a house in the city",
+  "a farm in the countryside",
+  "a school",
+  "a road outside the city",
+  "the public baths",
+  "a dinner party",
+  "a harbor",
+  "a ship at sea",
+  "the circus during the races",
+  "a temple",
+  "a garden",
+  "an army camp",
+  "a forest",
+  "a riverbank",
+  "a shop in the city",
+  "the city gate",
+  "a mountain pasture",
+  "an inn on the road",
+  "a festival in town",
+  "a vineyard at harvest time",
+  "the senate house",
+  "a library",
+  "a bakery",
+  "a blacksmith's workshop",
+  "the theater during a play",
+  "an olive grove",
+  "a fishing boat",
+  "a shrine by a spring",
+  "a villa by the sea",
+  "a sheepfold in winter",
+  "a beach",
+  "a cave in the hills",
+  "a wedding feast",
+  "a law court",
+  "a bridge over the Tiber",
+  "a barber's shop",
+  "a village well",
+  "a town during a storm",
+  "a garden at night",
+] as const;
+
+export const SCENE_LEADS = [
+  "a farmer (agricola)",
+  "a sailor (nauta)",
+  "a poet (poeta)",
+  "a girl (puella)",
+  "a boy (puer)",
+  "a mother (mater)",
+  "a father (pater)",
+  "a brother and sister (frater, soror)",
+  "a soldier (miles)",
+  "a merchant (mercator)",
+  "a doctor (medicus)",
+  "a teacher (magister)",
+  "a queen (regina)",
+  "a king (rex)",
+  "a horse (equus)",
+  "a wolf (lupus)",
+  "a bird (avis)",
+  "a shepherd (pastor)",
+  "a cook (coquus)",
+  "a dog (canis)",
+  "a group of friends (amici)",
+  "two sisters (sorores)",
+  "we, the speakers (first person plural)",
+  "you, the listener (second person singular)",
+  "a fisherman (piscator)",
+  "a baker (pistor)",
+  "a senator (senator)",
+  "a judge (iudex)",
+  "a gladiator (gladiator)",
+  "a charioteer (auriga)",
+  "a priestess (sacerdos)",
+  "an old man (senex)",
+  "a guest (hospes)",
+  "a messenger (nuntius)",
+  "a guard (custos)",
+  "a cat (feles)",
+  "a bull (taurus)",
+  "a cow (vacca)",
+  "a goose (anser)",
+  "a snake (serpens)",
+  "a goddess (dea)",
+  "a daughter (filia)",
+  "a son (filius)",
+  "a general (dux)",
+  "a traveler (viator)",
+  "a mule (mulus)",
+  "a frog (rana)",
+  "two brothers (fratres)",
+  "a blacksmith (faber)",
+  "a barber (tonsor)",
+  "a nurse (nutrix)",
+  "you and your friends (second person plural)",
+] as const;
+
+export function pickScene(random: () => number = Math.random): string {
+  const setting = SCENE_SETTINGS[Math.floor(random() * SCENE_SETTINGS.length)];
+  const lead = SCENE_LEADS[Math.floor(random() * SCENE_LEADS.length)];
+  return `${lead} at ${setting}`;
+}
 
 /**
  * Beginner/elementary drafts drift to the same few nominatives. Describe a wide mix instead of
@@ -129,7 +234,8 @@ export function buildThemeGenerateContext(theme: string): string {
 
 export type GenerateContextOptions = {
   validationFeedback?: string;
-  varietyNonce?: string;
+  /** Random scene for requests without a theme; defaults to a fresh pick. */
+  scene?: string;
 };
 
 export function buildGenerateContext(input: GenerateInput, options?: GenerateContextOptions): string {
@@ -158,8 +264,7 @@ export function buildGenerateContext(input: GenerateInput, options?: GenerateCon
     parts.push(buildThemeGenerateContext(input.theme));
   } else {
     parts.push(GENERATE_VARIETY_CONTEXT);
-    const nonce = options?.varietyNonce?.trim() || "vary";
-    parts.push(`Variety token (for your choices only; do not mention in output): ${nonce}.`);
+    parts.push(`Scene for this request: ${options?.scene?.trim() || pickScene()}.`);
   }
   if (input.vocabulary?.trim()) {
     parts.push(
