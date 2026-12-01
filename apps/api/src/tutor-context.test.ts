@@ -61,6 +61,20 @@ describe("tutor project bundled with the API", () => {
     assert.equal(overridden.output_config?.effort, "medium");
   });
 
+  it("lets generate and grade use different models", () => {
+    const env = {
+      MAGISTER_MODEL: "claude-haiku-5-5",
+      MAGISTER_GENERATE_MODEL: "claude-opus-5-5",
+      MAGISTER_GRADE_MODEL: " claude-sonnet-5-5 ",
+    };
+    assert.equal(magisterRequest("generate", "x", env).model, "claude-opus-5-5");
+    assert.equal(magisterRequest("grade", "x", env).model, "claude-sonnet-5-5");
+    const onlyGenerate = { MAGISTER_MODEL: "claude-haiku-5-5", MAGISTER_GENERATE_MODEL: "claude-opus-5-5", MAGISTER_GRADE_MODEL: "" };
+    assert.equal(magisterRequest("generate", "x", onlyGenerate).model, "claude-opus-5-5");
+    assert.equal(magisterRequest("grade", "x", onlyGenerate).model, "claude-haiku-5-5");
+    assert.equal(magisterRequest("grade", "x", { MAGISTER_GENERATE_MODEL: "claude-opus-5-5" }).model, "claude-sonnet-5-5");
+  });
+
   it("builds structured-output schemas without unsupported keywords", () => {
     for (const workflow of ["generate", "grade"] as const) {
       const text = JSON.stringify(magisterOutputSchema(workflow));

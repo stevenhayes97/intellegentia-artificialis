@@ -31,8 +31,22 @@ const MAX_TOKENS: Record<MagisterWorkflow, number> = { generate: 8000, grade: 60
 // Railway's API service root is apps/api, so the tutor contract ships inside this package.
 const tutorRoot = join(dirname(fileURLToPath(import.meta.url)), "../tutor");
 
-export function magisterModel(env: NodeJS.ProcessEnv = process.env): string {
-  return env.MAGISTER_MODEL?.trim() || DEFAULT_MAGISTER_MODEL;
+/** Per-workflow model overrides; each falls back to `MAGISTER_MODEL`, then the default. */
+const WORKFLOW_MODEL_ENV: Record<MagisterWorkflow, string> = {
+  generate: "MAGISTER_GENERATE_MODEL",
+  grade: "MAGISTER_GRADE_MODEL",
+};
+
+/**
+ * Claude model id for a workflow: `MAGISTER_GENERATE_MODEL` (sentence generation) or
+ * `MAGISTER_GRADE_MODEL` (grading) when set, else `MAGISTER_MODEL`, else the default.
+ */
+export function magisterModel(
+  workflow?: MagisterWorkflow,
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  const specific = workflow ? env[WORKFLOW_MODEL_ENV[workflow]]?.trim() : undefined;
+  return specific || env.MAGISTER_MODEL?.trim() || DEFAULT_MAGISTER_MODEL;
 }
 
 /**
@@ -116,7 +130,7 @@ export function magisterRequest(
   env: NodeJS.ProcessEnv = process.env,
 ): Anthropic.Beta.MessageCreateParamsNonStreaming {
   return {
-    model: magisterModel(env),
+    model: magisterModel(workflow, env),
     max_tokens: MAX_TOKENS[workflow],
     // Cache breakpoint on the fixed rules: every later call reads them at the cache rate.
     system: [{ type: "text", text: magisterSystemPrompt(), cache_control: { type: "ephemeral" } }],

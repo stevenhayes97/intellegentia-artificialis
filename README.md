@@ -23,7 +23,9 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 - **api** `WEB_ORIGIN` - the web service’s public origin (`https://…`), so CORS allows the browser; comma-separate if you use more than one URL
 - **api** `REQUEST_TIMEOUT_MS` - optional HTTP socket timeout for long generate/grade calls (default `300000`, max `600000`)
 - **api / web** async tutor jobs - the Sentences UI sends `X-Tutor-Async: 1` on generate/grade, gets `202` + `jobId`, and polls `GET /api/tutor/job/:jobId` so work continues if the mobile browser drops the connection; in-memory jobs need a single API replica (or sticky routing)
-- **api** `MAGISTER_MODEL` - optional Claude model id (default `claude-sonnet-5-5`)
+- **api** `MAGISTER_MODEL` - optional Claude model id for both workflows (default `claude-sonnet-5-5`)
+- **api** `MAGISTER_GENERATE_MODEL` - optional Claude model id for sentence generation only (`/api/generate`); overrides `MAGISTER_MODEL`
+- **api** `MAGISTER_GRADE_MODEL` - optional Claude model id for grading only (`/api/grade`); overrides `MAGISTER_MODEL`
 - **api** `MAGISTER_EFFORT` - optional effort level (default `low`; `low` | `medium` | `high` | `xhigh` | `max`)
 - **api** `MAGISTER_MAX_RETRIES` - extra Claude calls allowed when a reply fails the app's own checks (generated Latin not in the dictionary, empty or off-task content). Each retry is a full paid call. Default `0`: the student sees an error and can ask again. Set `1` or `2` to retry automatically
 - **api** cost - every generate and grade call logs `"event":"magister.usage"` with `inputTokens`, `cacheReadTokens`, `cacheWriteTokens`, and `outputTokens`. The Magister rules are a cached system prompt, so after the first call within five minutes `cacheReadTokens` should be about 7,000 and `inputTokens` small
