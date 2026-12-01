@@ -155,6 +155,11 @@
           ><span class="declension numeral" aria-label={DECLENSIONS[noun.declension]}> · {formatDeclensionLabel(noun.declension)}</span>
         </p>
         <p class="gloss">{noun.definition}</p>
+        {#if noun.key}
+          <p class="full-entry">
+            <a href={`#word/${encodeURIComponent(noun.key)}`}>See the full definition</a>
+          </p>
+        {/if}
       {:else if problem}
         <p class="gloss">{problem}</p>
       {/if}
@@ -312,6 +317,15 @@
 
   .gloss {
     margin: 0.1rem 0 0;
+  }
+
+  .full-entry {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+  }
+
+  .full-entry a {
+    color: var(--accent);
   }
 
   .matches {

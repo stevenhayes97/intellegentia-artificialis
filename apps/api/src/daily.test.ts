@@ -100,6 +100,7 @@ describe("wordOfTheDay", () => {
     assert.match(early.genitive, /\p{L}/u);
     assert.ok(["I", "II", "III", "IV", "V"].includes(early.declension));
     assert.ok(early.definition.length > 0);
+    assert.ok(early.key.length > 0);
   });
 
   it("changes at Chicago midnight, including daylight saving", () => {

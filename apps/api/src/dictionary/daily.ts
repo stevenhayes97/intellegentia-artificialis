@@ -11,6 +11,8 @@ import { nounPrincipalHighlight } from "./noun-principal.ts";
 export type Declension = "I" | "II" | "III" | "IV" | "V";
 
 export type DailyNoun = {
+  /** Dictionary entry key, for linking to the full definition page. */
+  key: string;
   nominative: string;
   genitive: string;
   genitiveStem: string | null;
@@ -110,6 +112,7 @@ const chicagoDate = new Intl.DateTimeFormat("en-US", {
 });
 
 type DailyNounEntry = {
+  key: string;
   nominative: string;
   genitive: string;
   declension: Declension;
@@ -228,6 +231,7 @@ function toDailyNounDisplay(entry: DailyNounEntry, letterform: LatinLetterform):
             : 5;
   const highlight = nounPrincipalHighlight(entry.nominative, entry.genitive, declensionNumber, null);
   return {
+    key: entry.key,
     nominative: formatLatin(entry.nominative, letterform),
     genitive: formatLatin(entry.genitive, letterform),
     genitiveStem: highlight ? formatLatin(highlight.genitiveStem, letterform) : null,
@@ -247,6 +251,7 @@ function toDailyNounEntry(row: NounRow): DailyNounEntry | null {
   const declension = declensionFor(row.declension, ending);
   if (!genitive || !declension) return null;
   return {
+    key: row.entry_key,
     nominative,
     genitive,
     declension,
