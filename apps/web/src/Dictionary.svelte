@@ -5,16 +5,16 @@
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { navigateIfSingleSearchMatch } from "./search-route";
   import {
-    loadPartsOfSpeech,
-    loadSearchLanguage,
+    loadSearchOptions,
     type PartOfSpeechFilter,
     type SearchLanguage,
   } from "./search-language";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
 
   let query = $state("");
-  let searchLanguage = $state<SearchLanguage>(loadSearchLanguage());
-  let partsOfSpeech = $state<PartOfSpeechFilter[]>(loadPartsOfSpeech());
+  const initialOptions = loadSearchOptions();
+  let searchLanguage = $state<SearchLanguage>(initialOptions.language);
+  let partsOfSpeech = $state<PartOfSpeechFilter[]>(initialOptions.partsOfSpeech);
   let matches = $state<WordMatch[]>([]);
   let settledQuery = $state("");
   let suggesting = $state(false);

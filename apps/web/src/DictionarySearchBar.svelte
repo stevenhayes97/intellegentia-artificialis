@@ -2,12 +2,18 @@
   import {
     PART_OF_SPEECH_OPTIONS,
     SEARCH_LANGUAGE_OPTIONS,
+    clearSavedSearchOptions,
+    defaultSearchOptions,
+    isDefaultSearchOptions,
+    loadSavedSearchOptions,
     normalizePartsOfSpeech,
-    savePartsOfSpeech,
-    saveSearchLanguage,
+    sameSearchOptions,
+    saveSearchOptions,
+    setWorkingSearchOptions,
     supportsPartOfSpeechFilter,
     type PartOfSpeechFilter,
     type SearchLanguage,
+    type SearchOptions,
   } from "./search-language.ts";
 
   let {
@@ -32,9 +38,36 @@
   } = $props();
 
   let advancedOpen = $state(false);
+  let savedOptions = $state<SearchOptions | null>(loadSavedSearchOptions());
+
+  const currentOptions = $derived<SearchOptions>({ language, partsOfSpeech });
+  const isSaved = $derived(savedOptions !== null && sameSearchOptions(currentOptions, savedOptions));
+  const isDefault = $derived(isDefaultSearchOptions(currentOptions));
+
+  /** Short description of the active filters, shown beside the Advanced button so kept choices are visible. */
+  const activeSummary = $derived.by(() => {
+    if (isDefault) return "";
+    const languageLabel = SEARCH_LANGUAGE_OPTIONS.find((option) => option.value === language)?.label ?? language;
+    const parts: string[] = [`${languageLabel} only`];
+    if (supportsPartOfSpeechFilter(language) && partsOfSpeech.length > 0) {
+      parts.push(
+        partsOfSpeech
+          .map((value) => PART_OF_SPEECH_OPTIONS.find((option) => option.value === value)?.label ?? value)
+          .join(", "),
+      );
+    }
+    return parts.join(" · ");
+  });
 
   function toggleAdvanced() {
     advancedOpen = !advancedOpen;
+  }
+
+  function applyOptions(next: SearchOptions) {
+    language = next.language;
+    partsOfSpeech = normalizePartsOfSpeech(next.partsOfSpeech);
+    setWorkingSearchOptions({ language, partsOfSpeech });
+    onlanguagechange?.();
   }
 
   function onLanguageChange(event: Event) {
@@ -43,9 +76,7 @@
     if (!(target instanceof HTMLInputElement) || target.type !== "radio") return;
     const next = target.value;
     if (next === "both" || next === "english" || next === "latin") {
-      language = next;
-      saveSearchLanguage(next);
-      onlanguagechange?.();
+      applyOptions({ language: next, partsOfSpeech });
     }
   }
 
@@ -56,16 +87,27 @@
     const next = target.checked
       ? [...partsOfSpeech, value]
       : partsOfSpeech.filter((item) => item !== value);
-    partsOfSpeech = normalizePartsOfSpeech(next);
-    savePartsOfSpeech(partsOfSpeech);
-    onlanguagechange?.();
+    applyOptions({ language, partsOfSpeech: next });
   }
 
   function clearPartsOfSpeech() {
     if (partsOfSpeech.length === 0) return;
-    partsOfSpeech = [];
-    savePartsOfSpeech(partsOfSpeech);
-    onlanguagechange?.();
+    applyOptions({ language, partsOfSpeech: [] });
+  }
+
+  function saveOptions() {
+    saveSearchOptions(currentOptions);
+    savedOptions = loadSavedSearchOptions() ?? { language, partsOfSpeech: [...partsOfSpeech] };
+  }
+
+  function resetOptions() {
+    clearSavedSearchOptions();
+    savedOptions = null;
+    if (isDefault) {
+      setWorkingSearchOptions(currentOptions);
+      return;
+    }
+    applyOptions(defaultSearchOptions());
   }
 </script>
 
@@ -92,6 +134,11 @@
   >
     Advanced
   </button>
+  {#if activeSummary}
+    <p class="active-summary">
+      Filtering: {activeSummary}{isSaved ? " (saved)" : ""}
+    </p>
+  {/if}
 </div>
 
 {#if advancedOpen}
@@ -131,6 +178,27 @@
         {/if}
       </fieldset>
     {/if}
+    <div class="options-actions">
+      <p class="save-status" aria-live="polite">
+        {#if isSaved}
+          Saved for this session.
+        {:else if isDefault && !savedOptions}
+          Using the default options: both languages, every part of speech.
+        {:else if savedOptions}
+          Changed since you saved. Save again to keep these for this session.
+        {:else}
+          Not saved. These choices are kept while you browse results, then reset when you leave search.
+        {/if}
+      </p>
+      <div class="options-buttons">
+        <button type="button" class="option-button" onclick={saveOptions} disabled={isSaved}>
+          {isSaved ? "Saved" : "Save"}
+        </button>
+        <button type="button" class="option-button" onclick={resetOptions} disabled={isDefault && !savedOptions}>
+          Reset
+        </button>
+      </div>
+    </div>
   </div>
 {/if}
 
@@ -240,9 +308,39 @@
     color: var(--muted);
   }
 
-  .pos-clear {
+  .active-summary {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .options-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    margin-top: 0.9rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .save-status {
+    flex: 1 1 14rem;
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .options-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .pos-clear,
+  .option-button {
     height: 2rem;
-    margin-top: 0.7rem;
     padding: 0 0.8rem;
     border: 1px solid var(--line);
     border-radius: var(--radius);
@@ -255,6 +353,16 @@
     cursor: pointer;
   }
 
+  .pos-clear {
+    margin-top: 0.7rem;
+  }
+
+  .option-button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .option-button:not(:disabled):hover,
   .pos-clear:hover {
     border-color: var(--accent);
     color: var(--accent);

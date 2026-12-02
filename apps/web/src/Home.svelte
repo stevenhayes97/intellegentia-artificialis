@@ -18,8 +18,7 @@
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { navigateIfSingleSearchMatch } from "./search-route";
   import {
-    loadPartsOfSpeech,
-    loadSearchLanguage,
+    loadSearchOptions,
     type PartOfSpeechFilter,
     type SearchLanguage,
   } from "./search-language";
@@ -28,8 +27,9 @@
   import { DECLENSIONS, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
 
   let query = $state("");
-  let searchLanguage = $state<SearchLanguage>(loadSearchLanguage());
-  let partsOfSpeech = $state<PartOfSpeechFilter[]>(loadPartsOfSpeech());
+  const initialOptions = loadSearchOptions();
+  let searchLanguage = $state<SearchLanguage>(initialOptions.language);
+  let partsOfSpeech = $state<PartOfSpeechFilter[]>(initialOptions.partsOfSpeech);
   let noun = $state<DailyNoun | null>(null);
   let problem = $state("");
   let matches = $state<WordMatch[]>([]);

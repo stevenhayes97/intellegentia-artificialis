@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { beforeEach, describe, it } from "node:test";
 import { searchQuerySuffix } from "./src/api.ts";
 import {
+  clearSavedSearchOptions,
+  clearWorkingSearchOptions,
   defaultSearchLanguage,
+  isDefaultSearchOptions,
+  loadSavedSearchOptions,
+  loadSearchOptions,
+  sameSearchOptions,
+  saveSearchOptions,
+  setWorkingSearchOptions,
   normalizePartsOfSpeech,
   partsOfSpeechParam,
   searchLanguageToMode,
@@ -49,5 +57,62 @@ describe("part-of-speech filter", () => {
     assert.equal(searchQuerySuffix("love", "english", ["noun"]), "?q=love&mode=english&pos=noun");
     assert.equal(searchQuerySuffix("amo", "latin", ["verb"]), "?q=amo&mode=latin&pos=verb");
     assert.equal(searchQuerySuffix("love", "both", ["noun"]), "?q=love");
+  });
+});
+
+class MemoryStorage {
+  private items = new Map<string, string>();
+  getItem(key: string): string | null {
+    return this.items.get(key) ?? null;
+  }
+  setItem(key: string, value: string): void {
+    this.items.set(key, value);
+  }
+  removeItem(key: string): void {
+    this.items.delete(key);
+  }
+}
+
+describe("advanced search options", () => {
+  beforeEach(() => {
+    (globalThis as { sessionStorage?: unknown }).sessionStorage = new MemoryStorage();
+    clearWorkingSearchOptions();
+  });
+
+  it("starts from defaults when nothing is saved or in progress", () => {
+    assert.deepEqual(loadSearchOptions(), { language: "both", partsOfSpeech: [] });
+    assert.equal(loadSavedSearchOptions(), null);
+  });
+
+  it("keeps unsaved choices in memory until cleared", () => {
+    setWorkingSearchOptions({ language: "latin", partsOfSpeech: ["verb"] });
+    assert.deepEqual(loadSearchOptions(), { language: "latin", partsOfSpeech: ["verb"] });
+    assert.equal(loadSavedSearchOptions(), null);
+    clearWorkingSearchOptions();
+    assert.deepEqual(loadSearchOptions(), { language: "both", partsOfSpeech: [] });
+  });
+
+  it("falls back to saved choices after unsaved ones are cleared", () => {
+    saveSearchOptions({ language: "english", partsOfSpeech: ["noun"] });
+    setWorkingSearchOptions({ language: "latin", partsOfSpeech: [] });
+    assert.equal(loadSearchOptions().language, "latin");
+    clearWorkingSearchOptions();
+    assert.deepEqual(loadSearchOptions(), { language: "english", partsOfSpeech: ["noun"] });
+    clearSavedSearchOptions();
+    assert.deepEqual(loadSearchOptions(), { language: "both", partsOfSpeech: [] });
+  });
+
+  it("ignores the old auto-saved keys", () => {
+    sessionStorage.setItem("dict-search-language", "latin");
+    sessionStorage.setItem("dict-search-parts-of-speech", JSON.stringify(["verb"]));
+    assert.deepEqual(loadSearchOptions(), { language: "both", partsOfSpeech: [] });
+    assert.equal(sessionStorage.getItem("dict-search-language"), null);
+  });
+
+  it("compares options by their effect on the search", () => {
+    assert.equal(sameSearchOptions({ language: "both", partsOfSpeech: ["noun"] }, { language: "both", partsOfSpeech: [] }), true);
+    assert.equal(sameSearchOptions({ language: "latin", partsOfSpeech: ["noun"] }, { language: "latin", partsOfSpeech: [] }), false);
+    assert.equal(isDefaultSearchOptions({ language: "both", partsOfSpeech: [] }), true);
+    assert.equal(isDefaultSearchOptions({ language: "english", partsOfSpeech: [] }), false);
   });
 });
