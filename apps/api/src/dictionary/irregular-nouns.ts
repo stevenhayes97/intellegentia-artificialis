@@ -1,12 +1,16 @@
 import type { ParadigmTable } from "./paradigm.ts";
 
-const CASES = ["Nominative", "Genitive", "Dative", "Accusative", "Ablative", "Vocative"];
+const CASES = ["Nominative", "Genitive", "Dative", "Accusative", "Ablative", "Vocative", "Locative"];
 
+/** Rows past the vocative (the locative) appear only when the singular lists a form for them. */
 function table(singular: string[], plural: string[], note: string): ParadigmTable {
   return {
     kind: "declension",
     columns: ["Case", "Singular", "Plural"],
-    rows: CASES.map((label, index) => ({ label, cells: [singular[index] ?? "", plural[index] ?? ""] })),
+    rows: CASES.slice(0, Math.max(6, singular.length)).map((label, index) => ({
+      label,
+      cells: [singular[index] ?? "", plural[index] ?? ""],
+    })),
     note,
   };
 }
@@ -17,8 +21,8 @@ function table(singular: string[], plural: string[], note: string): ParadigmTabl
  */
 const IRREGULAR_NOUNS: Readonly<Record<string, ParadigmTable>> = {
   domus: table(
-    ["domus", "domūs", "domuī, domō", "domum", "domō, domū", "domus"],
-    ["domūs", "domuum, domōrum", "domibus", "domōs, domūs", "domibus", "domūs"],
+    ["domus", "domūs", "domuī, domō", "domum", "domō, domū", "domus", "domī"],
+    ["domūs", "domuum, domōrum", "domibus", "domōs, domūs", "domibus", "domūs", ""],
     "Mixes the fourth and second declensions. Locative domī (at home); domum (homeward) and domō (from home) need no preposition.",
   ),
   // vās, vāsis in the singular; the plural vāsa, vāsōrum is second declension.

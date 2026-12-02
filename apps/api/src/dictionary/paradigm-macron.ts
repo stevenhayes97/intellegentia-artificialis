@@ -5,6 +5,7 @@ import { irregularNounTable } from "./irregular-nouns.ts";
 import { formatLatin } from "./latin.ts";
 import { formatParadigmTable, markParadigmTable, type ParadigmMarkInput } from "./marked-latin.ts";
 import { paradigmTableFromEntry } from "./paradigm-lookup.ts";
+import { withLocative } from "./locative.ts";
 import { pronounParadigm } from "./pronouns.ts";
 import {
   conjugationTable,
@@ -150,7 +151,10 @@ export function unmarkedParadigmTableFromEntry(entry: DictionaryEntryRow): Parad
 export function markedParadigmTableFromEntry(entry: DictionaryEntryRow): ParadigmTable | null {
   const unmarked = unmarkedParadigmTableFromEntry(entry);
   if (!unmarked) return null;
-  return formatParadigmTable(markParadigmTable(unmarked, paradigmMarkInputFromEntry(entry)), "i");
+  const input = paradigmMarkInputFromEntry(entry);
+  const formatted = formatParadigmTable(markParadigmTable(unmarked, input), "i");
+  // loadWord() adds the locative row after marking; match it.
+  return input.className === "noun" ? withLocative(formatted, entry.entry_key) : formatted;
 }
 
 function paradigmTableCellsEqual(left: ParadigmTable | null, right: ParadigmTable | null): boolean {

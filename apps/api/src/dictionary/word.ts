@@ -10,6 +10,7 @@ import {
 import { adjectiveDegreeTables } from "./adjective-degrees.ts";
 import { irregularVerb } from "./irregular-verbs.ts";
 import { irregularNounTable } from "./irregular-nouns.ts";
+import { withLocative } from "./locative.ts";
 import { pronounParadigm } from "./pronouns.ts";
 import { isAttestedDegreeForm } from "./degree-attestation.ts";
 import { displayMarkedParadigmTable, formatParadigmTable } from "./marked-latin.ts";
@@ -257,7 +258,7 @@ export function loadWord(
     nounPrincipal?.principal ?? (principalRaw ? formatLatin(principalRaw, letterform) : null);
   const principalHighlight = nounPrincipal?.highlight ?? null;
 
-  const shipped = curated
+  const formatted = curated
     ? formatParadigmTable(curated, letterform)
     : displayMarkedParadigmTable(
         table,
@@ -272,6 +273,8 @@ export function loadWord(
         },
         letterform,
       );
+  // Added after macron marking so the locative reuses the marked genitive, dative or ablative cell.
+  const shipped = className === "noun" ? withLocative(formatted, entry.entry_key) : formatted;
 
   return {
     ok: true,
