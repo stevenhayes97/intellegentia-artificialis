@@ -171,10 +171,10 @@ describe("dictionary word API", () => {
 
     assert.equal(body.table?.kind, "declension");
     const rows = Object.fromEntries(body.table?.rows.map((row) => [row.label, row.cells]) ?? []);
-    assert.deepEqual(rows.Nominative, ["puer", "pueri"]);
-    assert.deepEqual(rows.Genitive, ["pueri", "puerorum"]);
-    assert.deepEqual(rows.Accusative, ["puerum", "pueros"]);
-    assert.deepEqual(rows.Vocative, ["puer", "pueri"]);
+    assert.deepEqual(rows.Nominative, ["puer", "puerī"]);
+    assert.deepEqual(rows.Genitive, ["puerī", "puerōrum"]);
+    assert.deepEqual(rows.Accusative, ["puerum", "puerōs"]);
+    assert.deepEqual(rows.Vocative, ["puer", "puerī"]);
   });
 
   it("returns nouns the converter had filed under other parts of speech", async () => {
@@ -184,7 +184,7 @@ describe("dictionary word API", () => {
     assert.deepEqual(magister.word.principalHighlight, { genitiveStem: "măgistr", genitiveEnding: "i" });
     assert.equal(magister.word.declension, 2);
     const genitive = magister.table?.rows.find((row) => row.label === "Genitive");
-    assert.deepEqual(genitive?.cells, ["magistri", "magistrorum"]);
+    assert.deepEqual(genitive?.cells, ["magistrī", "magistrōrum"]);
 
     const dominus = await getWord(base, "dominus");
     assert.equal(dominus.word.class, "noun");
@@ -207,7 +207,7 @@ describe("dictionary word API", () => {
 
     const vir = await getWord(base, "vir");
     assert.equal(vir.word.declension, 2);
-    assert.equal(vir.table?.rows.find((row) => row.label === "Accusative")?.cells[1], "viros");
+    assert.equal(vir.table?.rows.find((row) => row.label === "Accusative")?.cells[1], "virōs");
   });
 
   it("returns adjectives with their endings and declension", async () => {

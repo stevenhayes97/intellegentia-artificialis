@@ -156,9 +156,15 @@
 
     <p class="note">
       For ordinary places, Latin uses <span lang="la">in</span> with the ablative (<span lang="la">in hortō</span>,
-      “in the garden”). Names of cities and many towns are different: “in Rome” is <span lang="la">Romae</span> - the
-      genitive ending, with no preposition (<span lang="la">Roma, -ae</span> → <span lang="la">Romae</span>). Other
-      city names follow the same idea when the “where” form matches the genitive.
+      “in the garden”). Names of towns, cities, and small islands are different: they use the locative case, with no
+      preposition. The locative is not the genitive, though the two look alike in the first and second declension
+      singular: “in Rome” is <span lang="la">Rōmae</span>, “at Corinth” <span lang="la">Corinthī</span>. Plural names
+      use the ablative plural form: “in Athens” is <span lang="la">Athēnīs</span>, “in Pompeii”
+      <span lang="la">Pompēiīs</span> (not the genitive <span lang="la">Pompēiōrum</span>). Third-declension names
+      end in -ī or -e: <span lang="la">Carthāginī</span> or <span lang="la">Carthāgine</span>, “at Carthage.” A few
+      common nouns keep it too: <span lang="la">domī</span> (at home), <span lang="la">rūrī</span> (in the country),
+      <span lang="la">humī</span> (on the ground). Where a noun has a locative, its dictionary table shows it in a
+      Locative row.
     </p>
 
     <p class="credit">
