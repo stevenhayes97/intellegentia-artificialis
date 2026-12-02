@@ -70,6 +70,13 @@
           singular: ["corpus", "corporis", "corporī", "corpus", "corpore", "corpus"],
           plural: ["corpora", "corporum", "corporibus", "corpora", "corporibus", "corpora"],
         },
+        {
+          principal: "mare, maris",
+          detail: "neuter i-stem · sea",
+          note: "Neuter i-stems in -e, -al, and -ar differ from corpus in three places: ablative singular -ī, nominative and accusative plural -ia, genitive plural -ium. animal and exemplar follow this pattern.",
+          singular: ["mare", "maris", "marī", "mare", "marī", "mare"],
+          plural: ["maria", "marium", "maribus", "maria", "maribus", "maria"],
+        },
       ],
     },
     {
@@ -109,7 +116,7 @@
   <article class="card">
     <p class="where">Santa Maria Maggiore, Rome</p>
     <h1>Declensions</h1>
-    <p class="lede">Five example paradigms. Macrons mark long vowels.</p>
+    <p class="lede">Example paradigms for the five declensions. Macrons mark long vowels.</p>
 
     <ParadigmSearch kind="noun" />
 
@@ -150,7 +157,7 @@
     </ParadigmTabs>
 
     <p class="note">
-      puella, amīcus, bellum, rēx, and corpus are in the dictionary. manus and diēs are the usual models
+      puella, amīcus, bellum, rēx, corpus, and mare are in the dictionary. manus and diēs are the usual models
       for the IV and V declensions.
     </p>
 
