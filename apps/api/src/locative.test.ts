@@ -18,17 +18,18 @@ describe("locative row", () => {
   it("matches the genitive for singular first- and second-declension names", () => {
     assert.deepEqual(locative("Roma"), ["Rōmae", ""]);
     assert.deepEqual(locative("Tarentum"), ["Tarentī", ""]);
-    assert.deepEqual(locative("Cyprus1"), ["Cȳpri", ""]);
+    assert.deepEqual(locative("Corinthus"), ["Corinthī", ""]);
+    assert.deepEqual(locative("Cyprus1"), ["Cȳprī", ""]);
   });
 
   it("gives the dative and ablative forms for third-declension names", () => {
-    assert.deepEqual(locative("Carthago1"), ["Carthāgini, Carthāgine", ""]);
+    assert.deepEqual(locative("Carthago1"), ["Carthāginī, Carthāgine", ""]);
   });
 
   it("covers domus, rus and humus", () => {
     assert.deepEqual(locative("domus"), ["domī", ""]);
-    assert.deepEqual(locative("rus"), ["rūri, rūre", ""]);
-    assert.deepEqual(locative("humus"), ["humi", ""]);
+    assert.deepEqual(locative("rus"), ["rūrī, rūre", ""]);
+    assert.deepEqual(locative("humus"), ["humī", ""]);
   });
 
   it("is left out for nouns without a locative", () => {
@@ -55,5 +56,27 @@ describe("describesTownOrIsland", () => {
     assert.equal(hasLocative("Sicilia"), false);
     assert.equal(hasLocative("hortus"), false);
     assert.equal(hasLocative("rus"), true);
+  });
+});
+
+describe("endings the marking used to leave bare", () => {
+  function rows(key: string): Record<string, string[]> {
+    return Object.fromEntries((loadWord(key)?.table?.rows ?? []).map((row) => [row.label, row.cells]));
+  }
+
+  it("marks feminine second-declension -us nouns like dominus", () => {
+    assert.deepEqual(rows("humus").Genitive, ["humī", "humōrum"]);
+    assert.deepEqual(rows("Corinthus").Ablative, ["Corinthō", "Corinthīs"]);
+  });
+
+  it("marks the third-declension dative, plural -ēs and nominative -ō", () => {
+    assert.deepEqual(rows("legio").Nominative, ["legiō", "legiōnēs"]);
+    assert.deepEqual(rows("legio").Dative, ["legiōnī", "legiōnibus"]);
+  });
+
+  it("marks the fifth declension", () => {
+    assert.deepEqual(rows("dies").Genitive, ["diēī", "diērum"]);
+    assert.deepEqual(rows("res").Dative, ["reī", "rēbus"]);
+    assert.deepEqual(rows("res").Ablative, ["rē", "rēbus"]);
   });
 });

@@ -193,7 +193,7 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
   }
   if (input.className !== "noun") return null;
 
-  const nominative = input.orthography?.trim().replace(/-/g, "") ?? "";
+  let nominative = input.orthography?.trim().replace(/-/g, "") ?? "";
   const ending = firstGenitive(input.genitive);
   if (!nominative || !ending) return null;
 
@@ -221,7 +221,8 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
     );
   }
 
-  if (declension === 2 && gender === "M" && nomFold.endsWith("us") && genFold.endsWith("i")) {
+  // Feminine -us nouns (humus; towns, islands and trees such as Corinthus, Cyprus) decline like dominus.
+  if (declension === 2 && gender !== "N" && nomFold.endsWith("us") && genFold.endsWith("i")) {
     const stem = dropMarkedSuffix(nominative, "us");
     if (!stem) return null;
     const singular = joinWithoutMerge(stem, ["us", "ī", "ō", "um", "ō", "e"]);
@@ -246,38 +247,43 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
   if (declension === 2 && gender === "M" && (nomFold.endsWith("er") || nomFold.endsWith("ir")) && genFold.endsWith("i")) {
     const stem = dropMarkedSuffix(genitive, "i");
     if (!stem) return null;
-    const [genSg, datSg, accSg, ablSg] = joinWithoutMerge(stem, ["i", "o", "um", "o"]);
+    const [genSg, datSg, accSg, ablSg] = joinWithoutMerge(stem, ["ī", "ō", "um", "ō"]);
     return twoColumn(
       [nominative, genSg, datSg, accSg, ablSg, nominative],
-      joinWithoutMerge(stem, ["i", "orum", "is", "os", "is", "i"]),
+      joinWithoutMerge(stem, ["ī", "ōrum", "īs", "ōs", "īs", "ī"]),
     );
   }
 
   if (declension === 3 && genFold.endsWith("is") && genFold.length > 2) {
     const stem = dropMarkedSuffix(genitive, "is");
     if (!stem) return null;
+    // Nominatives in -ō (legiō, homō, Carthāgō) are long; Lewis & Short leaves the final o unmarked.
+    if (gender !== "N" && nomFold.endsWith("o") && /(?:in|on)is$/.test(genFold)) {
+      const base = dropMarkedSuffix(nominative, "o");
+      if (base !== null && !/[\u0304\u0306]$/.test(nominative.normalize("NFD"))) nominative = `${base}ō`;
+    }
     const kind = thirdDeclensionStem(nominative, genitive, input.gender);
     const genPl = kind === "consonant" ? "um" : "ium";
     if (gender === "N" && kind === "pure") {
-      const [dative, ablative] = joinWithoutMerge(stem, ["i", "ī"]);
+      const [dative, ablative] = joinWithoutMerge(stem, ["ī", "ī"]);
       return twoColumn(
         [nominative, genitive, dative, nominative, ablative, nominative],
         joinWithoutMerge(stem, ["ia", genPl, "ibus", "ia", "ibus", "ia"]),
       );
     }
     if (gender === "N") {
-      const [dative] = joinWithoutMerge(stem, ["i"]);
+      const [dative] = joinWithoutMerge(stem, ["ī"]);
       const [ablative] = joinWithoutMerge(stem, ["e"]);
       return twoColumn(
         [nominative, genitive, dative, nominative, ablative, nominative],
         joinWithoutMerge(stem, ["a", genPl, "ibus", "a", "ibus", "a"]),
       );
     }
-    const [dative] = joinWithoutMerge(stem, ["i"]);
+    const [dative] = joinWithoutMerge(stem, ["ī"]);
     const [accusative, ablative] = joinWithoutMerge(stem, kind === "pure" ? ["im", "ī"] : ["em", "e"]);
     return twoColumn(
       [nominative, genitive, dative, accusative, ablative, nominative],
-      joinWithoutMerge(stem, ["es", genPl, "ibus", "es", "ibus", "es"]),
+      joinWithoutMerge(stem, ["ēs", genPl, "ibus", "ēs", "ibus", "ēs"]),
     );
   }
 
@@ -320,11 +326,13 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
   if (declension === 5 && nomFold.endsWith("es") && genFold.endsWith("ei")) {
     const stem = dropMarkedSuffix(nominative, "es");
     if (!stem) return null;
-    const [accSg, ablSg] = joinWithoutMerge(stem, ["em", "e"]);
-    const [genPl, datPl, ablPl] = joinWithoutMerge(stem, ["erum", "ebus", "ebus"]);
+    // diēī after a vowel, reī / fideī after a consonant.
+    const vowelStem = /[aeiouy]$/.test(foldLatin(stem));
+    const [nomSg, genSg, accSg, ablSg] = joinWithoutMerge(stem, ["ēs", vowelStem ? "ēī" : "eī", "em", "ē"]);
+    const [genPl, datPl, ablPl] = joinWithoutMerge(stem, ["ērum", "ēbus", "ēbus"]);
     return twoColumn(
-      [nominative, genitive, genitive, accSg, ablSg, nominative],
-      [nominative, genPl, datPl, nominative, ablPl, nominative],
+      [nomSg, genSg, genSg, accSg, ablSg, nomSg],
+      [nomSg, genPl, datPl, nomSg, ablPl, nomSg],
     );
   }
 
