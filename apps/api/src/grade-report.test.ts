@@ -16,16 +16,16 @@ const sampleInput: GradeReportInput = {
   grading: "literal",
   sourceText: "The farmer walks.",
   referenceTranslation: "Agricola ambulat.",
-  studentTranslation: "Agricola ambulat.",
+  studentTranslation: "Agricola graditur.",
   sentenceId: "sent_1",
   comment: "I think this should be fully correct.",
   grade: {
     score: 7,
     verdict: "mostly_correct",
-    feedback: "Word order.",
+    feedback: "Close: the reference uses ambulat.",
     correctedTranslation: "Agricola ambulat.",
-    nuanceNotes: ["cano and canto differ under strict grading."],
-    errors: [{ span: "ambulat", issue: "synonym", fix: "use gradior" }],
+    nuanceNotes: ["gradior and ambulo both mean walk; strict grading follows the reference."],
+    errors: [{ span: "graditur", issue: "synonym", fix: "ambulat" }],
   },
 };
 

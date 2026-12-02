@@ -28,7 +28,7 @@ describe("sentence generate postgres logging", () => {
     }
   });
 
-  it("writes info rows only inside runWithSentenceGenerateLog", async () => {
+  it("does not throw when logging outside or inside a log context without a database", async () => {
     const previous = process.env.DATABASE_URL;
     delete process.env.DATABASE_URL;
     try {

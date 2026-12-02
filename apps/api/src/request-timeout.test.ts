@@ -11,8 +11,12 @@ describe("readRequestTimeoutMs", () => {
     assert.equal(readRequestTimeoutMs({ REQUEST_TIMEOUT_MS: "240000" }), 240_000);
   });
 
-  it("clamps invalid values back to the default", () => {
+  it("falls back to the default for values below one minute or not a number", () => {
     assert.equal(readRequestTimeoutMs({ REQUEST_TIMEOUT_MS: "1000" }), 300_000);
+    assert.equal(readRequestTimeoutMs({ REQUEST_TIMEOUT_MS: "soon" }), 300_000);
+  });
+
+  it("caps values above ten minutes", () => {
     assert.equal(readRequestTimeoutMs({ REQUEST_TIMEOUT_MS: "9999999" }), 600_000);
   });
 });

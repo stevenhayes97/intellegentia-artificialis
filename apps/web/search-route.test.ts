@@ -9,6 +9,7 @@ describe("hashForSingleSearchMatch", () => {
 
   it("encodes entry keys", () => {
     assert.equal(hashForSingleSearchMatch([{ key: "malus1" }]), "#word/malus1");
+    assert.equal(hashForSingleSearchMatch([{ key: "res publica" }]), "#word/res%20publica");
   });
 
   it("returns null when there are no matches", () => {

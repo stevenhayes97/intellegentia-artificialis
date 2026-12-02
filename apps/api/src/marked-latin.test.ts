@@ -88,7 +88,15 @@ describe("marked paradigm tables", () => {
     // The present system takes its marks from the lemma alone: the first a of amābam is short.
     assert.equal(cells[1], "amabam");
     assert.equal(cells[2], "amabo");
-    assert.equal(cells[3], "āmavi");
-    assert.match(cells[4] ?? "", /āmav/);
+    // L&S writes only "āvi": its ā is the a after the stem, so the perfect is amāvi, not āmavi.
+    assert.equal(cells[3], "amāvi");
+    assert.equal(cells[4], "amāveram");
+  });
+
+  it("keeps the lemma's marks to the stem the perfect shares with it", () => {
+    const perfects = (key: string) => loadWord(key)?.table?.rows[0]?.cells.slice(3, 6);
+    assert.deepEqual(perfects("dico2"), ["dīxi", "dīxeram", "dīxero"]);
+    // accēdo's long ē is not in the perfect: accessi, not accēssi.
+    assert.deepEqual(perfects("accedo"), ["accessi", "accesseram", "accessero"]);
   });
 });

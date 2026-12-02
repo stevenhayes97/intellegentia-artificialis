@@ -101,13 +101,7 @@ function markConjugation(table: ParadigmTable, input: ParadigmMarkInput): Paradi
   }
   if (lemma.length === 0) return table;
 
-  const referencesFor = {
-    present: lemma,
-    perfect: [...lemma, ...perfect],
-    participle: [...lemma, ...participle],
-  };
-  const columns = table.columns.length - 1;
-  const marked = Array.from({ length: columns }, (_, column) => {
+  const columns = Array.from({ length: table.columns.length - 1 }, (_, column) => {
     const cells = table.rows.map((row) => row.cells[column] ?? "");
     const tense = table.columns[column + 1] ?? "";
     const kind = cells.some((cell) => cell.includes(" "))
@@ -115,8 +109,21 @@ function markConjugation(table: ParadigmTable, input: ParadigmMarkInput): Paradi
       : /^(?:Perfect|Pluperfect|Future perfect)$/.test(tense)
         ? "perfect"
         : "present";
-    return markCellList(cells, referencesFor[kind]);
+    return { cells, kind };
   });
+  // Anchor each part on its own first-person form (amavi, amatus sum), the form it spells out.
+  const sampleFor = (kind: string) =>
+    columns.find((column) => column.kind === kind)?.cells.find(Boolean)?.split(" ")[0] ?? "";
+  const referencesFor = (kind: string, parts: string[]) =>
+    // An anchored part already carries the lemma's marks on the stem it shares (dīxi from dīco),
+    // so the lemma itself is only a fallback: its ē must not reach accessi from accēdo.
+    parts.length > 0 ? parts.map((piece) => anchorPrincipalPart(piece, sampleFor(kind), lemma)) : lemma;
+  const references = {
+    present: lemma,
+    perfect: referencesFor("perfect", perfect),
+    participle: referencesFor("participle", participle),
+  };
+  const marked = columns.map(({ cells, kind }) => markCellList(cells, references[kind]));
   return {
     ...table,
     rows: table.rows.map((row, index) => ({ ...row, cells: row.cells.map((_, column) => marked[column]?.[index] ?? "") })),
@@ -126,12 +133,31 @@ function markConjugation(table: ParadigmTable, input: ParadigmMarkInput): Paradi
             ...table.imperative,
             rows: table.imperative.rows.map((row) => ({
               ...row,
-              cells: row.cells.map((cell) => markKeepingOwn(cell, referencesFor.present)),
+              cells: row.cells.map((cell) => markKeepingOwn(cell, lemma)),
             })),
           },
         }
       : {}),
   };
+}
+
+/**
+ * Lewis & Short often writes only the changed end of a principal part (ămo, āvi, ātum).
+ * Marks are copied from the start of a reference, so a bare āvi would put its ā on the
+ * first letter of amavi. Rebuild the whole part from a form in the table: am + āvi is amāvi.
+ */
+function anchorPrincipalPart(piece: string, sample: string, lemma: readonly string[]): string {
+  const fragment = foldLatin(piece).replace(/[^a-z]/g, "");
+  const target = foldLatin(sample);
+  for (let length = fragment.length; length >= 2; length -= 1) {
+    const at = target.lastIndexOf(fragment.slice(0, length));
+    if (at > 0) {
+      const stem = applyReferenceMarks(sample, lemma);
+      return stem.slice(0, baseStarts(stem)[at]) + piece.replace(/^-/, "");
+    }
+    if (at === 0) return piece;
+  }
+  return piece;
 }
 
 /**
