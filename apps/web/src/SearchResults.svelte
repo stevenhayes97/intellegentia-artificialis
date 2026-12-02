@@ -17,8 +17,7 @@
   import { navigateIfSingleSearchMatch } from "./search-route";
   import { markSearchReturn } from "./search-return";
   import {
-    loadPartsOfSpeech,
-    loadSearchLanguage,
+    loadSearchOptions,
     type PartOfSpeechFilter,
     type SearchLanguage,
   } from "./search-language";
@@ -27,8 +26,9 @@
   let { query }: { query: string } = $props();
 
   let draft = $state(query);
-  let searchLanguage = $state<SearchLanguage>(loadSearchLanguage());
-  let partsOfSpeech = $state<PartOfSpeechFilter[]>(loadPartsOfSpeech());
+  const initialOptions = loadSearchOptions();
+  let searchLanguage = $state<SearchLanguage>(initialOptions.language);
+  let partsOfSpeech = $state<PartOfSpeechFilter[]>(initialOptions.partsOfSpeech);
 
   $effect(() => {
     draft = query;

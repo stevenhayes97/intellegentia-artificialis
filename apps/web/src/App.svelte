@@ -9,6 +9,7 @@
   import SearchResults from "./SearchResults.svelte";
   import Tutor from "./Tutor.svelte";
   import WordDetail from "./WordDetail.svelte";
+  import { clearWorkingSearchOptions } from "./search-language";
   import { clearSearchReturn, consumeSearchReturnPending } from "./search-return";
 
   type Screen =
@@ -69,6 +70,8 @@
 
   function onHashChange() {
     const route = readRoute();
+    // Unsaved advanced search choices last only while moving between results and word pages.
+    if (route.screen !== "search" && route.screen !== "word") clearWorkingSearchOptions();
     if (route.screen === "word") {
       if (!consumeSearchReturnPending()) clearSearchReturn();
     } else {
