@@ -32,7 +32,8 @@ describe("generalAgreementGender", () => {
 
   it("uses a leading F and curated entries", () => {
     assert.equal(generalAgreementGender("x", "F.comm"), "feminine");
-    assert.equal(generalAgreementGender("canis1", "Comm"), "masculine");
+    // A curated entry wins over the code's leading F.
+    assert.equal(generalAgreementGender("canis1", "F.comm"), "masculine");
   });
 });
 

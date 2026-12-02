@@ -341,9 +341,9 @@ describe("generate and grade errors", () => {
       sourceText: "Puella ambulat.",
       referenceTranslation: "The girl walks.",
       studentTranslation: "The girl walks.",
-      grading: "loose",
+      grading: "literal",
     });
-    assert.equal((body as { grading: string }).grading, "loose");
+    assert.equal((body as { grading: string }).grading, "literal");
 
     await gradeTranslation({
       direction: "la-en",
@@ -436,23 +436,31 @@ describe("generate and grade errors", () => {
   });
 
   it("requests async generate and grade from the tutor", async () => {
-    let asyncHeader: string | undefined;
+    const asyncHeaders: Record<string, string | undefined> = {};
     stubFetch((url, init) => {
-      if (url.includes("/api/generate") && init?.method === "POST") {
-        const headers = init.headers as Record<string, string>;
-        asyncHeader = headers["X-Tutor-Async"];
-        return Response.json(
-          { ok: true, async: true, jobId: ASYNC_GENERATE_JOB_ID, status: "pending" },
-          { status: 202 },
-        );
+      for (const [path, jobId] of [
+        ["/api/generate", ASYNC_GENERATE_JOB_ID],
+        ["/api/grade", ASYNC_GRADE_JOB_ID],
+      ] as const) {
+        if (url.includes(path) && init?.method === "POST") {
+          asyncHeaders[path] = (init.headers as Record<string, string>)["X-Tutor-Async"];
+          return Response.json({ ok: true, async: true, jobId, status: "pending" }, { status: 202 });
+        }
       }
-      if (url.includes("/api/tutor/job/")) {
-        return Response.json({ ...sentenceBody, status: "done", jobId: ASYNC_GENERATE_JOB_ID });
+      if (url.includes(`/api/tutor/job/${ASYNC_GRADE_JOB_ID}`)) {
+        return Response.json({ ...gradeBody, status: "done", jobId: ASYNC_GRADE_JOB_ID });
       }
-      return Response.json(sentenceBody);
+      return Response.json({ ...sentenceBody, status: "done", jobId: ASYNC_GENERATE_JOB_ID });
     });
     await generateSentences({ direction: "en-la", difficulty: "beginner" });
-    assert.equal(asyncHeader, "1");
+    await gradeTranslation({
+      direction: "en-la",
+      difficulty: "beginner",
+      sourceText: "The farmer walks.",
+      referenceTranslation: "Agricola ambulat.",
+      studentTranslation: "Agricola ambulat.",
+    });
+    assert.deepEqual(asyncHeaders, { "/api/generate": "1", "/api/grade": "1" });
   });
 
   it("still reports a non-JSON failure that is not a cap", async () => {

@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   coerceMagisterReply,
+  extractJsonObject,
   gradePrompt,
   gradeTranslation,
   magisterUserMessage,
   readGrading,
 } from "./magister.ts";
 import { NO_ATTEMPT_FEEDBACK } from "./attempt.ts";
+import { CORRECT_GRADE_FEEDBACK } from "./grade-pedagogy.ts";
 
 describe("coerceMagisterReply for generate", () => {
   const prompt = { workflow: "generate", sourceLanguage: "en", difficulty: "beginner", count: 1 };
@@ -78,6 +80,71 @@ describe("coerceMagisterReply for generate", () => {
       sentences: echo.items,
     });
     assert.equal(coerceMagisterReply(echo, prompt), echo);
+  });
+});
+
+describe("coerceMagisterReply for grade", () => {
+  it("wraps alternate grade keys into the Magister contract", () => {
+    const prompt = { workflow: "grade" };
+    const coerced = coerceMagisterReply(
+      {
+        score: 8,
+        grade: "mostly_correct",
+        correctedTranslation: "In horto cano.",
+        errors: [{ student: "canto", expected: "cano", reason: "Use cano under literal grading." }],
+      },
+      prompt,
+    ) as Record<string, unknown>;
+
+    assert.equal(coerced.ok, true);
+    assert.equal(coerced.workflow, "grade");
+    assert.equal(coerced.verdict, "mostly_correct");
+    assert.equal(coerced.score, 8);
+    assert.match(String(coerced.feedback), /cano/i);
+  });
+
+  it("uses encouraging feedback when a perfect grade omits feedback", () => {
+    const coerced = coerceMagisterReply(
+      {
+        score: 10,
+        verdict: "correct",
+        correctedTranslation: "Pastor aquam ad oves portat.",
+        errors: [],
+      },
+      { workflow: "grade" },
+    ) as Record<string, unknown>;
+
+    assert.equal(coerced.feedback, CORRECT_GRADE_FEEDBACK);
+  });
+});
+
+describe("extractJsonObject", () => {
+  it("parses prose before a JSON grade object", () => {
+    const json = extractJsonObject(
+      'I will grade this now.\n{"ok":true,"workflow":"grade","score":8,"verdict":"mostly_correct","correctedTranslation":"","feedback":"Good.","nuanceNotes":[],"errors":[]}',
+    );
+    assert.deepEqual(JSON.parse(json), {
+      ok: true,
+      workflow: "grade",
+      score: 8,
+      verdict: "mostly_correct",
+      correctedTranslation: "",
+      feedback: "Good.",
+      nuanceNotes: [],
+      errors: [],
+    });
+  });
+
+  it("strips markdown fences", () => {
+    const json = extractJsonObject('```json\n{"ok":true,"workflow":"grade","score":10,"verdict":"correct"}\n```');
+    assert.deepEqual(JSON.parse(json), { ok: true, workflow: "grade", score: 10, verdict: "correct" });
+  });
+
+  it("ignores trailing prose after a leading JSON object", () => {
+    const json = extractJsonObject(
+      '{"ok":true,"workflow":"generate","sentences":[]}\n\nHere is your practice sentence.',
+    );
+    assert.deepEqual(JSON.parse(json), { ok: true, workflow: "generate", sentences: [] });
   });
 });
 

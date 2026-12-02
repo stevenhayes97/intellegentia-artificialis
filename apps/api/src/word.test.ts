@@ -128,7 +128,7 @@ describe("dictionary word API", () => {
       "Subjunctive active",
       "Subjunctive passive",
     ]);
-    assert.equal(body.table?.rows[0]?.cells[3], "audivi");
+    assert.equal(body.table?.rows[0]?.cells[3], "audīvi");
     assert.equal(body.table?.rows[0]?.cells[0], "audio");
     assert.equal(body.table?.rows[1]?.cells[0], "audis");
     assert.equal(body.table?.rows[2]?.cells[0], "audit");
@@ -155,7 +155,7 @@ describe("dictionary word API", () => {
       ["Indicative", "Subjunctive"],
     );
     assert.equal(meditor.table?.rows[0]?.cells[0], "meditor");
-    assert.equal(meditor.table?.rows[0]?.cells[3], "meditatus sum");
+    assert.equal(meditor.table?.rows[0]?.cells[3], "meditātus sum");
   });
 
   it("returns puer as a second-declension masculine noun that keeps its e", async () => {
@@ -282,7 +282,7 @@ describe("dictionary word API", () => {
     for (const [key, perfect] of [
       ["cibo", null],
       ["carpo", "carpsi"],
-      ["existimo", "existimavi"],
+      ["existimo", "existimāvi"],
       ["surgo", "surrexi"],
     ] as const) {
       const body = loadWord(key)!;

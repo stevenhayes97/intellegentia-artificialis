@@ -92,7 +92,7 @@ describe("unit: generated declension and conjugation tables keep macrons", () =>
     });
   }
 
-  it("marks conjugation forms from principal parts (amo → āmāvi)", () => {
+  it("marks conjugation forms from principal parts (amo → amāvi)", () => {
     const entry = dictionaryDb
       .prepare(
         `SELECT entry_key, part_of_speech, title_orthography, title_genitive, declension, gender, main_notes
@@ -102,7 +102,7 @@ describe("unit: generated declension and conjugation tables keep macrons", () =>
     const marked = markedParadigmTableFromEntry(entry);
     assert.ok(marked);
     const perfect = marked.rows[0]?.cells[3];
-    assert.equal(perfect, "āmavi");
+    assert.equal(perfect, "amāvi");
     // The perfect's long ā must not leak into the present system: amābō has a short first a.
     const future = marked.rows[0]?.cells[2];
     assert.equal(future, "amabo");
