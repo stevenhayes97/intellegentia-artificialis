@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { apiUrlFrom, createWebServer } from "./server.mjs";
+import { apiUrlFrom, createWebServer, HEADERS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from "./server.mjs";
 
 describe("apiUrlFrom", () => {
   it("defaults to the local API", () => {
@@ -135,6 +135,15 @@ describe("web server", () => {
   it("rejects POST to non-API routes", async () => {
     const res = await fetch(`${base}/`, { method: "POST" });
     assert.equal(res.status, 405);
+  });
+});
+
+describe("web server timeouts", () => {
+  it("bounds how long a client may take to send its request", () => {
+    const server = createWebServer({ distDir: process.cwd(), apiUrl: "http://localhost:3000" });
+    assert.equal(server.headersTimeout, HEADERS_TIMEOUT_MS);
+    assert.equal(server.requestTimeout, REQUEST_TIMEOUT_MS);
+    assert.ok(HEADERS_TIMEOUT_MS <= REQUEST_TIMEOUT_MS);
   });
 });
 

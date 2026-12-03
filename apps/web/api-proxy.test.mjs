@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { gzipSync } from "node:zlib";
 import { createServer } from "node:http";
 import { after, before, describe, it } from "node:test";
+import { clientIp, MAX_CLIENT_REPORT_BYTES, MAX_PROXY_BODY_BYTES, readTrustedProxyHops } from "./api-proxy.mjs";
 import { createWebServer } from "./server.mjs";
 
 describe("web /api proxy", () => {
@@ -109,5 +110,73 @@ describe("web /api proxy", () => {
       body: JSON.stringify({ kind: "fetch_failed", path: "/api/generate", detail: "ERR_HTTP2_PROTOCOL_ERROR" }),
     });
     assert.equal(res.status, 204);
+  });
+
+  it("forwards only the proxy-appended client IP, not one the browser made up", async () => {
+    // Railway's edge appends the real client last; anything to its left came from the browser.
+    const res = await fetch(`${webBase}/api/generate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.99, 198.51.100.7" },
+      body: JSON.stringify({ direction: "en-la" }),
+    });
+    const body = await res.json();
+    assert.equal(body.forwardedFor, "198.51.100.7");
+  });
+
+  it("rejects an API body over the limit with 413 without proxying it", async () => {
+    const res = await fetch(`${webBase}/api/generate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "x".repeat(MAX_PROXY_BODY_BYTES + 1),
+    });
+    assert.equal(res.status, 413);
+    const body = await res.json();
+    assert.equal(body.error.code, "payload_too_large");
+  });
+
+  it("rejects an oversized client report with 413", async () => {
+    const res = await fetch(`${webBase}/api/client-report`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "x", detail: "y".repeat(MAX_CLIENT_REPORT_BYTES) }),
+    });
+    assert.equal(res.status, 413);
+    await res.text();
+  });
+
+  it("answers 400 to a client report that is JSON but not an object, and stays up", async () => {
+    for (const payload of ["null", "42", "[]"]) {
+      const res = await fetch(`${webBase}/api/client-report`, { method: "POST", body: payload });
+      assert.equal(res.status, 400, payload);
+      await res.text();
+    }
+    const health = await fetch(`${webBase}/health`);
+    assert.equal(health.status, 200);
+    await health.text();
+  });
+});
+
+describe("clientIp", () => {
+  const req = (xff, remoteAddress = "10.0.0.2") => ({ headers: xff === undefined ? {} : { "x-forwarded-for": xff }, socket: { remoteAddress } });
+
+  it("takes the entry appended by the one trusted proxy", () => {
+    assert.equal(clientIp(req("1.1.1.1, 2.2.2.2"), 1), "2.2.2.2");
+  });
+
+  it("counts hops from the right", () => {
+    assert.equal(clientIp(req("1.1.1.1, 2.2.2.2, 3.3.3.3"), 2), "2.2.2.2");
+    assert.equal(clientIp(req("1.1.1.1"), 0), "10.0.0.2");
+  });
+
+  it("falls back to the socket peer, and to the leftmost entry only when hops run past it", () => {
+    assert.equal(clientIp(req(undefined), 1), "10.0.0.2");
+    assert.equal(clientIp(req("1.1.1.1"), 5), "1.1.1.1");
+  });
+
+  it("reads WEB_TRUSTED_PROXY_HOPS, defaulting to 1", () => {
+    assert.equal(readTrustedProxyHops({}), 1);
+    assert.equal(readTrustedProxyHops({ WEB_TRUSTED_PROXY_HOPS: "2" }), 2);
+    assert.equal(readTrustedProxyHops({ WEB_TRUSTED_PROXY_HOPS: "-1" }), 1);
+    assert.equal(readTrustedProxyHops({ WEB_TRUSTED_PROXY_HOPS: "abc" }), 1);
   });
 });

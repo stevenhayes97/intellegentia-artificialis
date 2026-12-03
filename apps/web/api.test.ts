@@ -9,6 +9,7 @@ import {
   practiceRequest,
   readGovernment,
   readTable,
+  TUTOR_BUSY_MESSAGE,
   TutorRequestCancelled,
 } from "./src/api.ts";
 
@@ -128,6 +129,20 @@ describe("generate and grade errors", () => {
         return true;
       },
     );
+  });
+
+  it("explains the shared hourly ceiling when the API reports tutor_busy", async () => {
+    stubFetch(() =>
+      Response.json(
+        { ok: false, error: { code: "tutor_busy", message: "The tutor is busy right now. Try again later." } },
+        { status: 429 },
+      ),
+    );
+    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
+      assert.ok(err instanceof ApiError);
+      assert.equal(err.message, TUTOR_BUSY_MESSAGE);
+      return true;
+    });
   });
 
   it("does not treat a throttled generate body as a sentence", async () => {

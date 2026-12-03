@@ -11,6 +11,7 @@ import { gradeReportRouter } from "./routes/grade-report.ts";
 import { gradeRouter } from "./routes/grade.ts";
 import { healthRouter } from "./routes/health.ts";
 import { tutorJobRouter } from "./routes/tutor-job.ts";
+import { tutorGlobalLimiter } from "./tutor-budget.ts";
 import { wordRouter } from "./routes/word.ts";
 
 export function createApp() {
@@ -63,6 +64,9 @@ export function createApp() {
     next(err);
   });
   app.use(healthRouter);
+  if (process.env.DICTIONARY_FUZZ !== "1") {
+    app.post(["/api/generate", "/api/grade"], tutorGlobalLimiter());
+  }
   app.use("/api", generateRouter);
   app.use("/api", gradeRouter);
   app.use("/api", gradeReportRouter);

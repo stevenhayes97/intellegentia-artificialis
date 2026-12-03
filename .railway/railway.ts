@@ -24,6 +24,8 @@ export default defineRailway(() => {
       WEB_ORIGIN: preserve(),
       GRADE_REPORT_GITHUB_TOKEN: preserve(),
       GRADE_REPORT_GITHUB_REPO: preserve(),
+      // Optional hourly ceiling on paid tutor calls for all users (default 600).
+      TUTOR_GLOBAL_HOURLY_LIMIT: preserve(),
     },
   });
 
@@ -35,6 +37,8 @@ export default defineRailway(() => {
     env: {
       RAILPACK_NODE_VERSION: "22",
       API_URL: preserve(),
+      // Optional proxies appending to X-Forwarded-For in front of web (default 1).
+      WEB_TRUSTED_PROXY_HOPS: preserve(),
     },
   });
 
