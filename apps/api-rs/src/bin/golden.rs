@@ -1,0 +1,77 @@
+//! Compares the Rust port with the TypeScript API.
+//!
+//!   npx tsx apps/api-rs/golden/dump.ts > ts.jsonl      # TypeScript answers
+//!   cargo run --release --bin golden -- ts.jsonl       # recompute and diff
+//!
+//! Every line the two disagree on is printed as JSON (`ts` and `rs` side by side); the exit
+//! status is 1 when any line differs.
+
+use std::io::{BufRead, BufReader, Write};
+
+use api_rs::dictionary::daily::{noun_pool, word_of_the_day};
+use api_rs::dictionary::latin::{Letterform, letterform_from_query};
+use api_rs::dictionary::paradigm_lookup::{Prefer, lookup_paradigm};
+use chrono::{DateTime, Utc};
+use serde_json::{Value, json};
+
+fn letterform(record: &Value) -> Letterform {
+    letterform_from_query(record["letterform"].as_str())
+}
+
+fn recompute(record: &Value) -> Value {
+    match record["t"].as_str() {
+        Some("paradigm") => {
+            let prefer = if record["kind"] == "verb" { Prefer::Verb } else { Prefer::Noun };
+            let hit = lookup_paradigm(record["q"].as_str().unwrap_or(""), prefer, letterform(record));
+            serde_json::to_value(hit).unwrap()
+        }
+        Some("pool") => serde_json::to_value(noun_pool(letterform(record))).unwrap(),
+        Some("daily") => {
+            let at = DateTime::<Utc>::from_timestamp_millis(record["at"].as_i64().unwrap()).unwrap();
+            serde_json::to_value(word_of_the_day(at, letterform(record))).unwrap()
+        }
+        other => panic!("unknown record type {other:?}"),
+    }
+}
+
+fn main() {
+    let path = std::env::args().nth(1).expect("usage: golden <ts.jsonl>");
+    let file = std::fs::File::open(&path).expect("open dump");
+    let lines: Vec<String> = BufReader::new(file).lines().map(Result::unwrap).collect();
+
+    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let chunk = lines.len().div_ceil(threads).max(1);
+    let results: Vec<Vec<(usize, Value, Value)>> = std::thread::scope(|scope| {
+        let handles: Vec<_> = lines
+            .chunks(chunk)
+            .enumerate()
+            .map(|(part, slice)| {
+                scope.spawn(move || {
+                    let mut differences = Vec::new();
+                    for (offset, line) in slice.iter().enumerate() {
+                        let record: Value = serde_json::from_str(line).expect("parse dump line");
+                        let ours = recompute(&record);
+                        if ours != record["r"] {
+                            differences.push((part * chunk + offset + 1, record, ours));
+                        }
+                    }
+                    differences
+                })
+            })
+            .collect();
+        handles.into_iter().map(|h| h.join().unwrap()).collect()
+    });
+
+    let mut stdout = std::io::stdout().lock();
+    let mut count = 0;
+    for (line, record, ours) in results.into_iter().flatten() {
+        count += 1;
+        let mut input = record.clone();
+        if let Value::Object(map) = &mut input {
+            map.remove("r");
+        }
+        writeln!(stdout, "{}", json!({ "line": line, "input": input, "ts": record["r"], "rs": ours })).unwrap();
+    }
+    eprintln!("{} lines compared, {count} differ", lines.len());
+    std::process::exit(if count == 0 { 0 } else { 1 });
+}

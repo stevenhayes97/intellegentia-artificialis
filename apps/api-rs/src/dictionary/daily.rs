@@ -1,0 +1,356 @@
+//! Port of `daily.ts`: genitive expansion, declension from the genitive, and the word of the day.
+
+use std::sync::{LazyLock, OnceLock};
+
+use chrono::{DateTime, Datelike, NaiveDate, Utc};
+use regex::Regex;
+use serde::Serialize;
+
+use super::db::with_db;
+use super::latin::{Letterform, fold_latin, format_latin, lemma_from_key};
+use super::noun_principal::noun_principal_highlight;
+use crate::js;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum Declension {
+    I,
+    II,
+    III,
+    IV,
+    V,
+}
+
+impl Declension {
+    pub fn number(self) -> i64 {
+        match self {
+            Declension::I => 1,
+            Declension::II => 2,
+            Declension::III => 3,
+            Declension::IV => 4,
+            Declension::V => 5,
+        }
+    }
+
+    pub fn from_number(value: i64) -> Option<Self> {
+        match value {
+            1 => Some(Declension::I),
+            2 => Some(Declension::II),
+            3 => Some(Declension::III),
+            4 => Some(Declension::IV),
+            5 => Some(Declension::V),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DailyNoun {
+    /// Dictionary entry key, for linking to the full definition page.
+    pub key: String,
+    pub nominative: String,
+    pub genitive: String,
+    pub genitive_stem: Option<String>,
+    pub genitive_ending: Option<String>,
+    pub declension: Declension,
+    pub definition: String,
+}
+
+const VOWELS: &[char] = &['a', 'e', 'i', 'o', 'u', 'y'];
+
+/// Genitive plurals are not a singular principal part.
+const PLURAL_ENDINGS: &[&str] = &["arum", "orum", "um", "ium", "erum", "uum", "ibus", "ebus", "ubus", "abus", "obus"];
+
+/// Endings a dictionary prints after the comma, rather than the whole genitive.
+const BARE_ENDINGS: &[&str] = &["ae", "i", "ii", "ei", "e", "a", "us", "is", "es", "os", "um"];
+
+/// Crude, explicit, or sexual nouns, skipped for the word of the day.
+const EXCLUDED_LEMMAS: &[&str] = &[
+    "adulter", "adulterium", "cinaedus", "concubina", "concubinatus", "concubinus", "concubitus", "culus", "cunnus",
+    "draucus", "fascinum", "fellator", "fellatrix", "fututrix", "impudicitia", "irrumator", "ithyphallus", "landica",
+    "lena", "lenocinium", "lupanar", "mentula", "meretrix", "moecha", "moechus", "mutonium", "paedico", "paelex",
+    "pathicus", "pelicatus", "phallus", "prostibula", "prostibulum", "salaputium", "scortator", "scortillum",
+    "scortum", "stuprum", "verpa",
+];
+
+static LETTERS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-z]+$").unwrap());
+static LEADING_DASH: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[–-]").unwrap());
+static BPM_S_END: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[bpm]s$").unwrap());
+static VOWEL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[aeiouy]").unwrap());
+
+pub fn is_excluded_lemma(entry_key: &str) -> bool {
+    EXCLUDED_LEMMAS.contains(&lemma_from_key(entry_key).as_str())
+}
+
+/// A missing declension read from the genitive ending: -ae, -ī, -is/-es/-os, -ūs, -ēī.
+pub fn derive_declension(genitive: &str) -> Option<Declension> {
+    let folded = fold_latin(js::trim(genitive));
+    if !LETTERS.is_match(&folded) {
+        return None;
+    }
+    if folded.ends_with("ei") {
+        return Some(Declension::V);
+    }
+    if folded.ends_with("us") {
+        return Some(Declension::IV);
+    }
+    if folded.ends_with("ae") {
+        return Some(Declension::I);
+    }
+    if folded.ends_with("is") || folded.ends_with("es") || folded.ends_with("os") {
+        return Some(Declension::III);
+    }
+    if folded.ends_with('i') {
+        return Some(Declension::II);
+    }
+    None
+}
+
+/// Attach a Lewis & Short genitive ending to the nominative. A full genitive is kept as written.
+pub fn expand_genitive(nominative: &str, genitive: &str) -> Option<String> {
+    let nom = js::trim(nominative).replace('-', "");
+    let genitive_form = LEADING_DASH.replace(js::trim(genitive), "").into_owned();
+    let nom_fold = fold_latin(&nom);
+    let gen_fold = fold_latin(&genitive_form);
+    if !LETTERS.is_match(&nom_fold) || !LETTERS.is_match(&gen_fold) {
+        return None;
+    }
+    if PLURAL_ENDINGS.contains(&gen_fold.as_str()) {
+        return None;
+    }
+
+    // A full genitive repeats the start of the nominative (cordis for cor). For a two-letter
+    // nominative only the first letter carries over (ōs, ōris; ās, assis).
+    let nom_len = js::len(&nom_fold);
+    let head = js::slice_to(&nom_fold, if nom_len <= 2 { 1 } else { 2 });
+    if !BARE_ENDINGS.contains(&gen_fold.as_str()) && gen_fold.starts_with(&head) && js::len(&gen_fold) >= nom_len {
+        return Some(genitive_form);
+    }
+
+    let result: Option<String> = if (gen_fold == "i" || gen_fold == "ii")
+        && (nom_fold.ends_with("er") || nom_fold.ends_with("ir"))
+    {
+        Some(format!("{nom}{genitive_form}"))
+    } else if gen_fold == "is" && BPM_S_END.is_match(&nom_fold) {
+        // plebs, is; urbs, is; hiems, is: the genitive replaces only the final s.
+        drop_final_bases(&nom, 1).map(|stem| stem + &genitive_form)
+    } else if gen_fold == "us" && nom_fold.ends_with("us") {
+        drop_final_bases(&nom, 2).map(|stem| stem + &genitive_form)
+    } else if gen_fold.chars().next().is_some_and(|c| VOWELS.contains(&c))
+        || nom_fold.ends_with("er")
+        || nom_fold.ends_with("ir")
+        || nom_fold.ends_with("ur")
+    {
+        last_vowel_index(&nom).map(|cut| join_stem(&js::slice_to(&nom, cut as isize), &genitive_form))
+    } else {
+        drop_final_bases(&nom, 1).map(|stem| join_stem(&stem, &genitive_form))
+    };
+
+    let result = result.filter(|r| !r.is_empty())?;
+    let result_fold = fold_latin(&result);
+    if !LETTERS.is_match(&result_fold) || js::len(&result_fold) < 2 {
+        return None;
+    }
+    if has_triple_letter(&result_fold) {
+        return None;
+    }
+    if !consonant_ok(&nom_fold, &result_fold) {
+        return None;
+    }
+    Some(result)
+}
+
+/// `/(.)\1\1/`: the same letter three times running.
+fn has_triple_letter(value: &str) -> bool {
+    let chars: Vec<char> = value.chars().collect();
+    chars.windows(3).any(|w| w[0] == w[1] && w[1] == w[2])
+}
+
+#[derive(Clone, Debug)]
+struct DailyNounEntry {
+    key: String,
+    nominative: String,
+    genitive: String,
+    declension: Declension,
+    definition: String,
+}
+
+static POOL: OnceLock<Vec<DailyNounEntry>> = OnceLock::new();
+
+pub fn noun_pool(letterform: Letterform) -> Vec<DailyNoun> {
+    noun_pool_entries().iter().map(|entry| to_daily_noun_display(entry, letterform)).collect()
+}
+
+fn noun_pool_entries() -> &'static [DailyNounEntry] {
+    POOL.get_or_init(|| {
+        with_db(|db| {
+            let mut statement = db
+                .prepare(
+                    "SELECT e.entry_key, e.title_orthography, e.title_genitive, e.declension, d.definition
+                     FROM entries e
+                     JOIN curated_definitions d ON d.entry_key = e.entry_key AND d.rank = 1
+                     WHERE e.part_of_speech = 'noun'
+                     ORDER BY e.entry_key",
+                )
+                .expect("noun pool query");
+            let rows = statement
+                .query_map([], |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, Option<String>>(1)?,
+                        row.get::<_, Option<String>>(2)?,
+                        row.get::<_, Option<i64>>(3)?,
+                        row.get::<_, String>(4)?,
+                    ))
+                })
+                .expect("noun pool rows");
+            rows.filter_map(Result::ok)
+                // Skip crude, explicit, or sexual nouns.
+                .filter(|(key, ..)| !is_excluded_lemma(key))
+                .filter_map(|(key, orthography, genitive, declension, definition)| {
+                    to_daily_noun_entry(key, orthography, genitive, declension, definition)
+                })
+                .collect()
+        })
+    })
+}
+
+pub fn word_of_the_day(instant: DateTime<Utc>, letterform: Letterform) -> DailyNoun {
+    let nouns = noun_pool_entries();
+    assert!(!nouns.is_empty(), "The dictionary has no noun for the word of the day.");
+    let length = nouns.len() as i64;
+    let index = chicago_day_index(instant).rem_euclid(length) as usize;
+    to_daily_noun_display(&nouns[index], letterform)
+}
+
+fn to_daily_noun_display(entry: &DailyNounEntry, letterform: Letterform) -> DailyNoun {
+    let highlight =
+        noun_principal_highlight(&entry.nominative, &entry.genitive, Some(entry.declension.number()), None);
+    DailyNoun {
+        key: entry.key.clone(),
+        nominative: format_latin(&entry.nominative, letterform),
+        genitive: format_latin(&entry.genitive, letterform),
+        genitive_stem: highlight.as_ref().map(|h| format_latin(&h.genitive_stem, letterform)),
+        genitive_ending: highlight.as_ref().map(|h| format_latin(&h.genitive_ending, letterform)),
+        declension: entry.declension,
+        definition: entry.definition.clone(),
+    }
+}
+
+fn to_daily_noun_entry(
+    key: String,
+    orthography: Option<String>,
+    genitive: Option<String>,
+    declension: Option<i64>,
+    definition: String,
+) -> Option<DailyNounEntry> {
+    let nominative = orthography.as_deref().map(|o| js::trim(o).replace('-', "")).unwrap_or_default();
+    let ending = genitive.as_deref().map(js::trim).unwrap_or("").to_string();
+    let definition = js::trim(&definition).to_string();
+    if nominative.is_empty() || ending.is_empty() || definition.is_empty() {
+        return None;
+    }
+    let genitive = expand_genitive(&nominative, &ending)?;
+    let declension = declension_for(declension, &ending)?;
+    Some(DailyNounEntry { key, nominative, genitive, declension, definition })
+}
+
+fn declension_for(stored: Option<i64>, genitive: &str) -> Option<Declension> {
+    stored.and_then(Declension::from_number).or_else(|| derive_declension(genitive))
+}
+
+/// Days since 1970-01-01 of the calendar date in Chicago at this instant.
+fn chicago_day_index(instant: DateTime<Utc>) -> i64 {
+    let local = instant.with_timezone(&chrono_tz::America::Chicago).date_naive();
+    let epoch = NaiveDate::from_ymd_opt(1970, 1, 1).unwrap();
+    let date = NaiveDate::from_ymd_opt(local.year(), local.month(), local.day()).unwrap();
+    (date - epoch).num_days()
+}
+
+fn join_stem(stem: &str, ending: &str) -> String {
+    let stem_fold = fold_latin(stem);
+    let ending_fold = fold_latin(ending);
+    // "filius, ii" already includes the stem's i. A single "i" is the ending itself: "sicarius, i" → sicarii.
+    if stem_fold.ends_with('i') && ending_fold.starts_with('i') && js::len(&ending_fold) > 1 {
+        return format!("{stem}{}", drop_first_base(ending));
+    }
+    // The ending repeats the stem's final consonants: "ager, gri" → agri, "Pulcher, chri" → Pulchri.
+    let overlap = consonant_overlap(&stem_fold, &ending_fold);
+    if overlap > 0 {
+        let indexes = base_starts(stem);
+        let cut = indexes.len().checked_sub(overlap).and_then(|i| indexes.get(i)).copied().unwrap_or(0);
+        return format!("{}{ending}", js::slice_to(stem, cut as isize));
+    }
+    format!("{stem}{ending}")
+}
+
+fn consonant_overlap(stem_fold: &str, ending_fold: &str) -> usize {
+    let max = (js::len(stem_fold) as isize - 1).min(js::len(ending_fold) as isize);
+    let mut length = max;
+    while length > 0 {
+        let tail = js::slice_from(stem_fold, -length);
+        if !VOWEL.is_match(&tail) && ending_fold.starts_with(&tail) {
+            return length as usize;
+        }
+        length -= 1;
+    }
+    0
+}
+
+fn consonant_ok(nominative: &str, result: &str) -> bool {
+    let nom_c = VOWEL.replace_all(nominative, "").into_owned();
+    let res_c = VOWEL.replace_all(result, "").into_owned();
+    if nom_c.is_empty() {
+        return true;
+    }
+    if res_c.starts_with(&nom_c) {
+        return true;
+    }
+    js::len(&nom_c) > 1 && res_c.starts_with(&js::slice_to(&nom_c, -1))
+}
+
+fn last_vowel_index(value: &str) -> Option<usize> {
+    let indexes = base_starts(value);
+    indexes.iter().rev().copied().find(|&i| {
+        let char = fold_latin(&js::slice(value, i as isize, Some(i as isize + 1)));
+        char.len() == 1 && VOWELS.contains(&char.chars().next().unwrap())
+    })
+}
+
+fn drop_final_bases(value: &str, count: usize) -> Option<String> {
+    let indexes = base_starts(value);
+    if count < 1 || count > indexes.len() {
+        return None;
+    }
+    Some(js::slice_to(value, indexes[indexes.len() - count] as isize))
+}
+
+fn drop_first_base(value: &str) -> String {
+    let indexes = base_starts(value);
+    if indexes.len() < 2 {
+        return String::new();
+    }
+    js::slice_from(value, indexes[1] as isize)
+}
+
+/// Char index of every char that is not a combining mark.
+pub fn base_starts(value: &str) -> Vec<usize> {
+    value.chars().enumerate().filter(|(_, c)| !js::is_mark(*c)).map(|(i, _)| i).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn expands_genitives() {
+        assert_eq!(expand_genitive("ager", "gri").as_deref(), Some("agri"));
+        assert_eq!(expand_genitive("puer", "ĕri").as_deref(), Some("puĕri"));
+        assert_eq!(expand_genitive("urbs", "is").as_deref(), Some("urbis"));
+        assert_eq!(expand_genitive("filius", "ii").as_deref(), Some("filii"));
+        assert_eq!(expand_genitive("rosa", "ae").as_deref(), Some("rosae"));
+        assert_eq!(expand_genitive("cor", "cordis").as_deref(), Some("cordis"));
+        assert_eq!(expand_genitive("rosa", "arum"), None);
+        assert_eq!(derive_declension("ēi"), Some(Declension::V));
+    }
+}
