@@ -68,11 +68,30 @@ function sendFile(res, file, method) {
   createReadStream(file).pipe(res);
 }
 
+/** Time a client has to send its headers, then its whole request, so slow uploads cannot hold sockets. */
+export const HEADERS_TIMEOUT_MS = 20_000;
+export const REQUEST_TIMEOUT_MS = 30_000;
+
 export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTimeoutMs() }) {
   const root = resolve(distDir);
   const upstreamBase = typeof apiUrl === "string" && /^https?:\/\//i.test(apiUrl) ? apiUrl : apiUrlFrom(apiUrl);
 
-  return createServer(async (req, res) => {
+  const server = createServer(async (req, res) => {
+    try {
+      await handleRequest(req, res);
+    } catch (err) {
+      // An async handler that throws would otherwise be an unhandled rejection, which exits Node.
+      console.error(JSON.stringify({ component: "tutor-web", event: "request.failed", error: String(err) }));
+      if (!res.headersSent) {
+        res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("Internal error");
+      } else {
+        res.destroy();
+      }
+    }
+  });
+
+  async function handleRequest(req, res) {
     const path = (req.url ?? "/").split("?")[0] || "/";
 
     if (path === "/health") {
@@ -148,7 +167,13 @@ export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTim
 
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not found");
-  });
+  }
+
+  // These bound receiving the request only. Proxied API calls may still take up to
+  // proxyTimeoutMs to answer, because the response is not covered by either timeout.
+  server.headersTimeout = HEADERS_TIMEOUT_MS;
+  server.requestTimeout = REQUEST_TIMEOUT_MS;
+  return server;
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
