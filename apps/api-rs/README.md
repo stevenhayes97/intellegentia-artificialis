@@ -31,7 +31,7 @@ cargo test
 
 ```sh
 npm ci                                                         # from the repository root
-npx tsx apps/api-rs/golden/dump.ts > /tmp/ts.jsonl             # slow: about an hour
+npx tsx apps/api-rs/golden/dump.ts > /tmp/ts.jsonl             # slow: about an hour (see --shard in dump.ts)
 cargo run --release --bin golden -- /tmp/ts.jsonl > /tmp/diff.jsonl
 ```
 
