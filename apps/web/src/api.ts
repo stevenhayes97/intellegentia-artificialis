@@ -69,6 +69,8 @@ export type GradeResult = {
 };
 
 const RATE_LIMIT_MESSAGE = `Try again in ${formatRomanNumeral(60)} seconds, since you have reached your current cap.`;
+/** The API's hourly ceiling on paid tutor calls for all users (not this browser's per-minute cap). */
+export const TUTOR_BUSY_MESSAGE = "The tutor has reached its hourly limit for everyone. Try again later.";
 const GENERIC_TUTOR_UNAVAILABLE = "The tutor is temporarily unavailable. Try again in a moment.";
 const GENERIC_TUTOR_OFFLINE = "Could not reach the tutor.";
 const GENERIC_DICTIONARY_UNAVAILABLE = "The dictionary is temporarily unavailable.";
@@ -334,7 +336,7 @@ async function postJson(path: string, body: unknown, signal?: AbortSignal): Prom
   }
 
   if (response.status === 429) {
-    throw new ApiError(RATE_LIMIT_MESSAGE);
+    throw new ApiError(await rateLimitMessage(response));
   }
 
   if (response.status === 202) {
@@ -368,6 +370,17 @@ async function postJson(path: string, body: unknown, signal?: AbortSignal): Prom
   return data;
 }
 
+/** Per-browser cap by default; the shared hourly ceiling when the API says `tutor_busy`. */
+async function rateLimitMessage(response: Response): Promise<string> {
+  try {
+    const data: unknown = await response.json();
+    if (isRecord(data) && isRecord(data.error) && data.error.code === "tutor_busy") return TUTOR_BUSY_MESSAGE;
+  } catch {
+    // Per-IP limits answer in plain text.
+  }
+  return RATE_LIMIT_MESSAGE;
+}
+
 async function requestJson(
   path: string,
   init: RequestInit,
@@ -383,7 +396,7 @@ async function requestJson(
   }
 
   if (response.status === 429) {
-    throw new ApiError(RATE_LIMIT_MESSAGE);
+    throw new ApiError(await rateLimitMessage(response));
   }
 
   let data: unknown;
@@ -583,7 +596,7 @@ export async function fetchDailyNoun(): Promise<DailyNoun> {
   }
 
   if (response.status === 429) {
-    throw new ApiError(RATE_LIMIT_MESSAGE);
+    throw new ApiError(await rateLimitMessage(response));
   }
 
   let data: unknown;
@@ -691,7 +704,7 @@ export async function fileGradeReport(payload: GradeReportPayload): Promise<Grad
   }
 
   if (response.status === 429) {
-    return { ok: false, code: "rate_limited", message: RATE_LIMIT_MESSAGE };
+    return { ok: false, code: "rate_limited", message: await rateLimitMessage(response) };
   }
 
   let data: unknown;
