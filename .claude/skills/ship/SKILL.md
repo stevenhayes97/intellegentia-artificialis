@@ -12,6 +12,13 @@ allowed-tools:
   - Bash(npm run tutor:sync*)
   - Bash(npm install*)
   - Bash(npm test*)
+  - Bash(node .claude/skills/ace-scan/scan.mjs*)
+  - Bash(npm audit*)
+  - Bash(npm ls*)
+  - Bash(npm view*)
+  - Bash(npm explain*)
+  - Bash(npm query*)
+  - AskUserQuestion
   - Read
   - Edit
   - Write
@@ -39,7 +46,8 @@ allowed-tools:
 
 Invoking `/ship` is the user's standing authorization for this whole run: commit,
 push, open the PR, and merge it when CI is green. **Do not stop to ask for
-confirmation** at any step below. Stop and report only on the failure cases
+confirmation** at any step below, with one exception: step 0 asks before
+applying a complex security fix. Stop and report only on the failure cases
 named here. `$ARGUMENTS`, if given, is a title or note for the PR.
 
 The authorization covers this one run and this one PR. It never covers
@@ -51,6 +59,15 @@ disabling tests, or merging with a failing or pending check.
 Use the GitHub MCP tools (`mcp__github__*`; load them with ToolSearch if they are
 deferred) when they exist; otherwise use the `gh` CLI. Repository:
 `stevenhayes97/intellegentia-artificialis`, base branch `main`.
+
+## 0. Arbitrary code execution scan
+
+Read `.claude/skills/ace-scan/SKILL.md` and follow it in full (it is the
+`/ace-scan` skill; run it inline, don't invoke it as a separate command). Its
+"When run from /ship" section applies: simple fixes are made without asking
+and shipped in this PR, complex fixes are asked about first, and the user's
+answers decide what happens. Then continue with step 1. If step 1 would
+report "nothing to ship" but step 0 made fixes, ship those fixes.
 
 ## 1. Prepare the branch
 
@@ -203,6 +220,8 @@ files change) run on every pull request.
 ## 5. Final report
 
 One short message: PR URL, the commit(s) shipped, each check's result, and
-whether it merged (with the merge commit) or why it did not. If there were merge
+whether it merged (with the merge commit) or why it did not. Include the
+step 0 scan summary (fixed, approved, accepted, skipped); if a critical or
+high finding was skipped, lead with **Open security findings**. If there were merge
 conflicts, say which were resolved and how; if any were risky, lead with
 **Needs review** and the conflict summary.
