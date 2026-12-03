@@ -65,6 +65,8 @@ const RULES = [
     rule: "gha-injection",
     re: /\$\{\{\s*github\.(event\.(issue|pull_request|comment|review|review_comment|discussion|head_commit|commits|pages)[^}]*\.(title|body|message|name|email|label|ref|head_ref|default_branch)|head_ref)\b/,
     only: /^\.github\/workflows\//,
+    // Safe places for the expression: an env var assignment, a concurrency group, a checkout ref.
+    unless: /^\s*(-\s*)?([A-Z][A-Z0-9_]*|group|ref)\s*:\s*[\w.-]*\$\{\{/,
   },
   { rule: "gha-dangerous-trigger", re: /^\s*(pull_request_target|workflow_run)\s*:/, only: /^\.github\/workflows\// },
   { rule: "gha-unpinned-action", re: /^\s*-?\s*uses:\s*(?!\.\/|actions\/|github\/)[^@\s]+@(?![0-9a-f]{40}\b)/, only: /^\.github\/workflows\// },
@@ -86,7 +88,7 @@ for (const file of trackedFiles()) {
   lines.forEach((line, i) => {
     for (const r of RULES) {
       if (r.only && !r.only.test(file)) continue;
-      if (!r.re.test(line)) continue;
+      if (!r.re.test(line) || r.unless?.test(line)) continue;
       add({
         id: `${r.rule}:${file}:${line.trim().slice(0, 120)}`,
         kind: "code",

@@ -74,12 +74,15 @@ jobs:
 
       - name: Push the repaired database to the pull request
         if: steps.fixes.outputs.changed == 'true' && env.SAME_REPO == 'true'
+        # Branch names are attacker-chosen text: pass through env, never ${{ }} in the script.
+        env:
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add apps/api/lewis_short.db apps/api/db-audit/REPORT.md apps/api/db-audit/metrics.json
           git commit -m "Re-apply db-fixes to lewis_short.db" -m "Applied by the db-audit workflow (apps/api/db-fixes/run-all.mjs)."
-          git push origin "HEAD:${{ github.head_ref }}"
+          git push origin "HEAD:$HEAD_REF"
 
       - name: Database is missing fixes
         if: steps.fixes.outputs.changed == 'true' && env.SAME_REPO != 'true'

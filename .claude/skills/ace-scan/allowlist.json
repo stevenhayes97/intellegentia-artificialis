@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "id": "install-script:esbuild",
+    "reason": "Official esbuild postinstall that selects the platform binary from @esbuild/* optional deps; pulled in by vite. Re-check if it starts fetching from a non-npm host."
+  },
+  {
+    "id": "install-script:fsevents",
+    "reason": "Official fsevents native build for macOS file watching (optional dep of vite/chokidar); never installed on Linux CI or Railway."
+  },
+  {
+    "id": "alias:package.json:@typescript/native",
+    "reason": "Alias to the official typescript package (npm:typescript@^7), used for the native TypeScript 7 compiler alongside TypeScript 6."
+  },
+  {
+    "id": "own-lifecycle:package.json:prepare",
+    "reason": "Our own prepare script: only sets core.hooksPath to the repo's .githooks (db-fixes pre-commit gate). No downloads or remote code."
+  },
+  {
+    "id": "svelte-html:apps/web/src/WordDetail.svelte:<div class=\"gloss-icon\" class:gloss-icon--solo={!page.word.gloss}>{@html glossIcon}</div>",
+    "reason": "glossIcon comes only from SVG files in apps/web/future-assets bundled at build time (import.meta.glob ?raw); the word key only picks which bundled icon. No user, API, or model text reaches it."
+  }
+]
