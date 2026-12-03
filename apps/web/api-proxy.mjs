@@ -41,12 +41,64 @@ function strippedProxiedResponseHeader(name) {
   return lower === "content-encoding" || lower === "content-length";
 }
 
-function clientIp(req) {
-  const forwarded = req.headers["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded.trim()) {
-    return forwarded.split(",")[0].trim();
+/** Largest body forwarded to the API; matches express.json()'s default limit there. */
+export const MAX_PROXY_BODY_BYTES = 100 * 1024;
+/** Client error reports are a few short strings; `detail` is cut to 2000 characters when logged. */
+export const MAX_CLIENT_REPORT_BYTES = 8 * 1024;
+
+/**
+ * Reverse proxies in front of this server that append to X-Forwarded-For (Railway's edge is one).
+ * Same meaning as Express `trust proxy <n>`; set WEB_TRUSTED_PROXY_HOPS if the hop count differs.
+ */
+export function readTrustedProxyHops(env = process.env) {
+  const parsed = Number(env.WEB_TRUSTED_PROXY_HOPS?.trim());
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : 1;
+}
+
+/**
+ * The client address as seen by the nearest untrusted hop. The leftmost X-Forwarded-For entries
+ * are whatever the browser sent, so they are never used: only entries appended by trusted proxies
+ * count, read from the right, the way Express resolves `req.ip`.
+ */
+export function clientIp(req, trustedHops = readTrustedProxyHops()) {
+  const header = req.headers["x-forwarded-for"];
+  const raw = Array.isArray(header) ? header.join(",") : (header ?? "");
+  const forwarded = raw.split(",").map((part) => part.trim()).filter(Boolean);
+  // Nearest first: the socket peer, then each X-Forwarded-For entry from the right.
+  const chain = [req.socket?.remoteAddress ?? "", ...forwarded.reverse()];
+  return chain[Math.min(trustedHops, chain.length - 1)];
+}
+
+export class BodyTooLargeError extends Error {
+  constructor(limit) {
+    super(`Request body exceeds ${limit} bytes.`);
+    this.name = "BodyTooLargeError";
   }
-  return req.socket?.remoteAddress ?? "";
+}
+
+/** Reads a request body, failing as soon as it passes `maxBytes` instead of buffering it all. */
+export async function readLimitedBody(req, maxBytes) {
+  const declared = Number(req.headers["content-length"]);
+  if (Number.isFinite(declared) && declared > maxBytes) throw new BodyTooLargeError(maxBytes);
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of req) {
+    total += chunk.length;
+    if (total > maxBytes) throw new BodyTooLargeError(maxBytes);
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
+function sendTooLarge(res, maxBytes) {
+  // Close the connection so a client still uploading cannot keep streaming into this socket.
+  res.writeHead(413, { "Content-Type": "application/json; charset=utf-8", Connection: "close" });
+  res.end(
+    JSON.stringify({
+      ok: false,
+      error: { code: "payload_too_large", message: `Request body must be at most ${maxBytes} bytes.` },
+    }),
+  );
 }
 
 function buildUpstreamUrl(upstreamBase, reqUrl) {
@@ -68,16 +120,22 @@ export async function handleApiProxy(req, res, { upstreamBase, timeoutMs }) {
 
   tutorWebTrace("proxy.in", { method: req.method, path, origin, upstream: upstream.toString() });
 
-  const chunks = [];
-  for await (const chunk of req) {
-    chunks.push(chunk);
+  let body;
+  try {
+    body = await readLimitedBody(req, MAX_PROXY_BODY_BYTES);
+  } catch (err) {
+    if (!(err instanceof BodyTooLargeError)) throw err;
+    tutorWebTrace("proxy.rejected", { method: req.method, path, origin, reason: "body_too_large" });
+    sendTooLarge(res, MAX_PROXY_BODY_BYTES);
+    return;
   }
-  const body = Buffer.concat(chunks);
 
   const headers = new Headers();
   for (const [name, value] of Object.entries(req.headers)) {
     if (value === undefined || hopByHopHeader(name)) continue;
-    if (name.toLowerCase() === "host") continue;
+    const lower = name.toLowerCase();
+    // The client's own X-Forwarded-For is never passed on; the trusted client IP is set below.
+    if (lower === "host" || lower === "x-forwarded-for") continue;
     if (Array.isArray(value)) {
       for (const item of value) headers.append(name, item);
     } else {
@@ -154,13 +212,19 @@ export async function handleApiProxy(req, res, { upstreamBase, timeoutMs }) {
  * @param {import("node:http").ServerResponse} res
  */
 export async function handleClientReport(req, res) {
-  const chunks = [];
-  for await (const chunk of req) {
-    chunks.push(chunk);
+  let raw;
+  try {
+    raw = await readLimitedBody(req, MAX_CLIENT_REPORT_BYTES);
+  } catch (err) {
+    if (!(err instanceof BodyTooLargeError)) throw err;
+    sendTooLarge(res, MAX_CLIENT_REPORT_BYTES);
+    return;
   }
   let data = null;
   try {
-    data = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+    data = JSON.parse(raw.toString("utf8") || "{}");
+    // `null`, numbers, and arrays parse fine but are not reports; `data.kind` on null would throw.
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new TypeError("not an object");
   } catch {
     res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
     res.end(JSON.stringify({ ok: false }));
