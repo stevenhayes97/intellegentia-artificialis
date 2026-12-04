@@ -1258,7 +1258,7 @@ re!(NO_IMPERATIVE, r"^(?:fido|[A-Za-z0-9_]*soleo)$");
 
 const DEPONENT_NOTE: &str = "Deponent verbs are passive in form but active in meaning: hortor means “I encourage”.";
 const SEMI_DEPONENT_NOTE: &str = "Semi-deponent: the present system is active, but the perfect system is formed like a deponent (participle + sum) with an active meaning.";
-const PASSIVE_NOTE: &str = "Intransitive verbs use the passive only impersonally, in the third person singular (e.g. ventum est, “they came”).";
+const INTRANSITIVE_NOTE: &str = "Intransitive verbs use the passive only impersonally, in the third person singular (e.g. ventum est, “they came”).";
 
 struct Block {
     group: &'static str,
@@ -1450,8 +1450,8 @@ fn conjugate(lemma: &str, stem: &str, pattern: VerbPattern, principal: &Principa
         Some(DEPONENT_NOTE)
     } else if semi {
         Some(SEMI_DEPONENT_NOTE)
-    } else if passive {
-        Some(PASSIVE_NOTE)
+    } else if voice == Voice::Intransitive {
+        Some(INTRANSITIVE_NOTE)
     } else {
         None
     };
@@ -1726,6 +1726,15 @@ mod tests {
         let stems = principal_stems(&header, VerbPattern::Third, "duc", false);
         assert_eq!(stems.perfect.as_deref(), Some("dux"));
         assert_eq!(stems.supine.as_deref(), Some("duct"));
+    }
+
+    #[test]
+    fn impersonal_passive_note_is_for_intransitive_verbs_only() {
+        let intransitive = parse_verb_header(Some("bālo, āvi, ātum, 1, v. n."), "balo");
+        let note = conjugation_table(intransitive.as_ref()).unwrap().note;
+        assert_eq!(note.as_deref(), Some(INTRANSITIVE_NOTE));
+        let transitive = parse_verb_header(Some("dūco, xi, ctum, 3, v. a."), "duco");
+        assert_eq!(conjugation_table(transitive.as_ref()).unwrap().note, None);
     }
 
     #[test]
