@@ -1,9 +1,12 @@
-//! The part of `word.ts` the paradigm endpoint needs: an entry's class, principal parts, gloss and
-//! finished (marked, letterform-formatted, locative-extended) table.
+//! Port of `word.ts`: the word page (`/api/words/:key`) and the entry class, principal parts and
+//! finished (marked, letterform-formatted, locative-extended) table that `/api/paradigm` also uses.
 
 use rusqlite::{OptionalExtension, Row};
+use serde::Serialize;
 
+use super::adjective_degrees::{DegreeEntry, adjective_degree_tables};
 use super::db::with_db;
+use super::degree_attestation::is_attested_degree_form;
 use super::irregular_nouns::irregular_noun_table;
 use super::irregular_verbs::{IrregularVerb, irregular_verb};
 use super::latin::{Letterform, display_headword, format_latin, ij_key_variants, normalize_search};
@@ -15,8 +18,89 @@ use super::paradigm::{
     declension_table, parse_verb_header, table_class,
 };
 use super::paradigm_lookup::paradigm_table_from_entry;
-use super::pronouns::{PronounParadigm, pronoun_paradigm};
+use super::part_of_speech::part_of_speech_label;
+use super::pronouns::{PronounPart, pronoun_paradigm};
+use super::proper_name::{ProperNameKind, proper_name_kind};
+use super::verb_government::{VerbGovernment, curated_verb_government, lewis_short_verb_government};
 use crate::js;
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct SenseNode {
+    pub path: String,
+    pub text: String,
+    pub children: Vec<SenseNode>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PronunciationGuide {
+    pub headword: String,
+    pub syllables: String,
+    pub syllable_count: i64,
+    pub stress_syllable: Option<i64>,
+    pub ipa: String,
+    pub simplified: String,
+    pub stress_certain: bool,
+    /// "title_orthography", "main_notes" or "entry_key".
+    pub source: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WordSummary {
+    pub key: String,
+    pub headword: String,
+    pub principal: Option<String>,
+    /// Genitive principal part split for display (noun stem bold, case ending plain).
+    pub principal_highlight: Option<NounPrincipalHighlight>,
+    pub part_of_speech: Option<&'static str>,
+    pub class: WordClass,
+    pub gender: Option<String>,
+    pub declension: Option<i64>,
+    pub conjugation: Option<i64>,
+    pub gloss: Option<String>,
+    pub proper_name_kind: Option<ProperNameKind>,
+}
+
+/// Attested comparative and superlative tables for an adjective; each is None when the dictionary shows none.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Degrees {
+    pub comparative: Option<ParadigmTable>,
+    pub superlative: Option<ParadigmTable>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CustomDefinition {
+    pub rank: i64,
+    pub text: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CustomSentence {
+    pub latin: String,
+    pub english: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WordDetail {
+    pub ok: bool,
+    pub word: WordSummary,
+    pub pronunciation: Option<PronunciationGuide>,
+    pub table: Option<ParadigmTable>,
+    pub degrees: Option<Degrees>,
+    /// Cases the verb takes (e.g. pareo + dative); None for non-verbs and unknown verbs.
+    pub government: Option<VerbGovernment>,
+    pub custom_definition: Vec<CustomDefinition>,
+    pub custom_sentence: Option<CustomSentence>,
+    pub lewis_short: Vec<SenseNode>,
+}
+
+/// The word summary and shipped table only: what `/api/paradigm` reads from the word page.
+pub struct WordTable {
+    pub word: WordSummary,
+    pub table: Option<ParadigmTable>,
+}
 
 #[derive(Clone, Debug)]
 pub struct EntryRow {
@@ -46,27 +130,10 @@ impl EntryRow {
 const ENTRY_COLUMNS: &str =
     "entry_key, part_of_speech, title_orthography, title_genitive, declension, gender, main_notes";
 
-pub struct WordSummary {
-    pub key: String,
-    pub headword: String,
-    pub principal: Option<String>,
-    /// Genitive principal part split for display (noun stem bold, case ending plain).
-    pub principal_highlight: Option<NounPrincipalHighlight>,
-    pub class: WordClass,
-    pub gender: Option<String>,
-    pub declension: Option<i64>,
-    pub conjugation: Option<i64>,
-    pub gloss: Option<String>,
-}
-
-pub struct WordDetail {
-    pub word: WordSummary,
-    pub table: Option<ParadigmTable>,
-}
-
 struct EntryParadigm {
     class_name: WordClass,
     irregular: Option<IrregularVerb>,
+    pronoun_part: Option<PronounPart>,
     orthography: Option<String>,
     genitive: Option<String>,
     header: Option<VerbHeader>,
@@ -84,7 +151,7 @@ fn entry_paradigm(entry: &EntryRow) -> EntryParadigm {
     let listed_class = table_class(entry.part_of_speech.as_deref(), entry.main_notes.as_deref(), key);
     // Irregular verbs are named by entry key; the converter filed some under another label (possum: "P. a.").
     let irregular = irregular_verb(key, listed_class == WordClass::Verb);
-    let pronoun: Option<PronounParadigm> = if irregular.is_some() {
+    let pronoun = if irregular.is_some() {
         None
     } else {
         pronoun_paradigm(
@@ -94,6 +161,7 @@ fn entry_paradigm(entry: &EntryRow) -> EntryParadigm {
             entry.main_notes.as_deref(),
         )
     };
+    let pronoun_part = pronoun.as_ref().map(|p| p.part_of_speech);
     // Pronouns and numerals are not nouns, verbs or adjectives, whatever label the dictionary gave them.
     let class_name = if irregular.is_some() {
         WordClass::Verb
@@ -128,14 +196,13 @@ fn entry_paradigm(entry: &EntryRow) -> EntryParadigm {
     if table.is_none() && class_name == WordClass::Noun {
         table = paradigm_table_from_entry(entry);
     }
-    EntryParadigm { class_name, irregular, orthography, genitive, header, curated, table }
+    EntryParadigm { class_name, irregular, pronoun_part, orthography, genitive, header, curated, table }
 }
 
-pub fn load_word(raw_key: &str, letterform: Letterform) -> Option<WordDetail> {
-    let entry = find_entry(js::trim(raw_key))?;
+/// Everything on the word page that comes from the entry row alone, plus the gloss.
+fn word_table(entry: &EntryRow, paradigm: EntryParadigm, gloss: Option<String>, letterform: Letterform) -> WordTable {
     let key = entry.entry_key.as_str();
-    let EntryParadigm { class_name, irregular, orthography, genitive, header, curated, table } = entry_paradigm(&entry);
-    let gloss = definition_rank_one(key);
+    let EntryParadigm { class_name, irregular, pronoun_part, orthography, genitive, header, curated, table } = paradigm;
     let gender = blank_to_null(entry.gender.as_deref());
 
     let noun_principal = match (&orthography, &genitive) {
@@ -182,19 +249,147 @@ pub fn load_word(raw_key: &str, letterform: Letterform) -> Option<WordDetail> {
     // Added after macron marking so the locative reuses the marked genitive, dative or ablative cell.
     let shipped = if class_name == WordClass::Noun { with_locative(formatted, key) } else { formatted };
 
-    Some(WordDetail {
+    let part_of_speech = if irregular.is_some() {
+        Some("verb")
+    } else if let Some(part) = pronoun_part {
+        Some(part.label())
+    } else if class_name == WordClass::Verb {
+        Some("verb")
+    } else {
+        part_of_speech_label(key, entry.part_of_speech.as_deref(), entry.main_notes.as_deref()).map(|p| p.as_str())
+    };
+
+    WordTable {
         word: WordSummary {
             key: entry.entry_key.clone(),
             headword: display_headword(key, orthography.as_deref(), letterform),
             principal,
             principal_highlight,
+            part_of_speech,
             class: class_name,
             gender,
             declension: entry.declension,
             conjugation: header.map(|h| h.conjugation),
             gloss,
+            proper_name_kind: proper_name_kind(key, class_name),
         },
         table: shipped,
+    }
+}
+
+/// The word summary and table for `/api/paradigm`, without the senses, pronunciation,
+/// government and degree tables that only the word page shows.
+pub fn load_word_table(raw_key: &str, letterform: Letterform) -> Option<WordTable> {
+    let entry = find_entry(js::trim(raw_key))?;
+    let paradigm = entry_paradigm(&entry);
+    let gloss = definition_rank_one(&entry.entry_key);
+    Some(word_table(&entry, paradigm, gloss, letterform))
+}
+
+pub fn load_word(raw_key: &str, letterform: Letterform) -> Option<WordDetail> {
+    let entry = find_entry(js::trim(raw_key))?;
+    let key = entry.entry_key.as_str();
+    let paradigm = entry_paradigm(&entry);
+    let class_name = paradigm.class_name;
+    let orthography = paradigm.orthography.clone();
+    let definitions = definitions(key);
+    let gloss = definitions.iter().find(|item| item.rank == 1).map(|item| item.text.clone());
+    let sense_rows = senses(key);
+    let government = curated_verb_government(key, letterform).or_else(|| {
+        if class_name == WordClass::Verb {
+            lewis_short_verb_government(sense_rows.iter().map(|row| row.sense_text.as_deref()))
+        } else {
+            None
+        }
+    });
+    let WordTable { word, table } = word_table(&entry, paradigm, gloss, letterform);
+
+    Some(WordDetail {
+        ok: true,
+        word,
+        pronunciation: load_pronunciation(key, letterform),
+        table,
+        degrees: adjective_degrees(&entry, class_name, orthography.as_deref(), letterform),
+        government,
+        custom_definition: definitions,
+        custom_sentence: sentence(key).map(|(latin, english)| CustomSentence { latin: format_latin(&latin, letterform), english }),
+        lewis_short: sense_tree(sense_rows),
+    })
+}
+
+fn adjective_degrees(
+    entry: &EntryRow,
+    class_name: WordClass,
+    orthography: Option<&str>,
+    letterform: Letterform,
+) -> Option<Degrees> {
+    if class_name != WordClass::Adjective {
+        return None;
+    }
+    let degrees = adjective_degree_tables(
+        &DegreeEntry {
+            declension: entry.declension,
+            orthography,
+            main_notes: entry.main_notes.as_deref(),
+            key: &entry.entry_key,
+        },
+        is_attested_degree_form,
+    )?;
+    Some(Degrees {
+        comparative: degrees.comparative.map(|table| format_paradigm_table(table, letterform)),
+        superlative: degrees.superlative.map(|table| format_paradigm_table(table, letterform)),
+    })
+}
+
+fn load_pronunciation(entry_key: &str, letterform: Letterform) -> Option<PronunciationGuide> {
+    let row = with_db(|db| {
+        db.prepare_cached(
+            "SELECT headword, syllables, syllable_count, stress_syllable, academic, simplified, stress_certain, source \
+             FROM pronunciations WHERE entry_key = ?",
+        )
+        .and_then(|mut s| {
+            s.query_row([entry_key], |row| {
+                Ok(PronunciationGuide {
+                    headword: row.get(0)?,
+                    syllables: row.get(1)?,
+                    syllable_count: row.get(2)?,
+                    stress_syllable: row.get(3)?,
+                    ipa: row.get(4)?,
+                    simplified: row.get(5)?,
+                    stress_certain: row.get::<_, i64>(6)? == 1,
+                    source: row.get(7)?,
+                })
+            })
+            .optional()
+        })
+        .expect("pronunciation query")
+    })?;
+    if !matches!(row.source.as_str(), "title_orthography" | "main_notes" | "entry_key") {
+        return None;
+    }
+    Some(PronunciationGuide {
+        headword: format_latin(&row.headword, letterform),
+        syllables: format_latin(&row.syllables, letterform),
+        ..row
+    })
+}
+
+fn definitions(key: &str) -> Vec<CustomDefinition> {
+    with_db(|db| {
+        db.prepare_cached("SELECT rank, definition FROM curated_definitions WHERE entry_key = ? ORDER BY rank")
+            .and_then(|mut s| {
+                s.query_map([key], |row| Ok(CustomDefinition { rank: row.get(0)?, text: row.get(1)? }))?
+                    .collect::<rusqlite::Result<Vec<_>>>()
+            })
+            .expect("definitions query")
+    })
+}
+
+fn sentence(key: &str) -> Option<(String, String)> {
+    with_db(|db| {
+        db.prepare_cached("SELECT latin, english FROM curated_sentences WHERE entry_key = ?")
+            .and_then(|mut s| s.query_row([key], |row| Ok((row.get(0)?, row.get(1)?))).optional())
+            .expect("sentence query")
     })
 }
 
@@ -234,4 +429,61 @@ fn find_entry(key: &str) -> Option<EntryRow> {
         return None;
     }
     entry_by_key(&folded[0])
+}
+
+struct SenseRow {
+    sense_id: i64,
+    parent_sense_id: Option<i64>,
+    path: String,
+    sense_text: Option<String>,
+}
+
+fn senses(key: &str) -> Vec<SenseRow> {
+    with_db(|db| {
+        db.prepare_cached(
+            "SELECT sense_id, parent_sense_id, path, sense_text FROM senses WHERE entry_key = ? ORDER BY sort_key",
+        )
+        .and_then(|mut s| {
+            s.query_map([key], |row| {
+                Ok(SenseRow { sense_id: row.get(0)?, parent_sense_id: row.get(1)?, path: row.get(2)?, sense_text: row.get(3)? })
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()
+        })
+        .expect("senses query")
+    })
+}
+
+/// Nests senses under their parents (in row order); a sense whose parent is missing is a root.
+/// Senses with blank text are dropped and their children moved up in their place.
+fn sense_tree(rows: Vec<SenseRow>) -> Vec<SenseNode> {
+    // sense_id is the table's primary key, so each id is one row.
+    let index: std::collections::HashMap<i64, usize> =
+        rows.iter().enumerate().map(|(at, row)| (row.sense_id, at)).collect();
+    let mut children: Vec<Vec<usize>> = vec![Vec::new(); rows.len()];
+    let mut roots: Vec<usize> = Vec::new();
+    for (node, row) in rows.iter().enumerate() {
+        match row.parent_sense_id.and_then(|parent| index.get(&parent)) {
+            Some(&parent) => children[parent].push(node),
+            None => roots.push(node),
+        }
+    }
+
+    fn prune(nodes: &[usize], data: &[SenseRow], children: &[Vec<usize>], depth: usize) -> Vec<SenseNode> {
+        let mut kept = Vec::new();
+        // A parent cycle in the data would recurse forever in TypeScript too; stop instead.
+        if depth > 64 {
+            return kept;
+        }
+        for &node in nodes {
+            let below = prune(&children[node], data, children, depth + 1);
+            let text = data[node].sense_text.clone().unwrap_or_default();
+            if js::trim(&text).is_empty() {
+                kept.extend(below);
+                continue;
+            }
+            kept.push(SenseNode { path: data[node].path.clone(), text, children: below });
+        }
+        kept
+    }
+    prune(&roots, &rows, &children, 0)
 }

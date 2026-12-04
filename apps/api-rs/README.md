@@ -1,8 +1,9 @@
 # api-rs
 
-A Rust port of two endpoints from `apps/api`, as a first step in deciding whether to move the API to Rust:
+A Rust port of three endpoints from `apps/api`, as a first step in deciding whether to move the API to Rust:
 
 - `GET /api/paradigm?q=&kind=noun|verb&letterform=i|j`: the declension or conjugation table for a headword
+- `GET /api/words/:key?letterform=i|j`: the word page (summary, pronunciation, tables, adjective degrees, verb government, curated definitions and sentence, Lewis & Short senses)
 - `GET /api/word-of-the-day?letterform=i|j`
 - `GET /health`
 
@@ -27,7 +28,7 @@ cargo test
 
 ## Checking it against the TypeScript API
 
-`golden/dump.ts` records what the TypeScript code returns for every headword in the dictionary (as a noun and as a verb, a tenth of them in both letterforms), a list of typed-query edge cases, the whole word-of-the-day pool and two years of word-of-the-day dates. The `golden` binary recomputes each answer in Rust and prints any that differ:
+`golden/dump.ts` records what the TypeScript code returns for every headword in the dictionary (as a noun and as a verb, a tenth of them in both letterforms), the word page for every entry key (a tenth in both letterforms), lists of typed-query and raw-key edge cases, the whole word-of-the-day pool and two years of word-of-the-day dates. The `golden` binary recomputes each answer in Rust and prints any that differ:
 
 ```sh
 npm ci                                                         # from the repository root
@@ -36,3 +37,11 @@ cargo run --release --bin golden -- /tmp/ts.jsonl > /tmp/diff.jsonl
 ```
 
 It exits with status 1 if any line differs.
+
+`--only=word` (or `paradigm`, `daily`, comma-separated) limits the dump to some record types. The word pages alone take about ten seconds across eight shards:
+
+```sh
+for k in 0 1 2 3 4 5 6 7; do npx tsx apps/api-rs/golden/dump.ts --only=word --shard=$k/8 > /tmp/word.$k.jsonl & done; wait
+cat /tmp/word.*.jsonl > /tmp/word.jsonl
+cargo run --release --bin golden -- /tmp/word.jsonl
+```

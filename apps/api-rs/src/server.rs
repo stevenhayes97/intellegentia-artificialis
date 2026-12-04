@@ -1,4 +1,4 @@
-//! HTTP layer: `/health`, `/api/paradigm` and `/api/word-of-the-day`, with the TypeScript API's
+//! HTTP layer: `/health`, `/api/paradigm`, `/api/words/:key` and `/api/word-of-the-day`, with the TypeScript API's
 //! CORS rule (WEB_ORIGIN) and its 100 requests a minute per client.
 
 use std::collections::HashMap;
@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use axum::Router;
-use axum::extract::{ConnectInfo, Query, Request, State};
+use axum::extract::{ConnectInfo, Path, Query, Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Json, Response};
@@ -18,12 +18,14 @@ use tower_http::cors::{AllowOrigin, CorsLayer};
 use crate::dictionary::daily::word_of_the_day;
 use crate::dictionary::latin::{Letterform, letterform_from_query};
 use crate::dictionary::paradigm_lookup::{Prefer, lookup_paradigm};
+use crate::dictionary::word::load_word;
 
 pub fn app() -> Router {
     let limiter = RateLimiter::new(100, Duration::from_secs(60));
     Router::new()
         .route("/health", get(health))
         .route("/api/paradigm", get(paradigm))
+        .route("/api/words/{key}", get(word))
         .route("/api/word-of-the-day", get(daily_noun))
         .layer(middleware::from_fn_with_state(limiter, rate_limit))
         .layer(cors(std::env::var("WEB_ORIGIN").ok().as_deref()))
@@ -51,11 +53,24 @@ async fn paradigm(Query(query): Query<Vec<(String, String)>>) -> Response {
         .expect("paradigm lookup");
     match hit {
         Some(hit) => Json(hit).into_response(),
-        None => (
-            StatusCode::NOT_FOUND,
-            Json(json!({ "ok": false, "error": { "code": "not_found", "message": "No entry for that word." } })),
-        )
-            .into_response(),
+        None => not_found(),
+    }
+}
+
+fn not_found() -> Response {
+    (
+        StatusCode::NOT_FOUND,
+        Json(json!({ "ok": false, "error": { "code": "not_found", "message": "No entry for that word." } })),
+    )
+        .into_response()
+}
+
+async fn word(Path(key): Path<String>, Query(query): Query<Vec<(String, String)>>) -> Response {
+    let letterform = letterform(&query);
+    let detail = tokio::task::spawn_blocking(move || load_word(&key, letterform)).await.expect("word lookup");
+    match detail {
+        Some(detail) => Json(detail).into_response(),
+        None => not_found(),
     }
 }
 

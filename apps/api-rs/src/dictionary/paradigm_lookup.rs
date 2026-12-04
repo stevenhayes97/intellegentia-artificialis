@@ -12,7 +12,7 @@ use super::key_index;
 use super::latin::{Letterform, fold_latin, ij_key_variants, lemma_from_key, normalize_search};
 use super::noun_stems::{ThirdDeclensionStem, plurale_tantum, third_declension_stem, vocative_in_i};
 use super::paradigm::{CASES, ParadigmTable, WordClass, classify_part, decline, row};
-use super::word::{EntryRow, WordDetail, load_word};
+use super::word::{EntryRow, WordTable, load_word_table};
 use crate::js;
 
 #[derive(Serialize)]
@@ -121,10 +121,10 @@ pub fn lookup_paradigm(raw: &str, prefer: Prefer, letterform: Letterform) -> Opt
         return None;
     }
 
-    let mut ranked: Vec<(Candidate, WordDetail, Option<ParadigmTable>, i64)> = rows
+    let mut ranked: Vec<(Candidate, WordTable, Option<ParadigmTable>, i64)> = rows
         .into_iter()
         .filter_map(|candidate| {
-            let detail = load_word(&candidate.row.entry_key, letterform)?;
+            let detail = load_word_table(&candidate.row.entry_key, letterform)?;
             let table = detail.table.clone().or_else(|| extra_table(&candidate.row));
             let score = rank(&candidate, table.as_ref(), prefer);
             Some((candidate, detail, table, score))

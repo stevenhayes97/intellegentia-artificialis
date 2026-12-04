@@ -12,6 +12,7 @@ use std::sync::atomic::Ordering;
 use api_rs::dictionary::daily::{noun_pool, word_of_the_day};
 use api_rs::dictionary::latin::{Letterform, letterform_from_query};
 use api_rs::dictionary::paradigm_lookup::{Prefer, lookup_paradigm};
+use api_rs::dictionary::word::load_word;
 use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
 
@@ -26,6 +27,7 @@ fn recompute(record: &Value) -> Value {
             let hit = lookup_paradigm(record["q"].as_str().unwrap_or(""), prefer, letterform(record));
             serde_json::to_value(hit).unwrap()
         }
+        Some("word") => serde_json::to_value(load_word(record["key"].as_str().unwrap_or(""), letterform(record))).unwrap(),
         Some("pool") => serde_json::to_value(noun_pool(letterform(record))).unwrap(),
         Some("daily") => {
             let at = DateTime::<Utc>::from_timestamp_millis(record["at"].as_i64().unwrap()).unwrap();

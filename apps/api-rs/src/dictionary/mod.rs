@@ -1,8 +1,10 @@
-//! Rust port of the dictionary modules behind `/api/paradigm` and `/api/word-of-the-day`.
+//! Rust port of the dictionary modules behind `/api/paradigm`, `/api/words/:key` and `/api/word-of-the-day`.
 //! Each file mirrors the TypeScript module of the same name in `apps/api/src/dictionary`.
 
+pub mod adjective_degrees;
 pub mod daily;
 pub mod db;
+pub mod degree_attestation;
 pub mod irregular_nouns;
 pub mod irregular_verbs;
 pub mod key_index;
@@ -13,5 +15,8 @@ pub mod noun_principal;
 pub mod noun_stems;
 pub mod paradigm;
 pub mod paradigm_lookup;
+pub mod part_of_speech;
 pub mod pronouns;
+pub mod proper_name;
+pub mod verb_government;
 pub mod word;
