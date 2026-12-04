@@ -1224,7 +1224,7 @@ function conjugate(
       ? DEPONENT_NOTE
       : semi
         ? SEMI_DEPONENT_NOTE
-        : passive
+        : voice === "intransitive"
           ? "Intransitive verbs use the passive only impersonally, in the third person singular (e.g. ventum est, “they came”)."
           : undefined,
   };
