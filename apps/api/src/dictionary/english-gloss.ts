@@ -123,6 +123,10 @@ export function isEnglishStopword(phrase: string): boolean {
   return ENGLISH_STOPWORDS.has(normalized);
 }
 
+function endsWithDoubledLetter(word: string): boolean {
+  return word.length >= 2 && word[word.length - 1] === word[word.length - 2];
+}
+
 /** Simple learner English variants (stem) with guards for very short tokens. */
 export function englishQueryVariants(raw: string): string[] {
   const phrase = normalizeEnglishPhrase(raw);
@@ -133,7 +137,8 @@ export function englishQueryVariants(raw: string): string[] {
 
   if (phrase.length >= 5 && phrase.endsWith("ing") && phrase.length > 5) {
     const stem = phrase.slice(0, -3);
-    if (stem.endsWith(stem.slice(-1))) variants.add(stem.slice(0, -1));
+    // A doubled final consonant is undone: running → run (and runn), but singing → sing only.
+    if (endsWithDoubledLetter(stem)) variants.add(stem.slice(0, -1));
     variants.add(stem);
   }
   if (phrase.length >= 4 && phrase.endsWith("ied")) {
@@ -142,7 +147,8 @@ export function englishQueryVariants(raw: string): string[] {
   if (phrase.length >= 4 && phrase.endsWith("ed")) {
     const base = phrase.slice(0, -2);
     variants.add(base);
-    if (base.endsWith(base.slice(-1)) && base.length >= 4) variants.add(base.slice(0, -1));
+    // stopped → stop (and stopp), but walked → walk only.
+    if (base.length >= 4 && endsWithDoubledLetter(base)) variants.add(base.slice(0, -1));
   }
   if (phrase.length >= 4 && phrase.endsWith("es")) {
     variants.add(phrase.slice(0, -2));

@@ -17,6 +17,15 @@ describe("englishQueryVariants", () => {
     assert.ok(englishQueryVariants("picks").includes("pick"));
     assert.ok(englishQueryVariants("gardens").includes("garden"));
   });
+
+  it("drops a letter only from a doubled final consonant", () => {
+    assert.ok(englishQueryVariants("running").includes("run"));
+    assert.ok(englishQueryVariants("stopped").includes("stop"));
+    assert.ok(englishQueryVariants("singing").includes("sing"));
+    assert.ok(!englishQueryVariants("singing").includes("sin"));
+    assert.ok(englishQueryVariants("walked").includes("walk"));
+    assert.ok(!englishQueryVariants("walked").includes("wal"));
+  });
 });
 
 describe("isEnglishStopword", () => {
