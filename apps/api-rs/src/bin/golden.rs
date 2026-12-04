@@ -13,6 +13,7 @@ use api_rs::dictionary::daily::{noun_pool, word_of_the_day};
 use api_rs::dictionary::latin::{Letterform, letterform_from_query};
 use api_rs::dictionary::paradigm_lookup::{Prefer, lookup_paradigm};
 use api_rs::dictionary::word::load_word;
+use api_rs::server::{WordList, word_list};
 use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
 
@@ -28,6 +29,18 @@ fn recompute(record: &Value) -> Value {
             serde_json::to_value(hit).unwrap()
         }
         Some("word") => serde_json::to_value(load_word(record["key"].as_str().unwrap_or(""), letterform(record))).unwrap(),
+        Some("list") => {
+            let list = if record["list"] == "search" { WordList::Search } else { WordList::Suggest };
+            let pos: Option<Vec<&str>> = record["pos"].as_array().map(|values| values.iter().filter_map(Value::as_str).collect());
+            let result = word_list(
+                list,
+                record["q"].as_str().unwrap_or(""),
+                record["mode"].as_str(),
+                pos.as_deref().unwrap_or(&[]),
+                letterform(record),
+            );
+            serde_json::to_value(result).unwrap()
+        }
         Some("pool") => serde_json::to_value(noun_pool(letterform(record))).unwrap(),
         Some("daily") => {
             let at = DateTime::<Utc>::from_timestamp_millis(record["at"].as_i64().unwrap()).unwrap();

@@ -1,4 +1,5 @@
-//! HTTP layer: `/health`, `/api/paradigm`, `/api/words/:key` and `/api/word-of-the-day`, with the TypeScript API's
+//! HTTP layer: `/health`, `/api/paradigm`, `/api/words`, `/api/words/:key`, `/api/search` and
+//! `/api/word-of-the-day`, with the TypeScript API's
 //! CORS rule (WEB_ORIGIN) and its 100 requests a minute per client.
 
 use std::collections::HashMap;
@@ -18,6 +19,9 @@ use tower_http::cors::{AllowOrigin, CorsLayer};
 use crate::dictionary::daily::word_of_the_day;
 use crate::dictionary::latin::{Letterform, letterform_from_query};
 use crate::dictionary::paradigm_lookup::{Prefer, lookup_paradigm};
+use crate::dictionary::part_of_speech::parse_part_of_speech_filters;
+use crate::dictionary::search::{SearchFormsOptions, parse_search_mode, search_forms, suggest_with_forms};
+use crate::dictionary::suggest::{SearchMode, SuggestionList};
 use crate::dictionary::word::load_word;
 
 pub fn app() -> Router {
@@ -25,7 +29,9 @@ pub fn app() -> Router {
     Router::new()
         .route("/health", get(health))
         .route("/api/paradigm", get(paradigm))
+        .route("/api/words", get(suggest))
         .route("/api/words/{key}", get(word))
+        .route("/api/search", get(search))
         .route("/api/word-of-the-day", get(daily_noun))
         .layer(middleware::from_fn_with_state(limiter, rate_limit))
         .layer(cors(std::env::var("WEB_ORIGIN").ok().as_deref()))
@@ -72,6 +78,53 @@ async fn word(Path(key): Path<String>, Query(query): Query<Vec<(String, String)>
         Some(detail) => Json(detail).into_response(),
         None => not_found(),
     }
+}
+
+/// Which word list a request asks for (`endpoints/suggest.ts` and `endpoints/search.ts`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WordList {
+    Suggest,
+    Search,
+}
+
+/// `q` (first value), `mode`, every `pos` value (read only in english and latin modes) and the
+/// letterform, as the two TypeScript endpoints read them.
+pub fn word_list(list: WordList, q: &str, mode: Option<&str>, pos: &[&str], letterform: Letterform) -> SuggestionList {
+    let mode = parse_search_mode(mode);
+    let filters = match mode {
+        Some(SearchMode::English | SearchMode::Latin) => parse_part_of_speech_filters(pos),
+        _ => None,
+    };
+    let options = SearchFormsOptions {
+        letterform,
+        mode: mode.unwrap_or(SearchMode::Dictionary),
+        context_latin: None,
+        parts_of_speech: filters.as_deref(),
+    };
+    match list {
+        WordList::Suggest => suggest_with_forms(q, &options),
+        WordList::Search => search_forms(q, &options),
+    }
+}
+
+async fn word_list_response(list: WordList, query: Vec<(String, String)>) -> Response {
+    let letterform = letterform(&query);
+    let list = tokio::task::spawn_blocking(move || {
+        let q = first(&query, "q").unwrap_or("");
+        let pos: Vec<&str> = query.iter().filter(|(key, _)| key == "pos").map(|(_, value)| value.as_str()).collect();
+        word_list(list, q, first(&query, "mode"), &pos, letterform)
+    })
+    .await
+    .expect("word list");
+    Json(list).into_response()
+}
+
+async fn suggest(Query(query): Query<Vec<(String, String)>>) -> Response {
+    word_list_response(WordList::Suggest, query).await
+}
+
+async fn search(Query(query): Query<Vec<(String, String)>>) -> Response {
+    word_list_response(WordList::Search, query).await
 }
 
 async fn daily_noun(Query(query): Query<Vec<(String, String)>>) -> Response {

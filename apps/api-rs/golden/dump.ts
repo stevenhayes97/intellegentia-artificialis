@@ -1,5 +1,6 @@
 /**
- * Writes the TypeScript API's answers for /api/paradigm, /api/words/:key and /api/word-of-the-day as JSON lines,
+ * Writes the TypeScript API's answers for /api/paradigm, /api/words, /api/words/:key, /api/search and
+ * /api/word-of-the-day as JSON lines,
  * so the Rust port can be compared with them. The Rust `golden` binary reads this file,
  * recomputes every answer and prints the lines that differ.
  *
@@ -8,12 +9,16 @@
  * Options, for splitting the run across processes:
  *   --shard=K/N   only headwords whose index modulo N is K (edge cases, pool and dates go to shard 0)
  *   --after=LEMMA only headwords sorted after LEMMA, to resume an interrupted run
- *   --only=A,B    only these record types: paradigm, word, daily (the pool and the dates)
+ *   --only=A,B    only these record types: paradigm, word, list (/api/words and /api/search), daily
+ *                 (the pool and the dates)
  */
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { lookupParadigm } from "../../api/src/dictionary/paradigm-lookup.ts";
 import { loadWord } from "../../api/src/dictionary/word.ts";
+import { searchForms, suggestWithForms } from "../../api/src/dictionary/search.ts";
+import { parsePartOfSpeechFilters } from "../../api/src/dictionary/part-of-speech.ts";
+import { parseSearchMode } from "../../api/src/endpoints/search-mode.ts";
 import { nounPool, wordOfTheDay } from "../../api/src/dictionary/daily.ts";
 import { lemmaFromKey, type LatinLetterform } from "../../api/src/dictionary/latin.ts";
 
@@ -74,6 +79,74 @@ keys.forEach((key, index) => {
   if (!wanted("word") || index % shards !== shard || (after !== undefined && key <= after)) return;
   const forms: LatinLetterform[] = index % 10 === 0 ? ["i", "j"] : ["i"];
   for (const letterform of forms) out({ t: "word", key, letterform, r: loadWord(key, letterform) });
+});
+
+/** `/api/words` and `/api/search` as their endpoints call them (mode parsed, pos read only in english and latin modes). */
+type WordList = "suggest" | "search";
+const wordList = (list: WordList, q: string, mode: string | undefined, pos: string[] | undefined, letterform: LatinLetterform) => {
+  const parsed = parseSearchMode(mode);
+  const options = {
+    letterform,
+    mode: parsed,
+    partsOfSpeech: parsed === "english" || parsed === "latin" ? parsePartOfSpeechFilters(pos) : undefined,
+  };
+  return list === "suggest" ? suggestWithForms(q, options) : searchForms(q, options);
+};
+const listRecord = (list: WordList, q: string, mode: string | undefined, pos: string[] | undefined, letterform: LatinLetterform) =>
+  out({ t: "list", list, q, mode, pos, letterform, r: wordList(list, q, mode, pos, letterform) });
+
+/** Typed text: padding, case, marks, I/J, LIKE and GLOB wildcards, stopwords, stems, phrases, scripts. */
+const LIST_EDGE = [
+  "", "   ", "a", "am", "amo", "amō", " AMO ", "Iulius", "julius", "æquor", "\uFEFFrosa", "pu\u00ADer", "cōn-sisto",
+  "%", "_", "a%", "a_o", "\\", "am*", "a?o", "[a]", "1", "a1", "rege", "vide", "dic", "fer", "es", "regis", "vidit",
+  "cepit", "agricolam", "the", " The ", "to", "running", "carried", "glasses", "girls", "young girl", "  YOUNG   girl ",
+  "to love", "love", "lov", "war", "wars", "warred", "warring", "go", "goes", "ἀγάπη", "😀", "naïve", "café", "x y z",
+];
+const LIST_MODES = [undefined, "dictionary", "latin", "english", "both", " ENGLISH ", "bogus"];
+const LIST_POS: Array<string[] | undefined> = [undefined, ["noun"], ["verb", "adjective"], ["other"], ["adverb,preposition", "bogus"], ["bogus"]];
+for (const q of first && wanted("list") ? LIST_EDGE : []) {
+  for (const list of ["suggest", "search"] as WordList[]) {
+    for (const mode of LIST_MODES) {
+      for (const pos of LIST_POS) listRecord(list, q, mode, pos, "i");
+    }
+    listRecord(list, q, undefined, undefined, "j");
+    listRecord(list, q, "english", undefined, "j");
+  }
+}
+
+// Queries from the dictionary itself, each through both endpoints: Latin (lemmas, their two- and
+// three-letter prefixes, words of the curated Latin sentences) in the default and latin modes,
+// English (definition words, sentence-translation words, two-word definition openings) in the
+// default and english modes. Every seventh carries a part-of-speech filter, every tenth uses J.
+const distinct = (values: Iterable<string>) => [...new Set(values)].filter(Boolean).sort();
+const every = <T,>(values: T[], step: number) => values.filter((_, index) => index % step === 0);
+const sentences = db.prepare("SELECT latin, english FROM curated_sentences").all() as Array<{ latin: string; english: string }>;
+const definitions = (db.prepare("SELECT definition FROM curated_definitions").all() as Array<{ definition: string }>).map(
+  (row) => row.definition,
+);
+const allLemmas = distinct(keys.map(lemmaFromKey));
+const latinQueries = distinct([
+  ...every(allLemmas, 25),
+  ...allLemmas.map((lemma) => lemma.slice(0, 2)),
+  ...every(distinct(allLemmas.map((lemma) => lemma.slice(0, 3))), 3),
+  ...every(distinct(sentences.flatMap((row) => row.latin.match(/\p{L}+/gu) ?? [])), 2),
+]);
+const englishQueries = distinct([
+  ...every(distinct(definitions.flatMap((text) => text.toLowerCase().match(/[a-z]+/g) ?? [])), 4),
+  ...every(distinct(sentences.flatMap((row) => row.english.match(/[A-Za-z]+/g) ?? [])), 3),
+  ...every(distinct(definitions.map((text) => text.toLowerCase().match(/^[a-z]+ [a-z]+/)?.[0] ?? "")), 20),
+]);
+const corpus: Array<[string, Array<string | undefined>]> = [
+  ...latinQueries.map((q): [string, Array<string | undefined>] => [q, [undefined, "latin"]]),
+  ...englishQueries.map((q): [string, Array<string | undefined>] => [q, [undefined, "english"]]),
+];
+corpus.forEach(([q, modes], index) => {
+  if (!wanted("list") || index % shards !== shard || after !== undefined) return;
+  const pos = index % 7 === 0 ? LIST_POS[1 + ((index / 7) % 4)] : undefined;
+  const letterform: LatinLetterform = index % 10 === 0 ? "j" : "i";
+  for (const list of ["suggest", "search"] as WordList[]) {
+    for (const mode of modes) listRecord(list, q, mode, pos, letterform);
+  }
 });
 
 for (const letterform of (shard === 0 && wanted("daily") ? ["i", "j"] : []) as LatinLetterform[]) {

@@ -199,6 +199,47 @@ fn entry_paradigm(entry: &EntryRow) -> EntryParadigm {
     EntryParadigm { class_name, irregular, pronoun_part, orthography, genitive, header, curated, table }
 }
 
+pub struct EntryTables {
+    pub key: String,
+    pub tables: Vec<ParadigmTable>,
+    /// The hand-written tables of sum, eo, fero, nolo, fio and their compounds.
+    pub irregular: bool,
+}
+
+/// Every entry with the unformatted tables its word page shows (paradigm, then adjective
+/// comparative and superlative), in table order. Used to build the inflected-form search index.
+pub fn all_entry_tables() -> Vec<EntryTables> {
+    // Read every row first: building a table can query the database itself.
+    let entries: Vec<EntryRow> = with_db(|db| {
+        db.prepare(&format!("SELECT {ENTRY_COLUMNS} FROM entries"))
+            .and_then(|mut s| s.query_map([], EntryRow::from_row)?.collect())
+            .expect("all entries query")
+    });
+    let mut found = Vec::new();
+    for entry in &entries {
+        let EntryParadigm { class_name, orthography, curated, irregular, table, .. } = entry_paradigm(entry);
+        let mut tables: Vec<ParadigmTable> = curated.or(table).into_iter().collect();
+        if class_name == WordClass::Adjective
+            && let Some(degrees) = adjective_degree_tables(
+                &DegreeEntry {
+                    declension: entry.declension,
+                    orthography: orthography.as_deref(),
+                    main_notes: entry.main_notes.as_deref(),
+                    key: &entry.entry_key,
+                },
+                is_attested_degree_form,
+            )
+        {
+            tables.extend(degrees.comparative);
+            tables.extend(degrees.superlative);
+        }
+        if !tables.is_empty() {
+            found.push(EntryTables { key: entry.entry_key.clone(), tables, irregular: irregular.is_some() });
+        }
+    }
+    found
+}
+
 /// Everything on the word page that comes from the entry row alone, plus the gloss.
 fn word_table(entry: &EntryRow, paradigm: EntryParadigm, gloss: Option<String>, letterform: Letterform) -> WordTable {
     let key = entry.entry_key.as_str();
