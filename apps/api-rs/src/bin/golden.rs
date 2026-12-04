@@ -13,7 +13,7 @@ use api_rs::dictionary::daily::{noun_pool, word_of_the_day};
 use api_rs::dictionary::latin::{Letterform, letterform_from_query};
 use api_rs::dictionary::paradigm_lookup::{Prefer, lookup_paradigm};
 use api_rs::dictionary::word::load_word;
-use api_rs::server::{WordList, word_list};
+use api_rs::server::{WordList, lookup_request, word_list};
 use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
 
@@ -41,6 +41,13 @@ fn recompute(record: &Value) -> Value {
             );
             serde_json::to_value(result).unwrap()
         }
+        Some("lookup") => serde_json::to_value(lookup_request(
+            record["q"].as_str().unwrap_or(""),
+            record["mode"].as_str(),
+            record["context"].as_str(),
+            letterform(record),
+        ))
+        .unwrap(),
         Some("pool") => serde_json::to_value(noun_pool(letterform(record))).unwrap(),
         Some("daily") => {
             let at = DateTime::<Utc>::from_timestamp_millis(record["at"].as_i64().unwrap()).unwrap();

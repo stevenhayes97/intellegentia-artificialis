@@ -1,6 +1,6 @@
 /**
- * Writes the TypeScript API's answers for /api/paradigm, /api/words, /api/words/:key, /api/search and
- * /api/word-of-the-day as JSON lines,
+ * Writes the TypeScript API's answers for /api/paradigm, /api/words, /api/words/:key, /api/search,
+ * /api/lookup and /api/word-of-the-day as JSON lines,
  * so the Rust port can be compared with them. The Rust `golden` binary reads this file,
  * recomputes every answer and prints the lines that differ.
  *
@@ -9,7 +9,7 @@
  * Options, for splitting the run across processes:
  *   --shard=K/N   only headwords whose index modulo N is K (edge cases, pool and dates go to shard 0)
  *   --after=LEMMA only headwords sorted after LEMMA, to resume an interrupted run
- *   --only=A,B    only these record types: paradigm, word, list (/api/words and /api/search), daily
+ *   --only=A,B    only these record types: paradigm, word, list (/api/words and /api/search), lookup, daily
  *                 (the pool and the dates)
  */
 import { DatabaseSync } from "node:sqlite";
@@ -19,6 +19,7 @@ import { loadWord } from "../../api/src/dictionary/word.ts";
 import { searchForms, suggestWithForms } from "../../api/src/dictionary/search.ts";
 import { parsePartOfSpeechFilters } from "../../api/src/dictionary/part-of-speech.ts";
 import { parseSearchMode } from "../../api/src/endpoints/search-mode.ts";
+import { lookupCurated } from "../../api/src/dictionary/curated-lookup.ts";
 import { nounPool, wordOfTheDay } from "../../api/src/dictionary/daily.ts";
 import { lemmaFromKey, type LatinLetterform } from "../../api/src/dictionary/latin.ts";
 
@@ -147,6 +148,35 @@ corpus.forEach(([q, modes], index) => {
   for (const list of ["suggest", "search"] as WordList[]) {
     for (const mode of modes) listRecord(list, q, mode, pos, letterform);
   }
+});
+
+/** `/api/lookup` as its endpoint calls it: mode parsed, context trimmed (blank is none). */
+const lookupRecord = (q: string, mode: string | undefined, context: string | undefined, letterform: LatinLetterform) => {
+  const trimmed = context?.trim();
+  const r = lookupCurated(q, { letterform, mode: parseSearchMode(mode), contextLatin: trimmed || undefined });
+  out({ t: "lookup", q, mode, context, letterform, r });
+};
+const LOOKUP_MODES = [undefined, "english", "latin", "dictionary"];
+const LOOKUP_CONTEXTS = [undefined, "", "   ", "Puella rosam amat.", "Milites duci parent; dux milites laudat."];
+for (const q of first && wanted("lookup") ? LIST_EDGE : []) {
+  for (const mode of LOOKUP_MODES) {
+    for (const context of LOOKUP_CONTEXTS) lookupRecord(q, mode, context, "i");
+  }
+  lookupRecord(q, "english", "Iulia Pompeio nupsit.", "j");
+}
+
+// The tutor's lookups: each English word of a curated sentence's translation with that sentence's
+// Latin as context (english mode and default mode), and each of its Latin words (default mode).
+// Every third sentence; every tenth record of those uses J.
+let lookupIndex = 0;
+sentences.forEach((sentence, index) => {
+  if (!wanted("lookup") || index % 3 !== 0 || (index / 3) % shards !== shard || after !== undefined) return;
+  const letterform: LatinLetterform = (index / 3) % 10 === 0 ? "j" : "i";
+  for (const word of new Set(sentence.english.match(/[A-Za-z]+/g) ?? [])) {
+    lookupRecord(word, "english", sentence.latin, letterform);
+    if (lookupIndex++ % 2 === 0) lookupRecord(word, undefined, sentence.latin, letterform);
+  }
+  for (const word of new Set(sentence.latin.match(/\p{L}+/gu) ?? [])) lookupRecord(word, undefined, sentence.latin, letterform);
 });
 
 for (const letterform of (shard === 0 && wanted("daily") ? ["i", "j"] : []) as LatinLetterform[]) {

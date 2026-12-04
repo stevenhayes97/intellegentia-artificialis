@@ -1,8 +1,9 @@
 //! Rust port of the dictionary modules behind `/api/paradigm`, `/api/words`, `/api/words/:key`,
-//! `/api/search` and `/api/word-of-the-day`.
+//! `/api/search`, `/api/lookup` and `/api/word-of-the-day`.
 //! Each file mirrors the TypeScript module of the same name in `apps/api/src/dictionary`.
 
 pub mod adjective_degrees;
+pub mod curated_lookup;
 pub mod daily;
 pub mod db;
 pub mod degree_attestation;

@@ -1,5 +1,5 @@
-//! HTTP layer: `/health`, `/api/paradigm`, `/api/words`, `/api/words/:key`, `/api/search` and
-//! `/api/word-of-the-day`, with the TypeScript API's
+//! HTTP layer: `/health`, `/api/paradigm`, `/api/words`, `/api/words/:key`, `/api/search`,
+//! `/api/lookup` and `/api/word-of-the-day`, with the TypeScript API's
 //! CORS rule (WEB_ORIGIN) and its 100 requests a minute per client.
 
 use std::collections::HashMap;
@@ -19,6 +19,7 @@ use tower_http::cors::{AllowOrigin, CorsLayer};
 use crate::dictionary::daily::word_of_the_day;
 use crate::dictionary::latin::{Letterform, letterform_from_query};
 use crate::dictionary::paradigm_lookup::{Prefer, lookup_paradigm};
+use crate::dictionary::curated_lookup::{CuratedLookupResult, lookup_curated};
 use crate::dictionary::part_of_speech::parse_part_of_speech_filters;
 use crate::dictionary::search::{SearchFormsOptions, parse_search_mode, search_forms, suggest_with_forms};
 use crate::dictionary::suggest::{SearchMode, SuggestionList};
@@ -32,6 +33,7 @@ pub fn app() -> Router {
         .route("/api/words", get(suggest))
         .route("/api/words/{key}", get(word))
         .route("/api/search", get(search))
+        .route("/api/lookup", get(lookup))
         .route("/api/word-of-the-day", get(daily_noun))
         .layer(middleware::from_fn_with_state(limiter, rate_limit))
         .layer(cors(std::env::var("WEB_ORIGIN").ok().as_deref()))
@@ -125,6 +127,22 @@ async fn suggest(Query(query): Query<Vec<(String, String)>>) -> Response {
 
 async fn search(Query(query): Query<Vec<(String, String)>>) -> Response {
     word_list_response(WordList::Search, query).await
+}
+
+/// `/api/lookup` as `endpoints/lookup.ts` reads it: `q` and `mode`, and `context` trimmed (blank is none).
+pub fn lookup_request(q: &str, mode: Option<&str>, context: Option<&str>, letterform: Letterform) -> CuratedLookupResult {
+    let context = context.map(crate::js::trim).filter(|c| !c.is_empty());
+    lookup_curated(q, letterform, parse_search_mode(mode), context)
+}
+
+async fn lookup(Query(query): Query<Vec<(String, String)>>) -> Response {
+    let letterform = letterform(&query);
+    let result = tokio::task::spawn_blocking(move || {
+        lookup_request(first(&query, "q").unwrap_or(""), first(&query, "mode"), first(&query, "context"), letterform)
+    })
+    .await
+    .expect("lookup");
+    Json(result).into_response()
 }
 
 async fn daily_noun(Query(query): Query<Vec<(String, String)>>) -> Response {
