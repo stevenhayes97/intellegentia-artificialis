@@ -7,6 +7,7 @@
 //! status is 1 when any line differs.
 
 use std::io::{BufRead, BufReader, Write};
+use std::sync::atomic::Ordering;
 
 use api_rs::dictionary::daily::{noun_pool, word_of_the_day};
 use api_rs::dictionary::latin::{Letterform, letterform_from_query};
@@ -39,39 +40,41 @@ fn main() {
     let file = std::fs::File::open(&path).expect("open dump");
     let lines: Vec<String> = BufReader::new(file).lines().map(Result::unwrap).collect();
 
+    // Differences are printed as soon as they are found, so an interrupted run keeps them.
+    let out = std::sync::Mutex::new(std::io::stdout());
+    let done = std::sync::atomic::AtomicUsize::new(0);
+    let differ = std::sync::atomic::AtomicUsize::new(0);
     let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
-    let chunk = lines.len().div_ceil(threads).max(1);
-    let results: Vec<Vec<(usize, Value, Value)>> = std::thread::scope(|scope| {
-        let handles: Vec<_> = lines
-            .chunks(chunk)
-            .enumerate()
-            .map(|(part, slice)| {
-                scope.spawn(move || {
-                    let mut differences = Vec::new();
-                    for (offset, line) in slice.iter().enumerate() {
-                        let record: Value = serde_json::from_str(line).expect("parse dump line");
-                        let ours = recompute(&record);
-                        if ours != record["r"] {
-                            differences.push((part * chunk + offset + 1, record, ours));
+    let total = lines.len();
+    let chunk = total.div_ceil(threads).max(1);
+    std::thread::scope(|scope| {
+        for (part, slice) in lines.chunks(chunk).enumerate() {
+            let (out, done, differ) = (&out, &done, &differ);
+            scope.spawn(move || {
+                for (offset, line) in slice.iter().enumerate() {
+                    let record: Value = serde_json::from_str(line).expect("parse dump line");
+                    let ours = recompute(&record);
+                    if ours != record["r"] {
+                        differ.fetch_add(1, Ordering::Relaxed);
+                        let mut input = record.clone();
+                        if let Value::Object(map) = &mut input {
+                            map.remove("r");
                         }
+                        let line = json!({ "line": part * chunk + offset + 1, "input": input, "ts": record["r"], "rs": ours });
+                        let mut out = out.lock().unwrap();
+                        writeln!(out, "{line}").unwrap();
+                        out.flush().unwrap();
                     }
-                    differences
-                })
-            })
-            .collect();
-        handles.into_iter().map(|h| h.join().unwrap()).collect()
+                    let count = done.fetch_add(1, Ordering::Relaxed) + 1;
+                    if count % 5000 == 0 {
+                        eprintln!("{count} of {total} compared, {} differ", differ.load(Ordering::Relaxed));
+                    }
+                }
+            });
+        }
     });
 
-    let mut stdout = std::io::stdout().lock();
-    let mut count = 0;
-    for (line, record, ours) in results.into_iter().flatten() {
-        count += 1;
-        let mut input = record.clone();
-        if let Value::Object(map) = &mut input {
-            map.remove("r");
-        }
-        writeln!(stdout, "{}", json!({ "line": line, "input": input, "ts": record["r"], "rs": ours })).unwrap();
-    }
+    let count = differ.load(Ordering::Relaxed);
     eprintln!("{} lines compared, {count} differ", lines.len());
     std::process::exit(if count == 0 { 0 } else { 1 });
 }
