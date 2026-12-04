@@ -1,0 +1,7 @@
+# Used by BuildKit for apps/api-rs/Dockerfile (the build context is the repository root).
+# The image needs only the Rust sources and the dictionary database.
+*
+!apps/api-rs/Cargo.toml
+!apps/api-rs/Cargo.lock
+!apps/api-rs/src
+!apps/api/lewis_short.db
