@@ -74,6 +74,11 @@ pub fn is_english_stopword(phrase: &str) -> bool {
     ENGLISH_STOPWORDS.contains(&normalized.as_str())
 }
 
+fn ends_with_doubled_letter(word: &str) -> bool {
+    let mut last = word.chars().rev();
+    matches!((last.next(), last.next()), (Some(a), Some(b)) if a == b)
+}
+
 /// Simple learner English variants (stem) with guards for very short tokens.
 pub fn english_query_variants(raw: &str) -> Vec<String> {
     let phrase = normalize_english_phrase(raw);
@@ -94,9 +99,8 @@ pub fn english_query_variants(raw: &str) -> Vec<String> {
     let length = js_length(&phrase);
     if length >= 5 && phrase.ends_with("ing") && length > 5 {
         let stem = js::slice_to(&phrase, -3);
-        // As in the TypeScript, `stem.endsWith(stem.slice(-1))` is always true for a non-empty
-        // stem, so the stem without its last letter is always tried (running: runn and run).
-        if !stem.is_empty() {
+        // A doubled final consonant is undone: running → run (and runn), but singing → sing only.
+        if ends_with_doubled_letter(&stem) {
             add(js::slice_to(&stem, -1));
         }
         add(stem);
@@ -107,8 +111,8 @@ pub fn english_query_variants(raw: &str) -> Vec<String> {
     if length >= 4 && phrase.ends_with("ed") {
         let base = js::slice_to(&phrase, -2);
         add(base.clone());
-        // Likewise always true once the base has four letters.
-        if js_length(&base) >= 4 {
+        // stopped → stop (and stopp), but walked → walk only.
+        if js_length(&base) >= 4 && ends_with_doubled_letter(&base) {
             add(js::slice_to(&base, -1));
         }
     }
@@ -408,7 +412,10 @@ mod tests {
     #[test]
     fn variants_like_typescript() {
         assert_eq!(english_query_variants("Running"), vec!["running", "run", "runn"]);
-        assert_eq!(english_query_variants("carried"), vec!["carried", "carry", "carri", "carr"]);
+        assert_eq!(english_query_variants("carried"), vec!["carried", "carry", "carri"]);
+        assert_eq!(english_query_variants("stopped"), vec!["stopped", "stopp", "stop"]);
+        assert_eq!(english_query_variants("singing"), vec!["singing", "sing"]);
+        assert_eq!(english_query_variants("walked"), vec!["walked", "walk"]);
         assert_eq!(english_query_variants("glasses"), vec!["glasses", "glass", "glasse"]);
         assert_eq!(english_query_variants("  young   girl "), vec!["young girl"]);
         assert!(is_english_stopword(" The "));
