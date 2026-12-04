@@ -194,6 +194,13 @@ describe("parseVerbHeader with a parenthesis after the lemma", () => {
   });
 });
 
+describe("conjugationTable notes", () => {
+  it("leaves the impersonal-passive note off transitive verbs", () => {
+    const transitive = conjugationTable(parseVerbHeader("dūco, xi, ctum, 3, v. a.", "duco"));
+    assert.equal(transitive?.note, undefined);
+  });
+});
+
 describe("parseVerbHeader with a parenthesis before the digit", () => {
   it("reads the digit after a parenthesis among the principal parts", () => {
     const header = parseVerbHeader("vŏco, āvi, ātum (inf. vocarier, Plaut. Capt. 5, 4, 27), 1,  and n.", "voco");
@@ -376,9 +383,9 @@ describe("conjugationTable for the full regular paradigm", () => {
     assert.equal(bare.cell("Indicative active", "Present", 2), "internitet");
   });
 
-  it("drops the passive for verbs Lewis & Short labels intransitive", () => {
+  it("drops the passive for verbs Lewis & Short labels intransitive and says why", () => {
     const { table } = verb("fŭgĭo, fūgi, fŭgĭtum, 3, v. n.", "fugio");
     assert.deepEqual(table.groups?.map((group) => group.label), ["Indicative active", "Subjunctive active"]);
-    assert.equal(table.note, undefined);
+    assert.match(table.note ?? "", /^Intransitive verbs use the passive only impersonally/);
   });
 });
