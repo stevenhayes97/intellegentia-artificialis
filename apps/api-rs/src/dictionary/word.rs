@@ -228,11 +228,8 @@ fn find_entry(key: &str) -> Option<EntryRow> {
             return Some(alternate);
         }
     }
-    let folded: Vec<String> = with_db(|db| {
-        db.prepare_cached("SELECT entry_key FROM entries WHERE entry_key = ? COLLATE NOCASE")
-            .and_then(|mut s| s.query_map([key], |row| row.get::<_, String>(0))?.collect())
-            .unwrap_or_default()
-    });
+    // `entry_key = ? COLLATE NOCASE`, answered from the key index instead of a table scan.
+    let folded = super::key_index::nocase_keys(key);
     if folded.len() != 1 {
         return None;
     }

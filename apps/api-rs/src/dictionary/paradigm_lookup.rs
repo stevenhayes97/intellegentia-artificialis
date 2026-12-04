@@ -8,6 +8,7 @@ use serde::Serialize;
 
 use super::daily::{derive_declension, expand_genitive};
 use super::db::with_db;
+use super::key_index;
 use super::latin::{Letterform, fold_latin, ij_key_variants, lemma_from_key, normalize_search};
 use super::noun_stems::{ThirdDeclensionStem, plurale_tantum, third_declension_stem, vocative_in_i};
 use super::paradigm::{CASES, ParadigmTable, WordClass, classify_part, decline, row};
@@ -43,36 +44,56 @@ struct Candidate {
     gloss: Option<String>,
 }
 
+const CANDIDATE_COLUMNS: &str = "SELECT e.entry_key, e.part_of_speech, e.title_orthography, e.title_genitive, e.declension,
+        e.gender, e.main_notes,
+        (SELECT definition FROM curated_definitions d
+         WHERE d.entry_key = e.entry_key AND d.rank = 1) AS gloss
+ FROM entries e";
+
+fn candidate_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Candidate> {
+    Ok(Candidate {
+        row: EntryRow {
+            entry_key: row.get(0)?,
+            part_of_speech: row.get(1)?,
+            title_orthography: row.get(2)?,
+            title_genitive: row.get(3)?,
+            declension: row.get(4)?,
+            gender: row.get(5)?,
+            main_notes: row.get(6)?,
+        },
+        gloss: row.get(7)?,
+    })
+}
+
+/// Entries whose key is `variant` or `variant` plus a homograph number, case-insensitively
+/// (ASCII), in table order. The key index answers without scanning the table; a variant holding
+/// a GLOB metacharacter goes to SQLite, which reads it as a pattern.
 fn candidates(variant: &str) -> Vec<Candidate> {
-    with_db(|db| {
-        let mut statement = db
-            .prepare_cached(
-                "SELECT e.entry_key, e.part_of_speech, e.title_orthography, e.title_genitive, e.declension,
-                        e.gender, e.main_notes,
-                        (SELECT definition FROM curated_definitions d
-                         WHERE d.entry_key = e.entry_key AND d.rank = 1) AS gloss
-                 FROM entries e
+    // Outside `with_db`: the index reads the connection itself the first time it is used.
+    let rowids = key_index::candidate_rowids(variant);
+    with_db(|db| match rowids {
+        Some(rowids) => {
+            let mut statement = db
+                .prepare_cached(&format!("{CANDIDATE_COLUMNS} WHERE e.rowid = ?1"))
+                .expect("paradigm candidate by rowid");
+            rowids
+                .iter()
+                .filter_map(|rowid| statement.query_row([rowid], candidate_from_row).ok())
+                .collect()
+        }
+        None => {
+            let mut statement = db
+                .prepare_cached(&format!(
+                    "{CANDIDATE_COLUMNS}
                  WHERE lower(e.entry_key) = lower(?1)
-                    OR lower(e.entry_key) GLOB lower(?1) || '[0-9]*'",
-            )
-            .expect("paradigm candidates query");
-        statement
-            .query_map([variant], |row| {
-                Ok(Candidate {
-                    row: EntryRow {
-                        entry_key: row.get(0)?,
-                        part_of_speech: row.get(1)?,
-                        title_orthography: row.get(2)?,
-                        title_genitive: row.get(3)?,
-                        declension: row.get(4)?,
-                        gender: row.get(5)?,
-                        main_notes: row.get(6)?,
-                    },
-                    gloss: row.get(7)?,
-                })
-            })
-            .and_then(|rows| rows.collect())
-            .unwrap_or_default()
+                    OR lower(e.entry_key) GLOB lower(?1) || '[0-9]*'"
+                ))
+                .expect("paradigm candidates query");
+            statement
+                .query_map([variant], candidate_from_row)
+                .and_then(|rows| rows.collect())
+                .unwrap_or_default()
+        }
     })
 }
 

@@ -5,6 +5,7 @@ pub mod daily;
 pub mod db;
 pub mod irregular_nouns;
 pub mod irregular_verbs;
+pub mod key_index;
 pub mod latin;
 pub mod locative;
 pub mod marked_latin;
