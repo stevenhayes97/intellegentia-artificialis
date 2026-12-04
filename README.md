@@ -34,6 +34,8 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 - **api** `GRADE_REPORT_GITHUB_TOKEN` - fine-scoped token with `issues: write` on this repo so Sentences can file `tutor-grading` disputes via `POST /api/grade-report` (falls back to a pre-filled GitHub draft in the browser when unset)
 - **api** `GRADE_REPORT_GITHUB_REPO` - optional `owner/repo` override (default `stevenhayes97/intellegentia-artificialis`)
 - **label** `tutor-grading` - create once with `npm run labels:tutor-grading` (same token env as above), or let the API create it on the first filed dispute after the label-bootstrap deploy
+- **api** `DICTIONARY_API_URL` - optional URL of the Rust dictionary service (`apps/api-rs`); when set, Express forwards the dictionary routes there and still answers them itself if it cannot be reached. Unset to roll back. Setup: [`apps/api-rs/README.md`](apps/api-rs/README.md#railway)
+- **api** `DICTIONARY_API_TIMEOUT_MS` - optional wait for the Rust dictionary service before Express answers a request itself (default `10000`)
 - **web** `API_URL` - upstream tutor API host (server-side proxy target; the browser uses same-origin `/api/…`)
 - **web** `WEB_TRUSTED_PROXY_HOPS` - how many reverse proxies in front of the web service append to `X-Forwarded-For` (default `1`, Railway's edge). The proxy forwards the client IP from that hop, never the leftmost entry a browser can set, so the API's per-IP limits cannot be dodged with a made-up header. The proxy also rejects API bodies over 100 KB and client reports over 8 KB with `413`
 - **web** deploy logs - search `"component":"tutor-web"` for `proxy.in`, `proxy.failed`, and `client.report` when the UI shows a generic tutor error

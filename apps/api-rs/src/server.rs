@@ -243,10 +243,16 @@ fn client_address(headers: &HeaderMap, peer: Option<SocketAddr>) -> String {
         .unwrap_or_default()
 }
 
+/// Off with DICTIONARY_FUZZ=1 (as in the TypeScript API) or RATE_LIMIT=off, for when this service
+/// is reached only through the Express API, which already limits every request.
+fn rate_limit_enabled() -> bool {
+    std::env::var("DICTIONARY_FUZZ").as_deref() != Ok("1") && std::env::var("RATE_LIMIT").as_deref() != Ok("off")
+}
+
 async fn rate_limit(State(limiter): State<RateLimiter>, request: Request, next: Next) -> Response {
     let peer = request.extensions().get::<ConnectInfo<SocketAddr>>().map(|c| c.0);
     let client = client_address(request.headers(), peer);
-    if std::env::var("DICTIONARY_FUZZ").as_deref() != Ok("1") && !limiter.allow(&client) {
+    if rate_limit_enabled() && !limiter.allow(&client) {
         return (StatusCode::TOO_MANY_REQUESTS, "Too many requests, please try again later.").into_response();
     }
     next.run(request).await

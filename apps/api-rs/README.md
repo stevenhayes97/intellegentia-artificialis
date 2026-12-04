@@ -10,7 +10,7 @@ A Rust port of the dictionary endpoints from `apps/api`, as a first step in deci
 - `GET /api/word-of-the-day?letterform=i|j`
 - `GET /health`
 
-Every dictionary route is ported; the tutor and other non-dictionary routes stay in the TypeScript API. Nothing is deployed from here yet: the web app and Railway still use `apps/api`.
+Every dictionary route is ported; the tutor and other non-dictionary routes stay in the TypeScript API. The web app still calls only the Express API, which forwards the dictionary routes here when `DICTIONARY_API_URL` is set (see [Deploy](#deploy)).
 
 ## Layout
 
@@ -20,7 +20,7 @@ Each file in `src/dictionary/` ports the TypeScript module of the same name in `
 - `src/regex_js.rs`: backtracking regexes (`fancy-regex`) for the patterns that need lookahead, with match positions in chars
 - `src/server.rs`: routes, the `WEB_ORIGIN` CORS rule and the 100-requests-a-minute limit, as in `apps/api/src/app.ts`
 
-The service reads `apps/api/lewis_short.db` read-only. Set `LEWIS_SHORT_DB` to use another path, and `PORT` for the port (default 3000).
+The service reads `apps/api/lewis_short.db` read-only. Set `LEWIS_SHORT_DB` to use another path, and `PORT` for the port (default 3000). `RATE_LIMIT=off` turns off the 100-requests-a-minute limit, for when only the Express API reaches the service (Express already limits every request).
 
 ## Run
 
@@ -28,6 +28,61 @@ The service reads `apps/api/lewis_short.db` read-only. Set `LEWIS_SHORT_DB` to u
 cargo run --release            # http://localhost:3000
 cargo test
 ```
+
+## Behind the Express API
+
+`apps/api/src/dictionary-proxy.ts` forwards `GET /api/paradigm`, `/api/words`, `/api/words/:key`, `/api/search`, `/api/lookup` and `/api/word-of-the-day` to `DICTIONARY_API_URL` with the query string unchanged, and passes back the status, body, `Content-Type` and `Cache-Control`. `/health` and the tutor routes stay in Express.
+
+- Unset `DICTIONARY_API_URL` and Express answers the dictionary routes itself, as before. That is the rollback.
+- If the Rust service refuses the connection or takes longer than `DICTIONARY_API_TIMEOUT_MS` (default 10000), Express answers that request itself and logs `"component":"dictionary-proxy"`, `"event":"dictionary_proxy.failed"`.
+- CORS and the rate limit run in Express before the request is forwarded, so the browser sees the same `WEB_ORIGIN` rule and one shared 100-a-minute budget for dictionary and tutor routes, as today. Express sends the client address it trusts as the only `X-Forwarded-For` entry and drops `Origin`. Set `RATE_LIMIT=off` on the Rust service so each request is counted once, not twice.
+
+To try it locally:
+
+```sh
+(cd apps/api-rs && PORT=3001 RATE_LIMIT=off cargo run --release) &
+DICTIONARY_API_URL=http://localhost:3001 npm run dev:api
+curl 'localhost:3000/api/words/amo'                 # answered by Rust through Express
+```
+
+## Deploy
+
+`Dockerfile` makes a release build. The build context is the repository root, because the image includes `apps/api/lewis_short.db`:
+
+```sh
+docker build -f apps/api-rs/Dockerfile -t api-rs .
+docker run --rm -p 3001:3000 -e RATE_LIMIT=off api-rs
+```
+
+`Dockerfile.dockerignore` limits the context to the Rust sources and the database.
+
+### Railway
+
+Nothing in `.railway/railway.ts` changes yet. To add the service:
+
+1. Create a service `api-rs` from this repository with **no root directory** (the repository root), builder **Dockerfile**, Dockerfile path `apps/api-rs/Dockerfile` (or the variable `RAILWAY_DOCKERFILE_PATH=apps/api-rs/Dockerfile`), healthcheck path `/health`, and watch paths `apps/api-rs/**` and `apps/api/lewis_short.db`. Do not give it a public domain: only the api service needs to reach it, over the private network.
+2. On **api-rs** set `PORT=8080` and `RATE_LIMIT=off`.
+3. Once api-rs is healthy, on **api** set `DICTIONARY_API_URL=http://${{api-rs.RAILWAY_PRIVATE_DOMAIN}}:8080` and redeploy api. Check the api deploy log for `dictionary_proxy.config`, and make sure no `dictionary_proxy.failed` lines follow.
+4. Add the two to `.railway/railway.ts`. A variable set only in the dashboard is deleted by the next `railway config apply`:
+
+```ts
+const apiRs = service("api-rs", {
+  // Repository root: the image needs apps/api/lewis_short.db.
+  source: github(repo),
+  build: {
+    builder: "DOCKERFILE",
+    dockerfilePath: "apps/api-rs/Dockerfile",
+    watchPatterns: ["apps/api-rs/**", "apps/api/lewis_short.db"],
+  },
+  healthcheck: "/health",
+  env: { PORT: "8080", RATE_LIMIT: "off" },
+});
+// In the api service's env:
+//   DICTIONARY_API_URL: preserve(),
+// and add apiRs to the project's resources.
+```
+
+To roll back, delete `DICTIONARY_API_URL` on api (and from `railway.ts`) and redeploy api.
 
 ## Checking it against the TypeScript API
 
