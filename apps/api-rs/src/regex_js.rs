@@ -26,6 +26,11 @@ impl Exec {
     pub fn len(&self) -> usize {
         self.end - self.index
     }
+
+    /// `match[0].length === 0`.
+    pub fn is_empty(&self) -> bool {
+        self.end == self.index
+    }
 }
 
 /// `re.exec(text)` for a compiled pattern.

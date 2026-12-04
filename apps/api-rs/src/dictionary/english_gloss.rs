@@ -123,7 +123,6 @@ pub fn english_query_variants(raw: &str) -> Vec<String> {
     if length >= 3 && phrase.ends_with('s') && !phrase.ends_with("ss") {
         add(js::slice_to(&phrase, -1));
     }
-    drop(add);
     variants
 }
 
@@ -181,11 +180,11 @@ pub fn score_english_definition(variants: &QueryVariants, definition_rank: i64, 
     }
 
     if rank1 {
-        if variants.folded.iter().any(|v| folded_def == *v) {
+        if variants.folded.contains(&folded_def) {
             consider(&mut best, GLOSS_TIER_EXACT);
         }
         let lead = leading_sense(definition);
-        if variants.folded.iter().any(|v| lead == *v) {
+        if variants.folded.contains(&lead) {
             consider(&mut best, GLOSS_TIER_LEADING);
         }
     }
