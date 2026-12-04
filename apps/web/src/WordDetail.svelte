@@ -203,7 +203,8 @@
               <dd>
                 <PronunciationCadence {guide} />
                 <p class="cadence-note">
-                  Wavy underline marks a long vowel. Tap the syllables to step through stress and vowel length.
+                  Bold and a tall bar mark the stressed syllable. A wavy underline and a wide bar mark a long
+                  vowel, held about twice as long as a short one. Tap to step through the rhythm.
                 </p>
               </dd>
             </div>
