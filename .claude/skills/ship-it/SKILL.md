@@ -1,6 +1,6 @@
 ---
-name: ship
-description: Commit the current changes, open a pull request against main, wait for CI, and merge it automatically once every check passes. Run only when the user invokes /ship.
+name: ship-it
+description: Commit the current changes, open a pull request against main, wait for CI, and merge it automatically once every check passes. Run only when the user invokes /ship-it.
 disable-model-invocation: true
 argument-hint: "[optional PR title or note]"
 allowed-tools:
@@ -42,9 +42,9 @@ allowed-tools:
   - mcp__claude-code-remote__unsubscribe_pr_activity
 ---
 
-# /ship - PR to main, auto-merge on green
+# /ship-it - PR to main, auto-merge on green
 
-Invoking `/ship` is the user's standing authorization for this whole run: commit,
+Invoking `/ship-it` is the user's standing authorization for this whole run: commit,
 push, open the PR, and merge it when CI is green. **Do not stop to ask for
 confirmation** at any step below, with one exception: step 0 asks before
 applying a complex security fix. Stop and report only on the failure cases
@@ -64,7 +64,7 @@ deferred) when they exist; otherwise use the `gh` CLI. Repository:
 
 Read `.claude/skills/ace-scan/SKILL.md` and follow it in full (it is the
 `/ace-scan` skill; run it inline, don't invoke it as a separate command). Its
-"When run from /ship" section applies: simple fixes are made without asking
+"When run from /ship-it" section applies: simple fixes are made without asking
 and shipped in this PR, complex fixes are asked about first, and the user's
 answers decide what happens. Then continue with step 1. If step 1 would
 report "nothing to ship" but step 0 made fixes, ship those fixes.
