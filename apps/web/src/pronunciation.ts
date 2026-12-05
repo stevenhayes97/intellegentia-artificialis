@@ -55,8 +55,8 @@ const NON_SYLLABIC = "\u032F"; // combining inverted breve: second half of a dip
 const SHORT_QUALITY = /[ɛɪɔʊʏ]/;
 
 /**
- * Whether an IPA syllable holds a long vowel. Diphthongs and a vowel before
- * geminate consonantal i ([maj.jɔr], "MYE-yor") count as long. Nasal vowels
+ * Whether an IPA syllable holds a long vowel. Diphthongs and a vowel other
+ * than i before geminate consonantal i ([maj.jɔr], "MYE-yor") count as long. Nasal vowels
  * are written with ː: before ns/nf the vowel really is long, but a final -m
  * vowel keeps its own length (dominum [ˈdɔ.mɪ.nʊ̃ː], "DO-mih-num"). For those,
  * pass `finalM` and the length comes from the vowel quality or the macron.
@@ -66,7 +66,8 @@ function chunkLongVowel(phones: string, finalM?: { macron: boolean }): boolean {
   if (nfd.includes(NON_SYLLABIC)) return true;
   if (nfd.includes(NASAL) && finalM) return finalM.macron || (!SHORT_QUALITY.test(nfd) && !/a/.test(nfd));
   if (nfd.includes("ː")) return true;
-  return /[aeiouyɛɪɔʊʏ]j$/.test(nfd);
+  // i before geminate j stays short ("BIHY-yu-gus"); the other vowels glide like a diphthong.
+  return /[aeouyɛɔʊʏ]j$/.test(nfd);
 }
 
 /** Split bracketed IPA into one chunk per syllable (words separated by spaces). */
