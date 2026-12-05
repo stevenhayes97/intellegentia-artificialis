@@ -4,6 +4,7 @@
   import Conjugations from "./Conjugations.svelte";
   import Declensions from "./Declensions.svelte";
   import Dictionary from "./Dictionary.svelte";
+  import Grammar from "./Grammar.svelte";
   import Home from "./Home.svelte";
   import Prayers from "./Prayers.svelte";
   import SearchResults from "./SearchResults.svelte";
@@ -18,6 +19,7 @@
     | "dictionary"
     | "declensions"
     | "conjugations"
+    | "grammar"
     | "sentences"
     | "translate"
     | "prayers"
@@ -40,6 +42,7 @@
     if (hash.startsWith("word/")) return { screen: "word", query: decodeQuery(hash.slice("word/".length)) || "puella" };
     if (hash === "declensions" || hash === "declinations") return { screen: "declensions", query: "" };
     if (hash === "conjugations" || hash === "conjugation") return { screen: "conjugations", query: "" };
+    if (hash === "grammar") return { screen: "grammar", query: "" };
     if (hash === "dictionary") return { screen: "dictionary", query: "" };
     if (hash.startsWith("search/")) return { screen: "search", query: decodeQuery(hash.slice("search/".length)) };
     if (hash === "translate") return { screen: "translate", query: "" };
@@ -59,6 +62,7 @@
       dictionary: "Dictionary",
       declensions: "Declensions",
       conjugations: "Conjugations",
+      grammar: "Grammar",
       sentences: "Sentences",
       translate: "Translate",
       prayers: "Common prayers",
@@ -135,6 +139,7 @@
       <a href="#dictionary" aria-current={screen === "dictionary" || screen === "search" ? "page" : undefined}>Dictionary</a>
       <a href="#declensions" aria-current={screen === "declensions" ? "page" : undefined}>Declensions</a>
       <a href="#conjugations" aria-current={screen === "conjugations" ? "page" : undefined}>Conjugations</a>
+      <a href="#grammar" aria-current={screen === "grammar" ? "page" : undefined}>Grammar</a>
       <a href="#sentences" aria-current={screen === "sentences" ? "page" : undefined}>Sentences</a>
       <a href="#translate" aria-current={screen === "translate" ? "page" : undefined}>Translate</a>
       <a href="#prayers" aria-current={screen === "prayers" ? "page" : undefined}>Prayers</a>
@@ -152,6 +157,8 @@
     <Declensions />
   {:else if screen === "conjugations"}
     <Conjugations />
+  {:else if screen === "grammar"}
+    <Grammar />
   {:else if screen === "search"}
     <SearchResults query={searchQuery} />
   {:else if screen === "about"}
