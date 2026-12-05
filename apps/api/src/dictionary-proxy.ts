@@ -40,6 +40,15 @@ export function dictionaryProxyLog(event: string, fields: Record<string, unknown
   console.error(JSON.stringify({ ts: new Date().toISOString(), component: "dictionary-proxy", event, ...fields }));
 }
 
+/** The code and message of the error behind a `fetch failed`, or undefined when there is none. */
+export function errorCause(err: unknown): string | undefined {
+  const cause = err instanceof Error ? err.cause : undefined;
+  if (cause === undefined || cause === null) return undefined;
+  if (!(cause instanceof Error)) return String(cause);
+  const code = (cause as { code?: unknown }).code;
+  return typeof code === "string" ? `${code}: ${cause.message}` : `${cause.name}: ${cause.message}`;
+}
+
 export function dictionaryProxy(upstream: URL, timeoutMs = readDictionaryTimeoutMs()): Router {
   const forward: RequestHandler = async (req, res, next) => {
     // originalUrl keeps the path and query string exactly as the client sent them.
@@ -61,6 +70,8 @@ export function dictionaryProxy(upstream: URL, timeoutMs = readDictionaryTimeout
         path: req.path,
         upstream: upstream.origin,
         error: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
+        // fetch hides the reason (ENOTFOUND, ECONNREFUSED, a timeout) in `cause`.
+        cause: errorCause(err),
       });
       next();
       return;
