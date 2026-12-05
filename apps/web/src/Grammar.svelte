@@ -1,6 +1,6 @@
 <script lang="ts">
   import bust from "./assets/bust-julius-caesar.jpg";
-  import { GRAMMAR_SECTIONS, highlightParts } from "./grammar.ts";
+  import { GRAMMAR_SECTIONS } from "./grammar.ts";
 
   let chosenId = $state(GRAMMAR_SECTIONS[0]?.id ?? "");
   let tabs: HTMLButtonElement[] = [];
@@ -52,7 +52,7 @@
   <article class="card">
     <p class="where">Julius Caesar, Vatican Museums</p>
     <h1>Grammar</h1>
-    <p class="lede">How Latin works, part by part, with English examples beside the Latin. Macrons mark long vowels.</p>
+    <p class="lede">A quick reference: one line on each form, with a short example.</p>
 
     <div class="tablist" role="tablist" aria-label="Parts of speech" tabindex="-1" onkeydown={onTabKeydown}>
       {#each GRAMMAR_SECTIONS as item, index (item.id)}
@@ -72,80 +72,35 @@
     </div>
 
     <div class="panel" role="tabpanel" id="grammar-panel" aria-labelledby="grammar-tab-{section.id}">
-      <p class="intro">{section.intro}</p>
-
-      <nav class="contents" aria-label="{section.title} topics">
-        <p class="kicker">Contents</p>
-        <ol>
-          {#each section.groups as group (group.id)}
-            <li>
-              <button type="button" class="jump" onclick={() => jumpTo(group.id)}>{group.title}</button>
-            </li>
-          {/each}
-        </ol>
+      <nav class="jumps" aria-label="{section.title} topics">
+        {#each section.groups as group (group.id)}
+          <button type="button" onclick={() => jumpTo(group.id)}>{group.title}</button>
+        {/each}
       </nav>
 
       {#each section.groups as group (group.id)}
         <section class="group" aria-labelledby={groupAnchor(group.id)}>
           <h2 id={groupAnchor(group.id)} tabindex="-1">{group.title}</h2>
-          {#if group.intro}
-            <p class="group-intro">{group.intro}</p>
-          {/if}
-
-          {#each group.topics as topic (topic.id)}
-            <section class="topic" aria-labelledby="grammar-topic-{topic.id}">
-              <h3 id="grammar-topic-{topic.id}">
-                {topic.name}
-                {#if topic.aka}
-                  <span class="aka" lang={/[āēīōū]/.test(topic.aka) ? "la" : undefined}>{topic.aka}</span>
-                {/if}
-              </h3>
-              <p class="summary">{topic.summary}</p>
-
-              <dl>
-                <dt>English</dt>
-                <dd class="english">
-                  {#each highlightParts(topic.english) as part, partIndex (partIndex)}
-                    {#if part.strong}<strong>{part.text}</strong>{:else}{part.text}{/if}
-                  {/each}
-                </dd>
-
-                <dt>Latin</dt>
+          <dl>
+            {#each group.entries as entry (entry.name)}
+              <div class="entry">
+                <dt>{entry.name}</dt>
                 <dd>
-                  <ul class="examples">
-                    {#each topic.latin as example (example.la)}
-                      <li>
-                        <span class="la" lang="la">{example.la}</span>
-                        <span class="en">{example.en}</span>
-                      </li>
-                    {/each}
-                  </ul>
+                  <span class="explain">{entry.explain}</span>
+                  <span class="example">
+                    <span class="la" lang="la">{entry.latin}</span>
+                    <span class="en">{entry.english}</span>
+                  </span>
                 </dd>
-
-                {#if topic.formation}
-                  <dt>Formed</dt>
-                  <dd>{topic.formation}</dd>
-                {/if}
-
-                {#if topic.forms}
-                  <dt>Forms</dt>
-                  <dd class="forms" lang="la">{topic.forms}</dd>
-                {/if}
-
-                {#if topic.note}
-                  <dt>Note</dt>
-                  <dd>{topic.note}</dd>
-                {/if}
-
-                {#if topic.see}
-                  <dt>See</dt>
-                  <dd><a href={topic.see.href}>{topic.see.label}</a></dd>
-                {/if}
-              </dl>
-            </section>
-          {/each}
+              </div>
+            {/each}
+          </dl>
         </section>
       {/each}
+
+      {#if section.see}
+        <p class="see"><a href={section.see.href}>{section.see.label}</a></p>
+      {/if}
     </div>
 
     <p class="credit">
@@ -190,10 +145,7 @@
 
   .where,
   .lede,
-  .kicker,
-  .group-intro,
-  .aka,
-  dt,
+  .explain,
   .en,
   .credit {
     color: var(--muted);
@@ -274,138 +226,79 @@
   }
 
   .panel {
-    margin-top: 0.9rem;
+    margin-top: 0.75rem;
   }
 
-  .intro {
-    margin: 0;
-    line-height: 1.55;
-  }
-
-  .contents {
-    margin: 1.1rem 0 0;
-    padding: 0.8rem 1rem 0.9rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--card);
-  }
-
-  .kicker {
-    margin: 0 0 0.4rem;
-    font-family: var(--display);
-    font-size: 0.68rem;
-    letter-spacing: 0.16em;
-  }
-
-  .contents ol {
-    margin: 0;
-    padding-left: 1.4rem;
-    columns: 2 14rem;
-    column-gap: 2rem;
-  }
-
-  .contents li {
-    break-inside: avoid;
-    padding: 0.08rem 0;
+  .jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    font-size: 0.9rem;
   }
 
   .group {
-    margin-top: 2rem;
+    margin-top: 1.5rem;
   }
 
   h2 {
-    margin: 0;
-    padding-bottom: 0.35rem;
+    margin: 0 0 0.2rem;
+    padding-bottom: 0.3rem;
     border-bottom: 1px solid var(--rule);
-    font-size: 1.35rem;
+    font-size: 1.15rem;
     letter-spacing: 0.05em;
     scroll-margin-top: 1rem;
   }
 
-  .group-intro {
-    margin: 0.6rem 0 0;
-    font-size: 0.95rem;
-    line-height: 1.5;
+  dl {
+    margin: 0;
   }
 
-  .topic {
-    margin-top: 1.1rem;
-    padding-bottom: 1.1rem;
+  .entry {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: 0 1rem;
+    padding: 0.5rem 0;
     border-bottom: 1px solid var(--line);
   }
 
-  .topic:last-child {
+  .entry:last-child {
     border-bottom: 0;
-    padding-bottom: 0;
-  }
-
-  h3 {
-    margin: 0;
-    font-size: 1.08rem;
-    letter-spacing: 0.04em;
-  }
-
-  .aka {
-    margin-left: 0.4rem;
-    font-family: var(--text);
-    font-size: 0.95rem;
-    font-style: italic;
-    letter-spacing: 0;
-  }
-
-  .summary {
-    margin: 0.35rem 0 0.6rem;
-    line-height: 1.5;
-  }
-
-  dl {
-    display: grid;
-    grid-template-columns: 5.5rem 1fr;
-    gap: 0.4rem 0.9rem;
-    margin: 0;
   }
 
   dt {
-    padding-top: 0.2rem;
     font-family: var(--display);
-    font-size: 0.66rem;
-    letter-spacing: 0.14em;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    padding-top: 0.15rem;
   }
 
   dd {
     margin: 0;
-    line-height: 1.45;
+    line-height: 1.4;
   }
 
-  .english strong {
-    color: var(--accent);
-    font-weight: normal;
-    border-bottom: 1px solid currentColor;
-  }
-
-  .examples {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .examples li + li {
-    margin-top: 0.3rem;
-  }
-
-  .la {
-    display: block;
-    font-size: 1.08rem;
-    font-style: italic;
-  }
-
-  .en {
+  .explain {
     display: block;
     font-size: 0.95rem;
   }
 
-  .forms {
+  .example {
+    display: block;
+    margin-top: 0.15rem;
+  }
+
+  .la {
     font-style: italic;
+    margin-right: 0.5rem;
+  }
+
+  .en {
+    font-size: 0.95rem;
+  }
+
+  .see {
+    margin: 1.25rem 0 0;
+    font-size: 0.95rem;
   }
 
   a {
@@ -413,7 +306,7 @@
   }
 
   .credit {
-    margin: 1.6rem 0 0;
+    margin: 1.4rem 0 0;
     padding-top: 0.75rem;
     border-top: 1px solid var(--line);
     font-size: 0.85rem;
@@ -429,13 +322,8 @@
       padding: 1.4rem 1.1rem 1.1rem;
     }
 
-    dl {
+    .entry {
       grid-template-columns: 1fr;
-      gap: 0.15rem;
-    }
-
-    dt {
-      padding-top: 0.45rem;
     }
   }
 </style>
