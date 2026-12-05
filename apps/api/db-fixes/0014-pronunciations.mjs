@@ -215,6 +215,13 @@ function syllabify(word) {
     let len = v.diph ? "L" : v.len;
     if (v.geminateJ && !v.diph) len = "S"; // L&S's mājor: the vowel is short, the syllable heavy
     let inferred = false;
+    // A vowel before ns or nf is always long, whatever L&S marks, and wherever the
+    // syllable break falls: īn·sā·nus, mōns·trum, ar·ci·te·nēns. render() spells it
+    // as a long nasal vowel in the IPA, so the respelling must agree.
+    if (!v.diph && beforeNsNf(syl, syls[i + 1])) {
+      if (len !== "L") inferred = true;
+      len = "L";
+    }
     if (!len) {
       inferred = true;
       if (i === last) len = finalLength(v.V, syl.coda, syls.length === 1);
@@ -222,7 +229,7 @@ function syllabify(word) {
       else if (!syl.coda.length && !syls[i + 1].onset.length) {
         len = "S";
         inferred = false;
-      } else if (syl.coda[0]?.C === "n" && ["s", "f"].includes(syls[i + 1].onset[0]?.C)) len = "L";
+      }
     }
     syl.len = len; // null: unknown, pronounced short
     syl.inferred = inferred;
@@ -239,6 +246,13 @@ function syllabify(word) {
     if (!penult.len && !penult.heavy) certain = false;
   }
   return { syls, stress, certain };
+}
+
+/** The syllable's vowel stands before n + s/f, in its own coda (mons, -ens) or across the break (in·sanus). */
+function beforeNsNf(syl, next) {
+  if (syl.coda[0]?.C !== "n") return false;
+  const following = syl.coda[1] ?? next?.onset[0];
+  return ["s", "f"].includes(following?.C);
 }
 
 /** Allen & Greenough §604, for final vowels L&S leaves unmarked. */
@@ -298,7 +312,7 @@ function render(word) {
     const coda = [...syl.coda];
     let nasal = false;
     // Vowel + n before s/f, and word-final vowel + m: long nasal vowel, no consonant.
-    if (coda[0]?.C === "n" && (coda[1] ? ["s", "f"].includes(coda[1].C) : ["s", "f"].includes(syls[i + 1]?.onset[0]?.C))) {
+    if (beforeNsNf(syl, syls[i + 1])) {
       nasal = "ns";
     } else if (i === last && coda.length === 1 && coda[0].C === "m") nasal = "m";
 

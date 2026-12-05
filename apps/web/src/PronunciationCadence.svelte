@@ -88,7 +88,7 @@
         class:long={step.longVowel}
         class:active={activeIndex === index}
         class:done={activeIndex != null && index < activeIndex}
-        style:--beat-ms="{step.durationMs}ms"
+        style:flex-grow={step.durationMs}
       ></span>
     {/each}
   </span>
@@ -182,6 +182,7 @@
     min-height: 1.35rem;
   }
 
+  /* Bar width follows how long the syllable is held; height and color mark the stress. */
   .beat {
     flex: 1 1 0;
     min-width: 0.45rem;
@@ -195,12 +196,9 @@
       opacity 0.15s ease;
   }
 
-  .beat.long {
-    height: 0.65rem;
-  }
-
   .beat.stress {
-    background: color-mix(in srgb, var(--accent) 40%, var(--rule));
+    height: 0.8rem;
+    background: color-mix(in srgb, var(--accent) 70%, var(--rule));
   }
 
   .beat.done {
@@ -208,11 +206,11 @@
   }
 
   .beat.active {
-    height: 1.15rem;
+    height: 1.05rem;
     background: var(--accent);
   }
 
-  .beat.long.active {
+  .beat.stress.active {
     height: 1.35rem;
   }
 
