@@ -1,6 +1,6 @@
 ---
 name: ace-scan
-description: Scan the codebase and its third-party dependencies for arbitrary code execution risks, auto-fix the simple ones, and ask before complex fixes. Run when the user invokes /ace-scan, and as step 0 of /ship.
+description: Scan the codebase and its third-party dependencies for arbitrary code execution risks, auto-fix the simple ones, and ask before complex fixes. Run when the user invokes /ace-scan, and as step 0 of /ship-it.
 disable-model-invocation: true
 argument-hint: "[--report-only] [path ...]"
 allowed-tools:
@@ -39,7 +39,7 @@ servers, in users' browsers, in CI, or on a developer machine during
 
 ## Authorization
 
-Invoking `/ace-scan` (or `/ship`, which runs it as step 0) is standing approval
+Invoking `/ace-scan` (or `/ship-it`, which runs it as step 0) is standing approval
 to apply **simple** fixes without asking. **Complex** fixes always need the
 user's approval first. When unsure which bucket a fix belongs in, treat it as
 complex.
@@ -151,7 +151,7 @@ Unless `--report-only`:
 3. Re-run `node .claude/skills/ace-scan/scan.mjs` to confirm the fixed hits are
    gone and nothing new appeared.
 4. Do not commit. `/ace-scan` on its own leaves the changes in the working tree
-   for the user; `/ship` commits them with the rest of the run.
+   for the user; `/ship-it` commits them with the rest of the run.
 
 ## 5. Ask about complex fixes
 
@@ -183,14 +183,14 @@ One short message:
 Follow the repo's UI text rules if a fix touches user-facing copy (no em
 dashes).
 
-## When run from /ship (step 0)
+## When run from /ship-it (step 0)
 
-- Run steps 1 to 5 as above. Simple fixes go into the PR that `/ship` opens;
+- Run steps 1 to 5 as above. Simple fixes go into the PR that `/ship-it` opens;
   mention them in the PR body under "Security (ace-scan)".
-- If complex findings exist, `/ship` pauses at the question in step 5. After
-  the user answers, apply what they approved and continue with `/ship` step 1.
-- The user's answer is the decision: **Skip for now** does not stop `/ship`.
+- If complex findings exist, `/ship-it` pauses at the question in step 5. After
+  the user answers, apply what they approved and continue with `/ship-it` step 1.
+- The user's answer is the decision: **Skip for now** does not stop `/ship-it`.
   List every skipped finding in the PR body, and if any is critical or high,
-  lead the `/ship` final report with **Open security findings**.
-- `--report-only` and path arguments do not apply; `/ship` always runs the
+  lead the `/ship-it` final report with **Open security findings**.
+- `--report-only` and path arguments do not apply; `/ship-it` always runs the
   full scan.

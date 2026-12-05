@@ -50,8 +50,24 @@ export function syllableVowelLong(syllable: string): boolean | null {
   return null;
 }
 
-function chunkLongVowel(phones: string): boolean {
-  return phones.includes("ː") || /(?:aɪ|eɪ|ɔɪ|aʊ|eʊ|iʊ)/.test(phones);
+const NASAL = "\u0303"; // combining tilde: vowel + n before s/f, or word-final vowel + m
+const NON_SYLLABIC = "\u032F"; // combining inverted breve: second half of a diphthong (ae̯, au̯)
+const SHORT_QUALITY = /[ɛɪɔʊʏ]/;
+
+/**
+ * Whether an IPA syllable holds a long vowel. Diphthongs and a vowel other
+ * than i before geminate consonantal i ([maj.jɔr], "MYE-yor") count as long. Nasal vowels
+ * are written with ː: before ns/nf the vowel really is long, but a final -m
+ * vowel keeps its own length (dominum [ˈdɔ.mɪ.nʊ̃ː], "DO-mih-num"). For those,
+ * pass `finalM` and the length comes from the vowel quality or the macron.
+ */
+function chunkLongVowel(phones: string, finalM?: { macron: boolean }): boolean {
+  const nfd = phones.normalize("NFD");
+  if (nfd.includes(NON_SYLLABIC)) return true;
+  if (nfd.includes(NASAL) && finalM) return finalM.macron || (!SHORT_QUALITY.test(nfd) && !/a/.test(nfd));
+  if (nfd.includes("ː")) return true;
+  // i before geminate j stays short ("BIHY-yu-gus"); the other vowels glide like a diphthong.
+  return /[aeouyɛɔʊʏ]j$/.test(nfd);
 }
 
 /** Split bracketed IPA into one chunk per syllable (words separated by spaces). */
@@ -77,24 +93,35 @@ export function ipaSyllableChunks(ipa: string): Array<{ phones: string; stressed
   return out;
 }
 
-function flattenSyllableTexts(words: string[][]): string[] {
-  return words.flat();
-}
-
-/** Timing and stress for each syllable; pairs dictionary syllables with IPA when counts match. */
+/**
+ * Timing and stress for each syllable. Vowel length comes from the IPA, the
+ * same source as the IPA and Simplified rows, so a long beat always means a
+ * long vowel or diphthong there. Stress comes from `stressSyllable` (the
+ * Stress row); multi-word entries use each word's IPA accent mark. When the
+ * IPA does not split into the same number of syllables, macrons and breves in
+ * the dictionary spelling are used instead.
+ */
 export function cadenceSteps(guide: PronunciationGuide): CadenceStep[] {
-  const texts = flattenSyllableTexts(syllableParts(guide.syllables));
-  const ipa = ipaSyllableChunks(guide.ipa);
+  const words = syllableParts(guide.syllables);
+  const texts = words.flat();
+  const chunks = ipaSyllableChunks(guide.ipa);
+  const aligned = chunks.length === texts.length;
   const stressIndex =
     guide.stressSyllable != null && guide.stressSyllable >= 1 ? guide.stressSyllable - 1 : null;
 
+  const wordFinal = new Set<number>();
+  let offset = 0;
+  for (const word of words) {
+    offset += word.length;
+    if (word.length) wordFinal.add(offset - 1);
+  }
+
   return texts.map((text, index) => {
-    const fromIpa = ipa[index];
-    const stressed = fromIpa?.stressed ?? stressIndex === index;
-    let longVowel = fromIpa?.longVowel ?? syllableVowelLong(text) ?? false;
-    if (!fromIpa && syllableVowelLong(text) != null) {
-      longVowel = syllableVowelLong(text)!;
-    }
+    const chunk = aligned ? chunks[index] : undefined;
+    const bare = text.normalize("NFD").toLowerCase();
+    const finalM = wordFinal.has(index) && bare.endsWith("m") ? { macron: bare.includes("\u0304") } : undefined;
+    const longVowel = chunk ? chunkLongVowel(chunk.phones, finalM) : (syllableVowelLong(text) ?? false);
+    const stressed = stressIndex != null ? stressIndex === index : (chunk?.stressed ?? false);
     const durationMs = longVowel ? LONG_BEAT_MS : SHORT_BEAT_MS;
     return { text, stressed, longVowel, durationMs };
   });
