@@ -7,6 +7,7 @@
   import Home from "./Home.svelte";
   import Prayers from "./Prayers.svelte";
   import SearchResults from "./SearchResults.svelte";
+  import Translate from "./Translate.svelte";
   import Tutor from "./Tutor.svelte";
   import WordDetail from "./WordDetail.svelte";
   import { clearWorkingSearchOptions } from "./search-language";
@@ -18,6 +19,7 @@
     | "declensions"
     | "conjugations"
     | "sentences"
+    | "translate"
     | "prayers"
     | "word"
     | "search"
@@ -40,6 +42,7 @@
     if (hash === "conjugations" || hash === "conjugation") return { screen: "conjugations", query: "" };
     if (hash === "dictionary") return { screen: "dictionary", query: "" };
     if (hash.startsWith("search/")) return { screen: "search", query: decodeQuery(hash.slice("search/".length)) };
+    if (hash === "translate") return { screen: "translate", query: "" };
     if (hash === "about") return { screen: "about", query: "" };
     if (hash === "prayers" || hash === "common-prayers") return { screen: "prayers", query: "" };
     return { screen: "home", query: "" };
@@ -57,6 +60,7 @@
       declensions: "Declensions",
       conjugations: "Conjugations",
       sentences: "Sentences",
+      translate: "Translate",
       prayers: "Common prayers",
       search: "Results",
       about: "About",
@@ -132,6 +136,7 @@
       <a href="#declensions" aria-current={screen === "declensions" ? "page" : undefined}>Declensions</a>
       <a href="#conjugations" aria-current={screen === "conjugations" ? "page" : undefined}>Conjugations</a>
       <a href="#sentences" aria-current={screen === "sentences" ? "page" : undefined}>Sentences</a>
+      <a href="#translate" aria-current={screen === "translate" ? "page" : undefined}>Translate</a>
       <a href="#prayers" aria-current={screen === "prayers" ? "page" : undefined}>Prayers</a>
       <a href="#about" aria-current={screen === "about" ? "page" : undefined}>About</a>
     </nav>
@@ -139,6 +144,8 @@
 
   {#if screen === "sentences"}
     <Tutor />
+  {:else if screen === "translate"}
+    <Translate />
   {:else if screen === "word"}
     <WordDetail wordKey={searchQuery} />
   {:else if screen === "declensions"}

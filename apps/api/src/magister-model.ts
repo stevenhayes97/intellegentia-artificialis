@@ -148,7 +148,8 @@ export function magisterRequest(
 
 let client: Anthropic | null = null;
 
-function anthropicClient(): Anthropic {
+/** Shared Claude client (Magister and the Translate tab). Fails with 503 when no key is set. */
+export function anthropicClient(): Anthropic {
   if (!process.env.ANTHROPIC_API_KEY?.trim()) {
     throw Object.assign(new Error("Set ANTHROPIC_API_KEY to call the Claude API."), { status: 503 });
   }

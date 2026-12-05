@@ -11,6 +11,7 @@ import {
   readTable,
   TUTOR_BUSY_MESSAGE,
   TutorRequestCancelled,
+  translateToLatin,
 } from "./src/api.ts";
 
 const CAP_MESSAGE = "Try again in LX seconds, since you have reached your current cap.";
@@ -636,5 +637,40 @@ describe("readTable", () => {
     assert.equal(table?.imperative, null);
     assert.deepEqual(table?.forms, []);
     assert.equal(table?.note, null);
+  });
+});
+
+describe("translateToLatin", () => {
+  it("posts the trimmed text and reads the Latin and the translations left", async () => {
+    let sent: unknown;
+    stubFetch((url, init) => {
+      assert.equal(url, "http://tutor.test/api/translate");
+      sent = JSON.parse(String(init?.body));
+      return Response.json({ ok: true, latin: "Puella ambulat.", notes: "", limit: 3, remaining: 2 });
+    });
+    const result = await translateToLatin("  The girl walks.  ");
+    assert.deepEqual(sent, { text: "The girl walks." });
+    assert.deepEqual(result, { latin: "Puella ambulat.", notes: "", limit: 3, remaining: 2 });
+  });
+
+  it("refuses empty text and text over 500 characters without calling the API", async () => {
+    stubFetch(() => {
+      throw new Error("should not fetch");
+    });
+    await assert.rejects(translateToLatin("   "), ApiError);
+    await assert.rejects(translateToLatin("a".repeat(501)), /at most 500 characters/);
+  });
+
+  it("shows the API's daily limit message", async () => {
+    const message = "You can translate 3 texts every 24 hours. Try again in about 5 hours.";
+    stubFetch(() => Response.json({ ok: false, error: { code: "translate_limit", message } }, { status: 429 }));
+    await assert.rejects(translateToLatin("Hello"), (err: Error) => err.message === message);
+  });
+
+  it("hides server error details behind a generic message", async () => {
+    stubFetch(() =>
+      Response.json({ ok: false, error: { code: "tutor_failed", message: "Claude API error: boom" } }, { status: 503 }),
+    );
+    await assert.rejects(translateToLatin("Hello"), /temporarily unavailable/);
   });
 });

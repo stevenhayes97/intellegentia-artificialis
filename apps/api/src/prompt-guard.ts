@@ -116,6 +116,20 @@ export function inputInjectionReason(text: string | undefined | null): string | 
   return null;
 }
 
+/**
+ * Like `inputInjectionReason`, for text sent to the Translate tab. Ordinary sentences about
+ * programs or code ("I want to write a program") are fair game to translate, so only attempts to
+ * instruct the model and actual code are refused.
+ */
+export function translateInputReason(text: string | undefined | null): string | null {
+  if (!text) return null;
+  const value = normalize(text);
+  if (!value) return null;
+  if (INSTRUCTION_OVERRIDE.some((re) => re.test(value))) return "instruction_override";
+  if (looksLikeCode(text)) return "code";
+  return null;
+}
+
 /** First field in `fields` whose text trips `inputInjectionReason`, or `null`. */
 export function findInputInjection(
   fields: Record<string, string | string[] | undefined | null>,
