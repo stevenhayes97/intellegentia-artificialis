@@ -69,10 +69,13 @@ async function post(base: string, ip: string, body: unknown) {
 }
 
 describe("translate request", () => {
-  it("defaults to Claude Opus 5.5 at medium effort, with env overrides", () => {
-    assert.equal(translateModel({}), "claude-opus-5-5");
-    assert.equal(translateModel({ TRANSLATE_MODEL: "claude-sonnet-5-5" }), "claude-sonnet-5-5");
+  it("defaults to Claude Sonnet 5.5 at medium effort, with env overrides", () => {
+    assert.equal(translateModel({}), "claude-sonnet-5-5");
+    assert.equal(translateModel({ TRANSLATE_MODEL: "claude-opus-5-5" }), "claude-opus-5-5");
     assert.equal(translateEffort({}), "medium");
+    const params = translateRequest("Hello", {});
+    assert.equal(params.model, "claude-sonnet-5-5");
+    assert.equal(params.output_config?.effort, "medium");
     assert.equal(translateEffort({ TRANSLATE_EFFORT: "HIGH" }), "high");
     assert.equal(translateEffort({ TRANSLATE_EFFORT: "extreme" }), "medium");
   });

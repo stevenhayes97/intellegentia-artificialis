@@ -17,7 +17,7 @@ export const TRANSLATE_TEXT_LIMIT = 500;
 type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 const EFFORTS = new Set<Effort>(["low", "medium", "high", "xhigh", "max"]);
 
-export const DEFAULT_TRANSLATE_MODEL = "claude-opus-5-5";
+export const DEFAULT_TRANSLATE_MODEL = "claude-sonnet-5-5";
 export const DEFAULT_TRANSLATE_EFFORT: Effort = "medium";
 
 /** Room for thinking plus a translation of at most 500 characters. */
