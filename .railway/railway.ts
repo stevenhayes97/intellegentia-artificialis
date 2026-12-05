@@ -26,6 +26,27 @@ export default defineRailway(() => {
       GRADE_REPORT_GITHUB_REPO: preserve(),
       // Optional hourly ceiling on paid tutor calls for all users (default 600).
       TUTOR_GLOBAL_HOURLY_LIMIT: preserve(),
+      // Private URL of the api-rs service (http://${{api-rs.RAILWAY_PRIVATE_DOMAIN}}:8080). Set in
+      // the Railway dashboard once api-rs is healthy. Unset, Express answers the dictionary routes.
+      DICTIONARY_API_URL: preserve(),
+    },
+  });
+
+  // Rust dictionary service (apps/api-rs). Private only: no public domain, api reaches it over
+  // the private network. The build context is the repository root because the image bundles
+  // apps/api/lewis_short.db.
+  const apiRs = service("api-rs", {
+    source: github(repo),
+    build: {
+      builder: "DOCKERFILE",
+      dockerfilePath: "apps/api-rs/Dockerfile",
+      watchPatterns: ["apps/api-rs/**", "apps/api/lewis_short.db"],
+    },
+    healthcheck: "/health",
+    env: {
+      PORT: "8080",
+      // Express already rate limits every request, so count each one once.
+      RATE_LIMIT: "off",
     },
   });
 
@@ -43,6 +64,6 @@ export default defineRailway(() => {
   });
 
   return project("intellegentia-artificialis", {
-    resources: [api, web],
+    resources: [api, apiRs, web],
   });
 });
