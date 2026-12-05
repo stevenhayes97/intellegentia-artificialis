@@ -4,7 +4,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
 import { createApp } from "./app.ts";
-import { dictionaryApiUrl, readDictionaryTimeoutMs } from "./dictionary-proxy.ts";
+import { dictionaryApiUrl, errorCause, readDictionaryTimeoutMs } from "./dictionary-proxy.ts";
 
 async function listen(server: Server): Promise<string> {
   server.listen(0, "127.0.0.1");
@@ -160,5 +160,20 @@ describe("dictionary proxy", () => {
     } finally {
       await close(fallback);
     }
+  });
+});
+
+describe("errorCause", () => {
+  it("reports the code behind a fetch failure", () => {
+    const cause = Object.assign(new Error("getaddrinfo ENOTFOUND api-rs.railway.internal"), { code: "ENOTFOUND" });
+    assert.equal(
+      errorCause(new TypeError("fetch failed", { cause })),
+      "ENOTFOUND: getaddrinfo ENOTFOUND api-rs.railway.internal",
+    );
+  });
+
+  it("is undefined without a cause", () => {
+    assert.equal(errorCause(new TypeError("fetch failed")), undefined);
+    assert.equal(errorCause("nope"), undefined);
   });
 });
