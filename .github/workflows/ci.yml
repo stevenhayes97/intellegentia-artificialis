@@ -60,3 +60,19 @@ jobs:
             head -c 20000 "$RUNNER_TEMP/word.diff.jsonl"
             exit 1
           }
+      # The form recognizer on about 430,000 words, the same way (about fifteen seconds).
+      - name: golden (form recognizer)
+        run: |
+          cargo build --locked --release --bin golden
+          pids=()
+          for k in 0 1 2 3 4 5 6 7; do
+            npx tsx golden/dump.ts --only=recognize --shard=$k/8 > "$RUNNER_TEMP/recognize.$k.jsonl" &
+            pids+=($!)
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          cat "$RUNNER_TEMP"/recognize.{0,1,2,3,4,5,6,7}.jsonl > "$RUNNER_TEMP/recognize.jsonl"
+          echo "recognize records: $(wc -l < "$RUNNER_TEMP/recognize.jsonl")"
+          ./target/release/golden "$RUNNER_TEMP/recognize.jsonl" > "$RUNNER_TEMP/recognize.diff.jsonl" || {
+            head -c 20000 "$RUNNER_TEMP/recognize.diff.jsonl"
+            exit 1
+          }

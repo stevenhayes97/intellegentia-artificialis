@@ -1,6 +1,6 @@
 /**
  * Writes the TypeScript API's answers for /api/paradigm, /api/words, /api/words/:key, /api/search,
- * /api/lookup and /api/word-of-the-day as JSON lines,
+ * /api/lookup and /api/word-of-the-day, and the generate check's form recognizer, as JSON lines,
  * so the Rust port can be compared with them. The Rust `golden` binary reads this file,
  * recomputes every answer and prints the lines that differ.
  *
@@ -10,7 +10,7 @@
  *   --shard=K/N   only headwords whose index modulo N is K (edge cases, pool and dates go to shard 0)
  *   --after=LEMMA only headwords sorted after LEMMA, to resume an interrupted run
  *   --only=A,B    only these record types: paradigm, word, list (/api/words and /api/search), lookup, daily
- *                 (the pool and the dates)
+ *                 (the pool and the dates), recognize (isRecognizedLatinForm)
  */
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
@@ -22,6 +22,7 @@ import { parseSearchMode } from "../../api/src/endpoints/search-mode.ts";
 import { lookupCurated } from "../../api/src/dictionary/curated-lookup.ts";
 import { nounPool, wordOfTheDay } from "../../api/src/dictionary/daily.ts";
 import { lemmaFromKey, type LatinLetterform } from "../../api/src/dictionary/latin.ts";
+import { isRecognizedLatinForm } from "../../api/src/dictionary/form-recognizer.ts";
 
 const dbFile = fileURLToPath(new URL("../../api/lewis_short.db", import.meta.url));
 const db = new DatabaseSync(dbFile, { readOnly: true });
@@ -178,6 +179,27 @@ sentences.forEach((sentence, index) => {
   }
   for (const word of new Set(sentence.latin.match(/\p{L}+/gu) ?? [])) lookupRecord(word, undefined, sentence.latin, letterform);
 });
+
+// The generate check's form recognizer: every word of every sense (Latin citations with their
+// marks, and English), every alternate title, every headword, and made-up forms built on each
+// headword, which test the stems and endings without a real word to lean on.
+if (wanted("recognize")) {
+  const senseWords = (db.prepare("SELECT sense_text FROM senses WHERE sense_text IS NOT NULL").all() as Array<{ sense_text: string }>)
+    .flatMap((row) => row.sense_text.match(/[\p{L}\p{M}-]+/gu) ?? []);
+  const titles = (db.prepare("SELECT form_text FROM entry_forms").all() as Array<{ form_text: string | null }>).map(
+    (row) => row.form_text ?? "",
+  );
+  const MADE_UP = ["", "a", "ae", "am", "is", "ibus", "orum", "em", "es", "um", "ius", "issimus", "avit", "erunt", "isse", "ntur", "ret"];
+  const madeUp = allLemmas.flatMap((lemma, index) => {
+    const stem = lemma.replace(/(?:us|um|a|o|or|is|es|er)$/, "");
+    return MADE_UP.filter((_, at) => (index + at) % 4 === 0).map((ending) => stem + ending);
+  });
+  const EDGE_WORDS = ["", "a", "e", "i", "o", "u", "h", "ha", "x", "-", "a-b", "Rōma", "AMĀVIT", "æquor", "\uFEFFrosa", "pu\u00ADer", "jacio", "ἀγάπη"];
+  distinct([...EDGE_WORDS, ...senseWords, ...titles, ...allLemmas, ...madeUp]).forEach((w, index) => {
+    if (index % shards === shard && after === undefined) out({ t: "recognize", w, r: isRecognizedLatinForm(w) });
+  });
+  if (first) for (const w of EDGE_WORDS) out({ t: "recognize", w, r: isRecognizedLatinForm(w) });
+}
 
 for (const letterform of (shard === 0 && wanted("daily") ? ["i", "j"] : []) as LatinLetterform[]) {
   out({ t: "pool", letterform, r: nounPool(letterform) });
