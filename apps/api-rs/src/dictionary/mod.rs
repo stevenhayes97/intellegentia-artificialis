@@ -9,6 +9,7 @@ pub mod db;
 pub mod degree_attestation;
 pub mod english_gloss;
 pub mod form_index;
+pub mod form_recognizer;
 pub mod gloss_loader;
 pub mod irregular_nouns;
 pub mod irregular_verbs;
