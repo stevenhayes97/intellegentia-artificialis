@@ -253,7 +253,9 @@ export function loadWord(
           ? header.clause
           : className === "adjective"
             ? adjectivePrincipalClause(entry.main_notes, entry.entry_key, asInt(entry.declension))
-            : null;
+            : className === "noun" && curated
+              ? tablePrincipal(curated)
+              : null;
   const principal =
     nounPrincipal?.principal ?? (principalRaw ? formatLatin(principalRaw, letterform) : null);
   const principalHighlight = nounPrincipal?.highlight ?? null;
@@ -303,6 +305,17 @@ export function loadWord(
       : null,
     lewisShort: senseTree(senseRows),
   };
+}
+
+/**
+ * "Iūppiter, Iovis" from a hand-marked noun table, for nouns whose genitive is not built
+ * from the nominative, so the headword fields cannot give the principal parts.
+ */
+function tablePrincipal(table: ParadigmTable): string | null {
+  const cell = (label: string) => table.rows.find((row) => row.label === label)?.cells[0]?.trim() ?? "";
+  const nominative = cell("Nominative");
+  const genitive = cell("Genitive");
+  return nominative && genitive ? `${nominative}, ${genitive}` : null;
 }
 
 type PronunciationRow = {
