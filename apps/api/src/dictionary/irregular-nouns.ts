@@ -15,6 +15,19 @@ function table(singular: string[], plural: string[], note: string): ParadigmTabl
   };
 }
 
+/** A name with no plural: one column of forms. */
+function singularTable(singular: string[], note: string): ParadigmTable {
+  return {
+    kind: "declension",
+    columns: ["Case", "Singular"],
+    rows: CASES.slice(0, Math.max(6, singular.length)).map((label, index) => ({
+      label,
+      cells: [singular[index] ?? ""],
+    })),
+    note,
+  };
+}
+
 /**
  * Hand-marked tables for nouns that mix declensions, so no single pattern builds them.
  * Keyed by entry key; shipped as written (macrons included), like the irregular verbs.
@@ -30,6 +43,11 @@ const IRREGULAR_NOUNS: Readonly<Record<string, ParadigmTable>> = {
     ["vās", "vāsis", "vāsī", "vās", "vāse", "vās"],
     ["vāsa", "vāsōrum", "vāsīs", "vāsa", "vāsīs", "vāsa"],
     "Third declension in the singular (vās, vāsis); the plural vāsa, vāsōrum follows the second declension.",
+  ),
+  // Iuppiter (Iū-piter, "father Jove"): the oblique cases come from the stem Iov-.
+  Juppiter: singularTable(
+    ["Iūppiter", "Iovis", "Iovī", "Iovem", "Iove", "Iūppiter"],
+    "Third declension with an irregular nominative: Iūppiter (also spelled Iūpiter) joins Iov- and pater, and every other case is built on the stem Iov-. A name, so it has no plural.",
   ),
 };
 

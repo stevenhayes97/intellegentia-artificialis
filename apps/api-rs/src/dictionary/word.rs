@@ -240,6 +240,21 @@ pub fn all_entry_tables() -> Vec<EntryTables> {
     found
 }
 
+/// "Iūppiter, Iovis" from a hand-marked noun table, for nouns whose genitive is not built
+/// from the nominative, so the headword fields cannot give the principal parts.
+fn table_principal(table: &ParadigmTable) -> Option<String> {
+    let cell = |label: &str| {
+        table
+            .rows
+            .iter()
+            .find(|row| row.label == label)
+            .and_then(|row| row.cells.first())
+            .map(|cell| cell.trim().to_string())
+            .filter(|cell| !cell.is_empty())
+    };
+    Some(format!("{}, {}", cell("Nominative")?, cell("Genitive")?))
+}
+
 /// Everything on the word page that comes from the entry row alone, plus the gloss.
 fn word_table(entry: &EntryRow, paradigm: EntryParadigm, gloss: Option<String>, letterform: Letterform) -> WordTable {
     let key = entry.entry_key.as_str();
@@ -261,6 +276,8 @@ fn word_table(entry: &EntryRow, paradigm: EntryParadigm, gloss: Option<String>, 
                 header.as_ref().map(|h| h.clause.clone())
             } else if class_name == WordClass::Adjective {
                 adjective_principal_clause(entry.main_notes.as_deref(), key, entry.declension)
+            } else if class_name == WordClass::Noun {
+                curated.as_ref().and_then(table_principal)
             } else {
                 None
             }

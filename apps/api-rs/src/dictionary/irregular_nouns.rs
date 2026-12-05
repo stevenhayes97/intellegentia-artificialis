@@ -23,6 +23,17 @@ fn table(singular: &[&str], plural: &[&str], note: &str) -> ParadigmTable {
     ParadigmTable::declension(&["Case", "Singular", "Plural"], rows, Some(note.to_string()))
 }
 
+/// A name with no plural: one column of forms.
+fn singular_table(singular: &[&str], note: &str) -> ParadigmTable {
+    let count = 6.max(singular.len()).min(CASES.len());
+    let rows = CASES[..count]
+        .iter()
+        .enumerate()
+        .map(|(index, label)| row(label, vec![singular.get(index).copied().unwrap_or("").to_string()]))
+        .collect();
+    ParadigmTable::declension(&["Case", "Singular"], rows, Some(note.to_string()))
+}
+
 /// Keyed by entry key; shipped as written (macrons included), like the irregular verbs.
 pub fn irregular_noun_table(key: &str) -> Option<ParadigmTable> {
     match key {
@@ -36,6 +47,11 @@ pub fn irregular_noun_table(key: &str) -> Option<ParadigmTable> {
             &["vās", "vāsis", "vāsī", "vās", "vāse", "vās"],
             &["vāsa", "vāsōrum", "vāsīs", "vāsa", "vāsīs", "vāsa"],
             "Third declension in the singular (vās, vāsis); the plural vāsa, vāsōrum follows the second declension.",
+        )),
+        // Iuppiter (Iū-piter, "father Jove"): the oblique cases come from the stem Iov-.
+        "Juppiter" => Some(singular_table(
+            &["Iūppiter", "Iovis", "Iovī", "Iovem", "Iove", "Iūppiter"],
+            "Third declension with an irregular nominative: Iūppiter (also spelled Iūpiter) joins Iov- and pater, and every other case is built on the stem Iov-. A name, so it has no plural.",
         )),
         _ => None,
     }
