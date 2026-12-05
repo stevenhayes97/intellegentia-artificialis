@@ -9,7 +9,7 @@ import {
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import {
-  partOfSpeechFilterGroup,
+  partOfSpeechFilterGroups,
   partOfSpeechLabel,
   type PartOfSpeechFilter,
 } from "./part-of-speech.ts";
@@ -98,7 +98,8 @@ type GlossCandidateRow = {
   definition: string;
 };
 
-const CANDIDATE_LIMIT = 200;
+/** Cap on substring candidates; high enough that common words like "over" are not cut off arbitrarily. */
+const CANDIDATE_LIMIT = 5000;
 
 function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (character) => `\\${character}`);
@@ -399,7 +400,7 @@ export function searchEnglishGlosses(
   const variants = englishQueryVariants(phrase);
   const partsOfSpeech = options.partsOfSpeech?.size ? options.partsOfSpeech : null;
   const rows = fetchGlossCandidates(variants).filter(
-    (row) => !partsOfSpeech || partsOfSpeech.has(partOfSpeechFilterGroup(partOfSpeechLabel(row))),
+    (row) => !partsOfSpeech || [...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group)),
   );
   const contextLemmas = latinContextLemmas(options.contextLatin);
 

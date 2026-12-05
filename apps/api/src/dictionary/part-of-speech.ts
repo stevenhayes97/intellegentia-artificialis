@@ -136,6 +136,33 @@ export function parsePartOfSpeechFilters(raw: unknown): Set<PartOfSpeechFilter> 
   return values.length > 0 ? new Set(values) : undefined;
 }
 
+const FUNCTION_WORD_LABELS: Array<[RegExp, PartOfSpeechFilter]> = [
+  [/adv/i, "adverb"],
+  [/prep/i, "preposition"],
+  [/conj/i, "conjunction"],
+  [/interj/i, "interjection"],
+];
+
+/**
+ * Every filter group an entry belongs to. Words like supra (`adv.prep.adv.`) are both
+ * adverb and preposition, so a function word matches each function-word label it carries.
+ * Other entries (verbs, nouns) keep only their own group, since trailing labels there
+ * belong to derived words.
+ */
+export function partOfSpeechFilterGroups(row: {
+  entry_key: string;
+  part_of_speech: string | null;
+  main_notes: string | null;
+}): Set<PartOfSpeechFilter> {
+  const primary = partOfSpeechFilterGroup(partOfSpeechLabel(row));
+  const groups = new Set<PartOfSpeechFilter>([primary]);
+  if (primary === "adverb" || primary === "preposition" || primary === "conjunction") {
+    const raw = row.part_of_speech ?? "";
+    for (const [pattern, group] of FUNCTION_WORD_LABELS) if (pattern.test(raw)) groups.add(group);
+  }
+  return groups;
+}
+
 /** True when no filter is set, or the match's part of speech is in one of the groups. */
 export function matchesPartsOfSpeech(
   partOfSpeech: string | null,

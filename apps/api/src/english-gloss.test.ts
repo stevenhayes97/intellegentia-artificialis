@@ -104,3 +104,12 @@ describe("searchEnglishGlosses", () => {
     assert.equal(searchEnglishGlosses("eat").bestTier, GLOSS_TIER_EXACT);
   });
 });
+describe("preposition filter on function words labelled adv.prep.", () => {
+  it("finds supra and super for above/over when filtering to prepositions", () => {
+    for (const query of ["above", "over"]) {
+      const keys = searchEnglishGlosses(query, { partsOfSpeech: new Set(["preposition"]) }).matches.map((m) => m.key);
+      assert.ok(keys.includes("supra"), `${query}: supra`);
+      assert.ok(keys.includes("super2"), `${query}: super2`);
+    }
+  });
+});
