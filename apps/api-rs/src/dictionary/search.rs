@@ -1,0 +1,252 @@
+//! Port of `search.ts` (with `endpoints/search-mode.ts`): inflected-form matches,
+//! type-ahead suggestions (`/api/words`) and search (`/api/search`).
+
+use std::collections::HashMap;
+
+use super::db::with_db;
+use super::english_gloss::{
+    EnglishGlossSearch, GLOSS_TIER_LEADING, compare_keys, english_phrase, search_english_glosses, strip_spaces,
+};
+use super::form_index::{entries_with_form, entries_with_imperative};
+use super::key_index;
+use super::gloss_loader::apply_primary_glosses;
+use super::latin::{Letterform, ij_key_variants, lemma_from_key, normalize_search};
+use super::part_of_speech::{PartOfSpeechFilter, matches_parts_of_speech};
+use super::suggest::{MATCH_COLUMNS, MatchRow, SUGGESTION_LIMIT, SearchMode, SuggestionList, WordSuggestion, suggest_words};
+use crate::js;
+
+/// `?mode=`: english, latin, or dictionary (also `both`); anything else is the default.
+pub fn parse_search_mode(raw: Option<&str>) -> Option<SearchMode> {
+    match js::trim(raw?).to_lowercase().as_str() {
+        "english" => Some(SearchMode::English),
+        "latin" => Some(SearchMode::Latin),
+        "dictionary" | "both" => Some(SearchMode::Dictionary),
+        _ => None,
+    }
+}
+
+pub struct SearchFormsOptions<'a> {
+    pub letterform: Letterform,
+    pub mode: SearchMode,
+    /// Latin reference text for English gloss disambiguation.
+    pub context_latin: Option<&'a str>,
+    /// Keep only entries in these part-of-speech groups (all when None or empty).
+    pub parts_of_speech: Option<&'a [PartOfSpeechFilter]>,
+}
+
+/// Latin form hits sort ahead of every English gloss tier in dictionary mode.
+const FORM_RANK: i64 = 0;
+
+/// Headword itself, then entries with a curated gloss (the common words), then key order.
+/// Within each gloss tier an entry reached only through its imperative comes after one whose
+/// grid holds the form: rege finds rex (ablative) before rego (imperative).
+const HEADWORD_RANK: i64 = 0;
+const GLOSSED_RANK: i64 = 1;
+const GLOSSED_IMPERATIVE_RANK: i64 = 2;
+const UNGLOSSED_RANK: i64 = 3;
+const UNGLOSSED_IMPERATIVE_RANK: i64 = 4;
+
+const MATCH_FROM: &str = "FROM entries e LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1";
+
+fn by_key(key: &str) -> Option<MatchRow> {
+    use rusqlite::OptionalExtension;
+    with_db(|db| {
+        db.prepare_cached(&format!("SELECT {MATCH_COLUMNS} {MATCH_FROM} WHERE e.entry_key = ?"))
+            .and_then(|mut s| s.query_row([key], MatchRow::from_row).optional())
+            .expect("entry by key query")
+    })
+}
+
+/// `entry_key = v COLLATE NOCASE OR lower(entry_key) GLOB v || '[0-9]*'`. The key index answers
+/// it without a table scan when `v` has no ASCII capital (the GLOB side compares it unlowered)
+/// and no GLOB metacharacter; otherwise SQLite does.
+fn by_lemma(variant: &str) -> Vec<MatchRow> {
+    // Outside `with_db`: the index reads the connection itself the first time it is used.
+    let rowids = if variant.bytes().any(|b| b.is_ascii_uppercase()) { None } else { key_index::candidate_rowids(variant) };
+    with_db(|db| match rowids {
+        Some(rowids) => {
+            let mut statement = db
+                .prepare_cached(&format!("SELECT {MATCH_COLUMNS} {MATCH_FROM} WHERE e.rowid = ?"))
+                .expect("entry by rowid query");
+            rowids.iter().filter_map(|rowid| statement.query_row([rowid], MatchRow::from_row).ok()).collect()
+        }
+        None => db
+            .prepare_cached(&format!(
+                "SELECT {MATCH_COLUMNS} {MATCH_FROM} WHERE e.entry_key = ? COLLATE NOCASE OR lower(e.entry_key) GLOB ?"
+            ))
+            .and_then(|mut s| s.query_map([variant, &format!("{variant}[0-9]*")], MatchRow::from_row)?.collect())
+            .expect("entries by lemma query"),
+    })
+}
+
+/// Ranked matches in first-found order (a later find of the same entry is ignored).
+#[derive(Default)]
+struct Ranked {
+    items: Vec<(i64, WordSuggestion)>,
+    index: HashMap<String, usize>,
+}
+
+impl Ranked {
+    fn get(&self, key: &str) -> Option<i64> {
+        self.index.get(key).map(|&at| self.items[at].0)
+    }
+
+    /// `Map.set`: a new key goes last, an existing one is replaced in place.
+    fn set(&mut self, rank: i64, item: WordSuggestion) {
+        match self.index.get(&item.key) {
+            Some(&at) => self.items[at] = (rank, item),
+            None => {
+                self.index.insert(item.key.clone(), self.items.len());
+                self.items.push((rank, item));
+            }
+        }
+    }
+
+    fn sorted(mut self) -> Vec<(i64, WordSuggestion)> {
+        self.items.sort_by(|l, r| l.0.cmp(&r.0).then_with(|| compare_keys(&l.1.key, &r.1.key)));
+        self.items
+    }
+}
+
+pub fn find_inflected_form_matches(
+    form: &str,
+    letterform: Letterform,
+    parts_of_speech: Option<&[PartOfSpeechFilter]>,
+) -> Vec<WordSuggestion> {
+    let mut found = Ranked::default();
+    let mut add = |row: &MatchRow, imperative: bool| {
+        if found.get(&row.entry_key).is_some() {
+            return;
+        }
+        let headword = lemma_from_key(&row.entry_key) == form
+            || normalize_search(row.title_orthography.as_deref().map(js::trim).unwrap_or("")) == form;
+        let glossed = row.gloss.as_deref().is_some_and(|g| !js::trim(g).is_empty());
+        let rank = match (headword, imperative, glossed) {
+            (true, _, _) => HEADWORD_RANK,
+            (false, true, true) => GLOSSED_IMPERATIVE_RANK,
+            (false, true, false) => UNGLOSSED_IMPERATIVE_RANK,
+            (false, false, true) => GLOSSED_RANK,
+            (false, false, false) => UNGLOSSED_RANK,
+        };
+        found.set(rank, row.to_match(letterform));
+    };
+
+    // Every form the word pages print, looked up directly (covers perfect stems and
+    // third-declension oblique stems: vidit → video, regis → rex).
+    for key in entries_with_form(form) {
+        if let Some(row) = by_key(key) {
+            add(&row, false);
+        }
+    }
+    // Imperatives (vide → video, dic → dico), ranked after the grid hits above.
+    for key in entries_with_imperative(form) {
+        if let Some(row) = by_key(key) {
+            add(&row, true);
+        }
+    }
+    // Headwords spelled like the query (including words with no generated table).
+    for variant in ij_key_variants(form) {
+        for row in by_lemma(&variant) {
+            add(&row, false);
+        }
+    }
+    apply_primary_glosses(
+        found
+            .sorted()
+            .into_iter()
+            .map(|(_, item)| item)
+            .filter(|item| matches_parts_of_speech(item.part_of_speech, parts_of_speech))
+            .take(SUGGESTION_LIMIT)
+            .collect(),
+    )
+}
+
+/// Type-ahead suggestions: dictionary words the typed text is an inflected form of
+/// (videt → video, agricolam → agricola), then headwords and glosses that start with it.
+pub fn suggest_with_forms(raw_query: &str, options: &SearchFormsOptions) -> SuggestionList {
+    if options.mode == SearchMode::English {
+        return search_forms(raw_query, options);
+    }
+
+    let parts_of_speech = options.parts_of_speech;
+    let prefix = suggest_words(raw_query, options.letterform, options.mode, parts_of_speech);
+    if prefix.query.is_empty() {
+        return prefix;
+    }
+    let mut seen: Vec<String> = Vec::new();
+    let mut matches: Vec<WordSuggestion> = Vec::new();
+    let forms = find_inflected_form_matches(&prefix.query, options.letterform, parts_of_speech);
+    for item in forms.into_iter().chain(prefix.matches) {
+        if seen.contains(&item.key) {
+            continue;
+        }
+        seen.push(item.key.clone());
+        matches.push(item);
+    }
+    matches.truncate(SUGGESTION_LIMIT);
+    SuggestionList::new(prefix.query, matches)
+}
+
+pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> SuggestionList {
+    let letterform = options.letterform;
+    let form = normalize_search(raw_query);
+    let english_options = EnglishGlossSearch {
+        letterform,
+        context_latin: options.context_latin,
+        parts_of_speech: options.parts_of_speech,
+        ..Default::default()
+    };
+
+    if options.mode == SearchMode::English {
+        let result = search_english_glosses(raw_query, &english_options);
+        if result.stopword {
+            return SuggestionList::new(english_phrase(raw_query).to_lowercase(), Vec::new());
+        }
+        let query = if form.is_empty() { strip_spaces(&english_phrase(raw_query).to_lowercase()) } else { form };
+        return SuggestionList::new(query, result.matches);
+    }
+
+    if form.is_empty() {
+        return SuggestionList::new("", Vec::new());
+    }
+
+    let phrase = english_phrase(raw_query);
+    let english = (options.mode != SearchMode::Latin && !phrase.is_empty())
+        .then(|| search_english_glosses(raw_query, &english_options));
+    let prefer_english = english.as_ref().and_then(|e| e.best_tier).is_some_and(|tier| tier <= GLOSS_TIER_LEADING);
+
+    let mut found = Ranked::default();
+    for item in find_inflected_form_matches(&form, letterform, options.parts_of_speech) {
+        if prefer_english && lemma_from_key(&item.key) != form {
+            continue;
+        }
+        found.set(FORM_RANK, item);
+    }
+
+    if let Some(english) = english.filter(|e| !e.stopword) {
+        let mut gloss_rank = if prefer_english { FORM_RANK } else { 10 };
+        for item in english.matches {
+            if found.get(&item.key).is_some_and(|rank| rank <= gloss_rank) {
+                continue;
+            }
+            found.set(gloss_rank, item);
+            gloss_rank += 1;
+        }
+    }
+
+    let matches = found.sorted().into_iter().map(|(_, item)| item).take(SUGGESTION_LIMIT).collect();
+    SuggestionList::new(form, matches)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn search_modes() {
+        assert_eq!(parse_search_mode(Some(" English ")), Some(SearchMode::English));
+        assert_eq!(parse_search_mode(Some("both")), Some(SearchMode::Dictionary));
+        assert_eq!(parse_search_mode(Some("x")), None);
+        assert_eq!(parse_search_mode(None), None);
+    }
+}

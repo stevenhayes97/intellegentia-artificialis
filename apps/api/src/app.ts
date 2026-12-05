@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import { tutorAccessLog } from "./access-log.ts";
+import { dictionaryApiUrl, dictionaryProxy, dictionaryProxyLog } from "./dictionary-proxy.ts";
 import { tutorTrace } from "./magister-log.ts";
 import { allowedWebOrigins } from "./origin.ts";
 // import { requestLogDb } from "./request-log-db.ts";
@@ -70,6 +71,13 @@ export function createApp() {
   app.use("/api", generateRouter);
   app.use("/api", gradeRouter);
   app.use("/api", gradeReportRouter);
+  // With DICTIONARY_API_URL set, the Rust service answers the dictionary routes; the
+  // TypeScript routers below still answer when it is unset or unreachable.
+  const dictionaryUpstream = dictionaryApiUrl();
+  if (dictionaryUpstream) {
+    dictionaryProxyLog("dictionary_proxy.config", { upstream: dictionaryUpstream.origin });
+    app.use("/api", dictionaryProxy(dictionaryUpstream));
+  }
   app.use("/api", wordRouter);
   app.use("/api", dailyRouter);
   app.use("/api", tutorJobRouter);

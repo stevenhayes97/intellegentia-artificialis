@@ -1,0 +1,94 @@
+//! Port of `form-index.ts`.
+//!
+//! Every inflected form in the generated paradigm tables, folded (no macrons, lower case,
+//! i/j and u/v as the tables spell them), mapped to the entry keys whose tables contain it.
+//! Built once on first use: lets a search for "vidit", "regis" or "cepit" find video, rex
+//! and capio, which guessing the lemma from the ending cannot.
+//!
+//! Imperatives (vide, ama, dic) are kept apart: they are short and often spelled like a
+//! form of another word (rege is also the ablative of rex), so search ranks an entry found
+//! only through its imperative after one whose person or case grid holds the form. The
+//! irregular verbs' imperatives (es, ī, fer, nōlī) count as grid forms: those verbs are the
+//! common words the spellings stand for (fer is fero, not the subjunctive of for, fārī).
+
+use std::collections::{HashMap, HashSet};
+use std::sync::LazyLock;
+
+use super::latin::fold_latin;
+use super::paradigm::{ParadigmTable, Row};
+use super::word::all_entry_tables;
+use crate::js;
+
+struct FormIndex {
+    grid: HashMap<String, Vec<String>>,
+    imperative: HashMap<String, Vec<String>>,
+}
+
+static INDEX: LazyLock<FormIndex> = LazyLock::new(build_index);
+
+/// Entries whose declension or conjugation grid holds the form (or an irregular verb's imperative).
+pub fn entries_with_form(form: &str) -> &'static [String] {
+    INDEX.grid.get(&fold_latin(form)).map(Vec::as_slice).unwrap_or(&[])
+}
+
+/// Regular verbs that have the form as an imperative and nowhere in their grid.
+pub fn entries_with_imperative(form: &str) -> &'static [String] {
+    INDEX.imperative.get(&fold_latin(form)).map(Vec::as_slice).unwrap_or(&[])
+}
+
+/// Build the index now (at server start) so the first search does not pay for it.
+pub fn warm_form_index() {
+    LazyLock::force(&INDEX);
+}
+
+fn build_index() -> FormIndex {
+    let mut built = FormIndex { grid: HashMap::new(), imperative: HashMap::new() };
+    fn add(map: &mut HashMap<String, Vec<String>>, form: &str, key: &str) {
+        let keys = map.entry(form.to_string()).or_default();
+        if keys.last().map(String::as_str) != Some(key) {
+            keys.push(key.to_string());
+        }
+    }
+    for entry in all_entry_tables() {
+        let grid = table_forms(&entry.tables);
+        // Insertion order does not matter here: every map value is in entry order either way.
+        for form in &grid {
+            add(&mut built.grid, form, &entry.key);
+        }
+        for form in imperative_forms(&entry.tables) {
+            if !grid.contains(&form) {
+                let map = if entry.irregular { &mut built.grid } else { &mut built.imperative };
+                add(map, &form, &entry.key);
+            }
+        }
+    }
+    built
+}
+
+/// Distinct single-word forms in the tables' grids, folded.
+pub fn table_forms(tables: &[ParadigmTable]) -> HashSet<String> {
+    cell_forms(tables.iter().flat_map(|table| table.rows.iter()))
+}
+
+/// Distinct imperative forms in the tables, folded.
+pub fn imperative_forms(tables: &[ParadigmTable]) -> HashSet<String> {
+    cell_forms(tables.iter().flat_map(|table| table.imperative.iter().flat_map(|i| i.rows.iter())))
+}
+
+fn cell_forms<'a>(rows: impl Iterator<Item = &'a Row>) -> HashSet<String> {
+    let mut forms = HashSet::new();
+    for row in rows {
+        for cell in &row.cells {
+            // Variants are separated by commas or slashes; in a phrase ("amātus sum") only the
+            // first word belongs to this entry, the rest is an auxiliary.
+            for variant in cell.split([',', '/']) {
+                let word = js::trim(variant).split(js::is_space).next().unwrap_or("");
+                let folded: String = fold_latin(word).chars().filter(char::is_ascii_lowercase).collect();
+                if !folded.is_empty() {
+                    forms.insert(folded);
+                }
+            }
+        }
+    }
+    forms
+}

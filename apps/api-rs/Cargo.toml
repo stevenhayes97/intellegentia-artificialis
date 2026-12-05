@@ -1,0 +1,26 @@
+[package]
+name = "api-rs"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "api-rs"
+path = "src/main.rs"
+
+[[bin]]
+name = "golden"
+path = "src/bin/golden.rs"
+
+[dependencies]
+axum = "0.8"
+chrono = "0.4"
+chrono-tz = "0.10"
+fancy-regex = "0.21"
+regex = "1"
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+tower-http = { version = "0.7", features = ["cors"] }
+unicode-normalization = "0.1"

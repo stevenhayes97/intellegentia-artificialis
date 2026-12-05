@@ -21,3 +21,42 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run check -w web
+
+  api-rs:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api-rs
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (2026-11-15)
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: apps/api-rs
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        working-directory: .
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked --release
+      # Golden check of every word page: the TypeScript answers (dumped in 8 shards, about
+      # ten seconds) recomputed by the Rust code. The full dump takes about an hour; run it by hand.
+      - name: golden (word pages)
+        run: |
+          cargo build --locked --release --bin golden
+          pids=()
+          for k in 0 1 2 3 4 5 6 7; do
+            npx tsx golden/dump.ts --only=word --shard=$k/8 > "$RUNNER_TEMP/word.$k.jsonl" &
+            pids+=($!)
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          cat "$RUNNER_TEMP"/word.{0,1,2,3,4,5,6,7}.jsonl > "$RUNNER_TEMP/word.jsonl"
+          echo "word records: $(wc -l < "$RUNNER_TEMP/word.jsonl")"
+          ./target/release/golden "$RUNNER_TEMP/word.jsonl" > "$RUNNER_TEMP/word.diff.jsonl" || {
+            head -c 20000 "$RUNNER_TEMP/word.diff.jsonl"
+            exit 1
+          }
