@@ -38,4 +38,24 @@ same IP, this is it.
 - If the API keeps a public domain, keep `WEB_ORIGIN` on the api service listing only the site's
   own origins.
 
+## Make the Postgres database private (like api-rs)
+
+Found on 2026-12-06 during a security review. Only the **api** service talks to Postgres (request
+and sentence-generate logs), so the database does not need to be reachable from the internet.
+
+1. On the **Postgres** service's Variables, note `DATABASE_URL` (private host
+   `postgres.railway.internal`) and `DATABASE_PUBLIC_URL` (public host `*.proxy.rlwy.net`).
+2. On the **api** service, check `DATABASE_URL`. If it points at the public `*.proxy.rlwy.net` host
+   or references `DATABASE_PUBLIC_URL`, change it to `${{Postgres.DATABASE_URL}}` (the private one).
+3. Redeploy api, generate and grade a sentence on the live site, and check the api deploy log has
+   no `postgres pool error:` or `failed to insert api_request_logs row:` lines. New rows should
+   appear in the `api_request_logs` table.
+4. On the **Postgres** service, Settings, Networking: remove the public TCP Proxy. Local tools
+   (psql, TablePlus) stop connecting after this; turn the proxy back on briefly when you need one.
+5. Add `DATABASE_URL: preserve()` to the api service's `env` in `.railway/railway.ts`. It is set only
+   in the dashboard today, and a variable missing from that file is deleted by the next
+   `railway config apply`.
+6. Optional: give the api a Postgres role that can only `INSERT` into the log tables instead of
+   the default superuser.
+
 Delete this file once done.

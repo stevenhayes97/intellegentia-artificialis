@@ -4,7 +4,13 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { apiUrlFrom, createWebServer, HEADERS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from "./server.mjs";
+import {
+  apiUrlFrom,
+  createWebServer,
+  HEADERS_TIMEOUT_MS,
+  REQUEST_TIMEOUT_MS,
+  SECURITY_HEADERS,
+} from "./server.mjs";
 
 describe("apiUrlFrom", () => {
   it("defaults to the local API", () => {
@@ -130,6 +136,19 @@ describe("web server", () => {
   it("rejects path traversal", async () => {
     const res = await fetch(`${base}/%2e%2e/%2e%2e/package.json`);
     assert.equal(res.status, 404);
+  });
+
+  it("sends security headers on the page, assets, and errors", async () => {
+    for (const path of ["/", "/assets/app.js", "/config.js", "/assets/missing.js"]) {
+      const res = await fetch(`${base}${path}`);
+      await res.text();
+      for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+        assert.equal(res.headers.get(name), value, `${path} ${name}`);
+      }
+    }
+    const csp = SECURITY_HEADERS["Content-Security-Policy"];
+    assert.match(csp, /script-src 'self';/);
+    assert.match(csp, /frame-ancestors 'none'/);
   });
 
   it("rejects POST to non-API routes", async () => {

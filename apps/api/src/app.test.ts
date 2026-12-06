@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
 import type { Server } from "node:http";
 import { createApp } from "./app.ts";
+import { API_SECURITY_HEADERS } from "./security-headers.ts";
 
 describe("express app", () => {
   let server: Server;
@@ -36,6 +37,19 @@ describe("express app", () => {
     const res = await fetch(`${base}/health`);
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { ok: true });
+  });
+
+  it("sends security headers and hides Express", async () => {
+    for (const path of ["/health", "/no-such-route"]) {
+      const res = await fetch(`${base}${path}`);
+      await res.text();
+      for (const [name, value] of Object.entries(API_SECURITY_HEADERS)) {
+        // Express's own 404 page replaces the CSP with "default-src 'none'"; X-Frame-Options still applies.
+        if (path === "/no-such-route" && name === "Content-Security-Policy") continue;
+        assert.equal(res.headers.get(name), value, `${path} ${name}`);
+      }
+      assert.equal(res.headers.get("x-powered-by"), null);
+    }
   });
 
   it("POST /api/generate rejects an unknown direction", async () => {

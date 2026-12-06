@@ -13,6 +13,7 @@ import { gradeRouter } from "./routes/grade.ts";
 import { healthRouter } from "./routes/health.ts";
 import { tutorJobRouter } from "./routes/tutor-job.ts";
 import { createTranslateRouter } from "./routes/translate.ts";
+import { securityHeaders } from "./security-headers.ts";
 import { tutorGlobalDailyLimiter, tutorGlobalLimiter } from "./tutor-budget.ts";
 import { wordRouter } from "./routes/word.ts";
 
@@ -20,6 +21,8 @@ export function createApp() {
   const app = express();
 
   app.set("trust proxy", 1);
+  app.disable("x-powered-by");
+  app.use(securityHeaders());
   if (process.env.DICTIONARY_FUZZ !== "1") {
     app.use(
       rateLimit({
