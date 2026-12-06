@@ -15,7 +15,7 @@ import {
   rectifyBilingualFields,
   validateGeneratedSentences,
 } from "./generate-context.ts";
-import { mergeGeneratedPassage } from "./passage.ts";
+import { fitPassageToCount, mergeGeneratedPassage, splitMultiSentenceItems } from "./passage.ts";
 import {
   formatAgentResponseForLog,
   magisterLog,
@@ -534,7 +534,7 @@ export function readGeneratedSentences(raw: unknown, input: GenerateInput): Sent
     if (!sentence.theme && input.theme) sentence.theme = input.theme;
     sentences.push(sentence);
   }
-  return sentences.slice(0, input.count ?? 3);
+  return fitPassageToCount(splitMultiSentenceItems(sentences), input.count ?? 3);
 }
 
 function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResult {
