@@ -120,7 +120,10 @@
       bind:value={query}
       {oninput}
       autocomplete="off"
+      autocapitalize="off"
+      autocorrect="off"
       spellcheck="false"
+      writingsuggestions="false"
       placeholder="Latin or English"
     />
     <button type="submit" class="submit">Search</button>

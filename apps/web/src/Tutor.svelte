@@ -668,7 +668,9 @@
           maxlength="80"
           autocomplete="off"
           autocapitalize="off"
+          autocorrect="off"
           spellcheck={false}
+          writingsuggestions={false}
           lang={item.sentence.sourceLanguage === "la" ? "la" : "en"}
           placeholder={item.sentence.sourceLanguage === "la"
             ? "Type a word from the sentence"
@@ -758,6 +760,8 @@
       rows={sentenceCount !== null && sentenceCount > 2 ? 8 : 5}
       lang={item.sentence.targetLanguage === "la" ? "la" : "en"}
       spellcheck={item.sentence.targetLanguage === "en"}
+      autocorrect={item.sentence.targetLanguage === "en" ? "on" : "off"}
+      writingsuggestions={item.sentence.targetLanguage === "en"}
       autocomplete="off"
       autocapitalize="off"
       placeholder={item.sentence.targetLanguage === "la"
