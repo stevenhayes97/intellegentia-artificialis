@@ -1,5 +1,5 @@
 /**
- * Quick-reference content for the Grammar page. Each section (Verbs, and later Nouns, Adjectives, ...) holds short
+ * Quick-reference content for the Grammar page. Each section (Verbs, Nouns, and later Adjectives, ...) holds short
  * groups of entries: one sentence on what the form does, and one short example in Latin and English.
  *
  * Keep entries short: this is a cheat sheet, not a textbook.
@@ -261,4 +261,198 @@ const VERBS: GrammarSection = {
   ],
 };
 
-export const GRAMMAR_SECTIONS: readonly GrammarSection[] = [VERBS];
+const NOUNS: GrammarSection = {
+  id: "nouns",
+  title: "Nouns",
+  see: { href: "#declensions", label: "Full declension tables" },
+  groups: [
+    {
+      id: "cases",
+      title: "Cases",
+      entries: [
+        {
+          name: "Nominative",
+          explain: "The subject of the verb, or a noun after sum.",
+          latin: "Agricola labōrat.",
+          english: "The farmer works.",
+        },
+        {
+          name: "Genitive",
+          explain: "Shows possession or relation (English of or 's).",
+          latin: "Liber puerī novus est.",
+          english: "The boy's book is new.",
+        },
+        {
+          name: "Dative",
+          explain: "The indirect object (English to or for).",
+          latin: "Puellae rosam dō.",
+          english: "I give a rose to the girl.",
+        },
+        {
+          name: "Accusative",
+          explain: "The direct object, and the object of prepositions like ad and per.",
+          latin: "Mīles hastam iacit.",
+          english: "The soldier throws the spear.",
+        },
+        {
+          name: "Ablative",
+          explain: "Expresses by, with, from, in, or on, often after a preposition.",
+          latin: "Cum amīcīs ambulō.",
+          english: "I walk with my friends.",
+        },
+        {
+          name: "Vocative",
+          explain: "Addresses someone directly.",
+          latin: "Quid agis, Mārce?",
+          english: "How are you, Marcus?",
+        },
+        {
+          name: "Locative",
+          explain: "Place where for towns, cities, small islands, and domus, with no preposition.",
+          latin: "Rōmae habitat.",
+          english: "He lives in Rome.",
+        },
+      ],
+    },
+    {
+      id: "declensions",
+      title: "Declensions",
+      entries: [
+        {
+          name: "First",
+          explain: "Mostly feminine nouns in -a, genitive -ae.",
+          latin: "Puellae in viā ambulant.",
+          english: "The girls walk in the street.",
+        },
+        {
+          name: "Second",
+          explain: "Masculine nouns in -us or -er and neuter nouns in -um, genitive -ī.",
+          latin: "Servī in agrō labōrant.",
+          english: "The slaves work in the field.",
+        },
+        {
+          name: "Third",
+          explain: "Nouns of any gender with varied nominatives, genitive -is.",
+          latin: "Rēx mīlitēs laudat.",
+          english: "The king praises the soldiers.",
+        },
+        {
+          name: "Fourth",
+          explain: "Mostly masculine nouns in -us, genitive -ūs, easily mistaken for the second.",
+          latin: "Nāvis in portū est.",
+          english: "The ship is in the harbor.",
+        },
+        {
+          name: "Fifth",
+          explain: "A few nouns in -ēs, genitive -eī, such as rēs, diēs, and spēs.",
+          latin: "Spem nōn āmīsī.",
+          english: "I have not lost hope.",
+        },
+      ],
+    },
+    {
+      id: "gender",
+      title: "Gender",
+      entries: [
+        {
+          name: "Masculine",
+          explain: "Male beings and most second-declension nouns in -us.",
+          latin: "Dominus bonus est.",
+          english: "The master is good.",
+        },
+        {
+          name: "Feminine",
+          explain: "Female beings, most first-declension nouns, and names of towns and trees.",
+          latin: "Rōma antīqua est.",
+          english: "Rome is ancient.",
+        },
+        {
+          name: "Neuter",
+          explain: "Neither: nominative and accusative are alike, and the plural ends in -a.",
+          latin: "Templa alta sunt.",
+          english: "The temples are tall.",
+        },
+      ],
+    },
+    {
+      id: "case-uses",
+      title: "Case uses",
+      entries: [
+        {
+          name: "Dative of possession",
+          explain: "The dative with sum shows who has something.",
+          latin: "Nōmen mihi est Mārcus.",
+          english: "My name is Marcus.",
+        },
+        {
+          name: "Dative with verbs",
+          explain: "Some verbs, such as pāreō, crēdō, and faveō, take a dative object.",
+          latin: "Mīlitēs ducī pārent.",
+          english: "The soldiers obey the general.",
+        },
+        {
+          name: "Partitive genitive",
+          explain: "The genitive names the whole that a part is taken from.",
+          latin: "Pars mīlitum fūgit.",
+          english: "Part of the soldiers fled.",
+        },
+        {
+          name: "Ablative of means",
+          explain: "The ablative alone names the thing used to do something.",
+          latin: "Gladiō pugnat.",
+          english: "He fights with a sword.",
+        },
+        {
+          name: "Ablative of agent",
+          explain: "Ā or ab with the ablative names the person who does a passive action.",
+          latin: "Urbs ā Rōmānīs capta est.",
+          english: "The city was captured by the Romans.",
+        },
+        {
+          name: "Ablative of manner",
+          explain: "Cum with the ablative shows how something is done.",
+          latin: "Magnā cum cūrā labōrat.",
+          english: "He works with great care.",
+        },
+      ],
+    },
+    {
+      id: "place-time",
+      title: "Place and time",
+      entries: [
+        {
+          name: "Place where",
+          explain: "In with the ablative shows where something is.",
+          latin: "In hortō sedet.",
+          english: "She sits in the garden.",
+        },
+        {
+          name: "Place to which",
+          explain: "Ad or in with the accusative shows motion toward or into.",
+          latin: "In forum currit.",
+          english: "He runs into the forum.",
+        },
+        {
+          name: "Place from which",
+          explain: "Ā, ab, ē, ex, or dē with the ablative shows motion away.",
+          latin: "Ex urbe fūgērunt.",
+          english: "They fled from the city.",
+        },
+        {
+          name: "Time when",
+          explain: "The ablative alone shows when something happens.",
+          latin: "Prīmā lūce discessērunt.",
+          english: "They left at dawn.",
+        },
+        {
+          name: "Duration of time",
+          explain: "The accusative alone shows how long something lasts.",
+          latin: "Trēs hōrās dormīvit.",
+          english: "He slept for three hours.",
+        },
+      ],
+    },
+  ],
+};
+
+export const GRAMMAR_SECTIONS: readonly GrammarSection[] = [VERBS, NOUNS];
