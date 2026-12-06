@@ -56,7 +56,10 @@
       type="text"
       bind:value={query}
       autocomplete="off"
+      autocapitalize="off"
+      autocorrect="off"
       spellcheck="false"
+      writingsuggestions="false"
       lang="la"
       placeholder="Latin word"
     />
