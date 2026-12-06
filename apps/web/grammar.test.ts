@@ -19,6 +19,19 @@ describe("grammar", () => {
     }
   });
 
+  it("has a Nouns section covering cases, declensions, and gender", () => {
+    const nouns = GRAMMAR_SECTIONS.find((section) => section.id === "nouns");
+    assert.ok(nouns);
+    assert.deepEqual(
+      nouns.groups.map((group) => group.id),
+      ["cases", "declensions", "gender", "case-uses", "place-time"],
+    );
+    const names = nouns.groups.flatMap((group) => group.entries.map((entry) => entry.name));
+    for (const name of ["Nominative", "Genitive", "Dative", "Accusative", "Ablative", "Vocative", "Locative", "Fifth", "Neuter"]) {
+      assert.ok(names.includes(name), name);
+    }
+  });
+
   it("keeps every entry to one short sentence and one example", () => {
     const groupIds = new Set<string>();
     for (const section of GRAMMAR_SECTIONS) {
