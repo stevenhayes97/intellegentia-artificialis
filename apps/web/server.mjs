@@ -25,6 +25,31 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 
+/**
+ * Sent on every response. The page loads only its own scripts (/config.js and the Vite bundle),
+ * Google Fonts, the GitHub CI badge on About, and same-origin /api calls. Styles allow
+ * 'unsafe-inline' for Svelte style attributes; images and fonts allow data: because Vite inlines
+ * small assets that way. Proxied /api responses keep these unless the API sends its own.
+ */
+export const SECURITY_HEADERS = {
+  "Content-Security-Policy": [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: https://github.com",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; "),
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Strict-Transport-Security": "max-age=31536000",
+};
+
 export function apiUrlFrom(value) {
   const raw = (value ?? "").trim().replace(/\/+$/, "") || "http://localhost:3000";
   if (/^https?:\/\//i.test(raw)) return raw;
@@ -93,6 +118,7 @@ export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTim
 
   async function handleRequest(req, res) {
     const path = (req.url ?? "/").split("?")[0] || "/";
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
 
     if (path === "/health") {
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });

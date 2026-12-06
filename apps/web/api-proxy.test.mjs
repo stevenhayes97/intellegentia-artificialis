@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { gzipSync } from "node:zlib";
-import { createServer } from "node:http";
+import { createServer, request } from "node:http";
 import { after, before, describe, it } from "node:test";
-import { clientIp, MAX_CLIENT_REPORT_BYTES, MAX_PROXY_BODY_BYTES, readTrustedProxyHops } from "./api-proxy.mjs";
+import {
+  buildUpstreamUrl,
+  clientIp,
+  MAX_CLIENT_REPORT_BYTES,
+  MAX_PROXY_BODY_BYTES,
+  readTrustedProxyHops,
+} from "./api-proxy.mjs";
 import { createWebServer } from "./server.mjs";
 
 describe("web /api proxy", () => {
@@ -144,6 +150,22 @@ describe("web /api proxy", () => {
     await res.text();
   });
 
+  it("answers 400 to a path that resolves outside /api, without proxying it", async () => {
+    // fetch() and request(url) would normalize "..", so pass the raw path.
+    const { hostname, port } = new URL(webBase);
+    for (const path of ["/api/../health", "/api/%2e%2e/health", "/api/words/../../health"]) {
+      const res = await new Promise((resolve, reject) => {
+        const req = request({ hostname, port, path, method: "GET" }, resolve);
+        req.on("error", reject);
+        req.end();
+      });
+      let raw = "";
+      for await (const chunk of res) raw += chunk;
+      assert.equal(res.statusCode, 400, path);
+      assert.equal(JSON.parse(raw).error.code, "invalid_path");
+    }
+  });
+
   it("answers 400 to a client report that is JSON but not an object, and stays up", async () => {
     for (const payload of ["null", "42", "[]"]) {
       const res = await fetch(`${webBase}/api/client-report`, { method: "POST", body: payload });
@@ -178,5 +200,29 @@ describe("clientIp", () => {
     assert.equal(readTrustedProxyHops({ WEB_TRUSTED_PROXY_HOPS: "2" }), 2);
     assert.equal(readTrustedProxyHops({ WEB_TRUSTED_PROXY_HOPS: "-1" }), 1);
     assert.equal(readTrustedProxyHops({ WEB_TRUSTED_PROXY_HOPS: "abc" }), 1);
+  });
+});
+
+describe("buildUpstreamUrl", () => {
+  const base = "http://api.railway.internal:8080";
+
+  it("keeps /api paths and their query on the upstream origin", () => {
+    assert.equal(
+      buildUpstreamUrl(base, "/api/words/am%C5%8D?x=1")?.toString(),
+      "http://api.railway.internal:8080/api/words/am%C5%8D?x=1",
+    );
+    assert.equal(buildUpstreamUrl(base, "/api")?.toString(), "http://api.railway.internal:8080/api");
+  });
+
+  it("refuses paths that resolve outside /api", () => {
+    for (const path of ["/api/../health", "/api/%2e%2e/health", "/api/.%2E/x", "/api\\..\\health", "/apix"]) {
+      assert.equal(buildUpstreamUrl(base, path), null, path);
+    }
+  });
+
+  it("refuses paths that would change the upstream host", () => {
+    for (const path of ["//evil.example/api/x", "/\\evil.example/api/x", "http://evil.example/api/x"]) {
+      assert.equal(buildUpstreamUrl(base, path), null, path);
+    }
   });
 });

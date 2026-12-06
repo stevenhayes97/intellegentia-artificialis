@@ -101,8 +101,15 @@ function sendTooLarge(res, maxBytes) {
   );
 }
 
-function buildUpstreamUrl(upstreamBase, reqUrl) {
-  const url = new URL(reqUrl ?? "/", upstreamBase);
+/**
+ * The upstream URL for a request, or null when it would leave /api on the upstream origin.
+ * isApiPath() sees the raw path, so "/api/../health" and "/api/%2e%2e/health" pass it, but URL
+ * resolution turns both into "/health". Checking the resolved URL keeps the proxy inside /api.
+ */
+export function buildUpstreamUrl(upstreamBase, reqUrl) {
+  const base = new URL(upstreamBase);
+  const url = new URL(reqUrl ?? "/", base);
+  if (url.origin !== base.origin || !isApiPath(url.pathname)) return null;
   return url;
 }
 
@@ -117,6 +124,13 @@ export async function handleApiProxy(req, res, { upstreamBase, timeoutMs }) {
   const query = (req.url ?? "").includes("?") ? (req.url ?? "").slice((req.url ?? "").indexOf("?")) : "";
   const upstream = buildUpstreamUrl(upstreamBase, `${path}${query}`);
   const origin = typeof req.headers.origin === "string" ? req.headers.origin : null;
+
+  if (!upstream) {
+    tutorWebTrace("proxy.rejected", { method: req.method, path, origin, reason: "path_outside_api" });
+    res.writeHead(400, { "Content-Type": "application/json; charset=utf-8", Connection: "close" });
+    res.end(JSON.stringify({ ok: false, error: { code: "invalid_path", message: "Invalid API path." } }));
+    return;
+  }
 
   tutorWebTrace("proxy.in", { method: req.method, path, origin, upstream: upstream.toString() });
 
