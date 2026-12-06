@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   GENERATE_BEGINNER_PASSAGE_CONTEXT,
+  GENERATE_ELEMENTARY_PASSAGE_CONTEXT,
   GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT,
+  GENERATE_LEVEL_CONTEXT,
+  GENERATE_UPPER_PASSAGE_CONTEXT,
   GENERATE_SUBJECT_VARIETY_CONTEXT,
   GENERATE_THEME_CONTEXT,
   GENERATE_VARIETY_CONTEXT,
@@ -16,7 +19,7 @@ import {
   validateGeneratedSentences,
 } from "./generate-context.ts";
 import { dictionaryDb } from "./dictionary/db.ts";
-import type { Sentence } from "./magister.ts";
+import type { Difficulty, Sentence } from "./magister.ts";
 
 describe("buildThemeGenerateContext", () => {
   it("returns empty for blank theme", () => {
@@ -96,22 +99,54 @@ describe("buildGenerateContext", () => {
     }
   });
 
-  it("asks beginner and elementary passages to keep one cast", () => {
-    for (const difficulty of ["beginner", "elementary"] as const) {
-      const passage = buildGenerateContext({ direction: "la-en", difficulty, count: 3 });
-      assert.ok(passage.includes(GENERATE_BEGINNER_PASSAGE_CONTEXT), difficulty);
-      const single = buildGenerateContext({ direction: "la-en", difficulty, count: 1 });
-      assert.ok(!single.includes(GENERATE_BEGINNER_PASSAGE_CONTEXT), difficulty);
-    }
-    for (const difficulty of ["intermediate", "advanced"] as const) {
+  it("asks beginner passages to keep one cast", () => {
+    const passage = buildGenerateContext({ direction: "la-en", difficulty: "beginner", count: 3 });
+    assert.ok(passage.includes(GENERATE_BEGINNER_PASSAGE_CONTEXT));
+    const single = buildGenerateContext({ direction: "la-en", difficulty: "beginner", count: 1 });
+    assert.ok(!single.includes(GENERATE_BEGINNER_PASSAGE_CONTEXT));
+    for (const difficulty of ["elementary", "intermediate", "advanced"] as const) {
       const passage = buildGenerateContext({ direction: "la-en", difficulty, count: 3 });
       assert.ok(!passage.includes(GENERATE_BEGINNER_PASSAGE_CONTEXT), difficulty);
+    }
+  });
+
+  it("gives each level its own passage template", () => {
+    const passage = (difficulty: Difficulty) =>
+      buildGenerateContext({ direction: "la-en", difficulty, count: 3 });
+    assert.ok(passage("beginner").includes(GENERATE_BEGINNER_PASSAGE_CONTEXT));
+    assert.ok(!passage("beginner").includes(GENERATE_ELEMENTARY_PASSAGE_CONTEXT));
+    assert.ok(passage("elementary").includes(GENERATE_ELEMENTARY_PASSAGE_CONTEXT));
+    assert.ok(!passage("elementary").includes(GENERATE_BEGINNER_PASSAGE_CONTEXT));
+    for (const difficulty of ["intermediate", "advanced"] as const) {
+      assert.ok(passage(difficulty).includes(GENERATE_UPPER_PASSAGE_CONTEXT), difficulty);
+      assert.ok(!passage(difficulty).includes(GENERATE_ELEMENTARY_PASSAGE_CONTEXT), difficulty);
+    }
+    const single = buildGenerateContext({ direction: "la-en", difficulty: "advanced", count: 1 });
+    assert.ok(!single.includes(GENERATE_UPPER_PASSAGE_CONTEXT));
+  });
+
+  it("sends only the requested level's spec", () => {
+    const levels = ["beginner", "elementary", "intermediate", "advanced"] as const;
+    for (const difficulty of levels) {
+      const context = buildGenerateContext({ direction: "en-la", difficulty, count: 1 });
+      for (const other of levels) {
+        assert.equal(context.includes(GENERATE_LEVEL_CONTEXT[other]), other === difficulty, `${difficulty}/${other}`);
+      }
     }
   });
 
   it("uses only dictionary-attested Latin in the beginner passage examples", () => {
     const latin = GENERATE_BEGINNER_PASSAGE_CONTEXT.match(/\(([^)]*)\)/g)!.join(" ");
     assert.deepEqual(unknownLatinTokens(latin), []);
+  });
+
+  it("uses only dictionary-attested Latin in the level and passage examples", () => {
+    const texts = [...Object.values(GENERATE_LEVEL_CONTEXT), GENERATE_ELEMENTARY_PASSAGE_CONTEXT];
+    for (const text of texts) {
+      const example = /Example: (.*)$/.exec(text)?.[1];
+      if (!example) continue;
+      assert.deepEqual(unknownLatinTokens(example), [], example);
+    }
   });
 
   it("suggests only dictionary-attested subject forms", () => {

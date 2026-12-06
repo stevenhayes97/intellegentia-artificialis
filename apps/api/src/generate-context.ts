@@ -1,6 +1,6 @@
 import { isRecognizedLatinForm } from "./dictionary/form-recognizer.ts";
 import { tokenize } from "./lexicon.ts";
-import type { GenerateInput } from "./magister.ts";
+import type { Difficulty, GenerateInput } from "./magister.ts";
 import { PASSAGE_GENERATE_CONTEXT } from "./passage.ts";
 
 type GeneratedSentence = {
@@ -335,7 +335,35 @@ export const GENERATE_SUBJECT_VARIETY_CONTEXT =
  * subject variety pulled against the passage rule. Pick the cast with variety, then hold it.
  */
 export const GENERATE_BEGINNER_PASSAGE_CONTEXT =
-  "Beginner and elementary passage: use subject variety only to choose this passage's cast, not to change subjects from sentence to sentence. Write it like the opening reading of a first-year textbook chapter. The first sentence introduces one or two characters and a place (Marcus est puer Romanus. Marcus in villa habitat.). Every later sentence is about those same characters: repeat their name or noun, or let the verb ending carry the subject, and add one small new fact or action that follows from the sentence before. A new person or thing may enter only through its relation to the cast (Marcus canem habet. Canis est magnus.). Link sentences with simple words (et, sed, quoque, tum, deinde, nunc, ibi, saepe, hodie). No sentence should make sense dropped into a different story.";
+  "Beginner passage: use subject variety only to choose this passage's cast, not to change subjects from sentence to sentence. Write it like the opening reading of a first-year textbook chapter. The first sentence introduces one or two characters and a place (Marcus est puer Romanus. Marcus in villa habitat.). Every later sentence is about those same characters: repeat their name or noun, or let the verb ending carry the subject, and add one small new fact or action that follows from the sentence before. A new person or thing may enter only through its relation to the cast (Marcus canem habet. Canis est magnus.). Link sentences with simple words (et, sed, quoque, tum, deinde, nunc, ibi, saepe, hodie). No sentence should make sense dropped into a different story.";
+
+/**
+ * Elementary passages used to share the beginner template above, so the two levels read alike.
+ * Same one-cast rule, but the story moves through time with the tenses elementary adds.
+ */
+export const GENERATE_ELEMENTARY_PASSAGE_CONTEXT =
+  "Elementary passage: use subject variety only to choose this passage's cast, not to change subjects from sentence to sentence. Keep one or two characters and one setting for the whole passage, like a reading a few chapters into a first-year textbook. Do not open with a bare introduction such as 'Marcus est puer'; the first sentence already shows the cast doing something. Let the story move through time: what used to happen or was happening (imperfect), what happens now (present), and what will happen (future). Each sentence adds an action or fact that follows from the one before, linked with words such as tum, deinde, postea, cotidie, cras, sed, et, or -que. Example: Marcus et Iulia in villa avi habitabant. Cotidie in hortum ambulabant et flores carpebant. Cras cum patre ad urbem ibunt.";
+
+/** Intermediate and advanced passages: clauses, not sentence-initial connectives, carry the story. */
+export const GENERATE_UPPER_PASSAGE_CONTEXT =
+  "Intermediate and advanced passage: one short narrative with the same characters and setting throughout, where subordinate clauses and participles carry the links between events (when, after, because, so that, what someone saw or heard) instead of a string of simple sentences joined by tum or deinde.";
+
+/**
+ * What each level must contain. The rules only described intermediate and advanced in one vague
+ * line each, so the model wrote beginner-style sentences at every level. Each spec gives a length,
+ * the constructions to use, and what separates it from the level below. Sent per request, after
+ * the cached system prompt.
+ */
+export const GENERATE_LEVEL_CONTEXT: Record<Difficulty, string> = {
+  beginner:
+    "Difficulty beginner: one short clause per sentence, about 3 to 6 Latin words. Present indicative only, in any person and number; nominative, accusative, and ablative after in or cum; est or sunt with a noun or adjective; simple agreeing adjectives. No other tenses, no subordinate clauses, no infinitive or participle constructions.",
+  elementary:
+    "Difficulty elementary: about 5 to 9 Latin words per sentence, main clauses only (two main clauses joined by et, sed, or -que are fine). Present, imperfect, and future indicative; the prepositions in, ad, cum, ab, ex, and de; genitive of possession; dative indirect object. What sets it above beginner: every sentence has at least one of an imperfect or future verb, a genitive or dative, a preposition other than in or cum, or two joined clauses, and a passage uses at least one tense besides the present. No subordinate clauses (quod, cum, ubi, postquam, qui), no infinitive constructions, no participle phrases. Example: Mercator pueris fabulam de navibus narrabat.",
+  intermediate:
+    "Difficulty intermediate: about 8 to 14 Latin words per sentence, second-year textbook level. Every sentence has at least one subordinate or infinitive construction: a relative clause (qui, quae, quod), a temporal or causal clause with ubi, postquam, quod, or quia, cum with the subjunctive, indirect statement (accusative and infinitive), a purpose clause with ut or ne, an ablative absolute, or a participle phrase. Use the perfect and pluperfect as well as the present and imperfect, and the passive voice where it fits. What sets it above elementary: no sentence is a bare main clause, and a passage uses at least two different constructions. When the student sees English, write English whose Latin rendering needs these constructions. Name each construction in hints. Example: Postquam mercator ad portum venit, nautas qui naves parabant salutavit.",
+  advanced:
+    "Difficulty advanced: about 12 to 25 Latin words per sentence in the periodic style of Caesar, Cicero, or Livy: subordinate clauses and participle phrases come before the main verb, which usually ends the sentence. Every sentence combines at least two of cum with the subjunctive, ablative absolute, indirect statement or indirect question, purpose or result clause, gerund or gerundive (including the gerundive of obligation), participle phrases, conditional sentences (including contrary to fact), and relative clauses of characteristic, with correct sequence of tenses. Wider classical vocabulary and idiom are welcome, still only dictionary forms. What sets it above intermediate: two or more constructions in every sentence and the subjunctive in most of them. When the student sees English, write English whose Latin rendering needs these constructions. Name each construction in hints. Example: Cum dux audivisset hostes castra movisse, ponte celeriter facto milites trans flumen duxit ut oppidum occuparent.",
+};
 
 /** English→Latin: mark invariant singular/plural nouns when number is not obvious from the English surface form. */
 export const GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT =
@@ -447,6 +475,7 @@ export function buildGenerateContext(input: GenerateInput, options?: GenerateCon
   if (input.direction === "en-la") {
     parts.push(GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT);
   }
+  parts.push(GENERATE_LEVEL_CONTEXT[input.difficulty] ?? GENERATE_LEVEL_CONTEXT.beginner);
   const count = input.count ?? 3;
   const early = input.difficulty === "beginner" || input.difficulty === "elementary";
   if (early) {
@@ -454,8 +483,12 @@ export function buildGenerateContext(input: GenerateInput, options?: GenerateCon
   }
   if (count > 1) {
     parts.push(PASSAGE_GENERATE_CONTEXT);
-    if (early) {
+    if (input.difficulty === "beginner") {
       parts.push(GENERATE_BEGINNER_PASSAGE_CONTEXT);
+    } else if (input.difficulty === "elementary") {
+      parts.push(GENERATE_ELEMENTARY_PASSAGE_CONTEXT);
+    } else {
+      parts.push(GENERATE_UPPER_PASSAGE_CONTEXT);
     }
   }
   if (input.theme?.trim()) {

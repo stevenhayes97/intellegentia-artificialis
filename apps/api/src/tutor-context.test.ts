@@ -52,13 +52,13 @@ describe("tutor project bundled with the API", () => {
     assert.doesNotMatch(block.text, /request A|request B/);
   });
 
-  it("defaults to Claude Sonnet 5.5 at low effort", () => {
+  it("defaults to Claude Sonnet 5.5 at medium effort", () => {
     const request = magisterRequest("grade", "x", {});
     assert.equal(request.model, "claude-sonnet-5-5");
-    assert.equal(request.output_config?.effort, "low");
-    const overridden = magisterRequest("grade", "x", { MAGISTER_MODEL: "claude-haiku-5-5", MAGISTER_EFFORT: "medium" });
+    assert.equal(request.output_config?.effort, "medium");
+    const overridden = magisterRequest("grade", "x", { MAGISTER_MODEL: "claude-haiku-5-5", MAGISTER_EFFORT: "low" });
     assert.equal(overridden.model, "claude-haiku-5-5");
-    assert.equal(overridden.output_config?.effort, "medium");
+    assert.equal(overridden.output_config?.effort, "low");
   });
 
   it("lets generate and grade use different models", () => {

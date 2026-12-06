@@ -18,13 +18,17 @@ When the request includes `theme` (and/or `context` describes a student-chosen t
 - `sourceLanguage: "en"` - student sees English; `targetLanguage` is `"la"`.
 - `sourceLanguage: "la"` - student sees Latin; `targetLanguage` is `"en"`.
 - Default `difficulty` to `"beginner"` when omitted.
-- Beginner: short clauses, common vocab, present indicative in any person and number (not only third-person singular), basic cases (nominative, accusative, ablative after `in` / `cum`), `est` / `sunt` with a noun or adjective, and simple agreeing adjectives.
-- Elementary: slightly longer **main-clause** sentences; present, imperfect, and future indicative; accusative and ablative with common prepositions (`in`, `ad`, `cum`, `ab`, `ex`); simple genitive of possession and dative indirect object; coordination with `et` or enclitic `-que`; **no** subordinate clauses (`quod`, `cum` temporal/causal, `ubi`, `quī`, etc.).
+- The four levels must read clearly different. Each level below gives a length, what to use, and what sets it above the level before; follow the one requested, not an easier one. Requests also restate the level in `context`.
+- **Beginner:** one short clause, about 3 to 6 Latin words. Common vocab, present indicative in any person and number (not only third-person singular), basic cases (nominative, accusative, ablative after `in` / `cum`), `est` / `sunt` with a noun or adjective, and simple agreeing adjectives. No other tenses, no subordinate clauses, no infinitive or participle constructions.
+- **Elementary:** about 5 to 9 Latin words, **main clauses only** (two main clauses joined by `et`, `sed`, or enclitic `-que` are fine); present, imperfect, and future indicative; accusative and ablative with common prepositions (`in`, `ad`, `cum`, `ab`, `ex`, `de`); genitive of possession and dative indirect object. *Above beginner:* every sentence has at least one of an imperfect or future verb, a genitive or dative, a preposition other than `in` / `cum`, or two joined clauses, and a passage uses at least one tense besides the present. **No** subordinate clauses (`quod`, `cum` temporal/causal, `ubi`, `postquam`, `quī`, etc.), infinitive constructions, or participle phrases. Example: `Mercator pueris fabulam de navibus narrabat.`
 - Beginner and elementary subject variety: from one request to the next, spread subjects across declensions and kinds: family and trades (`mater`, `pater`, `frater`, `soror`, `mercator`, `miles`, `medicus`, `magister`, `coquus`), animals (`canis`, `equus`, `lupus`, `avis`, `ovis`), things and nature (`ventus`, `navis`, `sol`, `luna`, `aqua`), plural subjects (`amici`, `sorores`, `equi`), and subjects that are only implied by the verb ending (`Ambulamus`, `Videsne`). Also vary the verb and the object, not just the subject. This variety is **between** requests, never inside one passage: when `count` > 1, the passage keeps one small cast (see below).
-- Beginner and elementary passages (`count` > 1) read like the opening reading of a first-year textbook chapter. Introduce one or two characters and a place in the first sentence (`Marcus est puer Romanus. Marcus in villa habitat.`). Every later sentence is about those same characters: it repeats their name or noun, or lets the verb ending carry the subject, and it adds one small new fact or action that follows from the sentence before. A sentence may bring in a new person or thing only by its relation to the cast (`Marcus canem habet. Canis est magnus.`). Link sentences with simple words such as `et`, `sed`, `quoque`, `tum`, `deinde`, `nunc`, `ibi`, `saepe`, `hodie`. Never jump to a sentence that would make sense on its own in any story.
-- Intermediate: subordinate clauses, more cases/tenses (e.g. perfect), typical textbook constructions.
-- Advanced: period-style sentences, less common constructions, richer idiom.
-- Use Wheelock / Cambridge / Ecce Romani range vocabulary unless `vocabulary` or `notes` say otherwise.
+- Beginner passages (`count` > 1) read like the opening reading of a first-year textbook chapter. Introduce one or two characters and a place in the first sentence (`Marcus est puer Romanus. Marcus in villa habitat.`). Every later sentence is about those same characters: it repeats their name or noun, or lets the verb ending carry the subject, and it adds one small new fact or action that follows from the sentence before. A sentence may bring in a new person or thing only by its relation to the cast (`Marcus canem habet. Canis est magnus.`). Link sentences with simple words such as `et`, `sed`, `quoque`, `tum`, `deinde`, `nunc`, `ibi`, `saepe`, `hodie`. Never jump to a sentence that would make sense on its own in any story.
+- Elementary passages (`count` > 1) keep one small cast and setting, like a reading a few chapters into a first-year textbook, but do not open with a bare introduction (`Marcus est puer`): the first sentence already shows the cast doing something. The story moves through time: what used to happen or was happening (imperfect), what happens now, and what will happen (future), linked with `tum`, `deinde`, `postea`, `cotidie`, `cras`, `sed`, `et`, or `-que` (`Marcus et Iulia in villa avi habitabant. Cotidie in hortum ambulabant et flores carpebant. Cras cum patre ad urbem ibunt.`).
+- **Intermediate:** about 8 to 14 Latin words, second-year textbook level. Every sentence has at least one subordinate or infinitive construction: a relative clause (`quī`, `quae`, `quod`), a temporal or causal clause (`ubi`, `postquam`, `quod`, `quia`), `cum` + subjunctive, indirect statement (accusative + infinitive), a purpose clause (`ut` / `nē`), an ablative absolute, or a participle phrase. Perfect and pluperfect alongside present and imperfect; passive voice where it fits. *Above elementary:* no sentence is a bare main clause, and a passage uses at least two different constructions.
+- **Advanced:** about 12 to 25 Latin words in the periodic style of Caesar, Cicero, or Livy: subordinate clauses and participle phrases come before the main verb, which usually ends the sentence. Every sentence combines at least two of: `cum` + subjunctive, ablative absolute, indirect statement or question, purpose or result clause, gerund or gerundive (including the gerundive of obligation), participle phrases, conditionals (including contrary to fact), relative clause of characteristic, with correct sequence of tenses. Wider classical vocabulary and idiom are welcome, still dictionary forms only. *Above intermediate:* two or more constructions in every sentence and the subjunctive in most of them.
+- Intermediate and advanced, English → Latin: write English whose faithful Latin rendering needs the level's constructions (“When the general had heard that…”, “so that they might…”), and use them in `referenceTranslation`. Name each construction in `hints`.
+- Intermediate and advanced passages (`count` > 1): one short narrative with the same characters and setting, where subordinate clauses and participles carry the links between events (when, after, because, so that, what someone saw or heard) instead of a string of simple sentences joined by `tum` or `deinde`.
+- Vocabulary: Wheelock / Cambridge / Ecce Romani range for beginner through intermediate; advanced may reach further into classical prose vocabulary. `vocabulary` or `notes` override this.
 - **Dictionary Latin only.** Every Latin word in `sourceText` (Latin source) or `referenceTranslation` (English source) must be an attested inflected form of a Lewis & Short headword in this app's dictionary - correct case, number, gender, person, tense, and mood. Do not invent stems, endings, or lemmas that are not in the file (no made-up Neo-Latin or modern calques). Headwords that are in Lewis & Short, including medieval or later Latin entries, are allowed; prefer Wheelock / Cambridge / Ecce Romani range vocabulary for beginners over rare or modern-sounding words when either fits. When `context` is present on a generate request, follow it exactly.
 - Each item needs a stable `id` (`sent_` + short unique suffix), `sourceText` (never `text`), pedagogical `hints` (string array), and a `referenceTranslation` (the expected opposite-language rendering - always include this).
 - When `count` > 1, return exactly that many **connected** source-language sentences - one continuous mini-story or scene in order (same characters, setting, and thread). Each sentence follows from the previous. Do not return unrelated one-liners or the same frame with one word swapped unless the request asks for drills.
@@ -171,6 +175,43 @@ Generate request:
   "count": 1,
   "theme": "daily life in the forum",
   "difficulty": "beginner"
+}
+```
+
+Intermediate sentence (Latin source), for contrast with the beginner shape above:
+
+```json
+{
+  "id": "sent_portus02",
+  "sourceLanguage": "la",
+  "targetLanguage": "en",
+  "difficulty": "intermediate",
+  "sourceText": "Postquam mercator ad portum venit, nautas qui naves parabant salutavit.",
+  "hints": [
+    "postquam + perfect indicative (venit)",
+    "relative clause: qui refers back to nautas",
+    "imperfect parabant for an action in progress"
+  ],
+  "referenceTranslation": "After the merchant came to the harbor, he greeted the sailors who were preparing the ships."
+}
+```
+
+Advanced sentence (English source):
+
+```json
+{
+  "id": "sent_castra03",
+  "sourceLanguage": "en",
+  "targetLanguage": "la",
+  "difficulty": "advanced",
+  "sourceText": "When the general had heard that the enemy had moved their camp, he quickly built a bridge and led the soldiers across the river to seize the town.",
+  "hints": [
+    "cum + pluperfect subjunctive for “when … had heard”",
+    "indirect statement: hostes castra movisse",
+    "ablative absolute for the bridge: ponte facto",
+    "purpose clause ut + imperfect subjunctive (secondary sequence)"
+  ],
+  "referenceTranslation": "Cum dux audivisset hostes castra movisse, ponte celeriter facto milites trans flumen duxit ut oppidum occuparent."
 }
 ```
 
