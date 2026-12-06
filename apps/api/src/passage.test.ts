@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  fitPassageToCount,
   joinPassageText,
   mergeGeneratedPassage,
   splitMultiSentenceItems,
@@ -115,5 +116,67 @@ describe("splitMultiSentenceItems", () => {
       hints: [],
     };
     assert.deepEqual(splitMultiSentenceItems([item]), [item]);
+  });
+});
+
+describe("fitPassageToCount", () => {
+  const item = (id: string, sourceText: string, referenceTranslation: string): Sentence => ({
+    ...base,
+    id,
+    sourceText,
+    referenceTranslation,
+    hints: [id],
+  });
+
+  it("joins the extra sentence onto a neighbour instead of dropping it", () => {
+    const fitted = fitPassageToCount(
+      [
+        item("s1", "Mars is a god.", "Mars est deus."),
+        item("s2", "He is in the stable.", "In stabulo est."),
+        item("s3", "Now he sees a big horse.", "Nunc equum magnum videt."),
+      ],
+      2,
+    );
+    assert.deepEqual(
+      fitted.map((s) => [s.sourceText, s.referenceTranslation]),
+      [
+        ["Mars is a god and he is in the stable.", "Mars est deus et in stabulo est."],
+        ["Now he sees a big horse.", "Nunc equum magnum videt."],
+      ],
+    );
+    assert.deepEqual(fitted[0]?.hints, ["s1", "s2"]);
+  });
+
+  it("keeps names capitalized and uses a comma before but / sed", () => {
+    const fitted = fitPassageToCount(
+      [item("s1", "The god is tired.", "Deus fessus est."), item("s2", "Mars sleeps.", "Mars dormit.")],
+      1,
+    );
+    assert.equal(fitted.length, 1);
+    assert.equal(fitted[0]?.sourceText, "The god is tired and Mars sleeps.");
+    assert.equal(fitted[0]?.referenceTranslation, "Deus fessus est et Mars dormit.");
+
+    const withBut = fitPassageToCount(
+      [item("s1", "Mars sleeps.", "Mars dormit."), item("s2", "But Venus sings.", "Sed Venus cantat.")],
+      1,
+    );
+    assert.equal(withBut[0]?.sourceText, "Mars sleeps, but Venus sings.");
+    assert.equal(withBut[0]?.referenceTranslation, "Mars dormit, sed Venus cantat.");
+  });
+
+  it("does not join a question, and drops what still does not fit", () => {
+    const fitted = fitPassageToCount(
+      [item("s1", "Where is Mars?", "Ubi est Mars?"), item("s2", "He sleeps.", "Dormit.")],
+      1,
+    );
+    assert.deepEqual(
+      fitted.map((s) => s.sourceText),
+      ["Where is Mars?"],
+    );
+  });
+
+  it("leaves a passage that already fits alone", () => {
+    const items = [item("s1", "Mars sleeps.", "Mars dormit.")];
+    assert.deepEqual(fitPassageToCount(items, 2), items);
   });
 });

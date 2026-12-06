@@ -183,7 +183,11 @@ describe("generate prompt", () => {
     );
     assert.deepEqual(
       sentences.map((s) => s.sourceText),
-      ["Mars is a god.", "He is in the stable."],
+      ["Mars is a god and he is in the stable.", "Now he sees a big horse."],
+    );
+    assert.deepEqual(
+      sentences.map((s) => s.referenceTranslation),
+      ["Mars est deus et in stabulo est.", "Nunc equum magnum videt."],
     );
   });
 
