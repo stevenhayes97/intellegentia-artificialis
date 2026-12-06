@@ -165,6 +165,28 @@ describe("generate prompt", () => {
     assert.equal(sentences[1]?.targetLanguage, "la");
   });
 
+  it("returns count sentences when one item holds two sentences", () => {
+    const sentences = readGeneratedSentences(
+      {
+        sentences: [
+          {
+            sourceText: "Mars is a god. He is in the stable.",
+            referenceTranslation: "Mars est deus. In stabulo est.",
+          },
+          {
+            sourceText: "Now he sees a big horse.",
+            referenceTranslation: "Nunc equum magnum videt.",
+          },
+        ],
+      },
+      { direction: "en-la", difficulty: "beginner", count: 2 },
+    );
+    assert.deepEqual(
+      sentences.map((s) => s.sourceText),
+      ["Mars is a god.", "He is in the stable."],
+    );
+  });
+
   it("accepts common alternate field names on each sentence", () => {
     const sentences = readGeneratedSentences(
       {
