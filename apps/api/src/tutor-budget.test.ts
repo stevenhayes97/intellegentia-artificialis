@@ -3,13 +3,22 @@ import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { describe, it } from "node:test";
 import express from "express";
-import { DEFAULT_TUTOR_GLOBAL_HOURLY_LIMIT, readTutorGlobalHourlyLimit, tutorGlobalLimiter } from "./tutor-budget.ts";
+import type { RequestHandler } from "express";
+import {
+  DEFAULT_TUTOR_GLOBAL_DAILY_LIMIT,
+  DEFAULT_TUTOR_GLOBAL_HOURLY_LIMIT,
+  readTutorGlobalDailyLimit,
+  readTutorGlobalHourlyLimit,
+  tutorGlobalDailyLimiter,
+  tutorGlobalLimiter,
+} from "./tutor-budget.ts";
 
-async function withApp(limit: number, run: (base: string) => Promise<void>) {
+async function withApp(limit: number | RequestHandler[], run: (base: string) => Promise<void>) {
+  const limiters = typeof limit === "number" ? [tutorGlobalLimiter(limit)] : limit;
   const app = express();
   app.set("trust proxy", 1);
   app.use(express.json());
-  app.post("/api/generate", tutorGlobalLimiter(limit), (req, res) => {
+  app.post("/api/generate", ...limiters, (req, res) => {
     if (req.body?.fail) {
       res.status(400).json({ ok: false });
       return;
@@ -61,5 +70,42 @@ describe("tutor global limiter", () => {
     assert.equal(readTutorGlobalHourlyLimit({ TUTOR_GLOBAL_HOURLY_LIMIT: "50" }), 50);
     assert.equal(readTutorGlobalHourlyLimit({ TUTOR_GLOBAL_HOURLY_LIMIT: "0" }), DEFAULT_TUTOR_GLOBAL_HOURLY_LIMIT);
     assert.equal(readTutorGlobalHourlyLimit({ TUTOR_GLOBAL_HOURLY_LIMIT: "1.5" }), DEFAULT_TUTOR_GLOBAL_HOURLY_LIMIT);
+  });
+
+  it("reads TUTOR_GLOBAL_DAILY_LIMIT, ignoring values that are not positive integers", () => {
+    assert.equal(readTutorGlobalDailyLimit({}), DEFAULT_TUTOR_GLOBAL_DAILY_LIMIT);
+    assert.equal(readTutorGlobalDailyLimit({ TUTOR_GLOBAL_DAILY_LIMIT: "2000" }), 2000);
+    assert.equal(readTutorGlobalDailyLimit({ TUTOR_GLOBAL_DAILY_LIMIT: "-5" }), DEFAULT_TUTOR_GLOBAL_DAILY_LIMIT);
+    assert.equal(readTutorGlobalDailyLimit({ TUTOR_GLOBAL_DAILY_LIMIT: "lots" }), DEFAULT_TUTOR_GLOBAL_DAILY_LIMIT);
+  });
+});
+
+describe("tutor global daily limiter", () => {
+  it("shares one daily budget across every client IP", async () => {
+    await withApp([tutorGlobalDailyLimiter(2), tutorGlobalLimiter(100)], async (base) => {
+      assert.equal((await post(base, "203.0.113.1")).status, 200);
+      assert.equal((await post(base, "203.0.113.2")).status, 200);
+      const third = await post(base, "203.0.113.3");
+      assert.equal(third.status, 429);
+      assert.equal(third.body.error?.code, "tutor_daily_limit");
+    });
+  });
+
+  it("does not spend a daily slot when the hourly ceiling turns a request away", async () => {
+    await withApp([tutorGlobalDailyLimiter(2), tutorGlobalLimiter(1)], async (base) => {
+      assert.equal((await post(base, "203.0.113.1")).status, 200);
+      for (let i = 0; i < 3; i += 1) {
+        const busy = await post(base, `203.0.113.${10 + i}`);
+        assert.equal(busy.status, 429);
+        assert.equal(busy.body.error?.code, "tutor_busy");
+      }
+    });
+    // Same check the other way round: the daily slot left over still admits one request.
+    await withApp([tutorGlobalDailyLimiter(2), tutorGlobalLimiter(5)], async (base) => {
+      assert.equal((await post(base, "203.0.113.1", { fail: true })).status, 400);
+      assert.equal((await post(base, "203.0.113.2")).status, 200);
+      assert.equal((await post(base, "203.0.113.3")).status, 200);
+      assert.equal((await post(base, "203.0.113.4")).body.error?.code, "tutor_daily_limit");
+    });
   });
 });

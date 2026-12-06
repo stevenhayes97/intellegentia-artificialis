@@ -3,13 +3,16 @@ import { afterEach, describe, it } from "node:test";
 import {
   ApiError,
   fetchDailyNoun,
+  fileGradeReport,
   generateBody,
   generateSentences,
   gradeTranslation,
   practiceRequest,
   readGovernment,
   readTable,
+  REPORT_LIMIT_MESSAGE,
   TUTOR_BUSY_MESSAGE,
+  TUTOR_DAILY_LIMIT_MESSAGE,
   TutorRequestCancelled,
   translateToLatin,
 } from "./src/api.ts";
@@ -144,6 +147,47 @@ describe("generate and grade errors", () => {
       assert.equal(err.message, TUTOR_BUSY_MESSAGE);
       return true;
     });
+  });
+
+  it("explains the shared daily ceiling when the API reports tutor_daily_limit", async () => {
+    stubFetch(() =>
+      Response.json(
+        { ok: false, error: { code: "tutor_daily_limit", message: "The tutor has reached its daily limit. Try again later." } },
+        { status: 429 },
+      ),
+    );
+    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
+      assert.ok(err instanceof ApiError);
+      assert.equal(err.message, TUTOR_DAILY_LIMIT_MESSAGE);
+      return true;
+    });
+  });
+
+  it("explains the shared report ceiling when the API reports report_limit", async () => {
+    stubFetch(() =>
+      Response.json(
+        { ok: false, error: { code: "report_limit", message: "The daily limit for grading reports has been reached." } },
+        { status: 429 },
+      ),
+    );
+    const result = await fileGradeReport({
+      kind: "dispute",
+      direction: "en-la",
+      difficulty: "beginner",
+      grading: "literal",
+      sourceText: "The farmer walks.",
+      referenceTranslation: "Agricola ambulat.",
+      studentTranslation: "Agricola graditur.",
+      grade: {
+        score: 7,
+        verdict: "mostly_correct",
+        feedback: "Close.",
+        correctedTranslation: "Agricola ambulat.",
+        nuanceNotes: [],
+        errors: [],
+      },
+    });
+    assert.deepEqual(result, { ok: false, code: "rate_limited", message: REPORT_LIMIT_MESSAGE });
   });
 
   it("does not treat a throttled generate body as a sentence", async () => {
@@ -665,6 +709,13 @@ describe("translateToLatin", () => {
     const message = "You can translate 3 texts every 24 hours. Try again in about 5 hours.";
     stubFetch(() => Response.json({ ok: false, error: { code: "translate_limit", message } }, { status: 429 }));
     await assert.rejects(translateToLatin("Hello"), (err: Error) => err.message === message);
+  });
+
+  it("explains the shared daily ceiling for the translator", async () => {
+    stubFetch(() =>
+      Response.json({ ok: false, error: { code: "tutor_daily_limit", message: "x" } }, { status: 429 }),
+    );
+    await assert.rejects(translateToLatin("Hello"), /daily limit for everyone/);
   });
 
   it("hides server error details behind a generic message", async () => {
