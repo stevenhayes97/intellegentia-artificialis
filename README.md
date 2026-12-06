@@ -26,7 +26,7 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 - **api** `MAGISTER_MODEL` - optional Claude model id for both workflows (default `claude-sonnet-5-5`)
 - **api** `MAGISTER_GENERATE_MODEL` - optional Claude model id for sentence generation only (`/api/generate`); overrides `MAGISTER_MODEL`
 - **api** `MAGISTER_GRADE_MODEL` - optional Claude model id for grading only (`/api/grade`); overrides `MAGISTER_MODEL`
-- **api** `MAGISTER_EFFORT` - optional effort level (default `low`; `low` | `medium` | `high` | `xhigh` | `max`)
+- **api** `MAGISTER_EFFORT` - optional effort level (default `medium`; `low` | `medium` | `high` | `xhigh` | `max`)
 - **api** `MAGISTER_MAX_RETRIES` - extra Claude calls allowed when a reply fails the app's own checks (generated Latin not in the dictionary, empty or off-task content). Each retry is a full paid call. Default `0`: the student sees an error and can ask again. Set `1` or `2` to retry automatically
 - **api** cost - every generate and grade call logs `"event":"magister.usage"` with `inputTokens`, `cacheReadTokens`, `cacheWriteTokens`, and `outputTokens`. The Magister rules are a cached system prompt, so after the first call within five minutes `cacheReadTokens` should be about 7,000 and `inputTokens` small
 - **api** `MAGISTER_LOG=1` - optional verbose Magister timing on stderr (`component":"magister"`); tutor HTTP and failures always log as `"component":"tutor"` (search deploy logs for `"event":"generate.no_sentences"`, `"event":"magister.parse_failed"`, or `"event":"http.generate.failed"`)
@@ -92,4 +92,4 @@ npm run example
 
 The example reads `ANTHROPIC_API_KEY` from `apps/api/.env`, or from the environment when that variable is already set.
 
-[`examples/sdk-example.ts`](examples/sdk-example.ts) asks Magister (Claude Sonnet 5.5, low effort) for one beginner English sentence, then submits a deliberately imperfect Latin translation for a grade. It uses the same code as `/api/generate` and `/api/grade`, so it prints the `magister.usage` token lines too.
+[`examples/sdk-example.ts`](examples/sdk-example.ts) asks Magister (Claude Sonnet 5.5, medium effort) for one beginner English sentence, then submits a deliberately imperfect Latin translation for a grade. It uses the same code as `/api/generate` and `/api/grade`, so it prints the `magister.usage` token lines too.

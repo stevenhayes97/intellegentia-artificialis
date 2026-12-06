@@ -11,7 +11,8 @@ import { tutorTrace } from "./magister-log.ts";
  * - The Magister rules (tutor/AGENTS.md + tutor/.cursor/rules/magister.mdc, ~7k tokens) are a
  *   fixed system prompt with a cache breakpoint, so after the first call they bill at the
  *   cache-read rate. Nothing per-request may go into the system prompt or the cache misses.
- * - Effort defaults to `low`: generate/grade is short, well-specified work.
+ * - Effort defaults to `medium`. At `low`, generate wrote beginner-style sentences at every
+ *   difficulty, so the levels blurred together.
  * - Structured outputs (`output_config.format`) force a schema-valid JSON reply, so there are
  *   no prose / malformed-JSON retries.
  */
@@ -23,10 +24,13 @@ type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 const EFFORTS = new Set<Effort>(["low", "medium", "high", "xhigh", "max"]);
 
 export const DEFAULT_MAGISTER_MODEL = "claude-sonnet-5-5";
-export const DEFAULT_MAGISTER_EFFORT: Effort = "low";
+export const DEFAULT_MAGISTER_EFFORT: Effort = "medium";
 
-/** Generate replies hold up to 5 sentences with hints; grades are shorter. Leaves room for thinking. */
-const MAX_TOKENS: Record<MagisterWorkflow, number> = { generate: 8000, grade: 6000 };
+/**
+ * Generate replies hold up to 5 sentences with hints; grades are shorter. Leaves room for the
+ * extra thinking at medium effort; only tokens actually produced are billed.
+ */
+const MAX_TOKENS: Record<MagisterWorkflow, number> = { generate: 16000, grade: 12000 };
 
 // Railway's API service root is apps/api, so the tutor contract ships inside this package.
 const tutorRoot = join(dirname(fileURLToPath(import.meta.url)), "../tutor");
