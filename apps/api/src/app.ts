@@ -8,12 +8,12 @@ import { allowedWebOrigins } from "./origin.ts";
 // import { requestLogDb } from "./request-log-db.ts";
 import { dailyRouter } from "./routes/daily.ts";
 import { generateRouter } from "./routes/generate.ts";
-import { gradeReportRouter } from "./routes/grade-report.ts";
+import { createGradeReportRouter } from "./routes/grade-report.ts";
 import { gradeRouter } from "./routes/grade.ts";
 import { healthRouter } from "./routes/health.ts";
 import { tutorJobRouter } from "./routes/tutor-job.ts";
 import { createTranslateRouter } from "./routes/translate.ts";
-import { tutorGlobalLimiter } from "./tutor-budget.ts";
+import { tutorGlobalDailyLimiter, tutorGlobalLimiter } from "./tutor-budget.ts";
 import { wordRouter } from "./routes/word.ts";
 
 export function createApp() {
@@ -67,11 +67,11 @@ export function createApp() {
   });
   app.use(healthRouter);
   if (process.env.DICTIONARY_FUZZ !== "1") {
-    app.post(["/api/generate", "/api/grade", "/api/translate"], tutorGlobalLimiter());
+    app.post(["/api/generate", "/api/grade", "/api/translate"], tutorGlobalDailyLimiter(), tutorGlobalLimiter());
   }
   app.use("/api", generateRouter);
   app.use("/api", gradeRouter);
-  app.use("/api", gradeReportRouter);
+  app.use("/api", createGradeReportRouter());
   app.use("/api", createTranslateRouter());
   // With DICTIONARY_API_URL set, the Rust service answers the dictionary routes; the
   // TypeScript routers below still answer when it is unset or unreachable.

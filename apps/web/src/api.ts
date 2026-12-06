@@ -71,6 +71,10 @@ export type GradeResult = {
 const RATE_LIMIT_MESSAGE = `Try again in ${formatRomanNumeral(60)} seconds, since you have reached your current cap.`;
 /** The API's hourly ceiling on paid tutor calls for all users (not this browser's per-minute cap). */
 export const TUTOR_BUSY_MESSAGE = "The tutor has reached its hourly limit for everyone. Try again later.";
+/** The API's daily ceiling on paid tutor calls for all users. */
+export const TUTOR_DAILY_LIMIT_MESSAGE = "The tutor has reached its daily limit for everyone. Try again later.";
+/** The API's daily ceiling on grading reports filed from the app for all users. */
+export const REPORT_LIMIT_MESSAGE = "The daily limit for grading reports has been reached. Try again later.";
 const GENERIC_TUTOR_UNAVAILABLE = "The tutor is temporarily unavailable. Try again in a moment.";
 const GENERIC_TUTOR_OFFLINE = "Could not reach the tutor.";
 const GENERIC_DICTIONARY_UNAVAILABLE = "The dictionary is temporarily unavailable.";
@@ -370,11 +374,14 @@ async function postJson(path: string, body: unknown, signal?: AbortSignal): Prom
   return data;
 }
 
-/** Per-browser cap by default; the shared hourly ceiling when the API says `tutor_busy`. */
+/** Per-browser cap by default; a shared ceiling for everyone when the API names one. */
 async function rateLimitMessage(response: Response): Promise<string> {
   try {
     const data: unknown = await response.json();
-    if (isRecord(data) && isRecord(data.error) && data.error.code === "tutor_busy") return TUTOR_BUSY_MESSAGE;
+    const code = isRecord(data) && isRecord(data.error) ? data.error.code : undefined;
+    if (code === "tutor_busy") return TUTOR_BUSY_MESSAGE;
+    if (code === "tutor_daily_limit") return TUTOR_DAILY_LIMIT_MESSAGE;
+    if (code === "report_limit") return REPORT_LIMIT_MESSAGE;
   } catch {
     // Per-IP limits answer in plain text.
   }
@@ -698,9 +705,10 @@ export type TranslateResult = { latin: string; notes: string; remaining: number;
 function translateErrorMessage(data: unknown, status: number): string {
   if (status !== 400 && status !== 422 && status !== 429) return TRANSLATE_UNAVAILABLE;
   if (status === 429 && !(isRecord(data) && isRecord(data.error) && data.error.code === "translate_limit")) {
-    return isRecord(data) && isRecord(data.error) && data.error.code === "tutor_busy"
-      ? "The translator has reached its hourly limit for everyone. Try again later."
-      : `You can translate ${TRANSLATE_DAILY_LIMIT} texts every 24 hours. Try again later.`;
+    const code = isRecord(data) && isRecord(data.error) ? data.error.code : undefined;
+    if (code === "tutor_busy") return "The translator has reached its hourly limit for everyone. Try again later.";
+    if (code === "tutor_daily_limit") return "The translator has reached its daily limit for everyone. Try again later.";
+    return `You can translate ${TRANSLATE_DAILY_LIMIT} texts every 24 hours. Try again later.`;
   }
   if (isRecord(data) && isRecord(data.error) && typeof data.error.message === "string" && data.error.message.trim()) {
     return data.error.message.trim();

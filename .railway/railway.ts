@@ -26,6 +26,10 @@ export default defineRailway(() => {
       GRADE_REPORT_GITHUB_REPO: preserve(),
       // Optional hourly ceiling on paid tutor calls for all users (default 600).
       TUTOR_GLOBAL_HOURLY_LIMIT: preserve(),
+      // Optional 24-hour ceiling on the same calls for all users (default 3000).
+      TUTOR_GLOBAL_DAILY_LIMIT: preserve(),
+      // Optional 24-hour ceiling on disputes filed from the app for all users (default 20).
+      GRADE_REPORT_GLOBAL_DAILY_LIMIT: preserve(),
       // Private URL of the api-rs service (http://${{api-rs.RAILWAY_PRIVATE_DOMAIN}}:8080). Set in
       // the Railway dashboard once api-rs is healthy. Unset, Express answers the dictionary routes.
       DICTIONARY_API_URL: preserve(),
