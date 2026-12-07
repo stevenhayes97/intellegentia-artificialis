@@ -212,13 +212,20 @@ pub struct EntryTables {
 /// Every entry with the unformatted tables its word page shows (paradigm, then adjective
 /// comparative and superlative), in table order. Used to build the inflected-form search index.
 pub fn all_entry_tables() -> Vec<EntryTables> {
+    let mut found = Vec::new();
+    for_each_entry_tables(|tables| found.push(tables));
+    found
+}
+
+/// Like `all_entry_tables`, but hands each entry over one at a time so the caller can drop it
+/// before the next is built: the full set of tables is hundreds of megabytes.
+pub fn for_each_entry_tables(mut each: impl FnMut(EntryTables)) {
     // Read every row first: building a table can query the database itself.
     let entries: Vec<EntryRow> = with_db(|db| {
         db.prepare(&format!("SELECT {ENTRY_COLUMNS} FROM entries"))
             .and_then(|mut s| s.query_map([], EntryRow::from_row)?.collect())
             .expect("all entries query")
     });
-    let mut found = Vec::new();
     for entry in &entries {
         let EntryParadigm { class_name, orthography, curated, irregular, table, .. } = entry_paradigm(entry);
         let mut tables: Vec<ParadigmTable> = curated.or(table).into_iter().collect();
@@ -237,10 +244,9 @@ pub fn all_entry_tables() -> Vec<EntryTables> {
             tables.extend(degrees.superlative);
         }
         if !tables.is_empty() {
-            found.push(EntryTables { key: entry.entry_key.clone(), tables, irregular: irregular.is_some() });
+            each(EntryTables { key: entry.entry_key.clone(), tables, irregular: irregular.is_some() });
         }
     }
-    found
 }
 
 /// "Iūppiter, Iovis" from a hand-marked noun table, for nouns whose genitive is not built
