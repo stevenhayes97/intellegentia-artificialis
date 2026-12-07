@@ -22,6 +22,9 @@ export default defineRailway(() => {
       // here deletes it from Railway on the next `railway config apply`.
       CURSOR_API_KEY: preserve(),
       WEB_ORIGIN: preserve(),
+      // Postgres connection string (the private ${{Postgres.DATABASE_URL}} reference). Set in the
+      // Railway dashboard; preserve() keeps it, since a variable missing here is deleted on apply.
+      DATABASE_URL: preserve(),
       GRADE_REPORT_GITHUB_TOKEN: preserve(),
       GRADE_REPORT_GITHUB_REPO: preserve(),
       // Optional hourly ceiling on paid tutor calls for all users (default 600).
