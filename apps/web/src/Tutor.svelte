@@ -996,8 +996,12 @@
     padding: 0.55rem 0.8rem;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: var(--card);
+    background-color: var(--card);
     color: var(--ink);
+  }
+
+  select {
+    padding-right: 2.4rem;
   }
 
   textarea {
@@ -1059,19 +1063,23 @@
     cursor: pointer;
   }
 
+  .radios label:hover {
+    border-color: var(--rule);
+  }
+
   .radios label:has(:checked) {
     border-color: var(--accent);
+    background-color: #f7ede3;
     box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .radios label:has(:disabled) {
+    cursor: not-allowed;
   }
 
   .radios label:focus-within {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-  }
-
-  .radios input {
-    accent-color: var(--accent);
-    margin: 0;
   }
 
   .radios input:focus-visible {

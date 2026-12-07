@@ -140,10 +140,10 @@
 
   select {
     width: 100%;
-    padding: 0.55rem 0.8rem;
+    padding: 0.55rem 2.4rem 0.55rem 0.8rem;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: var(--card);
+    background-color: var(--card);
     color: var(--ink);
     font: inherit;
   }

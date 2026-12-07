@@ -11,6 +11,7 @@
   import Translate from "./Translate.svelte";
   import Tutor from "./Tutor.svelte";
   import WordDetail from "./WordDetail.svelte";
+  import { formatRomanNumeral } from "./roman";
   import { clearWorkingSearchOptions } from "./search-language";
   import { clearSearchReturn, consumeSearchReturnPending } from "./search-return";
 
@@ -55,6 +56,35 @@
   if (initialRoute.screen === "word") clearSearchReturn();
   let screen = $state<Screen>(initialRoute.screen);
   let searchQuery = $state(initialRoute.query);
+  let menuOpen = $state(false);
+  let menuButton = $state<HTMLButtonElement>();
+  let bar = $state<HTMLElement>();
+
+  const NAV_LINKS: readonly { hash: string; label: string; screens: readonly Screen[] }[] = [
+    { hash: "dictionary", label: "Dictionary", screens: ["dictionary", "search", "word"] },
+    { hash: "declensions", label: "Declensions", screens: ["declensions"] },
+    { hash: "conjugations", label: "Conjugations", screens: ["conjugations"] },
+    { hash: "grammar", label: "Grammar", screens: ["grammar"] },
+    { hash: "sentences", label: "Sentences", screens: ["sentences"] },
+    { hash: "translate", label: "Translate", screens: ["translate"] },
+    { hash: "prayers", label: "Prayers", screens: ["prayers"] },
+    { hash: "about", label: "About", screens: ["about"] },
+  ];
+
+  /** Shown beside the column icon on narrow screens, where the links fold into the menu. */
+  const currentSection = $derived(NAV_LINKS.find((link) => link.screens.includes(screen))?.label ?? "");
+
+  function onWindowKeydown(event: KeyboardEvent) {
+    if (event.key !== "Escape" || !menuOpen) return;
+    menuOpen = false;
+    menuButton?.focus();
+  }
+
+  function onWindowPointerdown(event: PointerEvent) {
+    if (!menuOpen) return;
+    if (event.target instanceof Node && bar?.contains(event.target)) return;
+    menuOpen = false;
+  }
 
   $effect(() => {
     const titles: Record<Exclude<Screen, "word">, string> = {
@@ -87,6 +117,7 @@
     }
     screen = route.screen;
     searchQuery = route.query;
+    menuOpen = false;
     showTop();
     requestAnimationFrame(() => showTop());
   }
@@ -98,8 +129,10 @@
   });
 </script>
 
+<svelte:window onkeydown={onWindowKeydown} onpointerdown={onWindowPointerdown} />
+
 <div class="shell">
-  <header class="bar">
+  <header class="bar" bind:this={bar}>
     <nav aria-label="Pages">
       <a href="/#" class="nav-home" aria-label="Home" aria-current={screen === "home" ? "page" : undefined}>
         <svg
@@ -136,14 +169,34 @@
           <path d="M5 19h14v2H5z" />
         </svg>
       </a>
-      <a href="#dictionary" aria-current={screen === "dictionary" || screen === "search" ? "page" : undefined}>Dictionary</a>
-      <a href="#declensions" aria-current={screen === "declensions" ? "page" : undefined}>Declensions</a>
-      <a href="#conjugations" aria-current={screen === "conjugations" ? "page" : undefined}>Conjugations</a>
-      <a href="#grammar" aria-current={screen === "grammar" ? "page" : undefined}>Grammar</a>
-      <a href="#sentences" aria-current={screen === "sentences" ? "page" : undefined}>Sentences</a>
-      <a href="#translate" aria-current={screen === "translate" ? "page" : undefined}>Translate</a>
-      <a href="#prayers" aria-current={screen === "prayers" ? "page" : undefined}>Prayers</a>
-      <a href="#about" aria-current={screen === "about" ? "page" : undefined}>About</a>
+      <span class="section" aria-hidden="true">{currentSection}</span>
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded={menuOpen}
+        aria-controls="nav-links"
+        bind:this={menuButton}
+        onclick={() => (menuOpen = !menuOpen)}
+      >
+        <span>{menuOpen ? "Close" : "Menu"}</span>
+        <svg class="menu-glyph" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true">
+          <path d="M1 1.5 6 6.5 11 1.5" />
+        </svg>
+      </button>
+      <ol id="nav-links" class="links" class:open={menuOpen}>
+        {#each NAV_LINKS as link, index (link.hash)}
+          <li>
+            <a
+              href={`#${link.hash}`}
+              aria-current={link.screens.includes(screen) ? "page" : undefined}
+              onclick={() => (menuOpen = false)}
+            >
+              <span class="ordinal numeral" aria-hidden="true">{formatRomanNumeral(index + 1)}</span>
+              {link.label}
+            </a>
+          </li>
+        {/each}
+      </ol>
     </nav>
   </header>
 
@@ -179,7 +232,7 @@
 
   .bar {
     position: relative;
-    z-index: 1;
+    z-index: 10;
     display: flex;
     justify-content: center;
     padding: 0.85rem 1.25rem 0.7rem;
@@ -189,12 +242,22 @@
 
   nav {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    gap: 0.5rem 2.25rem;
+    gap: 2.25rem;
     font-family: var(--display);
     font-size: 0.85rem;
     letter-spacing: 0.12em;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 2.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   a {
@@ -213,7 +276,8 @@
     border-bottom-color: var(--ink);
   }
 
-  a:focus-visible {
+  a:focus-visible,
+  .menu-toggle:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
@@ -229,5 +293,132 @@
 
   a.nav-home:hover {
     border-bottom: none;
+  }
+
+  /* Only the folded menu (narrow screens) numbers its entries and has a toggle. */
+  .ordinal,
+  .section,
+  .menu-toggle {
+    display: none;
+  }
+
+  @media (max-width: 1080px) {
+    nav,
+    .links {
+      column-gap: 1.4rem;
+    }
+  }
+
+  @media (max-width: 940px) {
+    .bar {
+      padding: 0.6rem 1rem;
+    }
+
+    nav {
+      flex: 1;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .section {
+      display: block;
+      flex: 1;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2.5rem;
+      padding: 0 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--accent);
+      font: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+    }
+
+    .menu-toggle[aria-expanded="true"] {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .menu-glyph {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.18s ease;
+    }
+
+    .menu-toggle[aria-expanded="true"] .menu-glyph {
+      transform: rotate(180deg);
+    }
+
+    /* A table of contents that drops over the page instead of pushing it down. */
+    .links {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      display: none;
+      flex-direction: column;
+      gap: 0;
+      padding: 0.35rem 1.25rem 0.75rem;
+      border-bottom: 3px double var(--line);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .links.open {
+      display: flex;
+    }
+
+    .links li + li {
+      border-top: 1px solid var(--line);
+    }
+
+    .links a {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 0.8rem 0.25rem;
+      border-bottom: none;
+      font-size: 0.95rem;
+    }
+
+    .links a[aria-current="page"] {
+      color: var(--ink);
+      background: linear-gradient(90deg, rgba(107, 58, 42, 0.08), transparent 70%);
+    }
+
+    .ordinal {
+      display: inline-block;
+      width: 2.6rem;
+      color: var(--rule);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-align: right;
+    }
+
+    .links a[aria-current="page"] .ordinal {
+      color: var(--accent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-glyph {
+      transition: none;
+    }
   }
 </style>
