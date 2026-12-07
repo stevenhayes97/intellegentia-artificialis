@@ -16,7 +16,7 @@ use std::sync::LazyLock;
 
 use super::latin::fold_latin;
 use super::paradigm::{ParadigmTable, Row};
-use super::word::all_entry_tables;
+use super::word::for_each_entry_tables;
 use crate::js;
 
 struct FormIndex {
@@ -49,7 +49,7 @@ fn build_index() -> FormIndex {
             keys.push(key.to_string());
         }
     }
-    for entry in all_entry_tables() {
+    for_each_entry_tables(|entry| {
         let grid = table_forms(&entry.tables);
         // Insertion order does not matter here: every map value is in entry order either way.
         for form in &grid {
@@ -61,7 +61,7 @@ fn build_index() -> FormIndex {
                 add(map, &form, &entry.key);
             }
         }
-    }
+    });
     built
 }
 

@@ -1,9 +1,6 @@
 //! Backtracking regexes for the patterns that need lookahead, with match positions in chars
 //! (JavaScript `match.index` and `match[0].length` for BMP text).
 
-use std::collections::HashMap;
-use std::sync::{Arc, LazyLock, Mutex};
-
 use fancy_regex::Regex;
 
 use crate::js;
@@ -48,21 +45,10 @@ pub fn test(re: &Regex, text: &str) -> bool {
     re.is_match(text).unwrap_or(false)
 }
 
-static CACHE: LazyLock<Mutex<HashMap<String, Arc<Regex>>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
-
-/// A pattern built at run time (around a lemma), compiled once and kept.
-pub fn dynamic(pattern: &str) -> Arc<Regex> {
-    let mut cache = CACHE.lock().unwrap();
-    if let Some(found) = cache.get(pattern) {
-        return found.clone();
-    }
-    let compiled = Arc::new(Regex::new(pattern).unwrap_or_else(|err| panic!("bad pattern {pattern}: {err}")));
-    // Lemmas are unbounded; keep the cache from growing without limit.
-    if cache.len() > 20_000 {
-        cache.clear();
-    }
-    cache.insert(pattern.to_string(), compiled.clone());
-    compiled
+/// A pattern built at run time (around a lemma). Not cached: the index builds compile one per
+/// entry, and keeping them all held close to a gigabyte of compiled regexes.
+pub fn dynamic(pattern: &str) -> Regex {
+    Regex::new(pattern).unwrap_or_else(|err| panic!("bad pattern {pattern}: {err}"))
 }
 
 pub fn compile(pattern: &str) -> Regex {
