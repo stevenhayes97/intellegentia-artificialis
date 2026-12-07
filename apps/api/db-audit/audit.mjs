@@ -452,8 +452,8 @@ finding("P3", "Fragmentary alternate orthographies (`-on`, `fēn-`)", one(`SELEC
 section("9. Curated layers");
 const defTotal = one(`SELECT COUNT(*) FROM curated_definitions`);
 const defEntries = one(`SELECT COUNT(DISTINCT entry_key) FROM curated_definitions`);
-finding("-", "Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips",
-  ["curated_definitions", "curated_sentences", "curated_tags", "curated_skips"].reduce(
+finding("-", "Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips / curated_plural_senses",
+  ["curated_definitions", "curated_sentences", "curated_tags", "curated_skips", "curated_plural_senses"].reduce(
     (a, t) => a + one(`SELECT COUNT(*) FROM ${t} c WHERE NOT EXISTS (SELECT 1 FROM entries e WHERE e.entry_key = c.entry_key)`), 0), null);
 table(all(`SELECT rank, COUNT(*) AS n FROM curated_definitions GROUP BY rank ORDER BY rank`));
 const gaps = all(`

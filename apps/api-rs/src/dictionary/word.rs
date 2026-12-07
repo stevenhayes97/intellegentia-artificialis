@@ -19,6 +19,7 @@ use super::paradigm::{
 };
 use super::paradigm_lookup::paradigm_table_from_entry;
 use super::part_of_speech::part_of_speech_label;
+use super::plural_senses::{PluralSenses, load_plural_senses};
 use super::pronouns::{PronounPart, pronoun_paradigm};
 use super::proper_name::{ProperNameKind, proper_name_kind};
 use super::verb_government::{VerbGovernment, curated_verb_government, lewis_short_verb_government};
@@ -91,6 +92,8 @@ pub struct WordDetail {
     pub degrees: Option<Degrees>,
     /// Cases the verb takes (e.g. pareo + dative); None for non-verbs and unknown verbs.
     pub government: Option<VerbGovernment>,
+    /// What the noun means in the plural, when that differs from the singular (castra, a camp); None otherwise.
+    pub plural: Option<PluralSenses>,
     pub custom_definition: Vec<CustomDefinition>,
     pub custom_sentence: Option<CustomSentence>,
     pub lewis_short: Vec<SenseNode>,
@@ -369,6 +372,7 @@ pub fn load_word(raw_key: &str, letterform: Letterform) -> Option<WordDetail> {
         table,
         degrees: adjective_degrees(&entry, class_name, orthography.as_deref(), letterform),
         government,
+        plural: load_plural_senses(key, letterform),
         custom_definition: definitions,
         custom_sentence: sentence(key).map(|(latin, english)| CustomSentence { latin: format_latin(&latin, letterform), english }),
         lewis_short: sense_tree(sense_rows),
