@@ -902,6 +902,24 @@ export type VerbGovernment = {
   note: string | null;
 };
 
+/** A run of an example sentence; `marked` is set on the plural word. */
+export type PluralExampleSegment = { text: string; marked: boolean };
+
+export type PluralForm = {
+  /** The plural form, e.g. castra. */
+  plural: string;
+  /** What the plural means, e.g. "a military camp". */
+  meaning: string;
+  example: { latin: string; english: string; segments: PluralExampleSegment[] } | null;
+};
+
+/** A noun whose plural has its own meaning (castrum, a fort; castra, a camp). */
+export type PluralSenses = {
+  singular: string | null;
+  forms: PluralForm[];
+  note: string | null;
+};
+
 export type NounPrincipalHighlight = {
   genitiveStem: string;
   genitiveEnding: string;
@@ -926,6 +944,8 @@ export type WordPage = {
   /** Comparative and superlative tables, shown under the positive for adjectives. */
   degrees: { comparative: WordTable | null; superlative: WordTable | null } | null;
   government: VerbGovernment | null;
+  /** What the noun means in the plural, when that differs from the singular. */
+  plural: PluralSenses | null;
   customDefinition: Array<{ rank: number; text: string }>;
   customSentence: { latin: string; english: string } | null;
   lewisShort: SenseNode[];
@@ -1142,6 +1162,7 @@ function readWordPage(value: unknown): WordPage | null {
     table: readTable(value.table),
     degrees: readDegrees(value.degrees),
     government: readGovernment(value.government),
+    plural: readPluralSenses(value.plural),
     customDefinition: readDefinitions(value.customDefinition),
     customSentence: readSentencePair(value.customSentence),
     lewisShort: readSenses(value.lewisShort),
@@ -1210,6 +1231,33 @@ export function readGovernment(value: unknown): VerbGovernment | null {
     examples: readGovernmentExamples(value.examples),
     note: typeof value.note === "string" && value.note.trim() ? value.note : null,
   };
+}
+
+export function readPluralSenses(value: unknown): PluralSenses | null {
+  if (!isRecord(value) || !Array.isArray(value.forms)) return null;
+  const forms = value.forms.flatMap((item): PluralForm[] => {
+    if (!isRecord(item) || typeof item.plural !== "string" || typeof item.meaning !== "string") return [];
+    return [{ plural: item.plural, meaning: item.meaning, example: readPluralExample(item.example) }];
+  });
+  if (forms.length === 0) return null;
+  return {
+    singular: typeof value.singular === "string" && value.singular.trim() ? value.singular : null,
+    forms,
+    note: typeof value.note === "string" && value.note.trim() ? value.note : null,
+  };
+}
+
+function readPluralExample(value: unknown): PluralForm["example"] {
+  const pair = readSentencePair(value);
+  if (!pair || !isRecord(value)) return null;
+  const segments = Array.isArray(value.segments)
+    ? value.segments.flatMap((segment): PluralExampleSegment[] =>
+        isRecord(segment) && typeof segment.text === "string"
+          ? [{ text: segment.text, marked: segment.marked === true }]
+          : [],
+      )
+    : [];
+  return { ...pair, segments: segments.length > 0 ? segments : [{ text: pair.latin, marked: false }] };
 }
 
 function readGovernmentCase(value: unknown): GovernedCase | null {

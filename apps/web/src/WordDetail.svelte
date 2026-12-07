@@ -76,6 +76,10 @@
     page ? prepositionSpellingGuide(page.word.key) : null,
   );
   const government = $derived(page?.government ?? null);
+  const plural = $derived(page?.plural ?? null);
+  const pluralExamples = $derived(
+    plural?.forms.flatMap((form) => (form.example ? [form.example] : [])) ?? [],
+  );
 
   const USAGE_LABELS: Record<GovernmentUsage, string> = {
     common: "usual",
@@ -268,6 +272,42 @@
           {#each rankedDefinitions as item (item.rank)}
             <p class="sense">{item.text}</p>
           {/each}
+        </section>
+      {/if}
+
+      {#if plural}
+        <section class="plural">
+          <h2>In the plural</h2>
+          <div class="number-contrast">
+            {#if plural.singular}
+              <p class="number-row">
+                <span class="number-label">Singular</span>
+                <span class="number-form" lang="la">{page.word.headword}</span>
+                <span class="number-meaning">{plural.singular}</span>
+              </p>
+            {/if}
+            {#each plural.forms as form (form.plural)}
+              <p class="number-row">
+                <span class="number-label">Plural</span>
+                <span class="number-form" lang="la">{form.plural}</span>
+                <span class="number-meaning">{form.meaning}</span>
+              </p>
+            {/each}
+          </div>
+          {#if pluralExamples.length > 0}
+            <h3 class="government-subhead">{pluralExamples.length === 1 ? "Example" : "Examples"}</h3>
+            <ol class="case-examples">
+              {#each pluralExamples as example, index (index)}
+                <li>
+                  <p class="case-example-latin" lang="la">{#each example.segments as segment, segmentIndex (segmentIndex)}{#if segment.marked}<span class="plural-word">{segment.text}</span>{:else}{segment.text}{/if}{/each}</p>
+                  <p class="case-example-english">{example.english}</p>
+                </li>
+              {/each}
+            </ol>
+          {/if}
+          {#if plural.note}
+            <p class="government-note"><span class="government-note-label">Note</span> {plural.note}</p>
+          {/if}
         </section>
       {/if}
 
@@ -585,6 +625,53 @@
     }
 
     .construction-role {
+      grid-column: 2;
+    }
+  }
+
+  .number-contrast {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 0.35rem 0.75rem;
+    align-items: baseline;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
+  }
+
+  .number-row {
+    display: contents;
+  }
+
+  .number-label {
+    font-family: var(--display);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .number-form {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .number-meaning {
+    font-size: 0.95rem;
+  }
+
+  .plural-word {
+    font-weight: 600;
+    color: var(--accent);
+    border-bottom: 1px solid currentColor;
+  }
+
+  @media (max-width: 30rem) {
+    .number-contrast {
+      grid-template-columns: auto 1fr;
+    }
+
+    .number-meaning {
       grid-column: 2;
     }
   }

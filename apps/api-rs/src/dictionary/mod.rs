@@ -23,6 +23,7 @@ pub mod noun_stems;
 pub mod paradigm;
 pub mod paradigm_lookup;
 pub mod part_of_speech;
+pub mod plural_senses;
 pub mod primary_glosses;
 pub mod pronouns;
 pub mod proper_name;

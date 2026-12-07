@@ -9,6 +9,7 @@ import {
   gradeTranslation,
   practiceRequest,
   readGovernment,
+  readPluralSenses,
   readTable,
   REPORT_LIMIT_MESSAGE,
   TUTOR_BUSY_MESSAGE,
@@ -723,5 +724,39 @@ describe("translateToLatin", () => {
       Response.json({ ok: false, error: { code: "tutor_failed", message: "Claude API error: boom" } }, { status: 503 }),
     );
     await assert.rejects(translateToLatin("Hello"), /temporarily unavailable/);
+  });
+});
+
+describe("readPluralSenses", () => {
+  it("reads plural forms with marked examples", () => {
+    const plural = readPluralSenses({
+      singular: "a fort, any fortified place",
+      forms: [
+        {
+          plural: "castra",
+          meaning: "a military camp",
+          example: {
+            latin: "Milites castra posuerunt.",
+            english: "The soldiers pitched camp.",
+            segments: [
+              { text: "Milites ", marked: false },
+              { text: "castra", marked: true },
+              { text: " posuerunt.", marked: false },
+            ],
+          },
+        },
+        { plural: 3, meaning: "dropped" },
+      ],
+      note: "  ",
+    });
+    assert.equal(plural?.singular, "a fort, any fortified place");
+    assert.equal(plural?.forms.length, 1);
+    assert.equal(plural?.forms[0]?.example?.segments[1]?.marked, true);
+    assert.equal(plural?.note, null);
+  });
+
+  it("returns null for missing or empty plural senses", () => {
+    assert.equal(readPluralSenses(null), null);
+    assert.equal(readPluralSenses({ singular: "x", forms: [] }), null);
   });
 });
