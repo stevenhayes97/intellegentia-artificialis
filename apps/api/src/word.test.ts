@@ -643,6 +643,38 @@ describe("dictionary word API", () => {
     assert.equal(body.word, null);
   });
 
+  it("shows what castrum, ager, and balneum mean in the plural", async () => {
+    const castrum = await getWord(base, "castrum");
+    assert.equal(castrum.plural?.singular, "a fort, any fortified place");
+    assert.deepEqual(castrum.plural?.forms.map((form) => [form.plural, form.meaning]), [["castra", "a military camp"]]);
+    const example = castrum.plural?.forms[0]?.example;
+    assert.equal(example?.latin, "Milites castra posuerunt.");
+    assert.deepEqual(example?.segments.filter((segment) => segment.marked).map((segment) => segment.text), ["castra"]);
+    assert.ok(castrum.plural?.note?.includes("bina castra"));
+
+    const ager = await getWord(base, "ager");
+    assert.equal(ager.plural?.forms[0]?.plural, "agri");
+    assert.match(ager.plural?.forms[0]?.meaning ?? "", /countryside/);
+
+    const balneum = await getWord(base, "balneum");
+    assert.equal(balneum.plural?.forms[0]?.plural, "balneae");
+    assert.match(balneum.plural?.forms[0]?.meaning ?? "", /public baths/);
+  });
+
+  it("lists both plurals of locus and none for ordinary nouns", async () => {
+    const locus = await getWord(base, "locus");
+    assert.deepEqual(locus.plural?.forms.map((form) => form.plural), ["loca", "loci"]);
+    assert.equal((await getWord(base, "puella")).plural, null);
+    assert.equal((await getWord(base, "amo")).plural, null);
+  });
+
+  it("formats plural examples in the chosen letterform", async () => {
+    const classical = await getWord(base, "vinculum");
+    assert.equal(classical.plural?.forms[0]?.example?.latin, "Captivum in vincula coniecerunt.");
+    const lewis = await getWord(base, "vinculum", "j");
+    assert.equal(lewis.plural?.forms[0]?.example?.latin, "Captivum in vincula conjecerunt.");
+  });
+
   it("letterform=j keeps Lewis & Short J in displayed Latin", async () => {
     const classical = await getWord(base, "ejus");
     assert.equal(classical.word.headword, "eius");

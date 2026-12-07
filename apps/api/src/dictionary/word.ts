@@ -32,6 +32,7 @@ import {
   type VerbGovernment,
 } from "./verb-government.ts";
 import { formatNounPrincipal, type NounPrincipalHighlight } from "./noun-principal.ts";
+import { loadPluralSenses, type PluralSenses } from "./plural-senses.ts";
 
 export type SenseNode = {
   path: string;
@@ -72,6 +73,8 @@ export type WordDetail = {
   degrees: { comparative: ParadigmTable | null; superlative: ParadigmTable | null } | null;
   /** Cases the verb takes (e.g. pareo + dative); null for non-verbs and unknown verbs. */
   government: VerbGovernment | null;
+  /** What the noun means in the plural, when that differs from the singular (castra, a camp); null otherwise. */
+  plural: PluralSenses | null;
   customDefinition: Array<{ rank: number; text: string }>;
   customSentence: { latin: string; english: string } | null;
   lewisShort: SenseNode[];
@@ -299,6 +302,7 @@ export function loadWord(
     table: shipped,
     degrees: adjectiveDegrees(entry, className, orthography, letterform),
     government,
+    plural: loadPluralSenses(entry.entry_key, letterform),
     customDefinition: definitions.map((item) => ({ rank: item.rank, text: item.definition })),
     customSentence: sentence
       ? { latin: formatLatin(sentence.latin, letterform), english: sentence.english }
