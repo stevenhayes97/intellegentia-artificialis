@@ -398,13 +398,6 @@
     cursor: pointer;
   }
 
-  .language-option input {
-    width: 1rem;
-    height: 1rem;
-    margin: 0;
-    accent-color: var(--accent);
-  }
-
   input:focus-visible,
   button:focus-visible {
     outline: 2px solid var(--accent);
