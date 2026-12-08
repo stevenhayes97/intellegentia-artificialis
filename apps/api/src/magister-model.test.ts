@@ -132,4 +132,44 @@ describe("Magister retries", () => {
     await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner", count: 1 }));
     assert.equal(calls, 3);
   });
+
+  it("logs words from beyond the level without retrying or rejecting the passage", async () => {
+    const lines: string[] = [];
+    mock.method(console, "error", (line: unknown) => lines.push(String(line)));
+    let calls = 0;
+    let context = "";
+    magisterModelTestHooks.create = async (body) => {
+      calls += 1;
+      context = String(body.messages[0]?.content);
+      return reply(
+        JSON.stringify({
+          ok: true,
+          workflow: "generate",
+          sentences: [
+            {
+              id: "sent_1",
+              sourceLanguage: "la",
+              targetLanguage: "en",
+              difficulty: "beginner",
+              sourceText: "Philosophus in horto ambulat.",
+              hints: [],
+              referenceTranslation: "The philosopher walks in the garden.",
+            },
+          ],
+        }),
+      );
+    };
+    const sentences = await generateSentences({ direction: "la-en", difficulty: "beginner", count: 1 });
+    assert.equal(sentences.length, 1);
+    assert.equal(calls, 1);
+    const log = lines.map((line) => JSON.parse(line)).find((entry) => entry.event === "magister.vocab_ladder");
+    assert.ok(log, "no magister.vocab_ladder line");
+    assert.equal(log.difficulty, "beginner");
+    assert.equal(log.aboveLevelCount, 1);
+    assert.equal(log.aboveLevel, "philosophus=philosophus@20");
+    const featured = /Feature unit (\d+), ([^(]+?) \(/.exec(context);
+    assert.ok(featured, "prompt names no unit");
+    assert.equal(log.unit, `${featured[1]} ${featured[2]}`);
+  });
 });
+
