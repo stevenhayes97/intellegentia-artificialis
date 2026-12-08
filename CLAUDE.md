@@ -5,3 +5,16 @@ See [`AGENTS.md`](AGENTS.md) for project instructions.
 ## UI text rules
 
 - No em dashes (—) anywhere in the UI. This covers labels, buttons, headings, placeholders, tooltips, error messages, and any other user-facing copy. Use a normal hyphen (-), a comma, a colon, parentheses, or a separate sentence, whichever reads best in context.
+
+## How to approach a feature request
+
+This approach worked well (the vocabulary ladder, PR #423). Follow it for similar requests:
+
+- Find the real cause in the code before designing, and tell the user in a line or two what it is (for example: "scenes are picked at random from one flat list, whatever the level").
+- When the request names a model to follow (such as LLPSI), apply its principles with original content, not a copy of its material.
+- Keep one source of truth for data (one JSON file) and wire it through the existing pipelines (`npm run tutor:sync`, tests) instead of scattering constants.
+- Put fixed content in the cached Magister system prompt; send only the small per-request part in `context`.
+- When restructuring, keep what already works: reassign existing items (scenes, examples) instead of dropping them, and keep the old tests' guarantees.
+- Validate data in tests (every Latin word a dictionary headword, no duplicates, coverage of the old lists).
+- Defaults should be structured and level-appropriate. Anything the student customizes (`theme`, `vocabulary`, `notes`, and the other custom fields) overrides them: use at your own risk.
+- Send a short progress update while working, and end with what changed, the trade-offs (cost, what is not enforced), and what was not verified.
