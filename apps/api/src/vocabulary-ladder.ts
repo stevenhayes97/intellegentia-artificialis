@@ -74,14 +74,18 @@ function levelLabel(level: Difficulty): string {
 }
 
 /**
- * The per-request vocabulary line. With a featured unit (no theme), the sentences are built
- * around that unit's words; with a theme, only the level's ceiling applies.
+ * The per-request vocabulary line. Without a theme, the sentences are built around a featured
+ * unit's words and stay within the level's units. With a theme, the theme wins.
  */
 export function buildVocabularyContext(
   level: Difficulty,
   options: { unit?: VocabularyUnit; theme?: boolean; studentVocabulary?: boolean } = {},
 ): string {
   const last = lastUnitNumber(level);
+  // A student-chosen theme is their call: it decides the words, and the ladder is only a preference.
+  if (options.theme) {
+    return `Vocabulary: the student's theme decides the words. Where a ladder word from units 1 to ${last} (in the rules) fits the theme, prefer it over a rarer one.`;
+  }
   const parts = [
     `Vocabulary ladder (in the rules): this request is ${levelLabel(level)}, so take Latin words from units 1 to ${last}.`,
   ];
@@ -90,16 +94,8 @@ export function buildVocabularyContext(
     parts.push(
       `Feature unit ${unit.number}, ${unit.title} (${unit.topic}): build the sentences around its words, and reuse words from earlier units as review.`,
     );
-  } else if (options.theme) {
-    parts.push("Choose the ladder words that fit the theme.");
   }
-  if (options.theme && level !== "advanced") {
-    parts.push(
-      `When the theme cannot be written without a word beyond unit ${last}, use it, at most one per sentence, and gloss it in hints (word = meaning).`,
-    );
-  } else {
-    parts.push(OFF_LADDER_RULE[level]);
-  }
+  parts.push(OFF_LADDER_RULE[level]);
   if (options.studentVocabulary) {
     parts.push("Lemmas the student listed under vocabulary are allowed even when they are not on the ladder.");
   }

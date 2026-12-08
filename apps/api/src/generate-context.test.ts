@@ -81,11 +81,12 @@ describe("buildGenerateContext", () => {
     }
   });
 
-  it("keeps the level's vocabulary ceiling but features no unit when a theme is set", () => {
+  it("lets a theme decide the vocabulary, with the ladder only as a preference", () => {
     const context = buildGenerateContext({ direction: "en-la", difficulty: "beginner", theme: "a day at the races" });
-    assert.match(context, /take Latin words from units 1 to 6\./);
+    assert.match(context, /the student's theme decides the words/);
+    assert.match(context, /ladder word from units 1 to 6 .* prefer it/);
     assert.doesNotMatch(context, /Feature unit/);
-    assert.match(context, /beyond unit 6, use it, at most one per sentence, and gloss it in hints/);
+    assert.doesNotMatch(context, /no content word from outside/);
   });
 
   it("lets the student's own vocabulary go beyond the ladder", () => {

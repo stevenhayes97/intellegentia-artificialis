@@ -191,7 +191,7 @@ export function buildGenerateContext(input: GenerateInput, options?: GenerateCon
   if (input.theme?.trim()) {
     parts.push(GENERATE_THEME_CONTEXT);
     parts.push(buildThemeGenerateContext(input.theme));
-    parts.push(buildVocabularyContext(input.difficulty, { theme: true, studentVocabulary }));
+    parts.push(buildVocabularyContext(input.difficulty, { theme: true }));
   } else {
     const { unit, scene } = options?.scene ?? pickLadderScene(input.difficulty);
     parts.push(GENERATE_VARIETY_CONTEXT);
