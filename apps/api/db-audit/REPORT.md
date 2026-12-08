@@ -13,9 +13,9 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P1 | Rows with part_of_speech = NULL | 3,543 / 51,601 (6.9%) |
 | P1 | Verbs stored as nouns (principal parts in title_genitive, a gender assigned) | 0 |
 | P1 | Nouns with declension = NULL | 280 / 25,219 (1.1%) |
-| P1 | Curated nouns missing gender, genitive or declension | 0 / 4,680 (0.0%) |
+| P1 | Curated nouns missing gender, genitive or declension | 0 / 4,681 (0.0%) |
 | P1 | Nouns with a fourth- or fifth-declension genitive but no declension | 0 / 25,219 (0.0%) |
-| P1 | Entries whose curated ranks have a gap | 0 / 11,775 (0.0%) |
+| P1 | Entries whose curated ranks have a gap | 0 / 11,776 (0.0%) |
 | P1 | Headers cut at a bracket, with the rest filed as sense 1 | 11 / 51,601 (0.0%) |
 | P1 | Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`) | 1,600 / 51,601 (3.1%) |
 | P1 | Verb rows whose header has no readable conjugation digit | 2,764 / 7,469 (37.0%) |
@@ -28,7 +28,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P2 | Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`) | 646 / 25,219 (2.6%) |
 | P2 | Entries with no senses at all (definition only in main_notes) | 6,708 / 51,601 (13.0%) |
 | P2 | Embedded headwords with no entry of their own | 0 / 101,552 (0.0%) |
-| P2 | Curated entries with part_of_speech = NULL | 1 / 11,775 (0.0%) |
+| P2 | Curated entries with part_of_speech = NULL | 1 / 11,776 (0.0%) |
 | P2 | main_notes that are only punctuation (`(`, `), ,`) | 538 / 51,601 (1.0%) |
 | P3 | entry_extra is empty | 1 |
 | P3 | Nouns stored as declension 4 or 5 | 970 / 25,219 (3.8%) |
@@ -43,8 +43,8 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Alternate 'genitive' forms that are not genitives (`a, um`, principal parts) | 397 / 2,339 (17.0%) |
 | P3 | Fragmentary alternate orthographies (`-on`, `fēn-`) | 1,591 / 6,053 (26.3%) |
 | P3 | curated_skips rows that conflict with curated content | 0 / 131 (0.0%) |
-| P3 | Curated sentences for entries without curated definitions | 0 / 8,386 (0.0%) |
-| P3 | curated_tags coverage | 96 / 11,775 (0.8%) |
+| P3 | Curated sentences for entries without curated definitions | 0 / 8,387 (0.0%) |
+| P3 | curated_tags coverage | 96 / 11,776 (0.8%) |
 | P3 | Duplicate English definitions within one entry | 0 |
 | P3 | Rows whose columns differ from raw_json | 20,677 / 51,601 (40.1%) |
 | P3 | raw_json uses the misspelt key `alternative_genative` | 1,737 / 51,601 (3.4%) |
@@ -60,9 +60,9 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 
 | name | type | rows |
 | --- | --- | --- |
-| curated_definitions | table | 31,479 |
-| curated_plural_senses | table | 34 |
-| curated_sentences | table | 8,386 |
+| curated_definitions | table | 31,482 |
+| curated_plural_senses | table | 35 |
+| curated_sentences | table | 8,387 |
 | curated_skips | table | 131 |
 | curated_tags | table | 96 |
 | entries | table | 51,601 |
@@ -70,7 +70,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | entry_forms | table | 8,392 |
 | pronunciations | table | 51,321 |
 | senses | table | 101,552 |
-| learner_entries | view | 11,775 |
+| learner_entries | view | 11,776 |
 
 **P3 · entry_extra is empty:** 1
 
@@ -213,7 +213,7 @@ What the stored genitive says those NULL rows should be:
 | Greek genitive (-os/-es/-us) | 6 | Cambūnii, Montes · fĭber, extremus · Īō, Iūs · Māia, like ejjus, pejju… |
 | 1 (-ae) | 1 | Stoechădĕs, insulae |
 
-**P1 · Curated nouns missing gender, genitive or declension:** 0 of 4,680 (0.0%)
+**P1 · Curated nouns missing gender, genitive or declension:** 0 of 4,681 (0.0%)
 
 Curated learner nouns (a rank-1 curated definition) with no gender, no genitive, no headword, or no declension when the genitive is not `indecl.`. These are the words students see, so a gap here means a missing or wrong table on a word page. Fix with a hand-read TSV, as in `db-fixes/0025-curated-noun-fields.tsv`.
 
@@ -399,9 +399,9 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 
 | rank | n |
 | --- | --- |
-| 1 | 11775 |
-| 2 | 9497 |
-| 3 | 5260 |
+| 1 | 11776 |
+| 2 | 9498 |
+| 3 | 5261 |
 | 4 | 2391 |
 | 5 | 1239 |
 | 6 | 658 |
@@ -410,19 +410,19 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 | 9 | 97 |
 | 10 | 41 |
 
-**P1 · Entries whose curated ranks have a gap:** 0 of 11,775 (0.0%)
+**P1 · Entries whose curated ranks have a gap:** 0 of 11,776 (0.0%)
 
-Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 9,497 rows against 5,260 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
+Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 9,498 rows against 5,261 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
 
 _none_
 
-**P2 · Curated entries with part_of_speech = NULL:** 1 of 11,775 (0.0%)
+**P2 · Curated entries with part_of_speech = NULL:** 1 of 11,776 (0.0%)
 
 Learners see these words (they have curated glosses), but the UI cannot say what kind of word they are.
 
 | part_of_speech | curated_entries |
 | --- | --- |
-| noun | 4680 |
+| noun | 4681 |
 | verb | 3145 |
 | adjective | 1987 |
 | adj.adv. | 427 |
@@ -435,9 +435,9 @@ Learners see these words (they have curated glosses), but the UI cannot say what
 
 **P3 · curated_skips rows that conflict with curated content:** 0 of 131 (0.0%)
 
-**P3 · Curated sentences for entries without curated definitions:** 0 of 8,386 (0.0%)
+**P3 · Curated sentences for entries without curated definitions:** 0 of 8,387 (0.0%)
 
-**P3 · curated_tags coverage:** 96 of 11,775 (0.8%)
+**P3 · curated_tags coverage:** 96 of 11,776 (0.8%)
 
 Tags: animal 14, catholic 6, religion 14, roman 41, sea 8, war 13. Tagging has barely started.
 
