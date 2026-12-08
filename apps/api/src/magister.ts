@@ -13,6 +13,7 @@ import {
   buildGenerateContext,
   formatLatinValidationFeedback,
   rectifyBilingualFields,
+  latinSurface,
   validateGeneratedSentences,
 } from "./generate-context.ts";
 import { fitPassageToCount, mergeGeneratedPassage, splitMultiSentenceItems } from "./passage.ts";
@@ -26,6 +27,8 @@ import {
 import { mottoForGrade, type Motto } from "./phrases";
 import { logSentenceGenerateError, logSentenceGenerateInfo } from "./sentence-generate-log.ts";
 import { parseDifficulty } from "./validate.ts";
+import { ladderCoverageLog } from "./vocabulary-coverage.ts";
+import { pickLadderScene, type LadderScene } from "./vocabulary-ladder.ts";
 import {
   GRADE_TEXT_LIMIT,
   findInputInjection,
@@ -467,13 +470,13 @@ function normalizeSentence(
 
 export function generatePrompt(
   input: GenerateInput,
-  options?: { validationFeedback?: string },
+  options?: { validationFeedback?: string; scene?: LadderScene },
 ): Record<string, unknown> {
   const prompt: Record<string, unknown> = {
     workflow: "generate",
     sourceLanguage: sourceLanguage(input.direction),
     count: input.count ?? 3,
-    context: buildGenerateContext(input, { validationFeedback: options?.validationFeedback }),
+    context: buildGenerateContext(input, { validationFeedback: options?.validationFeedback, scene: options?.scene }),
   };
   if (input.theme) prompt.theme = input.theme;
   prompt.difficulty = input.difficulty;
@@ -674,8 +677,10 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
   const attempts = 1 + magisterMaxRetries();
   let validationFeedback: string | undefined;
   let parsedAnySentences = false;
+  // Picked once, so a retry keeps the same unit and the ladder log can name it.
+  const scene = input.theme?.trim() ? undefined : pickLadderScene(input.difficulty);
   for (let attempt = 0; attempt < attempts; attempt += 1) {
-    const prompt = generatePrompt(input, { validationFeedback });
+    const prompt = generatePrompt(input, { validationFeedback, scene });
     magisterLog("generate.validation_attempt", {
       attempt,
       direction: input.direction,
@@ -724,6 +729,7 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
       logSentenceGenerateInfo("generate.validation_ok", {
         details: { attempt, sentenceCount: sentences.length },
       });
+      logVocabularyLadder(sentences, input, scene);
       return mergeGeneratedPassage(sentences);
     }
     logSentenceGenerateError("generate.dictionary_validation_failed", "Generated Latin failed dictionary checks.", {
@@ -746,6 +752,21 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
     details: { attempts, parsedAnySentences },
   });
   fail(terminalMessage);
+}
+
+/** Log only: how closely the passage kept to the vocabulary ladder. Never rejects or retries. */
+function logVocabularyLadder(sentences: Sentence[], input: GenerateInput, scene?: LadderScene): void {
+  try {
+    const fields = ladderCoverageLog(
+      sentences.map((sentence) => latinSurface(sentence).text),
+      input,
+      scene?.unit,
+    );
+    tutorTrace("magister.vocab_ladder", fields);
+    logSentenceGenerateInfo("generate.vocab_ladder", { details: fields });
+  } catch (error) {
+    tutorTrace("magister.vocab_ladder_failed", { message: error instanceof Error ? error.message : String(error) });
+  }
 }
 
 export type GradeInput = {
