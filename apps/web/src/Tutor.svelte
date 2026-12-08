@@ -53,11 +53,13 @@
   };
 
   const DIFFICULTY_HINT: Record<Difficulty, string> = {
-    beginner: "Short clauses, common words, the present tense, and basic cases.",
+    beginner: "Short clauses in the present tense with basic cases. Core words for family, home, the farm, school, the market, and the weather.",
     elementary:
-      "Slightly longer main clauses; present, imperfect, and future; more prepositions - no subordinate clauses yet.",
-    intermediate: "Subordinate clauses, more cases and tenses, and textbook constructions.",
-    advanced: "Longer sentences, less common constructions, and richer idiom.",
+      "Longer main clauses in the present, imperfect, and future, no subordinate clauses yet. Adds words for travel, the sea, the body, feasts, the gods, and wild animals.",
+    intermediate:
+      "Subordinate clauses, more cases and tenses, and textbook constructions. Adds words for the army, city trades, the games, government, the estate, and myth.",
+    advanced:
+      "Long periodic sentences and richer idiom. Adds words for empire, philosophy, duty, trade, nature, and poetry.",
   };
 
   const GRADING_LABEL: Record<Grading, string> = {

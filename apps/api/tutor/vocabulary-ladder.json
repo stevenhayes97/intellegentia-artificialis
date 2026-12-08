@@ -1,0 +1,197 @@
+{
+  "about": "Graded vocabulary for generated sentences, in the spirit of Lingua Latina per se Illustrata: each unit centers on one topic, introduces a small set of common words for it, and every later unit reuses the words before it. Six units per difficulty level. A request at a level may use every unit up to the end of that level. Settings and leads are the random scenes for requests without a theme. `npm run tutor:sync` writes the word lists into the cached system prompt; edit this file, then run it.",
+  "units": [
+    {
+      "level": "beginner",
+      "title": "Familia",
+      "topic": "the family and its people",
+      "words": ["familia", "pater", "mater", "filius", "filia", "frater", "soror", "avus", "avia", "infans", "puer", "puella", "vir", "femina", "liberi", "nomen", "sum", "habeo", "amo", "voco", "video", "saluto", "bonus", "malus", "parvus", "magnus", "meus", "tuus", "unus", "duo", "tres", "quis", "et", "sed", "non", "quoque", "ubi", "habito", "facio"],
+      "settings": ["a house in the city", "the atrium of a rich house", "a bedroom at night", "a birthday celebration"],
+      "leads": ["a girl (puella)", "a boy (puer)", "a mother (mater)", "a father (pater)", "a brother and sister (frater, soror)", "two sisters (sorores)", "a daughter (filia)", "a son (filius)", "two brothers (fratres)", "I, the speaker (first person singular)", "a grandfather (avus)", "a grandmother (avia)", "a baby (infans)", "a family (familia)", "the twins (gemini)"]
+    },
+    {
+      "level": "beginner",
+      "title": "Domus et hortus",
+      "topic": "the house, the garden, and the people who work there",
+      "words": ["domus", "villa", "atrium", "cubiculum", "ianua", "fenestra", "mensa", "sella", "lectus", "lucerna", "culina", "hortus", "rosa", "flos", "arbor", "pomum", "aqua", "cibus", "panis", "servus", "ancilla", "dominus", "domina", "coquus", "canis", "feles", "mus", "ambulo", "sedeo", "dormio", "laboro", "porto", "do", "specto", "intro", "sto", "paro", "pulcher", "novus", "longus", "multus", "ibi", "nunc", "hodie", "carpo", "pono", "teneo"],
+      "settings": ["a garden", "a weaver's loom in the atrium", "a kitchen before a feast", "a dining room (triclinium)", "a kitchen garden", "an orchard", "a garden in Pompeii"],
+      "leads": ["a cook (coquus)", "a dog (canis)", "we, the speakers (first person plural)", "a slave (servus)", "a maid (ancilla)", "a master (dominus)", "a mistress of the house (domina)", "a cat (feles)", "a gardener (hortulanus)", "a mouse (mus)", "a tree (arbor)"]
+    },
+    {
+      "level": "beginner",
+      "title": "Villa rustica",
+      "topic": "the farm, its fields, and its animals",
+      "words": ["ager", "agricola", "pastor", "equus", "asinus", "mulus", "ovis", "agnus", "vacca", "taurus", "porcus", "capra", "gallina", "gallus", "anser", "lupus", "herba", "campus", "terra", "puteus", "curro", "terreo", "timeo", "iaceo", "bibo", "edo", "clamo", "rideo", "custodio", "albus", "niger", "ferus", "laetus", "saepe", "semper", "tum"],
+      "settings": ["a farm in the countryside", "a mountain pasture", "a sheepfold in winter", "a village well", "a stable at dawn", "a pigsty", "a henhouse", "a pond with ducks", "a meadow in spring", "a shepherd's hut"],
+      "leads": ["a farmer (agricola)", "a horse (equus)", "a wolf (lupus)", "a shepherd (pastor)", "a bull (taurus)", "a cow (vacca)", "a goose (anser)", "a donkey (asinus)", "a goat (capra)", "a sheep (ovis)", "a lamb (agnus)", "a pig (porcus)", "a hen (gallina)", "a rooster (gallus)"]
+    },
+    {
+      "level": "beginner",
+      "title": "Schola",
+      "topic": "school, reading, writing, and friends",
+      "words": ["ludus", "schola", "magister", "magistra", "discipulus", "discipula", "poeta", "amicus", "liber", "tabula", "littera", "verbum", "fabula", "lego", "scribo", "disco", "doceo", "audio", "respondeo", "rogo", "dico", "canto", "diligens", "piger", "iratus", "doctus", "quid", "cur", "bene", "male", "etiam", "narro", "scio", "nescio"],
+      "settings": ["a school", "a library", "a bookseller's stall", "a music lesson"],
+      "leads": ["a poet (poeta)", "a teacher (magister)", "you, the listener (second person singular)", "a friend (amicus)", "a student (discipulus)", "a schoolgirl (discipula)"]
+    },
+    {
+      "level": "beginner",
+      "title": "Forum et tabernae",
+      "topic": "the city, the market, and shopping",
+      "words": ["urbs", "forum", "taberna", "via", "porta", "mercator", "pistor", "civis", "turba", "pecunia", "nummus", "merx", "piscis", "caseus", "ovum", "oliva", "uva", "vinum", "mel", "lac", "emo", "vendo", "quaero", "numero", "invenio", "carus", "vilis", "plenus", "vacuus", "dulcis", "celeriter", "lente", "accipio"],
+      "settings": ["the forum on market day", "a shop in the city", "the city gate", "a bakery", "a market for horses", "a fish market", "a flower market", "a wine shop", "a crowded street", "a lost child found in the market"],
+      "leads": ["a merchant (mercator)", "a group of friends (amici)", "a baker (pistor)", "you and your friends (second person plural)", "a citizen (civis)", "three friends (tres amici)"]
+    },
+    {
+      "level": "beginner",
+      "title": "Aqua et caelum",
+      "topic": "rivers, the shore, the sky, and the weather",
+      "words": ["flumen", "ripa", "lacus", "pons", "mare", "unda", "litus", "portus", "navis", "nauta", "caelum", "sol", "luna", "stella", "nubes", "ventus", "pluvia", "lux", "nox", "dies", "avis", "rana", "navigo", "nato", "luceo", "fluo", "volo", "altus", "clarus", "frigidus", "calidus", "obscurus"],
+      "settings": ["a harbor", "a riverbank", "a beach", "a bridge over the Tiber", "a rooftop at sunset", "a lake", "a night of the full moon", "a sunrise over the sea", "a summer afternoon", "a rainy morning"],
+      "leads": ["a sailor (nauta)", "a bird (avis)", "a frog (rana)", "a fish (piscis)", "the wind (ventus)", "a river (flumen)", "the sea (mare)", "the moon (luna)", "the sun (sol)"]
+    },
+    {
+      "level": "elementary",
+      "title": "Iter",
+      "topic": "roads, journeys, and travelers",
+      "words": ["iter", "viator", "raeda", "plaustrum", "caupona", "caupo", "latro", "peregrinus", "nuntius", "Mercurius", "oppidum", "mons", "collis", "saxum", "sarcina", "procul", "eo", "venio", "redeo", "discedo", "maneo", "duco", "peto", "fero", "fessus", "celer", "tardus", "heri", "cras", "iam", "mox", "postea", "deinde", "moveo", "mitto", "relinquo", "iubeo"],
+      "settings": ["a road outside the city", "an inn on the road", "a tavern at night", "a snowy mountain pass", "a desert road", "a ferry crossing", "a journey by carriage", "a camp of travelers"],
+      "leads": ["a messenger (nuntius)", "a traveler (viator)", "a mule (mulus)", "a stranger (peregrinus)", "a robber (latro)", "Mercury (Mercurius)"]
+    },
+    {
+      "level": "elementary",
+      "title": "Navis et tempestas",
+      "topic": "ships, the open sea, and storms",
+      "words": ["gubernator", "velum", "remus", "ancora", "tempestas", "fluctus", "scopulus", "insula", "piscator", "delphinus", "pirata", "naufragium", "pharus", "periculum", "praeda", "Neptunus", "servo", "appropinquo", "mergo", "iacto", "capto", "tutus", "saevus", "periculosus", "validus", "subito"],
+      "settings": ["a ship at sea", "a fishing boat", "a villa by the sea", "an island", "a lighthouse", "a shipwreck on the shore", "a pirate ship", "a river boat"],
+      "leads": ["a fisherman (piscator)", "Neptune (Neptunus)", "a pirate (pirata)", "a dolphin (delphinus)", "a ship (navis)"]
+    },
+    {
+      "level": "elementary",
+      "title": "Corpus et valetudo",
+      "topic": "the body, health, the baths, and games",
+      "words": ["corpus", "caput", "oculus", "auris", "os", "nasus", "manus", "pes", "bracchium", "crus", "cor", "venter", "vulnus", "medicus", "morbus", "balneum", "thermae", "pila", "tonsor", "nutrix", "senex", "anus", "iuvenis", "doleo", "valeo", "curo", "sano", "lavo", "cado", "surgo", "ludo", "aeger", "sanus", "dexter", "sinister", "gravis", "levis"],
+      "settings": ["the public baths", "a barber's shop", "a gymnasium", "a ball game in the Campus Martius", "a doctor's house"],
+      "leads": ["a doctor (medicus)", "an old man (senex)", "a barber (tonsor)", "a nurse (nutrix)", "a young man (iuvenis)", "an old woman (anus)"]
+    },
+    {
+      "level": "elementary",
+      "title": "Tempus et festa",
+      "topic": "the calendar, seasons, feasts, and marriage",
+      "words": ["annus", "mensis", "hora", "ver", "aestas", "autumnus", "hiems", "vesper", "convivium", "cena", "hospes", "donum", "nuptiae", "uxor", "maritus", "avunculus", "saltatrix", "focus", "ignis", "gaudium", "invito", "celebro", "salto", "ceno", "gaudeo", "primus", "secundus", "tertius", "ultimus", "totus", "omnis", "quattuor", "quinque", "sex", "septem", "octo", "novem", "decem", "centum", "mille", "cotidie"],
+      "settings": ["a dinner party", "a festival in town", "a wedding feast", "the Saturnalia", "a cold winter evening by the fire"],
+      "leads": ["a guest (hospes)", "an uncle (avunculus)", "a wife (uxor)", "a husband (maritus)", "a dancer (saltatrix)"]
+    },
+    {
+      "level": "elementary",
+      "title": "Dei et templa",
+      "topic": "gods, temples, and worship",
+      "words": ["deus", "dea", "templum", "ara", "sacerdos", "sacrificium", "victima", "augur", "nympha", "fons", "Iuppiter", "Iuno", "Olympus", "immortalis", "sacer", "potens", "oro", "colo", "sacrifico", "adoro", "placo"],
+      "settings": ["a temple", "a shrine by a spring", "a temple on the Capitol", "a sacrifice at an altar", "Mount Olympus among the gods"],
+      "leads": ["a priestess (sacerdos)", "a goddess (dea)", "a priest (sacerdos)", "a seer (augur)", "a god (deus)", "Jupiter (Iuppiter)", "Juno (Iuno)", "a nymph (nympha)"]
+    },
+    {
+      "level": "elementary",
+      "title": "Bestiae et silvae",
+      "topic": "wild animals, forests, and hunting",
+      "words": ["silva", "spelunca", "nidus", "leo", "ursus", "vulpes", "cervus", "aper", "lepus", "serpens", "aquila", "corvus", "columba", "bubo", "apis", "formica", "venator", "sagitta", "arcus", "rete", "Diana", "capio", "fugio", "vulnero", "velox", "timidus", "acer", "fortis"],
+      "settings": ["a forest", "a cave in the hills", "a beehive in the meadow", "a marsh", "a waterfall", "a hunt in the woods"],
+      "leads": ["a snake (serpens)", "a hunter (venator)", "Diana (Diana)", "a lion (leo)", "a bear (ursus)", "a fox (vulpes)", "a deer (cervus)", "a boar (aper)", "a hare (lepus)", "an eagle (aquila)", "a crow (corvus)", "a dove (columba)", "an owl (bubo)", "a bee (apis)", "an ant (formica)"]
+    },
+    {
+      "level": "intermediate",
+      "title": "Exercitus",
+      "topic": "the army, camp, and battle",
+      "words": ["miles", "exercitus", "legio", "centurio", "dux", "castra", "hostis", "bellum", "proelium", "pugna", "arma", "gladius", "scutum", "pilum", "galea", "signum", "vallum", "fossa", "impetus", "victoria", "pax", "vigil", "custos", "sagittarius", "eques", "pedes", "captivus", "Mars", "pugno", "vinco", "oppugno", "defendo", "interficio", "munio", "impero", "pareo", "audax", "armatus", "occupo", "constituo", "cognosco"],
+      "settings": ["an army camp", "a battlefield after the battle", "a siege of a town", "a fortress on the frontier", "a watchtower", "a soldiers' march through the forest"],
+      "leads": ["a soldier (miles)", "a guard (custos)", "a general (dux)", "a centurion (centurio)", "a sentry (vigil)", "an archer (sagittarius)", "a horseman (eques)", "a captive (captivus)", "Mars (Mars)", "the army (exercitus)"]
+    },
+    {
+      "level": "intermediate",
+      "title": "Opifices et incendia",
+      "topic": "city workshops, building, and fire",
+      "words": ["aedificium", "opus", "ars", "faber", "figulus", "pictor", "sculptor", "structor", "fur", "vicinus", "incendium", "fumus", "flamma", "aquaeductus", "lapis", "murus", "tectum", "angiportus", "Minerva", "aedifico", "fabrico", "pingo", "ardeo", "exstinguo", "consumo", "firmus", "angustus"],
+      "settings": ["a blacksmith's workshop", "an aqueduct under repair", "a quarry", "a pottery workshop", "a narrow alley", "an apartment block (insula)", "a sculptor's workshop", "a painter's studio", "a fire in the city"],
+      "leads": ["a blacksmith (faber)", "a thief (fur)", "a builder (structor)", "a painter (pictor)", "a sculptor (sculptor)", "Minerva (Minerva)", "the neighbors (vicini)", "a potter (figulus)"]
+    },
+    {
+      "level": "intermediate",
+      "title": "Spectacula",
+      "topic": "the races, the arena, and the theater",
+      "words": ["circus", "amphitheatrum", "theatrum", "gladiator", "auriga", "quadriga", "spectaculum", "spectator", "histrio", "persona", "harena", "palma", "victor", "factio", "clamor", "plaudo", "certo", "faveo", "celeber", "insignis"],
+      "settings": ["the circus during the races", "the theater during a play", "the amphitheater during the games", "a gladiator school"],
+      "leads": ["a gladiator (gladiator)", "a charioteer (auriga)", "an actor (histrio)", "the crowd (turba)", "a spectator (spectator)"]
+    },
+    {
+      "level": "intermediate",
+      "title": "Res publica",
+      "topic": "government, law courts, and kings",
+      "words": ["senatus", "senator", "consul", "populus", "lex", "ius", "iudex", "advocatus", "reus", "curia", "comitia", "candidatus", "suffragium", "libertas", "carcer", "rex", "regina", "regnum", "aula", "eligo", "iudico", "accuso", "damno", "absolvo", "persuadeo", "iustus", "iniustus", "publicus", "privatus", "nobilis"],
+      "settings": ["the senate house", "a law court", "a palace", "a royal court", "a prison", "an election in the forum"],
+      "leads": ["a queen (regina)", "a king (rex)", "a senator (senator)", "a judge (iudex)", "a consul (consul)", "a lawyer (advocatus)", "the people (populus)"]
+    },
+    {
+      "level": "intermediate",
+      "title": "Res rustica",
+      "topic": "running a country estate: crops, harvest, and the year's work",
+      "words": ["fundus", "vilicus", "colonus", "messor", "bos", "aratrum", "frumentum", "seges", "messis", "vinea", "olea", "oleum", "horreum", "mola", "sero", "meto", "colligo", "premo", "cresco", "maturus", "fertilis"],
+      "settings": ["a vineyard at harvest time", "an olive grove", "a wheat field at harvest", "a threshing floor", "a mill", "a country estate near Rome"],
+      "leads": ["a farm manager (vilicus)", "a tenant farmer (colonus)", "a reaper (messor)", "an ox (bos)"]
+    },
+    {
+      "level": "intermediate",
+      "title": "Fabulae antiquae",
+      "topic": "myths and legends: heroes, monsters, and fate",
+      "words": ["Troia", "Graecus", "Ulixes", "Hercules", "Cyclops", "labyrinthus", "Minotaurus", "gigas", "monstrum", "heros", "umbra", "inferi", "Apollo", "vates", "saga", "oraculum", "fatum", "fortuna", "dolus", "ira", "mors", "vita", "sors", "effugio", "decipio", "necesse"],
+      "settings": ["an oracle", "the walls of Troy", "the underworld", "the cave of the Cyclops", "the labyrinth"],
+      "leads": ["a prophet (vates)", "a witch (saga)", "Apollo (Apollo)", "a giant (gigas)", "a monster (monstrum)", "a hero (heros)", "a ghost (umbra)", "Ulysses (Ulixes)", "Hercules (Hercules)"]
+    },
+    {
+      "level": "advanced",
+      "title": "Imperium et provinciae",
+      "topic": "conquest, empire, and the provinces",
+      "words": ["imperium", "provincia", "imperator", "legatus", "obses", "proconsul", "gens", "natio", "foedus", "socius", "tributum", "colonia", "triumphus", "elephantus", "epistula", "Gallia", "Britannia", "Graecia", "Africa", "Athenae", "Carthago", "condo", "deleo", "subigo", "expello", "regno", "polliceor", "barbarus", "externus"],
+      "settings": ["a triumph through the city", "a letter arriving from far away", "Athens", "Carthage", "a village in Gaul", "the shores of Britain", "an embassy to a foreign king"],
+      "leads": ["an emperor (imperator)", "an elephant (elephantus)", "an envoy (legatus)", "a hostage (obses)", "a governor (proconsul)"]
+    },
+    {
+      "level": "advanced",
+      "title": "Eloquentia et philosophia",
+      "topic": "oratory, philosophy, and the life of the mind",
+      "words": ["philosophus", "rhetor", "orator", "oratio", "scriptor", "sapientia", "virtus", "ratio", "mens", "animus", "natura", "veritas", "opinio", "sententia", "porticus", "disputo", "cogito", "intellego", "puto", "arbitror", "existimo", "honestus", "utilis", "turpis", "beatus", "sapiens", "prudens", "verus", "falsus"],
+      "settings": ["a speech in the assembly", "a hermit's cave", "a school of rhetoric", "a Greek city by the sea", "a philosopher's walk in a portico"],
+      "leads": ["a writer (scriptor)", "a philosopher (philosophus)", "an orator (orator)", "a teacher of rhetoric (rhetor)"]
+    },
+    {
+      "level": "advanced",
+      "title": "Mores et officia",
+      "topic": "duty, loyalty, patrons and clients, death and inheritance",
+      "words": ["patronus", "cliens", "libertus", "heres", "vidua", "inimicus", "testamentum", "hereditas", "officium", "fides", "pietas", "gratia", "beneficium", "iniuria", "mos", "funus", "sepulcrum", "salutatio", "manumitto", "lugeo", "debeo", "ulciscor", "ingratus", "fidelis", "pius", "liberalis"],
+      "settings": ["a slave market", "a funeral procession", "a tomb by the road", "a patron's morning reception (salutatio)", "the reading of a will"],
+      "leads": ["an enemy (inimicus)", "a freedman (libertus)", "a patron (patronus)", "a client (cliens)", "an heir (heres)", "a widow (vidua)"]
+    },
+    {
+      "level": "advanced",
+      "title": "Negotia et classis",
+      "topic": "trade, money, and the fleet",
+      "words": ["argentarius", "negotiator", "negotium", "commercium", "pretium", "lucrum", "damnum", "faenus", "classis", "portorium", "Ostia", "simia", "credo", "solvo", "onero", "exonero", "mutuor", "dives", "pauper", "opulentus"],
+      "settings": ["a moneychanger's table", "a merchant ship in a storm", "Alexandria", "a warehouse at Ostia", "a war fleet leaving harbor"],
+      "leads": ["a monkey (simia)", "a banker (argentarius)", "a trader (negotiator)"]
+    },
+    {
+      "level": "advanced",
+      "title": "Natura rerum",
+      "topic": "earthquakes, storms, eruptions, and the heavens",
+      "words": ["motus", "tremor", "fulmen", "tonitrus", "cinis", "sidus", "astrum", "Vesuvius", "Pompeii", "inundatio", "praefectus", "astrologus", "orior", "occido", "tremo", "effundo", "obruo", "mirabilis", "horribilis", "ingens"],
+      "settings": ["a town during a storm", "an earthquake", "a flood on the river", "a street in Pompeii before the eruption"],
+      "leads": ["an admiral (praefectus)", "an astronomer (astrologus)", "the citizens (cives)"]
+    },
+    {
+      "level": "advanced",
+      "title": "Amor et carmina",
+      "topic": "love, grief, exile, and poetry",
+      "words": ["amor", "amator", "desiderium", "lacrima", "cura", "invidia", "odium", "laetitia", "maeror", "carmen", "versus", "Musa", "lyra", "cantor", "exsul", "exsilium", "Venus", "Cupido", "fleo", "gemo", "cupio", "odi", "suspiro", "miser", "crudelis", "tener", "aeternus"],
+      "settings": ["a garden at night", "a poetry reading", "a farewell at the city gate", "a lover's doorstep at night"],
+      "leads": ["a girlfriend (amica)", "a singer (cantor)", "Venus (Venus)", "a lover (amator)", "an exile (exsul)"]
+    }
+  ]
+}

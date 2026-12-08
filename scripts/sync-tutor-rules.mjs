@@ -13,6 +13,12 @@ import { fileURLToPath } from "node:url";
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const SKILL_PATH = join(repoRoot, ".cursor/skills/magister/SKILL.md");
 export const TUTOR_RULE_PATH = join(repoRoot, "apps/api/tutor/.cursor/rules/magister.mdc");
+export const LADDER_PATH = join(repoRoot, "apps/api/tutor/vocabulary-ladder.json");
+
+/** The line in SKILL.md that the ladder's word lists replace in the built rule. */
+export const LADDER_MARKER = "<!-- vocabulary-ladder -->";
+
+const LEVEL_NAMES = { beginner: "Beginner", elementary: "Elementary", intermediate: "Intermediate", advanced: "Advanced" };
 
 const HEADER = `---
 description: Magister generate/grade rules for the Latin tutor API.
@@ -34,8 +40,29 @@ export function skillRules(skill) {
   return skill.slice(start + 1);
 }
 
-export function buildTutorRule(skill) {
-  return HEADER + skillRules(skill);
+export function readLadder() {
+  return JSON.parse(readFileSync(LADDER_PATH, "utf8"));
+}
+
+/** The ladder as the system prompt shows it: units numbered across the whole ladder, by level. */
+export function formatLadder(ladder) {
+  const lines = [];
+  let level = "";
+  ladder.units.forEach((unit, index) => {
+    if (unit.level !== level) {
+      level = unit.level;
+      if (lines.length > 0) lines.push("");
+      lines.push(`**${LEVEL_NAMES[level] ?? level}**`, "");
+    }
+    lines.push(`${index + 1}. *${unit.title}* (${unit.topic}): ${unit.words.join(", ")}`);
+  });
+  return lines.join("\n");
+}
+
+export function buildTutorRule(skill, ladder = readLadder()) {
+  const rules = skillRules(skill);
+  if (!rules.includes(LADDER_MARKER)) throw new Error(`magister SKILL.md has no '${LADDER_MARKER}' line.`);
+  return HEADER + rules.replace(LADDER_MARKER, formatLadder(ladder));
 }
 
 function main() {

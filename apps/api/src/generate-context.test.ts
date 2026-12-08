@@ -9,9 +9,6 @@ import {
   GENERATE_SUBJECT_VARIETY_CONTEXT,
   GENERATE_THEME_CONTEXT,
   GENERATE_VARIETY_CONTEXT,
-  SCENE_LEADS,
-  SCENE_SETTINGS,
-  pickScene,
   buildGenerateContext,
   buildThemeGenerateContext,
   rectifyBilingualFields,
@@ -20,6 +17,7 @@ import {
 } from "./generate-context.ts";
 import { dictionaryDb } from "./dictionary/db.ts";
 import type { Difficulty, Sentence } from "./magister.ts";
+import { VOCABULARY_UNITS, unitsForLevel } from "./vocabulary-ladder.ts";
 
 describe("buildThemeGenerateContext", () => {
   it("returns empty for blank theme", () => {
@@ -54,38 +52,47 @@ describe("buildGenerateContext", () => {
     assert.ok(!context.includes(GENERATE_VARIETY_CONTEXT));
   });
 
-  it("names a random scene when no theme is set", () => {
+  it("names a random scene and its vocabulary unit when no theme is set", () => {
+    const unit = unitsForLevel("intermediate")[0]!;
     const context = buildGenerateContext(
       { direction: "la-en", difficulty: "intermediate", count: 1 },
-      { scene: "a sailor (nauta) at a harbor" },
+      { scene: { unit, scene: "a soldier (miles) at an army camp" } },
     );
     assert.ok(context.includes(GENERATE_VARIETY_CONTEXT));
-    assert.ok(context.includes("Scene for this request: a sailor (nauta) at a harbor."));
+    assert.ok(context.includes("Scene for this request: a soldier (miles) at an army camp."));
+    assert.ok(context.includes(`Feature unit ${unit.number}, ${unit.title}`));
+    assert.match(context, /take Latin words from units 1 to 18\./);
     assert.ok(!context.includes(GENERATE_THEME_CONTEXT));
     assert.doesNotMatch(context, /practice theme/i);
   });
 
-  it("picks scenes across the whole setting and lead lists", () => {
-    assert.equal(pickScene(() => 0), `${SCENE_LEADS[0]} at ${SCENE_SETTINGS[0]}`);
-    assert.equal(pickScene(() => 0.9999), `${SCENE_LEADS.at(-1)} at ${SCENE_SETTINGS.at(-1)}`);
-    const seen = new Set(Array.from({ length: 200 }, () => pickScene()));
-    assert.ok(seen.size > 100, `only ${seen.size} distinct scenes in 200 picks`);
+  it("picks the scene from a unit at the requested level", () => {
+    for (const difficulty of ["beginner", "elementary", "intermediate", "advanced"] as const) {
+      const units = unitsForLevel(difficulty);
+      for (let i = 0; i < 20; i += 1) {
+        const context = buildGenerateContext({ direction: "en-la", difficulty, count: 1 });
+        const number = Number(/Feature unit (\d+),/.exec(context)?.[1]);
+        assert.ok(units.some((unit) => unit.number === number), `${difficulty}: unit ${number}`);
+        const unit = VOCABULARY_UNITS[number - 1]!;
+        const scene = /Scene for this request: (.*?)\. /.exec(context)?.[1] ?? "";
+        assert.ok(unit.leads.some((lead) => scene.startsWith(`${lead} at `)), scene);
+        assert.ok(unit.settings.some((setting) => scene.endsWith(` at ${setting}`)), scene);
+      }
+    }
   });
 
-  it("offers a wide, duplicate-free scene list", () => {
-    assert.ok(SCENE_SETTINGS.length >= 120, `${SCENE_SETTINGS.length} settings`);
-    assert.ok(SCENE_LEADS.length >= 120, `${SCENE_LEADS.length} leads`);
-    assert.equal(new Set(SCENE_SETTINGS).size, SCENE_SETTINGS.length);
-    assert.equal(new Set(SCENE_LEADS).size, SCENE_LEADS.length);
+  it("lets a theme decide the vocabulary, with the ladder only as a preference", () => {
+    const context = buildGenerateContext({ direction: "en-la", difficulty: "beginner", theme: "a day at the races" });
+    assert.match(context, /the student's theme decides the words/);
+    assert.match(context, /ladder word from units 1 to 6 .* prefer it/);
+    assert.doesNotMatch(context, /Feature unit/);
+    assert.doesNotMatch(context, /no content word from outside/);
   });
 
-  it("names scene leads only with dictionary-attested Latin", () => {
-    const latin = SCENE_LEADS.flatMap((lead) => {
-      const match = lead.match(/\(([^)]*)\)/);
-      return match && !/person/.test(match[1]) ? [match[1]] : [];
-    });
-    assert.ok(latin.length > 100);
-    assert.deepEqual(unknownLatinTokens(latin.join(" ")), []);
+  it("lets the student's own vocabulary go beyond the ladder", () => {
+    const context = buildGenerateContext({ direction: "en-la", difficulty: "beginner", vocabulary: "elephantus" });
+    assert.match(context, /allowed even when they are not on the ladder/);
+    assert.match(context, /build around these lemmas: elephantus/);
   });
 
   it("asks beginner and elementary drafts to rotate subjects", () => {
