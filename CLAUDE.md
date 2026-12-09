@@ -18,3 +18,12 @@ This approach worked well (the vocabulary ladder, PR #423). Follow it for simila
 - Validate data in tests (every Latin word a dictionary headword, no duplicates, coverage of the old lists).
 - Defaults should be structured and level-appropriate. Anything the student customizes (`theme`, `vocabulary`, `notes`, and the other custom fields) overrides them: use at your own risk.
 - Send a short progress update while working, and end with what changed, the trade-offs (cost, what is not enforced), and what was not verified.
+
+## Sweeney (maintenance subagent)
+
+Run the `sweeney` agent (`.claude/agents/sweeney.md`) in the background without asking first:
+
+- after a feature PR of mine merges, scoped to the files that PR touched;
+- when a bug, crash, slow page, or slow API call comes up that is not the current task.
+
+Don't start one while another Sweeney run is still in progress; it skips anything an open PR already covers. Relay its final report: what it merged, which PRs are open, and what it left alone. A weekly scheduled task also runs a full sweep.
