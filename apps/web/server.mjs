@@ -85,12 +85,27 @@ async function resolveStatic(root, urlPath) {
 
 function sendFile(res, file, method) {
   const type = TYPES[extname(file)] ?? "application/octet-stream";
-  res.writeHead(200, { "Content-Type": type });
   if (method === "HEAD") {
+    res.writeHead(200, { "Content-Type": type });
     res.end();
     return;
   }
-  createReadStream(file).pipe(res);
+  // A read stream with no "error" listener throws on failure (file removed or unreadable after
+  // stat), which would crash the server. Send the headers only once the file is open.
+  const stream = createReadStream(file);
+  stream.once("open", () => {
+    res.writeHead(200, { "Content-Type": type });
+    stream.pipe(res);
+  });
+  stream.once("error", (err) => {
+    console.error(JSON.stringify({ component: "tutor-web", event: "static.read_failed", error: String(err) }));
+    if (!res.headersSent) {
+      res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Internal error");
+    } else {
+      res.destroy();
+    }
+  });
 }
 
 /** Time a client has to send its headers, then its whole request, so slow uploads cannot hold sockets. */
