@@ -83,9 +83,18 @@ async function resolveStatic(root, urlPath) {
   }
 }
 
-function sendFile(res, file, method) {
+/**
+ * Vite puts a content hash in every file name under /assets/, so a changed file gets a new URL and
+ * browsers can keep these for a year without asking again. Everything else (index.html above all)
+ * must be checked on each load so a deploy is picked up.
+ */
+export function cacheControlFor(urlPath) {
+  return urlPath.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache";
+}
+
+function sendFile(res, file, method, urlPath) {
   const type = TYPES[extname(file)] ?? "application/octet-stream";
-  res.writeHead(200, { "Content-Type": type });
+  res.writeHead(200, { "Content-Type": type, "Cache-Control": cacheControlFor(urlPath) });
   if (method === "HEAD") {
     res.end();
     return;
@@ -174,7 +183,7 @@ export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTim
 
     const file = await resolveStatic(root, path);
     if (file) {
-      sendFile(res, file, req.method);
+      sendFile(res, file, req.method, path);
       return;
     }
 
@@ -183,7 +192,7 @@ export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTim
       try {
         const info = await stat(index);
         if (info.isFile()) {
-          sendFile(res, index, req.method);
+          sendFile(res, index, req.method, "/index.html");
           return;
         }
       } catch {

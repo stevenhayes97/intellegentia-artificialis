@@ -142,6 +142,19 @@ describe("web server", () => {
     assert.match(await asset.text(), /console\.log/);
   });
 
+  // Checks that hashed /assets/ files are cached for a year and the page is revalidated.
+  // Repeat visits then skip re-downloading the bundle, while a deploy still shows up on reload.
+  it("caches hashed assets and revalidates the page", async () => {
+    const asset = await fetch(`${base}/assets/app.js`);
+    await asset.text();
+    assert.equal(asset.headers.get("cache-control"), "public, max-age=31536000, immutable");
+    for (const path of ["/", "/some/route"]) {
+      const page = await fetch(`${base}${path}`);
+      await page.text();
+      assert.equal(page.headers.get("cache-control"), "no-cache", path);
+    }
+  });
+
   // Checks that routes without a file extension fall back to the app page, while a missing asset gets 404.
   // The single-page app handles its own routes, but a missing script must not be answered with HTML.
   it("falls back to the page for extensionless routes and 404s missing assets", async () => {
