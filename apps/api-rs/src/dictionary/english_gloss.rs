@@ -41,7 +41,8 @@ pub struct GlossMatchScore {
     pub in_context: bool,
 }
 
-const CANDIDATE_LIMIT: usize = 200;
+/// Cap on substring candidates; high enough that common words like "over" are not cut off arbitrarily.
+const CANDIDATE_LIMIT: usize = 5000;
 
 /// JavaScript `length` (UTF-16 code units), for the length thresholds below.
 fn js_length(value: &str) -> usize {
