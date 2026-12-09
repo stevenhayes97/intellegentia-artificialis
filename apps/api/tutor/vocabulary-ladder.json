@@ -5,7 +5,7 @@
       "level": "beginner",
       "title": "Familia",
       "topic": "the family and its people",
-      "words": ["familia", "pater", "mater", "filius", "filia", "frater", "soror", "avus", "avia", "infans", "puer", "puella", "vir", "femina", "liberi", "nomen", "sum", "habeo", "amo", "voco", "video", "saluto", "bonus", "malus", "parvus", "magnus", "meus", "tuus", "unus", "duo", "tres", "quis", "et", "sed", "non", "quoque", "ubi", "habito", "facio"],
+      "words": ["familia", "pater", "mater", "filius", "filia", "frater", "soror", "avus", "avia", "infans", "puer", "puella", "vir", "femina", "liberi", "nomen", "sum", "habeo", "amo", "voco", "video", "saluto", "bonus", "malus", "parvus", "magnus", "meus", "tuus", "unus", "duo", "tres", "quis", "qui", "et", "sed", "non", "quoque", "ubi", "habito", "facio"],
       "settings": ["a house in the city", "the atrium of a rich house", "a bedroom at night", "a birthday celebration"],
       "leads": ["a girl (puella)", "a boy (puer)", "a mother (mater)", "a father (pater)", "a brother and sister (frater, soror)", "two sisters (sorores)", "a daughter (filia)", "a son (filius)", "two brothers (fratres)", "I, the speaker (first person singular)", "a grandfather (avus)", "a grandmother (avia)", "a baby (infans)", "a family (familia)", "the twins (gemini)"]
     },

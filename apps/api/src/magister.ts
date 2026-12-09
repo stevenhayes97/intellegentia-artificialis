@@ -11,6 +11,7 @@ import { applyLexicalFlexibility, buildGradeContext, type Grading } from "./lexi
 export type { Grading };
 import {
   buildGenerateContext,
+  pickRelativeClause,
   formatLatinValidationFeedback,
   rectifyBilingualFields,
   latinSurface,
@@ -470,13 +471,17 @@ function normalizeSentence(
 
 export function generatePrompt(
   input: GenerateInput,
-  options?: { validationFeedback?: string; scene?: LadderScene },
+  options?: { validationFeedback?: string; scene?: LadderScene; relativeClause?: boolean },
 ): Record<string, unknown> {
   const prompt: Record<string, unknown> = {
     workflow: "generate",
     sourceLanguage: sourceLanguage(input.direction),
     count: input.count ?? 3,
-    context: buildGenerateContext(input, { validationFeedback: options?.validationFeedback, scene: options?.scene }),
+    context: buildGenerateContext(input, {
+      validationFeedback: options?.validationFeedback,
+      scene: options?.scene,
+      relativeClause: options?.relativeClause,
+    }),
   };
   if (input.theme) prompt.theme = input.theme;
   prompt.difficulty = input.difficulty;
@@ -679,13 +684,15 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
   let parsedAnySentences = false;
   // Picked once, so a retry keeps the same unit and the ladder log can name it.
   const scene = input.theme?.trim() ? undefined : pickLadderScene(input.difficulty);
+  const relativeClause = pickRelativeClause(input);
   for (let attempt = 0; attempt < attempts; attempt += 1) {
-    const prompt = generatePrompt(input, { validationFeedback, scene });
+    const prompt = generatePrompt(input, { validationFeedback, scene, relativeClause });
     magisterLog("generate.validation_attempt", {
       attempt,
       direction: input.direction,
       difficulty: input.difficulty,
       count: input.count ?? 1,
+      relativeClause,
       hasValidationFeedback: Boolean(validationFeedback),
     });
     logSentenceGenerateInfo("generate.validation_attempt", {
