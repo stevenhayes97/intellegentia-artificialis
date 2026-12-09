@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -58,6 +58,23 @@ describe("web server", () => {
     server.close();
     await once(server, "close");
     await rm(distDir, { recursive: true, force: true });
+  });
+
+  // Checks that a static file that exists but cannot be read answers 500 and the server stays up.
+  // An unhandled read stream error used to throw and take the whole web process down.
+  it("answers 500 for an unreadable static file and keeps serving", { skip: process.getuid?.() === 0 }, async () => {
+    const file = join(distDir, "assets", "locked.js");
+    await writeFile(file, "console.log(2)\n");
+    await chmod(file, 0o000);
+    try {
+      const res = await fetch(`${base}/assets/locked.js`);
+      assert.equal(res.status, 500);
+      await res.text();
+      const ok = await fetch(`${base}/health`);
+      assert.equal(ok.status, 200);
+    } finally {
+      await chmod(file, 0o644);
+    }
   });
 
   // Checks that GET /health answers 200 with ok true.
