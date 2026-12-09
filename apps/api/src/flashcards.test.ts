@@ -11,6 +11,7 @@ import {
   FLASHCARD_PARTS,
   allFlashcards,
   buildCard,
+  buildDeck,
   candidateKeys,
   drawFlashcards,
   flashcardThemes,
@@ -137,6 +138,28 @@ describe("flashcard data", () => {
     assert.deepEqual(card("niger").forms, ["niger", "nigra", "nigrum"]);
     assert.equal(card("polliceor").part, "verb");
     assert.equal(card("medicus").part, "noun");
+  });
+});
+
+describe("flashcard deck build", () => {
+  // Checks that the build drops no ladder word except the data file's deliberate skips, and reports any it does drop.
+  // A changed database could otherwise shrink the deck without anyone noticing; the server logs this list at startup.
+  it("drops no word beyond the skip list", () => {
+    const build = buildDeck();
+    assert.deepEqual(build.dropped, []);
+    assert.equal(build.cards.length, ladderWords.length - Object.keys(FLASHCARD_DATA.skip).length);
+  });
+
+  // Checks that a word whose dictionary entry throws is dropped and reported, and the rest of the deck still builds.
+  // One bad row used to fail the whole build, so every flashcard request returned a 500 and rebuilt the deck again.
+  it("survives a word that throws while loading", () => {
+    const build = buildDeck("i", (word, unit, letterform) => {
+      if (word === "puella") throw new Error("corrupt row");
+      return buildCard(word, unit, letterform);
+    });
+    assert.deepEqual(build.dropped, [{ word: "puella", reason: "error: corrupt row" }]);
+    assert.equal(build.cards.length, allFlashcards().length - 1);
+    assert.ok(!build.cards.some((item) => item.key === "puella"));
   });
 });
 

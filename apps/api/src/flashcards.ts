@@ -331,21 +331,69 @@ export function buildCard(word: string, unit: number, letterform: LatinLetterfor
   };
 }
 
+export type DeckBuild = {
+  cards: Flashcard[];
+  /** Ladder words that made no card, other than the data file's deliberate skips. */
+  dropped: Array<{ word: string; reason: string }>;
+  ms: number;
+};
+
+/**
+ * Every ladder word as a card. A word that fails (no entry, no gloss, or an error while loading
+ * it) is dropped and reported, never allowed to fail the whole deck: one bad dictionary row
+ * must not turn every flashcard request into a 500.
+ */
+export function buildDeck(
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+  build: typeof buildCard = buildCard,
+): DeckBuild {
+  const started = performance.now();
+  const cards: Flashcard[] = [];
+  const dropped: DeckBuild["dropped"] = [];
+  for (const unit of VOCABULARY_UNITS) {
+    for (const word of unit.words) {
+      let built: CardBuild;
+      try {
+        built = build(word, unit.number, letterform);
+      } catch (err) {
+        built = { ok: false, word, reason: `error: ${err instanceof Error ? err.message : String(err)}` };
+      }
+      if (built.ok) cards.push(built.card);
+      else if (!built.skipped) dropped.push({ word, reason: built.reason });
+    }
+  }
+  return { cards, dropped, ms: Math.round(performance.now() - started) };
+}
+
 const decks = new Map<LatinLetterform, Flashcard[]>();
 
-/** Every ladder word as a card, built once per letterform. Words the dictionary cannot fill are left out. */
+/** The deck for a letterform, built once and kept until the process restarts (a database change ships with a deploy). */
 export function allFlashcards(letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM): Flashcard[] {
   const cached = decks.get(letterform);
   if (cached) return cached;
-  const cards: Flashcard[] = [];
-  for (const unit of VOCABULARY_UNITS) {
-    for (const word of unit.words) {
-      const built = buildCard(word, unit.number, letterform);
-      if (built.ok) cards.push(built.card);
-    }
-  }
+  const { cards, dropped, ms } = buildDeck(letterform);
+  console.error(
+    JSON.stringify({
+      ts: new Date().toISOString(),
+      component: "flashcards",
+      event: dropped.length > 0 ? "flashcards.dropped_words" : "flashcards.built",
+      letterform,
+      cards: cards.length,
+      ms,
+      dropped,
+    }),
+  );
   decks.set(letterform, cards);
   return cards;
+}
+
+/**
+ * Builds both decks. The build is synchronous (about 1.5 s for the first letterform), so the
+ * server calls this before it starts listening: no request ever waits on it.
+ */
+export function warmFlashcards(): void {
+  allFlashcards("i");
+  allFlashcards("j");
 }
 
 export type FlashcardTheme = { kind: "all" } | { kind: "level"; level: Difficulty } | { kind: "unit"; unit: number };
