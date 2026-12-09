@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { chmod, mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -59,6 +60,19 @@ describe("web server", () => {
     await once(server, "close");
     await rm(distDir, { recursive: true, force: true });
   });
+
+  /** GET with the path sent as written; fetch would remove the dot segments first. */
+  function rawGet(path) {
+    return new Promise((resolvePromise, reject) => {
+      const { port } = server.address();
+      const req = request({ host: "127.0.0.1", port, path, method: "GET" }, (res) => {
+        res.resume();
+        res.on("end", () => resolvePromise(res));
+      });
+      req.on("error", reject);
+      req.end();
+    });
+  }
 
   // Checks that a static file that exists but cannot be read answers 500 and the server stays up.
   // An unhandled read stream error used to throw and take the whole web process down.
@@ -170,6 +184,38 @@ describe("web server", () => {
       await page.text();
       assert.equal(page.headers.get("cache-control"), "no-cache", path);
     }
+  });
+
+  // Checks that a dot-segment path under /assets/ that resolves to the page is not cached for a year.
+  // Otherwise a CDN could pin an old index.html under that URL and never show a new deploy there.
+  it("does not cache the page for a year through /assets/../", async () => {
+    for (const path of ["/assets/../index.html", "/assets/%2e%2e/index.html"]) {
+      const res = await rawGet(path);
+      assert.equal(res.statusCode, 200, path);
+      assert.equal(res.headers["cache-control"], "no-cache", path);
+    }
+  });
+
+  // Checks that static files carry an ETag and Last-Modified, and a matching revalidation gets 304.
+  // With no-cache on the page, the browser asks on every load; a 304 avoids sending the page again.
+  it("answers revalidation with 304", async () => {
+    const first = await fetch(`${base}/`);
+    await first.text();
+    const etag = first.headers.get("etag");
+    const lastModified = first.headers.get("last-modified");
+    assert.ok(etag);
+    assert.ok(lastModified);
+
+    const byEtag = await fetch(`${base}/`, { headers: { "If-None-Match": etag } });
+    assert.equal(byEtag.status, 304);
+    assert.equal(byEtag.headers.get("cache-control"), "no-cache");
+
+    const byDate = await fetch(`${base}/some/route`, { headers: { "If-Modified-Since": lastModified } });
+    assert.equal(byDate.status, 304);
+
+    const stale = await fetch(`${base}/`, { headers: { "If-None-Match": 'W/"stale"' } });
+    assert.equal(stale.status, 200);
+    assert.match(await stale.text(), /Magister/);
   });
 
   // Checks that routes without a file extension fall back to the app page, while a missing asset gets 404.
