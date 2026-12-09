@@ -5,20 +5,26 @@ use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use regex::Regex;
+use rusqlite::OptionalExtension;
 use unicode_normalization::UnicodeNormalization;
 
 use super::db::with_db;
+use super::form_index::entries_with_form;
 use super::gloss_loader::apply_primary_glosses;
 use super::latin::{Letterform, fold_latin, lemma_from_key};
 use super::part_of_speech::{PartOfSpeechFilter, PartOfSpeech, part_of_speech_filter_group};
 use super::suggest::{MATCH_COLUMNS, MatchRow, SUGGESTION_LIMIT, WordSuggestion, escape_like};
 use crate::js;
 
-const ENGLISH_STOPWORDS: &[&str] = &[
-    "a", "an", "and", "as", "at", "be", "but", "by", "for", "from", "he", "her", "him", "his", "i", "if", "in", "into",
-    "is", "it", "its", "me", "my", "no", "not", "of", "on", "or", "she", "so", "than", "that", "the", "their", "them",
-    "then", "there", "they", "this", "to", "too", "us", "was", "we", "were", "what", "when", "who", "with", "you", "your",
-];
+/// English function words ("that", "and", "you") appear inside thousands of definitions, so a
+/// gloss search for them is noise. `english-function-words.json` (shared with the TypeScript API)
+/// lists, for each one, the Latin entries it stands for, most common sense first ("that" → ille,
+/// is, iste, qui, ut, quod). An empty list means Latin has no word for it ("the", "of"): those are
+/// the stopwords.
+static ENGLISH_FUNCTION_WORDS: LazyLock<HashMap<String, Vec<String>>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../api/src/dictionary/english-function-words.json"))
+        .expect("english-function-words.json")
+});
 
 /// Lower is better.
 pub const GLOSS_TIER_EXACT: u8 = 0;
@@ -66,12 +72,18 @@ pub fn strip_spaces(value: &str) -> String {
     SPACES.replace_all(value, "").into_owned()
 }
 
-pub fn is_english_stopword(phrase: &str) -> bool {
+/// Latin entry keys for a one-word English function word, or None when the query is not one.
+pub fn english_function_word_keys(phrase: &str) -> Option<&'static [String]> {
     let normalized = normalize_english_phrase(phrase);
     if normalized.is_empty() || normalized.contains(' ') {
-        return false;
+        return None;
     }
-    ENGLISH_STOPWORDS.contains(&normalized.as_str())
+    ENGLISH_FUNCTION_WORDS.get(&normalized).map(Vec::as_slice)
+}
+
+/// An English word with no Latin counterpart ("the", "a", "of").
+pub fn is_english_stopword(phrase: &str) -> bool {
+    english_function_word_keys(phrase).is_some_and(<[String]>::is_empty)
 }
 
 fn ends_with_doubled_letter(word: &str) -> bool {
@@ -233,6 +245,54 @@ pub fn latin_context_lemmas(reference_latin: Option<&str>) -> HashSet<String> {
     lemmas
 }
 
+/// Entry keys the Latin sentence uses: by an inflected form (illa → ille, quae → qui).
+fn context_entry_keys(reference_latin: Option<&str>) -> HashSet<&'static str> {
+    static LETTERS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\p{L}+").unwrap());
+    let mut keys = HashSet::new();
+    for token in reference_latin.map(|text| LETTERS.find_iter(text)).into_iter().flatten() {
+        keys.extend(entries_with_form(token.as_str()).iter().map(String::as_str));
+    }
+    keys
+}
+
+fn function_word_entry(key: &str) -> Option<MatchRow> {
+    let sql = format!(
+        "SELECT {MATCH_COLUMNS} FROM entries e \
+         LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1 \
+         WHERE e.entry_key = ?"
+    );
+    with_db(|db| {
+        db.prepare_cached(&sql)
+            .and_then(|mut s| s.query_row([key], MatchRow::from_row).optional())
+            .expect("function word entry query")
+    })
+}
+
+/// The listed entries for an English function word, in the file's order, except that the ones the
+/// Latin context sentence uses come first ("that" in "puella quae cantat" puts qui first).
+fn function_word_matches(
+    keys: &[String],
+    context_latin: Option<&str>,
+    parts_of_speech: Option<&[PartOfSpeechFilter]>,
+    letterform: Letterform,
+) -> Vec<WordSuggestion> {
+    let context_lemmas = latin_context_lemmas(context_latin);
+    let context_keys = context_entry_keys(context_latin);
+    let in_context = |key: &str| context_keys.contains(key) || context_lemmas.contains(&lemma_from_key(key));
+    let rows: Vec<MatchRow> = keys
+        .iter()
+        .filter_map(|key| function_word_entry(key))
+        .filter(|row| {
+            parts_of_speech.is_none_or(|filters| {
+                let label = row.part_of_speech_label().and_then(PartOfSpeech::parse);
+                filters.contains(&part_of_speech_filter_group(label))
+            })
+        })
+        .collect();
+    let (first, rest): (Vec<&MatchRow>, Vec<&MatchRow>) = rows.iter().partition(|row| in_context(&row.entry_key));
+    apply_primary_glosses(first.into_iter().chain(rest).map(|row| row.to_match(letterform)).collect())
+}
+
 struct GlossCandidateRow {
     entry: MatchRow,
     def_rank: i64,
@@ -352,13 +412,21 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
     if phrase.is_empty() {
         return EnglishGlossSearchResult { phrase, stopword: false, best_tier: None, matches: Vec::new() };
     }
-    if is_english_stopword(&phrase) {
+    let function_word_keys = english_function_word_keys(&phrase);
+    if function_word_keys.is_some_and(<[String]>::is_empty) {
         return EnglishGlossSearchResult { phrase, stopword: true, best_tier: None, matches: Vec::new() };
+    }
+
+    let parts_of_speech = options.parts_of_speech.filter(|p| !p.is_empty());
+    if let Some(keys) = function_word_keys {
+        let mut matches = function_word_matches(keys, options.context_latin, parts_of_speech, options.letterform);
+        matches.truncate(options.limit);
+        let best_tier = (!matches.is_empty()).then_some(GLOSS_TIER_EXACT);
+        return EnglishGlossSearchResult { phrase, stopword: false, best_tier, matches };
     }
 
     let variants = english_query_variants(&phrase);
     let compiled = QueryVariants::new(&variants);
-    let parts_of_speech = options.parts_of_speech.filter(|p| !p.is_empty());
     let rows: Vec<GlossCandidateRow> = fetch_gloss_candidates(&variants)
         .into_iter()
         .filter(|row| {
@@ -419,6 +487,19 @@ mod tests {
         assert_eq!(english_query_variants("  young   girl "), vec!["young girl"]);
         assert!(is_english_stopword(" The "));
         assert!(!is_english_stopword("the end"));
+        assert!(!is_english_stopword("that"));
+    }
+
+    #[test]
+    fn function_words_map_to_latin_entries() {
+        let keys = |q: &str| {
+            let options = EnglishGlossSearch::default();
+            search_english_glosses(q, &options).matches.into_iter().map(|m| m.key).collect::<Vec<_>>()
+        };
+        assert_eq!(keys("that"), vec!["ille", "is", "iste", "qui1", "ut", "quod1"]);
+        let context = EnglishGlossSearch { context_latin: Some("Puella quae cantat laeta est."), ..Default::default() };
+        assert_eq!(search_english_glosses("That", &context).matches[0].key, "qui1");
+        assert!(search_english_glosses("the", &EnglishGlossSearch::default()).stopword);
     }
 
     #[test]

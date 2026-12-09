@@ -34,11 +34,21 @@ describe("lookupCurated", () => {
     assert.ok(result.matches.some((match) => match.key === "puella"));
   });
 
-  it("marks English function words as stopwords", () => {
+  it("marks English words with no Latin counterpart as stopwords", () => {
     const result = lookupCurated("the", { mode: "english" });
     assert.equal(result.stopword, true);
     assert.equal(result.word, null);
     assert.deepEqual(result.matches, []);
+  });
+
+  it("offers ille and qui for that, in english and dictionary mode", () => {
+    for (const mode of ["english", "dictionary"] as const) {
+      const result = lookupCurated("that", { mode });
+      assert.equal(result.stopword, false, mode);
+      assert.equal(result.word?.key, "ille", mode);
+      const keys = result.matches.map((match) => match.key);
+      assert.ok(keys.includes("ille") && keys.includes("qui1"), `${mode}: ${keys.join(",")}`);
+    }
   });
 
   it("prefers a lemma from Latin context", () => {

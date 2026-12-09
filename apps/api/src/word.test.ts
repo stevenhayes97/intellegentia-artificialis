@@ -635,6 +635,14 @@ describe("dictionary word API", () => {
     assert.equal(body.word, null);
   });
 
+  it("lookup in english mode offers ille and qui for that", async () => {
+    const response = await fetch(`${base}/api/lookup?q=that&mode=english`);
+    const body = (await response.json()) as { stopword: boolean; matches: Array<{ key: string }> };
+    assert.equal(body.stopword, false);
+    const keys = body.matches.map((match) => match.key);
+    assert.ok(keys.includes("ille") && keys.includes("qui1"), keys.join(","));
+  });
+
   it("lookup returns null when there is no curated match", async () => {
     const response = await fetch(`${base}/api/lookup?q=zznotaword`);
     assert.equal(response.status, 200);

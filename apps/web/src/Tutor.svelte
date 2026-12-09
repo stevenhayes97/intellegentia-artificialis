@@ -685,7 +685,7 @@
       {#if lookupError}
         <p class="word-lookup-note error">{lookupError}</p>
       {:else if lookupResult?.stopword}
-        <p class="word-lookup-note">That English function word does not map to one Latin headword.</p>
+        <p class="word-lookup-note">Latin has no separate word for that. It is shown by a word ending (case) or left out.</p>
       {:else if lookupResult && showLookupChoices(lookupResult)}
         <p class="word-lookup-note">Several Latin words match. Choose the one you need.</p>
         <div class="word-lookup-choices">
