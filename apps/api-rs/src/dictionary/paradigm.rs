@@ -149,6 +149,8 @@ macro_rules! fancy {
 }
 
 re!(LETTERS, r"^[a-z]+$");
+// Verbs (and their compounds) whose future participle stands on the present stem.
+re!(PRESENT_STEM_FUTURE, r"(?:orior|nascor|fruor|^ruo)$");
 re!(V_LABEL_START, r"^v\. (?:a|n|dep|freq|inch|impers)");
 // JavaScript's \b is ASCII: a word char on one side only.
 re!(VERB_LABEL, r"(?i)(?:^|[^A-Za-z0-9_])v\.\s*(?:a|n|dep|freq|inch|impers)(?:$|[^A-Za-z0-9_])");
@@ -1404,9 +1406,20 @@ fn conjugate(lemma: &str, stem: &str, pattern: VerbPattern, principal: &Principa
 
     let (columns, groups, filled) = lay_out(blocks);
 
-    // A future participle on mortu-: morior, moriturus, not mortuurus.
+    // A future participle on mortu-: morior, moriturus, not mortuurus. A few verbs build it on the
+    // present stem instead: ŏrĭor, ortus, ŏrĭtūrus (not orturus); nascor, nascĭtūrus; fruor, fruĭtūrus;
+    // ruo, ruĭtūrus. A header that spells the participle out (pario, partum, pariturus) wins.
+    let present_stem_future = pattern != VerbPattern::First
+        && PRESENT_STEM_FUTURE.is_match(&fold_latin(lemma).replace('-', ""))
+        && !principal.supine_future_only;
     let future = supine.map(|sup| {
-        if sup.ends_with('u') { format!("{}itur", js::slice_to(sup, -2)) } else { format!("{sup}ur") }
+        if present_stem_future {
+            format!("{stem}itur")
+        } else if sup.ends_with('u') {
+            format!("{}itur", js::slice_to(sup, -2))
+        } else {
+            format!("{sup}ur")
+        }
     });
 
     let mut forms = Vec::new();
@@ -1730,6 +1743,21 @@ mod tests {
         let stems = principal_stems(&header, VerbPattern::Third, "duc", false);
         assert_eq!(stems.perfect.as_deref(), Some("dux"));
         assert_eq!(stems.supine.as_deref(), Some("duct"));
+    }
+
+    // Checks that orior, nascor and ruo build the future participle on the present stem (oriturus, not
+    // orturus), while a first-conjugation verb in -orior (glorior) keeps gloriaturus. Mirrors the TypeScript.
+    #[test]
+    fn builds_present_stem_future_participles() {
+        let future = |notes: &str, key: &str| {
+            let header = parse_verb_header(Some(notes), key).unwrap();
+            let table = conjugation_table(Some(&header)).unwrap();
+            table.forms.unwrap().into_iter().find(|form| form.label == "Future participle").map(|form| form.value)
+        };
+        assert_eq!(future("ŏrĭor, ortus, 4, v. dep.", "orior").as_deref(), Some("oriturus, -a, -um"));
+        assert_eq!(future("nascor, nātus, 3, v. dep.", "nascor").as_deref(), Some("nasciturus, -a, -um"));
+        assert_eq!(future("ruo, rui, rŭtum, 3, v. n.", "ruo").as_deref(), Some("ruiturus, -a, -um"));
+        assert_eq!(future("glōrĭor, ātus, 1, v. dep.", "glorior").as_deref(), Some("gloriaturus, -a, -um"));
     }
 
     // Checks that the impersonal-passive note is added for intransitive verbs and left off transitive ones.

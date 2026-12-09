@@ -174,10 +174,18 @@ export function expandGenitive(nominative: string, genitive: string): string | n
     nomFold.endsWith("ur")
   ) {
     const cut = lastVowelIndex(nom);
-    result = cut == null ? null : joinStem(nom.slice(0, cut), gen);
+    const stem = cut == null ? null : nom.slice(0, cut);
+    const joined = stem == null ? null : joinStem(stem, gen);
+    // Only a nominative that ends in a vowel or in -er, -ir, -ur loses its tail to a repeated start
+    // (lūmināre, āris; Ŏpĭter, ĭtĕris). sătĭas, ātis and sŏror, ōris keep the whole stem.
+    result =
+      joined != null && stem != null && /([aeiouy]|[eiu]r)$/.test(nomFold) ? dropRepeatedStart(joined, stem, gen) : joined;
   } else {
-    const stem = dropFinalBases(nom, 1);
-    result = stem == null ? null : joinStem(stem, gen);
+    // A tail that starts with a consonant restarts the nominative where it matches best:
+    // compēs, pĕdis → com-pĕdis; consors, sortis → con-sortis; intermūnus, nĕris → intermū-nĕris.
+    const restart = restartIndex(nom, genFold);
+    const stem = restart ?? dropFinalBases(nom, 1);
+    result = stem == null ? null : restart != null ? stem + gen : joinStem(stem, gen);
   }
 
   if (!result) return null;
@@ -229,7 +237,7 @@ function toDailyNounDisplay(entry: DailyNounEntry, letterform: LatinLetterform):
           : entry.declension === "IV"
             ? 4
             : 5;
-  const highlight = nounPrincipalHighlight(entry.nominative, entry.genitive, declensionNumber, null);
+  const highlight = nounPrincipalHighlight(entry.nominative, entry.genitive, declensionNumber, null, true);
   return {
     key: entry.key,
     nominative: formatLatin(entry.nominative, letterform),
@@ -304,6 +312,43 @@ function consonantOverlap(stemFold: string, endingFold: string): number {
     if (endingFold.startsWith(tail)) return length;
   }
   return 0;
+}
+
+/**
+ * Where a consonant-initial genitive tail starts again inside the nominative: the position
+ * whose letters share the longest start with the tail (the latest one on a tie), as the
+ * nominative's text before it. Null when no letter after the first matches the tail's.
+ */
+function restartIndex(nom: string, genFold: string): string | null {
+  const indexes = baseStarts(nom);
+  const nomFold = foldLatin(nom);
+  if (nomFold.length !== indexes.length) return null;
+  let best: { at: number; length: number } | null = null;
+  for (let at = 1; at < nomFold.length; at += 1) {
+    let length = 0;
+    while (at + length < nomFold.length && length < genFold.length && nomFold[at + length] === genFold[length]) {
+      length += 1;
+    }
+    if (length > 0 && (!best || length >= best.length)) best = { at, length };
+  }
+  return best ? nom.slice(0, indexes[best.at]) : null;
+}
+
+/**
+ * A vowel-initial tail that repeats the end of the stem it was joined to: lūmināre, āris gave
+ * lūminār-āris and ĭnūber, ūbĕris gave ĭnūb-ūbĕris. The tail restarts where those letters begin.
+ */
+function dropRepeatedStart(joined: string, stem: string, ending: string): string {
+  const stemFold = foldLatin(stem);
+  const endingFold = foldLatin(ending);
+  const indexes = baseStarts(stem);
+  if (stemFold.length !== indexes.length || !joined.endsWith(ending)) return joined;
+  for (let length = Math.min(stemFold.length - 1, endingFold.length - 1); length >= 2; length -= 1) {
+    if (stemFold.endsWith(endingFold.slice(0, length))) {
+      return stem.slice(0, indexes[indexes.length - length]) + ending;
+    }
+  }
+  return joined;
 }
 
 function consonantOk(nominative: string, result: string): boolean {

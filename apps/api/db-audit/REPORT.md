@@ -8,23 +8,23 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 
 | Severity | Check | Count |
 | --- | --- | --- |
-| P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 8,733 / 18,913 (46.2%) |
+| P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 8,732 / 18,912 (46.2%) |
 | P1 | Adjective rows (any `adj…` label) with declension = NULL | 356 / 10,498 (3.4%) |
 | P1 | Rows with part_of_speech = NULL | 3,543 / 51,601 (6.9%) |
 | P1 | Verbs stored as nouns (principal parts in title_genitive, a gender assigned) | 0 |
-| P1 | Nouns with declension = NULL | 280 / 25,219 (1.1%) |
+| P1 | Nouns with declension = NULL | 279 / 25,219 (1.1%) |
 | P1 | Curated nouns missing gender, genitive or declension | 0 / 4,681 (0.0%) |
 | P1 | Nouns with a fourth- or fifth-declension genitive but no declension | 0 / 25,219 (0.0%) |
 | P1 | Entries whose curated ranks have a gap | 0 / 11,776 (0.0%) |
 | P1 | Headers cut at a bracket, with the rest filed as sense 1 | 11 / 51,601 (0.0%) |
 | P1 | Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`) | 1,600 / 51,601 (3.1%) |
-| P1 | Verb rows whose header has no readable conjugation digit | 2,764 / 7,469 (37.0%) |
+| P1 | Verb rows whose header has no readable conjugation digit | 2,763 / 7,470 (37.0%) |
 | P2 | Distinct non-canonical part_of_speech values | 158 |
 | P2 | Rows with a concatenated / non-canonical label | 2,374 / 51,601 (4.6%) |
 | P2 | Labelled rows whose header contradicts the label (adjective/verb header under another label) | 7 / 51,601 (0.0%) |
 | P2 | Adjectives stored as nouns (title_genitive is `a, um`) | 0 / 25,219 (0.0%) |
 | P2 | Nouns with no genitive | 122 / 25,219 (0.5%) |
-| P2 | Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`) | 1,175 / 25,219 (4.7%) |
+| P2 | Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`) | 1,173 / 25,219 (4.7%) |
 | P2 | Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`) | 646 / 25,219 (2.6%) |
 | P2 | Entries with no senses at all (definition only in main_notes) | 6,708 / 51,601 (13.0%) |
 | P2 | Embedded headwords with no entry of their own | 0 / 101,552 (0.0%) |
@@ -46,7 +46,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Curated sentences for entries without curated definitions | 0 / 8,387 (0.0%) |
 | P3 | curated_tags coverage | 96 / 11,776 (0.8%) |
 | P3 | Duplicate English definitions within one entry | 0 |
-| P3 | Rows whose columns differ from raw_json | 20,677 / 51,601 (40.1%) |
+| P3 | Rows whose columns differ from raw_json | 20,679 / 51,601 (40.1%) |
 | P3 | raw_json uses the misspelt key `alternative_genative` | 1,737 / 51,601 (3.4%) |
 | P3 | Entries without a pronunciation | 24 / 51,345 (0.0%) |
 | P3 | Pronunciations built from the bare entry key (no vowel quantities) | 32 / 51,321 (0.1%) |
@@ -83,15 +83,15 @@ The importer filled `title_orthography`, `title_genitive`, `declension`, and `ge
 
 | family | rows | has orthography | has genitive | has declension | has gender |
 | --- | --- | --- | --- | --- | --- |
-| noun | 25,219 | 25,219 (100.0%) | 25,097 (99.5%) | 24,939 (98.9%) | 24,030 (95.3%) |
+| noun | 25,219 | 25,219 (100.0%) | 25,097 (99.5%) | 24,940 (98.9%) | 24,030 (95.3%) |
 | adjective | 10,498 | 10,142 (96.6%) | 10,142 (96.6%) | 10,142 (96.6%) | 0 (0.0%) |
-| verb | 7,469 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| verb | 7,470 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | (none) | 3,543 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | adverb | 2,552 | 5 (0.2%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | participle (P. a.) | 2,012 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| other | 308 | 33 (10.7%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| other | 307 | 33 (10.7%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 
-**P1 · Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty):** 8,733 of 18,913 (46.2%)
+**P1 · Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty):** 8,732 of 18,912 (46.2%)
 
 The importer filled these only for nouns; `db-fixes/0004` fills adjectives. Code that reads `title_orthography` (search display, suggestions, paradigm lookup) has nothing for these rows and falls back to the entry key. Verbs are not counted: their principal parts stay in `main_notes`.
 
@@ -198,7 +198,7 @@ _none_
 
 ## 5. Nouns
 
-**P1 · Nouns with declension = NULL:** 280 of 25,219 (1.1%)
+**P1 · Nouns with declension = NULL:** 279 of 25,219 (1.1%)
 
 `deriveDeclension()` in `daily.ts` and `declensionNumber()` in `paradigm-lookup.ts` re-derive some of these at runtime, but `search.ts`/`declensionTable()` and `match-meta.ts` use the stored value as is.
 
@@ -206,7 +206,7 @@ What the stored genitive says those NULL rows should be:
 
 | genitive implies | rows | examples |
 | --- | --- | --- |
-| other | 101 | Alceus, ĕi and ĕos · Alōeus, ĕi and ĕos · ămāsĭuncŭlus, a · Andrŏgĕōs,… |
+| other | 100 | Alceus, ĕi and ĕos · Alōeus, ĕi and ĕos · ămāsĭuncŭlus, a · Andrŏgĕōs,… |
 | no genitive | 94 | Aegŏs Flūmen, ∅ · Aepy, ∅ · ăīthăles, ∅ · Alba Aemilus, ∅ · Alcis, ∅ |
 | indeclinable | 71 | Aărōn, indecl. · Ābaddir, indecl. · Abaddon, indecl. · abba, indecl. ·… |
 | 2 (-i) | 7 | Austrō, Afrĭcus, i · Charmĭdes, ai or i · Claudĭŏpŏlis, i · exstăsis, … |
@@ -255,13 +255,13 @@ _none_
 | aithales | ăīthăles | (evergreen) |
 | Alba Aemilus | Alba Aemilus |  |
 
-**P2 · Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`):** 1,175 of 25,219 (4.7%)
+**P2 · Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`):** 1,173 of 25,219 (4.7%)
 
 84 distinct non-canonical values. Every "m./f./n." found anywhere in the article was appended, so `acer1` (maple, neuter) is `N.f`. Code reads only the first letter, which is usually right; `Com`/`Comm` variants are inconsistent spellings of common gender.
 
 | gender | rows |
 | --- | --- |
-| F.m | 178 |
+| F.m | 177 |
 | M.f | 169 |
 | M.m | 135 |
 | N.m | 109 |
@@ -272,7 +272,7 @@ _none_
 | N.n | 37 |
 | F.m.m | 20 |
 | N.m.m | 11 |
-| M.m.f | 11 |
+| M.m.f | 10 |
 
 **P2 · Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`):** 646 of 25,219 (2.6%)
 
@@ -423,7 +423,7 @@ Learners see these words (they have curated glosses), but the UI cannot say what
 | part_of_speech | curated_entries |
 | --- | --- |
 | noun | 4681 |
-| verb | 3145 |
+| verb | 3146 |
 | adjective | 1987 |
 | adj.adv. | 427 |
 | adverb | 358 |
@@ -446,7 +446,7 @@ Tags: animal 14, catholic 6, religion 14, roman 41, sea 8, war 13. Tagging has b
 
 ## 10. raw_json drift and import quirks
 
-**P3 · Rows whose columns differ from raw_json:** 20,677 of 51,601 (40.1%)
+**P3 · Rows whose columns differ from raw_json:** 20,679 of 51,601 (40.1%)
 
 Expected for rows repaired by `db-fixes/` (raw_json is kept as the import record). Any later re-import from raw_json would undo those repairs.
 
@@ -543,9 +543,9 @@ Left behind when a header fix moved the header into its own columns and only bra
 | abrupte | adverb |  |
 | abscise | adverb |  |
 
-**P1 · Verb rows whose header has no readable conjugation digit:** 2,764 of 7,469 (37.0%)
+**P1 · Verb rows whose header has no readable conjugation digit:** 2,763 of 7,470 (37.0%)
 
-549 are curated. `parseVerbHeader()` needs `<lemma>, <parts>, <1-4>` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (`ab-brĕvĭo, āre`), the digit is missing, or the header was cut (see the split-header check above).
+548 are curated. `parseVerbHeader()` needs `<lemma>, <parts>, <1-4>` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (`ab-brĕvĭo, āre`), the digit is missing, or the header was cut (see the split-header check above).
 
 | entry_key | label | header |
 | --- | --- | --- |

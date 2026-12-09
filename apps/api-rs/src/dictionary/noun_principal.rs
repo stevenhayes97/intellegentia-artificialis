@@ -21,6 +21,7 @@ pub fn noun_principal_highlight(
     genitive_field: &str,
     declension: Option<i64>,
     gender: Option<&str>,
+    genitive_is_full: bool,
 ) -> Option<NounPrincipalHighlight> {
     let nom = js::trim(nominative).replace('-', "");
     let field = js::trim(genitive_field);
@@ -31,7 +32,10 @@ pub fn noun_principal_highlight(
         return None;
     }
 
-    let full_gen = match expand_genitive(&nom, field) {
+    // A genitive that is already full (the word of the day stores bombi for bombus) must not be
+    // read as a Lewis & Short tail again, or it is attached twice (bombubomb).
+    let expanded = if genitive_is_full { Some(field.to_string()) } else { expand_genitive(&nom, field) };
+    let full_gen = match expanded {
         Some(full) => full,
         None => {
             let gen_fold = fold_latin(field);
@@ -106,7 +110,7 @@ pub fn format_noun_principal(
     letterform: super::latin::Letterform,
 ) -> NounPrincipal {
     use super::latin::format_latin;
-    let highlight = noun_principal_highlight(nominative, genitive_field, declension, gender);
+    let highlight = noun_principal_highlight(nominative, genitive_field, declension, gender, false);
     let nom = js::trim(nominative).replace('-', "");
     let expanded =
         expand_genitive(&nom, js::trim(genitive_field)).unwrap_or_else(|| js::trim(genitive_field).to_string());

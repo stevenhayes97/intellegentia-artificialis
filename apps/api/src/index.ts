@@ -1,5 +1,6 @@
 import { app } from "./app.ts";
 import { warmFormIndex } from "./dictionary/form-index.ts";
+import { warmFlashcards } from "./flashcards.ts";
 // import { initLogTable } from "./db/postgres.ts";
 import { magisterLog, magisterLogEnabled, tutorTrace } from "./magister-log.ts";
 import { magisterEffort, magisterModel } from "./magister-model.ts";
@@ -16,6 +17,11 @@ import { readRequestTimeoutMs } from "./request-timeout.ts";
 
 const port = Number(process.env.PORT) || 3000;
 const requestTimeoutMs = readRequestTimeoutMs();
+// Build the flashcard decks before the port opens (about 2 s, well inside the health-check
+// window): the build blocks the event loop, so doing it on the first request would stall
+// every route for that time.
+warmFlashcards();
+
 const server = app.listen(port, () => {
   console.log(`api listening on http://localhost:${port}`);
   // Build the inflected-form search index once the port is open, so the first search is fast.

@@ -1036,6 +1036,9 @@ const DEPONENT_NOTE = "Deponent verbs are passive in form but active in meaning:
 const SEMI_DEPONENT_NOTE =
   "Semi-deponent: the present system is active, but the perfect system is formed like a deponent (participle + sum) with an active meaning.";
 
+/** Verbs (and their compounds) whose future participle stands on the present stem. */
+const PRESENT_STEM_FUTURE = /(?:orior|nascor|fruor|^ruo)$/;
+
 function conjugate(
   lemma: string,
   stem: string,
@@ -1181,8 +1184,16 @@ function conjugate(
     if (span > 0) groups.push({ label: block.group, span });
   }
 
-  // A future participle on mortu-: morior, moriturus, not mortuurus.
-  const future = supine ? (supine.endsWith("u") ? `${supine.slice(0, -2)}itur` : `${supine}ur`) : null;
+  // A future participle on mortu-: morior, moriturus, not mortuurus. A few verbs build it on the
+  // present stem instead: ŏrĭor, ortus, ŏrĭtūrus (not orturus); nascor, nascĭtūrus; fruor, fruĭtūrus;
+  // ruo, ruĭtūrus. A header that spells the participle out (pario, partum, pariturus) wins.
+  const future = supine
+    ? pattern !== "1" && PRESENT_STEM_FUTURE.test(foldLatin(lemma).replace(/-/g, "")) && !principal.supineFutureOnly
+      ? `${stem}itur`
+      : supine.endsWith("u")
+        ? `${supine.slice(0, -2)}itur`
+        : `${supine}ur`
+    : null;
 
   const forms: Array<{ label: string; value: string }> = [];
   if (deponent) {
