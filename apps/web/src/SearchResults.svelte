@@ -211,8 +211,7 @@
 
   .where,
   .empty,
-  .credit,
-  label {
+  .credit {
     color: var(--muted);
   }
 

@@ -247,8 +247,7 @@
   h2,
   .gloss,
   .declension,
-  .empty,
-  label {
+  .empty {
     color: var(--muted);
   }
 

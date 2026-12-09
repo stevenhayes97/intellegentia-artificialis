@@ -2,7 +2,7 @@
 
 Step-by-step playbook for this repo. Goal: a student can request a Latin or English sentence, type a translation, and get a grade plus feedback.
 
-Open the visual companion beside chat if you want the same plan as a layout: `latin-tutor-build-guide.canvas.tsx` in your local Cursor project's `canvases/` folder (it is not in this repo).
+> **Historical document.** This is the original build plan. It describes an earlier setup in which the tutor ran on xAI Grok. The tutor now calls Claude through `apps/api/src/magister-model.ts`. For current setup, scripts, and environment variables, see [`README.md`](README.md) and [`AGENTS.md`](AGENTS.md).
 
 ---
 

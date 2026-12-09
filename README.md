@@ -4,7 +4,7 @@
 
 The contract lives in [`AGENTS.md`](AGENTS.md), [`.cursor/skills/magister/SKILL.md`](.cursor/skills/magister/SKILL.md), [`.cursor/rules/magister.mdc`](.cursor/rules/magister.mdc), and [`agent/schemas/`](agent/schemas/). It runs only when the caller sends one JSON object (`workflow: "generate"` or `"grade"`) and expects one JSON object back. Any other message in this repo is a normal Cursor coding agent - prose, tools, and file edits. The rule is not always applied.
 
-The HTTP API and one-page UI are separate apps: [`apps/api`](apps/api) (Express) and [`apps/web`](apps/web) (Svelte 5, Vite, and TypeScript). Each one installs and starts from its own directory. The web service serves its own build; it does not run inside Express. See [`BUILD.md`](BUILD.md) for the longer playbook.
+The HTTP API and one-page UI are separate apps: [`apps/api`](apps/api) (Express) and [`apps/web`](apps/web) (Svelte 5, Vite, and TypeScript). Each one installs and starts from its own directory. The web service serves its own build; it does not run inside Express. [`BUILD.md`](BUILD.md) is the original build plan, kept for history (it predates the move to Claude).
 
 ## Railway
 
@@ -93,6 +93,10 @@ npm run example
 The example reads `ANTHROPIC_API_KEY` from `apps/api/.env`, or from the environment when that variable is already set.
 
 [`examples/sdk-example.ts`](examples/sdk-example.ts) asks Magister (Claude Sonnet 5.5, medium effort) for one beginner English sentence, then submits a deliberately imperfect Latin translation for a grade. It uses the same code as `/api/generate` and `/api/grade`, so it prints the `magister.usage` token lines too.
+
+## Contributing and security
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the checks to run before a pull request. Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md).
 
 ## License
 
