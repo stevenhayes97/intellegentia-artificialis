@@ -4,6 +4,7 @@
   import Conjugations from "./Conjugations.svelte";
   import Declensions from "./Declensions.svelte";
   import Dictionary from "./Dictionary.svelte";
+  import Flashcards from "./Flashcards.svelte";
   import Grammar from "./Grammar.svelte";
   import Home from "./Home.svelte";
   import Prayers from "./Prayers.svelte";
@@ -22,6 +23,7 @@
     | "conjugations"
     | "grammar"
     | "sentences"
+    | "flashcards"
     | "translate"
     | "prayers"
     | "word"
@@ -47,6 +49,7 @@
     if (hash === "dictionary") return { screen: "dictionary", query: "" };
     if (hash.startsWith("search/")) return { screen: "search", query: decodeQuery(hash.slice("search/".length)) };
     if (hash === "translate") return { screen: "translate", query: "" };
+    if (hash === "flashcards") return { screen: "flashcards", query: "" };
     if (hash === "about") return { screen: "about", query: "" };
     if (hash === "prayers" || hash === "common-prayers") return { screen: "prayers", query: "" };
     return { screen: "home", query: "" };
@@ -66,6 +69,7 @@
     { hash: "conjugations", label: "Conjugations", screens: ["conjugations"] },
     { hash: "grammar", label: "Grammar", screens: ["grammar"] },
     { hash: "sentences", label: "Sentences", screens: ["sentences"] },
+    { hash: "flashcards", label: "Flashcards", screens: ["flashcards"] },
     { hash: "translate", label: "Translate", screens: ["translate"] },
     { hash: "prayers", label: "Prayers", screens: ["prayers"] },
     { hash: "about", label: "About", screens: ["about"] },
@@ -94,6 +98,7 @@
       conjugations: "Conjugations",
       grammar: "Grammar",
       sentences: "Sentences",
+      flashcards: "Flashcards",
       translate: "Translate",
       prayers: "Common prayers",
       search: "Results",
@@ -202,6 +207,8 @@
 
   {#if screen === "sentences"}
     <Tutor />
+  {:else if screen === "flashcards"}
+    <Flashcards />
   {:else if screen === "translate"}
     <Translate />
   {:else if screen === "word"}

@@ -7,6 +7,7 @@ import { tutorTrace } from "./magister-log.ts";
 import { allowedWebOrigins } from "./origin.ts";
 // import { requestLogDb } from "./request-log-db.ts";
 import { dailyRouter } from "./routes/daily.ts";
+import { flashcardsRouter } from "./routes/flashcards.ts";
 import { generateRouter } from "./routes/generate.ts";
 import { createGradeReportRouter } from "./routes/grade-report.ts";
 import { gradeRouter } from "./routes/grade.ts";
@@ -85,6 +86,7 @@ export function createApp() {
   }
   app.use("/api", wordRouter);
   app.use("/api", dailyRouter);
+  app.use("/api", flashcardsRouter);
   app.use("/api", tutorJobRouter);
 
   return app;

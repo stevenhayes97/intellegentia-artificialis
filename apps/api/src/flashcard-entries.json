@@ -1,0 +1,341 @@
+{
+  "about": "Flashcards are drawn from the vocabulary ladder (tutor/vocabulary-ladder.json) and filled from the dictionary. This file only settles what the dictionary cannot. entries: the dictionary entry a ladder word means, when it has homographs or another spelling (chosen by the unit's topic: volo in Aqua et caelum is fly, latro in Iter is robber). glosses: English for the card front, by entry key, when the entry has no curated gloss or its first gloss is not the sense the ladder teaches. cards: what a card shows, by entry key, where the dictionary entry has no paradigm or no gender or where the entry is wrong for the card: participial adjectives such as potens with no paradigm, nouns the dictionary files as adjectives (medicus, senex), and import errors (via filed as third declension, lux as masculine, niger declined nigera). Each field (part, speech, forms, declension, conjugation, gender as M, F, N or C) replaces the dictionary's; spell forms with j where the dictionary does (juvenis), so both letterforms come out right. skip: ladder words with no usable entry, and why. src/flashcards.test.ts checks that every other ladder word makes a card.",
+  "entries": {
+    "advocatus": "advocatus2",
+    "amicus": "amicus2",
+    "armatus": "armatus1",
+    "autumnus": "auctumnus1",
+    "caelum": "caelum2",
+    "Carthago": "Carthago1",
+    "centurio": "centurio2",
+    "colligo": "colligo1",
+    "colo": "colo1",
+    "cotidie": "cottidie",
+    "dico": "dico2",
+    "do": "do1",
+    "edo": "edo1",
+    "eo": "eo1",
+    "faber": "faber1",
+    "fides": "fides1",
+    "foedus": "foedus2",
+    "Graecus": "Graecus2",
+    "intro": "intro2",
+    "ius": "jus2",
+    "laetus": "laetus1",
+    "latro": "latro2",
+    "lego": "lego2",
+    "levis": "levis1",
+    "liber": "liber4",
+    "liberi": "liberi",
+    "malus": "malus1",
+    "maritus": "maritus2",
+    "Musa": "Musa1",
+    "occido": "occido2",
+    "Olympus": "Olympus1",
+    "os": "os1",
+    "pharus": "Pharus",
+    "pila": "pila3",
+    "praefectus": "praefectus3",
+    "qui": "qui1",
+    "quis": "quis1",
+    "saga": "saga1",
+    "sero": "sero1",
+    "servus": "servus2",
+    "Troia": "Troia",
+    "Venus": "Venus1",
+    "vidua": "viduus",
+    "volo": "volo2"
+  },
+  "glosses": {
+    "advocatus2": "advocate, legal counsel",
+    "Africa": "Africa",
+    "Apollo": "Apollo",
+    "argentarius1": "banker",
+    "armatus1": "armed",
+    "asinus": "donkey",
+    "Athenae": "Athens",
+    "auctumnus1": "autumn",
+    "beatus": "happy, blessed",
+    "candidatus1": "candidate",
+    "Carthago1": "Carthage",
+    "castra": "camp",
+    "celeriter": "quickly",
+    "colo1": "worship, cultivate",
+    "comitia": "assembly of the people",
+    "Cyclops": "Cyclops",
+    "Diana": "Diana",
+    "diligens": "careful, diligent",
+    "discipula": "pupil (female)",
+    "doctus": "learned",
+    "fabrico": "build, make",
+    "falsus": "false",
+    "fundus": "farm, estate",
+    "Gallia": "Gaul",
+    "gallus1": "rooster",
+    "Graecia": "Greece",
+    "Graecus2": "a Greek",
+    "Hercules": "Hercules",
+    "hospes": "host, guest",
+    "infans": "infant, baby",
+    "inferi": "the dead, the underworld",
+    "iratus": "angry",
+    "Juno": "Juno",
+    "Juppiter": "Jupiter",
+    "juvenis": "young man",
+    "legatus": "envoy, legate",
+    "lente": "slowly",
+    "liber4": "book",
+    "liberi": "children",
+    "libertus": "freedman",
+    "ludus": "game, school",
+    "magister": "teacher",
+    "magistra": "teacher (female)",
+    "male": "badly",
+    "maritus2": "husband",
+    "Mars": "Mars",
+    "medicus1": "doctor",
+    "Mercurius": "Mercury",
+    "Minerva": "Minerva",
+    "Minotaurus": "Minotaur",
+    "Musa1": "Muse",
+    "Neptunus": "Neptune",
+    "novem": "nine",
+    "occido2": "fall, set",
+    "octo": "eight",
+    "Olympus1": "Mount Olympus",
+    "Ostia": "Ostia",
+    "pedes": "foot soldier",
+    "Pharus": "lighthouse",
+    "pictor1": "painter",
+    "Pompeji": "Pompeii",
+    "potens": "powerful",
+    "praefectus3": "prefect, commander",
+    "privatus": "private",
+    "quadriga": "four-horse chariot",
+    "qui1": "who, which (relative)",
+    "quis1": "who? what?",
+    "raeda": "carriage",
+    "saga1": "wise woman, witch",
+    "saltatrix": "dancer (female)",
+    "sapiens": "wise",
+    "senex": "old man",
+    "serpens": "snake",
+    "socius": "ally, companion",
+    "subito": "suddenly",
+    "tabula": "writing tablet",
+    "tributum": "tax, tribute",
+    "Troia": "Troy",
+    "tutus": "safe",
+    "Ulixes": "Ulysses",
+    "ultimus": "last, farthest",
+    "vacca1": "cow",
+    "Venus1": "Venus",
+    "Vesuvius": "Vesuvius",
+    "vicinus": "neighbour",
+    "viduus": "widow",
+    "vigil": "watchman, sentry",
+    "vilicus": "farm manager, steward",
+    "vinea": "vineyard"
+  },
+  "cards": {
+    "absolvo": {
+      "forms": ["absolvo", "absolvere", "absolvi", "absolutum"]
+    },
+    "argentarius1": {
+      "part": "noun",
+      "forms": ["argentarius", "argentarii"],
+      "declension": 2,
+      "gender": "M"
+    },
+    "auctumnus1": {
+      "forms": ["autumnus", "autumni"]
+    },
+    "candidatus1": {
+      "part": "noun",
+      "forms": ["candidatus", "candidati"],
+      "declension": 2,
+      "gender": "M"
+    },
+    "castra": {
+      "gender": "N"
+    },
+    "celeber": {
+      "forms": ["celeber", "celebris", "celebre"]
+    },
+    "comitia": {
+      "gender": "N"
+    },
+    "cottidie": {
+      "forms": ["cotidie"]
+    },
+    "diligens": {
+      "part": "adjective",
+      "forms": ["diligens", "diligentis"],
+      "declension": 3
+    },
+    "fabrico": {
+      "forms": ["fabrico", "fabricare", "fabricavi", "fabricatum"]
+    },
+    "Gallia": {
+      "gender": "F"
+    },
+    "Graecia": {
+      "gender": "F"
+    },
+    "Graecus2": {
+      "gender": "M"
+    },
+    "Hercules": {
+      "part": "noun",
+      "forms": ["Hercules", "Herculis"],
+      "declension": 3,
+      "gender": "M"
+    },
+    "infans": {
+      "part": "noun",
+      "forms": ["infans", "infantis"],
+      "declension": 3,
+      "gender": "C"
+    },
+    "inferi": {
+      "gender": "M"
+    },
+    "juvenis": {
+      "part": "noun",
+      "forms": ["juvenis", "juvenis"],
+      "declension": 3,
+      "gender": "M"
+    },
+    "legatus": {
+      "gender": "M"
+    },
+    "liberi": {
+      "gender": "M"
+    },
+    "libertus": {
+      "part": "noun",
+      "forms": ["libertus", "liberti"],
+      "declension": 2,
+      "gender": "M"
+    },
+    "lux": {
+      "gender": "F"
+    },
+    "maritus2": {
+      "gender": "M"
+    },
+    "medicus1": {
+      "part": "noun",
+      "forms": ["medicus", "medici"],
+      "declension": 2,
+      "gender": "M"
+    },
+    "niger1": {
+      "forms": ["niger", "nigra", "nigrum"]
+    },
+    "novem": {
+      "part": "numeral"
+    },
+    "occido2": {
+      "forms": ["occido", "occidere", "occidi", "occasum"]
+    },
+    "octo": {
+      "part": "numeral"
+    },
+    "odi": {
+      "forms": ["odi", "odisse", "osurus"]
+    },
+    "orior": {
+      "forms": ["orior", "oriri", "ortus sum"],
+      "conjugation": 4
+    },
+    "Pharus": {
+      "part": "noun",
+      "forms": ["pharus", "phari"],
+      "declension": 2,
+      "gender": "F",
+      "speech": "noun"
+    },
+    "piger": {
+      "forms": ["piger", "pigra", "pigrum"]
+    },
+    "polliceor": {
+      "part": "verb",
+      "forms": ["polliceor", "polliceri", "pollicitus sum"],
+      "conjugation": 2
+    },
+    "potens": {
+      "part": "adjective",
+      "forms": ["potens", "potentis"],
+      "declension": 3
+    },
+    "proconsul": {
+      "forms": ["proconsul", "proconsulis"]
+    },
+    "saga1": {
+      "gender": "F"
+    },
+    "sapiens": {
+      "part": "adjective",
+      "forms": ["sapiens", "sapientis"],
+      "declension": 3
+    },
+    "senex": {
+      "part": "noun",
+      "forms": ["senex", "senis"],
+      "declension": 3,
+      "gender": "M"
+    },
+    "serpens": {
+      "part": "noun",
+      "forms": ["serpens", "serpentis"],
+      "declension": 3,
+      "gender": "C"
+    },
+    "socius": {
+      "part": "noun",
+      "forms": ["socius", "socii"],
+      "declension": 2,
+      "gender": "M"
+    },
+    "Troia": {
+      "gender": "F"
+    },
+    "via": {
+      "forms": ["via", "viae"],
+      "declension": 1,
+      "gender": "F"
+    },
+    "vicinus": {
+      "part": "noun",
+      "forms": ["vicinus", "vicini"],
+      "declension": 2,
+      "gender": "M"
+    },
+    "viduus": {
+      "part": "noun",
+      "forms": ["vidua", "viduae"],
+      "declension": 1,
+      "gender": "F"
+    },
+    "vigil": {
+      "part": "noun",
+      "forms": ["vigil", "vigilis"],
+      "declension": 3,
+      "gender": "M"
+    },
+    "vilicus": {
+      "part": "noun",
+      "forms": ["vilicus", "vilici"],
+      "declension": 2,
+      "gender": "M"
+    },
+    "vinea": {
+      "gender": "F"
+    }
+  },
+  "skip": {
+    "quid": "the dictionary files quid under quis, which already has a card",
+    "Britannia": "the dictionary has only Britanni (the Britons)"
+  }
+}

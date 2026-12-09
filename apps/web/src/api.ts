@@ -1,5 +1,13 @@
 import type { DailyNoun, Declension } from "./word-of-the-day";
 import { CLIENT_REPORT_PATH } from "./client-report-path.ts";
+import {
+  flashcardQuery,
+  readFlashcardDeck,
+  readFlashcardThemes,
+  type FlashcardDeck,
+  type FlashcardSettings,
+  type FlashcardTheme,
+} from "./flashcards.ts";
 import type { GradeReportPayload } from "./grade-report.ts";
 import { mergePracticePassage } from "./passage.ts";
 import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
@@ -1074,6 +1082,18 @@ function readSuggestions(data: unknown): WordSuggestions {
     query: typeof data.query === "string" ? data.query : "",
     matches: data.matches.flatMap(readMatch),
   };
+}
+
+export async function fetchFlashcardThemes(): Promise<FlashcardTheme[]> {
+  const themes = readFlashcardThemes(await getJson("/api/flashcards/themes"));
+  if (!themes) throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
+  return themes;
+}
+
+export async function fetchFlashcards(settings: FlashcardSettings): Promise<FlashcardDeck> {
+  const deck = readFlashcardDeck(await getJson(withLatinLetterform(`/api/flashcards?${flashcardQuery(settings)}`)));
+  if (!deck) throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
+  return deck;
 }
 
 export async function fetchWord(key: string): Promise<WordPage> {
