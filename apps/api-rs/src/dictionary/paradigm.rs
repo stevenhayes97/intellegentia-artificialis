@@ -1710,6 +1710,8 @@ fn er_stem(word: &str, genitive: &str) -> Option<String> {
 mod tests {
     use super::*;
 
+    // Checks that the verb-label pattern uses ASCII word boundaries, so v. n. and P. a.v. dep. match but v. ab does not.
+    // Rust's regex treats word boundaries differently from JavaScript unless told to use ASCII, which would change which entries count as verbs.
     #[test]
     fn verb_label_uses_ascii_word_boundaries() {
         assert!(VERB_LABEL.is_match("P. a.v. dep."));
@@ -1717,6 +1719,8 @@ mod tests {
         assert!(VERB_LABEL.is_match("v. n."));
     }
 
+    // Checks that a verb header is parsed into its clause, conjugation and transitivity, and that the perfect and supine stems are built from the abbreviated parts.
+    // Every conjugation table starts from this parse, and it must match the TypeScript result.
     #[test]
     fn parses_verb_headers() {
         let header = parse_verb_header(Some("dūco, xi, ctum, 3, v. a."), "duco").unwrap();
@@ -1728,6 +1732,8 @@ mod tests {
         assert_eq!(stems.supine.as_deref(), Some("duct"));
     }
 
+    // Checks that the impersonal-passive note is added for intransitive verbs and left off transitive ones.
+    // The note explains why the passive is missing, and adding it to transitive verbs would be wrong.
     #[test]
     fn impersonal_passive_note_is_for_intransitive_verbs_only() {
         let intransitive = parse_verb_header(Some("bālo, āvi, ātum, 1, v. n."), "balo");
@@ -1737,6 +1743,8 @@ mod tests {
         assert_eq!(conjugation_table(transitive.as_ref()).unwrap().note, None);
     }
 
+    // Checks that an -er adjective header records whether the e is kept and gives the clean clause.
+    // Whether the e is dropped decides every other form of the adjective.
     #[test]
     fn parses_adjective_headers() {
         let header = parse_adjective_header(Some("pulcher, chra, chrum, adj."), "pulcher").unwrap();

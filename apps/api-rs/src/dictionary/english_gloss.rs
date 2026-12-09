@@ -408,6 +408,8 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
 mod tests {
     use super::*;
 
+    // Checks that English query variants match the TypeScript version exactly, in order (running, carried, stopped, singing, walked, glasses, a multi-word phrase), and that stopwords are detected only for single words.
+    // The order and set of variants decide search ranking, so any difference would reorder results between the two services.
     #[test]
     fn variants_like_typescript() {
         assert_eq!(english_query_variants("Running"), vec!["running", "run", "runn"]);
@@ -421,6 +423,8 @@ mod tests {
         assert!(!is_english_stopword("the end"));
     }
 
+    // Checks that definitions are scored into the right tiers: exact, leading, word match at rank 1, word match lower down, and substring, with no score for a non-match.
+    // These tiers order English search results, and they must match the TypeScript scoring.
     #[test]
     fn scores_tiers() {
         let variants = QueryVariants::new(&english_query_variants("girl"));

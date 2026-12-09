@@ -811,6 +811,8 @@ mod tests {
 
     const CITES: &str = "Cic. Off. 1, 4, 11: alteri, id. Att. 12, 47, 1";
 
+    // Checks curated case government: pareo takes the dative with a marked example, impero's note follows the letterform, minor1 has its example, and amo has no curated entry.
+    // These notes teach which case a verb takes, and the port must give the same data as the TypeScript version.
     #[test]
     fn curated_examples_and_notes() {
         let pareo = curated_verb_government("pareo", Letterform::I).unwrap();
@@ -825,6 +827,8 @@ mod tests {
         assert!(curated_verb_government("amo", Letterform::I).is_none());
     }
 
+    // Checks that Lewis & Short construction headings are read into cases with frequency labels, most frequent first.
+    // Showing the rare construction first would mislead learners.
     #[test]
     fn cases_and_frequency_labels_most_frequent_first() {
         let a = format!("With acc. (rare; mostly with neutr. pronn.): {CITES}");
@@ -840,6 +844,8 @@ mod tests {
         );
     }
 
+    // Checks that the person role and the sense given in a heading are kept.
+    // These explain when a verb takes each case.
     #[test]
     fn person_role_and_sense() {
         let a = format!("With dat. of pers.: {CITES}");
@@ -849,6 +855,8 @@ mod tests {
         assert_eq!(government.patterns[1].role, "in the sense “to stand out with, be full of”");
     }
 
+    // Checks that single citations, infinitive clauses, bare place ablatives and headings with no case are skipped.
+    // These are not real government patterns and would add wrong advice.
     #[test]
     fn skips_single_citations_clauses_and_place_ablatives() {
         assert!(lewis_short_verb_government([Some("With gen.: lugere formae,Sil. 3, 424.")]).is_none());

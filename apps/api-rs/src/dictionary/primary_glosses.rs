@@ -43,6 +43,8 @@ pub fn primary_gloss_text(ranked: &[(i64, String)]) -> Option<String> {
 mod tests {
     use super::*;
 
+    // Checks that short consecutive glosses from rank 1 are trimmed and joined (command, empire), stopping at a comma, and that there is no headline without rank 1.
+    // Search results show this headline gloss, and it must match the TypeScript service.
     #[test]
     fn consecutive_headline_glosses() {
         let ranked = vec![(1, "command".to_string()), (2, " empire ".to_string()), (3, "a b, c".to_string()), (4, "x".to_string())];

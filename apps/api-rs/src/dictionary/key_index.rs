@@ -89,6 +89,8 @@ mod tests {
         )
     }
 
+    // Checks that the in-memory key index returns the same candidate rows, in the same order, as the SQL query it replaces, including GLOB matches on trailing digits and no answer for keys the query cannot handle.
+    // The index exists only to speed up lookups, so any difference from the SQL would change search results.
     #[test]
     fn matches_the_sql_candidate_query() {
         let index = index();
@@ -102,6 +104,8 @@ mod tests {
         assert_eq!(index.candidate_rowids("viden'?"), None);
     }
 
+    // Checks that case folding only affects ASCII letters, like SQLite's NOCASE and lower().
+    // Folding accented letters would match rows that the original SQL never matched.
     #[test]
     fn folds_ascii_only_like_nocase() {
         let index = index();

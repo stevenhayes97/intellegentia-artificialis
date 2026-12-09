@@ -143,6 +143,8 @@ pub fn plurale_tantum(nominative: &str, genitive: &str) -> Option<PluraleTantum>
 mod tests {
     use super::*;
 
+    // Checks third-declension stem types (consonant, mixed, pure), the -ī vocative rule, and the plural-only ending.
+    // These decide endings like -ium and -im in the tables, and the port must agree with the TypeScript rules.
     #[test]
     fn stems() {
         assert_eq!(third_declension_stem("rēx", "rēgis", Some("m")), ThirdDeclensionStem::Consonant);

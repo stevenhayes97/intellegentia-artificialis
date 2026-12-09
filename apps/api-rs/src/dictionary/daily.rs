@@ -342,6 +342,8 @@ pub fn base_starts(value: &str) -> Vec<usize> {
 mod tests {
     use super::*;
 
+    // Checks that genitive endings are expanded into full forms (agri, puĕri, urbis, filii, rosae, cordis), that an ending that cannot be attached gives none, and that -ēi means fifth declension.
+    // The word of the day card shows the full genitive and declension, and the Rust service must produce the same card.
     #[test]
     fn expands_genitives() {
         assert_eq!(expand_genitive("ager", "gri").as_deref(), Some("agri"));
