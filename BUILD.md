@@ -2,7 +2,7 @@
 
 Step-by-step playbook for this repo. Goal: a student can request a Latin or English sentence, type a translation, and get a grade plus feedback.
 
-Open the visual companion beside chat if you want the same plan as a layout: [latin-tutor-build-guide.canvas.tsx](C:/Users/steve/.cursor/projects/c-Users-steve-repos-intellegentia-artificialis/canvases/latin-tutor-build-guide.canvas.tsx).
+Open the visual companion beside chat if you want the same plan as a layout: `latin-tutor-build-guide.canvas.tsx` in your local Cursor project's `canvases/` folder (it is not in this repo).
 
 ---
 

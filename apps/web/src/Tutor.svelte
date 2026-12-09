@@ -843,6 +843,10 @@
             Send your attempt, the answer key, and the tutor’s feedback to the repo as a
             <code>tutor-grading</code> issue (separate from dictionary data or app bugs).
           </p>
+          <p class="grade-report-lede grade-report-public">
+            The issue is public on GitHub: anyone can read your translation and comment. Leave out
+            your name and other personal details.
+          </p>
           <label for="report-comment">Optional comment</label>
           <textarea
             id="report-comment"
@@ -1189,6 +1193,10 @@
     color: var(--muted);
     font-size: 0.92rem;
     line-height: 1.45;
+  }
+
+  .grade-report-public {
+    font-weight: 600;
   }
 
   .grade-report-actions {
