@@ -83,10 +83,22 @@ async function resolveStatic(root, urlPath) {
   }
 }
 
-function sendFile(res, file, method) {
+/** Vite writes content-hashed bundles and images to dist/assets/, so their bytes never change at a given URL. */
+export const IMMUTABLE_CACHE = "public, max-age=31536000, immutable";
+
+/**
+ * Hashed files under assets/ can be cached for a year. Everything else (index.html, favicon,
+ * robots.txt) must be revalidated, so a deploy is picked up on the next page load.
+ */
+function cacheControlFor(root, file) {
+  return file.startsWith(join(root, "assets") + sep) ? IMMUTABLE_CACHE : "no-cache";
+}
+
+function sendFile(res, file, method, root) {
   const type = TYPES[extname(file)] ?? "application/octet-stream";
+  const headers = { "Content-Type": type, "Cache-Control": cacheControlFor(root, file) };
   if (method === "HEAD") {
-    res.writeHead(200, { "Content-Type": type });
+    res.writeHead(200, headers);
     res.end();
     return;
   }
@@ -94,7 +106,7 @@ function sendFile(res, file, method) {
   // stat), which would crash the server. Send the headers only once the file is open.
   const stream = createReadStream(file);
   stream.once("open", () => {
-    res.writeHead(200, { "Content-Type": type });
+    res.writeHead(200, headers);
     stream.pipe(res);
   });
   stream.once("error", (err) => {
@@ -189,7 +201,7 @@ export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTim
 
     const file = await resolveStatic(root, path);
     if (file) {
-      sendFile(res, file, req.method);
+      sendFile(res, file, req.method, root);
       return;
     }
 
@@ -198,7 +210,7 @@ export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTim
       try {
         const info = await stat(index);
         if (info.isFile()) {
-          sendFile(res, index, req.method);
+          sendFile(res, index, req.method, root);
           return;
         }
       } catch {

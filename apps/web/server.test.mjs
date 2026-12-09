@@ -159,6 +159,20 @@ describe("web server", () => {
     assert.match(await asset.text(), /console\.log/);
   });
 
+  // Checks that hashed files under /assets/ are cached for a year, while the page and other root files must revalidate.
+  // Without this, returning visitors re-download the full bundle and photographs on every load; caching index.html would hide new deploys.
+  it("caches hashed assets long-term and revalidates the page", async () => {
+    const asset = await fetch(`${base}/assets/app.js`);
+    assert.equal(asset.headers.get("cache-control"), "public, max-age=31536000, immutable");
+    await asset.text();
+
+    for (const path of ["/", "/index.html", "/practice"]) {
+      const page = await fetch(`${base}${path}`);
+      assert.equal(page.headers.get("cache-control"), "no-cache", path);
+      await page.text();
+    }
+  });
+
   // Checks that routes without a file extension fall back to the app page, while a missing asset gets 404.
   // The single-page app handles its own routes, but a missing script must not be answered with HTML.
   it("falls back to the page for extensionless routes and 404s missing assets", async () => {
