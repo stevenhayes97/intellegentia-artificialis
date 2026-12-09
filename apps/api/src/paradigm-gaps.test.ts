@@ -49,6 +49,8 @@ const word = (key: string) => {
 };
 
 describe("irregular verbs", () => {
+  // Checks sum through every tense (est, erunt, fuērunt, essēs, fore) and possum with its pot- and pos- stems, including that possum is shown as a verb.
+  // Sum and possum are the most common verbs and are fully irregular, so they need hand-written tables that must be right.
   it("conjugates sum through every tense, and possum with its pot-/pos- stems", () => {
     const sum = word("sum1");
     assert.equal(sum.word.class, "verb");
@@ -71,6 +73,8 @@ describe("irregular verbs", () => {
     assert.equal(form(possum.table, "Perfect infinitive"), "potuisse");
   });
 
+  // Checks that compounds of sum (prosum, absum, adsum, desum) are conjugated from sum, including prōdes and āfuisse.
+  // These compounds follow sum with small changes, such as the d in prodesse, that a regular pattern would miss.
   it("conjugates the compounds of sum from the simple verb", () => {
     const prosum = word("prosum1").table;
     assert.equal(conjugationCell(prosum, "Indicative active", "Present", 0), "prōsum");
@@ -81,6 +85,8 @@ describe("irregular verbs", () => {
     assert.equal(conjugationCell(word("desum").table, "Indicative active", "Future", 0), "dēerō");
   });
 
+  // Checks the irregular forms of eo (īs, eunt, ībam, ībō, īstī, īrem, ī, eundī), its compounds redeo and transeo, and that queo has no imperative.
+  // Eo is irregular in almost every tense, and its compounds are very common in practice sentences.
   it("conjugates eo and its compounds", () => {
     const eo = word("eo1");
     assert.equal(conjugationCell(eo.table, "Indicative active", "Present", 0), "eō");
@@ -104,6 +110,8 @@ describe("irregular verbs", () => {
     assert.equal(imperative(queo), undefined, "queo has no imperative");
   });
 
+  // Checks fero in both voices (fers, fert, feror, lātus sum, ferrem, ferre, ferrī, fer), and the assimilated compounds attulī, allātus, abstulī, collātus and rettulī.
+  // Fero's stems change completely, and its compounds change their prefixes, so neither can be built from a rule.
   it("conjugates fero and its assimilating compounds in both voices", () => {
     const fero = word("fero").table;
     assert.equal(conjugationCell(fero, "Indicative active", "Present", 1), "fers");
@@ -124,6 +132,8 @@ describe("irregular verbs", () => {
     assert.equal(conjugationCell(word("refero").table, "Indicative active", "Perfect", 0), "rettulī");
   });
 
+  // Checks volo, nolo and malo (vīs, vult, velim, vellem, nōn vīs, nōlī, māvīs, mālunt), and that volo has no passive.
+  // These verbs are irregular and have no passive, so a regular table would show forms that do not exist.
   it("conjugates volo, nolo and malo, with no passive", () => {
     const volo = word("volo1").table;
     assert.equal(conjugationCell(volo, "Indicative active", "Present", 1), "vīs");
@@ -146,12 +156,16 @@ describe("irregular verbs", () => {
     assert.equal(form(malo, "Present infinitive"), "malle");
   });
 
+  // Checks that volo2 (to fly) stays a regular first-conjugation verb (volas).
+  // It is spelled like volo (to want) and must not be given the irregular table.
   it("leaves volo2, “to fly”, a regular first conjugation", () => {
     const flies = word("volo2");
     assert.equal(flies.word.conjugation, 1);
     assert.equal(conjugationCell(flies.table, "Indicative active", "Present", 1)?.replace(/̄/g, ""), "volas");
   });
 
+  // Checks fio (fīō, fit, factus sum, fierem, fierī) and the -fio passives of -facio verbs (calefactus est, confectus sum, confierī).
+  // Fio serves as the passive of facio, with a mixed set of forms that no regular pattern produces.
   it("conjugates fio and the -fio verbs that are passives of -facio and -ficio verbs", () => {
     const fio = word("fio").table;
     assert.equal(conjugationCell(fio, "Indicative active", "Present", 0), "fīō");
@@ -165,6 +179,8 @@ describe("irregular verbs", () => {
     assert.equal(form(word("confio").table, "Present infinitive"), "confierī");
   });
 
+  // Checks that every irregular verb key is a real dictionary verb with a conjugation table and principal parts.
+  // A typo in the list would leave a common verb without its table.
   it("names only entries that exist and gives each a well-formed table", () => {
     for (const key of IRREGULAR_VERB_KEYS) {
       const loaded = loadWord(key);
@@ -175,6 +191,8 @@ describe("irregular verbs", () => {
     }
   });
 
+  // Checks that look-alike entries (eo2, sum2) and regular verbs (amo) do not get an irregular table.
+  // Other words share these spellings, and giving them the verb table would be wrong.
   it("does not claim a verb that merely looks like one (eo2 is an adverb, sum2 is not a verb)", () => {
     assert.equal(irregularVerb("eo2"), null);
     assert.equal(irregularVerb("sum2"), null);
@@ -189,6 +207,8 @@ describe("deponent and semi-deponent verbs", () => {
     return built;
   };
 
+  // Checks that a first-conjugation deponent (hortor) has only passive forms with active meaning, one set of groups with no separate passive, and active participles and future infinitive.
+  // Deponents look passive but mean active, and a normal two-voice table would confuse learners.
   it("conjugates a first-conjugation deponent in passive form with active participles", () => {
     const hortor = table("hortor, ātus, 1", "hortor");
     assert.deepEqual(
@@ -214,6 +234,8 @@ describe("deponent and semi-deponent verbs", () => {
     assert.equal(form(hortor, "Gerundive"), "hortandus, -a, -um");
   });
 
+  // Checks deponents of the second, third, mixed third (-io) and fourth conjugations (vereor, sequor, patior, largior).
+  // Each conjugation has its own passive endings, and these are the standard textbook examples.
   it("conjugates deponents of the second, third, third -io and fourth conjugations", () => {
     const vereor = table("vĕrĕor, ĭtus, 2", "vereor");
     assert.equal(conjugationCell(vereor, "Indicative", "Present", 0), "vereor");
@@ -243,6 +265,8 @@ describe("deponent and semi-deponent verbs", () => {
     assert.equal(form(largior, "Present infinitive"), "largiri");
   });
 
+  // Checks that a deponent's participle is joined to its prefix (aggressus sum) and that an irregular future participle (moriturus) is kept.
+  // Morior's future participle is not formed from its perfect participle, and prefixed participles must keep the prefix.
   it("joins a deponent's participle to its prefix and keeps a future participle that is not -urus", () => {
     const aggredior = table("ag-grĕdĭor (adg-), gressus, 3", "aggredior");
     assert.equal(conjugationCell(aggredior, "Indicative", "Perfect", 0), "aggressus sum");
@@ -252,6 +276,8 @@ describe("deponent and semi-deponent verbs", () => {
     assert.equal(form(morior, "Future participle"), "moriturus, -a, -um");
   });
 
+  // Checks that semi-deponents (audeo, gaudeo) are active in the present system and deponent in the perfect, that their imperative is active, and that soleo has no imperative.
+  // Semi-deponents switch voice between systems, and a fully active or fully deponent table would be wrong.
   it("conjugates semi-deponents actively in the present system and as a deponent in the perfect", () => {
     const audeo = table("audĕo, ausus, 2", "audeo");
     assert.deepEqual(
@@ -275,12 +301,16 @@ describe("deponent and semi-deponent verbs", () => {
     assert.equal(imperative(table("sŏlĕo, ĭtus, 2", "soleo")), undefined, "soleo has no imperative in use");
   });
 
+  // Checks that a verb with a real perfect active (placeo, placui) stays regular even though its header also lists a participle.
+  // A participle in the header must not turn a regular verb into a deponent.
   it("keeps a verb with a perfect principal part regular, even if a participle is listed", () => {
     const placeo = table("plăcĕo, cŭi, cĭtum, 2", "placeo");
     assert.equal(conjugationCell(placeo, "Indicative active", "Perfect", 0), "placui");
     assert.ok(placeo.groups?.some((group) => group.label === "Indicative passive"));
   });
 
+  // Checks that each form takes vowel marks only from the principal part that describes it (nascor but nātus sum, gaudeo but gāvīsus sum, caveo).
+  // Copying a long vowel from the participle into the present would give wrong forms like nāscor.
   it("marks each form only from the principal part that describes it", () => {
     // nātus must not lengthen the a of nascor; īrascor keeps the ī its lemma shows.
     assert.equal(conjugationCell(word("nascor").table, "Indicative", "Present", 0), "nascor");
@@ -295,6 +325,8 @@ describe("deponent and semi-deponent verbs", () => {
     assert.equal(conjugationCell(word("caveo").table, "Indicative active", "Present", 0), "caveo");
   });
 
+  // Checks that loquor and utor, whose dictionary notes are garbled, still get the right principal parts and forms.
+  // These are very common deponents, and the damaged source data must not leave them without tables.
   it("reads loquor and utor, whose notes the dictionary file garbled", () => {
     const loquor = word("loquor");
     assert.equal(loquor.word.principal, "lŏquor, lŏcūtus, 3");
@@ -305,6 +337,8 @@ describe("deponent and semi-deponent verbs", () => {
     assert.equal(conjugationCell(utor.table, "Indicative", "Perfect", 0), "ūsus sum");
   });
 
+  // Checks that an entry labelled P. a. with a later v. dep. label (nascor) is treated as a verb, while a plain participial adjective (doctus) stays an adjective.
+  // Concatenated labels in the source would otherwise hide that nascor is a verb.
   it("takes a verb labelled P. a. whose later label is v. dep. for the verb it is", () => {
     assert.equal(tableClass("P. a.v. dep.P. a.Adj.", "nascor, nātus, nasci, 3", "nascor"), "verb");
     assert.equal(word("nascor").word.partOfSpeech, "verb");
@@ -312,6 +346,8 @@ describe("deponent and semi-deponent verbs", () => {
     assert.equal(tableClass("P. a.", "doctus, a, um, Part. and P. a., from doceo.", "doctus"), "adjective");
   });
 
+  // Checks that common deponents in the dictionary (hortor, sequor, patior and others) all get conjugation tables.
+  // This confirms the deponent rules reach the real entries, not just test headers.
   it("builds the table for deponents in the dictionary", () => {
     for (const key of ["hortor", "sequor", "patior", "largior", "loquor", "nascor", "morior", "audeo", "gaudeo", "soleo"]) {
       assert.equal(word(key).table?.kind, "conjugation", key);
@@ -322,6 +358,8 @@ describe("deponent and semi-deponent verbs", () => {
 describe("parseVerbHeader with no digit", () => {
   const read = (notes: string, key: string) => parseVerbHeader(notes, key);
 
+  // Checks that a deponent's conjugation is read from its passive infinitive when there is no digit (āri, ēri, vesci, īri).
+  // Many deponent headers give only the infinitive, and these verbs would otherwise have no table.
   it("reads the conjugation from a deponent's passive infinitive", () => {
     assert.equal(read("ad-murmŭror, ātus, āri", "admurmuror")?.conjugation, 1);
     assert.equal(read("ăd-ŏpīnor, ārei", "adopinor")?.conjugation, 1);
@@ -332,6 +370,8 @@ describe("parseVerbHeader with no digit", () => {
     assert.equal(read("cărĕor, ēri", "careor")?.conjugation, 2);
   });
 
+  // Checks that the conjugation is read without a digit only when the lemma and principal part make it certain, and that ambiguous cases like absisto give nothing.
+  // A guessed conjugation would produce a full table of wrong forms.
   it("reads the conjugation only where lemma and principal part leave no doubt", () => {
     assert.equal(read("ăb-ŏlesco, ēvi, no", "abolesco")?.conjugation, 3);
     assert.equal(read("ăd-hospĭto, āvi", "adhospito")?.conjugation, 1);
@@ -342,11 +382,15 @@ describe("parseVerbHeader with no digit", () => {
     assert.equal(read("adjūgo, no", "adjugo"), null);
   });
 
+  // Checks that the parsed clause ends before no (no supine) and id.
+  // These markers are not principal parts and would otherwise be read as forms.
   it("ends the clause before 'no' (no supine) and 'id.'", () => {
     assert.equal(read("ăb-ŏlesco, ēvi, no", "abolesco")?.clause, "ăb-ŏlesco, ēvi");
     assert.equal(read("memŏror, ātus sum, id.", "memoror")?.clause, "memŏror, ātus sum");
   });
 
+  // Checks that a digit that cannot fit the lemma, such as a citation line number, is ignored (caveo is 2), and that the digit before a semicolon wins (extergeo is 2).
+  // Reading the wrong digit would give these verbs the wrong conjugation.
   it("refuses a digit that cannot belong to the lemma, and reads one that follows a semicolon", () => {
     // caveo: the 3 is a line number in a citation inside the header.
     assert.equal(word("caveo").word.conjugation, 2);
@@ -368,6 +412,8 @@ describe("third-declension adjectives", () => {
       key,
     });
 
+  // Checks that one-ending i-stem adjectives in -x and -ns (felix, ingens) decline with -ī, -ium and -ia.
+  // These are the most common third-declension adjectives, and their i-stem endings differ from nouns.
   it("declines one-ending i-stems in -x and -ns with -ī, -ium and -ia", () => {
     const felix = adjective("fēlix", "īcis", "felix1");
     assert.equal(caseCell(felix, "Nominative", "N. sg."), "felix");
@@ -385,6 +431,8 @@ describe("third-declension adjectives", () => {
     assert.equal(caseCell(ingens, "Accusative", "N. pl."), "ingentia");
   });
 
+  // Checks that consonant-stem adjectives (vetus, pauper, dives) decline with -e, -um and -a.
+  // These adjectives look like i-stems but are not, and textbooks teach them as exceptions.
   it("declines consonant stems with -e, -um and -a", () => {
     const vetus = adjective("vĕtus", "ĕris", "vetus");
     assert.equal(caseCell(vetus, "Ablative", "M. sg."), "vetere");
@@ -400,6 +448,8 @@ describe("third-declension adjectives", () => {
     assert.equal(caseCell(dives, "Genitive", "M. pl."), "divitum");
   });
 
+  // Checks that a genitive that restarts the word (biceps, cĭpĭtis; amens, mentis) is expanded to the full form.
+  // The dictionary shortens these genitives in a way that a simple join would get wrong.
   it("expands a genitive that restarts the word: biceps, cĭpĭtis; amens, mentis", () => {
     assert.equal(caseCell(adjective("bĭceps", "cĭpĭtis", "biceps"), "Genitive", "M. sg."), "bicipitis");
     assert.equal(caseCell(adjective("ā-mens", "mentis", "amens"), "Genitive", "M. sg."), "amentis");
@@ -407,6 +457,8 @@ describe("third-declension adjectives", () => {
     assert.equal(caseCell(adjective("bĭcors", "cordis", "bicors"), "Genitive", "M. sg."), "bicordis");
   });
 
+  // Checks that a comparative adjective (anterior) gets its own neuter (anterius) and consonant-stem endings.
+  // Comparatives have a different neuter and do not follow the i-stem pattern.
   it("gives a comparative its own neuter (melius)", () => {
     const anterior = adjective("antĕrĭor", "ōris", "anterior");
     assert.equal(caseCell(anterior, "Nominative", "M. sg."), "anterior");
@@ -417,6 +469,8 @@ describe("third-declension adjectives", () => {
     assert.equal(caseCell(anterior, "Genitive", "M. pl."), "anteriorum");
   });
 
+  // Checks that three-ending adjectives (acer, acris, acre; celer, celeris, celere) give a different nominative for each gender.
+  // These adjectives are the only third-declension ones with three nominative forms.
   it("declines three-ending adjectives: acer, acris, acre", () => {
     const acer = adjective("ācer", "cris, cre", "acer2");
     assert.equal(caseCell(acer, "Nominative", "M. sg."), "acer");
@@ -432,6 +486,8 @@ describe("third-declension adjectives", () => {
     assert.equal(caseCell(celer, "Nominative", "N. sg."), "celere");
   });
 
+  // Checks that first- and second-declension -er adjectives (pulcher, pulchra) are still declined as before.
+  // The third-declension changes must not affect adjectives that only look similar.
   it("still leaves the -er adjectives of the first and second declensions alone", () => {
     const pulcher = declensionTable({
       className: "adjective",
@@ -445,6 +501,8 @@ describe("third-declension adjectives", () => {
     assert.equal(caseCell(pulcher, "Nominative", "F. sg."), "pulchra");
   });
 
+  // Checks that real third-declension adjectives in the dictionary all get declension tables.
+  // This confirms the new adjective rules reach real entries.
   it("builds tables for the adjectives in the dictionary", () => {
     for (const key of ["felix1", "ferox", "ingens", "vetus", "pauper", "memor1", "dives", "acer2", "celer1", "anterior"]) {
       const loaded = word(key);
@@ -455,6 +513,8 @@ describe("third-declension adjectives", () => {
 });
 
 describe("participial adjectives", () => {
+  // Checks that a participial adjective whose header gives its endings (doctus) is declined as an adjective.
+  // These words are used like ordinary adjectives and students look up their forms.
   it("declines a participial adjective whose header gives its endings", () => {
     assert.equal(tableClass("P. a.", "doctus, a, um, Part. and P. a., from doceo.", "doctus"), "adjective");
     assert.equal(classifyPart("P. a."), "other");
@@ -465,6 +525,8 @@ describe("participial adjectives", () => {
     assert.equal(caseCell(doctus.table, "Ablative", "N. pl."), "doctīs");
   });
 
+  // Checks that a bare participle or a P. a. entry with no endings gets no table.
+  // Without endings in the header, any table would be a guess.
   it("leaves a bare participle, or a P. a. with no endings, without a table", () => {
     assert.equal(tableClass("participle", "summanans (subm-), antis, Part. [mano]", "summanans"), "other");
     assert.equal(tableClass("P. a.", "no header at all", "zzz"), "other");
@@ -472,6 +534,8 @@ describe("participial adjectives", () => {
 });
 
 describe("pronominal adjectives", () => {
+  // Checks that alter keeps its e and has the genitive alterīus and dative alterī.
+  // Alter is pronominal but keeps the e, unlike neuter, and forms like altrī would be wrong.
   it("gives alter its e and the -īus genitive: alterīus, not altrī", () => {
     const alter = word("alter").table;
     assert.equal(caseCell(alter, "Nominative", "F. sg."), "altera");
@@ -481,6 +545,8 @@ describe("pronominal adjectives", () => {
     assert.equal(caseCell(alter, "Nominative", "M. pl."), "alterī");
   });
 
+  // Checks that neuter drops its e (neutra) and has the -īus genitive.
+  // This is the opposite of alter, so each must follow its own pattern.
   it("gives neuter the -īus genitive but drops its e (neutra)", () => {
     const neuter = word("neuter").table;
     assert.equal(caseCell(neuter, "Nominative", "F. sg."), "neutra");
@@ -490,6 +556,8 @@ describe("pronominal adjectives", () => {
 });
 
 describe("pronouns and numerals", () => {
+  // Checks the personal and reflexive pronouns (ego, nos, tu, se, sui), including both genitive plurals and the doubled sēsē.
+  // Pronouns are fully irregular, and these forms appear in nearly every sentence.
   it("declines the personal and reflexive pronouns", () => {
     const ego = word("ego");
     assert.equal(ego.word.class, "other");
@@ -504,6 +572,8 @@ describe("pronouns and numerals", () => {
     assert.equal(caseCell(word("sui").table, "Dative", "Singular and plural"), "sibi");
   });
 
+  // Checks the demonstratives is, idem, hic, ille, iste and ipse, with the -īus genitive and irregular neuters (id, illud, istud, ipsum).
+  // These pronouns are heavily irregular and are taught early.
   it("declines the demonstratives with the -īus genitive and the irregular neuter", () => {
     const is = word("is").table;
     assert.equal(caseCell(is, "Nominative", "N. sg."), "id");
@@ -520,6 +590,8 @@ describe("pronouns and numerals", () => {
     assert.equal(caseCell(word("ipse").table, "Dative", "M. pl."), "ipsīs");
   });
 
+  // Checks the relative, interrogative and indefinite pronouns (qui, quis, aliquis, quidam, quisque, quilibet, quivis, quicumque).
+  // Relative clauses with qui are now taught at the lowest levels, and these compounds change in the middle of the word.
   it("declines the relative, interrogative and indefinite pronouns", () => {
     const qui = word("qui1").table;
     assert.equal(caseCell(qui, "Nominative", "M. sg."), "quī");
@@ -537,6 +609,8 @@ describe("pronouns and numerals", () => {
     assert.equal(caseCell(word("quicumque").table, "Ablative", "F. sg."), "quācumque");
   });
 
+  // Checks alius, uter, uterque and nemo (aliud, aliī, utrīus, utrumque, nēminī).
+  // These pronominal words have irregular forms that a regular table would miss.
   it("declines alius, uter, nemo", () => {
     assert.equal(caseCell(word("alius2").table, "Nominative", "N. sg."), "aliud");
     assert.equal(caseCell(word("alius2").table, "Dative", "M. sg."), "aliī");
@@ -545,6 +619,8 @@ describe("pronouns and numerals", () => {
     assert.equal(caseCell(word("nemo").table, "Dative", "Singular"), "nēminī");
   });
 
+  // Checks the declined numerals duo, tres, ambo and mille (duae, duōrum, trium, tria, ambās, mīlium).
+  // Only these numbers decline, and each has its own pattern.
   it("declines duo, tres, ambo and mille", () => {
     const duo = word("duo");
     assert.equal(duo.word.partOfSpeech, "numeral");
@@ -558,6 +634,8 @@ describe("pronouns and numerals", () => {
     assert.equal(caseCell(word("mille").table, "Nominative", "Singular"), "mille");
   });
 
+  // Checks that plural-only numerals read from the header (bīnī, singulī, trecentī) decline as plural adjectives.
+  // Distributive and hundreds numerals are plural only, and a singular column would be wrong.
   it("declines plural-only numerals read from the header: bīnī, singulī, trecentī", () => {
     assert.equal(caseCell(word("bini").table, "Nominative", "F. pl."), "bīnae");
     assert.equal(caseCell(word("bini").table, "Genitive", "M. pl."), "bīnōrum");
@@ -565,6 +643,8 @@ describe("pronouns and numerals", () => {
     assert.equal(caseCell(word("trecenti").table, "Accusative", "M. pl."), "trecentōs");
   });
 
+  // Checks that every key in the pronoun list exists in the dictionary and gets a declension table.
+  // A typo in the list would leave a pronoun without its table.
   it("names only entries that exist and gives each a table", () => {
     for (const key of PRONOUN_KEYS) {
       const loaded = word(key);
@@ -573,6 +653,8 @@ describe("pronouns and numerals", () => {
     }
   });
 
+  // Checks that a noun, the adverb hīc and the noun uter (a bag) are not given pronoun tables.
+  // These words share spellings with pronouns, and giving them pronoun forms would be wrong.
   it("does not take a noun, an adverb or an ordinary adjective for a pronoun", () => {
     assert.equal(pronounParadigm({ key: "puella", orthography: "puella", genitive: "ae" }), null);
     assert.equal(pronounParadigm({ key: "hic2", orthography: "Hīc", genitive: null, mainNotes: "hīc, adv." }), null);
@@ -582,6 +664,8 @@ describe("pronouns and numerals", () => {
 });
 
 describe("Greek and indeclinable nouns", () => {
+  // Checks that first-declension Greek nouns in -e, -es and -as get their Greek endings (acalēphēs, acalēphēn, Acestēn, Acestē).
+  // Greek names and words keep Greek endings in Latin, and a Latin table would teach the wrong forms.
   it("declines first-declension Greek nouns in -e, -es and -as", () => {
     const acalephe = word("acalephe").table;
     assert.equal(caseCell(acalephe, "Nominative", "Singular"), "acalēphē");
@@ -595,6 +679,8 @@ describe("Greek and indeclinable nouns", () => {
     assert.equal(caseCell(acestes, "Vocative", "Singular"), "Acestē");
   });
 
+  // Checks that second-declension Greek nouns in -os and -on get their Greek endings (acanon, acanthia).
+  // These differ from Latin -us and -um nouns, especially in the accusative.
   it("declines second-declension Greek nouns in -os and -on", () => {
     const acanos = word("acanos").table;
     assert.equal(caseCell(acanos, "Genitive", "Singular"), "acani");
@@ -607,6 +693,8 @@ describe("Greek and indeclinable nouns", () => {
     assert.equal(caseCell(acanthion, "Nominative", "Plural"), "acanthia");
   });
 
+  // Checks that an indeclinable noun (Aaron) gets one form in all six cases.
+  // Indeclinable names do not change, and a regular table would invent endings.
   it("gives an indeclinable noun one form in every case", () => {
     const aaron = word("Aaron").table;
     assert.equal(aaron?.columns.length, 2);
@@ -615,6 +703,8 @@ describe("Greek and indeclinable nouns", () => {
     assert.equal(aaron?.rows.length, 6);
   });
 
+  // Checks that ordinary Latin nouns (amicus, bellum) are not treated as Greek.
+  // The Greek rules must not change regular Latin tables.
   it("does not treat a Latin noun as Greek", () => {
     assert.equal(caseCell(word("amicus2").table, "Accusative", "Singular"), "amīcum");
     assert.equal(caseCell(word("bellum").table, "Nominative", "Plural"), "bella");
@@ -645,6 +735,8 @@ describe("every generated table is well formed", () => {
 
   const CELL = /^[\p{L}̄̆ ,\-\u2014]+$/u;
 
+  // Checks every generated table in the dictionary (over 40000) for at least six rows, a cell for every column, Latin letters only, group spans that add up, no undefined or null in forms, and the right kind.
+  // A full sweep catches broken tables for rare words that no single test would find.
   it("has full rows, covered columns, and only Latin letters in every cell", () => {
     let checked = 0;
     for (const row of entries) {
@@ -671,6 +763,8 @@ describe("every generated table is well formed", () => {
     assert.ok(checked > 40_000, `expected tens of thousands of tables, got ${checked}`);
   });
 
+  // Checks that every generated deponent table has only Indicative and Subjunctive groups, with no separate passive.
+  // A deponent with a passive group would show forms that do not exist.
   it("gives a deponent no passive voice of its own, and an intransitive verb none either", () => {
     for (const row of entries) {
       if (classifyPart(row.part_of_speech) !== "verb" || !row.entry_key.replace(/\d+$/, "").endsWith("or")) continue;
@@ -681,6 +775,8 @@ describe("every generated table is well formed", () => {
     }
   });
 
+  // Checks that more than 97 percent of deponents and third-declension adjectives, and at least 19 pronouns, get a table.
+  // This guards coverage, so a parser change that silently drops many tables is caught.
   it("covers nearly every deponent, irregular verb, pronoun and 3rd-declension adjective in the dictionary", () => {
     let deponents = 0;
     let deponentTables = 0;
