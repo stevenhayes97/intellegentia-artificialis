@@ -10,6 +10,8 @@ function allText(value: unknown): string[] {
 }
 
 describe("grammar", () => {
+  // Checks that the grammar page has a Verbs section covering the core verb topics (pluperfect, future perfect, passive, deponent, imperative, gerundive, ablative absolute).
+  // These are the verb topics students need most often, and a dropped entry would leave a gap in the reference.
   it("starts with a Verbs section covering the core verb forms", () => {
     const verbs = GRAMMAR_SECTIONS.find((section) => section.id === "verbs");
     assert.ok(verbs);
@@ -19,6 +21,8 @@ describe("grammar", () => {
     }
   });
 
+  // Checks that the Nouns section has its five groups in order and covers every case, the fifth declension and neuter gender.
+  // The order and coverage define how students move through the noun reference.
   it("has a Nouns section covering cases, declensions, and gender", () => {
     const nouns = GRAMMAR_SECTIONS.find((section) => section.id === "nouns");
     assert.ok(nouns);
@@ -32,6 +36,8 @@ describe("grammar", () => {
     }
   });
 
+  // Checks that group and entry names are unique and that every entry has a Latin and English example and a one-sentence explanation of at most 110 characters.
+  // The page is meant as a quick reference, so entries must stay short and each must show an example.
   it("keeps every entry to one short sentence and one example", () => {
     const groupIds = new Set<string>();
     for (const section of GRAMMAR_SECTIONS) {
@@ -50,6 +56,8 @@ describe("grammar", () => {
     }
   });
 
+  // Checks that no grammar text contains an em dash.
+  // The project's UI rules forbid em dashes in any user-facing text.
   it("uses no em dashes", () => {
     for (const text of allText(GRAMMAR_SECTIONS)) assert.ok(!text.includes("—"), text);
   });

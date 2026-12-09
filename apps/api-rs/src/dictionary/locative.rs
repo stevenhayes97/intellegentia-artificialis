@@ -193,6 +193,8 @@ pub fn with_locative(table: Option<ParadigmTable>, entry_key: &str) -> Option<Pa
 mod tests {
     use super::*;
 
+    // Checks that descriptions of towns and islands are recognized, including plural names and Greek cross-references, while peoples, districts and a townsman are not.
+    // The locative row is added from this test, and a false match would give a locative to words that have none.
     #[test]
     fn reads_place_descriptions() {
         assert!(describes_town_or_island("a town of Latium"));

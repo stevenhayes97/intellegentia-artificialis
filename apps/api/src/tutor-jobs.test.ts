@@ -13,6 +13,8 @@ describe("tutor jobs", () => {
     closeAllTutorJobsForTests();
   });
 
+  // Checks that a tutor job is pending or running at first, then done, and that its poll body carries the workflow.
+  // The async generate and grade flow depends on these snapshots to tell the client when the result is ready.
   it("returns pending then done snapshots", async () => {
     const job = createTutorJob("generate", async () => ({
       ok: true,
@@ -36,6 +38,8 @@ describe("tutor jobs", () => {
     assert.equal(poll.workflow, "generate");
   });
 
+  // Checks that an error thrown by the background work marks the job failed and the poll body returns ok false with the error message.
+  // Without this a failed Magister call would leave the client polling forever or show no reason for the failure.
   it("records failures from background work", async () => {
     const job = createTutorJob("grade", async () => {
       throw Object.assign(new Error("Magister timed out."), { status: 503 });

@@ -22,6 +22,8 @@ function findNoun(lemma: string, definition?: string): DailyNoun | undefined {
 }
 
 describe("genitive and declension", () => {
+  // Checks that the full genitive is built from the ending stored in the dictionary for nouns of every declension, including -ius, -er and stem-changing nouns.
+  // Lewis & Short often stores only the genitive ending, and the word of the day must show the complete genitive form.
   it("builds the genitive a dictionary entry only stores as an ending", () => {
     assert.equal(expandGenitive("pŭella", "ae"), "pŭellae");
     assert.equal(expandGenitive("ămīcus", "i"), "ămīci");
@@ -40,6 +42,8 @@ describe("genitive and declension", () => {
     assert.equal(expandGenitive("spes", "spēi"), "spēi");
   });
 
+  // Checks that the declension number (I to V) is derived from the genitive ending, and that text that is not an ending gives null.
+  // Some entries have no declension recorded, and the word of the day card always shows one.
   it("derives a missing declension from the genitive ending", () => {
     assert.equal(deriveDeclension("ae"), "I");
     assert.equal(deriveDeclension("i"), "II");
@@ -53,6 +57,8 @@ describe("genitive and declension", () => {
 });
 
 describe("noun pool", () => {
+  // Checks that the word-of-the-day noun pool is built from dictionary nouns with correct genitive, declension and definition, and keeps ordinary words.
+  // The daily card is shown to every visitor, so the data behind it must be right for common nouns.
   it("uses dictionary nouns and keeps ordinary words", () => {
     const puella = findNoun("puella");
     const corpus = findNoun("corpus");
@@ -73,6 +79,8 @@ describe("noun pool", () => {
     assert.equal(isExcludedLemma("corpus"), false);
   });
 
+  // Checks that crude, explicit or sexual nouns are excluded from the pool, while the pool still holds more than 1000 nouns.
+  // The word of the day is chosen automatically and shown on the front page, so offensive words must never be picked.
   it("skips crude, explicit, or sexual nouns before the daily pick", () => {
     assert.equal(expandGenitive("cunnus", "i"), "cunni");
     assert.equal(isExcludedLemma("cunnus"), true);
@@ -92,6 +100,8 @@ describe("noun pool", () => {
 });
 
 describe("wordOfTheDay", () => {
+  // Checks that the same noun is returned for every moment of one Chicago calendar day.
+  // All visitors on the same day should see the same word, regardless of the server's own time zone.
   it("returns the same noun for one Chicago date", () => {
     const early = wordOfTheDay(new Date("2026-10-29T05:00:00.000Z"));
     const late = wordOfTheDay(new Date("2026-10-30T04:59:59.999Z"));
@@ -103,6 +113,8 @@ describe("wordOfTheDay", () => {
     assert.ok(early.key.length > 0);
   });
 
+  // Checks that the word changes at Chicago midnight in both summer and winter time, and does not change at the November clock change.
+  // Daylight saving shifts the UTC hour of midnight, and a wrong offset would change the word at the wrong time or twice in one day.
   it("changes at Chicago midnight, including daylight saving", () => {
     const summerBefore = wordOfTheDay(new Date("2026-07-15T04:59:59.999Z"));
     const summerAfter = wordOfTheDay(new Date("2026-07-15T05:00:00.000Z"));
@@ -134,6 +146,8 @@ describe("GET /api/word-of-the-day", () => {
     await once(server, "close");
   });
 
+  // Checks that GET /api/word-of-the-day returns today's noun with Cache-Control no-store.
+  // A cached response could show yesterday's word after midnight.
   it("returns today's noun from the dictionary", async () => {
     const res = await fetch(`${base}/api/word-of-the-day`);
     assert.equal(res.status, 200);

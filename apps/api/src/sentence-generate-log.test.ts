@@ -8,6 +8,8 @@ import {
 } from "./sentence-generate-log.ts";
 
 describe("sentence generate postgres logging", () => {
+  // Checks that writing generate info and error rows does not throw when DATABASE_URL is unset.
+  // Generation logging is optional, so local runs and tests without Postgres must still generate sentences.
   it("does not throw when DATABASE_URL is unset", async () => {
     const previous = process.env.DATABASE_URL;
     delete process.env.DATABASE_URL;
@@ -28,6 +30,8 @@ describe("sentence generate postgres logging", () => {
     }
   });
 
+  // Checks that logging a generate event outside a request context, or inside one, does not throw without a database.
+  // Log calls happen from many code paths, some outside a request, and none of them may break a generate request.
   it("does not throw when logging outside or inside a log context without a database", async () => {
     const previous = process.env.DATABASE_URL;
     delete process.env.DATABASE_URL;

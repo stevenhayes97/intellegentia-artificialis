@@ -1509,6 +1509,8 @@ mod tests {
 
     const NONE: Vec<&str> = Vec::new();
 
+    // Checks that forms of the irregular verbs (sum, possum, volo, nolo, malo, eo, fero, fio, inquam, aio) are recognized.
+    // This is the same check as the TypeScript form recognizer, and the two ports must accept the same words.
     #[test]
     fn accepts_the_irregular_verbs() {
         assert_eq!(
@@ -1520,6 +1522,8 @@ mod tests {
         );
     }
 
+    // Checks that pronouns, numerals and other closed-class words are recognized.
+    // These words appear in nearly every sentence, and rejecting them would fail correct Latin.
     #[test]
     fn accepts_pronouns_and_other_closed_class_words() {
         assert_eq!(
@@ -1530,6 +1534,8 @@ mod tests {
         );
     }
 
+    // Checks that inflected nouns from all five declensions are recognized.
+    // Every case and declension must pass, as in the TypeScript version.
     #[test]
     fn accepts_every_declension() {
         assert_eq!(
@@ -1541,6 +1547,8 @@ mod tests {
         );
     }
 
+    // Checks that adjective forms, including regular and irregular comparatives and superlatives, are recognized.
+    // Comparison forms are derived rather than listed, and the port must derive them the same way.
     #[test]
     fn accepts_adjectives_and_their_comparison() {
         assert_eq!(
@@ -1552,6 +1560,8 @@ mod tests {
         );
     }
 
+    // Checks that perfect, passive, subjunctive, participle, gerund, gerundive, infinitive and syncopated forms are recognized.
+    // These forms are built from principal parts, which is the most complex part of the port.
     #[test]
     fn accepts_the_perfect_system_passive_subjunctive_and_verbal_nouns() {
         assert_eq!(
@@ -1564,6 +1574,8 @@ mod tests {
         );
     }
 
+    // Checks that deponent verb forms are recognized.
+    // Deponents use passive endings, and a regular active pattern would miss them.
     #[test]
     fn accepts_deponent_verbs() {
         assert_eq!(
@@ -1572,32 +1584,44 @@ mod tests {
         );
     }
 
+    // Checks that principal parts written after a parenthesis in the headword, at the start of the first sense, are read.
+    // The source data layout varies, and missing these parts would reject correct perfect forms.
     #[test]
     fn reads_principal_parts_that_continue_in_the_first_sense() {
         // "ā-verto (arch. -vorto …)" ends at the parenthesis; "ti, sum, 3" opens the first sense.
         assert_eq!(rejected("avertit tradidit tradiderunt obsidibus ancipiti coniugem suspicionem reliquias"), NONE);
     }
 
+    // Checks that words defined inside another article (Romanus, Hispania, Graecus) are recognized.
+    // Some common words have no headword of their own.
     #[test]
     fn accepts_words_defined_inside_another_article() {
         assert_eq!(rejected("Romanus Romanorum Hispaniam Graecis"), NONE);
     }
 
+    // Checks that alternative spellings filed under another form (adfert, inperium, coelum and others) are recognized.
+    // Valid spelling variants must not count as made-up words.
     #[test]
     fn accepts_spellings_the_dictionary_files_under_another() {
         assert_eq!(rejected("adfert inperium conlocat autumno coelum volnera quotiens"), NONE);
     }
 
+    // Checks that a compound verb is recognized when its simple verb is in the dictionary.
+    // Many compounds have no full entry but inflect like their base verb.
     #[test]
     fn accepts_a_compound_whose_simple_verb_is_in_the_dictionary() {
         assert_eq!(rejected("resistit resistere detulit satisfecit"), NONE);
     }
 
+    // Checks that macrons and capital letters do not stop recognition.
+    // Text can carry macrons and sentence-initial capitals.
     #[test]
     fn ignores_macrons_and_capitals() {
         assert_eq!(rejected("Rōma puellās AMĀVIT"), NONE);
     }
 
+    // Checks that made-up words, wrong endings and modern coinages are rejected.
+    // Catching invented Latin is the purpose of the recognizer.
     #[test]
     fn rejects_made_up_words_and_wrong_endings() {
         assert_eq!(
@@ -1609,11 +1633,15 @@ mod tests {
         );
     }
 
+    // Checks that English words that are not also Latin are rejected.
+    // English mixed into Latin text must be caught.
     #[test]
     fn rejects_english_words_that_are_not_also_latin() {
         assert_eq!(accepted("the and girl walks farmer water house beautiful quickly s of"), NONE);
     }
 
+    // Checks that the etc. detection uses JavaScript-style word boundaries (so ē counts as a non-word character) and that a missing character is treated as a vowel, as in the TypeScript code.
+    // Rust and JavaScript treat word characters and out-of-range indexes differently, and the port must copy the JavaScript behavior to give the same results.
     #[test]
     fn javascript_word_boundary_and_undefined_vowel() {
         assert!(has_etc("coelebs, etc., v. cael-."));

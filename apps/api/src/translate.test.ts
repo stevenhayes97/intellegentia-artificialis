@@ -69,6 +69,8 @@ async function post(base: string, ip: string, body: unknown) {
 }
 
 describe("translate request", () => {
+  // Checks that the translate feature defaults to Claude Sonnet 5.5 at medium effort, that TRANSLATE_MODEL and TRANSLATE_EFFORT override it, and that invalid effort values fall back to medium.
+  // The default controls cost and quality of every translation, and a typo in config must not send an invalid effort to the API.
   it("defaults to Claude Sonnet 5.5 at medium effort, with env overrides", () => {
     assert.equal(translateModel({}), "claude-sonnet-5-5");
     assert.equal(translateModel({ TRANSLATE_MODEL: "claude-opus-5-5" }), "claude-opus-5-5");
@@ -80,6 +82,8 @@ describe("translate request", () => {
     assert.equal(translateEffort({ TRANSLATE_EFFORT: "extreme" }), "medium");
   });
 
+  // Checks that the text to translate goes in the user message inside text tags, not in the system prompt, and that the reply schema requires latin and notes.
+  // Keeping user text out of the system prompt protects the prompt cache and the instructions, and the schema makes the reply easy to read.
   it("keeps the text out of the system prompt and asks for a { latin, notes } reply", () => {
     const params = translateRequest("The girl walks.", {});
     assert.ok(!String(params.system).includes("The girl walks."));
@@ -89,6 +93,8 @@ describe("translate request", () => {
     assert.deepEqual(format.schema.required, ["latin", "notes"]);
   });
 
+  // Checks that a valid JSON reply is read as a translation, while text that is not JSON or has empty Latin gives null.
+  // A broken or empty model reply must be treated as a failure instead of showing a blank translation.
   it("reads a translation and rejects anything else", () => {
     assert.deepEqual(readTranslation(GOOD), { latin: "Puella in horto ambulat.", notes: "" });
     assert.equal(readTranslation("not json"), null);
@@ -102,6 +108,8 @@ describe("POST /api/translate", () => {
     mock.restoreAll();
   });
 
+  // Checks that POST /api/translate returns the Latin, the daily limit, and how many translations are left.
+  // The web app shows how many translations remain today, so the count must come back with each result.
   it("returns the Latin, notes, and the translations left today", async () => {
     mock.method(console, "error", () => {});
     translateTestHooks.create = async () => reply(GOOD);
@@ -114,6 +122,8 @@ describe("POST /api/translate", () => {
     });
   });
 
+  // Checks that each IP can translate 3 texts per 24 hours, that the 4th gets 429 translate_limit with a clear message without em dashes, and that another IP still has its own allowance.
+  // Each translation is a paid model call, and the per-IP cap keeps one visitor from using up the budget.
   it("allows 3 translations per IP per 24 hours", async () => {
     mock.method(console, "error", () => {});
     let calls = 0;
@@ -136,6 +146,8 @@ describe("POST /api/translate", () => {
     });
   });
 
+  // Checks that text over 500 characters, empty text or a non-string is rejected with 400 and does not use a slot, while exactly 500 characters is accepted.
+  // The length cap limits cost per call, and invalid requests must not eat a student's small daily allowance.
   it("rejects text over 500 characters without using a translation", async () => {
     mock.method(console, "error", () => {});
     translateTestHooks.create = async () => reply(GOOD);
@@ -151,6 +163,8 @@ describe("POST /api/translate", () => {
     });
   });
 
+  // Checks that text that tries to override instructions or looks like code is rejected, while ordinary text about programs is still translated.
+  // The translate box sends user text to the model, so prompt injection and off-task requests must be blocked without blocking normal sentences.
   it("rejects instructions and code", async () => {
     mock.method(console, "error", () => {});
     translateTestHooks.create = async () => reply(GOOD);
@@ -164,6 +178,8 @@ describe("POST /api/translate", () => {
     });
   });
 
+  // Checks that when the model refuses, the API answers 422 with a plain message and the slot is given back.
+  // A refusal is not the student's fault, so it should not count against their three daily translations.
   it("gives the slot back when Claude declines", async () => {
     mock.method(console, "error", () => {});
     translateTestHooks.create = async () => reply("", "refusal");
@@ -176,6 +192,8 @@ describe("POST /api/translate", () => {
     });
   });
 
+  // Checks that the translate route is mounted on the real app and validates requests there.
+  // The other tests build a small app, so this confirms the route is actually reachable in production.
   it("is mounted on the app", async () => {
     mock.method(console, "error", () => {});
     await withServer(createApp(), async (base) => {

@@ -34,6 +34,8 @@ pub fn proper_name_kind(entry_key: &str, word_class: WordClass) -> Option<Proper
 mod tests {
     use super::*;
 
+    // Checks that capitalized noun and adjective keys are marked as proper names, while verbs, lowercase keys and digits are not.
+    // Proper names are labelled differently on the page, and the Rust result must match the TypeScript one.
     #[test]
     fn capitalized_keys() {
         assert_eq!(proper_name_kind("Roma", WordClass::Noun), Some(ProperNameKind::ProperNoun));

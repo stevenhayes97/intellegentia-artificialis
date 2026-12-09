@@ -12,6 +12,8 @@ const fixture = loadGenerateUiContractFixture();
 const apiResponse = generateUiContractApiResponse(fixture);
 
 describe("generate UI contract fixture", () => {
+  // Checks that the web app reads the golden /api/generate response into a sentence with the right text, languages, difficulty, theme and hints.
+  // The same fixture is tested on the API side, so a change on either side that breaks loading a sentence is caught.
   it("readGenerateApiResponse accepts the golden /api/generate body", () => {
     const sentences = readGenerateApiResponse(apiResponse, fixture.request.theme ?? "");
     assert.equal(sentences.length, 1);
@@ -25,6 +27,8 @@ describe("generate UI contract fixture", () => {
     assert.deepEqual(sentence.hints, fixture.magisterSuccess.sentences[0].hints);
   });
 
+  // Checks that generateSentences completes the async job flow (202, then polling until done) with the golden response and returns the sentence.
+  // This is the path the browser takes, so the request, polling and parsing must work together.
   it("generateSentences accepts the golden body over fetch", async () => {
     const jobId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
     globalThis.fetch = (async (url: string, init?: RequestInit) => {

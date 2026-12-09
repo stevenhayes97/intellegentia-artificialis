@@ -24,6 +24,8 @@ describe("dictionary word API", () => {
     await once(server, "close");
   });
 
+  // Checks that GET /api/words/puella returns everything the word page needs: headword, principal parts with highlight, gloss, declension table, ranked custom definitions, example sentence, Lewis & Short senses and pronunciation.
+  // This is the main word page response, and it ties together every part that a student sees.
   it("returns puella with a first-declension table, custom text, and Lewis & Short", async () => {
     const body = await getWord(base, "puella");
     assert.equal(body.word.key, "puella");
@@ -62,11 +64,15 @@ describe("dictionary word API", () => {
     assert.equal(body.pronunciation.source, "title_orthography");
   });
 
+  // Checks that a key in a different case (Puella) finds the entry when it is unique.
+  // Links and typed URLs may use capitals, and they should still open the word.
   it("accepts a unique case-insensitive key", async () => {
     const body = await getWord(base, "Puella");
     assert.equal(body.word.key, "puella");
   });
 
+  // Checks that adjectives of the a/um and two-ending types return seven-column declension tables with the right principal parts.
+  // The word page must show all genders for adjectives.
   it("returns adjective declension tables for a, um and e patterns", async () => {
     const bellus = await getWord(base, "bellus");
     assert.equal(bellus.word.class, "adjective");
@@ -84,6 +90,8 @@ describe("dictionary word API", () => {
     assert.equal(forte, "forte");
   });
 
+  // Checks that comparative and superlative tables are returned only for degrees the dictionary attests, including irregular ones, and not for omnis, aureus or unus.
+  // Showing degrees that were never used would teach Latin that does not exist.
   it("returns comparative and superlative tables only for degrees the dictionary attests", async () => {
     const nominative = (table: { rows: Array<{ label: string; cells: string[] }> } | null | undefined) =>
       table?.rows.find((row) => row.label === "Nominative")?.cells;
@@ -107,6 +115,8 @@ describe("dictionary word API", () => {
     }
   });
 
+  // Checks that audio returns a fourth-conjugation table with the expected tense columns, mood and voice groups, and forms.
+  // This confirms the column layout the web app relies on, using a full regular verb.
   it("returns a fourth-conjugation table for audio", async () => {
     const body = await getWord(base, "audio");
     assert.equal(body.word.class, "verb");
@@ -134,6 +144,8 @@ describe("dictionary word API", () => {
     assert.equal(body.table?.rows[2]?.cells[0], "audit");
   });
 
+  // Checks that verbs the converter mislabelled as adverbs or participial adjectives (nescio, apto, meditor) get verb tables, with apto's present unmarked and meditor as a deponent.
+  // These are common verbs that had no table until the labels were fixed.
   it("conjugates verbs that were mislabelled as adverbs or participial adjectives", async () => {
     const nescio = await getWord(base, "nescio");
     assert.equal(nescio.word.class, "verb");
@@ -158,6 +170,8 @@ describe("dictionary word API", () => {
     assert.equal(meditor.table?.rows[0]?.cells[3], "meditātus sum");
   });
 
+  // Checks that puer is returned as a second-declension masculine noun that keeps its e, with the right highlight and forms.
+  // Puer is a classic textbook word, and dropping the e would give wrong forms like pri.
   it("returns puer as a second-declension masculine noun that keeps its e", async () => {
     const body = await getWord(base, "puer");
     assert.equal(body.word.class, "noun");
@@ -177,6 +191,8 @@ describe("dictionary word API", () => {
     assert.deepEqual(rows.Vocative, ["puer", "puerī"]);
   });
 
+  // Checks that nouns the converter had filed under other parts of speech (magister, dominus, Roma, rex, vir) are returned as nouns with the right details.
+  // These are among the most common nouns, and wrong labels would hide their tables.
   it("returns nouns the converter had filed under other parts of speech", async () => {
     const magister = await getWord(base, "magister");
     assert.equal(magister.word.class, "noun");
@@ -210,6 +226,8 @@ describe("dictionary word API", () => {
     assert.equal(vir.table?.rows.find((row) => row.label === "Accusative")?.cells[1], "virōs");
   });
 
+  // Checks that adjectives return their endings and declension number (bonus, magnus, acer, felix).
+  // The principal parts and declension are shown at the top of the word page.
   it("returns adjectives with their endings and declension", async () => {
     const bonus = await getWord(base, "bonus");
     assert.equal(bonus.word.class, "adjective");
@@ -229,6 +247,8 @@ describe("dictionary word API", () => {
     assert.equal(felix.word.declension, 3);
   });
 
+  // Checks that balneum returns a second-declension neuter table.
+  // This word once had a broken header, and the table must be built correctly now.
   it("returns a second-declension neuter table for balneum", async () => {
     const body = await getWord(base, "balneum");
     assert.equal(body.word.class, "noun");
@@ -240,6 +260,8 @@ describe("dictionary word API", () => {
     assert.deepEqual(body.table?.rows.find((row) => row.label === "Genitive")?.cells, ["balneī", "balneōrum"]);
   });
 
+  // Checks that sagittarius returns a second-declension masculine table.
+  // This -ius noun once failed to get a table.
   it("returns sagittarius as a second-declension masculine noun", async () => {
     const body = await getWord(base, "sagittarius");
     assert.equal(body.word.class, "noun");
@@ -252,6 +274,8 @@ describe("dictionary word API", () => {
     ]);
   });
 
+  // Checks that substantives Lewis & Short files under adjective headers (nuntius, philosophus, accola) are returned as nouns.
+  // Learners know these words as nouns, and an adjective table would be confusing.
   it("returns substantives Lewis & Short files under adjective headers as nouns", () => {
     // nuntĭus, a, um / accŏla, ae: the learner gloss is the noun (messenger, neighbour).
     for (const [key, nominative, declension] of [
@@ -266,6 +290,8 @@ describe("dictionary word API", () => {
     }
   });
 
+  // Checks that noun tables are built for entries whose headers used to block them (plaustrum, os, pinus, domus, sacramentum), including both genitive plurals of domus.
+  // Each had a malformed or unusual header, and each is a word students meet.
   it("builds noun tables the converter's header text used to block", () => {
     const genitive = (key: string) =>
       (loadWord(key)!).table?.rows.find((row) => row.label === "Genitive")?.cells;
@@ -277,6 +303,8 @@ describe("dictionary word API", () => {
     assert.deepEqual(genitive("sacramentum"), ["sacrāmentī", "sacrāmentōrum"]);
   });
 
+  // Checks that verbs whose header was cut off or has an alternative present (cibo, carpo, existimo, surgo) get conjugation tables.
+  // These verbs had no table because of damaged headers in the source data.
   it("builds conjugation tables for verbs whose header was cut or has an alternate present", () => {
     // cibo: "cĭbo, no" + sense 1 "Perf., ātum, 1"; carpo: "3cf."; existimo: "ex-istĭmo or existŭmo".
     for (const [key, perfect] of [
@@ -292,6 +320,8 @@ describe("dictionary word API", () => {
     assert.ok(loadWord("cibo")?.lewisShort[0]?.text.startsWith("cibus, to give food"));
   });
 
+  // Checks that hyphenated participles and -ur adjectives (praeditus, nonnullus, satur) are declined as adjectives.
+  // Their headers used to stop the parser.
   it("declines hyphenated participles and -ur adjectives", () => {
     for (const [key, nominative] of [
       ["praeditus", "praeditus"],
@@ -304,6 +334,8 @@ describe("dictionary word API", () => {
     }
   });
 
+  // Checks that the third-declension neuters corpus and iter return tables, with itineris for iter, and have custom definitions.
+  // Iter has an irregular stem in the oblique cases.
   it("returns a third-declension neuter table for corpus and iter", async () => {
     for (const key of ["corpus", "iter"] as const) {
       const body = await getWord(base, key);
@@ -317,6 +349,8 @@ describe("dictionary word API", () => {
     assert.equal(iter.table?.rows.find((row) => row.label === "Genitive")?.cells[0], "itineris");
   });
 
+  // Checks that the ambiguous key amicus gives 404, while amicus2 returns the noun.
+  // There are two amicus entries, and the API must not guess which one is meant.
   it("treats amicus as missing and amicus2 as the noun", async () => {
     const missing = await fetch(`${base}/api/words/amicus`);
     assert.equal(missing.status, 404);
@@ -332,6 +366,8 @@ describe("dictionary word API", () => {
     assert.equal(body.table?.rows[0]?.cells[0], "amīcus");
   });
 
+  // Checks that a one-letter prefix returns exactly the suggestion limit, in alphabetical order, matching the headword or gloss.
+  // The type-ahead must be quick and predictable, with a fixed number of suggestions.
   it("returns the first 25 alphabetical matches for a prefix", async () => {
     const body = await getSuggestions(base, "a");
     assert.equal(body.query, "a");
@@ -341,6 +377,8 @@ describe("dictionary word API", () => {
     assert.ok(body.matches.every((match) => match.key.toLowerCase().startsWith("a") || match.gloss?.toLowerCase().startsWith("a")));
   });
 
+  // Checks that a suggestion query with breves is folded and puella comes first, with its headword and gloss.
+  // The exact word a student typed should be at the top.
   it("returns puella first among puella matches", async () => {
     const body = await getSuggestions(base, "Pŭella");
     assert.equal(body.query, "puella");
@@ -350,6 +388,8 @@ describe("dictionary word API", () => {
     assert.ok(body.matches.length <= SUGGESTION_LIMIT);
   });
 
+  // Checks that the amicus homonyms come back in order (amicus1, amicus2).
+  // Students should see both entries in a stable order.
   it("returns amicus homonyms in alphabetical order", async () => {
     const body = await getSuggestions(base, "amicus");
     assert.deepEqual(
@@ -358,6 +398,8 @@ describe("dictionary word API", () => {
     );
   });
 
+  // Checks that suggestions include English gloss matches when no headword starts with the query, still in alphabetical order.
+  // Students often type the English word into the box.
   it("matches an English gloss when no headword starts with the query", async () => {
     const body = await getSuggestions(base, "girl");
     const puella = body.matches.find((match) => match.key === "puella");
@@ -367,6 +409,8 @@ describe("dictionary word API", () => {
     assert.deepEqual(keys, [...keys].sort(compareKeys));
   });
 
+  // Checks that a blank query returns no matches, including GET /api/words with no query.
+  // An empty box should show nothing rather than an error or the whole dictionary.
   it("returns no matches for a blank query", async () => {
     const missing = await getSuggestions(base, "");
     assert.deepEqual(missing.matches, []);
@@ -375,6 +419,8 @@ describe("dictionary word API", () => {
     assert.deepEqual(await blank.json(), { ok: true, query: "", matches: [] });
   });
 
+  // Checks that the search finds puella from the inflected forms puellis and puellarum, with at most 10 results.
+  // Students search for the words they see in sentences, which are usually inflected.
   it("resolves an inflected noun to its headword", async () => {
     const body = await getSearch(base, "puellis");
     const puella = body.matches.find((match) => match.key === "puella");
@@ -387,6 +433,8 @@ describe("dictionary word API", () => {
     assert.ok(plural.matches.some((match) => match.key === "puella"));
   });
 
+  // Checks that oblique forms of -er and -ir nouns are found with and without the e (magistros, agri, pueros, viros).
+  // These nouns drop or keep the e, and the search must handle both.
   it("resolves oblique forms of -er and -ir nouns, with and without the e", async () => {
     for (const [form, key] of [
       ["magistros", "magister"],
@@ -399,6 +447,8 @@ describe("dictionary word API", () => {
     }
   });
 
+  // Checks that the inflected verb vident finds video first, ahead of English definitions that contain the letters, and that videbat and amat also find their verbs.
+  // Verbs are inflected the most, and form matches must come before accidental text matches.
   it("resolves an inflected verb to its headword", async () => {
     const body = await getSearch(base, "vident");
     const video = body.matches.find((match) => match.key === "video");
@@ -415,12 +465,16 @@ describe("dictionary word API", () => {
     assert.ok(present.matches.some((match) => match.key === "amo"));
   });
 
+  // Checks that searching a headword returns that headword first.
+  // An exact match is what the student is looking for.
   it("returns the headword itself from the results search", async () => {
     const body = await getSearch(base, "puella");
     assert.equal(body.query, "puella");
     assert.equal(body.matches[0]?.key, "puella");
   });
 
+  // Checks that mode latin skips English gloss matches, while the default mode includes them.
+  // Students who pick Latin search should only get Latin matches.
   it("honors mode=latin by skipping English gloss hits", async () => {
     const body = await getSearch(base, "girl", undefined, "latin");
     assert.equal(body.matches.length, 0);
@@ -428,11 +482,15 @@ describe("dictionary word API", () => {
     assert.ok(both.matches.some((match) => match.key === "puella"));
   });
 
+  // Checks that mode english finds puella for girl.
+  // This is the main English-to-Latin search path.
   it("honors mode=english for English-only search", async () => {
     const body = await getSearch(base, "girl", undefined, "english");
     assert.ok(body.matches.some((match) => match.key === "puella"));
   });
 
+  // Checks that English results are ordered by gloss quality, so puella comes before adulescentula.
+  // The common word should come first, not whichever contains the letters.
   it("orders English definition matches by gloss quality, not raw substring", async () => {
     const body = await getSearch(base, "girl");
     const keys = body.matches.map((match) => match.key);
@@ -442,12 +500,16 @@ describe("dictionary word API", () => {
     assert.ok(puella < adulescentula);
   });
 
+  // Checks that English words are found anywhere in a lower-ranked definition, ignoring case.
+  // Phrases like seize the day are only in later definitions of carpo, and students should still find it.
   it("matches English anywhere in a lower-ranked definition, ignoring case", async () => {
     const body = await getSearch(base, "Seize The Day");
     assert.ok(body.matches.some((match) => match.key === "carpo"));
     assert.deepEqual(body.matches, (await getSearch(base, "seize the day")).matches);
   });
 
+  // Checks that a multi-word English query keeps its spaces and matches the phrase.
+  // Searching each word separately would give unrelated results.
   it("keeps spaces in a multi-word English query", async () => {
     const body = await getSearch(base, "young girl");
     assert.deepEqual(
@@ -456,6 +518,8 @@ describe("dictionary word API", () => {
     );
   });
 
+  // Checks that Latin form matches come before English definition matches.
+  // A Latin word typed by the student should find that word first, not words that mention it in English.
   it("lists Latin form hits before English definition hits", async () => {
     const body = await getSearch(base, "puella");
     const keys = body.matches.map((match) => match.key);
@@ -464,6 +528,8 @@ describe("dictionary word API", () => {
     assert.ok(keys.includes("bellus"));
   });
 
+  // Checks that search matches carry the gloss and declension or conjugation number.
+  // The result list shows these so students can pick the right entry.
   it("includes gloss and paradigm numbers on search matches", async () => {
     const body = await getSearch(base, "puella");
     const puella = body.matches.find((match) => match.key === "puella");
@@ -479,6 +545,8 @@ describe("dictionary word API", () => {
     assert.equal(first.declension, null);
   });
 
+  // Checks that a search match shows consecutive headline glosses joined by commas (command, empire).
+  // Short glosses give a quick sense of the word in the list.
   it("comma-joins consecutive headline glosses on search matches", async () => {
     const body = await getSearch(base, "imperium");
     const imperium = body.matches.find((match) => match.key === "imperium");
@@ -486,6 +554,8 @@ describe("dictionary word API", () => {
     assert.equal(imperium.gloss, "command, empire");
   });
 
+  // Checks that the headword of an inflected form is first in the suggestion list for many forms, including irregular ones (fuit, cepit).
+  // Students expect the lemma of the form they typed at the top.
   it("puts the headword of an inflected form first in the recommendation list", async () => {
     for (const [form, key] of [
       ["puellis", "puella"],
@@ -502,6 +572,8 @@ describe("dictionary word API", () => {
     }
   });
 
+  // Checks that imperatives find their verb, including short and irregular ones (dic, duc, fac, fer, este, noli) and deponents, and that the headword ama still comes before amo.
+  // Imperatives often look unlike the lemma, and students meet them in commands and dialogue.
   it("finds a verb from its imperative", async () => {
     // Over HTTP once (the rate limit caps requests per test run), then through the search functions.
     assert.equal((await getSuggestions(base, "vide")).matches[0]?.key, "video");
@@ -528,6 +600,8 @@ describe("dictionary word API", () => {
     assert.deepEqual(ama.matches.slice(0, 2).map((match) => match.key), ["ama", "amo"]);
   });
 
+  // Checks that a table form (rege as the ablative of rex) ranks ahead of another word's imperative with the same spelling, while the imperative is still listed.
+  // The noun form is the more common reading, but the verb should still be available.
   it("ranks a grid form ahead of another word's imperative spelled the same", async () => {
     // rege is the ablative of rex and the imperative of rego; lege of lex and of lego.
     for (const [form, first, imperative] of [
@@ -540,6 +614,8 @@ describe("dictionary word API", () => {
     }
   });
 
+  // Checks that a submitted search finds perfect stems and third-declension oblique forms (rexit, militem, portu, maior, huius).
+  // These forms differ a lot from their lemmas and are common in texts.
   it("finds perfect stems and third-declension oblique forms on a submitted search", async () => {
     for (const [form, key] of [
       ["rexit", "rego"],
@@ -553,6 +629,8 @@ describe("dictionary word API", () => {
     }
   });
 
+  // Checks that an unknown key gives 404 not_found with a plain message.
+  // The web app shows this message when a word does not exist.
   it("404s an unknown key", async () => {
     const response = await fetch(`${base}/api/words/not-a-word-zz`);
     assert.equal(response.status, 404);
@@ -561,6 +639,8 @@ describe("dictionary word API", () => {
     assert.equal(body.error.message, "No entry for that word.");
   });
 
+  // Checks that macrons, breves and ligatures in a query are folded so the word is still found.
+  // Text pasted from textbooks or PDFs often has these marks.
   it("finds entries when the query uses macrons or breves", async () => {
     const suggest = await getSuggestions(base, "pūella");
     assert.equal(suggest.query, "puella");
@@ -574,6 +654,8 @@ describe("dictionary word API", () => {
     assert.ok(ligature.matches.some((match) => match.key.startsWith("fides")));
   });
 
+  // Checks that eius and ejus find the same entry, which is displayed as eius in classical spelling, in word, suggestion and search responses.
+  // Students must find the word whichever spelling they type.
   it("displays J as I and resolves eius or ejus to the same entry", async () => {
     const byJ = await getWord(base, "ejus");
     assert.equal(byJ.word.key, "ejus");
@@ -598,6 +680,8 @@ describe("dictionary word API", () => {
     assert.equal(searchI.query, "eius");
   });
 
+  // Checks that /api/lookup returns curated glosses for an inflected form.
+  // This is the endpoint used when a student clicks a word in a sentence.
   it("lookup returns curated glosses for a matching form", async () => {
     const response = await fetch(`${base}/api/lookup?q=puellam`);
     assert.equal(response.status, 200);
@@ -611,6 +695,8 @@ describe("dictionary word API", () => {
     assert.ok(body.word.definitions.length > 0);
   });
 
+  // Checks that /api/lookup in English mode returns puella for girl.
+  // Students also click English words in a sentence pair to see the Latin.
   it("lookup in english mode returns puella for girl", async () => {
     const response = await fetch(`${base}/api/lookup?q=girl&mode=english`);
     assert.equal(response.status, 200);
@@ -627,6 +713,8 @@ describe("dictionary word API", () => {
     assert.ok(body.matches.some((match) => match.key === "puella"));
   });
 
+  // Checks that /api/lookup in English mode treats the as a stopword.
+  // The UI uses this to explain why a function word has no Latin entry.
   it("lookup in english mode treats the as a stopword", async () => {
     const response = await fetch(`${base}/api/lookup?q=the&mode=english`);
     const body = (await response.json()) as { ok: boolean; stopword: boolean; word: unknown };
@@ -635,6 +723,8 @@ describe("dictionary word API", () => {
     assert.equal(body.word, null);
   });
 
+  // Checks that /api/lookup returns null for a word with no match.
+  // The UI needs an empty result to show nothing was found.
   it("lookup returns null when there is no curated match", async () => {
     const response = await fetch(`${base}/api/lookup?q=zznotaword`);
     assert.equal(response.status, 200);
@@ -643,6 +733,8 @@ describe("dictionary word API", () => {
     assert.equal(body.word, null);
   });
 
+  // Checks that castrum, ager and balneum show what they mean in the plural, with an example that marks the plural form and a note.
+  // These words change meaning in the plural (castra is a camp), which learners often miss.
   it("shows what castrum, ager, and balneum mean in the plural", async () => {
     const castrum = await getWord(base, "castrum");
     assert.equal(castrum.plural?.singular, "a fort, any fortified place");
@@ -661,6 +753,8 @@ describe("dictionary word API", () => {
     assert.match(balneum.plural?.forms[0]?.meaning ?? "", /public baths/);
   });
 
+  // Checks that locus lists both plurals (loca, loci) and that ordinary words have no plural section.
+  // Locus has two plurals with different meanings, and normal words should not show an empty section.
   it("lists both plurals of locus and none for ordinary nouns", async () => {
     const locus = await getWord(base, "locus");
     assert.deepEqual(locus.plural?.forms.map((form) => form.plural), ["loca", "loci"]);
@@ -668,6 +762,8 @@ describe("dictionary word API", () => {
     assert.equal((await getWord(base, "amo")).plural, null);
   });
 
+  // Checks that plural examples follow the chosen letterform (coniecerunt or conjecerunt).
+  // Examples must match the spelling setting used on the rest of the page.
   it("formats plural examples in the chosen letterform", async () => {
     const classical = await getWord(base, "vinculum");
     assert.equal(classical.plural?.forms[0]?.example?.latin, "Captivum in vincula coniecerunt.");
@@ -675,6 +771,8 @@ describe("dictionary word API", () => {
     assert.equal(lewis.plural?.forms[0]?.example?.latin, "Captivum in vincula conjecerunt.");
   });
 
+  // Checks that letterform j keeps the J spelling in headwords and suggestions.
+  // Students who prefer J spelling should see it everywhere.
   it("letterform=j keeps Lewis & Short J in displayed Latin", async () => {
     const classical = await getWord(base, "ejus");
     assert.equal(classical.word.headword, "eius");

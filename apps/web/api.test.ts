@@ -109,6 +109,8 @@ const gradeBody = {
 };
 
 describe("generate and grade errors", () => {
+  // Checks that when generate hits the per-IP rate limit (a 429 HTML page), the student sees the cap message with the wait in Roman numerals.
+  // The rate limiter answers with HTML, not JSON, and the student needs a clear reason and wait time instead of a parse error.
   it("shows the cap message when generate is throttled", async () => {
     stubFetch(rateLimitResponse);
     await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
@@ -118,6 +120,8 @@ describe("generate and grade errors", () => {
     });
   });
 
+  // Checks that a throttled grade request shows the same cap message.
+  // Grading has its own limit and must explain it the same way.
   it("shows the cap message when grade is throttled", async () => {
     stubFetch(rateLimitResponse);
     await assert.rejects(
@@ -136,6 +140,8 @@ describe("generate and grade errors", () => {
     );
   });
 
+  // Checks that a tutor_busy error is shown as the shared hourly limit message.
+  // Students should know the limit is shared by everyone, not caused by something they did.
   it("explains the shared hourly ceiling when the API reports tutor_busy", async () => {
     stubFetch(() =>
       Response.json(
@@ -150,6 +156,8 @@ describe("generate and grade errors", () => {
     });
   });
 
+  // Checks that a tutor_daily_limit error is shown as the shared daily limit message.
+  // The daily cap needs its own wording so students know to come back tomorrow.
   it("explains the shared daily ceiling when the API reports tutor_daily_limit", async () => {
     stubFetch(() =>
       Response.json(
@@ -164,6 +172,8 @@ describe("generate and grade errors", () => {
     });
   });
 
+  // Checks that a report_limit error from the report endpoint comes back as rate_limited with the report limit message.
+  // The report form shows this result inline rather than throwing an error.
   it("explains the shared report ceiling when the API reports report_limit", async () => {
     stubFetch(() =>
       Response.json(
@@ -191,6 +201,8 @@ describe("generate and grade errors", () => {
     assert.deepEqual(result, { ok: false, code: "rate_limited", message: REPORT_LIMIT_MESSAGE });
   });
 
+  // Checks that a 429 response is treated as a limit even if its body looks like a valid sentence.
+  // A throttled response must never be shown to the student as a new exercise.
   it("does not treat a throttled generate body as a sentence", async () => {
     stubFetch(() => Response.json(sentenceBody, { status: 429, headers: { "retry-after": "60" } }));
     await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner" }), (err: unknown) => {
@@ -200,6 +212,8 @@ describe("generate and grade errors", () => {
     });
   });
 
+  // Checks that a normal generate error keeps the API's message.
+  // Validation messages tell the student what to fix in the form.
   it("keeps a normal generate error as an error", async () => {
     stubFetch(() =>
       Response.json(
@@ -214,6 +228,8 @@ describe("generate and grade errors", () => {
     });
   });
 
+  // Checks that a normal grade error keeps the API's message.
+  // Grade validation messages must reach the student as written.
   it("keeps a normal grade error as an error", async () => {
     stubFetch(() =>
       Response.json(
@@ -237,6 +253,8 @@ describe("generate and grade errors", () => {
     );
   });
 
+  // Checks that the word of the day is read from the API, with a null key when none is sent.
+  // Older API versions did not send a key, and the card must still show the noun.
   it("returns the dictionary noun for the day", async () => {
     stubFetch(() =>
       Response.json({
@@ -255,6 +273,8 @@ describe("generate and grade errors", () => {
     assert.equal(noun.key, null);
   });
 
+  // Checks that the word of the day keeps the entry key when the API sends it.
+  // The card uses the key to link to the full dictionary entry.
   it("keeps the dictionary entry key for linking to the full definition", async () => {
     stubFetch(() =>
       Response.json({
@@ -270,6 +290,8 @@ describe("generate and grade errors", () => {
     assert.equal(noun.key, "puella");
   });
 
+  // Checks that a lowercase declension label (ii) is shown as II.
+  // The card shows declensions in uppercase Roman numerals, whatever case the API sends.
   it("normalizes a lowercase declension label from the API", async () => {
     stubFetch(() =>
       Response.json({
@@ -284,6 +306,8 @@ describe("generate and grade errors", () => {
     assert.equal(noun.declension, "II");
   });
 
+  // Checks that a successful async generate returns the sentence.
+  // This is the normal path that loads a new exercise.
   it("returns a sentence when generate succeeds", async () => {
     stubTutorGenerateSuccess();
     const sentences = await generateSentences({ direction: "en-la", difficulty: "beginner" });
@@ -291,6 +315,8 @@ describe("generate and grade errors", () => {
     assert.equal(sentences[0]?.referenceTranslation, "Agricola ambulat.");
   });
 
+  // Checks that the practice menu fields are trimmed, split into lists and sent to the API, and that several returned sentences are merged into one passage, skipping a broken one.
+  // The menu is how students shape their practice, and the passage must hold together on screen.
   it("sends the menu fields and merges multi-sentence responses into one passage", async () => {
     let body: unknown;
     const doneBody = {
@@ -350,11 +376,15 @@ describe("generate and grade errors", () => {
     assert.equal(sentences[0]?.referenceTranslation, "Agricola ambulat. Nauta navigat.");
   });
 
+  // Checks that a blank theme is left off the generate request.
+  // An empty theme sent to the API would be treated as a real choice and override the ladder.
   it("leaves a blank theme off the request", () => {
     const body = generateBody({ direction: "en-la", difficulty: "beginner", theme: "   " });
     assert.deepEqual(body, { direction: "en-la", difficulty: "beginner", count: 3 });
   });
 
+  // Checks that asking for more than five sentences is rejected before any request, with the limit shown in Roman numerals.
+  // The API would reject it anyway, and catching it early saves a round trip.
   it("rejects too many sentences before calling the tutor", async () => {
     globalThis.fetch = (() => {
       throw new Error("fetch should not run");
@@ -366,6 +396,8 @@ describe("generate and grade errors", () => {
     });
   });
 
+  // Checks that a successful async grade returns the score and verdict.
+  // This is the normal path that shows a grade.
   it("returns a grade when grade succeeds", async () => {
     stubTutorGradeSuccess();
     const grade = await gradeTranslation({
@@ -379,6 +411,8 @@ describe("generate and grade errors", () => {
     assert.equal(grade.verdict, "mostly_correct");
   });
 
+  // Checks that the chosen grading style is sent and that the web app defaults to loose.
+  // The web app is lenient by default for students, while the API itself defaults to literal for other clients.
   it("sends the chosen grading style and defaults to loose", async () => {
     let body: unknown;
     globalThis.fetch = (async (url: string, init?: RequestInit) => {
@@ -416,6 +450,8 @@ describe("generate and grade errors", () => {
     assert.equal((body as { grading: string }).grading, "loose");
   });
 
+  // Checks that aborting a grade stops polling and rejects with TutorRequestCancelled.
+  // Leaving the page or starting over must not keep polling in the background or show a stale grade.
   it("stops polling and rejects with TutorRequestCancelled when grading is aborted", async () => {
     let polls = 0;
     stubFetch((url, init) => {
@@ -454,6 +490,8 @@ describe("generate and grade errors", () => {
     assert.ok(polls <= pollsAtCancel + 1);
   });
 
+  // Checks that a grade with an already aborted signal never calls the API.
+  // There is no point sending a request the student has already cancelled.
   it("does not call the tutor when the grade signal is already aborted", async () => {
     globalThis.fetch = (() => {
       throw new Error("fetch should not run");
@@ -475,6 +513,8 @@ describe("generate and grade errors", () => {
     );
   });
 
+  // Checks that an unknown grading style is rejected before any request.
+  // Only literal and loose are supported, and the API would refuse anything else.
   it("rejects an unknown grading style before calling the tutor", async () => {
     globalThis.fetch = (() => {
       throw new Error("fetch should not run");
@@ -496,6 +536,8 @@ describe("generate and grade errors", () => {
     );
   });
 
+  // Checks that generate and grade both send the X-Tutor-Async header.
+  // Mobile connections drop long requests, so the web app always uses the polling flow.
   it("requests async generate and grade from the tutor", async () => {
     const asyncHeaders: Record<string, string | undefined> = {};
     stubFetch((url, init) => {
@@ -524,6 +566,8 @@ describe("generate and grade errors", () => {
     assert.deepEqual(asyncHeaders, { "/api/generate": "1", "/api/grade": "1" });
   });
 
+  // Checks that a non-JSON server error that is not a rate limit shows a generic temporarily unavailable message.
+  // Raw server error pages mean nothing to students.
   it("still reports a non-JSON failure that is not a cap", async () => {
     stubFetch((url, init) => {
       if (url.includes("/api/generate") && init?.method === "POST") {
@@ -538,6 +582,8 @@ describe("generate and grade errors", () => {
     });
   });
 
+  // Checks that a network failure before any response shows Could not reach the tutor, without hosting or debugging hints.
+  // Students cannot fix server settings, and those details would only confuse them.
   it("shows a generic message when fetch fails before a response", async () => {
     globalThis.window = {
       API_URL: "",
@@ -554,6 +600,8 @@ describe("generate and grade errors", () => {
     });
   });
 
+  // Checks that tutor_failed errors are shown as a generic message instead of internal details.
+  // Messages like agent timeouts are for the logs, not for students.
   it("hides tutor_failed details from the UI", async () => {
     stubFetch((url, init) => {
       if (url.includes("/api/generate") && init?.method === "POST") {
@@ -576,6 +624,8 @@ describe("generate and grade errors", () => {
 });
 
 describe("readGovernment", () => {
+  // Checks that case government data is read with unknown cases and usage labels dropped, unmarked example segments filled in, and examples without Latin removed.
+  // The word page must render safely even if the API sends something unexpected.
   it("reads curated case patterns and drops unknown cases and usages", () => {
     const government = readGovernment({
       source: "curated",
@@ -631,6 +681,8 @@ describe("readGovernment", () => {
     });
   });
 
+  // Checks that missing, empty or unknown-source government data gives null.
+  // The section should be hidden rather than shown empty.
   it("returns null for missing or empty government", () => {
     assert.equal(readGovernment(null), null);
     assert.equal(readGovernment({ source: "curated", patterns: [] }), null);
@@ -639,6 +691,8 @@ describe("readGovernment", () => {
 });
 
 describe("readTable", () => {
+  // Checks that conjugation tables are read with their groups, imperative, non-finite forms and note, and that broken groups, rows and forms are dropped.
+  // A partly broken table must not break the whole word page.
   it("reads conjugation groups, non-finite forms, and the note", () => {
     const table = readTable({
       kind: "conjugation",
@@ -671,6 +725,8 @@ describe("readTable", () => {
     assert.equal(table?.note, "Passive note.");
   });
 
+  // Checks that groups that do not cover all the columns are dropped, and that older tables without the new fields get safe defaults.
+  // Misaligned group headers would label columns wrongly, and cached older responses must still render.
   it("drops groups that do not cover the columns and defaults older tables", () => {
     const table = readTable({
       kind: "conjugation",
@@ -686,6 +742,8 @@ describe("readTable", () => {
 });
 
 describe("translateToLatin", () => {
+  // Checks that translate sends the trimmed text to /api/translate and returns the Latin, notes and translations left.
+  // This is the normal translate path, including the remaining count the UI shows.
   it("posts the trimmed text and reads the Latin and the translations left", async () => {
     let sent: unknown;
     stubFetch((url, init) => {
@@ -698,6 +756,8 @@ describe("translateToLatin", () => {
     assert.deepEqual(result, { latin: "Puella ambulat.", notes: "", limit: 3, remaining: 2 });
   });
 
+  // Checks that empty text or text over 500 characters is refused without calling the API.
+  // It avoids a wasted request, and the student sees the limit right away.
   it("refuses empty text and text over 500 characters without calling the API", async () => {
     stubFetch(() => {
       throw new Error("should not fetch");
@@ -706,12 +766,16 @@ describe("translateToLatin", () => {
     await assert.rejects(translateToLatin("a".repeat(501)), /at most 500 characters/);
   });
 
+  // Checks that the API's per-IP translate limit message is shown as sent.
+  // The API's message includes how long to wait, which the student needs.
   it("shows the API's daily limit message", async () => {
     const message = "You can translate 3 texts every 24 hours. Try again in about 5 hours.";
     stubFetch(() => Response.json({ ok: false, error: { code: "translate_limit", message } }, { status: 429 }));
     await assert.rejects(translateToLatin("Hello"), (err: Error) => err.message === message);
   });
 
+  // Checks that the shared daily limit is explained as a limit for everyone.
+  // Students should know the translator is paused for all users, not just them.
   it("explains the shared daily ceiling for the translator", async () => {
     stubFetch(() =>
       Response.json({ ok: false, error: { code: "tutor_daily_limit", message: "x" } }, { status: 429 }),
@@ -719,6 +783,8 @@ describe("translateToLatin", () => {
     await assert.rejects(translateToLatin("Hello"), /daily limit for everyone/);
   });
 
+  // Checks that server error details are replaced by a generic temporarily unavailable message.
+  // Internal errors such as Claude API failures must not be shown to students.
   it("hides server error details behind a generic message", async () => {
     stubFetch(() =>
       Response.json({ ok: false, error: { code: "tutor_failed", message: "Claude API error: boom" } }, { status: 503 }),
@@ -728,6 +794,8 @@ describe("translateToLatin", () => {
 });
 
 describe("readPluralSenses", () => {
+  // Checks that plural senses are read with their marked examples, invalid forms dropped, and a blank note turned into null.
+  // The plural section must render cleanly even with partial data.
   it("reads plural forms with marked examples", () => {
     const plural = readPluralSenses({
       singular: "a fort, any fortified place",
@@ -755,6 +823,8 @@ describe("readPluralSenses", () => {
     assert.equal(plural?.note, null);
   });
 
+  // Checks that missing or empty plural senses give null.
+  // The section should be hidden for words with no special plural.
   it("returns null for missing or empty plural senses", () => {
     assert.equal(readPluralSenses(null), null);
     assert.equal(readPluralSenses({ singular: "x", forms: [] }), null);

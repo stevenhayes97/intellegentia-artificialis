@@ -100,6 +100,8 @@ pub fn display_headword(key: &str, orthography: Option<&str>, letterform: Letter
 mod tests {
     use super::*;
 
+    // Checks that Latin folding removes breves and macrons, expands ligatures, turns j into i, and drops soft hyphens.
+    // Every comparison between student text and dictionary keys depends on this folding.
     #[test]
     fn folds_marks_ligatures_and_j() {
         assert_eq!(fold_latin("Ăb-ŏlēsco"), "ab-olesco");
@@ -108,6 +110,8 @@ mod tests {
         assert_eq!(fold_latin("pu\u{00AD}er"), "puer");
     }
 
+    // Checks that lemmas are taken from keys (homograph digits and hyphens removed), that search text is cleaned, and that every i/j spelling variant of a key is generated.
+    // The database stores J spellings, so lookups must try every variant to find the entry.
     #[test]
     fn keys_and_variants() {
         assert_eq!(lemma_from_key("amicus2"), "amicus");

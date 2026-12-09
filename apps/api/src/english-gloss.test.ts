@@ -12,12 +12,16 @@ import {
 } from "./dictionary/english-gloss.ts";
 
 describe("englishQueryVariants", () => {
+  // Checks that common English endings are removed from a query (walks to walk, picks to pick, gardens to garden).
+  // Students type English words in inflected forms, and the definitions use base forms.
   it("stems common learner inflections", () => {
     assert.ok(englishQueryVariants("walks").includes("walk"));
     assert.ok(englishQueryVariants("picks").includes("pick"));
     assert.ok(englishQueryVariants("gardens").includes("garden"));
   });
 
+  // Checks that a doubled final consonant loses one letter (running to run, stopped to stop), while singing and walked do not lose a real letter.
+  // Stripping letters too eagerly would turn singing into sin, which would find the wrong Latin words.
   it("drops a letter only from a doubled final consonant", () => {
     assert.ok(englishQueryVariants("running").includes("run"));
     assert.ok(englishQueryVariants("stopped").includes("stop"));
@@ -29,6 +33,8 @@ describe("englishQueryVariants", () => {
 });
 
 describe("isEnglishStopword", () => {
+  // Checks that function words like the and in are stopwords while girl is not.
+  // Function words match thousands of definitions and would bury the useful results.
   it("flags function words", () => {
     assert.equal(isEnglishStopword("the"), true);
     assert.equal(isEnglishStopword("in"), true);
@@ -37,6 +43,8 @@ describe("isEnglishStopword", () => {
 });
 
 describe("scoreEnglishDefinition", () => {
+  // Checks that an exact rank-1 gloss scores in the exact tier, ahead of a word buried in a lower-ranked definition.
+  // A word whose main meaning is walk must come before one that only mentions walking in passing.
   it("prefers exact rank-1 gloss over a lower-ranked mention", () => {
     const exact = scoreEnglishDefinition("walk", ["walk"], 1, "walk");
     const lower = scoreEnglishDefinition("walk", ["walk"], 3, "the worst rogue that walks on two legs");
@@ -46,12 +54,16 @@ describe("scoreEnglishDefinition", () => {
     assert.ok(lower.tier > exact.tier);
   });
 
+  // Checks that a definition that starts with the query before a comma scores in the leading tier.
+  // The first sense in a definition is the main one, so it should rank just after an exact match.
   it("treats a leading sense before a comma as tier leading", () => {
     const score = scoreEnglishDefinition("walk", ["walk"], 1, "walk, to travel");
     assert.ok(score);
     assert.equal(score.tier, GLOSS_TIER_LEADING);
   });
 
+  // Checks that a match inside another word is only scored in the substring tier when no whole-word match exists.
+  // Substring matches are a last resort and must not outrank real word matches.
   it("falls back to substring only when no boundary match exists", () => {
     const score = scoreEnglishDefinition("zzz", ["zzz"], 2, "something zzzish");
     assert.ok(score);
@@ -60,12 +72,16 @@ describe("scoreEnglishDefinition", () => {
 });
 
 describe("searchEnglishGlosses", () => {
+  // Checks that a stopword search reports stopword true with no matches.
+  // The UI uses this flag to explain why a word like the gives no results.
   it("returns stopword results without matches", () => {
     const result = searchEnglishGlosses("the");
     assert.equal(result.stopword, true);
     assert.deepEqual(result.matches, []);
   });
 
+  // Checks that puella ranks ahead of the long diminutive adulescentula for girl.
+  // Students want the common word first, not a rare form that also means girl.
   it("orders girl ahead of long diminutives", () => {
     const keys = searchEnglishGlosses("girl").matches.map((match) => match.key);
     const puella = keys.indexOf("puella");
@@ -75,18 +91,24 @@ describe("searchEnglishGlosses", () => {
     assert.ok(puella < adulescentula);
   });
 
+  // Checks that noun matches carry their gender (puella is F).
+  // Learners need the gender to use a noun correctly, and the result list shows it.
   it("includes gender on noun matches", () => {
     const puella = searchEnglishGlosses("girl").matches.find((match) => match.key === "puella");
     assert.ok(puella);
     assert.equal(puella.gender, "F");
   });
 
+  // Checks that searching walks finds both ambulo and gradior.
+  // This confirms stemming works end to end in the search, not just in the variant list.
   it("finds walk verbs from walks", () => {
     const keys = searchEnglishGlosses("walks").matches.map((match) => match.key);
     assert.ok(keys.includes("ambulo"));
     assert.ok(keys.includes("gradior"));
   });
 
+  // Checks that when a Latin sentence is given as context, the lemma that appears in it (puella) ranks first.
+  // When a student looks up a word from a sentence, the Latin word actually used there is the best answer.
   it("boosts lemmas present in Latin context", () => {
     const plain = searchEnglishGlosses("girl").matches.map((match) => match.key);
     const withContext = searchEnglishGlosses("girl", {
@@ -96,6 +118,8 @@ describe("searchEnglishGlosses", () => {
     assert.ok(plain.indexOf("puella") >= 0);
   });
 
+  // Checks that eat finds edo and vescor, ranks edo ahead of the compound ambedo, and reports the exact tier as the best.
+  // Compounds and words that merely contain eat must not crowd out the basic verbs.
   it("finds eat verbs ahead of substring noise", () => {
     const keys = searchEnglishGlosses("eat").matches.map((match) => match.key);
     assert.ok(keys.includes("edo1"));
@@ -105,6 +129,8 @@ describe("searchEnglishGlosses", () => {
   });
 });
 describe("preposition filter on function words labelled adv.prep.", () => {
+  // Checks that above and over find supra and super when the search is filtered to prepositions.
+  // These words are labelled adv.prep. in the dictionary and would vanish from a preposition filter if only the first label counted.
   it("finds supra and super for above/over when filtering to prepositions", () => {
     for (const query of ["above", "over"]) {
       const keys = searchEnglishGlosses(query, { partsOfSpeech: new Set(["preposition"]) }).matches.map((m) => m.key);

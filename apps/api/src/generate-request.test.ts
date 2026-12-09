@@ -10,6 +10,8 @@ import { PASSAGE_GENERATE_CONTEXT } from "./passage.ts";
 import { generatePrompt, readGeneratedSentences } from "./magister.ts";
 
 describe("parseGenerateBody", () => {
+  // Checks that a generate request defaults to beginner and 3 sentences, and that blank theme, vocabulary, notes and empty part-of-speech entries are dropped.
+  // Blank fields from the web form must not be sent to the model as if the student had set them, because custom fields override the ladder.
   it("defaults count and difficulty and drops blank optional text", () => {
     const parsed = parseGenerateBody({
       direction: "en-la",
@@ -28,6 +30,8 @@ describe("parseGenerateBody", () => {
     });
   });
 
+  // Checks that elementary is accepted as a difficulty.
+  // Elementary is a ladder level between beginner and intermediate, and the parser must not reject it.
   it("accepts elementary difficulty", () => {
     const parsed = parseGenerateBody({ direction: "en-la", difficulty: "elementary" });
     assert.equal(parsed.ok, true);
@@ -35,6 +39,8 @@ describe("parseGenerateBody", () => {
     assert.equal(parsed.value.difficulty, "elementary");
   });
 
+  // Checks that a full request keeps every field, with the theme trimmed.
+  // All the menu options must reach the model, or the student's choices would be silently ignored.
   it("keeps a full generate request", () => {
     const parsed = parseGenerateBody({
       direction: "la-en",
@@ -55,6 +61,8 @@ describe("parseGenerateBody", () => {
     assert.equal(parsed.value.notes, "Keep each sentence short.");
   });
 
+  // Checks that a count of 5 is accepted and 6 is rejected with a clear message.
+  // Five is the largest passage the tutor supports, which keeps each model call bounded.
   it("accepts five sentences and rejects six", () => {
     const accepted = parseGenerateBody({ direction: "en-la", count: 5 });
     assert.equal(accepted.ok, true);
@@ -67,6 +75,8 @@ describe("parseGenerateBody", () => {
     assert.equal(parsed.message, "count must be an integer from 1 to 5.");
   });
 
+  // Checks that a theme that is not text is rejected with the message theme must be text.
+  // The theme is passed into the model request, so only strings may be accepted.
   it("rejects a theme that is not text", () => {
     const parsed = parseGenerateBody({ direction: "en-la", theme: 4 });
     assert.equal(parsed.ok, false);
@@ -74,6 +84,8 @@ describe("parseGenerateBody", () => {
     assert.equal(parsed.message, "theme must be text.");
   });
 
+  // Checks that parts of speech sent as a single string instead of a list are rejected.
+  // A wrong type would otherwise be misread, for example as a list of characters.
   it("rejects a parts-of-speech value that is not a list", () => {
     const parsed = parseGenerateBody({ direction: "en-la", partsOfSpeech: "noun" });
     assert.equal(parsed.ok, false);
@@ -83,6 +95,8 @@ describe("parseGenerateBody", () => {
 });
 
 describe("generate prompt", () => {
+  // Checks that the generate prompt sends only the fields the student set, and that the context holds the dictionary rule, the theme rule, the vocabulary and the theme.
+  // Unset fields would add noise to the request, and the context must carry the constraints the model is asked to follow.
   it("sends only the fields the menu set", () => {
     const prompt = generatePrompt({
       direction: "la-en",
@@ -120,6 +134,8 @@ describe("generate prompt", () => {
     assert.match(String(prompt.context), /practice theme/i);
   });
 
+  // Checks that without a theme the prompt has no theme field, picks a ladder scene instead, and includes the English number-marking rule for en-la.
+  // Untheme requests rely on the ladder scene for variety, and the sheep* marker rule is needed when English hides the number.
   it("leaves theme off when the request has none", () => {
     const prompt = generatePrompt({ direction: "en-la", difficulty: "beginner", count: 1 });
     assert.equal("theme" in prompt, false);
@@ -130,11 +146,15 @@ describe("generate prompt", () => {
     assert.ok(String(prompt.context).includes(GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT));
   });
 
+  // Checks that a count above 1 adds the connected-passage instruction to the context.
+  // Several sentences should form one short story, not unrelated lines.
   it("asks for a connected passage when count is greater than 1", () => {
     const prompt = generatePrompt({ direction: "en-la", difficulty: "beginner", count: 3 });
     assert.ok(String(prompt.context).includes(PASSAGE_GENERATE_CONTEXT));
   });
 
+  // Checks that a sentence keeps the theme the model gave it, falls back to the requested theme otherwise, gets the right languages, and that extra sentences beyond count are dropped.
+  // The web app shows a theme on every sentence and expects exactly the number of sentences it asked for.
   it("keeps a model theme and falls back to the requested theme", () => {
     const sentences = readGeneratedSentences(
       {
@@ -165,6 +185,8 @@ describe("generate prompt", () => {
     assert.equal(sentences[1]?.targetLanguage, "la");
   });
 
+  // Checks that when one item holds two sentences, the result is still count items, with the extra sentence joined into its neighbour.
+  // The model often packs two sentences into one item, and the student must still get the passage they asked for.
   it("returns count sentences when one item holds two sentences", () => {
     const sentences = readGeneratedSentences(
       {
@@ -191,6 +213,8 @@ describe("generate prompt", () => {
     );
   });
 
+  // Checks that alternate field names from the model (sentence, targetText) are read as source and reference text.
+  // The model sometimes uses other names than the schema asks for, and the sentence should not be lost for that.
   it("accepts common alternate field names on each sentence", () => {
     const sentences = readGeneratedSentences(
       {
@@ -208,6 +232,8 @@ describe("generate prompt", () => {
     assert.equal(sentences[0]?.referenceTranslation, "The girl walks in the garden.");
   });
 
+  // Checks that a sentence without a translation is skipped, and that for la-en the Latin becomes the source and the English the reference.
+  // A sentence without a reference cannot be graded, and the direction decides which side the student sees.
   it("skips a sentence that has no translation", () => {
     const sentences = readGeneratedSentences(
       {
@@ -225,6 +251,8 @@ describe("generate prompt", () => {
     assert.equal(sentences[0]?.targetLanguage, "en");
   });
 
+  // Checks that latin and english field names are read correctly for a Latin source request.
+  // These are another common naming the model uses, and they map onto source and reference by direction.
   it("reads latin and english field names for Latin source", () => {
     const sentences = readGeneratedSentences(
       {

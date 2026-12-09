@@ -122,6 +122,8 @@ fn blank_to_none(value: Option<String>) -> Option<String> {
 mod tests {
     use super::*;
 
+    // Checks that castrum lists its plural castra with the meaning a military camp and an example that marks castra.
+    // Words that change meaning in the plural confuse learners, and this is the classic example.
     #[test]
     fn castrum_has_a_plural_meaning() {
         let senses = load_plural_senses("castrum", Letterform::I).expect("castrum");
@@ -134,6 +136,8 @@ mod tests {
         assert!(example.segments.iter().any(|segment| segment.marked && segment.text == "castra"));
     }
 
+    // Checks that locus lists both its plurals, loca and loci.
+    // Locus has two plurals with different meanings.
     #[test]
     fn locus_has_two_plurals() {
         let senses = load_plural_senses("locus", Letterform::I).expect("locus");
@@ -141,6 +145,8 @@ mod tests {
         assert_eq!(plurals, ["loca", "loci"]);
     }
 
+    // Checks that plural examples follow the chosen letterform (coniecerunt or conjecerunt).
+    // Examples must use the same spelling as the rest of the page.
     #[test]
     fn examples_follow_the_letterform() {
         let senses = load_plural_senses("vinculum", Letterform::I).expect("vinculum");
@@ -149,6 +155,8 @@ mod tests {
         assert_eq!(senses.forms[0].example.as_ref().unwrap().latin, "Captivum in vincula conjecerunt.");
     }
 
+    // Checks that an ordinary noun has no plural senses.
+    // The section must only appear for words that need it.
     #[test]
     fn ordinary_nouns_have_none() {
         assert_eq!(load_plural_senses("puella", Letterform::I), None);

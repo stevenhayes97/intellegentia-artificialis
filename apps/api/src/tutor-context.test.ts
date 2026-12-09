@@ -15,6 +15,8 @@ function read(path: string): string {
 }
 
 describe("tutor project bundled with the API", () => {
+  // Checks that the tutor folder inside apps/api ships AGENTS.md, the magister rule and all request and response schemas.
+  // The deployed API only has apps/api, so the prompt and schemas it sends to the model must live there.
   it("ships the contract the API sends from apps/api", () => {
     for (const rel of [
       "AGENTS.md",
@@ -29,6 +31,8 @@ describe("tutor project bundled with the API", () => {
     }
   });
 
+  // Checks that the tutor AGENTS.md introduces the model as Magister and does not call it a coding agent or auditor.
+  // The repo-root AGENTS.md is for coding agents, and copying that framing into the tutor prompt would confuse the model's role.
   it("frames the tutor project as Magister, not a coding agent", () => {
     const agents = read(join(tutorRoot, "AGENTS.md"));
     assert.doesNotMatch(agents, /coding agent/i);
@@ -36,6 +40,8 @@ describe("tutor project bundled with the API", () => {
     assert.doesNotMatch(agents, /cursor agent|auditor/i);
   });
 
+  // Checks that the system prompt is the tutor AGENTS.md followed by the magister rule body, without the rule's front matter.
+  // This is exactly what the model is told, so missing sections or stray front matter like alwaysApply would change its behavior.
   it("sends AGENTS.md and the magister rule body as the system prompt", () => {
     const system = magisterSystemPrompt();
     assert.ok(system.startsWith(read(join(tutorRoot, "AGENTS.md")).trim()));
@@ -43,6 +49,8 @@ describe("tutor project bundled with the API", () => {
     assert.doesNotMatch(system, /alwaysApply/);
   });
 
+  // Checks that generate and grade send the same system prompt, marked for caching, and that request text never appears in it.
+  // Any per-request text in the system prompt would break the prompt cache, and every call would pay full price for the rules.
   it("caches the fixed system prompt and keeps per-request data out of it", () => {
     const generate = magisterRequest("generate", "generate request A", {});
     const grade = magisterRequest("grade", "grade request B", {});
@@ -52,6 +60,8 @@ describe("tutor project bundled with the API", () => {
     assert.doesNotMatch(block.text, /request A|request B/);
   });
 
+  // Checks that the tutor defaults to Claude Sonnet 5.5 at medium effort, and that MAGISTER_MODEL and MAGISTER_EFFORT override both.
+  // The default sets cost and quality for every request, and operators need to change it without a code change.
   it("defaults to Claude Sonnet 5.5 at medium effort", () => {
     const request = magisterRequest("grade", "x", {});
     assert.equal(request.model, "claude-sonnet-5-5");
@@ -61,6 +71,8 @@ describe("tutor project bundled with the API", () => {
     assert.equal(overridden.output_config?.effort, "low");
   });
 
+  // Checks that MAGISTER_GENERATE_MODEL and MAGISTER_GRADE_MODEL choose the model for one workflow, trimmed, and fall back to MAGISTER_MODEL or the default when blank.
+  // Generating and grading may need different models, and a blank override must not send an empty model name.
   it("lets generate and grade use different models", () => {
     const env = {
       MAGISTER_MODEL: "claude-haiku-5-5",
@@ -75,6 +87,8 @@ describe("tutor project bundled with the API", () => {
     assert.equal(magisterRequest("grade", "x", { MAGISTER_GENERATE_MODEL: "claude-opus-5-5" }).model, "claude-sonnet-5-5");
   });
 
+  // Checks that the generate and grade output schemas leave out keywords structured outputs do not support (minimum, maxItems, $schema and similar), forbid extra properties, and require verdict for grades.
+  // The API rejects schemas with unsupported keywords, and every tutor call would fail.
   it("builds structured-output schemas without unsupported keywords", () => {
     for (const workflow of ["generate", "grade"] as const) {
       const text = JSON.stringify(magisterOutputSchema(workflow));
@@ -85,6 +99,8 @@ describe("tutor project bundled with the API", () => {
     assert.ok(grade.required.includes("verdict"));
   });
 
+  // Checks that the bundled magister rule matches what npm run tutor:sync builds from the skill, and that bundled schemas match agent/schemas, when those originals exist.
+  // The skill and schemas are edited at the repo root, and this catches a forgotten sync before an out-of-date prompt ships.
   it("matches the repo-root originals when this checkout is the monorepo", async () => {
     const skillPath = join(repoRoot, ".cursor/skills/magister/SKILL.md");
     if (existsSync(skillPath)) {
