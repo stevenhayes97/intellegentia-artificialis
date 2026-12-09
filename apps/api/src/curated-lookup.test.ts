@@ -42,13 +42,25 @@ describe("lookupCurated", () => {
     assert.ok(result.matches.some((match) => match.key === "puella"));
   });
 
-  // Checks that English function words like the are marked as stopwords and get no lemma or matches.
-  // Words like the have no Latin equivalent, and matching them would show misleading entries.
-  it("marks English function words as stopwords", () => {
+  // Checks that English words with no Latin counterpart, like the, are marked as stopwords and get no lemma or matches.
+  // Latin has no article, and matching the would show misleading entries.
+  it("marks English words with no Latin counterpart as stopwords", () => {
     const result = lookupCurated("the", { mode: "english" });
     assert.equal(result.stopword, true);
     assert.equal(result.word, null);
     assert.deepEqual(result.matches, []);
+  });
+
+  // Checks that that offers ille and qui, with ille shown first, in both english and dictionary mode.
+  // Function words with a Latin equivalent must be looked up, not refused as stopwords.
+  it("offers ille and qui for that, in english and dictionary mode", () => {
+    for (const mode of ["english", "dictionary"] as const) {
+      const result = lookupCurated("that", { mode });
+      assert.equal(result.stopword, false, mode);
+      assert.equal(result.word?.key, "ille", mode);
+      const keys = result.matches.map((match) => match.key);
+      assert.ok(keys.includes("ille") && keys.includes("qui1"), `${mode}: ${keys.join(",")}`);
+    }
   });
 
   // Checks that when the Latin sentence is given as context, the lemma that appears in it (puella) is preferred for girl.

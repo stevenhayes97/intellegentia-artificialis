@@ -77,16 +77,52 @@ async function resolveStatic(root, urlPath) {
   try {
     const info = await stat(file);
     if (!info.isFile()) return null;
-    return file;
+    return { file, info };
   } catch {
     return null;
   }
 }
 
-function sendFile(res, file, method) {
+/**
+ * Vite puts a content hash in every file name under /assets/, so a changed file gets a new URL and
+ * browsers can keep these for a year without asking again. Everything else (index.html above all)
+ * must be checked on each load so a deploy is picked up. This looks at the resolved file, not the
+ * request path, so a URL such as /assets/../index.html cannot get the page cached for a year.
+ */
+export function cacheControlFor(root, file) {
+  return file.startsWith(join(root, "assets") + sep) ? "public, max-age=31536000, immutable" : "no-cache";
+}
+
+/** A weak validator from size and modification time, so a revalidating browser can get a 304. */
+function etagFor(info) {
+  return `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
+}
+
+function isNotModified(req, etag, info) {
+  const ifNoneMatch = req.headers["if-none-match"];
+  if (ifNoneMatch) return ifNoneMatch.split(",").some((tag) => tag.trim() === etag || tag.trim() === "*");
+  const since = Date.parse(req.headers["if-modified-since"] ?? "");
+  return !Number.isNaN(since) && Math.floor(info.mtimeMs / 1000) * 1000 <= since;
+}
+
+function sendFile(req, res, root, { file, info }) {
+  const method = req.method;
   const type = TYPES[extname(file)] ?? "application/octet-stream";
+  const etag = etagFor(info);
+  const headers = {
+    "Content-Type": type,
+    "Cache-Control": cacheControlFor(root, file),
+    ETag: etag,
+    "Last-Modified": info.mtime.toUTCString(),
+  };
+  if (isNotModified(req, etag, info)) {
+    delete headers["Content-Type"];
+    res.writeHead(304, headers);
+    res.end();
+    return;
+  }
   if (method === "HEAD") {
-    res.writeHead(200, { "Content-Type": type });
+    res.writeHead(200, headers);
     res.end();
     return;
   }
@@ -94,7 +130,7 @@ function sendFile(res, file, method) {
   // stat), which would crash the server. Send the headers only once the file is open.
   const stream = createReadStream(file);
   stream.once("open", () => {
-    res.writeHead(200, { "Content-Type": type });
+    res.writeHead(200, headers);
     stream.pipe(res);
   });
   stream.once("error", (err) => {
@@ -182,9 +218,9 @@ export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTim
       return;
     }
 
-    const file = await resolveStatic(root, path);
-    if (file) {
-      sendFile(res, file, req.method);
+    const found = await resolveStatic(root, path);
+    if (found) {
+      sendFile(req, res, root, found);
       return;
     }
 
@@ -193,7 +229,7 @@ export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTim
       try {
         const info = await stat(index);
         if (info.isFile()) {
-          sendFile(res, index, req.method);
+          sendFile(req, res, root, { file: index, info });
           return;
         }
       } catch {

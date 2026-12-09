@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { dictionaryDb } from "./dictionary/db.ts";
 import {
   GLOSS_TIER_BOUNDARY_LOWER,
   GLOSS_TIER_EXACT,
   GLOSS_TIER_LEADING,
   GLOSS_TIER_SUBSTRING,
+  ENGLISH_FUNCTION_WORDS,
+  englishFunctionWordKeys,
   englishQueryVariants,
   isEnglishStopword,
   scoreEnglishDefinition,
@@ -33,12 +36,62 @@ describe("englishQueryVariants", () => {
 });
 
 describe("isEnglishStopword", () => {
-  // Checks that function words like the and in are stopwords while girl is not.
-  // Function words match thousands of definitions and would bury the useful results.
-  it("flags function words", () => {
+  // Checks that only words with no Latin counterpart (the, of) are stopwords, while in, that and girl are not.
+  // Function words like in and that have Latin equivalents students need to find.
+  it("flags only English words with no Latin counterpart", () => {
     assert.equal(isEnglishStopword("the"), true);
-    assert.equal(isEnglishStopword("in"), true);
+    assert.equal(isEnglishStopword("of"), true);
+    assert.equal(isEnglishStopword("in"), false);
+    assert.equal(isEnglishStopword("that"), false);
     assert.equal(isEnglishStopword("girl"), false);
+  });
+});
+
+/** The words the old flat stopword list refused to search. */
+const FORMER_STOPWORDS = [
+  "a", "an", "and", "as", "at", "be", "but", "by", "for", "from", "he", "her", "him", "his", "i", "if",
+  "in", "into", "is", "it", "its", "me", "my", "no", "not", "of", "on", "or", "she", "so", "than", "that",
+  "the", "their", "them", "then", "there", "they", "this", "to", "too", "us", "was", "we", "were", "what",
+  "when", "who", "with", "you", "your",
+];
+
+describe("english-function-words.json", () => {
+  const glossed = dictionaryDb.prepare(
+    "SELECT COUNT(*) AS n FROM curated_definitions WHERE entry_key = ?",
+  );
+
+  // Checks that every word the old stopword list refused is in the file.
+  // Dropping one would make it search thousands of definitions again.
+  it("covers every word of the old stopword list", () => {
+    for (const word of FORMER_STOPWORDS) assert.ok(ENGLISH_FUNCTION_WORDS.has(word), word);
+  });
+
+  // Checks that keys are lowercase single words and no Latin entry repeats for a word.
+  // Lookups normalize the query to one lowercase word, so any other key could never match.
+  it("lists only lowercase single words, each Latin entry once", () => {
+    for (const [word, keys] of ENGLISH_FUNCTION_WORDS) {
+      assert.match(word, /^[a-z]+$/, word);
+      assert.equal(new Set(keys).size, keys.length, `duplicate entry for ${word}`);
+    }
+  });
+
+  // Checks that every listed Latin key is a dictionary entry with curated definitions.
+  // An entry without them would show up in the lookup with nothing to display.
+  it("names only dictionary entries with curated glosses", () => {
+    for (const [word, keys] of ENGLISH_FUNCTION_WORDS) {
+      for (const key of keys) {
+        const row = glossed.get(key) as { n: number };
+        assert.ok(row.n > 0, `${word} → ${key} has no curated definitions`);
+      }
+    }
+  });
+
+  // Checks that that maps to its Latin entries and that phrases and ordinary words are not function words.
+  // This is the lookup a student reported returning nothing.
+  it("maps that to the demonstratives, the relative and the conjunctions", () => {
+    assert.deepEqual(englishFunctionWordKeys("That"), ["ille", "is", "iste", "qui1", "ut", "quod1"]);
+    assert.equal(englishFunctionWordKeys("that one"), null);
+    assert.equal(englishFunctionWordKeys("girl"), null);
   });
 });
 
@@ -78,6 +131,27 @@ describe("searchEnglishGlosses", () => {
     const result = searchEnglishGlosses("the");
     assert.equal(result.stopword, true);
     assert.deepEqual(result.matches, []);
+  });
+
+  // Checks that that maps to its curated Latin entries in order, as the best tier.
+  // A gloss search for that would match thousands of definitions, so the curated list is the answer.
+  it("finds ille and qui for that", () => {
+    const result = searchEnglishGlosses("that");
+    assert.equal(result.stopword, false);
+    assert.equal(result.bestTier, GLOSS_TIER_EXACT);
+    assert.deepEqual(
+      result.matches.map((match) => match.key),
+      ["ille", "is", "iste", "qui1", "ut", "quod1"],
+    );
+  });
+
+  // Checks that the entry the Latin context sentence uses comes first, matched through an inflected form (quae, istud).
+  // In the tutor, the word in the sentence the student is translating is the one they need.
+  it("puts the function word the Latin context uses first", () => {
+    const relative = searchEnglishGlosses("that", { contextLatin: "Puella quae cantat laeta est." });
+    assert.equal(relative.matches[0]?.key, "qui1");
+    const demonstrative = searchEnglishGlosses("that", { contextLatin: "Istud templum magnum est." });
+    assert.equal(demonstrative.matches[0]?.key, "iste");
   });
 
   // Checks that puella ranks ahead of the long diminutive adulescentula for girl.
