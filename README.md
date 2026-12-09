@@ -97,3 +97,7 @@ The example reads `ANTHROPIC_API_KEY` from `apps/api/.env`, or from the environm
 ## Contributing and security
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the checks to run before a pull request. Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)
