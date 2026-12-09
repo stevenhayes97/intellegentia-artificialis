@@ -17,12 +17,16 @@ const base: Omit<Sentence, "sourceText" | "referenceTranslation" | "hints"> = {
 };
 
 describe("joinPassageText", () => {
+  // Checks that passage sentences are trimmed, blanks are dropped, and the rest are joined with single spaces.
+  // The joined passage is shown as one text, so stray spaces or empty pieces would look broken.
   it("joins trimmed sentences with spaces", () => {
     assert.equal(joinPassageText(["One.", " Two. ", ""]), "One. Two.");
   });
 });
 
 describe("mergeGeneratedPassage", () => {
+  // Checks that a single generated item is returned unchanged.
+  // There is nothing to merge, and changing its id or fields would break references to it.
   it("returns a single item unchanged", () => {
     const one: Sentence = {
       ...base,
@@ -33,6 +37,8 @@ describe("mergeGeneratedPassage", () => {
     assert.deepEqual(mergeGeneratedPassage([one]), [one]);
   });
 
+  // Checks that several generated sentences merge into one passage with joined English and Latin, combined unique hints, the first theme, and a _passage id.
+  // Passages are graded as one piece, so both sides must line up and hints must not repeat.
   it("merges multiple sentences into one passage", () => {
     const merged = mergeGeneratedPassage([
       {
@@ -61,6 +67,8 @@ describe("mergeGeneratedPassage", () => {
 });
 
 describe("splitSentenceText", () => {
+  // Checks that text is split at a sentence end followed by a capital, including after ? and inside quoted speech.
+  // The model sometimes puts two sentences in one item, and they have to be split before they can be counted.
   it("splits at sentence ends followed by a capital", () => {
     assert.deepEqual(splitSentenceText("Mars is a god. He is in the stable."), [
       "Mars is a god.",
@@ -72,6 +80,8 @@ describe("splitSentenceText", () => {
     ]);
   });
 
+  // Checks that abbreviations, initials, ellipses and the sheep* (plural) marker do not cause a split.
+  // Splitting at those points would cut sentences in half and break the English to Latin pairing.
   it("keeps abbreviations, initials, and lowercase continuations together", () => {
     assert.deepEqual(splitSentenceText("Mr. Smith sees St. Paul."), ["Mr. Smith sees St. Paul."]);
     assert.deepEqual(splitSentenceText("M. Tullius Cicero speaks."), ["M. Tullius Cicero speaks."]);
@@ -81,6 +91,8 @@ describe("splitSentenceText", () => {
 });
 
 describe("splitMultiSentenceItems", () => {
+  // Checks that an item holding two sentences on both sides is split into two items with matching English and Latin, and a new _2 id.
+  // Each sentence should be its own exercise, so a combined item must be split when the halves clearly match.
   it("splits an item holding two sentences when both sides line up", () => {
     const split = splitMultiSentenceItems([
       {
@@ -108,6 +120,8 @@ describe("splitMultiSentenceItems", () => {
     );
   });
 
+  // Checks that an item is left whole when the English and Latin have a different number of sentences.
+  // Splitting when the sides do not line up would pair the wrong English with the wrong Latin.
   it("leaves an item whole when the two sides do not line up", () => {
     const item: Sentence = {
       ...base,
@@ -128,6 +142,8 @@ describe("fitPassageToCount", () => {
     hints: [id],
   });
 
+  // Checks that when there is one sentence too many, it is joined to its neighbour with and/et instead of being dropped, and the hints are combined.
+  // Dropping a sentence could remove part of the story, so joining keeps all the content in the requested count.
   it("joins the extra sentence onto a neighbour instead of dropping it", () => {
     const fitted = fitPassageToCount(
       [
@@ -147,6 +163,8 @@ describe("fitPassageToCount", () => {
     assert.deepEqual(fitted[0]?.hints, ["s1", "s2"]);
   });
 
+  // Checks that joining keeps a name like Mars capitalized and uses a comma before but/sed.
+  // A joined sentence must still read as natural English and Latin.
   it("keeps names capitalized and uses a comma before but / sed", () => {
     const fitted = fitPassageToCount(
       [item("s1", "The god is tired.", "Deus fessus est."), item("s2", "Mars sleeps.", "Mars dormit.")],
@@ -164,6 +182,8 @@ describe("fitPassageToCount", () => {
     assert.equal(withBut[0]?.referenceTranslation, "Mars dormit, sed Venus cantat.");
   });
 
+  // Checks that a question is not joined to another sentence, and that a sentence that still does not fit is dropped.
+  // Joining a question with and would give an ungrammatical sentence, so dropping is the safer choice there.
   it("does not join a question, and drops what still does not fit", () => {
     const fitted = fitPassageToCount(
       [item("s1", "Where is Mars?", "Ubi est Mars?"), item("s2", "He sleeps.", "Dormit.")],
@@ -175,6 +195,8 @@ describe("fitPassageToCount", () => {
     );
   });
 
+  // Checks that a passage that already fits the count is left unchanged.
+  // The fitting step must only act when there are too many sentences.
   it("leaves a passage that already fits alone", () => {
     const items = [item("s1", "Mars sleeps.", "Mars dormit.")];
     assert.deepEqual(fitPassageToCount(items, 2), items);

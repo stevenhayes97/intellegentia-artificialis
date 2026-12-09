@@ -8,11 +8,15 @@ import {
 import { loadWord } from "./dictionary/word.ts";
 
 describe("verb case government", () => {
+  // Checks that every curated verb in the case-government data is keyed to an existing dictionary entry.
+  // A typo in a key would silently leave that verb without its government note.
   it("keys every curated verb to an existing dictionary entry", () => {
     const missing = curatedGovernmentKeys().filter((key) => loadWord(key)?.word.key !== key);
     assert.deepEqual(missing, []);
   });
 
+  // Checks that every curated verb has patterns with a role and at least one example whose marked words use only that verb's cases, with no leftover brackets.
+  // These examples teach which case a verb takes, so a wrong or missing case mark would teach the wrong thing.
   it("gives every curated pattern a role and every curated verb a case-marked example", () => {
     for (const key of curatedGovernmentKeys()) {
       const government = curatedVerbGovernment(key);
@@ -30,6 +34,8 @@ describe("verb case government", () => {
     }
   });
 
+  // Checks that the do example is split into plain and case-marked parts (Puellae as dative, rosam as accusative).
+  // The web page colours each case, which needs the text broken into segments with their cases.
   it("splits examples into plain and case-marked runs", () => {
     assert.deepEqual(loadWord("do1")?.government?.examples[0]?.segments, [
       { text: "Puellae", case: "dative" },
@@ -39,6 +45,8 @@ describe("verb case government", () => {
     ]);
   });
 
+  // Checks that pareo shows a curated dative pattern with its example and note, and that other special dative verbs (credo, noceo, persuadeo and more) take the dative first.
+  // These verbs take the dative where English suggests a direct object, which is a classic learner mistake.
   it("shows special dative verbs on the word page", () => {
     const government = loadWord("pareo")?.government;
     assert.equal(government?.source, "curated");
@@ -51,6 +59,8 @@ describe("verb case government", () => {
     }
   });
 
+  // Checks that utor takes the ablative, memini the genitive or accusative, and doceo a double accusative.
+  // These constructions are easy to get wrong, so their patterns are fixed here.
   it("covers ablative, genitive, and double-accusative verbs", () => {
     assert.deepEqual(loadWord("utor")?.government?.patterns[0]?.cases, ["ablative"]);
     assert.deepEqual(loadWord("memini")?.government?.patterns[0]?.cases, ["genitive", "accusative"]);
@@ -58,11 +68,15 @@ describe("verb case government", () => {
     assert.deepEqual(doceo, ["accusative", "accusative"]);
   });
 
+  // Checks that jubeo is shown with the accusative and that adjuvo's note points to subvenio.
+  // Learners often expect these verbs to take the dative, so the contrast must be explicit.
   it("contrasts accusative verbs learners expect to take the dative", () => {
     assert.deepEqual(loadWord("jubeo")?.government?.patterns[0]?.cases, ["accusative"]);
     assert.match(loadWord("adjuvo")?.government?.note ?? "", /subvenio/);
   });
 
+  // Checks that Latin examples and marked Latin words in notes follow the i or j letterform, while the English text does not change.
+  // Spelling must be consistent with the rest of the page, but English words must not be altered.
   it("follows the letterform in Latin examples and marked note words, not English text", () => {
     assert.equal(loadWord("jubeo", "i")?.government?.examples[0]?.latin, "Dux milites pugnare iubet.");
     assert.equal(loadWord("jubeo", "j")?.government?.examples[0]?.latin, "Dux milites pugnare jubet.");
@@ -71,10 +85,14 @@ describe("verb case government", () => {
     assert.match(note, /subjunctive/);
   });
 
+  // Checks that nouns have no government section.
+  // Case government only applies to verbs, and an empty section on a noun page would be confusing.
   it("omits government for non-verbs", () => {
     assert.equal(loadWord("puella")?.government, null);
   });
 
+  // Checks that a verb without curated data gets its government from the Lewis & Short construction headings.
+  // Only a few verbs are curated, and the dictionary data covers many more.
   it("falls back to Lewis & Short construction headings for other verbs", () => {
     const government = loadWord("succenseo")?.government;
     assert.equal(government?.source, "lewis_short");
@@ -85,6 +103,8 @@ describe("verb case government", () => {
 describe("lewisShortVerbGovernment", () => {
   const cites = "Cic. Off. 1, 4, 11: alteri, id. Att. 12, 47, 1";
 
+  // Checks that Lewis & Short construction headings are read into cases with frequency labels, with the most frequent first.
+  // Showing the rare construction first would mislead learners about how the verb is normally used.
   it("reads cases and frequency labels, most frequent first", () => {
     const government = lewisShortVerbGovernment([
       `With acc. (rare; mostly with neutr. pronn.): ${cites}`,
@@ -99,6 +119,8 @@ describe("lewisShortVerbGovernment", () => {
     );
   });
 
+  // Checks that the person or thing role and any sense given in the heading are kept on the pattern.
+  // Some verbs change meaning with the case, and the role or sense is what tells the learner which to use.
   it("keeps the person/thing role and the sense a construction carries", () => {
     const government = lewisShortVerbGovernment([
       `With dat. of pers.: ${cites}`,
@@ -108,6 +130,8 @@ describe("lewisShortVerbGovernment", () => {
     assert.equal(government?.patterns[1]?.role, "in the sense “to stand out with, be full of”");
   });
 
+  // Checks that headings with only one citation, infinitive clauses, bare place ablatives, or no case are skipped.
+  // These are not real case government patterns and would add noise or wrong advice to the word page.
   it("skips single citations, infinitive clauses, and bare place ablatives", () => {
     assert.equal(lewisShortVerbGovernment(["With gen.: lugere formae,Sil. 3, 424."]), null);
     assert.equal(lewisShortVerbGovernment([`With acc. and inf.: ${cites}`]), null);
