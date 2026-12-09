@@ -18,14 +18,18 @@ concurrency:
 
 jobs:
   claude:
-    if: github.event.label.name == 'tutor-grading'
+    # The repo is public, so anyone can open an issue from the grading-dispute template, which
+    # adds the label itself. Run only on issues opened by the owner's account: the app files
+    # disputes with GRADE_REPORT_GITHUB_TOKEN (the owner's token), behind its daily ceiling, so
+    # issues opened directly by strangers never start a paid run with write access.
+    if: github.event.label.name == 'tutor-grading' && github.event.issue.user.login == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # No id-token: github_token is passed below, so the action skips the OIDC token exchange.
     permissions:
       contents: write
       issues: write
       pull-requests: write
-      id-token: write
       actions: read
     steps:
       - uses: actions/checkout@v7
@@ -45,8 +49,9 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          # Disputes may be filed by students without repo write access.
-          allowed_non_write_users: "*"
+          # Students file disputes through the app, which opens the issue as the owner's account.
+          # Only that account may trigger a run (see the job's `if`).
+          allowed_non_write_users: "stevenhayes97"
           # No `track_progress` / `label_trigger`: those force the action's tag mode,
           # which pre-creates a branch and tells Claude to leave a "Create PR" link
           # instead of opening the pull request. A bare `prompt` runs in agent mode.
