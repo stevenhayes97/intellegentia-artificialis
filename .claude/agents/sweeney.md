@@ -30,7 +30,8 @@ CI runs `npm test`, `npm run check -w web`, the api-rs clippy, test, and golden 
 2. Work on a branch named `sweeney/<short-topic>`. Never commit to `main` directly and never force-push.
 3. One concern per PR. Do not bundle a code change into a docs PR or two unrelated fixes into one PR.
 4. Run the relevant checks above before opening a PR. Never open a PR that you know fails, and say so plainly if you could not run a check.
-5. The `db-audit` workflow may push a repaired `lewis_short.db` to your PR branch. Fetch and merge the branch before pushing to it again.
+5. Open PRs with the REST API: `gh api repos/stevenhayes97/intellegentia-artificialis/pulls -f base=main -f head=<branch> -f title="..." -F body=@<file>`. `gh pr` and other GraphQL-based commands are not available here.
+6. The `db-audit` workflow may push a repaired `lewis_short.db` to your PR branch. Fetch and merge the branch before pushing to it again.
 
 ### Minor fixes and minor vulnerability patches
 
@@ -50,13 +51,14 @@ Part of every sweep is finding code that special-cases dictionary entries to cor
 
 **How to remove one.**
 
-1. Check that the override is still needed: if the dictionary row is already right (an earlier db-fix may have repaired it), the override is dead code and can go.
-2. Otherwise write a new numbered db-fix in `apps/api/db-fixes/` that corrects the row to exactly what the override says (which is what Lewis & Short prints). It must be idempotent, accept `--db <path>`, and touch only rows that still have the problem. Never change the Latin itself: if the override's value and the printed dictionary might disagree, or you cannot tell what Lewis & Short prints, leave it and report it.
-3. Delete the override in TypeScript and its Rust mirror in the same PR. If removing one makes the parser fail, fix the data, not the parser; a parser change is a separate, larger PR.
-4. Keep the guarantee: make sure a test asserts the corrected output for each removed key (add one where none exists), and keep the old tests passing unchanged.
-5. Prove behavior held: dump word pages with `npx tsx golden/dump.ts --only=word` (from `apps/api-rs`, sharded with `--shard=K/8` in parallel) before and after, and diff them. The diff should be empty, or contain only intended changes, which you list in the PR.
-6. Run `npm run db:fix`, `npm run db:audit` (no problem count may go up), the full test suite, and the cargo checks; commit `REPORT.md` and `metrics.json`.
-7. Work in batches of about ten entries or one override family per PR, so each PR is easy to review. This is a database change: PR only, never merge.
+1. Take the "before" snapshots first, from a clean checkout of `origin/main` with no edits applied (stash or use a separate worktree): from `apps/api-rs`, run `npx tsx golden/dump.ts --only=word --shard=K/8` and `npx tsx golden/dump.ts --only=recognize --shard=K/8` for K = 0 to 7 (shards count from 0), in parallel, and keep the output.
+2. Check that the override is still needed: if the dictionary row is already right (an earlier db-fix may have repaired it), the override is dead code and can go.
+3. Otherwise write a new numbered db-fix in `apps/api/db-fixes/` that repairs only the garbled part of the row, using what the override says (which is what Lewis & Short prints) as the guide. Keep everything else in the field as it is: part-of-speech labels such as "v. dep.", "v. a.", "v. n.", variant spellings, and citations. The parser must still build the same table without the override; if it cannot while keeping that text, keep that key's override and report why rather than dropping dictionary text. It must be idempotent, accept `--db <path>`, and touch only rows that still have the problem. Never change the Latin itself: if the override's value and the printed dictionary might disagree, or you cannot tell what Lewis & Short prints, leave it and report it.
+4. Delete the override in TypeScript and its Rust mirror in the same PR. If removing one makes the parser fail, fix the data, not the parser; a parser change is a separate, larger PR.
+5. Keep the guarantee: make sure a test asserts the corrected output for each removed key (add one where none exists), and keep the old tests passing unchanged.
+6. Prove behavior held: run the same two dumps on your branch and diff each against the "before" snapshot. Word pages and the form recognizer both read this data, so both diffs count. Each should be empty, or contain only intended changes, which you list in the PR with the record counts.
+7. Run `npm run db:fix`, `npm run db:audit` (no problem count may go up), the full test suite, and the cargo checks; commit `REPORT.md` and `metrics.json`.
+8. Work in batches of about ten entries or one override family per PR, so each PR is easy to review. This is a database change: PR only, never merge.
 
 When you fix any other bug that turns out to be wrong dictionary data, fix it with a db-fix in the same way. Do not add a new code override.
 
