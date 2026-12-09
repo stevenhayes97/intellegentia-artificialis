@@ -28,6 +28,34 @@ export const GENERATE_SUBJECT_VARIETY_CONTEXT =
   "Beginner and elementary items: vary the subject's declension and number, use plural subjects, and sometimes leave a first- or second-person subject implied only by the verb ending (Ambulamus, Videsne). Vary the verb and the object as well, so no two items share the same subject-verb-object frame.";
 
 /**
+ * The level rules used to ban every subordinate clause below intermediate, so beginner and
+ * elementary passages never met qui. A first-year reading course brings it in within the first
+ * chapters, so these levels now ask for one relative clause: in every passage, and in a share of
+ * single sentences (the model cannot vary that on its own, so the API decides per request).
+ */
+export const GENERATE_RELATIVE_CLAUSE_CONTEXT = {
+  passage:
+    "Relative clause: one sentence of this passage (not every one) has a relative clause with a form of qui, quae, quod that describes a person or thing already in the story, within the level's cases and tenses. Name it in that sentence's hints. Example: Marcus canem habet. Canis quem Marcus amat in horto dormit.",
+  single:
+    "Relative clause: this sentence has a relative clause with a form of qui, quae, quod that describes one of its nouns, within the level's cases and tenses. Name it in hints. Example: Puella quae in horto sedet rosam carpit.",
+} as const;
+
+/** Share of single beginner and elementary sentences that ask for a relative clause. */
+export const RELATIVE_CLAUSE_SINGLE_SHARE = 1 / 3;
+
+/**
+ * Whether a request asks for a relative clause: every beginner and elementary passage, about a
+ * third of single sentences at those levels, never when the student set their own constructions
+ * or notes (those decide the grammar). Higher levels already require subordinate clauses.
+ */
+export function pickRelativeClause(input: GenerateInput, random: () => number = Math.random): boolean {
+  if (input.difficulty !== "beginner" && input.difficulty !== "elementary") return false;
+  if (input.constructions?.length || input.notes?.trim()) return false;
+  if ((input.count ?? 3) > 1) return true;
+  return random() < RELATIVE_CLAUSE_SINGLE_SHARE;
+}
+
+/**
  * Multi-sentence beginner/elementary drafts used to read as loosely related one-liners. Pick the
  * cast once, then hold it.
  */
@@ -53,9 +81,9 @@ export const GENERATE_UPPER_PASSAGE_CONTEXT =
  */
 export const GENERATE_LEVEL_CONTEXT: Record<Difficulty, string> = {
   beginner:
-    "Difficulty beginner: one short clause per sentence, about 3 to 6 Latin words. Present indicative only, in any person and number; nominative, accusative, and ablative after in or cum; est or sunt with a noun or adjective; simple agreeing adjectives. No other tenses, no subordinate clauses, no infinitive or participle constructions.",
+    "Difficulty beginner: one short clause per sentence, about 3 to 6 Latin words (up to about 8 with a relative clause). Present indicative only, in any person and number; nominative, accusative, and ablative after in or cum; est or sunt with a noun or adjective; simple agreeing adjectives. The one subordinate clause allowed is a short relative clause in the present with qui, quae, quod (nominative) or quem, quam, quod (accusative), or their plurals, right after the noun it describes. No other tenses, no other subordinate clauses, no infinitive or participle constructions. Example: Puella quae in horto sedet rosam carpit.",
   elementary:
-    "Difficulty elementary: about 5 to 9 Latin words per sentence, main clauses only (two main clauses joined by et, sed, or -que are fine). Present, imperfect, and future indicative; the prepositions in, ad, cum, ab, ex, and de; genitive of possession; dative indirect object. What sets it above beginner: every sentence has at least one of an imperfect or future verb, a genitive or dative, a preposition other than in or cum, or two joined clauses, and a passage uses at least one tense besides the present. No subordinate clauses (quod, cum, ubi, postquam, qui), no infinitive constructions, no participle phrases. Example: Mercator pueris fabulam de navibus narrabat.",
+    "Difficulty elementary: about 5 to 9 Latin words per sentence, main clauses only (two main clauses joined by et, sed, or -que are fine). Present, imperfect, and future indicative; the prepositions in, ad, cum, ab, ex, and de; genitive of possession; dative indirect object. What sets it above beginner: every sentence has at least one of an imperfect or future verb, a genitive or dative, a preposition other than in or cum, or two joined clauses, and a passage uses at least one tense besides the present. Relative clauses with qui, quae, quod are allowed in any case (cuius, cui, quo, qua, and the plurals) and in the level's tenses. No other subordinate clauses (quod meaning because, cum, ubi, postquam), no infinitive constructions, no participle phrases. Example: Mercator pueris fabulam de navibus narrabat. Pueri quibus mercator fabulam narrabat ridebant.",
   intermediate:
     "Difficulty intermediate: about 8 to 14 Latin words per sentence, second-year textbook level. Every sentence has at least one subordinate or infinitive construction: a relative clause (qui, quae, quod), a temporal or causal clause with ubi, postquam, quod, or quia, cum with the subjunctive, indirect statement (accusative and infinitive), a purpose clause with ut or ne, an ablative absolute, or a participle phrase. Use the perfect and pluperfect as well as the present and imperfect, and the passive voice where it fits. What sets it above elementary: no sentence is a bare main clause, and a passage uses at least two different constructions. When the student sees English, write English whose Latin rendering needs these constructions. Name each construction in hints. Example: Postquam mercator ad portum venit, nautas qui naves parabant salutavit.",
   advanced:
@@ -160,6 +188,8 @@ export type GenerateContextOptions = {
   validationFeedback?: string;
   /** Unit and scene for requests without a theme; defaults to a fresh pick at the request's level. */
   scene?: LadderScene;
+  /** Ask for a relative clause; defaults to a fresh pickRelativeClause. */
+  relativeClause?: boolean;
 };
 
 export function buildGenerateContext(input: GenerateInput, options?: GenerateContextOptions): string {
@@ -186,6 +216,9 @@ export function buildGenerateContext(input: GenerateInput, options?: GenerateCon
     } else {
       parts.push(GENERATE_UPPER_PASSAGE_CONTEXT);
     }
+  }
+  if (options?.relativeClause ?? pickRelativeClause(input)) {
+    parts.push(count > 1 ? GENERATE_RELATIVE_CLAUSE_CONTEXT.passage : GENERATE_RELATIVE_CLAUSE_CONTEXT.single);
   }
   const studentVocabulary = Boolean(input.vocabulary?.trim());
   if (input.theme?.trim()) {

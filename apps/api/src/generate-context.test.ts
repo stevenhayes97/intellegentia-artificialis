@@ -5,6 +5,9 @@ import {
   GENERATE_ELEMENTARY_PASSAGE_CONTEXT,
   GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT,
   GENERATE_LEVEL_CONTEXT,
+  GENERATE_RELATIVE_CLAUSE_CONTEXT,
+  RELATIVE_CLAUSE_SINGLE_SHARE,
+  pickRelativeClause,
   GENERATE_UPPER_PASSAGE_CONTEXT,
   GENERATE_SUBJECT_VARIETY_CONTEXT,
   GENERATE_THEME_CONTEXT,
@@ -152,6 +155,51 @@ describe("buildGenerateContext", () => {
     for (const text of texts) {
       const example = /Example: (.*)$/.exec(text)?.[1];
       if (!example) continue;
+      assert.deepEqual(unknownLatinTokens(example), [], example);
+    }
+  });
+
+  it("lets beginner and elementary use relative clauses with qui", () => {
+    assert.match(GENERATE_LEVEL_CONTEXT.beginner, /relative clause in the present with qui, quae, quod/);
+    assert.match(GENERATE_LEVEL_CONTEXT.elementary, /Relative clauses with qui, quae, quod are allowed/);
+    assert.doesNotMatch(GENERATE_LEVEL_CONTEXT.elementary, /postquam, qui\)/);
+    for (const level of ["beginner", "elementary"] as const) {
+      assert.match(GENERATE_LEVEL_CONTEXT[level], /No other subordinate clauses|no other subordinate clauses/, level);
+    }
+  });
+
+  it("asks for a relative clause in every beginner and elementary passage", () => {
+    for (const difficulty of ["beginner", "elementary"] as const) {
+      const context = buildGenerateContext({ direction: "la-en", difficulty, count: 3 });
+      assert.ok(context.includes(GENERATE_RELATIVE_CLAUSE_CONTEXT.passage), difficulty);
+      assert.ok(!context.includes(GENERATE_RELATIVE_CLAUSE_CONTEXT.single), difficulty);
+    }
+  });
+
+  it("asks for a relative clause in about a third of single beginner and elementary sentences", () => {
+    const single = { direction: "en-la", difficulty: "beginner", count: 1 } as const;
+    assert.equal(pickRelativeClause(single, () => 0), true);
+    assert.equal(pickRelativeClause(single, () => RELATIVE_CLAUSE_SINGLE_SHARE), false);
+    const withClause = buildGenerateContext(single, { relativeClause: true });
+    assert.ok(withClause.includes(GENERATE_RELATIVE_CLAUSE_CONTEXT.single));
+    const without = buildGenerateContext(single, { relativeClause: false });
+    assert.ok(!without.includes(GENERATE_RELATIVE_CLAUSE_CONTEXT.single));
+    assert.ok(!without.includes(GENERATE_RELATIVE_CLAUSE_CONTEXT.passage));
+  });
+
+  it("leaves relative clauses to the level rules above elementary and to the student's own grammar", () => {
+    for (const difficulty of ["intermediate", "advanced"] as const) {
+      assert.equal(pickRelativeClause({ direction: "la-en", difficulty, count: 3 }, () => 0), false);
+    }
+    const passage = { direction: "la-en", difficulty: "beginner", count: 3 } as const;
+    assert.equal(pickRelativeClause({ ...passage, constructions: ["ablative absolute"] }, () => 0), false);
+    assert.equal(pickRelativeClause({ ...passage, notes: "only the dative" }, () => 0), false);
+    assert.equal(pickRelativeClause({ ...passage, theme: "chariot races" }, () => 0.99), true);
+  });
+
+  it("uses only dictionary-attested Latin in the relative clause examples", () => {
+    for (const text of Object.values(GENERATE_RELATIVE_CLAUSE_CONTEXT)) {
+      const example = /Example: (.*)$/.exec(text)![1]!;
       assert.deepEqual(unknownLatinTokens(example), [], example);
     }
   });
