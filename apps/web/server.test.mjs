@@ -13,16 +13,22 @@ import {
 } from "./server.mjs";
 
 describe("apiUrlFrom", () => {
+  // Checks that the API URL defaults to the local API when unset or blank.
+  // Local development should work without setting any variables.
   it("defaults to the local API", () => {
     assert.equal(apiUrlFrom(undefined), "http://localhost:3000");
     assert.equal(apiUrlFrom("  "), "http://localhost:3000");
   });
 
+  // Checks that an explicit API origin is kept and its trailing slash is removed.
+  // A trailing slash would produce double slashes in proxied paths.
   it("keeps an explicit origin and strips a trailing slash", () => {
     assert.equal(apiUrlFrom("http://localhost:3000/"), "http://localhost:3000");
     assert.equal(apiUrlFrom("https://api.example.com/"), "https://api.example.com");
   });
 
+  // Checks that a bare host gets http for localhost and https for anything else.
+  // Hosting dashboards often give the host without a scheme, and the proxy needs a full URL.
   it("adds a scheme to a bare host", () => {
     assert.equal(apiUrlFrom("localhost:4000"), "http://localhost:4000");
     assert.equal(apiUrlFrom("api.example.com"), "https://api.example.com");
@@ -54,12 +60,16 @@ describe("web server", () => {
     await rm(distDir, { recursive: true, force: true });
   });
 
+  // Checks that GET /health answers 200 with ok true.
+  // The host uses this route to decide whether the web server is up.
   it("GET /health", async () => {
     const res = await fetch(`${base}/health`);
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { ok: true });
   });
 
+  // Checks that /deploy-info reports the environment, build time and commit link, uncached.
+  // This is how we confirm which version is live after a deploy.
   it("GET /deploy-info", async () => {
     await writeFile(
       join(distDir, "build-meta.json"),
@@ -91,6 +101,8 @@ describe("web server", () => {
     }
   });
 
+  // Checks that /config.js sets an empty, same-origin API_URL as uncached JavaScript, even when the configured API URL contains script-like text.
+  // The browser must call the API through this server's /api proxy, and the configured URL must never be written into a script where it could inject code.
   it("injects a same-origin API_URL for the browser", async () => {
     const res = await fetch(`${base}/config.js`);
     assert.equal(res.status, 200);
@@ -99,6 +111,8 @@ describe("web server", () => {
     assert.equal(await res.text(), `window.API_URL = "";\n`);
   });
 
+  // Checks that robots.txt is served as plain text.
+  // Crawlers expect text/plain and may ignore the file otherwise.
   it("serves robots.txt as plain text", async () => {
     await writeFile(join(distDir, "robots.txt"), "User-agent: *\nAllow: /\n");
     const res = await fetch(`${base}/robots.txt`);
@@ -107,6 +121,8 @@ describe("web server", () => {
     assert.match(await res.text(), /Allow: \//);
   });
 
+  // Checks that .jpg files are served with the image/jpeg content type.
+  // The site's photographs would not display with the wrong content type under the strict security headers.
   it("serves jpeg photographs with an image content type", async () => {
     await writeFile(join(distDir, "assets", "photo.jpg"), "not-a-real-jpeg");
     const res = await fetch(`${base}/assets/photo.jpg`);
@@ -114,6 +130,8 @@ describe("web server", () => {
     assert.equal(res.headers.get("content-type"), "image/jpeg");
   });
 
+  // Checks that the built page and its assets are served.
+  // This is the basic job of the web server.
   it("serves the built page and assets", async () => {
     const page = await fetch(`${base}/`);
     assert.equal(page.status, 200);
@@ -124,6 +142,8 @@ describe("web server", () => {
     assert.match(await asset.text(), /console\.log/);
   });
 
+  // Checks that routes without a file extension fall back to the app page, while a missing asset gets 404.
+  // The single-page app handles its own routes, but a missing script must not be answered with HTML.
   it("falls back to the page for extensionless routes and 404s missing assets", async () => {
     const route = await fetch(`${base}/practice`);
     assert.equal(route.status, 200);
@@ -133,11 +153,15 @@ describe("web server", () => {
     assert.equal(missing.status, 404);
   });
 
+  // Checks that an encoded path traversal outside the build folder gets 404.
+  // Files outside the build, such as package.json, must never be served.
   it("rejects path traversal", async () => {
     const res = await fetch(`${base}/%2e%2e/%2e%2e/package.json`);
     assert.equal(res.status, 404);
   });
 
+  // Checks that the security headers, including a CSP with script-src self and frame-ancestors none, are sent on the page, assets, config and errors.
+  // These headers block injected scripts and clickjacking, and they must cover every response.
   it("sends security headers on the page, assets, and errors", async () => {
     for (const path of ["/", "/assets/app.js", "/config.js", "/assets/missing.js"]) {
       const res = await fetch(`${base}${path}`);
@@ -151,6 +175,8 @@ describe("web server", () => {
     assert.match(csp, /frame-ancestors 'none'/);
   });
 
+  // Checks that POST to a non-API route gets 405.
+  // Only the /api proxy accepts writes, and other routes should refuse them clearly.
   it("rejects POST to non-API routes", async () => {
     const res = await fetch(`${base}/`, { method: "POST" });
     assert.equal(res.status, 405);
@@ -158,6 +184,8 @@ describe("web server", () => {
 });
 
 describe("web server timeouts", () => {
+  // Checks that the server sets header and request timeouts, with the header timeout no longer than the request timeout.
+  // Without limits, slow clients could hold connections open and exhaust the server.
   it("bounds how long a client may take to send its request", () => {
     const server = createWebServer({ distDir: process.cwd(), apiUrl: "http://localhost:3000" });
     assert.equal(server.headersTimeout, HEADERS_TIMEOUT_MS);
@@ -167,6 +195,8 @@ describe("web server timeouts", () => {
 });
 
 describe("web server without a build", () => {
+  // Checks that without a build folder the server still answers /health, and the page gets 404.
+  // Health checks must pass during a partial deploy so the host can report the real problem.
   it("still answers /health", async () => {
     const distDir = await mkdtemp(join(tmpdir(), "magister-web-empty-"));
     const server = createWebServer({ distDir, apiUrl: "http://localhost:3000" });
