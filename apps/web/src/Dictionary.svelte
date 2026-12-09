@@ -193,7 +193,6 @@
   .lede,
   .empty,
   .match-msg,
-  label,
   .results-heading {
     color: var(--muted);
   }
