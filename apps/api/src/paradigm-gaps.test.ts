@@ -337,6 +337,26 @@ describe("deponent and semi-deponent verbs", () => {
     assert.equal(conjugationCell(utor.table, "Indicative", "Perfect", 0), "ūsus sum");
   });
 
+  // Checks that verbs whose headers db-fixes/0035 repaired read the principal parts Lewis & Short print (shown with i for j) and get a table.
+  // These used to be patched in code (HEADER_OVERRIDES); the data fix must keep the same result.
+  it("reads the verb headers db-fixes/0035 repaired", () => {
+    const expected: Record<string, string> = {
+      abicio: "ab-ĭcĭo, jēci, jectum, 3",
+      anclo: "anclo, āre, 1",
+      annuntio: "an-nuntĭo, āvi, ātum, 1",
+      appello1: "ap-pello, pŭli, pulsum, 3",
+      apprehendo: "ap-prĕhendo, di, sum, 3",
+      averto: "ā-verto, ti, sum, 3",
+      boo: "bŏo, āre, 1",
+      calo1: "călo, āvi, ātum, 1",
+    };
+    for (const [key, principal] of Object.entries(expected)) {
+      const page = word(key);
+      assert.equal(page.word.principal, principal.replace(/j/g, "i"), key);
+      assert.ok(page.table, key);
+    }
+  });
+
   // Checks that an entry labelled P. a. with a later v. dep. label (nascor) is treated as a verb, while a plain participial adjective (doctus) stays an adjective.
   // Concatenated labels in the source would otherwise hide that nascor is a verb.
   it("takes a verb labelled P. a. whose later label is v. dep. for the verb it is", () => {
