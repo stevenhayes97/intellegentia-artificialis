@@ -723,6 +723,16 @@ describe("dictionary word API", () => {
     assert.equal(body.word, null);
   });
 
+  // Checks that /api/lookup offers ille and qui for the English function word that.
+  // that used to be refused as a stopword, so students looking it up got an empty result.
+  it("lookup in english mode offers ille and qui for that", async () => {
+    const response = await fetch(`${base}/api/lookup?q=that&mode=english`);
+    const body = (await response.json()) as { stopword: boolean; matches: Array<{ key: string }> };
+    assert.equal(body.stopword, false);
+    const keys = body.matches.map((match) => match.key);
+    assert.ok(keys.includes("ille") && keys.includes("qui1"), keys.join(","));
+  });
+
   // Checks that /api/lookup returns null for a word with no match.
   // The UI needs an empty result to show nothing was found.
   it("lookup returns null when there is no curated match", async () => {

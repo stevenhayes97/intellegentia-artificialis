@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { dictionaryDb } from "./db.ts";
 import {
   DEFAULT_LATIN_LETTERFORM,
@@ -6,6 +7,7 @@ import {
   lemmaFromKey,
   type LatinLetterform,
 } from "./latin.ts";
+import { entriesWithForm } from "./form-index.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import {
@@ -17,59 +19,21 @@ import { classifyPart } from "./paradigm.ts";
 import { properNameKind } from "./proper-name.ts";
 import { SUGGESTION_LIMIT, type WordSuggestion } from "./suggest.ts";
 
-const ENGLISH_STOPWORDS = new Set([
-  "a",
-  "an",
-  "and",
-  "as",
-  "at",
-  "be",
-  "but",
-  "by",
-  "for",
-  "from",
-  "he",
-  "her",
-  "him",
-  "his",
-  "i",
-  "if",
-  "in",
-  "into",
-  "is",
-  "it",
-  "its",
-  "me",
-  "my",
-  "no",
-  "not",
-  "of",
-  "on",
-  "or",
-  "she",
-  "so",
-  "than",
-  "that",
-  "the",
-  "their",
-  "them",
-  "then",
-  "there",
-  "they",
-  "this",
-  "to",
-  "too",
-  "us",
-  "was",
-  "we",
-  "were",
-  "what",
-  "when",
-  "who",
-  "with",
-  "you",
-  "your",
-]);
+/**
+ * English function words ("that", "and", "you") appear inside thousands of definitions, so a
+ * gloss search for them is noise. `english-function-words.json` lists, for each one, the Latin
+ * entries it stands for, most common sense first ("that" → ille, is, iste, qui, ut, quod). An
+ * empty list means Latin has no word for it ("the", "of"): those are the stopwords.
+ * The Rust port (`apps/api-rs`) reads the same file.
+ */
+export const ENGLISH_FUNCTION_WORDS: ReadonlyMap<string, readonly string[]> = new Map(
+  Object.entries(
+    JSON.parse(readFileSync(new URL("./english-function-words.json", import.meta.url), "utf8")) as Record<
+      string,
+      string[]
+    >,
+  ),
+);
 
 /** Lower is better. */
 export const GLOSS_TIER_EXACT = 0;
@@ -118,10 +82,16 @@ export function englishPhrase(raw: string): string {
   return raw.trim().replace(/\s+/g, " ");
 }
 
-export function isEnglishStopword(phrase: string): boolean {
+/** Latin entry keys for a one-word English function word, or null when the query is not one. */
+export function englishFunctionWordKeys(phrase: string): readonly string[] | null {
   const normalized = normalizeEnglishPhrase(phrase);
-  if (!normalized || normalized.includes(" ")) return false;
-  return ENGLISH_STOPWORDS.has(normalized);
+  if (!normalized || normalized.includes(" ")) return null;
+  return ENGLISH_FUNCTION_WORDS.get(normalized) ?? null;
+}
+
+/** An English word with no Latin counterpart ("the", "a", "of"). */
+export function isEnglishStopword(phrase: string): boolean {
+  return englishFunctionWordKeys(phrase)?.length === 0;
 }
 
 function endsWithDoubledLetter(word: string): boolean {
@@ -340,7 +310,49 @@ function fetchGlossCandidates(phrases: readonly string[]): GlossCandidateRow[] {
   return [...byRow.values()];
 }
 
-type EntryRow = GlossCandidateRow;
+/** The entry columns a match is built from. */
+type EntryRow = Omit<GlossCandidateRow, "def_rank" | "definition">;
+
+const functionWordEntry = dictionaryDb.prepare(`
+  SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
+         e.declension, e.gender, e.main_notes, g.definition AS gloss
+  FROM entries e
+  LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
+  WHERE e.entry_key = ?
+`);
+
+/** Entry keys the Latin sentence uses through an inflected form (illa → ille, quae → qui). */
+function contextEntryKeys(referenceLatin: string | undefined): Set<string> {
+  const keys = new Set<string>();
+  for (const token of referenceLatin?.match(/[\p{L}]+/gu) ?? []) {
+    for (const key of entriesWithForm(token)) keys.add(key);
+  }
+  return keys;
+}
+
+/**
+ * The listed entries for an English function word, in the file's order, except that the ones the
+ * Latin context sentence uses come first ("that" in "puella quae cantat" puts qui first).
+ */
+function functionWordMatches(
+  keys: readonly string[],
+  contextLatin: string | undefined,
+  partsOfSpeech: ReadonlySet<PartOfSpeechFilter> | null,
+  letterform: LatinLetterform,
+): WordSuggestion[] {
+  const contextLemmas = latinContextLemmas(contextLatin);
+  const contextKeys = contextEntryKeys(contextLatin);
+  const inContext = (key: string) => contextKeys.has(key) || contextLemmas.has(lemmaFromKey(key));
+  const rows = keys
+    .map((key) => functionWordEntry.get(key) as EntryRow | undefined)
+    .filter((row): row is EntryRow => row !== undefined)
+    .filter((row) => !partsOfSpeech || [...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group)));
+  const ordered = [
+    ...rows.filter((row) => inContext(row.entry_key)),
+    ...rows.filter((row) => !inContext(row.entry_key)),
+  ];
+  return applyPrimaryGlosses(ordered.map((row) => toMatch(row, letterform)));
+}
 
 function toMatch(row: EntryRow, letterform: LatinLetterform): WordSuggestion {
   const partOfSpeech = row.part_of_speech?.trim() || null;
@@ -393,12 +405,21 @@ export function searchEnglishGlosses(
   const phrase = englishPhrase(rawQuery);
   if (!phrase) return { phrase: "", stopword: false, bestTier: null, matches: [] };
 
-  if (isEnglishStopword(phrase)) {
+  const functionWordKeys = englishFunctionWordKeys(phrase);
+  if (functionWordKeys?.length === 0) {
     return { phrase, stopword: true, bestTier: null, matches: [] };
   }
 
-  const variants = englishQueryVariants(phrase);
   const partsOfSpeech = options.partsOfSpeech?.size ? options.partsOfSpeech : null;
+  if (functionWordKeys) {
+    const matches = functionWordMatches(functionWordKeys, options.contextLatin, partsOfSpeech, letterform).slice(
+      0,
+      limit,
+    );
+    return { phrase, stopword: false, bestTier: matches.length > 0 ? GLOSS_TIER_EXACT : null, matches };
+  }
+
+  const variants = englishQueryVariants(phrase);
   const rows = fetchGlossCandidates(variants).filter(
     (row) => !partsOfSpeech || [...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group)),
   );
