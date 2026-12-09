@@ -18,35 +18,49 @@ const SLUGS = new Set([
 ]);
 
 describe("svgSlugForWordKey", () => {
+  // Checks that homograph keys (aquila1) are matched to their icon through the lemma, and plain keys match directly.
+  // Dictionary keys often carry a homograph number, which must not stop the icon from showing.
   it("matches homograph keys via lemma to Latin basename", () => {
     assert.equal(svgSlugForWordKey("aquila1", SLUGS), "aquila");
     assert.equal(svgSlugForWordKey("gladius", SLUGS), "gladius");
   });
 
+  // Checks that lemmas are mapped to icons named in English (canis to dog, fulmen to lightning-bolt).
+  // Icon files use English names, so Latin words need a mapping to find them.
   it("maps lemmas to English SVG basenames", () => {
     assert.equal(svgSlugForWordKey("canis1", SLUGS), "dog");
     assert.equal(svgSlugForWordKey("fulmen", SLUGS), "lightning-bolt");
   });
 
+  // Checks that per-entry overrides win (aedes to cathedral, templum to temple).
+  // Some words need a more fitting icon than the general mapping would give.
   it("prefers per-entry overrides", () => {
     assert.equal(svgSlugForWordKey("aedes", SLUGS), "cathedral");
     assert.equal(svgSlugForWordKey("templum", SLUGS), "temple");
   });
 
+  // Checks that gods (Apollo, Juno, Minerva) find their pantheon icons without an entry in the map.
+  // Pantheon icons are named after the gods, so they can be matched by name.
   it("resolves pantheon emblems without map rows", () => {
     assert.equal(svgSlugForWordKey("Apollo", SLUGS), "pantheon/apollo");
     assert.equal(svgSlugForWordKey("Juno", SLUGS), "pantheon/juno");
     assert.equal(svgSlugForWordKey("Minerva", SLUGS), "pantheon/minerva");
   });
 
+  // Checks that sacerdos maps to the Roman priest icon.
+  // The homograph number and the English gloss would not find this icon by themselves.
   it("maps sacerdos to the Roman priest icon", () => {
     assert.equal(svgSlugForWordKey("sacerdos1", SLUGS), "roman-priest");
   });
 
+  // Checks that a Latin god name that differs from the icon file name (Mercurius to mercury) is mapped.
+  // The Latin and English names of some gods differ.
   it("maps Latin deity keys that differ from pantheon file names", () => {
     assert.equal(svgSlugForWordKey("Mercurius", SLUGS), "pantheon/mercury");
   });
 
+  // Checks that only the right homograph gets an icon (malum2 apple, os2 bone, gallus1 rooster), while namesakes get none.
+  // Showing an apple for malum (evil) or a bone for os (mouth) would be wrong and confusing.
   it("maps only the concrete homograph, not its namesakes", () => {
     const slugs = new Set([...SLUGS, "fire", "apple", "bone", "rooster"]);
     assert.equal(svgSlugForWordKey("flamma1", slugs, "flame"), "fire");
@@ -58,10 +72,14 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("Gallus2", slugs, null), null);
   });
 
+  // Checks that an abstract noun with an obvious emblem (pax to the Minerva icon) gets that icon.
+  // A few abstract words have a clear visual link worth showing.
   it("maps abstract nouns with an obvious emblem", () => {
     assert.equal(svgSlugForWordKey("pax1", SLUGS, "peace"), "pantheon/minerva");
   });
 
+  // Checks that theatre words map to the comedy and tragedy masks, and persona to a single mask.
+  // These words share a symbol, and persona means mask.
   it("maps theatre words to the comedy and tragedy masks", () => {
     const slugs = new Set([...SLUGS, "theatre-masks", "mask"]);
     assert.equal(svgSlugForWordKey("theatrum", slugs, "theatre"), "theatre-masks");
@@ -69,24 +87,32 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("persona", slugs, "mask"), "mask");
   });
 
+  // Checks that os1 (mouth) maps to lips and os2 (bone) to bone.
+  // Both entries are spelled os, so each must get its own icon.
   it("maps os1 (mouth) to lips without touching os2 (bone)", () => {
     const slugs = new Set([...SLUGS, "lips", "bone"]);
     assert.equal(svgSlugForWordKey("os1", slugs, "mouth"), "lips");
     assert.equal(svgSlugForWordKey("os2", slugs, "bone"), "bone");
   });
 
+  // Checks that comb matches pecten but not words that contain comb, like combat.
+  // Matching inside words would put a comb icon on battle words.
   it("does not match comb inside combat or combination", () => {
     const slugs = new Set([...SLUGS, "comb"]);
     assert.equal(svgSlugForWordKey("pecten", slugs, "comb"), "comb");
     assert.equal(svgSlugForWordKey("dimicatio", slugs, "combat"), null);
   });
 
+  // Checks that the name Brutus gets the dagger icon but the adjective brutus (dull) gets none.
+  // The icon fits the historical figure, not the ordinary adjective.
   it("gives Brutus the dagger but leaves the adjective brutus (dull) alone", () => {
     const slugs = new Set([...SLUGS, "dagger"]);
     assert.equal(svgSlugForWordKey("Brutus2", slugs, null), "dagger");
     assert.equal(svgSlugForWordKey("brutus1", slugs, "dull"), null);
   });
 
+  // Checks that milk and salt words map to their icons, including salio when glossed as salt.
+  // These are everyday words that benefit from an icon.
   it("maps milk to the carton and salt to the shaker", () => {
     const slugs = new Set([...SLUGS, "milk", "salt"]);
     assert.equal(svgSlugForWordKey("lac", slugs, "milk"), "milk");
@@ -94,6 +120,8 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("salio1", slugs, "salt"), "salt");
   });
 
+  // Checks that puer and puella get the boy and girl icons, while puellaris (girlish) gets none.
+  // Derived adjectives should not inherit the icon of the noun.
   it("maps boy and girl to their own icons", () => {
     const slugs = new Set([...SLUGS, "boy", "girl"]);
     assert.equal(svgSlugForWordKey("puer", slugs, "boy"), "boy");
@@ -101,6 +129,8 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("puellaris", slugs, "girlish"), null);
   });
 
+  // Checks that man, woman, sailor and pirate words get their icons, while homo (person) gets none.
+  // Homo is too general for any single icon.
   it("maps man, woman, sailor and pirate", () => {
     const slugs = new Set([...SLUGS, "man", "woman", "sailor", "pirate"]);
     assert.equal(svgSlugForWordKey("vir", slugs, "man"), "man");
@@ -110,10 +140,14 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("homo", slugs, "person"), null);
   });
 
+  // Checks that a word with no match gets null.
+  // Most words have no icon, and the page must show none rather than a wrong one.
   it("returns null when nothing matches", () => {
     assert.equal(svgSlugForWordKey("zzznope", SLUGS), null);
   });
 
+  // Checks that soldier glosses all map to the legionary icon.
+  // Several Latin words and glosses mean soldier, and they should share one icon.
   it("maps soldier glosses to legionary (many-to-one)", () => {
     assert.equal(svgSlugForWordKey("miles1", SLUGS), "legionary");
     assert.equal(svgSlugForWordKey("zzznope", SLUGS, "soldier"), "legionary");

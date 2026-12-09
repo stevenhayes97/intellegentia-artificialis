@@ -28,6 +28,8 @@ describe("callMagisterModel", () => {
     mock.restoreAll();
   });
 
+  // Checks that callMagisterModel returns the model's text and logs a magister.usage line with cache-read and output token counts.
+  // Token usage logs are how we watch cost and confirm that the system prompt cache is working.
   it("returns the reply text and logs token usage", async () => {
     const lines: string[] = [];
     mock.method(console, "error", (line: unknown) => lines.push(String(line)));
@@ -39,12 +41,16 @@ describe("callMagisterModel", () => {
     assert.equal(usage.outputTokens, 300);
   });
 
+  // Checks that a refusal stop reason makes the call fail with a declined error instead of trying to parse an empty reply.
+  // Parsing a refusal would give a confusing JSON error and hide the real reason the call failed.
   it("fails a refusal instead of parsing it", async () => {
     mock.method(console, "error", () => {});
     magisterModelTestHooks.create = async () => reply("", "refusal");
     await assert.rejects(callMagisterModel("grade", "x"), /declined/);
   });
 
+  // Checks that gradeTranslation sends a structured-output (json_schema) request with the student's translation and returns the model's verdict.
+  // This covers the full path from grade request to model call and back, which unit tests of each piece would miss.
   it("grades end to end through the Claude call", async () => {
     mock.method(console, "error", () => {});
     let sent: Anthropic.Beta.MessageCreateParamsNonStreaming | undefined;
@@ -100,6 +106,8 @@ describe("Magister retries", () => {
     mock.restoreAll();
   });
 
+  // Checks that MAGISTER_MAX_RETRIES is read as 0 to 2, defaults to 0, and caps larger values at 2.
+  // Each retry is a full paid call, so retries are off by default and cannot be set to a costly number.
   it("reads MAGISTER_MAX_RETRIES as 0 to 2, default 0", () => {
     assert.equal(magisterMaxRetries({}), 0);
     assert.equal(magisterMaxRetries({ MAGISTER_MAX_RETRIES: "1" }), 1);
@@ -107,6 +115,8 @@ describe("Magister retries", () => {
     assert.equal(magisterMaxRetries({ MAGISTER_MAX_RETRIES: "nope" }), 0);
   });
 
+  // Checks that by default a generated passage that fails the dictionary check is rejected after one model call.
+  // Retries cost money, so the default must never make extra calls.
   it("makes one paid call by default when generated Latin fails the dictionary check", async () => {
     mock.method(console, "error", () => {});
     let calls = 0;
@@ -121,6 +131,8 @@ describe("Magister retries", () => {
     assert.equal(calls, 1);
   });
 
+  // Checks that with MAGISTER_MAX_RETRIES=2 a passage that keeps failing the dictionary check triggers three calls in total.
+  // When operators turn retries on, the setting must be honored exactly, no more and no fewer calls.
   it("retries up to MAGISTER_MAX_RETRIES extra calls when it is set", async () => {
     mock.method(console, "error", () => {});
     process.env.MAGISTER_MAX_RETRIES = "2";
@@ -133,6 +145,8 @@ describe("Magister retries", () => {
     assert.equal(calls, 3);
   });
 
+  // Checks that a beginner passage using a word from a later level is still accepted after one call, and that a magister.vocab_ladder log names the word, its unit and the featured unit.
+  // The vocabulary ladder is only monitored, not enforced, so this log is how we measure drift without paying for retries.
   it("logs words from beyond the level without retrying or rejecting the passage", async () => {
     const lines: string[] = [];
     mock.method(console, "error", (line: unknown) => lines.push(String(line)));

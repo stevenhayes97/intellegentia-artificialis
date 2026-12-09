@@ -3,6 +3,8 @@ import { describe, it } from "node:test";
 import { PRAYERS, prayerById, prayerLabel } from "./src/prayers.ts";
 
 describe("prayers", () => {
+  // Checks the list of four prayers, their ids, their bilingual labels, and the start of each Latin and English text.
+  // The prayers page reads from this list, and a wrong id or text would break links or show the wrong prayer.
   it("lists common prayers with bilingual labels", () => {
     assert.equal(PRAYERS.length, 4);
     assert.deepEqual(

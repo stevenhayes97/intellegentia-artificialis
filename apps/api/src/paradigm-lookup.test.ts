@@ -11,6 +11,8 @@ function cell(hit: ReturnType<typeof lookupParadigm>, label: string, index: numb
 }
 
 describe("lookupParadigm", () => {
+  // Checks that dictionary nouns of several declensions (puella, amicus, corpus, manus) are found and declined with the right forms.
+  // The paradigm table is a study aid, so each declension type must give correct endings.
   it("finds a dictionary noun and declines it", () => {
     const puella = lookupParadigm("puella", "noun");
     assert.equal(puella?.word.key, "puella");
@@ -36,6 +38,8 @@ describe("lookupParadigm", () => {
     assert.equal(cell(manus, "Genitive", 1), "manuum");
   });
 
+  // Checks that dictionary verbs (amo and irregular sum) are found and conjugated with the right forms.
+  // Students look up conjugations here, and sum is irregular, so it must not be built from the regular pattern.
   it("finds a dictionary verb and conjugates it", () => {
     const amo = lookupParadigm("amo", "verb");
     assert.equal(amo?.word.class, "verb");
@@ -49,6 +53,8 @@ describe("lookupParadigm", () => {
     assert.equal(cell(sum, "they", 2), "erunt");
   });
 
+  // Checks that a word not in the dictionary, or a blank query, returns null.
+  // The tool must not invent a table for a word that does not exist in Latin.
   it("rejects a word that is not in the dictionary", () => {
     assert.equal(lookupParadigm("zzzznotlatin", "noun"), null);
     assert.equal(lookupParadigm("   ", "verb"), null);
@@ -71,6 +77,8 @@ describe("GET /api/paradigm", () => {
     await once(server, "close");
   });
 
+  // Checks that GET /api/paradigm returns ok with a declension table for puella.
+  // This is the endpoint the web app calls, so it must wire the lookup into an HTTP response.
   it("returns the paradigm for a dictionary word", async () => {
     const res = await fetch(`${base}/api/paradigm?q=puella&kind=noun`);
     assert.equal(res.status, 200);
@@ -79,6 +87,8 @@ describe("GET /api/paradigm", () => {
     assert.equal(body.table.kind, "declension");
   });
 
+  // Checks that GET /api/paradigm answers 404 with code not_found for an unknown word.
+  // The web app relies on this error code to show a not-found message instead of a broken table.
   it("404s an unknown word", async () => {
     const res = await fetch(`${base}/api/paradigm?q=zzzznotlatin&kind=noun`);
     assert.equal(res.status, 404);

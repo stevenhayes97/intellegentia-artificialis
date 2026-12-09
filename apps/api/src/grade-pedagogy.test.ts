@@ -9,16 +9,22 @@ import {
 } from "./grade-pedagogy.ts";
 
 describe("reconcileVerdictWithScore", () => {
+  // Checks that a score of 7 labelled incorrect by the model is changed to mostly_correct.
+  // The model sometimes gives a verdict that contradicts its own score, and students should see a verdict that matches the number.
   it("maps score 7 to mostly_correct when the model said incorrect", () => {
     assert.equal(reconcileVerdictWithScore("incorrect", 7), "mostly_correct");
   });
 
+  // Checks that a verdict that already fits its score is left unchanged.
+  // The reconciler should only fix contradictions, never override a consistent grade.
   it("leaves aligned verdicts unchanged", () => {
     assert.equal(reconcileVerdictWithScore("mostly_correct", 8), "mostly_correct");
   });
 });
 
 describe("applyGradePedagogy - declension vs case", () => {
+  // Checks that generic feedback on in porto versus in portu is replaced with an explanation that the case (ablative) is right but the declension is wrong, and that porto is marked with the fix portu.
+  // The tutor rules ask feedback to tell declension mistakes apart from case mistakes, and boilerplate like review the corrected translation does not teach anything.
   it("replaces generic feedback for in porto vs in portu", () => {
     const result = applyGradePedagogy(
       {
@@ -46,6 +52,8 @@ describe("applyGradePedagogy - declension vs case", () => {
     assert.equal(result.errors[0]?.fix, "portu");
   });
 
+  // Checks that generic feedback on a correct answer is replaced with the standard correct-grade message.
+  // A correct student should get clear praise, not a vague line suggesting they review something.
   it("replaces generic feedback on a correct grade", () => {
     const result = applyGradePedagogy(
       {
@@ -67,6 +75,8 @@ describe("applyGradePedagogy - declension vs case", () => {
     assert.equal(result.feedback, CORRECT_GRADE_FEEDBACK);
   });
 
+  // Checks that when a correct answer uses another valid word (ostium instead of ianuam), the feedback and a nuance note name both words instead of saying it matches.
+  // Saying the answer matched the reference would be untrue, and naming the alternative teaches the student a second valid word.
   it("explains an accepted alternative word instead of claiming a match", () => {
     const result = applyGradePedagogy(
       {
@@ -92,6 +102,8 @@ describe("applyGradePedagogy - declension vs case", () => {
     assert.match(result.nuanceNotes[0] ?? "", /ostium.*ianuam/);
   });
 
+  // Checks that when the model's own note already names the alternative word, its feedback and notes are kept as they are.
+  // Adding a second note saying the same thing would make the feedback repetitive.
   it("keeps a model note that already names the alternative", () => {
     const note = "ostium and ianua both mean “door.”";
     const result = applyGradePedagogy(
@@ -114,6 +126,8 @@ describe("applyGradePedagogy - declension vs case", () => {
     assert.deepEqual(result.nuanceNotes, [note]);
   });
 
+  // Checks that a different word order or added macrons count as the same wording as the reference.
+  // Latin word order is flexible and macrons are optional, so these must not trigger an alternative-word note.
   it("treats word order and macrons as the same wording", () => {
     const result = applyGradePedagogy(
       {
@@ -135,6 +149,8 @@ describe("applyGradePedagogy - declension vs case", () => {
     assert.deepEqual(result.nuanceNotes, []);
   });
 
+  // Checks that specific feedback from the model, such as an explanation of portus, is not rewritten.
+  // The fixes are only for generic feedback, and good explanations from the model must reach the student unchanged.
   it("does not rewrite specific model feedback", () => {
     const specific =
       "Portus is fourth declension; the ablative after in is portu, not porto.";
@@ -158,6 +174,8 @@ describe("applyGradePedagogy - declension vs case", () => {
   });
 });
 describe("applyGradePedagogy - inflected alternatives", () => {
+  // Checks that no extra note is added when the model already explained an inflected alternative (magistra versus magister) by lemma.
+  // The alternative check compares inflected forms, so it must also recognize a note that names the base word.
   it("does not add a second note when one names the lemma", () => {
     const note = "English “teacher” does not show gender, so magister and magistra are both correct here.";
     const result = applyGradePedagogy(

@@ -159,6 +159,8 @@ pub fn locale_compare(a: &str, b: &str) -> std::cmp::Ordering {
 mod tests {
     use super::*;
 
+    // Checks that slicing follows JavaScript semantics, including negative indexes, out-of-range bounds and characters with macrons.
+    // The Rust port follows the TypeScript code line by line, so these helpers must behave exactly like JavaScript.
     #[test]
     fn slices_like_javascript() {
         assert_eq!(slice("domus", 0, Some(-2)), "dom");
@@ -168,6 +170,8 @@ mod tests {
         assert_eq!(slice("rēx", 1, Some(2)), "ē");
     }
 
+    // Checks that index_of, last_index_of, starts_with_at and trim behave like their JavaScript counterparts, including -1 for not found and trimming the BOM.
+    // Small differences in string helpers would make the port give different answers from the TypeScript code.
     #[test]
     fn finds_like_javascript() {
         assert_eq!(index_of("ducere", "e", 1), 3);

@@ -262,6 +262,8 @@ async fn rate_limit(State(limiter): State<RateLimiter>, request: Request, next: 
 mod tests {
     use super::*;
 
+    // Checks that the Rust server builds its allowed web origins the same way as origin.ts: default when unset, https added to bare hosts, trailing slashes removed, duplicates dropped, and http for localhost.
+    // Both servers must accept the same browsers, or switching the dictionary to Rust would break CORS for the web app.
     #[test]
     fn origins_like_origin_ts() {
         assert_eq!(allowed_web_origins(None, "http://localhost:5173"), vec!["http://localhost:5173"]);

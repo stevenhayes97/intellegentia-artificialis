@@ -218,6 +218,8 @@ pub fn matches_parts_of_speech(part_of_speech: Option<&str>, filters: Option<&[P
 mod tests {
     use super::*;
 
+    // Checks that Lewis & Short labels are mapped to parts of speech (adv., P. a., noun, letter), and that blank or unknown labels give none.
+    // The Rust service must label words exactly like the TypeScript version so search filters and pages agree.
     #[test]
     fn labels() {
         assert_eq!(part_of_speech_label("x", Some("adv."), None), Some(PartOfSpeech::Adverb));
@@ -228,6 +230,8 @@ mod tests {
         assert_eq!(part_of_speech_label("x", Some("zzz"), None), None);
     }
 
+    // Checks that filter values are parsed case-insensitively with duplicates and unknown values dropped, and that participles count as verbs and missing labels as other.
+    // These rules decide which results a filtered search shows, and they must match the TypeScript service.
     #[test]
     fn filters() {
         assert_eq!(

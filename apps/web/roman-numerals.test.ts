@@ -8,6 +8,8 @@ import {
 } from "./src/roman.ts";
 
 describe("formatRomanNumeral", () => {
+  // Checks that common values used in the UI are written correctly as Roman numerals, including subtractive forms like XL.
+  // The interface shows counts and levels in Roman numerals, and a wrong numeral would look careless on a Latin site.
   it("formats common UI values", () => {
     assert.equal(formatRomanNumeral(1), "I");
     assert.equal(formatRomanNumeral(5), "V");
@@ -20,6 +22,8 @@ describe("formatRomanNumeral", () => {
     assert.equal(formatRomanNumeral(600), "DC");
   });
 
+  // Checks that zero, negative, too large and fractional values give null.
+  // Roman numerals have no zero or fractions, and the UI must fall back to normal numbers instead of showing nonsense.
   it("rejects non-positive and out-of-range values", () => {
     assert.equal(formatRomanNumeral(0), null);
     assert.equal(formatRomanNumeral(-1), null);
@@ -29,6 +33,8 @@ describe("formatRomanNumeral", () => {
 });
 
 describe("formatRomanOfTotal", () => {
+  // Checks that a position and total are shown as II of III.
+  // This is the format used for sentence counters in a passage.
   it("joins position and total", () => {
     assert.equal(formatRomanOfTotal(2, 3), "II of III");
     assert.equal(formatRomanOfTotal(4, 5), "IV of V");
@@ -36,12 +42,16 @@ describe("formatRomanOfTotal", () => {
 });
 
 describe("formatRomanRange", () => {
+  // Checks that a range is shown as I to V.
+  // Ranges appear in UI labels, and the wording must use to rather than a dash.
   it("joins low and high", () => {
     assert.equal(formatRomanRange(1, 5), "I to V");
   });
 });
 
 describe("normalizeRomanDisplay", () => {
+  // Checks that Roman letter runs in a label are uppercased (iv to IV) without changing other text.
+  // Dictionary labels write conjugation numbers in lowercase, which would look inconsistent next to the uppercase numerals.
   it("uppercases Roman letter runs", () => {
     assert.equal(normalizeRomanDisplay("iv"), "IV");
     assert.equal(normalizeRomanDisplay("iii (-iō)"), "III (-iō)");

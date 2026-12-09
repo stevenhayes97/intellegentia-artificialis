@@ -154,6 +154,8 @@ mod tests {
         DegreeEntry { declension, orthography: None, main_notes: Some(notes), key }
     }
 
+    // Checks regular degrees (altior, altissimus), suppletive ones (meliōris), that no tables are given when nothing is attested, and that unus has no degrees.
+    // Degree tables must show only real forms, with irregular adjectives handled by hand.
     #[test]
     fn regular_and_suppletive() {
         let altus = adjective_degree_tables(&entry("altus", "altus, a, um", Some(1)), |_| true).unwrap();

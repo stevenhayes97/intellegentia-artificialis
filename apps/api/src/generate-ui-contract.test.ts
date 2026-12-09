@@ -30,6 +30,8 @@ describe("POST /api/generate UI contract (stubbed Magister)", () => {
     await once(server, "close");
   });
 
+  // Checks that POST /api/generate, with Magister stubbed by a fixture, returns sentences with the id, languages, difficulty, text, reference and hints the web app needs, and that they pass content validation.
+  // This is the contract between the API and the web app, so a change in either side that breaks loading a sentence is caught without a paid model call.
   it("returns a sentence payload the web app can load", async () => {
     magisterTestHooks.askMagisterOverride = async () => fixture.magisterSuccess;
 
@@ -74,6 +76,8 @@ describe("POST /api/generate UI contract (stubbed Magister)", () => {
     );
   });
 
+  // Checks that generate with x-tutor-async returns 202 with a job id and that polling /api/tutor/job reaches done with the generate workflow.
+  // The web app uses this path on mobile, so the job route and the async generate route must work together end to end.
   it("completes async generate via job polling", async () => {
     magisterTestHooks.askMagisterOverride = async () => fixture.magisterSuccess;
 
@@ -105,6 +109,8 @@ describe("POST /api/generate UI contract (stubbed Magister)", () => {
     assert.equal(pollBody.workflow, "generate");
   });
 
+  // Checks that the generate response matches the golden fixture's workflow and first sentence text.
+  // The same fixture is used by the web app's contract test, so both sides stay tied to one agreed response shape.
   it("matches the golden HTTP envelope shape", async () => {
     magisterTestHooks.askMagisterOverride = async () => fixture.magisterSuccess;
 

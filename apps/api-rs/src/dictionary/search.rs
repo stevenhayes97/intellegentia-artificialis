@@ -242,6 +242,8 @@ pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> Suggestion
 mod tests {
     use super::*;
 
+    // Checks that the search mode is parsed with whitespace and case ignored, that both means dictionary, and that unknown or missing values give none.
+    // Old links send both, and the Rust service must read modes the same way as the TypeScript one.
     #[test]
     fn search_modes() {
         assert_eq!(parse_search_mode(Some(" English ")), Some(SearchMode::English));

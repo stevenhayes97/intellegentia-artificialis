@@ -83,6 +83,8 @@ describe("web /api proxy", () => {
     await once(upstream, "close");
   });
 
+  // Checks that the web server forwards POST /api/generate to the API with the request body and an X-Forwarded-For header.
+  // In production the browser only talks to the web server, so every tutor request depends on this proxy.
   it("forwards POST /api/generate to the upstream API_URL", async () => {
     const res = await fetch(`${webBase}/api/generate`, {
       method: "POST",
@@ -96,6 +98,8 @@ describe("web /api proxy", () => {
     assert.ok(body.forwardedFor);
   });
 
+  // Checks that a gzip-compressed grade response reaches the browser readable, without a gzip Content-Encoding header that no longer matches the body.
+  // A mismatched header made browsers fail to read grades, which showed up as protocol errors on some devices.
   it("forwards gzip-compressed POST /api/grade without Content-Encoding mismatch", async () => {
     const res = await fetch(`${webBase}/api/grade`, {
       method: "POST",
@@ -109,6 +113,8 @@ describe("web /api proxy", () => {
     assert.equal(body.score, 8);
   });
 
+  // Checks that a client error report is accepted with 204 and not forwarded to the API.
+  // The browser reports network failures here so they reach the logs even when the API itself is unreachable.
   it("accepts client error reports without proxying", async () => {
     const res = await fetch(`${webBase}/api/client-report`, {
       method: "POST",
@@ -118,6 +124,8 @@ describe("web /api proxy", () => {
     assert.equal(res.status, 204);
   });
 
+  // Checks that only the client IP appended by the trusted proxy is forwarded, not one the browser added.
+  // The API rate limits by IP, and a browser could otherwise pick any IP to dodge the limits.
   it("forwards only the proxy-appended client IP, not one the browser made up", async () => {
     // Railway's edge appends the real client last; anything to its left came from the browser.
     const res = await fetch(`${webBase}/api/generate`, {
@@ -129,6 +137,8 @@ describe("web /api proxy", () => {
     assert.equal(body.forwardedFor, "198.51.100.7");
   });
 
+  // Checks that an API request body over the size limit gets 413 payload_too_large and is not forwarded.
+  // Huge bodies would waste memory and bandwidth on both servers.
   it("rejects an API body over the limit with 413 without proxying it", async () => {
     const res = await fetch(`${webBase}/api/generate`, {
       method: "POST",
@@ -140,6 +150,8 @@ describe("web /api proxy", () => {
     assert.equal(body.error.code, "payload_too_large");
   });
 
+  // Checks that an oversized client report gets 413.
+  // Error reports have their own smaller limit so they cannot be used to flood the logs.
   it("rejects an oversized client report with 413", async () => {
     const res = await fetch(`${webBase}/api/client-report`, {
       method: "POST",
@@ -150,6 +162,8 @@ describe("web /api proxy", () => {
     await res.text();
   });
 
+  // Checks that paths that resolve outside /api through .. or encoded dots get 400 invalid_path and are not forwarded.
+  // Path tricks could otherwise reach internal routes on the API that the proxy is not meant to expose.
   it("answers 400 to a path that resolves outside /api, without proxying it", async () => {
     // fetch() and request(url) would normalize "..", so pass the raw path.
     const { hostname, port } = new URL(webBase);
@@ -166,6 +180,8 @@ describe("web /api proxy", () => {
     }
   });
 
+  // Checks that a client report that is valid JSON but not an object (null, 42, []) gets 400 and the server keeps running.
+  // Unexpected JSON once crashed the handler, which would take the whole website down.
   it("answers 400 to a client report that is JSON but not an object, and stays up", async () => {
     for (const payload of ["null", "42", "[]"]) {
       const res = await fetch(`${webBase}/api/client-report`, { method: "POST", body: payload });
@@ -181,20 +197,28 @@ describe("web /api proxy", () => {
 describe("clientIp", () => {
   const req = (xff, remoteAddress = "10.0.0.2") => ({ headers: xff === undefined ? {} : { "x-forwarded-for": xff }, socket: { remoteAddress } });
 
+  // Checks that the client IP is the entry appended by the one trusted proxy.
+  // Railway's edge appends the real client IP last, so that is the only entry that can be trusted.
   it("takes the entry appended by the one trusted proxy", () => {
     assert.equal(clientIp(req("1.1.1.1, 2.2.2.2"), 1), "2.2.2.2");
   });
 
+  // Checks that trusted hops are counted from the right, and that zero hops uses the socket address.
+  // Different deployments have different numbers of proxies in front of the server.
   it("counts hops from the right", () => {
     assert.equal(clientIp(req("1.1.1.1, 2.2.2.2, 3.3.3.3"), 2), "2.2.2.2");
     assert.equal(clientIp(req("1.1.1.1"), 0), "10.0.0.2");
   });
 
+  // Checks that without the header the socket address is used, and that the leftmost entry is used only when there are fewer entries than hops.
+  // The function must always return a usable IP instead of nothing.
   it("falls back to the socket peer, and to the leftmost entry only when hops run past it", () => {
     assert.equal(clientIp(req(undefined), 1), "10.0.0.2");
     assert.equal(clientIp(req("1.1.1.1"), 5), "1.1.1.1");
   });
 
+  // Checks that WEB_TRUSTED_PROXY_HOPS is read from the environment and falls back to 1 for missing, negative or invalid values.
+  // A wrong hop count would make every request look like it came from the same IP, or let clients spoof theirs.
   it("reads WEB_TRUSTED_PROXY_HOPS, defaulting to 1", () => {
     assert.equal(readTrustedProxyHops({}), 1);
     assert.equal(readTrustedProxyHops({ WEB_TRUSTED_PROXY_HOPS: "2" }), 2);
@@ -206,6 +230,8 @@ describe("clientIp", () => {
 describe("buildUpstreamUrl", () => {
   const base = "http://api.railway.internal:8080";
 
+  // Checks that /api paths and their query strings are kept as they are on the upstream URL.
+  // Encoded Latin characters such as macrons must reach the API unchanged.
   it("keeps /api paths and their query on the upstream origin", () => {
     assert.equal(
       buildUpstreamUrl(base, "/api/words/am%C5%8D?x=1")?.toString(),
@@ -214,12 +240,16 @@ describe("buildUpstreamUrl", () => {
     assert.equal(buildUpstreamUrl(base, "/api")?.toString(), "http://api.railway.internal:8080/api");
   });
 
+  // Checks that paths resolving outside /api, including encoded dots, backslashes and /apix, are refused.
+  // These are common path traversal tricks that would reach other routes on the API.
   it("refuses paths that resolve outside /api", () => {
     for (const path of ["/api/../health", "/api/%2e%2e/health", "/api/.%2E/x", "/api\\..\\health", "/apix"]) {
       assert.equal(buildUpstreamUrl(base, path), null, path);
     }
   });
 
+  // Checks that paths that would change the upstream host (//evil.example, backslash forms, full URLs) are refused.
+  // Without this, the proxy could be used to send requests to any server on the internet.
   it("refuses paths that would change the upstream host", () => {
     for (const path of ["//evil.example/api/x", "/\\evil.example/api/x", "http://evil.example/api/x"]) {
       assert.equal(buildUpstreamUrl(base, path), null, path);
