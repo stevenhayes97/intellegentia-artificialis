@@ -876,4 +876,29 @@ describe("repaired dictionary entries (db-fixes 0032, 0033)", () => {
     assert.equal(loadWord("polliceor")?.word.class, "verb");
     assert.equal(forms("polliceor")?.[0], "polliceri");
   });
+
+  // Checks the verbs whose future participle stands on the present stem, not on the perfect participle.
+  // orior showed orturus (Lewis & Short: oriturus); first-conjugation glorior must keep gloriaturus.
+  it("builds oriturus, nasciturus, fruiturus and ruiturus on the present stem", () => {
+    const future = (key: string) => loadWord(key)?.table?.forms?.find((form) => form.label === "Future participle")?.value;
+    assert.equal(future("orior"), "oriturus, -a, -um");
+    assert.equal(future("adorior"), "adoriturus, -a, -um");
+    assert.equal(future("nascor"), "nasciturus, -a, -um");
+    assert.equal(future("fruor"), "fruiturus, -a, -um");
+    assert.equal(future("ruo"), "ruiturus, -a, -um");
+    assert.equal(future("morior"), "moriturus, -a, -um");
+    assert.equal(future("praemorior"), "praemoriturus, -a, -um");
+    assert.equal(future("glorior"), "gloriaturus, -a, -um");
+    assert.equal(future("amo"), "amaturus, -a, -um");
+  });
+
+  // Checks genitive fields the import garbled (db-fix 0034) and the doubled-syllable genitives.
+  it("spells out flamen, minoratio, galeos and the restarted genitives", () => {
+    assert.equal(loadWord("flamen1")?.word.principal, "flāmen, flāmĭnis");
+    assert.equal(loadWord("minoratio")?.word.principal, "mĭnōrātĭo, mĭnōrātĭōnis");
+    assert.equal(loadWord("galeos")?.word.principal, "gălĕos, gălĕi");
+    assert.equal(loadWord("compes1")?.word.principal, "compēs, compĕdis");
+    assert.equal(loadWord("praesul")?.word.principal, "praesul, praesŭlis");
+    assert.equal(loadWord("pontifex")?.word.principal, "pontĭfex, pontĭfĭcis");
+  });
 });

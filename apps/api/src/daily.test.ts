@@ -42,6 +42,38 @@ describe("genitive and declension", () => {
     assert.equal(expandGenitive("spes", "spēi"), "spēi");
   });
 
+  // Checks that a genitive tail which repeats part of the nominative restarts it there instead of
+  // being glued on after the overlap, and that ordinary stems are left whole.
+  // Lewis & Short writes compēs, pĕdis and index, dĭcis; these showed as compēpĕdis and indedĭcis.
+  it("restarts the nominative where a genitive tail repeats it", () => {
+    assert.equal(expandGenitive("compēs", "pĕdis"), "compĕdis");
+    assert.equal(expandGenitive("consors", "sortis"), "consortis");
+    assert.equal(expandGenitive("praesul", "sŭlis"), "praesŭlis");
+    assert.equal(expandGenitive("index", "dĭcis"), "indĭcis");
+    assert.equal(expandGenitive("artĭfex", "fĭcis"), "artĭfĭcis");
+    assert.equal(expandGenitive("auceps", "cŭpis"), "aucŭpis");
+    assert.equal(expandGenitive("intermūnus", "nĕris"), "intermūnĕris");
+    assert.equal(expandGenitive("cylindrus", "dri"), "cylindri");
+    assert.equal(expandGenitive("lūmĭnāre", "āris"), "lūmĭnāris");
+    assert.equal(expandGenitive("Ŏpĭter", "ĭtĕris"), "Ŏpĭtĕris");
+    // A consonant-final nominative keeps its whole stem before a vowel tail.
+    assert.equal(expandGenitive("sătĭas", "ātis"), "sătĭātis");
+    assert.equal(expandGenitive("sŏror", "ōris"), "sŏrōris");
+    assert.equal(expandGenitive("Cĕrēs", "ĕris"), "Cĕrĕris");
+    assert.equal(expandGenitive("splendĭtĕnens", "entis"), "splendĭtĕnentis");
+  });
+
+  // Checks that the word of the day highlights the stem of the genitive it already stores in full.
+  // The pool keeps bombi for bombus; reading it as a tail again gave the stem bombubomb.
+  it("highlights the stored full genitive without expanding it again", () => {
+    const mismatched = nounPool().filter(
+      (noun) => noun.genitiveStem != null && noun.genitiveStem + noun.genitiveEnding !== noun.genitive,
+    );
+    assert.deepEqual(mismatched.map((noun) => noun.key), []);
+    const missing = nounPool().filter((noun) => noun.genitiveStem == null);
+    assert.ok(missing.length < 30, `${missing.length} nouns have no highlighted stem`);
+  });
+
   // Checks that the declension number (I to V) is derived from the genitive ending, and that text that is not an ending gives null.
   // Some entries have no declension recorded, and the word of the day card always shows one.
   it("derives a missing declension from the genitive ending", () => {

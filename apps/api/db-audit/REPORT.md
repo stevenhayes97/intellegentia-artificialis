@@ -12,7 +12,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P1 | Adjective rows (any `adj…` label) with declension = NULL | 356 / 10,498 (3.4%) |
 | P1 | Rows with part_of_speech = NULL | 3,543 / 51,601 (6.9%) |
 | P1 | Verbs stored as nouns (principal parts in title_genitive, a gender assigned) | 0 |
-| P1 | Nouns with declension = NULL | 280 / 25,219 (1.1%) |
+| P1 | Nouns with declension = NULL | 279 / 25,219 (1.1%) |
 | P1 | Curated nouns missing gender, genitive or declension | 0 / 4,681 (0.0%) |
 | P1 | Nouns with a fourth- or fifth-declension genitive but no declension | 0 / 25,219 (0.0%) |
 | P1 | Entries whose curated ranks have a gap | 0 / 11,776 (0.0%) |
@@ -46,7 +46,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Curated sentences for entries without curated definitions | 0 / 8,387 (0.0%) |
 | P3 | curated_tags coverage | 96 / 11,776 (0.8%) |
 | P3 | Duplicate English definitions within one entry | 0 |
-| P3 | Rows whose columns differ from raw_json | 20,678 / 51,601 (40.1%) |
+| P3 | Rows whose columns differ from raw_json | 20,679 / 51,601 (40.1%) |
 | P3 | raw_json uses the misspelt key `alternative_genative` | 1,737 / 51,601 (3.4%) |
 | P3 | Entries without a pronunciation | 24 / 51,345 (0.0%) |
 | P3 | Pronunciations built from the bare entry key (no vowel quantities) | 32 / 51,321 (0.1%) |
@@ -83,7 +83,7 @@ The importer filled `title_orthography`, `title_genitive`, `declension`, and `ge
 
 | family | rows | has orthography | has genitive | has declension | has gender |
 | --- | --- | --- | --- | --- | --- |
-| noun | 25,219 | 25,219 (100.0%) | 25,097 (99.5%) | 24,939 (98.9%) | 24,030 (95.3%) |
+| noun | 25,219 | 25,219 (100.0%) | 25,097 (99.5%) | 24,940 (98.9%) | 24,030 (95.3%) |
 | adjective | 10,498 | 10,142 (96.6%) | 10,142 (96.6%) | 10,142 (96.6%) | 0 (0.0%) |
 | verb | 7,470 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | (none) | 3,543 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
@@ -198,7 +198,7 @@ _none_
 
 ## 5. Nouns
 
-**P1 · Nouns with declension = NULL:** 280 of 25,219 (1.1%)
+**P1 · Nouns with declension = NULL:** 279 of 25,219 (1.1%)
 
 `deriveDeclension()` in `daily.ts` and `declensionNumber()` in `paradigm-lookup.ts` re-derive some of these at runtime, but `search.ts`/`declensionTable()` and `match-meta.ts` use the stored value as is.
 
@@ -206,7 +206,7 @@ What the stored genitive says those NULL rows should be:
 
 | genitive implies | rows | examples |
 | --- | --- | --- |
-| other | 101 | Alceus, ĕi and ĕos · Alōeus, ĕi and ĕos · ămāsĭuncŭlus, a · Andrŏgĕōs,… |
+| other | 100 | Alceus, ĕi and ĕos · Alōeus, ĕi and ĕos · ămāsĭuncŭlus, a · Andrŏgĕōs,… |
 | no genitive | 94 | Aegŏs Flūmen, ∅ · Aepy, ∅ · ăīthăles, ∅ · Alba Aemilus, ∅ · Alcis, ∅ |
 | indeclinable | 71 | Aărōn, indecl. · Ābaddir, indecl. · Abaddon, indecl. · abba, indecl. ·… |
 | 2 (-i) | 7 | Austrō, Afrĭcus, i · Charmĭdes, ai or i · Claudĭŏpŏlis, i · exstăsis, … |
@@ -446,7 +446,7 @@ Tags: animal 14, catholic 6, religion 14, roman 41, sea 8, war 13. Tagging has b
 
 ## 10. raw_json drift and import quirks
 
-**P3 · Rows whose columns differ from raw_json:** 20,678 of 51,601 (40.1%)
+**P3 · Rows whose columns differ from raw_json:** 20,679 of 51,601 (40.1%)
 
 Expected for rows repaired by `db-fixes/` (raw_json is kept as the import record). Any later re-import from raw_json would undo those repairs.
 

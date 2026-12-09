@@ -14,13 +14,16 @@ export function nounPrincipalHighlight(
   genitiveField: string,
   declension: number | null,
   gender: string | null,
+  genitiveIsFull = false,
 ): NounPrincipalHighlight | null {
   const nom = nominative.trim().replace(/-/g, "");
   const field = genitiveField.trim();
   if (!nom || !field) return null;
   if (pluraleTantum(nom, field)) return null;
 
-  let fullGen = expandGenitive(nom, field);
+  // A genitive that is already full (the word of the day stores bombi for bombus) must not be
+  // read as a Lewis & Short tail again, or it is attached twice (bombubomb).
+  let fullGen = genitiveIsFull ? field : expandGenitive(nom, field);
   if (!fullGen) {
     const genFold = foldLatin(field);
     const nomFold = foldLatin(nom);

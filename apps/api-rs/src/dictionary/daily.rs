@@ -77,6 +77,8 @@ static LETTERS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-z]+$").unwra
 static LEADING_DASH: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[–-]").unwrap());
 static BPM_S_END: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[bpm]s$").unwrap());
 static VOWEL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[aeiouy]").unwrap());
+/// A nominative whose tail a repeated genitive start replaces: a final vowel, or -er, -ir, -ur.
+static REPEAT_TAIL_END: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([aeiouy]|[eiu]r)$").unwrap());
 
 pub fn is_excluded_lemma(entry_key: &str) -> bool {
     EXCLUDED_LEMMAS.contains(&lemma_from_key(entry_key).as_str())
@@ -141,9 +143,24 @@ pub fn expand_genitive(nominative: &str, genitive: &str) -> Option<String> {
         || nom_fold.ends_with("ir")
         || nom_fold.ends_with("ur")
     {
-        last_vowel_index(&nom).map(|cut| join_stem(&js::slice_to(&nom, cut as isize), &genitive_form))
+        last_vowel_index(&nom).map(|cut| {
+            let stem = js::slice_to(&nom, cut as isize);
+            let joined = join_stem(&stem, &genitive_form);
+            // Only a nominative that ends in a vowel or in -er, -ir, -ur loses its tail to a repeated start
+            // (lūmināre, āris; Ŏpĭter, ĭtĕris). sătĭas, ātis and sŏror, ōris keep the whole stem.
+            if REPEAT_TAIL_END.is_match(&nom_fold) {
+                drop_repeated_start(&joined, &stem, &genitive_form)
+            } else {
+                joined
+            }
+        })
     } else {
-        drop_final_bases(&nom, 1).map(|stem| join_stem(&stem, &genitive_form))
+        // A tail that starts with a consonant restarts the nominative where it matches best:
+        // compēs, pĕdis → com-pĕdis; consors, sortis → con-sortis; intermūnus, nĕris → intermū-nĕris.
+        match restart_index(&nom, &gen_fold) {
+            Some(stem) => Some(stem + &genitive_form),
+            None => drop_final_bases(&nom, 1).map(|stem| join_stem(&stem, &genitive_form)),
+        }
     };
 
     let result = result.filter(|r| !r.is_empty())?;
@@ -225,7 +242,7 @@ pub fn word_of_the_day(instant: DateTime<Utc>, letterform: Letterform) -> DailyN
 
 fn to_daily_noun_display(entry: &DailyNounEntry, letterform: Letterform) -> DailyNoun {
     let highlight =
-        noun_principal_highlight(&entry.nominative, &entry.genitive, Some(entry.declension.number()), None);
+        noun_principal_highlight(&entry.nominative, &entry.genitive, Some(entry.declension.number()), None, true);
     DailyNoun {
         key: entry.key.clone(),
         nominative: format_latin(&entry.nominative, letterform),
@@ -297,6 +314,49 @@ fn consonant_overlap(stem_fold: &str, ending_fold: &str) -> usize {
     0
 }
 
+/// Where a consonant-initial genitive tail restarts the nominative: the latest position (after the
+/// first letter) with the longest run of letters in common with the tail. Returns the nominative
+/// up to that position.
+fn restart_index(nom: &str, gen_fold: &str) -> Option<String> {
+    let indexes = base_starts(nom);
+    let nom_fold: Vec<char> = fold_latin(nom).chars().collect();
+    if nom_fold.len() != indexes.len() {
+        return None;
+    }
+    let tail: Vec<char> = gen_fold.chars().collect();
+    let mut best: Option<(usize, usize)> = None;
+    for at in 1..nom_fold.len() {
+        let mut length = 0;
+        while at + length < nom_fold.len() && length < tail.len() && nom_fold[at + length] == tail[length] {
+            length += 1;
+        }
+        if length > 0 && best.is_none_or(|(_, best_length)| length >= best_length) {
+            best = Some((at, length));
+        }
+    }
+    best.map(|(at, _)| js::slice_to(nom, indexes[at] as isize))
+}
+
+/// A vowel-initial tail that repeats the end of the stem it was joined to: lūmināre, āris gave
+/// lūminār-āris and ĭnūber, ūbĕris gave ĭnūb-ūbĕris. The tail restarts where those letters begin.
+fn drop_repeated_start(joined: &str, stem: &str, ending: &str) -> String {
+    let stem_fold = fold_latin(stem);
+    let ending_fold = fold_latin(ending);
+    let indexes = base_starts(stem);
+    if js::len(&stem_fold) != indexes.len() || !joined.ends_with(ending) {
+        return joined.to_string();
+    }
+    let mut length = (js::len(&stem_fold) as isize - 1).min(js::len(&ending_fold) as isize - 1);
+    while length >= 2 {
+        if stem_fold.ends_with(&js::slice_to(&ending_fold, length)) {
+            let cut = indexes[indexes.len() - length as usize];
+            return format!("{}{ending}", js::slice_to(stem, cut as isize));
+        }
+        length -= 1;
+    }
+    joined.to_string()
+}
+
 fn consonant_ok(nominative: &str, result: &str) -> bool {
     let nom_c = VOWEL.replace_all(nominative, "").into_owned();
     let res_c = VOWEL.replace_all(result, "").into_owned();
@@ -354,5 +414,19 @@ mod tests {
         assert_eq!(expand_genitive("cor", "cordis").as_deref(), Some("cordis"));
         assert_eq!(expand_genitive("rosa", "arum"), None);
         assert_eq!(derive_declension("ēi"), Some(Declension::V));
+    }
+
+    // Checks that a genitive tail which repeats part of the nominative restarts it there (compēs, pĕdis
+    // gives compĕdis, not compēpĕdis), and that consonant-final stems stay whole before a vowel tail.
+    // The TypeScript service does the same, and the word pages must agree.
+    #[test]
+    fn restarts_repeated_genitive_tails() {
+        assert_eq!(expand_genitive("compēs", "pĕdis").as_deref(), Some("compĕdis"));
+        assert_eq!(expand_genitive("consors", "sortis").as_deref(), Some("consortis"));
+        assert_eq!(expand_genitive("index", "dĭcis").as_deref(), Some("indĭcis"));
+        assert_eq!(expand_genitive("lūmĭnāre", "āris").as_deref(), Some("lūmĭnāris"));
+        assert_eq!(expand_genitive("Ŏpĭter", "ĭtĕris").as_deref(), Some("Ŏpĭtĕris"));
+        assert_eq!(expand_genitive("sătĭas", "ātis").as_deref(), Some("sătĭātis"));
+        assert_eq!(expand_genitive("sŏror", "ōris").as_deref(), Some("sŏrōris"));
     }
 }

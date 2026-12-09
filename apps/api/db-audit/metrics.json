@@ -7,7 +7,7 @@
   "rows-with-part-of-speech-null": 3543,
   "labelled-rows-whose-header-contradicts-the-label": 7,
   "verbs-stored-as-nouns": 0,
-  "nouns-with-declension-null": 280,
+  "nouns-with-declension-null": 279,
   "curated-nouns-missing-gender-genitive-or-declension": 0,
   "nouns-with-a-fourth-or-fifth-declension-genitive-but-no-declension": 0,
   "adjectives-stored-as-nouns": 0,
