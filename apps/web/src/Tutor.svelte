@@ -685,7 +685,7 @@
       {#if lookupError}
         <p class="word-lookup-note error">{lookupError}</p>
       {:else if lookupResult?.stopword}
-        <p class="word-lookup-note">That English function word does not map to one Latin headword.</p>
+        <p class="word-lookup-note">Latin has no separate word for that. It is shown by a word ending (case) or left out.</p>
       {:else if lookupResult && showLookupChoices(lookupResult)}
         <p class="word-lookup-note">Several Latin words match. Choose the one you need.</p>
         <div class="word-lookup-choices">
@@ -842,6 +842,10 @@
           <p class="grade-report-lede">
             Send your attempt, the answer key, and the tutor’s feedback to the repo as a
             <code>tutor-grading</code> issue (separate from dictionary data or app bugs).
+          </p>
+          <p class="grade-report-lede grade-report-public">
+            The issue is public on GitHub: anyone can read your translation and comment. Leave out
+            your name and other personal details.
           </p>
           <label for="report-comment">Optional comment</label>
           <textarea
@@ -1189,6 +1193,10 @@
     color: var(--muted);
     font-size: 0.92rem;
     line-height: 1.45;
+  }
+
+  .grade-report-public {
+    font-weight: 600;
   }
 
   .grade-report-actions {
