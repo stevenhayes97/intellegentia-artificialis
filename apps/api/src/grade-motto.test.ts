@@ -55,6 +55,8 @@ describe("POST /api/grade motto (stubbed Magister)", () => {
     };
   }
 
+  // Checks that a mostly_correct grade with score 8 comes back with a motto from the mostly_correct list.
+  // The Latin motto is the encouraging line shown with each grade, so it must match how well the student did.
   it("returns a mostly_correct motto for a close translation", async () => {
     magisterTestHooks.askMagisterOverride = async () => ({
       ok: true,
@@ -80,6 +82,8 @@ describe("POST /api/grade motto (stubbed Magister)", () => {
     assertMottoForVerdict(result.motto, "mostly_correct", 8);
   });
 
+  // Checks that a partial grade gets a motto from the partial list.
+  // Each verdict has its own set of mottos, and a partial answer should not get praise meant for a correct one.
   it("returns a partial motto", async () => {
     magisterTestHooks.askMagisterOverride = async () => ({
       ok: true,
@@ -103,6 +107,8 @@ describe("POST /api/grade motto (stubbed Magister)", () => {
     assertMottoForVerdict(result.motto, "partial", 5);
   });
 
+  // Checks that a correct grade with score 10 gets a perfect-score motto, while a correct grade with score 9 gets no motto.
+  // The perfect mottos are a reward kept for a full score, so they must not be handed out for anything less.
   it("returns a perfect-score motto only when the score is 10", async () => {
     magisterTestHooks.askMagisterOverride = async () => ({
       ok: true,
@@ -144,6 +150,8 @@ describe("POST /api/grade motto (stubbed Magister)", () => {
     assert.equal(almost.motto, null);
   });
 
+  // Checks that an incorrect grade has a null motto.
+  // A celebratory Latin motto after a wrong answer would send the student the wrong message.
   it("returns null motto for incorrect grades", async () => {
     magisterTestHooks.askMagisterOverride = async () => ({
       ok: true,

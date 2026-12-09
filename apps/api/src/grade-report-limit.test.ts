@@ -41,6 +41,8 @@ async function post(base: string, ip: string, body: object = {}) {
 }
 
 describe("grade report global limiter", () => {
+  // Checks that the global grade-report limiter allows the configured number of reports and then answers 429 report_limit, even when each request comes from a different IP.
+  // Each report opens a GitHub issue, so a shared daily cap is needed to stop many clients from flooding the issue tracker.
   it("caps filed reports across every client IP", async () => {
     await withApp(2, async (base) => {
       assert.equal((await post(base, "203.0.113.1")).status, 200);
@@ -51,6 +53,8 @@ describe("grade report global limiter", () => {
     });
   });
 
+  // Checks that reports rejected as invalid (400) or failing at GitHub (502, 503) do not use up a slot in the daily cap.
+  // Otherwise bad requests or a GitHub outage could exhaust the daily limit and block real reports.
   it("does not count rejected reports or failed GitHub calls", async () => {
     await withApp(1, async (base) => {
       assert.equal((await post(base, "203.0.113.1", { fail: 400 })).status, 400);
@@ -61,6 +65,8 @@ describe("grade report global limiter", () => {
     });
   });
 
+  // Checks that GRADE_REPORT_GLOBAL_DAILY_LIMIT is read from the environment and that missing, zero or invalid values fall back to the default.
+  // A typo or zero in deployment config must not disable the cap or block every report.
   it("reads GRADE_REPORT_GLOBAL_DAILY_LIMIT, ignoring values that are not positive integers", () => {
     assert.equal(readGradeReportGlobalDailyLimit({}), DEFAULT_GRADE_REPORT_GLOBAL_DAILY_LIMIT);
     assert.equal(readGradeReportGlobalDailyLimit({ GRADE_REPORT_GLOBAL_DAILY_LIMIT: "5" }), 5);

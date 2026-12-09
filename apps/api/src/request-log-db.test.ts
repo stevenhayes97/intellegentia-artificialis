@@ -17,6 +17,8 @@ function fakeReqRes(path: string) {
 }
 
 describe("requestLogDb middleware", () => {
+  // Checks that the request-log middleware still calls next and does not throw, at request end or on insert, when DATABASE_URL is unset.
+  // Request logging is optional and fire-and-forget, so a missing or broken database must never take down the API or local development.
   it("does not throw and calls next when the database is unavailable", async () => {
     const previous = process.env.DATABASE_URL;
     delete process.env.DATABASE_URL;
@@ -42,6 +44,8 @@ describe("requestLogDb middleware", () => {
     }
   });
 
+  // Checks that /health requests pass through without any log listener attached.
+  // Health checks run every few seconds from the host, and logging them would fill the table with noise.
   it("skips /health", () => {
     const { req, res } = fakeReqRes("/health");
     let nextCalled = false;

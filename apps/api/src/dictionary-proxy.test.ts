@@ -32,16 +32,22 @@ function appWithUpstream(upstream: string | undefined) {
 }
 
 describe("dictionaryApiUrl", () => {
+  // Checks that the Rust dictionary URL is null when DICTIONARY_API_URL is unset or blank.
+  // Null means Express answers dictionary routes itself, so rolling back the Rust service is just removing the variable.
   it("is null when unset or blank", () => {
     assert.equal(dictionaryApiUrl({}), null);
     assert.equal(dictionaryApiUrl({ DICTIONARY_API_URL: "  " }), null);
   });
 
+  // Checks that a bare host such as a Railway internal address gets http:// added, while an explicit scheme is kept.
+  // Railway internal addresses are given without a scheme, and the proxy cannot fetch a URL without one.
   it("adds http:// to a bare host and keeps an explicit scheme", () => {
     assert.equal(dictionaryApiUrl({ DICTIONARY_API_URL: "api-rs.railway.internal:8080" })?.href, "http://api-rs.railway.internal:8080/");
     assert.equal(dictionaryApiUrl({ DICTIONARY_API_URL: "https://dict.example.com/" })?.href, "https://dict.example.com/");
   });
 
+  // Checks that DICTIONARY_API_TIMEOUT_MS is read from the environment and falls back to 10 seconds when missing or invalid.
+  // The timeout decides how long to wait before falling back to the TypeScript handlers, so it must always be a sensible number.
   it("reads the timeout, falling back to 10 seconds", () => {
     assert.equal(readDictionaryTimeoutMs({}), 10_000);
     assert.equal(readDictionaryTimeoutMs({ DICTIONARY_API_TIMEOUT_MS: "2500" }), 2500);
@@ -87,6 +93,8 @@ describe("dictionary proxy", () => {
     await close(upstream);
   });
 
+  // Checks that each dictionary route (paradigm, words, word detail, search, lookup, word of the day) is forwarded once to the Rust service as a GET with its query string unchanged.
+  // A dropped route or query parameter would silently give students wrong or unfiltered results.
   it("forwards each dictionary route with its query string", async () => {
     const paths = [
       "/api/paradigm?q=rosa&kind=noun",
@@ -107,6 +115,8 @@ describe("dictionary proxy", () => {
     }
   });
 
+  // Checks that the upstream status code, content type and Cache-Control header pass through the proxy.
+  // The web app relies on 404 not_found for missing words, and the word of the day must stay uncached.
   it("keeps the upstream status, content type and cache header", async () => {
     const missing = await fetch(`${base}/api/words/missing`);
     assert.equal(missing.status, 404);
@@ -117,6 +127,8 @@ describe("dictionary proxy", () => {
     assert.equal(daily.headers.get("cache-control"), "no-store");
   });
 
+  // Checks that only the client IP Express trusts is sent as X-Forwarded-For, the browser Origin is not sent, and CORS headers come from Express rather than the upstream.
+  // The Rust rate limiter must count the real client, and the upstream must not be able to loosen the site's CORS rule.
   it("sends the client address Express trusts, not the browser's Origin", async () => {
     seen.length = 0;
     const res = await fetch(`${base}/api/search?q=rosa`, {
@@ -129,6 +141,8 @@ describe("dictionary proxy", () => {
     assert.equal(res.headers.get("access-control-allow-origin"), "http://localhost:5173");
   });
 
+  // Checks that /health, the tutor job route and generate are still handled by Express and never reach the Rust service.
+  // Only dictionary routes have moved, so tutor and health traffic sent upstream would break those features.
   it("leaves /health and the tutor routes in Express", async () => {
     seen.length = 0;
     const health = await fetch(`${base}/health`);
@@ -144,6 +158,8 @@ describe("dictionary proxy", () => {
     assert.equal(seen.length, 0);
   });
 
+  // Checks that when the Rust service cannot be reached, the request falls back to the local TypeScript handler and still succeeds.
+  // An outage or a bad deploy of the Rust service must not take the dictionary down.
   it("falls back to the TypeScript handlers when the upstream is unreachable", async () => {
     const dead = createServer();
     const deadBase = await listen(dead);
@@ -164,6 +180,8 @@ describe("dictionary proxy", () => {
 });
 
 describe("errorCause", () => {
+  // Checks that errorCause reports the code and message behind a fetch failed error (such as ENOTFOUND).
+  // fetch failed alone does not say what went wrong, and the cause is what makes proxy failures debuggable in logs.
   it("reports the code behind a fetch failure", () => {
     const cause = Object.assign(new Error("getaddrinfo ENOTFOUND api-rs.railway.internal"), { code: "ENOTFOUND" });
     assert.equal(
@@ -172,6 +190,8 @@ describe("errorCause", () => {
     );
   });
 
+  // Checks that errorCause returns undefined when there is no cause or the value is not an error.
+  // Logging must not crash or print a misleading cause for other kinds of errors.
   it("is undefined without a cause", () => {
     assert.equal(errorCause(new TypeError("fetch failed")), undefined);
     assert.equal(errorCause("nope"), undefined);

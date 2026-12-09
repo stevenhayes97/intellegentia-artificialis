@@ -18,11 +18,15 @@ import { markParadigmTable } from "./dictionary/marked-latin.ts";
 import { loadWord } from "./dictionary/word.ts";
 
 describe("paradigm macron helpers", () => {
+  // Checks that participle shorthand like ductus, -a, -um expands into full forms, while compound forms like amātus sum stay as one token.
+  // The macron checks compare every Latin form in a table, so shorthand must be expanded into the real words first.
   it("expands participle shorthand into full tokens", () => {
     assert.deepEqual(latinTokensInParadigmValue("ductus, -a, -um"), ["ductus", "ducta", "ductum"]);
     assert.deepEqual(latinTokensInParadigmValue("amātus sum"), ["amātus sum"]);
   });
 
+  // Checks that long vowels are counted whether the macron is precomposed (ā) or a combining mark (a plus U+0304).
+  // Both encodings appear in the data, and missing one would hide lost macrons.
   it("counts precomposed and combining macrons", () => {
     assert.equal(countMarkedLongVowels("puella"), 0);
     assert.equal(countMarkedLongVowels("puellā"), 1);
@@ -30,6 +34,8 @@ describe("paradigm macron helpers", () => {
     assert.ok(hasLatinMacron("puellā"));
   });
 
+  // Checks that a change which removes a macron the form already had is reported, while adding macrons is not.
+  // Marking long vowels must only add information, never take away a macron the generator got right.
   it("detects when marking drops explicit long vowels", () => {
     assert.equal(droppedExplicitMacronViolations("puellā", "puella"), 'lost macrons: "puellā" → "puella"');
     assert.equal(droppedExplicitMacronViolations("puellis", "puellīs"), null);
@@ -65,6 +71,8 @@ describe("unit: generated declension and conjugation tables keep macrons", () =>
   ];
 
   for (const { key, probe } of cases) {
+    // For each sample word (puella, amicus2, amo, bellus), checks that the marked table has at least as many macrons as the unmarked one and that probed forms with long vowels keep them.
+    // These words cover nouns, verbs and adjective degrees, so a regression in any table generator shows up quickly with a clear word name.
     it(`marks long vowels in generated forms for ${key}`, () => {
       const entry = dictionaryDb
         .prepare(
@@ -92,6 +100,8 @@ describe("unit: generated declension and conjugation tables keep macrons", () =>
     });
   }
 
+  // Checks that the perfect amāvi is marked from the principal parts while the future amabo stays unmarked.
+  // The long ā of the perfect stem must not leak into present-system forms, where it would be wrong.
   it("marks conjugation forms from principal parts (amo → amāvi)", () => {
     const entry = dictionaryDb
       .prepare(
@@ -108,6 +118,8 @@ describe("unit: generated declension and conjugation tables keep macrons", () =>
     assert.equal(future, "amabo");
   });
 
+  // Checks the present imperative singular and plural, with correct macrons, for regular verbs of every conjugation, deponents and irregular verbs, and that volo, malo and possum have no imperative.
+  // Imperatives have short forms (dīc, fac, fer) and irregular tables that a regular pattern gets wrong, and some verbs have no imperative at all.
   it("marks the present imperative: long ending vowels from the generator, the stem from the lemma", () => {
     const cases: Array<[string, string, string]> = [
       ["amo", "amā", "amāte"],
@@ -136,6 +148,8 @@ describe("unit: generated declension and conjugation tables keep macrons", () =>
     }
   });
 
+  // Checks that marking a puella table keeps the macrons the generator already wrote, such as puellā and puellīs.
+  // The marking pass runs after generation, and it must never strip correct macrons.
   it("never removes macrons that the generator already encoded", () => {
     const entry = dictionaryDb
       .prepare(
@@ -168,6 +182,8 @@ describe("integration: every code-generated paradigm table", () => {
     FROM entries
   `);
 
+  // Checks every generated declension and conjugation table in the dictionary (more than 5000) for lost macrons and for differences from what loadWord returns.
+  // Sample words can miss rare patterns, and a full sweep finds any entry where macrons are dropped.
   it("preserves macrons and matches loadWord() for all declension and conjugation tables", () => {
     let checked = 0;
     const samples: MacronViolation[] = [];
@@ -184,6 +200,8 @@ describe("integration: every code-generated paradigm table", () => {
     assert.deepEqual(samples, []);
   });
 
+  // Checks every adjective degree table in the dictionary (more than 100) is served exactly as generated, with macrons.
+  // Comparative and superlative tables are built separately, so they need their own full sweep.
   it("ships adjective degree tables exactly as generated, with macrons", () => {
     let checked = 0;
     for (const row of entryStmt.iterate() as Iterable<DictionaryEntryRow>) {
