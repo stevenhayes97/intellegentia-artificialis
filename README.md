@@ -93,3 +93,7 @@ npm run example
 The example reads `ANTHROPIC_API_KEY` from `apps/api/.env`, or from the environment when that variable is already set.
 
 [`examples/sdk-example.ts`](examples/sdk-example.ts) asks Magister (Claude Sonnet 5.5, medium effort) for one beginner English sentence, then submits a deliberately imperfect Latin translation for a grade. It uses the same code as `/api/generate` and `/api/grade`, so it prints the `magister.usage` token lines too.
+
+## License
+
+[MIT](LICENSE)
