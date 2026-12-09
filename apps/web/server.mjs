@@ -207,12 +207,7 @@ export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTim
       return;
     }
 
-    if (isApiPath(path) && req.method !== "GET" && req.method !== "HEAD") {
-      await handleApiProxy(req, res, { upstreamBase, timeoutMs: proxyTimeoutMs });
-      return;
-    }
-
-    if (isApiPath(path) && (req.method === "GET" || req.method === "HEAD")) {
+    if (isApiPath(path)) {
       await handleApiProxy(req, res, { upstreamBase, timeoutMs: proxyTimeoutMs });
       return;
     }
