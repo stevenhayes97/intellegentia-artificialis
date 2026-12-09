@@ -107,7 +107,7 @@ describe("POST /api/grade motto (stubbed Magister)", () => {
     assertMottoForVerdict(result.motto, "partial", 5);
   });
 
-  // Checks that a correct grade with score 10 gets a perfect-score motto, while a correct grade with score 9 gets no motto.
+  // Checks that a correct grade with score 10 gets a perfect-score motto, while a correct grade with score 9 gets a near-perfect one.
   // The perfect mottos are a reward kept for a full score, so they must not be handed out for anything less.
   it("returns a perfect-score motto only when the score is 10", async () => {
     magisterTestHooks.askMagisterOverride = async () => ({
@@ -147,12 +147,16 @@ describe("POST /api/grade motto (stubbed Magister)", () => {
       referenceTranslation: "In horto cano.",
     });
     assert.equal(almost.score, 9);
-    assert.equal(almost.motto, null);
+    assertMottoForVerdict(almost.motto, "correct", 9);
+    assert.ok(
+      !PERFECT_MOTTOS.some((entry) => entry.latin === almost.motto?.latin),
+      "a 9 must not get a perfect-score motto",
+    );
   });
 
-  // Checks that an incorrect grade has a null motto.
-  // A celebratory Latin motto after a wrong answer would send the student the wrong message.
-  it("returns null motto for incorrect grades", async () => {
+  // Checks that an incorrect grade gets a motto from the incorrect list, not a celebratory one.
+  // A wrong answer gets a line about persevering; praise meant for a correct answer would send the wrong message.
+  it("returns a persevere motto for incorrect grades", async () => {
     magisterTestHooks.askMagisterOverride = async () => ({
       ok: true,
       workflow: "grade",
@@ -171,6 +175,6 @@ describe("POST /api/grade motto (stubbed Magister)", () => {
       referenceTranslation: "In horto cano.",
     });
     assert.equal(result.verdict, "incorrect");
-    assert.equal(result.motto, null);
+    assertMottoForVerdict(result.motto, "incorrect", 2);
   });
 });
