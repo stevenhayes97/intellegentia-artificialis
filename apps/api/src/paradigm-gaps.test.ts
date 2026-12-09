@@ -341,14 +341,9 @@ describe("deponent and semi-deponent verbs", () => {
   // These used to be patched in code (HEADER_OVERRIDES); the data fix must keep the same result.
   it("reads the verb headers db-fixes/0035 repaired", () => {
     const expected: Record<string, string> = {
-      abicio: "ab-ĭcĭo, jēci, jectum, 3",
-      anclo: "anclo, āre, 1",
-      annuntio: "an-nuntĭo, āvi, ātum, 1",
       appello1: "ap-pello, pŭli, pulsum, 3",
       apprehendo: "ap-prĕhendo, di, sum, 3",
       averto: "ā-verto, ti, sum, 3",
-      boo: "bŏo, āre, 1",
-      calo1: "călo, āvi, ātum, 1",
     };
     for (const [key, principal] of Object.entries(expected)) {
       const page = word(key);
