@@ -1,6 +1,6 @@
 {
   "entry-extra-is-empty": 1,
-  "non-noun-non-verb-rows-with-no-parsed-headword": 8733,
+  "non-noun-non-verb-rows-with-no-parsed-headword": 8732,
   "adjective-rows-with-declension-null": 356,
   "distinct-non-canonical-part-of-speech-values": 158,
   "rows-with-a-concatenated-non-canonical-label": 2374,
@@ -12,7 +12,7 @@
   "nouns-with-a-fourth-or-fifth-declension-genitive-but-no-declension": 0,
   "adjectives-stored-as-nouns": 0,
   "nouns-with-no-genitive": 122,
-  "nouns-with-a-compound-gender-value": 1175,
+  "nouns-with-a-compound-gender-value": 1173,
   "noun-headwords-with-compound-division-hyphens": 646,
   "noun-headwords-containing-spaces-or-commas": 52,
   "stored-declension-disagrees-with-the-first-genitive": 4,
@@ -41,7 +41,7 @@
   "headers-cut-at-a-bracket-with-the-rest-filed-as-sense-1": 11,
   "main-notes-that-are-only-punctuation": 538,
   "entries-whose-only-senses-are-cross-reference-stubs": 1600,
-  "verb-rows-whose-header-has-no-readable-conjugation-digit": 2764,
+  "verb-rows-whose-header-has-no-readable-conjugation-digit": 2763,
   "headwords-containing-or": 14,
   "noun-genitives-in-capitals-or-with-diaeresis-letters": 10
 }

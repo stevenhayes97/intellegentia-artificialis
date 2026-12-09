@@ -1,5 +1,5 @@
 {
-  "about": "Flashcards are drawn from the vocabulary ladder (tutor/vocabulary-ladder.json) and filled from the dictionary. This file only settles what the dictionary cannot. entries: the dictionary entry a ladder word means, when it has homographs or another spelling (chosen by the unit's topic: volo in Aqua et caelum is fly, latro in Iter is robber). glosses: English for the card front, by entry key, when the entry has no curated gloss or its first gloss is not the sense the ladder teaches. cards: what a card shows, by entry key, where the dictionary entry has no paradigm or no gender or where the entry is wrong for the card: participial adjectives such as potens with no paradigm, nouns the dictionary files as adjectives (medicus, senex), and import errors (via filed as third declension, lux as masculine, niger declined nigera). Each field (part, speech, forms, declension, conjugation, gender as M, F, N or C) replaces the dictionary's; spell forms with j where the dictionary does (juvenis), so both letterforms come out right. skip: ladder words with no usable entry, and why. src/flashcards.test.ts checks that every other ladder word makes a card.",
+  "about": "Flashcards are drawn from the vocabulary ladder (tutor/vocabulary-ladder.json) and filled from the dictionary. This file only settles what the dictionary cannot. entries: the dictionary entry a ladder word means, when it has homographs or another spelling (chosen by the unit's topic: volo in Aqua et caelum is fly, latro in Iter is robber). glosses: English for the card front, by entry key, when the entry has no curated gloss or its first gloss is not the sense the ladder teaches. cards: what a card shows, by entry key, where the dictionary entry has no paradigm or no gender or where the entry is wrong for the card: participial adjectives such as potens with no paradigm, nouns the dictionary files as adjectives (medicus, senex); import errors in the dictionary itself are fixed there instead (apps/api/db-fixes). Each field (part, speech, forms, declension, conjugation, gender as M, F, N or C) replaces the dictionary's; spell forms with j where the dictionary does (juvenis), so both letterforms come out right. skip: ladder words with no usable entry, and why. src/flashcards.test.ts checks that every other ladder word makes a card.",
   "entries": {
     "advocatus": "advocatus2",
     "amicus": "amicus2",
@@ -138,9 +138,6 @@
     "vinea": "vineyard"
   },
   "cards": {
-    "absolvo": {
-      "forms": ["absolvo", "absolvere", "absolvi", "absolutum"]
-    },
     "argentarius1": {
       "part": "noun",
       "forms": ["argentarius", "argentarii"],
@@ -158,9 +155,6 @@
     },
     "castra": {
       "gender": "N"
-    },
-    "celeber": {
-      "forms": ["celeber", "celebris", "celebre"]
     },
     "comitia": {
       "gender": "N"
@@ -218,9 +212,6 @@
       "declension": 2,
       "gender": "M"
     },
-    "lux": {
-      "gender": "F"
-    },
     "maritus2": {
       "gender": "M"
     },
@@ -230,24 +221,14 @@
       "declension": 2,
       "gender": "M"
     },
-    "niger1": {
-      "forms": ["niger", "nigra", "nigrum"]
-    },
     "novem": {
       "part": "numeral"
-    },
-    "occido2": {
-      "forms": ["occido", "occidere", "occidi", "occasum"]
     },
     "octo": {
       "part": "numeral"
     },
     "odi": {
       "forms": ["odi", "odisse", "osurus"]
-    },
-    "orior": {
-      "forms": ["orior", "oriri", "ortus sum"],
-      "conjugation": 4
     },
     "Pharus": {
       "part": "noun",
@@ -256,21 +237,10 @@
       "gender": "F",
       "speech": "noun"
     },
-    "piger": {
-      "forms": ["piger", "pigra", "pigrum"]
-    },
-    "polliceor": {
-      "part": "verb",
-      "forms": ["polliceor", "polliceri", "pollicitus sum"],
-      "conjugation": 2
-    },
     "potens": {
       "part": "adjective",
       "forms": ["potens", "potentis"],
       "declension": 3
-    },
-    "proconsul": {
-      "forms": ["proconsul", "proconsulis"]
     },
     "saga1": {
       "gender": "F"
@@ -299,11 +269,6 @@
       "gender": "M"
     },
     "Troia": {
-      "gender": "F"
-    },
-    "via": {
-      "forms": ["via", "viae"],
-      "declension": 1,
       "gender": "F"
     },
     "vicinus": {

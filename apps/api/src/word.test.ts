@@ -839,3 +839,41 @@ function findSense(nodes: SenseNode[], text: string): SenseNode | undefined {
   }
   return undefined;
 }
+
+describe("repaired dictionary entries (db-fixes 0032, 0033)", () => {
+  const cells = (key: string, label: string, count = 3) => {
+    const table = loadWord(key)?.table;
+    return table?.rows.find((row) => row.label === label)?.cells.slice(0, count).join(" ").normalize("NFD").replace(/[̀-ͯ]/g, "");
+  };
+  const forms = (key: string) => loadWord(key)?.table?.forms?.map((form) => form.value.normalize("NFD").replace(/[̀-ͯ]/g, ""));
+
+  // Checks the nouns whose declension, gender or genitive came in wrong from the import (via as third declension "vium", lux as masculine, proconsul "proconsis").
+  // The word page, search and flashcards all read these fields, so a wrong value teaches the wrong form everywhere.
+  it("gives via, lux and proconsul their real declension, gender and genitive", () => {
+    assert.deepEqual([loadWord("via")?.word.declension, loadWord("via")?.word.gender, cells("via", "Genitive", 1)], [1, "F", "viae"]);
+    assert.equal(loadWord("lux")?.word.gender, "F");
+    assert.equal(cells("proconsul", "Genitive", 1), "proconsulis");
+  });
+
+  // Checks that -er adjectives keep or drop the e as Lewis & Short's fragment says (niger, nigra; bigener, bigenera; vafer, vafra) and that third-declension ones are not doubled (celeber, celebris).
+  it("declines the -er adjectives as Lewis & Short prints them", () => {
+    assert.equal(cells("niger1", "Nominative"), "niger nigra nigrum");
+    assert.equal(cells("piger", "Nominative"), "piger pigra pigrum");
+    assert.equal(cells("impiger", "Nominative"), "impiger impigra impigrum");
+    assert.equal(cells("vafer", "Nominative"), "vafer vafra vafrum");
+    assert.equal(cells("bigener", "Nominative"), "bigener bigenera bigenerum");
+    assert.equal(cells("celeber", "Nominative"), "celeber celebris celebre");
+    assert.equal(cells("volucer", "Nominative"), "volucer volucris volucre");
+  });
+
+  // Checks the verbs whose headers gave wrong principal parts (absolvutum, ocidi), the wrong conjugation (orior as third), or no table at all (polliceor filed as a preposition).
+  it("conjugates absolvo, occido, orior and polliceor", () => {
+    assert.equal(cells("absolvo", "I", 4), "absolvo absolvebam absolvam absolvi");
+    assert.ok(forms("absolvo")?.includes("absolutus, -a, -um"));
+    assert.equal(cells("occido2", "I", 4), "occido occidebam occidam occidi");
+    assert.equal(loadWord("orior")?.word.conjugation, 4);
+    assert.equal(forms("orior")?.[0], "oriri");
+    assert.equal(loadWord("polliceor")?.word.class, "verb");
+    assert.equal(forms("polliceor")?.[0], "polliceri");
+  });
+});
