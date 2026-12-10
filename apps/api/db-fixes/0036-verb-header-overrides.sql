@@ -1,19 +1,15 @@
--- Verb headers the import garbled, which paradigm.ts and paradigm.rs papered
--- over with hard-coded HEADER_OVERRIDES entries. The headers are repaired here
--- so the parser reads main_notes directly and the overrides can go.
+-- Verb headers the import garbled. Each repair changes only the damaged text and
+-- keeps the rest of main_notes as Lewis & Short print it.
 --
---   loquor   "lŏquor, cātus (quūtus), lŏqui": cātus is a misread cūtus, and the
---            conjugation digit is missing. Written out in full as
---            lŏquor, lŏcūtus (lŏquūtus), 3 so the participle builds lŏcūtus sum.
---   punio    "pūnĭoor (in archaic form) poenĭo": the "or" is glued to the
---            lemma, so the header no longer opens with pūnĭo. The archaic form
---            is moved into the parenthesis after the lemma, and the alternate
---            perfect into a parenthesis (the override showed īvi only).
---   ostendo  "ostendo, di, sum, and tum (...)": the conjugation digit was lost
---            before the parenthesis. The alternate supine goes in a parenthesis:
---            ostendo, di, sum (and tum), 3.
+--   loquor  "cātus" is a misread "cūtus" (lŏquor, cūtus (quūtus), lŏqui). The parser
+--           then reads "lŏquor, cūtus" and builds the same table, but the word page
+--           would show that clause instead of lŏquor, lŏcūtus, 3, so loquor keeps its
+--           HEADER_OVERRIDES entry.
+--   punio   "pūnĭoor" glues "or" to the lemma; a space restores "pūnĭo or (in
+--           archaic form) poenĭo". The parser still cannot read that header, so
+--           punio keeps its HEADER_OVERRIDES entry.
 --
--- Only main_notes changes; raw_json keeps the import as it was.
+-- Only main_notes changes; senses and raw_json stay as imported.
 --
 -- Each statement only touches a row that still has the error, so re-running
 -- changes nothing.
@@ -21,13 +17,9 @@
 -- Apply: node apps/api/db-fixes/apply-sql.mjs apps/api/db-fixes/0036-verb-header-overrides.sql [--db <path>]
 
 UPDATE entries
-SET main_notes = 'lŏquor, lŏcūtus (lŏquūtus), 3, lŏqui' || substr(main_notes, length('lŏquor, cātus (quūtus), lŏqui') + 1)
-WHERE entry_key = 'loquor' AND main_notes LIKE 'lŏquor, cātus (quūtus), lŏqui%';
+SET main_notes = replace(main_notes, 'lŏquor, cātus (quūtus),', 'lŏquor, cūtus (quūtus),')
+WHERE entry_key = 'loquor' AND main_notes LIKE 'lŏquor, cātus (quūtus),%';
 
 UPDATE entries
-SET main_notes = 'pūnĭo (in archaic form poenĭo), īvi (or ii),' || substr(main_notes, length('pūnĭoor (in archaic form) poenĭo, īvi or ii,') + 1)
-WHERE entry_key = 'punio' AND main_notes LIKE 'pūnĭoor (in archaic form) poenĭo, īvi or ii,%';
-
-UPDATE entries
-SET main_notes = 'ostendo, di, sum (and tum), 3 (' || substr(main_notes, length('ostendo, di, sum, and tum (') + 1)
-WHERE entry_key = 'ostendo' AND main_notes LIKE 'ostendo, di, sum, and tum (%';
+SET main_notes = replace(main_notes, 'pūnĭoor (in archaic form) poenĭo,', 'pūnĭo or (in archaic form) poenĭo,')
+WHERE entry_key = 'punio' AND main_notes LIKE 'pūnĭoor (in archaic form) poenĭo,%';

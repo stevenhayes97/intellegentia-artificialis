@@ -18,7 +18,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P1 | Entries whose curated ranks have a gap | 0 / 11,776 (0.0%) |
 | P1 | Headers cut at a bracket, with the rest filed as sense 1 | 11 / 51,601 (0.0%) |
 | P1 | Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`) | 1,600 / 51,601 (3.1%) |
-| P1 | Verb rows whose header has no readable conjugation digit | 2,757 / 7,470 (36.9%) |
+| P1 | Verb rows whose header has no readable conjugation digit | 2,759 / 7,470 (36.9%) |
 | P2 | Distinct non-canonical part_of_speech values | 158 |
 | P2 | Rows with a concatenated / non-canonical label | 2,374 / 51,601 (4.6%) |
 | P2 | Labelled rows whose header contradicts the label (adjective/verb header under another label) | 7 / 51,601 (0.0%) |
@@ -543,9 +543,9 @@ Left behind when a header fix moved the header into its own columns and only bra
 | abrupte | adverb |  |
 | abscise | adverb |  |
 
-**P1 · Verb rows whose header has no readable conjugation digit:** 2,757 of 7,470 (36.9%)
+**P1 · Verb rows whose header has no readable conjugation digit:** 2,759 of 7,470 (36.9%)
 
-542 are curated. `parseVerbHeader()` needs `<lemma>, <parts>, <1-4>` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (`ab-brĕvĭo, āre`), the digit is missing, or the header was cut (see the split-header check above).
+544 are curated. `parseVerbHeader()` needs `<lemma>, <parts>, <1-4>` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (`ab-brĕvĭo, āre`), the digit is missing, or the header was cut (see the split-header check above).
 
 | entry_key | label | header |
 | --- | --- | --- |

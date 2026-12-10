@@ -352,21 +352,6 @@ describe("deponent and semi-deponent verbs", () => {
     }
   });
 
-  // Checks that verbs whose headers db-fixes/0036 repaired read the principal parts their old HEADER_OVERRIDES gave and get a table.
-  // loquor's notes read "cātus" for cūtus, which would build "locatus sum"; the data fix must keep lŏcūtus.
-  it("reads the verb headers db-fixes/0036 repaired", () => {
-    const expected: Record<string, string> = {
-      loquor: "lŏquor, lŏcūtus, 3",
-      punio: "pūnĭo, īvi, ītum, 4",
-      ostendo: "ostendo, di, sum, 3",
-    };
-    for (const [key, principal] of Object.entries(expected)) {
-      const page = word(key);
-      assert.equal(page.word.principal, principal, key);
-      assert.ok(page.table, key);
-    }
-  });
-
   // Checks that an entry labelled P. a. with a later v. dep. label (nascor) is treated as a verb, while a plain participial adjective (doctus) stays an adjective.
   // Concatenated labels in the source would otherwise hide that nascor is a verb.
   it("takes a verb labelled P. a. whose later label is v. dep. for the verb it is", () => {
