@@ -114,7 +114,7 @@ const VERB_LABEL = /\bv\.\s*(?:a|n|dep|freq|inch|impers)\b/i;
  * Principal parts for verbs whose notes the dictionary file garbled, as Lewis & Short print them.
  * Entries move into the data as db-fixes repair the rows (db-fixes/0035 took utor, appello1,
  * apprehendo, averto) or, where the printed header stays unreadable, into the `verb_headers`
- * table (db-fixes/0037 took loquor, abicio, anclo, annuntio, boo, calo1; db-fixes/0038 took
+ * table (db-fixes/0037 took loquor, abicio, anclo, annuntio, boo, calo1; db-fixes/0039 took
  * insuo, dinosco, infelicito, trado, retundo, offoco, perpluo, polleo, renideo, suboleo).
  */
 const HEADER_OVERRIDES: Readonly<Record<string, string>> = {

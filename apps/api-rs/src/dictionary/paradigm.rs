@@ -172,7 +172,7 @@ fancy!(LEMMA_PARENTHESIS, r"^\s*\((?:[^()]|\([^()]*\))*\)");
 
 /// Principal parts for verbs whose notes the dictionary file garbled, as Lewis & Short print them.
 /// Entries move into the data as db-fixes repair the rows or, where the printed header stays
-/// unreadable, into the `verb_headers` table (db-fixes/0037, 0038).
+/// unreadable, into the `verb_headers` table (db-fixes/0037, 0039).
 fn header_override(key: &str) -> Option<&'static str> {
     Some(match key {
         "canesco" => "cānesco, nŭi, 3",

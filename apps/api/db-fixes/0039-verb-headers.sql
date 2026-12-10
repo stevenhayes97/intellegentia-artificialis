@@ -27,7 +27,7 @@
 -- Re-running changes nothing: the repairs only match the damaged text, and the
 -- inserts only update a row whose value differs.
 --
--- Apply: node apps/api/db-fixes/apply-sql.mjs apps/api/db-fixes/0038-verb-headers.sql [--db <path>]
+-- Apply: node apps/api/db-fixes/apply-sql.mjs apps/api/db-fixes/0039-verb-headers.sql [--db <path>]
 
 UPDATE entries SET main_notes = 'in-sŭo, ŭi, ūtum, 3'
 WHERE entry_key = 'insuo' AND main_notes = 'in-sŭo, ŭi, ūtum. 3';

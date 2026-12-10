@@ -13,7 +13,7 @@
  *                 (the pool and the dates), recognize (isRecognizedLatinForm)
  */
 import { DatabaseSync } from "node:sqlite";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { lookupParadigm } from "../../api/src/dictionary/paradigm-lookup.ts";
 import { loadWord } from "../../api/src/dictionary/word.ts";
 import { searchForms, suggestWithForms } from "../../api/src/dictionary/search.ts";
@@ -24,8 +24,12 @@ import { nounPool, wordOfTheDay } from "../../api/src/dictionary/daily.ts";
 import { lemmaFromKey, type LatinLetterform } from "../../api/src/dictionary/latin.ts";
 import { isRecognizedLatinForm } from "../../api/src/dictionary/form-recognizer.ts";
 
+// Opened like src/dictionary/db.ts: immutable=1 reads the WAL-mode file with no -wal/-shm and no locks.
+// CI runs eight of these at once; a plain read-only open races to build the WAL index and fails with
+// "database is locked".
 const dbFile = fileURLToPath(new URL("../../api/lewis_short.db", import.meta.url));
-const db = new DatabaseSync(dbFile, { readOnly: true });
+const dbUri = `${pathToFileURL(dbFile).href}?mode=ro&immutable=1`;
+const db = new DatabaseSync(dbUri, { readOnly: true });
 const keys = (db.prepare("SELECT entry_key FROM entries ORDER BY entry_key").all() as Array<{ entry_key: string }>).map(
   (row) => row.entry_key,
 );

@@ -372,9 +372,9 @@ describe("deponent and semi-deponent verbs", () => {
     }
   });
 
-  // Checks that the ten verbs db-fixes/0038 repaired (rejoined headers, plus verb_headers rows for the five with no digit) keep their principal parts and tables.
+  // Checks that the ten verbs db-fixes/0039 repaired (rejoined headers, plus verb_headers rows for the five with no digit) keep their principal parts and tables.
   // These used to be patched in code (HEADER_OVERRIDES); the data must keep the same word pages.
-  it("reads the verb headers repaired by db-fixes/0038", () => {
+  it("reads the verb headers repaired by db-fixes/0039", () => {
     const expected: Record<string, { principal: string; conjugation: number; perfect: string | undefined }> = {
       insuo: { principal: "in-sŭo, ŭi, ūtum, 3", conjugation: 3, perfect: "insui" },
       dinosco: { principal: "dī-nosco, ĕre, 3", conjugation: 3, perfect: undefined },
