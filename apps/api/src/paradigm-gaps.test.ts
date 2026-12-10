@@ -372,6 +372,30 @@ describe("deponent and semi-deponent verbs", () => {
     }
   });
 
+  // Checks that the ten verbs db-fixes/0039 repaired (rejoined headers, plus verb_headers rows for the five with no digit) keep their principal parts and tables.
+  // These used to be patched in code (HEADER_OVERRIDES); the data must keep the same word pages.
+  it("reads the verb headers repaired by db-fixes/0039", () => {
+    const expected: Record<string, { principal: string; conjugation: number; perfect: string | undefined }> = {
+      insuo: { principal: "in-sŭo, ŭi, ūtum, 3", conjugation: 3, perfect: "insui" },
+      dinosco: { principal: "dī-nosco, ĕre, 3", conjugation: 3, perfect: undefined },
+      infelicito: { principal: "infēlīcĭto, āre, 1", conjugation: 1, perfect: undefined },
+      trado: { principal: "trādo, dĭdi, dĭtum, 3", conjugation: 3, perfect: "trādidi" },
+      retundo: { principal: "rĕ-tundo, tŭdi, tūsum, 3", conjugation: 3, perfect: "retudi" },
+      offoco: { principal: "offōco, āre, 1", conjugation: 1, perfect: undefined },
+      perpluo: { principal: "per-plŭo, ĕre, 3", conjugation: 3, perfect: undefined },
+      polleo: { principal: "pollĕo, ēre, 2", conjugation: 2, perfect: undefined },
+      renideo: { principal: "rĕ-nīdĕo, ēre, 2", conjugation: 2, perfect: undefined },
+      suboleo: { principal: "sŭb-ŏlĕo, ēre, 2", conjugation: 2, perfect: undefined },
+    };
+    for (const [key, { principal, conjugation, perfect }] of Object.entries(expected)) {
+      const page = word(key);
+      assert.equal(page.word.principal, principal, key);
+      assert.equal(page.word.conjugation, conjugation, key);
+      assert.equal(page.table?.kind, "conjugation", key);
+      if (perfect) assert.equal(conjugationCell(page.table, "Indicative active", "Perfect", 0), perfect, key);
+    }
+  });
+
   // Checks that every verb_headers row names a dictionary entry and a clause the parser reads.
   // A row the parser cannot read would silently take the verb's table away.
   it("keeps every verb_headers row readable", () => {

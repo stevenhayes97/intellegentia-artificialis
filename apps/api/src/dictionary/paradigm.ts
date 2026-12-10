@@ -114,7 +114,8 @@ const VERB_LABEL = /\bv\.\s*(?:a|n|dep|freq|inch|impers)\b/i;
  * Principal parts for verbs whose notes the dictionary file garbled, as Lewis & Short print them.
  * Entries move into the data as db-fixes repair the rows (db-fixes/0035 took utor, appello1,
  * apprehendo, averto) or, where the printed header stays unreadable, into the `verb_headers`
- * table (db-fixes/0037 took loquor, abicio, anclo, annuntio, boo, calo1).
+ * table (db-fixes/0037 took loquor, abicio, anclo, annuntio, boo, calo1; db-fixes/0039 took
+ * insuo, dinosco, infelicito, trado, retundo, offoco, perpluo, polleo, renideo, suboleo).
  */
 const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
   // Curated verbs whose header the converter cut inside a parenthesis or wrote with
@@ -130,7 +131,6 @@ const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
   designo: "dē-signo, āvi, ātum, 1",
   deverto: "dē-verto, ti, sum, 3",
   dido1: "dī-do, dĭdi, dĭtum, 3",
-  dinosco: "dī-nosco, ĕre, 3",
   dirigo: "dī-rĭgo, rexi, rectum, 3",
   dispando: "dis-pando, pansum, 3",
   dissipo: "dis-sĭpo, āvi, ātum, 1",
@@ -144,33 +144,24 @@ const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
   illucesco: "il-lūcesco, luxi, 3",
   inalbo: "ĭn-albo, āre, 1",
   incurro: "in-curro, curri, cursum, 3",
-  infelicito: "infēlīcĭto, āre, 1",
-  insuo: "in-sŭo, ŭi, ūtum, 3",
   interjacio: "inter-jăcĭo, jēci, jectum, 3",
   ligurio: "lĭgūrĭo, īvi, ītum, 4",
   lucesco: "lūcesco, luxi, 3",
   maledico: "mălĕ-dīco, xi, ctum, 3",
   nubilo: "nūbĭlo, āre, 1",
   oboedio: "ŏb-oedĭo, īvi, ītum, 4",
-  offoco: "offōco, āre, 1",
   ostendo: "ostendo, di, sum, 3",
   pando2: "pando, pandi, passum, 3",
   parco: "parco, pĕperci, parsum, 3",
   pejero: "pējĕro, āvi, ātum, 1",
-  perpluo: "per-plŭo, ĕre, 3",
   petesso: "pĕtesso, ĕre, 3",
-  polleo: "pollĕo, ēre, 2",
   praesento: "praesento, āre, 1",
   prehendo: "prĕhendo, di, sum, 3",
   punio: "pūnĭo, īvi, ītum, 4",
-  renideo: "rĕ-nīdĕo, ēre, 2",
-  retundo: "rĕ-tundo, tŭdi, tūsum, 3",
   reverto: "rĕ-verto, ti, sum, 3",
   semustulo: "sēmustŭlo, āre, 1",
-  suboleo: "sŭb-ŏlĕo, ēre, 2",
   surgo: "surgo, surrexi, surrectum, 3",
   tergeo: "tergĕo, si, sum, 2",
-  trado: "trādo, dĭdi, dĭtum, 3",
   traicio: "trā-ĭcĭo, jēci, jectum, 3",
   transilio: "trans-ĭlĭo, ŭi, 4",
   venumdo: "vēnum-do, dĕdi, dătum, 1",
