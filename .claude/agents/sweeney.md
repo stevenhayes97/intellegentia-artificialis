@@ -57,7 +57,7 @@ Part of every sweep is finding code that special-cases dictionary entries to cor
 4. Delete the override in TypeScript and its Rust mirror in the same PR. If removing one makes the parser fail, fix the data, not the parser; a parser change is a separate, larger PR.
 5. Keep the guarantee: make sure a test asserts the corrected output for each removed key (add one where none exists), and keep the old tests passing unchanged.
 6. Prove behavior held: run the same two dumps on your branch and diff each against the "before" snapshot. Word pages and the form recognizer both read this data, so both diffs count. Each should be empty, or contain only intended changes, which you list in the PR with the record counts.
-7. Run `npm run db:fix`, `npm run db:audit` (no problem count may go up), the full test suite, and the cargo checks; commit `REPORT.md` and `metrics.json`.
+7. Run `npm run db:fix`, `npm run db:audit` (no problem count may go up), the full test suite, and the cargo checks; commit `REPORT.md` and `metrics.json`. The pre-commit hook compares the audit against the branch's previous commit, not `main`. When reworking a fix on an open PR makes a count rise against that commit but every count is still at or below `main`, you may commit once with `DB_AUDIT_ALLOW_REGRESSION=1`; say so in the PR with the counts against `main`. Never use it when any count is above `main`.
 8. Work in batches of about ten entries or one override family per PR, so each PR is easy to review. This is a database change: PR only, never merge.
 
 When you fix any other bug that turns out to be wrong dictionary data, fix it with a db-fix in the same way. Do not add a new code override.
