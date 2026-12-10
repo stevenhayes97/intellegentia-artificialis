@@ -1,5 +1,6 @@
 //! Port of `paradigm.ts`: principal-part headers, declension tables and conjugation tables.
 
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -7,6 +8,7 @@ use serde::Serialize;
 use unicode_normalization::UnicodeNormalization;
 
 use super::daily::expand_genitive;
+use super::db::with_db;
 use super::latin::{fold_latin, lemma_from_key};
 use super::noun_stems::vocative_in_i;
 use crate::js;
@@ -169,14 +171,10 @@ fancy!(THREE_E, r",\s*e(?=[\s,;:]|$)");
 fancy!(LEMMA_PARENTHESIS, r"^\s*\((?:[^()]|\([^()]*\))*\)");
 
 /// Principal parts for verbs whose notes the dictionary file garbled, as Lewis & Short print them.
+/// Entries move into the data as db-fixes repair the rows or, where the printed header stays
+/// unreadable, into the `verb_headers` table (db-fixes/0037).
 fn header_override(key: &str) -> Option<&'static str> {
     Some(match key {
-        "loquor" => "lŏquor, lŏcūtus, 3",
-        "abicio" => "ab-ĭcĭo, jēci, jectum, 3",
-        "anclo" => "anclo, āre, 1",
-        "annuntio" => "an-nuntĭo, āvi, ātum, 1",
-        "boo" => "bŏo, āre, 1",
-        "calo1" => "călo, āvi, ātum, 1",
         "canesco" => "cānesco, nŭi, 3",
         "circumicio" => "circum-ĭcĭo, jēci, jectum, 3",
         "comparco" => "com-parco, parsi, 3",
@@ -325,9 +323,32 @@ fn escape(text: &str) -> String {
     regex::escape(text)
 }
 
+static VERB_HEADERS: LazyLock<HashMap<String, String>> = LazyLock::new(|| {
+    with_db(|db| {
+        let mut statement = db
+            .prepare("SELECT entry_key, principal_parts FROM verb_headers")
+            .expect("the dictionary has a verb_headers table (db-fixes/0037)");
+        statement
+            .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
+            .expect("read verb_headers")
+            .collect::<Result<_, _>>()
+            .expect("read verb_headers")
+    })
+});
+
+/// Curated principal-part clause from `verb_headers` (db-fixes/0037), for a verb whose
+/// `main_notes` is a header the parser cannot read the way Lewis & Short mean it. It is
+/// read in place of `main_notes`, which keeps the dictionary text.
+fn curated_verb_header(key: &str) -> Option<&'static str> {
+    VERB_HEADERS.get(key).map(String::as_str)
+}
+
 /// Principal-part clause when `main_notes` opens with the lemma and a conjugation digit.
 pub fn parse_verb_header(notes: Option<&str>, key: &str) -> Option<VerbHeader> {
-    let trimmed = header_override(key).unwrap_or_else(|| notes.map(js::trim).unwrap_or("")).to_string();
+    let trimmed = curated_verb_header(key)
+        .or_else(|| header_override(key))
+        .unwrap_or_else(|| notes.map(js::trim).unwrap_or(""))
+        .to_string();
     let lemma = lemma_from_key(key);
     if trimmed.is_empty() || lemma.is_empty() {
         return None;

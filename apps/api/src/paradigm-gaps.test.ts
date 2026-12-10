@@ -352,6 +352,39 @@ describe("deponent and semi-deponent verbs", () => {
     }
   });
 
+  // Checks that verbs whose principal parts db-fixes/0037 put in the verb_headers table read them (shown with i for j) and get a table.
+  // These used to be patched in code (HEADER_OVERRIDES); the data must keep the same word pages.
+  it("reads the curated verb headers from db-fixes/0037", () => {
+    const expected: Record<string, { principal: string; conjugation: number; perfect: string | undefined }> = {
+      loquor: { principal: "lŏquor, lŏcūtus, 3", conjugation: 3, perfect: undefined },
+      abicio: { principal: "ab-ĭcĭo, iēci, iectum, 3", conjugation: 3, perfect: "abiēci" },
+      anclo: { principal: "anclo, āre, 1", conjugation: 1, perfect: undefined },
+      annuntio: { principal: "an-nuntĭo, āvi, ātum, 1", conjugation: 1, perfect: "annuntiāvi" },
+      boo: { principal: "bŏo, āre, 1", conjugation: 1, perfect: undefined },
+      calo1: { principal: "călo, āvi, ātum, 1", conjugation: 1, perfect: "calāvi" },
+    };
+    for (const [key, { principal, conjugation, perfect }] of Object.entries(expected)) {
+      const page = word(key);
+      assert.equal(page.word.principal, principal, key);
+      assert.equal(page.word.conjugation, conjugation, key);
+      assert.equal(page.table?.kind, "conjugation", key);
+      if (perfect) assert.equal(conjugationCell(page.table, "Indicative active", "Perfect", 0), perfect, key);
+    }
+  });
+
+  // Checks that every verb_headers row names a dictionary entry and a clause the parser reads.
+  // A row the parser cannot read would silently take the verb's table away.
+  it("keeps every verb_headers row readable", () => {
+    const rows = dictionaryDb
+      .prepare("SELECT h.entry_key, h.principal_parts, e.entry_key AS entry FROM verb_headers h LEFT JOIN entries e USING (entry_key)")
+      .all() as Array<{ entry_key: string; principal_parts: string; entry: string | null }>;
+    assert.ok(rows.length >= 6);
+    for (const row of rows) {
+      assert.equal(row.entry, row.entry_key, `${row.entry_key} is not an entry`);
+      assert.ok(parseVerbHeader(row.principal_parts, row.entry_key), `${row.entry_key}: ${row.principal_parts}`);
+    }
+  });
+
   // Checks that an entry labelled P. a. with a later v. dep. label (nascor) is treated as a verb, while a plain participial adjective (doctus) stays an adjective.
   // Concatenated labels in the source would otherwise hide that nascor is a verb.
   it("takes a verb labelled P. a. whose later label is v. dep. for the verb it is", () => {
