@@ -1,4 +1,5 @@
 import { expandGenitive } from "./daily.ts";
+import { dictionaryDb } from "./db.ts";
 import { foldLatin, lemmaFromKey } from "./latin.ts";
 import { vocativeInI } from "./noun-stems.ts";
 
@@ -111,18 +112,13 @@ const VERB_LABEL = /\bv\.\s*(?:a|n|dep|freq|inch|impers)\b/i;
 
 /**
  * Principal parts for verbs whose notes the dictionary file garbled, as Lewis & Short print them.
- * loquor reads "cātus (quūtus)" for cūtus, which would build "locatus sum". Entries move into
- * the data as db-fixes repair the rows (db-fixes/0035 took utor, appello1, apprehendo, averto).
+ * Entries move into the data as db-fixes repair the rows (db-fixes/0035 took utor, appello1,
+ * apprehendo, averto) or, where the printed header stays unreadable, into the `verb_headers`
+ * table (db-fixes/0037 took loquor, abicio, anclo, annuntio, boo, calo1).
  */
 const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
-  loquor: "lŏquor, lŏcūtus, 3",
   // Curated verbs whose header the converter cut inside a parenthesis or wrote with
   // alternates the parser cannot follow ("surgo and surrĭgo (subr-): surrexi and …").
-  abicio: "ab-ĭcĭo, jēci, jectum, 3",
-  anclo: "anclo, āre, 1",
-  annuntio: "an-nuntĭo, āvi, ātum, 1",
-  boo: "bŏo, āre, 1",
-  calo1: "călo, āvi, ātum, 1",
   canesco: "cānesco, nŭi, 3",
   circumicio: "circum-ĭcĭo, jēci, jectum, 3",
   comparco: "com-parco, parsi, 3",
@@ -182,6 +178,23 @@ const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
   vilico1: "vīlĭco, āre, 1",
 };
 
+let verbHeaders: ReadonlyMap<string, string> | null = null;
+
+/**
+ * Curated principal-part clause from `verb_headers` (db-fixes/0037), for a verb whose
+ * `main_notes` is a header the parser cannot read the way Lewis & Short mean it. It is
+ * read in place of `main_notes`, which keeps the dictionary text.
+ */
+function curatedVerbHeader(key: string): string | undefined {
+  verbHeaders ??= new Map(
+    (dictionaryDb.prepare("SELECT entry_key, principal_parts FROM verb_headers").all() as Array<{
+      entry_key: string;
+      principal_parts: string;
+    }>).map((row) => [row.entry_key, row.principal_parts]),
+  );
+  return verbHeaders.get(key);
+}
+
 /** `…, 1, v. n.`: the label right after the digit says the verb is intransitive. */
 const INTRANSITIVE_LABEL = /^\s*,?\s*v\.\s*n\./;
 
@@ -190,7 +203,7 @@ const INTRANSITIVE_LABEL = /^\s*,?\s*v\.\s*n\./;
  * `audĭo, īvi or ii, itum, 4` keeps the "or" in the perfect; that is not an alternate present.
  */
 export function parseVerbHeader(notes: string | null, key: string): VerbHeader | null {
-  const trimmed = HEADER_OVERRIDES[key] ?? notes?.trim() ?? "";
+  const trimmed = curatedVerbHeader(key) ?? HEADER_OVERRIDES[key] ?? notes?.trim() ?? "";
   const lemma = lemmaFromKey(key);
   if (!trimmed || !lemma) return null;
 

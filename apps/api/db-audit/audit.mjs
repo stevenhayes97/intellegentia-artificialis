@@ -603,9 +603,13 @@ section("12. Split headers and stub senses");
     }
     return out;
   };
-  const noDigit = verbs.filter((e) => !VERB.test(withoutParens((e.main_notes ?? "").trim().slice(0, 900)).slice(0, 160)));
+  // parseVerbHeader() reads a verb_headers clause (db-fixes/0037) in place of main_notes.
+  const hasVerbHeaders = Boolean(one(`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'verb_headers'`));
+  const verbHeaders = new Map(hasVerbHeaders ? all(`SELECT entry_key, principal_parts FROM verb_headers`).map((r) => [r.entry_key, r.principal_parts]) : []);
+  const verbHeader = (e) => verbHeaders.get(e.entry_key) ?? e.main_notes ?? "";
+  const noDigit = verbs.filter((e) => !VERB.test(withoutParens(verbHeader(e).trim().slice(0, 900)).slice(0, 160)));
   finding("P1", "Verb rows whose header has no readable conjugation digit", noDigit.length, verbs.length,
-    `${fmt(noDigit.filter((e) => curatedKeys().has(e.entry_key)).length)} are curated. \`parseVerbHeader()\` needs \`<lemma>, <parts>, <1-4>\` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (\`ab-brĕvĭo, āre\`), the digit is missing, or the header was cut (see the split-header check above).`);
+    `${fmt(noDigit.filter((e) => curatedKeys().has(e.entry_key)).length)} are curated. \`parseVerbHeader()\` needs \`<lemma>, <parts>, <1-4>\` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (\`ab-brĕvĭo, āre\`), the digit is missing, or the header was cut (see the split-header check above). A verb with a curated clause in \`verb_headers\` is read from that clause.`);
   table(noDigit.slice(0, EXAMPLES).map((e) => ({ entry_key: e.entry_key, label: e.part_of_speech, header: clip(e.main_notes, 50) })));
 
   const markedHeadwords = entries.filter((e) => /[†‡_*]/.test(e.title_orthography ?? ""));
