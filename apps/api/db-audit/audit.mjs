@@ -486,6 +486,36 @@ finding("P3", "curated_tags coverage", one(`SELECT COUNT(*) FROM curated_tags`),
   `Tags: ${all(`SELECT tag || ' ' || COUNT(*) AS t FROM curated_tags GROUP BY tag`).map((r) => r.t).join(", ")}. Tagging has barely started.`, { track: false });
 finding("P3", "Duplicate English definitions within one entry", one(`SELECT COUNT(*) FROM (SELECT 1 FROM curated_definitions GROUP BY entry_key, lower(trim(definition)) HAVING COUNT(*) > 1)`), null);
 
+// Content checks on the example sentences, with the recognizer the generate check uses.
+const { isRecognizedLatinForm } = await import("../src/dictionary/form-recognizer.ts");
+const { foldLatin, lemmaFromKey } = await import("../src/dictionary/latin.ts");
+const curatedSentences = all(`SELECT entry_key, latin, english FROM curated_sentences ORDER BY entry_key`);
+const sentenceWords = (latin) => latin.replace(/[^\p{L}\s'-]/gu, " ").split(/\s+/).filter(Boolean);
+const unrecognized = curatedSentences.flatMap((s) => {
+  const words = sentenceWords(s.latin).filter(
+    (w) => !isRecognizedLatinForm(w) && !isRecognizedLatinForm(w.replace(/(que|ne|ve)$/i, "")),
+  );
+  return words.length ? [{ entry_key: s.entry_key, latin: s.latin, unrecognized: words.join(", ") }] : [];
+});
+finding("P2", "Curated sentences with a word the form recognizer rejects", unrecognized.length, curatedSentences.length,
+  "A wrong ending (`saucit` for first-conjugation `sauciat`) or a word that is not in the dictionary. Proper names and rare forms the recognizer does not know (`Atellana`, `Cybelen`, `Potin`) also land here; they are correct.");
+table(unrecognized.slice(0, EXAMPLES * 2));
+const missingHeadword = curatedSentences.filter((s) => {
+  const lemma = lemmaFromKey(s.entry_key);
+  const stem = lemma.slice(0, Math.max(2, Math.min(lemma.length - 2, 5)));
+  return !sentenceWords(s.latin).map(foldLatin).some(
+    (w) => w.startsWith(stem) || w.includes(lemma.slice(0, Math.max(3, lemma.length - 3))) ||
+      (lemma.length > 6 && w.includes(lemma.slice(2, lemma.length - 2))),
+  );
+});
+finding("P2", "Curated sentences that do not seem to use their own headword", missingHeadword.length, curatedSentences.length,
+  "A sentence is there to show its word in use. Matched by stem, so a suppletive or respelled form (`fatur` for `for`, `adicio` for `adjicio`) is listed though correct.");
+table(missingHeadword.slice(0, EXAMPLES).map((s) => ({ entry_key: s.entry_key, latin: s.latin })));
+finding("P2", "Em dashes in curated definitions or sentences", one(`
+  SELECT (SELECT COUNT(*) FROM curated_definitions WHERE definition LIKE '%—%')
+       + (SELECT COUNT(*) FROM curated_sentences WHERE latin LIKE '%—%' OR english LIKE '%—%')`), null,
+  "The UI never shows an em dash (CLAUDE.md); use a comma, colon or parentheses.");
+
 // ---------------------------------------------------------------------------
 section("10. raw_json drift and import quirks");
 let drift = 0;

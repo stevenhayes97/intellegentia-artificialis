@@ -29,6 +29,9 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P2 | Entries with no senses at all (definition only in main_notes) | 6,708 / 51,601 (13.0%) |
 | P2 | Embedded headwords with no entry of their own | 0 / 101,552 (0.0%) |
 | P2 | Curated entries with part_of_speech = NULL | 1 / 11,776 (0.0%) |
+| P2 | Curated sentences with a word the form recognizer rejects | 5 / 8,388 (0.1%) |
+| P2 | Curated sentences that do not seem to use their own headword | 2 / 8,388 (0.0%) |
+| P2 | Em dashes in curated definitions or sentences | 0 |
 | P2 | main_notes that are only punctuation (`(`, `), ,`) | 538 / 51,601 (1.0%) |
 | P3 | entry_extra is empty | 1 |
 | P3 | Nouns stored as declension 4 or 5 | 970 / 25,219 (3.8%) |
@@ -43,7 +46,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Alternate 'genitive' forms that are not genitives (`a, um`, principal parts) | 397 / 2,339 (17.0%) |
 | P3 | Fragmentary alternate orthographies (`-on`, `fēn-`) | 1,591 / 6,053 (26.3%) |
 | P3 | curated_skips rows that conflict with curated content | 0 / 131 (0.0%) |
-| P3 | Curated sentences for entries without curated definitions | 0 / 8,387 (0.0%) |
+| P3 | Curated sentences for entries without curated definitions | 0 / 8,388 (0.0%) |
 | P3 | curated_tags coverage | 96 / 11,776 (0.8%) |
 | P3 | Duplicate English definitions within one entry | 0 |
 | P3 | Rows whose columns differ from raw_json | 20,679 / 51,601 (40.1%) |
@@ -60,9 +63,9 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 
 | name | type | rows |
 | --- | --- | --- |
-| curated_definitions | table | 31,482 |
+| curated_definitions | table | 31,491 |
 | curated_plural_senses | table | 35 |
-| curated_sentences | table | 8,387 |
+| curated_sentences | table | 8,388 |
 | curated_skips | table | 131 |
 | curated_tags | table | 96 |
 | entries | table | 51,601 |
@@ -401,11 +404,11 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 | rank | n |
 | --- | --- |
 | 1 | 11776 |
-| 2 | 9498 |
+| 2 | 9502 |
 | 3 | 5261 |
-| 4 | 2391 |
-| 5 | 1239 |
-| 6 | 658 |
+| 4 | 2393 |
+| 5 | 1240 |
+| 6 | 660 |
 | 7 | 344 |
 | 8 | 177 |
 | 9 | 97 |
@@ -413,7 +416,7 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 
 **P1 · Entries whose curated ranks have a gap:** 0 of 11,776 (0.0%)
 
-Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 9,498 rows against 5,261 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
+Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 9,502 rows against 5,261 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
 
 _none_
 
@@ -436,13 +439,38 @@ Learners see these words (they have curated glosses), but the UI cannot say what
 
 **P3 · curated_skips rows that conflict with curated content:** 0 of 131 (0.0%)
 
-**P3 · Curated sentences for entries without curated definitions:** 0 of 8,387 (0.0%)
+**P3 · Curated sentences for entries without curated definitions:** 0 of 8,388 (0.0%)
 
 **P3 · curated_tags coverage:** 96 of 11,776 (0.8%)
 
 Tags: animal 14, catholic 6, religion 14, roman 41, sea 8, war 13. Tagging has barely started.
 
 **P3 · Duplicate English definitions within one entry:** 0
+
+**P2 · Curated sentences with a word the form recognizer rejects:** 5 of 8,388 (0.1%)
+
+A wrong ending (`saucit` for first-conjugation `sauciat`) or a word that is not in the dictionary. Proper names and rare forms the recognizer does not know (`Atellana`, `Cybelen`, `Potin`) also land here; they are correct.
+
+| entry_key | latin | unrecognized |
+| --- | --- | --- |
+| dossennus1 | Dossennus in fabula Atellana futura praedicit | Atellana |
+| potin' | Potin ut taceas | Potin |
+| praeputium | Praeputium in libro Geneseos memoratur | Geneseos |
+| quindecimvir | Quindecimvir libros Sibyllinos servat | Sibyllinos |
+| semimas | Sacerdos semimas Cybelen colit | Cybelen |
+
+**P2 · Curated sentences that do not seem to use their own headword:** 2 of 8,388 (0.0%)
+
+A sentence is there to show its word in use. Matched by stem, so a suppletive or respelled form (`fatur` for `for`, `adicio` for `adjicio`) is listed though correct.
+
+| entry_key | latin |
+| --- | --- |
+| adjicio | Ligna in ignem adicio |
+| for | Rex ad populum fatur |
+
+**P2 · Em dashes in curated definitions or sentences:** 0
+
+The UI never shows an em dash (CLAUDE.md); use a comma, colon or parentheses.
 
 
 ## 10. raw_json drift and import quirks
