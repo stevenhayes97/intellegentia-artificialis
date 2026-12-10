@@ -111,11 +111,10 @@ const VERB_LABEL = /\bv\.\s*(?:a|n|dep|freq|inch|impers)\b/i;
 
 /**
  * Principal parts for verbs whose notes the dictionary file garbled, as Lewis & Short print them.
- * loquor reads "cātus (quūtus)" for cūtus, which would build "locatus sum". Entries move into
- * the data as db-fixes repair the rows (db-fixes/0035 took utor, appello1, apprehendo, averto).
+ * Entries move into the data as db-fixes repair the rows (db-fixes/0035 took utor, appello1,
+ * apprehendo, averto; 0036 took loquor, punio, ostendo).
  */
 const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
-  loquor: "lŏquor, lŏcūtus, 3",
   // Curated verbs whose header the converter cut inside a parenthesis or wrote with
   // alternates the parser cannot follow ("surgo and surrĭgo (subr-): surrexi and …").
   abicio: "ab-ĭcĭo, jēci, jectum, 3",
@@ -157,7 +156,6 @@ const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
   nubilo: "nūbĭlo, āre, 1",
   oboedio: "ŏb-oedĭo, īvi, ītum, 4",
   offoco: "offōco, āre, 1",
-  ostendo: "ostendo, di, sum, 3",
   pando2: "pando, pandi, passum, 3",
   parco: "parco, pĕperci, parsum, 3",
   pejero: "pējĕro, āvi, ātum, 1",
@@ -166,7 +164,6 @@ const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
   polleo: "pollĕo, ēre, 2",
   praesento: "praesento, āre, 1",
   prehendo: "prĕhendo, di, sum, 3",
-  punio: "pūnĭo, īvi, ītum, 4",
   renideo: "rĕ-nīdĕo, ēre, 2",
   retundo: "rĕ-tundo, tŭdi, tūsum, 3",
   reverto: "rĕ-verto, ti, sum, 3",

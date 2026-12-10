@@ -171,7 +171,6 @@ fancy!(LEMMA_PARENTHESIS, r"^\s*\((?:[^()]|\([^()]*\))*\)");
 /// Principal parts for verbs whose notes the dictionary file garbled, as Lewis & Short print them.
 fn header_override(key: &str) -> Option<&'static str> {
     Some(match key {
-        "loquor" => "lŏquor, lŏcūtus, 3",
         "abicio" => "ab-ĭcĭo, jēci, jectum, 3",
         "anclo" => "anclo, āre, 1",
         "annuntio" => "an-nuntĭo, āvi, ātum, 1",
@@ -211,7 +210,6 @@ fn header_override(key: &str) -> Option<&'static str> {
         "nubilo" => "nūbĭlo, āre, 1",
         "oboedio" => "ŏb-oedĭo, īvi, ītum, 4",
         "offoco" => "offōco, āre, 1",
-        "ostendo" => "ostendo, di, sum, 3",
         "pando2" => "pando, pandi, passum, 3",
         "parco" => "parco, pĕperci, parsum, 3",
         "pejero" => "pējĕro, āvi, ātum, 1",
@@ -220,7 +218,6 @@ fn header_override(key: &str) -> Option<&'static str> {
         "polleo" => "pollĕo, ēre, 2",
         "praesento" => "praesento, āre, 1",
         "prehendo" => "prĕhendo, di, sum, 3",
-        "punio" => "pūnĭo, īvi, ītum, 4",
         "renideo" => "rĕ-nīdĕo, ēre, 2",
         "retundo" => "rĕ-tundo, tŭdi, tūsum, 3",
         "reverto" => "rĕ-verto, ti, sum, 3",
