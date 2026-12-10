@@ -902,3 +902,35 @@ describe("repaired dictionary entries (db-fixes 0032, 0033)", () => {
     assert.equal(loadWord("pontifex")?.word.principal, "pontĭfex, pontĭfĭcis");
   });
 });
+
+describe("curated glosses and sentences (db-fixes 0038)", () => {
+  const glosses = (key: string) => loadWord(key)?.customDefinition.map((item) => item.text) ?? [];
+  const sentence = (key: string) => loadWord(key)?.customSentence?.latin.normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+  // Checks that ladder words lead with the sense the unit teaches, not Lewis & Short's first one (liber "bark", infans "speechless").
+  // The word page shows rank 1 first, and the flashcards no longer override these three.
+  it("puts the sense a learner needs first", () => {
+    assert.equal(glosses("liber4")[0], "book");
+    assert.equal(glosses("infans")[0], "infant, baby");
+    assert.equal(glosses("pedes")[0], "foot soldier");
+    assert.equal(glosses("oro")[0], "beg, pray");
+    assert.equal(glosses("curia")[0], "senate house");
+    assert.match(glosses("pater")[1] ?? "", /senators/);
+    assert.equal(glosses("pes")[1], "foot (a measure of length)");
+    assert.ok(!glosses("navis")[1]?.includes("genitals"));
+  });
+
+  // Checks the sentences that taught a wrong form (saucit for first-conjugation sauciat) or a sense outside the unit (liber as bark).
+  it("fixes the example sentences", () => {
+    assert.equal(sentence("saucio"), "Hostis militem sauciat");
+    assert.equal(sentence("liber4"), "Liber in mensa iacet");
+    assert.equal(sentence("infans"), "Infans in cunis dormit");
+  });
+
+  // Checks that no curated text carries an em dash, which the UI never shows.
+  it("has no em dashes", () => {
+    for (const key of ["detrimentum", "oppidum", "quoque1", "parvus"]) {
+      for (const text of glosses(key)) assert.ok(!text.includes("—"), `${key}: ${text}`);
+    }
+  });
+});
