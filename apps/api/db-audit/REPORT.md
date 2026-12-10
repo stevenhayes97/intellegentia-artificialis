@@ -18,7 +18,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P1 | Entries whose curated ranks have a gap | 0 / 11,776 (0.0%) |
 | P1 | Headers cut at a bracket, with the rest filed as sense 1 | 11 / 51,601 (0.0%) |
 | P1 | Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`) | 1,600 / 51,601 (3.1%) |
-| P1 | Verb rows whose header has no readable conjugation digit | 2,753 / 7,470 (36.9%) |
+| P1 | Verb rows whose header has no readable conjugation digit | 2,743 / 7,470 (36.7%) |
 | P2 | Distinct non-canonical part_of_speech values | 158 |
 | P2 | Rows with a concatenated / non-canonical label | 2,374 / 51,601 (4.6%) |
 | P2 | Labelled rows whose header contradicts the label (adjective/verb header under another label) | 7 / 51,601 (0.0%) |
@@ -70,7 +70,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | entry_forms | table | 8,392 |
 | pronunciations | table | 51,321 |
 | senses | table | 101,552 |
-| verb_headers | table | 6 |
+| verb_headers | table | 11 |
 | learner_entries | view | 11,776 |
 
 **P3 · entry_extra is empty:** 1
@@ -544,9 +544,9 @@ Left behind when a header fix moved the header into its own columns and only bra
 | abrupte | adverb |  |
 | abscise | adverb |  |
 
-**P1 · Verb rows whose header has no readable conjugation digit:** 2,753 of 7,470 (36.9%)
+**P1 · Verb rows whose header has no readable conjugation digit:** 2,743 of 7,470 (36.7%)
 
-538 are curated. `parseVerbHeader()` needs `<lemma>, <parts>, <1-4>` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (`ab-brĕvĭo, āre`), the digit is missing, or the header was cut (see the split-header check above). A verb with a curated clause in `verb_headers` is read from that clause.
+528 are curated. `parseVerbHeader()` needs `<lemma>, <parts>, <1-4>` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (`ab-brĕvĭo, āre`), the digit is missing, or the header was cut (see the split-header check above). A verb with a curated clause in `verb_headers` is read from that clause.
 
 | entry_key | label | header |
 | --- | --- | --- |
