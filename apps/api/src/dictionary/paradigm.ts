@@ -111,20 +111,16 @@ const VERB_LABEL = /\bv\.\s*(?:a|n|dep|freq|inch|impers)\b/i;
 
 /**
  * Principal parts for verbs whose notes the dictionary file garbled, as Lewis & Short print them.
- * loquor reads "cātus (quūtus)" for cūtus, which would build "locatus sum"; utor's notes stop
- * after a long parenthesis, before any principal part.
+ * loquor reads "cātus (quūtus)" for cūtus, which would build "locatus sum". Entries move into
+ * the data as db-fixes repair the rows (db-fixes/0035 took utor, appello1, apprehendo, averto).
  */
 const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
   loquor: "lŏquor, lŏcūtus, 3",
-  utor: "ūtor, ūsus, 3",
   // Curated verbs whose header the converter cut inside a parenthesis or wrote with
   // alternates the parser cannot follow ("surgo and surrĭgo (subr-): surrexi and …").
   abicio: "ab-ĭcĭo, jēci, jectum, 3",
   anclo: "anclo, āre, 1",
   annuntio: "an-nuntĭo, āvi, ātum, 1",
-  appello1: "ap-pello, pŭli, pulsum, 3",
-  apprehendo: "ap-prĕhendo, di, sum, 3",
-  averto: "ā-verto, ti, sum, 3",
   boo: "bŏo, āre, 1",
   calo1: "călo, āvi, ātum, 1",
   canesco: "cānesco, nŭi, 3",
