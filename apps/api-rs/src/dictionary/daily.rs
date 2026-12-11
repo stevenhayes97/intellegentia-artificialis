@@ -232,8 +232,38 @@ fn noun_pool_entries() -> &'static [DailyNounEntry] {
     })
 }
 
+static ROTATION: OnceLock<Vec<DailyNounEntry>> = OnceLock::new();
+
+/// The pool in the order the days walk it: sorted by a hash of the entry key, so consecutive days
+/// come from unrelated parts of the dictionary, and no noun repeats until every one has been shown.
+fn daily_rotation() -> &'static [DailyNounEntry] {
+    ROTATION.get_or_init(|| {
+        let mut entries: Vec<(u32, DailyNounEntry)> = noun_pool_entries()
+            .iter()
+            .map(|entry| (rotation_hash(&entry.key), entry.clone()))
+            .collect();
+        entries
+            .sort_by(|(a_hash, a), (b_hash, b)| a_hash.cmp(b_hash).then_with(|| a.key.cmp(&b.key)));
+        entries.into_iter().map(|(_, entry)| entry).collect()
+    })
+}
+
+/// FNV-1a over the key's UTF-8 bytes, then the murmur3 finalizer so near-identical keys scatter.
+pub fn rotation_hash(key: &str) -> u32 {
+    let mut hash: u32 = 0x811c_9dc5;
+    for byte in key.bytes() {
+        hash = (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193);
+    }
+    hash ^= hash >> 16;
+    hash = hash.wrapping_mul(0x85eb_ca6b);
+    hash ^= hash >> 13;
+    hash = hash.wrapping_mul(0xc2b2_ae35);
+    hash ^= hash >> 16;
+    hash
+}
+
 pub fn word_of_the_day(instant: DateTime<Utc>, letterform: Letterform) -> DailyNoun {
-    let nouns = noun_pool_entries();
+    let nouns = daily_rotation();
     assert!(!nouns.is_empty(), "The dictionary has no noun for the word of the day.");
     let length = nouns.len() as i64;
     let index = chicago_day_index(instant).rem_euclid(length) as usize;
@@ -428,5 +458,15 @@ mod tests {
         assert_eq!(expand_genitive("Ŏpĭter", "ĭtĕris").as_deref(), Some("Ŏpĭtĕris"));
         assert_eq!(expand_genitive("sătĭas", "ātis").as_deref(), Some("sătĭātis"));
         assert_eq!(expand_genitive("sŏror", "ōris").as_deref(), Some("sŏrōris"));
+    }
+
+    // Checks the rotation hash against fixed values that the TypeScript test also pins.
+    // The word of the day order comes from this hash, and both services must pick the same noun.
+    #[test]
+    fn rotation_hash_matches_typescript() {
+        assert_eq!(rotation_hash(""), 0xab3e_7c0b);
+        assert_eq!(rotation_hash("nasus1"), 0x29e2_a785);
+        assert_eq!(rotation_hash("nasus2"), 0x1217_54e3);
+        assert_eq!(rotation_hash("puella"), 0xdb2f_afcb);
     }
 }

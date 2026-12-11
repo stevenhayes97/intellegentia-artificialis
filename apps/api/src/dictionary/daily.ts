@@ -120,6 +120,7 @@ type DailyNounEntry = {
 };
 
 let pool: DailyNounEntry[] | null = null;
+let rotation: DailyNounEntry[] | null = null;
 
 export function isExcludedLemma(entryKey: string): boolean {
   return EXCLUDED_LEMMAS.has(lemmaFromKey(entryKey));
@@ -213,11 +214,40 @@ function nounPoolEntries(): readonly DailyNounEntry[] {
   return pool;
 }
 
+/**
+ * The pool in the order the days walk it: sorted by a hash of the entry key, so consecutive
+ * days come from unrelated parts of the dictionary instead of alphabetical neighbours
+ * (narratio, nassa, nasturtium...), and no noun repeats until every one has been shown.
+ * The order depends only on the keys, so it is the same on every server and in the Rust port.
+ */
+function dailyRotation(): readonly DailyNounEntry[] {
+  if (rotation) return rotation;
+  rotation = nounPoolEntries()
+    .map((entry) => ({ entry, hash: rotationHash(entry.key) }))
+    .sort((a, b) => a.hash - b.hash || (a.entry.key < b.entry.key ? -1 : a.entry.key > b.entry.key ? 1 : 0))
+    .map(({ entry }) => entry);
+  return rotation;
+}
+
+/** FNV-1a over the key's UTF-8 bytes, then the murmur3 finalizer so near-identical keys (nasus1, nasus2) scatter. */
+export function rotationHash(key: string): number {
+  let hash = 0x811c9dc5;
+  for (const byte of new TextEncoder().encode(key)) {
+    hash = Math.imul(hash ^ byte, 0x01000193);
+  }
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b);
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 0xc2b2ae35);
+  hash ^= hash >>> 16;
+  return hash >>> 0;
+}
+
 export function wordOfTheDay(
   instant: Date,
   letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
 ): DailyNoun {
-  const nouns = nounPoolEntries();
+  const nouns = dailyRotation();
   if (nouns.length === 0) {
     throw new Error("The dictionary has no noun for the word of the day.");
   }
