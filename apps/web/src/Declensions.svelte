@@ -47,6 +47,20 @@
           plural: ["amīcī", "amīcōrum", "amīcīs", "amīcōs", "amīcīs", "amīcī"],
         },
         {
+          principal: "puer, puerī",
+          detail: "masculine in -er, keeps the e · boy",
+          note: "No -us ending: the nominative and vocative singular are just puer, and the e stays in every other form. gener (son-in-law) and socer (father-in-law) follow this pattern, and vir, virī (man) declines the same way.",
+          singular: ["puer", "puerī", "puerō", "puerum", "puerō", "puer"],
+          plural: ["puerī", "puerōrum", "puerīs", "puerōs", "puerīs", "puerī"],
+        },
+        {
+          principal: "liber, librī",
+          detail: "masculine in -er, drops the e · book",
+          note: "Most nouns in -er drop the e after the nominative and vocative singular, as ager, agrī (field) and magister, magistrī (teacher) do. The genitive in the dictionary entry shows which kind a noun is.",
+          singular: ["liber", "librī", "librō", "librum", "librō", "liber"],
+          plural: ["librī", "librōrum", "librīs", "librōs", "librīs", "librī"],
+        },
+        {
           principal: "bellum, bellī",
           detail: "neuter · war",
           singular: ["bellum", "bellī", "bellō", "bellum", "bellō", "bellum"],
@@ -157,7 +171,7 @@
     </ParadigmTabs>
 
     <p class="note">
-      puella, amīcus, bellum, rēx, corpus, and mare are in the dictionary. manus and diēs are the usual models
+      puella, amīcus, puer, liber, bellum, rēx, corpus, and mare are in the dictionary. manus and diēs are the usual models
       for the IV and V declensions.
     </p>
 
