@@ -14,19 +14,29 @@ describe("prayers", () => {
         "ave-maria",
         "gloria-patri",
         "symbolum-apostolorum",
+        "symbolum-nicaenum",
         "oratio-fatimae",
         "salve-regina",
         "memorare",
         "angelus",
         "regina-caeli",
+        "ave-regina-caelorum",
+        "alma-redemptoris-mater",
+        "sub-tuum-praesidium",
         "angele-dei",
         "sancte-michael",
         "anima-christi",
         "benedic-domine",
+        "agimus-tibi-gratias",
         "requiem-aeternam",
         "gloria-in-excelsis",
+        "sanctus",
         "agnus-dei",
+        "domine-non-sum-dignus",
         "veni-creator-spiritus",
+        "veni-sancte-spiritus",
+        "o-salutaris-hostia",
+        "tantum-ergo",
       ],
     );
 
@@ -47,9 +57,40 @@ describe("prayers", () => {
 
     const veni = prayerById("veni-creator-spiritus");
     assert.ok(veni);
-    assert.equal(prayerLabel(veni), "Veni, Creator Spiritus (Come, Holy Spirit)");
+    assert.equal(prayerLabel(veni), "Veni, Creator Spiritus (Come, Creator Spirit)");
     assert.match(veni.latinText, /^Veni, Creator Spiritus/);
     assert.match(veni.englishText, /^Come, Holy Spirit, Creator blest/);
+
+    // "Come, Holy Spirit" names the short prayer Veni, Sancte Spiritus, not the hymn above.
+    const veniSancte = prayerById("veni-sancte-spiritus");
+    assert.ok(veniSancte);
+    assert.equal(prayerLabel(veniSancte), "Veni, Sancte Spiritus (Come, Holy Spirit)");
+    assert.match(veniSancte.latinText, /^Veni, Sancte Spiritus,\nreple tuorum corda fidelium/);
+
+    const nicene = prayerById("symbolum-nicaenum");
+    assert.ok(nicene);
+    assert.equal(prayerLabel(nicene), "Symbolum Nicaenum (Nicene Creed)");
+    assert.match(nicene.latinText, /^Credo in unum Deum,/);
+    assert.match(nicene.latinText, /qui ex Patre Filioque procedit\./);
+    assert.match(nicene.englishText, /^I believe in one God,/);
+
+    const sub = prayerById("sub-tuum-praesidium");
+    assert.ok(sub);
+    assert.equal(prayerLabel(sub), "Sub tuum praesidium (We fly to thy protection)");
+    assert.match(sub.latinText, /^Sub tuum praesidium confugimus,\nsancta Dei Genetrix\./);
+
+    const sanctus = prayerById("sanctus");
+    assert.ok(sanctus);
+    assert.match(sanctus.latinText, /^Sanctus, Sanctus, Sanctus Dominus Deus Sabaoth\./);
+    assert.match(sanctus.englishText, /^Holy, Holy, Holy Lord God of hosts\./);
+
+    const tantum = prayerById("tantum-ergo");
+    assert.ok(tantum);
+    assert.match(tantum.latinText, /^Tantum ergo Sacramentum\nveneremur cernui:/);
+
+    // No two prayers share an English title, so every dropdown label is unambiguous.
+    const englishTitles = PRAYERS.map((prayer) => prayer.englishTitle);
+    assert.equal(new Set(englishTitles).size, englishTitles.length);
 
     const ave = prayerById("ave-maria");
     assert.ok(ave);
