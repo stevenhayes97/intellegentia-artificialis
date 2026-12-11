@@ -172,19 +172,9 @@ fancy!(LEMMA_PARENTHESIS, r"^\s*\((?:[^()]|\([^()]*\))*\)");
 
 /// Principal parts for verbs whose notes the dictionary file garbled, as Lewis & Short print them.
 /// Entries move into the data as db-fixes repair the rows or, where the printed header stays
-/// unreadable, into the `verb_headers` table (db-fixes/0037, 0039).
+/// unreadable, into the `verb_headers` table (db-fixes/0037, 0039, 0040).
 fn header_override(key: &str) -> Option<&'static str> {
     Some(match key {
-        "canesco" => "cānesco, nŭi, 3",
-        "circumicio" => "circum-ĭcĭo, jēci, jectum, 3",
-        "comparco" => "com-parco, parsi, 3",
-        "conitor" => "cō-nītor, nīsus, 3",
-        "decurro" => "dē-curro, curri, cursum, 3",
-        "defraudo" => "dē-fraudo, āvi, ātum, 1",
-        "deliquo" => "dē-lĭquo, āre, 1",
-        "deprehendo" => "dē-prĕhendo, di, sum, 3",
-        "designo" => "dē-signo, āvi, ātum, 1",
-        "deverto" => "dē-verto, ti, sum, 3",
         "dido1" => "dī-do, dĭdi, dĭtum, 3",
         "dirigo" => "dī-rĭgo, rexi, rectum, 3",
         "dispando" => "dis-pando, pansum, 3",

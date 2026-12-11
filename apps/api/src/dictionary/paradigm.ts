@@ -115,21 +115,13 @@ const VERB_LABEL = /\bv\.\s*(?:a|n|dep|freq|inch|impers)\b/i;
  * Entries move into the data as db-fixes repair the rows (db-fixes/0035 took utor, appello1,
  * apprehendo, averto) or, where the printed header stays unreadable, into the `verb_headers`
  * table (db-fixes/0037 took loquor, abicio, anclo, annuntio, boo, calo1; db-fixes/0039 took
- * insuo, dinosco, infelicito, trado, retundo, offoco, perpluo, polleo, renideo, suboleo).
+ * insuo, dinosco, infelicito, trado, retundo, offoco, perpluo, polleo, renideo, suboleo;
+ * db-fixes/0040 took canesco, circumicio, comparco, conitor, decurro, defraudo, deliquo,
+ * deprehendo, designo, deverto).
  */
 const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
   // Curated verbs whose header the converter cut inside a parenthesis or wrote with
   // alternates the parser cannot follow ("surgo and surrĭgo (subr-): surrexi and …").
-  canesco: "cānesco, nŭi, 3",
-  circumicio: "circum-ĭcĭo, jēci, jectum, 3",
-  comparco: "com-parco, parsi, 3",
-  conitor: "cō-nītor, nīsus, 3",
-  decurro: "dē-curro, curri, cursum, 3",
-  defraudo: "dē-fraudo, āvi, ātum, 1",
-  deliquo: "dē-lĭquo, āre, 1",
-  deprehendo: "dē-prĕhendo, di, sum, 3",
-  designo: "dē-signo, āvi, ātum, 1",
-  deverto: "dē-verto, ti, sum, 3",
   dido1: "dī-do, dĭdi, dĭtum, 3",
   dirigo: "dī-rĭgo, rexi, rectum, 3",
   dispando: "dis-pando, pansum, 3",
