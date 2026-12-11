@@ -9,6 +9,7 @@ import {
   expandGenitive,
   isExcludedLemma,
   nounPool,
+  rotationHash,
   wordOfTheDay,
   type DailyNoun,
 } from "./dictionary/daily.ts";
@@ -159,6 +160,29 @@ describe("wordOfTheDay", () => {
     const beforeFallback = wordOfTheDay(new Date("2026-11-01T06:30:00.000Z"));
     const afterFallback = wordOfTheDay(new Date("2026-11-01T07:30:00.000Z"));
     assert.deepEqual(beforeFallback, afterFallback);
+  });
+
+  // Checks that a full cycle shows every noun exactly once, and that a week of words does not
+  // cluster in one corner of the alphabet.
+  // The pick used to walk the alphabetical pool (narratio, nassa, nasturtium, nasus...), which felt like repeats.
+  it("walks the whole pool in a shuffled order without repeats", () => {
+    const size = nounPool().length;
+    const start = Date.UTC(2027, 0, 1, 18);
+    const keys = new Set<string>();
+    for (let day = 0; day < size; day += 1) keys.add(wordOfTheDay(new Date(start + day * 86_400_000)).key);
+    assert.equal(keys.size, size);
+
+    const week = Array.from({ length: 7 }, (_, day) => wordOfTheDay(new Date(start + day * 86_400_000)).key);
+    assert.ok(new Set(week.map((key) => key[0])).size >= 4, `clustered: ${week.join(", ")}`);
+  });
+
+  // Checks the rotation hash against fixed values that the Rust service's test also pins.
+  // Both services must pick the same noun on the same day.
+  it("pins the rotation hash shared with the Rust service", () => {
+    assert.equal(rotationHash(""), 0xab3e7c0b);
+    assert.equal(rotationHash("nasus1"), 0x29e2a785);
+    assert.equal(rotationHash("nasus2"), 0x121754e3);
+    assert.equal(rotationHash("puella"), 0xdb2fafcb);
   });
 });
 
