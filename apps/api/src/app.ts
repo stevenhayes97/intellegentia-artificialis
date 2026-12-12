@@ -5,7 +5,6 @@ import { tutorAccessLog } from "./access-log.ts";
 import { dictionaryApiUrl, dictionaryProxy, dictionaryProxyLog } from "./dictionary-proxy.ts";
 import { tutorTrace } from "./magister-log.ts";
 import { allowedWebOrigins } from "./origin.ts";
-// import { requestLogDb } from "./request-log-db.ts";
 import { dailyRouter } from "./routes/daily.ts";
 import { flashcardsRouter } from "./routes/flashcards.ts";
 import { generateRouter } from "./routes/generate.ts";
@@ -55,9 +54,6 @@ export function createApp() {
     }),
   );
   app.use(tutorAccessLog());
-  // Per-request Postgres logging disabled: Railway hits /health often and the old
-  // middleware still added cost on other routes. Re-enable requestLogDb() to use api_request_logs.
-  // app.use(requestLogDb());
   app.use(express.json());
   app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (err instanceof SyntaxError) {

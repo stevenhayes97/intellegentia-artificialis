@@ -1,19 +1,9 @@
 import { app } from "./app.ts";
 import { warmFormIndex } from "./dictionary/form-index.ts";
 import { warmFlashcards } from "./flashcards.ts";
-// import { initLogTable } from "./db/postgres.ts";
 import { magisterLog, magisterLogEnabled, tutorTrace } from "./magister-log.ts";
 import { magisterEffort, magisterModel } from "./magister-model.ts";
 import { readRequestTimeoutMs } from "./request-timeout.ts";
-
-// try {
-//   await initLogTable();
-// } catch (err) {
-//   console.warn(
-//     "could not create api_request_logs table; continuing without request log persistence:",
-//     err instanceof Error ? err.message : err,
-//   );
-// }
 
 const port = Number(process.env.PORT) || 3000;
 const requestTimeoutMs = readRequestTimeoutMs();

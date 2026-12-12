@@ -26,18 +26,18 @@ const TYPES = {
 };
 
 /**
- * Sent on every response. The page loads only its own scripts (/config.js and the Vite bundle),
- * Google Fonts, the GitHub CI badge on About, and same-origin /api calls. Styles allow
- * 'unsafe-inline' for Svelte style attributes; images and fonts allow data: because Vite inlines
- * small assets that way. Proxied /api responses keep these unless the API sends its own.
+ * Sent on every response. The page loads only same-origin resources: its own scripts (/config.js
+ * and the Vite bundle), self-hosted fonts, and /api calls. No third-party host is allowed, so no
+ * analytics, tracker, or CDN can load. Styles allow 'unsafe-inline' for Svelte style attributes;
+ * images and fonts allow data: because Vite inlines small assets that way. Proxied /api responses keep these unless the API sends its own.
  */
 export const SECURITY_HEADERS = {
   "Content-Security-Policy": [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' data: https://fonts.gstatic.com",
-    "img-src 'self' data: https://github.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
+    "img-src 'self' data:",
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
