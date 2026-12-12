@@ -687,6 +687,18 @@ describe("readGovernment", () => {
     assert.equal(readGovernment(null), null);
     assert.equal(readGovernment({ source: "curated", patterns: [] }), null);
     assert.equal(readGovernment({ source: "guess", patterns: [{ cases: ["dative"], role: "" }] }), null);
+    assert.equal(readGovernment({ source: "lewis_short", patterns: [], note: "Read automatically." }), null);
+  });
+
+  // Checks that a curated intransitive verb (no case pattern, but a note) is kept.
+  // The page shows "takes no direct object" and the note on what follows the verb instead.
+  it("keeps curated intransitive verbs that have only a note", () => {
+    assert.deepEqual(readGovernment({ source: "curated", patterns: [], note: "Takes no direct object." }), {
+      source: "curated",
+      patterns: [],
+      examples: [],
+      note: "Takes no direct object.",
+    });
   });
 });
 

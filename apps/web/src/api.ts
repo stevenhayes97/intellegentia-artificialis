@@ -1244,12 +1244,14 @@ export function readGovernment(value: unknown): VerbGovernment | null {
       usage,
     }];
   });
-  if (patterns.length === 0) return null;
+  const note = typeof value.note === "string" && value.note.trim() ? value.note : null;
+  // A curated intransitive verb has no case pattern, only a note on what follows it instead.
+  if (patterns.length === 0 && !(value.source === "curated" && note)) return null;
   return {
     source: value.source,
     patterns,
     examples: readGovernmentExamples(value.examples),
-    note: typeof value.note === "string" && value.note.trim() ? value.note : null,
+    note,
   };
 }
 

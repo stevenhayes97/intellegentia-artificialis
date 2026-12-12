@@ -315,6 +315,12 @@
         <section class="government">
           <h2>{government.source === "curated" ? "Case usage" : "Constructions in Lewis & Short"}</h2>
           <div class="construction">
+            {#if government.patterns.length === 0}
+              <p class="construction-row">
+                <span class="construction-verb" lang="la">{page.word.headword}</span>
+                <span class="construction-role construction-none">takes no direct object</span>
+              </p>
+            {/if}
             {#each government.patterns as pattern, index (index)}
               <p class="construction-row">
                 <span class="construction-verb" lang="la" aria-hidden={index > 0}>{index === 0 ? page.word.headword : ""}</span>
@@ -539,6 +545,10 @@
 
   .construction-role {
     font-size: 0.95rem;
+  }
+
+  .construction-none {
+    grid-column: 2 / -1;
   }
 
   .case-usage {
