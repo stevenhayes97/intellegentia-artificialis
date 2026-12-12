@@ -48,6 +48,14 @@ function dativeNote(english: string): string {
 const HELP_ACCUSATIVE_NOTE =
   "Unlike subvenio, succurro, and auxilior, which take the dative, this verb takes an ordinary accusative object.";
 
+/** An intransitive verb: no case pattern, only a note on what follows it instead. */
+function intransitive(note?: string): CuratedEntry {
+  return { patterns: [], note: note ? `Takes no direct object. ${note}` : "Takes no direct object." };
+}
+
+const MOTION_TO = "Where to: ad or in with the accusative";
+const TOWN_TO = "for towns and small islands, the accusative alone, without a preposition";
+
 /**
  * Textbook case government (Wheelock / Cambridge / Ecce Romani range), keyed by Lewis & Short
  * entry key. Examples use L&S spelling (consonantal j); display converts to the chosen letterform.
@@ -97,7 +105,7 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   placeo: {
     patterns: [["dative", "the person pleased", "Haec fabula [dat:mihi] placet.", "This story pleases me (I like this story)."]],
-    note: "The thing liked is the subject and the person who likes it goes in the dative. Impersonal placet means “it is decided.”",
+    note: "The thing liked is the subject and the person who likes it goes in the dative. Impersonal placet means “it seems good” or “it is decided.”",
   },
   servio: {
     patterns: [["dative", "the person or thing served", "Servus [dat:domino] servit.", "The slave serves his master."]],
@@ -421,6 +429,486 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     ],
     note: "Sum is a linking verb and takes no direct object.",
   },
+
+  // Vocabulary-ladder verbs with an ordinary accusative object (some add a dative or ablative)
+  habeo: {
+    patterns: [["accusative", "the thing had or held", "Marcus [acc:canem] habet.", "Marcus has a dog."]],
+    note: "Latin can also show possession with {sum} and the dative: Mihi est canis, “I have a dog.”",
+  },
+  amo: {
+    patterns: [["accusative", "the person or thing loved", "Mater [acc:filiam] amat.", "The mother loves her daughter."]],
+  },
+  voco: {
+    patterns: [
+      ["accusative", "the person called", "Pater [acc:filium] vocat.", "The father calls his son."],
+      ["accusative", "with two accusatives: what someone is called", "Romani [acc:Romulum] [acc:patrem] vocabant.", "The Romans called Romulus father."],
+    ],
+    note: "Called to a place: ad or in with the accusative, as in Te ad cenam voco, “I invite you to dinner.”",
+  },
+  saluto: {
+    patterns: [["accusative", "the person greeted", "Puella [acc:avum] salutat.", "The girl greets her grandfather."]],
+  },
+  facio: {
+    patterns: [
+      ["accusative", "the thing made or done", "Faber [acc:mensam] facit.", "The craftsman makes a table."],
+      ["accusative", "with two accusatives: what someone is made", "Populus [acc:Ciceronem] [acc:consulem] fecit.", "The people made Cicero consul."],
+    ],
+    note: "In the passive ({fio}) both nouns are nominative: Cicero consul factus est, “Cicero was made consul.”",
+  },
+  porto: {
+    patterns: [["accusative", "the thing carried", "Servus [acc:aquam] portat.", "The slave carries water."]],
+    note: `${MOTION_TO}: Aquam in villam portat.`,
+  },
+  specto: {
+    patterns: [["accusative", "the thing watched", "[acc:Ludos] spectamus.", "We watch the games."]],
+  },
+  paro1: {
+    patterns: [["accusative", "the thing prepared", "Mater [acc:cenam] parat.", "Mother is preparing dinner."]],
+    note: "With an infinitive it means “get ready to”: Parant discedere, “They are getting ready to leave.”",
+  },
+  carpo: {
+    patterns: [["accusative", "the thing picked", "Puella [acc:flores] carpit.", "The girl picks flowers."]],
+  },
+  pono: {
+    patterns: [["accusative", "the thing put", "[acc:Librum] in mensa pono.", "I put the book on the table."]],
+    note: "Where something is put is in with the ablative (in mensa), not the accusative: Latin thinks of where it ends up, not where it goes.",
+  },
+  teneo: {
+    patterns: [["accusative", "the thing held", "Puer [acc:pilam] tenet.", "The boy is holding a ball."]],
+  },
+  terreo: {
+    patterns: [["accusative", "the person frightened", "Leo [acc:pastorem] terret.", "The lion frightens the shepherd."]],
+  },
+  timeo: {
+    patterns: [
+      ["accusative", "the person or thing feared", "[acc:Lupum] timeo.", "I am afraid of the wolf."],
+      ["dative", "the person one fears for", "Mater [dat:filio] timet.", "The mother fears for her son."],
+    ],
+    note: "“Fear that…” is ne with the subjunctive; “fear that… not” is ut or ne non.",
+  },
+  bibo1: {
+    patterns: [["accusative", "the drink", "[acc:Aquam] bibimus.", "We drink water."]],
+  },
+  edo1: {
+    patterns: [["accusative", "the food eaten", "Pueri [acc:panem] edunt.", "The boys eat bread."]],
+    note: "Some forms have short alternatives that look like sum: est for edit, “he eats.”",
+  },
+  custodio: {
+    patterns: [["accusative", "the person or thing guarded", "Canis [acc:villam] custodit.", "The dog guards the farmhouse."]],
+  },
+  lego2: {
+    patterns: [["accusative", "the thing read", "[acc:Epistulam] lego.", "I am reading a letter."]],
+  },
+  scribo: {
+    patterns: [
+      ["accusative", "the thing written", "[acc:Epistulam] [dat:tibi] scribo.", "I am writing you a letter."],
+      ["dative", "the person written to (for letters, ad with the accusative is more usual)"],
+    ],
+  },
+  disco: {
+    patterns: [["accusative", "the thing learned", "Pueri [acc:litteras] discunt.", "The boys learn their letters."]],
+    note: "The teacher is ab with the ablative: a magistro discere, “to learn from the teacher.” With an infinitive: “learn how to.”",
+  },
+  audio: {
+    patterns: [["accusative", "the person or thing heard", "[acc:Vocem] tuam audio.", "I hear your voice."]],
+    note: "The person you hear something from is ab, ex, or de with the ablative. “Hear that…” takes the accusative and infinitive.",
+  },
+  respondeo: {
+    patterns: [["dative", "the person answered", "[dat:Magistro] respondeo.", "I answer the teacher."]],
+    note: `${dativeNote("answer")} A question or letter answered can be ad with the accusative.`,
+  },
+  dico2: {
+    patterns: [
+      ["accusative", "the thing said", "[acc:Verum] [dat:tibi] dico.", "I am telling you the truth."],
+      ["dative", "the person told"],
+    ],
+    note: "“Say that…” takes the accusative and infinitive: Dicit se aegrum esse, “He says that he is ill.”",
+  },
+  canto: {
+    patterns: [["accusative", "the song sung", "Poeta [acc:carmen] cantat.", "The poet sings a song."]],
+  },
+  narro: {
+    patterns: [
+      ["accusative", "the story told", "Avia [acc:fabulam] [dat:liberis] narrat.", "Grandmother tells the children a story."],
+      ["dative", "the person told"],
+    ],
+  },
+  scio: {
+    patterns: [["accusative", "the thing known", "[acc:Hoc] scio.", "I know this."]],
+    note: "Most often followed by the accusative and infinitive: Scio te adesse, “I know that you are here.” To know a person, Latin uses novi (from {nosco}), not scio.",
+  },
+  nescio: {
+    patterns: [["accusative", "the thing not known", "[acc:Nomen] ejus nescio.", "I do not know his name."]],
+    note: "Nescio quis means “someone or other.”",
+  },
+  emo: {
+    patterns: [
+      ["accusative", "the thing bought", "[acc:Panem] [abl:asse] emi.", "I bought bread for an as."],
+      ["ablative", "the price (ablative of price)"],
+    ],
+    note: "The seller is ab with the ablative. A relative price is genitive: Quanti emisti? “How much did you pay?”",
+  },
+  vendo: {
+    patterns: [
+      ["accusative", "the thing sold", "[acc:Equum] [dat:amico] [abl:magno] vendidit.", "He sold the horse to his friend at a high price."],
+      ["dative", "the buyer"],
+      ["ablative", "the price (ablative of price)"],
+    ],
+  },
+  quaero: {
+    patterns: [["accusative", "the thing looked for", "[acc:Canem] meum quaero.", "I am looking for my dog."]],
+    note: "The person asked is ex, ab, or de with the ablative: Quaero ex te, “I ask you.”",
+  },
+  numero1: {
+    patterns: [["accusative", "the things counted", "Pastor [acc:oves] numerat.", "The shepherd counts the sheep."]],
+  },
+  invenio: {
+    patterns: [["accusative", "the thing found", "[acc:Anulum] in via inveni.", "I found a ring in the street."]],
+  },
+  accipio: {
+    patterns: [["accusative", "the thing received", "[acc:Epistulam] a patre accepi.", "I received a letter from my father."]],
+    note: "The giver is ab with the ablative.",
+  },
+  volo1: {
+    patterns: [["accusative", "the thing wanted", "[acc:Pacem] volumus.", "We want peace."]],
+    note: "Most often followed by an infinitive: Volo discere, “I want to learn.”",
+  },
+  rideo: {
+    patterns: [["accusative", "the person or thing laughed at", "Omnes [acc:me] rident.", "Everyone laughs at me."]],
+    note: "Often used without an object: Puella ridet, “The girl laughs.”",
+  },
+  duco: {
+    patterns: [["accusative", "the person or thing led", "Pastor [acc:oves] ad flumen ducit.", "The shepherd leads the sheep to the river."]],
+    note: "Uxorem ducere, “to marry” (said of a man), literally “to lead home a wife.” Compare {nubo}, said of a woman.",
+  },
+  peto: {
+    patterns: [["accusative", "the thing sought, or the place or person headed for or attacked", "[acc:Pacem] a Romanis petunt.", "They seek peace from the Romans."]],
+    note: "The person asked is ab with the ablative. With a town it means “head for”: Romam petit, “He makes for Rome.”",
+  },
+  fero: {
+    patterns: [
+      ["accusative", "the thing carried or brought", "Servus [acc:cibum] [dat:domino] fert.", "The slave brings his master food."],
+      ["dative", "the person it is brought to"],
+    ],
+  },
+  moveo: {
+    patterns: [["accusative", "the thing moved", "Ventus [acc:folia] movet.", "The wind moves the leaves."]],
+  },
+  mitto: {
+    patterns: [["accusative", "the person or thing sent", "Rex [acc:nuntium] ad urbem mittit.", "The king sends a messenger to the city."]],
+    note: `${MOTION_TO}.`,
+  },
+  relinquo: {
+    patterns: [["accusative", "the person or thing left", "[acc:Patriam] reliquit.", "He left his homeland."]],
+  },
+  servo: {
+    patterns: [["accusative", "the person or thing saved or kept", "Miles [acc:amicum] servavit.", "The soldier saved his friend."]],
+    note: "What someone is saved from is ex or ab with the ablative.",
+  },
+  mergo: {
+    patterns: [["accusative", "the thing sunk or dipped", "Tempestas [acc:navem] mersit.", "The storm sank the ship."]],
+  },
+  jacto: {
+    patterns: [["accusative", "the thing thrown", "Pueri [acc:lapides] in aquam jactant.", "The boys throw stones into the water."]],
+    note: "{Se jactare}, “to boast,” is literally “to toss oneself about.”",
+  },
+  capto: {
+    patterns: [["accusative", "the thing one tries to catch", "Feles [acc:murem] captat.", "The cat is trying to catch the mouse."]],
+  },
+  doleo: {
+    patterns: [["accusative", "what one grieves over", "[acc:Mortem] amici doleo.", "I grieve over my friend’s death."]],
+    note: "The cause can also be ablative, or quod or the accusative and infinitive. Of pain, the part that hurts is the subject: Caput dolet, “My head aches.”",
+  },
+  curo: {
+    patterns: [["accusative", "the person or thing cared for", "Medicus [acc:aegrum] curat.", "The doctor takes care of the sick man."]],
+    note: "With a gerundive it means “have something done”: Pontem faciendum curavit, “He had a bridge built.”",
+  },
+  sano: {
+    patterns: [["accusative", "the person or thing healed", "Medicus [acc:puerum] sanavit.", "The doctor healed the boy."]],
+  },
+  lavo: {
+    patterns: [["accusative", "the person or thing washed", "Mater [acc:infantem] lavat.", "The mother washes the baby."]],
+    note: "Passive lavor (and lavo alone) can mean “bathe.”",
+  },
+  ludo: {
+    patterns: [["ablative", "the game played", "Pueri [abl:pila] ludunt.", "The boys are playing ball."]],
+    note: "The game is ablative, literally “play with a ball.” English “play” takes a direct object here, but Latin does not.",
+  },
+  invito: {
+    patterns: [["accusative", "the person invited", "[acc:Amicos] ad cenam invito.", "I invite my friends to dinner."]],
+    note: "What they are invited to: ad or in with the accusative.",
+  },
+  celebro: {
+    patterns: [["accusative", "the occasion celebrated", "[acc:Diem natalem] celebramus.", "We celebrate the birthday."]],
+  },
+  gaudeo: {
+    patterns: [["ablative", "the cause of joy (ablative of cause)", "[abl:Victoria] gaudent.", "They rejoice in the victory."]],
+    note: "Also with quod or the accusative and infinitive: Gaudeo te venisse, “I am glad you have come.” Semi-deponent: perfect gavisus sum.",
+  },
+  colo1: {
+    patterns: [["accusative", "the land tilled or the god worshipped", "Agricola [acc:agros] colit.", "The farmer tills the fields."]],
+    note: "Also “worship” or “honour”: deos colere, “to worship the gods.”",
+  },
+  sacrifico: {
+    patterns: [
+      ["dative", "the god sacrificed to", "Romani [dat:Jovi] [acc:taurum] sacrificant.", "The Romans sacrifice a bull to Jupiter."],
+      [["accusative", "ablative"], "the victim offered"],
+    ],
+  },
+  adoro: {
+    patterns: [["accusative", "the god worshipped or the person begged", "[acc:Deos] adorant.", "They worship the gods."]],
+  },
+  placo: {
+    patterns: [["accusative", "the person or god appeased", "[acc:Deos] sacrificiis placant.", "They appease the gods with sacrifices."]],
+  },
+  capio1: {
+    patterns: [["accusative", "the thing taken", "Milites [acc:urbem] ceperunt.", "The soldiers took the city."]],
+  },
+  fugio: {
+    patterns: [["accusative", "the person or thing fled from", "[acc:Periculum] fugit.", "He flees from danger."]],
+    note: "Unlike English “flee from,” fugio can take a direct object. Without one, where from is ab, ex, or de with the ablative.",
+  },
+  vulnero: {
+    patterns: [["accusative", "the person wounded", "Sagitta [acc:militem] vulneravit.", "An arrow wounded the soldier."]],
+  },
+  vinco: {
+    patterns: [["accusative", "the enemy defeated", "Caesar [acc:Gallos] vicit.", "Caesar defeated the Gauls."]],
+  },
+  oppugno1: {
+    patterns: [["accusative", "the place attacked", "Hostes [acc:castra] oppugnant.", "The enemy are attacking the camp."]],
+  },
+  defendo: {
+    patterns: [["accusative", "the person or place defended", "Milites [acc:urbem] ab hostibus defendunt.", "The soldiers defend the city from the enemy."]],
+    note: "What it is defended against: ab with the ablative, or contra with the accusative.",
+  },
+  interficio: {
+    patterns: [["accusative", "the person killed", "Latrones [acc:mercatorem] interfecerunt.", "The robbers killed the merchant."]],
+  },
+  munio1: {
+    patterns: [["accusative", "the place fortified", "Milites [acc:castra] muniunt.", "The soldiers fortify the camp."]],
+  },
+  occupo: {
+    patterns: [["accusative", "the place seized", "Hostes [acc:collem] occupaverunt.", "The enemy seized the hill."]],
+  },
+  constituo: {
+    patterns: [["accusative", "the thing set up or fixed", "[acc:Diem] constituimus.", "We fixed a day."]],
+    note: "With an infinitive it means “decide to”: Constituit discedere, “He decided to leave.”",
+  },
+  cognosco: {
+    patterns: [["accusative", "the thing or person learned about", "[acc:Veritatem] cognovit.", "He learned the truth."]],
+    note: "The perfect cognovi means “I know” (literally “I have learned”).",
+  },
+  aedifico: {
+    patterns: [["accusative", "the thing built", "[acc:Domum novam] aedificant.", "They are building a new house."]],
+  },
+  fabrico: {
+    patterns: [["accusative", "the thing made", "Faber [acc:gladium] fabricat.", "The smith makes a sword."]],
+  },
+  pingo: {
+    patterns: [["accusative", "the thing painted", "Pictor [acc:murum] pingit.", "The painter paints the wall."]],
+  },
+  exstinguo: {
+    patterns: [["accusative", "the fire or light put out", "Servi [acc:ignem] exstinguunt.", "The slaves put out the fire."]],
+  },
+  consumo: {
+    patterns: [["accusative", "the thing used up", "Ignis [acc:villam] consumpsit.", "The fire destroyed the farmhouse."]],
+  },
+  plaudo: {
+    patterns: [["dative", "the person applauded", "Populus [dat:histrioni] plaudit.", "The people applaud the actor."]],
+    note: dativeNote("applaud"),
+  },
+  eligo: {
+    patterns: [["accusative", "the person or thing chosen", "Milites [acc:ducem] eligunt.", "The soldiers choose a leader."]],
+  },
+  judico: {
+    patterns: [
+      ["accusative", "the person or matter judged", "Senatus [acc:Antonium] [acc:hostem] judicavit.", "The Senate declared Antony a public enemy."],
+      ["accusative", "with two accusatives: what someone is declared to be"],
+    ],
+    note: "“Judge that…” takes the accusative and infinitive.",
+  },
+  absolvo: {
+    patterns: [
+      ["accusative", "the person acquitted", "Judices [acc:eum] [gen:proditionis] absolverunt.", "The judges acquitted him of treason."],
+      ["genitive", "the charge"],
+    ],
+    note: "The opposite of {damno} and {condemno}, with the same cases.",
+  },
+  sero1: {
+    patterns: [["accusative", "the seed sown", "Agricola [acc:frumentum] serit.", "The farmer sows grain."]],
+  },
+  meto2: {
+    patterns: [["accusative", "the crop reaped", "Agricolae [acc:frumentum] metunt.", "The farmers reap the grain."]],
+  },
+  colligo1: {
+    patterns: [["accusative", "the things gathered", "Pueri [acc:ligna] colligunt.", "The boys gather firewood."]],
+  },
+  premo: {
+    patterns: [["accusative", "the person or thing pressed", "Hostes [acc:nostros] premebant.", "The enemy were pressing our men hard."]],
+  },
+  effugio: {
+    patterns: [["accusative", "the person or thing escaped", "[acc:Mortem] effugit.", "He escaped death."]],
+  },
+  decipio: {
+    patterns: [["accusative", "the person deceived", "Vulpes [acc:corvum] decepit.", "The fox tricked the crow."]],
+  },
+  condo: {
+    patterns: [["accusative", "the city founded or the thing stored away", "Romulus [acc:Romam] condidit.", "Romulus founded Rome."]],
+  },
+  deleo: {
+    patterns: [["accusative", "the thing destroyed", "Romani [acc:Carthaginem] deleverunt.", "The Romans destroyed Carthage."]],
+  },
+  subigo: {
+    patterns: [["accusative", "the people conquered", "Romani [acc:gentes] subegerunt.", "The Romans conquered the peoples."]],
+  },
+  expello: {
+    patterns: [
+      ["accusative", "the person driven out", "[acc:Regem] [abl:patria] expulerunt.", "They drove the king from his homeland."],
+      ["ablative", "the place driven from (ex or ab is also used)"],
+    ],
+  },
+  polliceor: {
+    patterns: [
+      ["accusative", "the thing promised", "[acc:Auxilium] [dat:sociis] pollicetur.", "He promises help to the allies."],
+      ["dative", "the person promised"],
+    ],
+    note: "A promise to do something is usually the accusative and future infinitive: Pollicetur se venturum esse, “He promises that he will come.”",
+  },
+  cogito: {
+    patterns: [["accusative", "the thing thought about or planned", "[acc:Fugam] cogitat.", "He is thinking of flight."]],
+    note: "“Think about” is often de with the ablative: De patria cogito.",
+  },
+  intellego: {
+    patterns: [["accusative", "the thing understood", "[acc:Verba] tua intellego.", "I understand your words."]],
+    note: "“Understand that…” takes the accusative and infinitive.",
+  },
+  puto: {
+    patterns: [
+      ["accusative", "the person or thing judged", "[acc:Te] [acc:sapientem] puto.", "I consider you wise."],
+      ["accusative", "with two accusatives: what they are judged to be"],
+    ],
+    note: "“Think that…” takes the accusative and infinitive: Puto te errare, “I think you are wrong.”",
+  },
+  arbitror: {
+    patterns: [
+      ["accusative", "the person or thing judged", "[acc:Eum] [acc:virum bonum] arbitror.", "I consider him a good man."],
+      ["accusative", "with two accusatives: what they are judged to be"],
+    ],
+    note: "“Think that…” takes the accusative and infinitive.",
+  },
+  existimo: {
+    patterns: [
+      ["accusative", "the person or thing judged", "[acc:Eum] [acc:hominem honestum] existimo.", "I consider him an honourable man."],
+      ["accusative", "with two accusatives: what they are judged to be"],
+    ],
+    note: "“Think that…” takes the accusative and infinitive.",
+  },
+  manumitto: {
+    patterns: [["accusative", "the slave freed", "Dominus [acc:servum] manumisit.", "The master freed the slave."]],
+  },
+  lugeo: {
+    patterns: [["accusative", "the person or thing mourned", "[acc:Mortem] patris lugebat.", "He was mourning his father’s death."]],
+  },
+  debeo: {
+    patterns: [
+      ["accusative", "the thing owed", "[acc:Pecuniam] [dat:tibi] debeo.", "I owe you money."],
+      ["dative", "the person owed"],
+    ],
+    note: "With an infinitive it means “ought”: Debes laborare, “You ought to work.”",
+  },
+  ulciscor: {
+    patterns: [["accusative", "the wrong avenged, or the person punished", "[acc:Mortem] patris ulciscitur.", "He avenges his father’s death."]],
+    note: "The accusative can be the person or wrong avenged (ulcisci patrem, “avenge one’s father”) or the person punished (ulcisci hostes, “take vengeance on the enemy”); context decides.",
+  },
+  solvo: {
+    patterns: [
+      ["accusative", "the thing loosened, untied, or paid", "Nauta [acc:funem] solvit.", "The sailor unties the rope."],
+      ["dative", "the person paid", "[acc:Pecuniam] [dat:creditori] solvit.", "He paid the money to his creditor."],
+    ],
+    note: "Navem solvere, or solvere alone, means “set sail.” What someone is freed from is ablative: cura solvere, “to free from care.”",
+  },
+  onero: {
+    patterns: [
+      ["accusative", "the person or thing loaded", "Mercator [acc:asinum] [abl:saccis] onerat.", "The merchant loads the donkey with sacks."],
+      ["ablative", "what it is loaded with"],
+    ],
+  },
+  exonero: {
+    patterns: [["accusative", "the thing unloaded or relieved", "Nautae [acc:navem] exonerant.", "The sailors unload the ship."]],
+  },
+  mutuor: {
+    patterns: [["accusative", "the thing borrowed", "[acc:Pecuniam] ab amico mutuatus est.", "He borrowed money from a friend."]],
+    note: "The lender is ab with the ablative.",
+  },
+  occido1: {
+    patterns: [["accusative", "the person killed", "Latro [acc:viatorem] occidit.", "The robber killed the traveller."]],
+  },
+  tremo: {
+    patterns: [["accusative", "what one trembles at", "[acc:Iram] regis tremunt.", "They tremble at the king’s anger."]],
+    note: "Often used without an object: Tremit, “He trembles.”",
+  },
+  effundo: {
+    patterns: [["accusative", "the thing poured out", "[acc:Vinum] in terram effudit.", "He poured the wine out on the ground."]],
+  },
+  obruo: {
+    patterns: [["accusative", "the person or thing buried or overwhelmed", "Nix [acc:viam] obruit.", "Snow buried the road."]],
+  },
+  fleo: {
+    patterns: [["accusative", "the person or thing wept for", "[acc:Amicum mortuum] flet.", "She weeps for her dead friend."]],
+    note: "Often used without an object: Infans flet, “The baby is crying.”",
+  },
+  gemo: {
+    patterns: [["accusative", "what one laments", "[acc:Casum] amici gemit.", "He laments his friend’s misfortune."]],
+    note: "Often used without an object: “groan.”",
+  },
+  cupio: {
+    patterns: [["accusative", "the thing desired", "[acc:Gloriam] cupit.", "He desires glory."]],
+    note: "Most often followed by an infinitive: Cupio discere, “I want to learn.”",
+  },
+  odi: {
+    patterns: [["accusative", "the person or thing hated", "[acc:Bellum] odi.", "I hate war."]],
+    note: "Perfect in form, present in meaning: odi, “I hate.” Compare {memini}.",
+  },
+
+  // Vocabulary-ladder verbs that take an ablative in one common sense
+  laboro: {
+    patterns: [["ablative", "in the sense “suffer from”: the illness or trouble", "[abl:Morbo] laborat.", "He is suffering from an illness."]],
+    note: "Usually takes no direct object: Laboro, “I work.” In the sense “suffer from,” ex with the ablative is also used.",
+  },
+  valeo: {
+    patterns: [["ablative", "what one is strong in", "Galli [abl:equitatu] valent.", "The Gauls are strong in cavalry."]],
+    note: "Otherwise takes no direct object. Vale, “goodbye,” is literally “be well.”",
+  },
+
+  // Vocabulary-ladder verbs with no direct object
+  ambulo: intransitive(`${MOTION_TO} (Ad forum ambulo); where: in with the ablative (In horto ambulat).`),
+  sedeo: intransitive("Where: in with the ablative (In sella sedet, “He sits on a chair”)."),
+  dormio: intransitive(),
+  habito: intransitive("Where: in with the ablative (In urbe habito), or the locative for towns (Romae habito, “I live in Rome”)."),
+  sto: intransitive("Where: in with the ablative (In ponte stat, “He stands on the bridge”)."),
+  curro: intransitive(`${MOTION_TO} (Ad portam currit, “He runs to the gate”).`),
+  jaceo: intransitive("Where: in with the ablative ({In lecto jacet}, “He lies in bed”)."),
+  clamo: intransitive("What is shouted can follow as a quotation or as the accusative and infinitive."),
+  navigo: intransitive(`${MOTION_TO}; ${TOWN_TO} (Athenas navigat, “He sails to Athens”).`),
+  nato: intransitive(),
+  luceo: intransitive(),
+  fluo: intransitive(),
+  eo1: intransitive(`${MOTION_TO} (In forum eo); ${TOWN_TO} (Romam eo, “I go to Rome”). Where from: ab, ex, or de with the ablative.`),
+  venio: intransitive(`${MOTION_TO} (Ad villam venit); ${TOWN_TO} (Romam venit, “He comes to Rome”).`),
+  redeo: intransitive(`${MOTION_TO}; home is domum, with no preposition (Domum redeo, “I go back home”).`),
+  discedo: intransitive("Where from: ab, ex, or de with the ablative (Ex urbe discessit); for towns, the ablative alone (Roma discessit, “He left Rome”)."),
+  maneo: intransitive("Where: in with the ablative, or domi, “at home” (Domi maneo, “I stay at home”)."),
+  cado: intransitive(),
+  surgo: intransitive(),
+  salto: intransitive(),
+  ceno: intransitive("At someone’s house: apud with the accusative (Apud amicum cenat, “He dines at his friend’s house”)."),
+  ardeo: intransitive("The cause of the feeling is ablative: Amore ardet, “He is burning with love.”"),
+  pugno: intransitive("The enemy is cum with the ablative (Cum Gallis pugnant, “They fight with the Gauls”), or contra or adversus with the accusative."),
+  cresco: intransitive(),
+  regno: intransitive("Where: in with the ablative. To rule a people, use {rego} with the accusative or impero with the dative."),
+  disputo: intransitive("The topic is usually de with the ablative (De philosophia disputant, “They debate about philosophy”)."),
+  orior: intransitive("Sol oritur, “the sun rises.” Origin: ab or ex with the ablative."),
+  suspiro: intransitive(),
 };
 
 /** Notes are English; only `{Latin}` spans follow the letterform (so “subjunctive” keeps its j). */
@@ -584,6 +1072,7 @@ export function lewisShortVerbGovernment(senseTexts: Array<string | null>): Verb
     source: "lewis_short" as const,
     patterns,
     examples: [],
-    note: "From the constructions Lewis & Short lists for this verb; see the entry below for examples.",
+    note:
+      "Read automatically from the constructions Lewis & Short names for this verb. Each one may belong to only one meaning of the verb, so check the entry below for its examples and sense.",
   };
 }

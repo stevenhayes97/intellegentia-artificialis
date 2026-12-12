@@ -6,6 +6,8 @@ import {
   lewisShortVerbGovernment,
 } from "./dictionary/verb-government.ts";
 import { loadWord } from "./dictionary/word.ts";
+import { unknownLatinTokens } from "./generate-context.ts";
+import { VOCABULARY_UNITS } from "./vocabulary-ladder.ts";
 
 describe("verb case government", () => {
   // Checks that every curated verb in the case-government data is keyed to an existing dictionary entry.
@@ -21,7 +23,12 @@ describe("verb case government", () => {
     for (const key of curatedGovernmentKeys()) {
       const government = curatedVerbGovernment(key);
       assert.ok(government, key);
-      assert.ok(government.patterns.length > 0, key);
+      if (government.patterns.length === 0) {
+        // Intransitive: nothing to mark, so the note must say what follows the verb instead.
+        assert.match(government.note ?? "", /^Takes no direct object\./, key);
+        assert.equal(government.examples.length, 0, key);
+        continue;
+      }
       assert.ok(government.patterns.every((pattern) => pattern.role.trim()), key);
       assert.ok(government.examples.length > 0, key);
       const cases = new Set(government.patterns.flatMap((pattern) => pattern.cases));
@@ -30,6 +37,16 @@ describe("verb case government", () => {
         assert.ok(marked.length > 0, `${key}: ${example.latin}`);
         for (const segment of marked) assert.ok(cases.has(segment.case!), `${key}: ${segment.text}`);
         assert.doesNotMatch(example.latin, /[\[\]]/, key);
+      }
+    }
+  });
+
+  // Checks that every word in every curated example is an attested Lewis & Short form.
+  // The examples teach endings, so a misspelled or made-up form would teach a wrong one.
+  it("writes examples only in attested dictionary forms", () => {
+    for (const key of curatedGovernmentKeys()) {
+      for (const example of curatedVerbGovernment(key)?.examples ?? []) {
+        assert.deepEqual(unknownLatinTokens(example.latin), [], `${key}: ${example.latin}`);
       }
     }
   });
@@ -83,6 +100,42 @@ describe("verb case government", () => {
     const note = loadWord("impero", "i")?.government?.note ?? "";
     assert.match(note, /Compare iubeo/);
     assert.match(note, /subjunctive/);
+  });
+
+  // Checks that every verb on the vocabulary ladder has curated case usage, so none falls back to Lewis & Short.
+  // Ladder verbs are the ones learners meet first, and the automatic fallback can show a construction from a single sense (scio + genitive).
+  it("curates every verb on the vocabulary ladder", () => {
+    const curated = new Set(curatedGovernmentKeys());
+    const missing: string[] = [];
+    for (const word of new Set(VOCABULARY_UNITS.flatMap((unit) => unit.words))) {
+      const entries = [word, `${word}1`, `${word}2`, `${word}3`].flatMap((key) => {
+        const page = loadWord(key);
+        return page && page.word.key === key ? [page] : [];
+      });
+      // Skip words that are not only verbs (leo, the lion, beside leo1, a rare verb).
+      if (entries.length === 0 || entries.some((page) => page.word.class !== "verb")) continue;
+      if (!entries.some((page) => curated.has(page.word.key))) missing.push(word);
+    }
+    assert.deepEqual(missing, []);
+  });
+
+  // Checks constructions where English and Latin differ: respondeo and plaudo take the dative, ludo the ablative, and emo the ablative of price.
+  // These are the cases a learner would get wrong by translating the English verb word for word.
+  it("marks the constructions that differ from English on ladder verbs", () => {
+    assert.deepEqual(loadWord("respondeo")?.government?.patterns[0]?.cases, ["dative"]);
+    assert.deepEqual(loadWord("plaudo")?.government?.patterns[0]?.cases, ["dative"]);
+    assert.deepEqual(loadWord("ludo")?.government?.patterns[0]?.cases, ["ablative"]);
+    assert.deepEqual(loadWord("emo")?.government?.patterns.map((pattern) => pattern.cases[0]), ["accusative", "ablative"]);
+  });
+
+  // Checks that an intransitive ladder verb shows no case pattern but a note on what follows it, instead of the Lewis & Short fallback.
+  // The fallback showed sto with the ablative (from a poetic sense, "stand thick with"), which would teach the wrong thing.
+  it("shows intransitive verbs as taking no direct object", () => {
+    const government = loadWord("sto")?.government;
+    assert.equal(government?.source, "curated");
+    assert.deepEqual(government?.patterns, []);
+    assert.match(government?.note ?? "", /^Takes no direct object\./);
+    assert.match(loadWord("eo1")?.government?.note ?? "", /Romam eo/);
   });
 
   // Checks that nouns have no government section.
