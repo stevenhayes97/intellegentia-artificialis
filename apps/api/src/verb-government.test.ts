@@ -5,6 +5,7 @@ import {
   curatedVerbGovernment,
   lewisShortVerbGovernment,
 } from "./dictionary/verb-government.ts";
+import { dictionaryDb } from "./dictionary/db.ts";
 import { loadWord } from "./dictionary/word.ts";
 import { unknownLatinTokens } from "./generate-context.ts";
 import { VOCABULARY_UNITS } from "./vocabulary-ladder.ts";
@@ -106,9 +107,16 @@ describe("verb case government", () => {
   // Ladder verbs are the ones learners meet first, and the automatic fallback can show a construction from a single sense (scio + genitive).
   it("curates every verb on the vocabulary ladder", () => {
     const curated = new Set(curatedGovernmentKeys());
+    // Only build word pages for keys that exist; loadWord on a missing key falls back to a slower fuzzy search.
+    const existing = new Set(
+      (dictionaryDb.prepare("SELECT entry_key FROM entries").all() as Array<{ entry_key: string }>).map(
+        (row) => row.entry_key,
+      ),
+    );
     const missing: string[] = [];
     for (const word of new Set(VOCABULARY_UNITS.flatMap((unit) => unit.words))) {
-      const entries = [word, `${word}1`, `${word}2`, `${word}3`].flatMap((key) => {
+      const keys = [word, `${word}1`, `${word}2`, `${word}3`].filter((key) => existing.has(key));
+      const entries = keys.flatMap((key) => {
         const page = loadWord(key);
         return page && page.word.key === key ? [page] : [];
       });
