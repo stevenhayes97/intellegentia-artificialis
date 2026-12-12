@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { chmod, mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -249,6 +249,15 @@ describe("web server", () => {
     const csp = SECURITY_HEADERS["Content-Security-Policy"];
     assert.match(csp, /script-src 'self';/);
     assert.match(csp, /frame-ancestors 'none'/);
+  });
+
+  // The app is a free tool with no analytics or trackers: the browser may load and contact only
+  // this site. A third-party host in the policy or the page (fonts, CDN, badge, analytics) fails.
+  it("allows no third-party hosts in the CSP or the page", async () => {
+    const csp = SECURITY_HEADERS["Content-Security-Policy"];
+    assert.doesNotMatch(csp, /https?:|\*|\.[a-z]{2,}\b/i, csp);
+    const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
+    assert.doesNotMatch(html, /(src|href)=["'](https?:)?\/\//i);
   });
 
   // Checks that POST to a non-API route gets 405.
