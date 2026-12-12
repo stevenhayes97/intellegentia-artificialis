@@ -1,0 +1,497 @@
+# Curated learner glosses for common adverbs that had none (fix 0043).
+# Columns: entry_key, rank, definition. Ranks start at 1 with no gaps; rank 1 (and
+# any short rank right after it) is the headline gloss search results show.
+#
+# Lewis & Short prints most adverbs only inside the article of the word they come
+# from ("fortiter, v. fortis", "valde, v. validus"), so their own entries hold a
+# "Fin." pointer and nothing else: search showed "-" and the word page was blank.
+# These are the common ones a learner meets (fortiter, valde, aegre, certe, forte,
+# magis, maxime, primum, tantum, vero...). Each gloss is read from the adverb's
+# paragraph in the article its entry points to; Latin examples are Lewis & Short's
+# own or standard classical phrases. j spellings follow Lewis & Short. The ~1,200
+# rarer pointer-only adverbs are left as they are.
+entry_key	rank	definition
+acriter	1	sharply
+acriter	2	keenly
+acriter	3	fiercely, vigorously, eagerly, in all the senses of acer: acriter pugnare, to fight fiercely
+aegre	1	with difficulty
+aegre	2	hardly, scarcely, barely, the adverb of aeger
+aegre	3	aegre ferre, to take something badly, to be vexed at it
+aeque	1	equally
+aeque	2	in the same way, just as, often with ac, atque or quam
+aeque	3	fairly, justly, the adverb of aequus
+aliter	1	otherwise
+aliter	2	in another way, differently: aliter ac or aliter atque, otherwise than; non aliter, just so
+alte	1	high
+alte	2	on high, deeply; of the mind, profoundly, loftily, the adverb of altus
+amice	1	in a friendly way
+amice	2	kindly, as a friend, the adverb of amicus
+amplius	1	more
+amplius	2	further
+amplius	3	of number, more than, often without quam
+amplius	4	any longer, besides
+apte	1	fitly
+apte	2	suitably
+apte	3	closely, appropriately, properly, the adverb of aptus
+arte	1	closely
+arte	2	tightly
+arte	3	fast, firmly; of sleep, soundly: arte dormire, to sleep soundly
+aspere	1	roughly
+aspere	2	harshly
+aspere	3	severely, sharply, the adverb of asper
+assidue	1	constantly
+assidue	2	continually
+assidue	3	without ceasing, regularly, the adverb of assiduus
+audacter	1	boldly
+audacter	2	daringly
+audacter	3	confidently, fearlessly; audacter is the usual classical form of audaciter
+belle	1	prettily
+belle	2	nicely
+belle	3	finely, well, charmingly, the adverb of bellus
+benigne	1	kindly
+benigne	2	generously
+benigne	3	in a friendly manner, courteously; in declining an offer, benigne, no thank you
+blande	1	flatteringly
+blande	2	charmingly
+blande	3	caressingly, in a coaxing way, the adverb of blandus
+breviter	1	briefly
+breviter	2	in a few words, concisely: breviter dicere, to speak briefly
+callide	1	cleverly
+callide	2	cunningly
+callide	3	skilfully, shrewdly, craftily, the adverb of callidus
+care	1	dearly
+care	2	at a high price; highly: carius aestimare, to value more highly
+caste	1	chastely
+caste	2	purely
+caste	3	virtuously, uprightly; of worship, piously, the adverb of castus
+caute	1	cautiously
+caute	2	carefully
+caute	3	warily, with security, the adverb of cautus, the participle of caveo
+certe	1	certainly
+certe	2	surely
+certe	3	at least, at any rate: aut certe, or at least
+certo1	1	for certain
+certo1	2	with certainty, surely, really, chiefly with scio: certo scio, I know for sure
+cito1	1	quickly
+cito1	2	soon
+cito1	3	speedily; comparative citius, superlative citissime: dicto citius, quicker than a word
+clare	1	clearly
+clare	2	brightly
+clare	3	loudly, distinctly; figuratively, illustriously, the adverb of clarus
+commode	1	conveniently
+commode	2	well
+commode	3	fitly, suitably, opportunely; of people, obligingly, kindly, the adverb of commodus
+constanter	1	steadily
+constanter	2	firmly
+constanter	3	consistently, uniformly, with constancy, the adverb of constans
+continuo1	1	immediately
+continuo1	2	forthwith
+continuo1	3	without delay, at once; with a negative, as a matter of course: non continuo, it does not follow that
+copiose	1	abundantly
+copiose	2	copiously
+copiose	3	plentifully; of speech, fully, at length, eloquently, the adverb of copiosus
+crebro	1	frequently
+crebro	2	repeatedly
+crebro	3	often, over and over, the adverb of creber
+crudeliter	1	cruelly
+crudeliter	2	in a cruel manner, the adverb of crudelis
+cupide	1	eagerly
+cupide	2	passionately
+cupide	3	greedily, earnestly, the adverb of cupidus
+difficile	1	with difficulty
+difficile	2	a rare and late form; the usual classical adverb is difficulter
+diligenter	1	carefully
+diligenter	2	diligently
+diligenter	3	attentively, thoroughly, the adverb of diligens
+docte	1	learnedly
+docte	2	skilfully
+docte	3	cleverly, shrewdly, the adverb of doctus
+dulciter	1	sweetly
+dulciter	2	pleasantly, agreeably, the adverb of dulcis; in poetry dulce is often used instead
+effuse	1	lavishly
+effuse	2	widely
+effuse	3	far and wide, in disorder: effuse fugere, to flee in a rout; extravagantly, without restraint
+egregie	1	excellently
+egregie	2	exceptionally
+egregie	3	remarkably, uncommonly well, the adverb of egregius
+eleganter	1	elegantly
+eleganter	2	tastefully
+eleganter	3	neatly, finely, with good judgement, the adverb of elegans
+facile	1	easily
+facile	2	readily
+facile	3	without question, by far: facile princeps, easily the first
+facile	4	comparative facilius, superlative facillime
+fallaciter	1	deceitfully
+fallaciter	2	falsely, fallaciously, the adverb of fallax
+falso2	1	falsely
+falso2	2	wrongly
+falso2	3	untruly, groundlessly, by mistake, the adverb of falsus
+familiariter	1	intimately
+familiariter	2	familiarly
+familiariter	3	on friendly terms, as a close friend, the adverb of familiaris
+feliciter	1	happily
+feliciter	2	luckily
+feliciter	3	fruitfully, successfully; in good wishes, feliciter!, good luck!
+ferme	1	almost
+ferme	2	nearly
+ferme	3	about, for the most part, generally, a fuller form of fere
+festive	1	festively
+festive	2	wittily
+festive	3	gaily, pleasantly, humorously, the adverb of festivus
+fideliter	1	faithfully
+fideliter	2	loyally
+fideliter	3	honestly; of things, surely, securely, the adverb of fidelis
+firmiter	1	firmly
+firmiter	2	steadfastly
+firmiter	3	strongly, steadily, the adverb of firmus, also written firme
+forte	1	by chance
+forte	2	accidentally
+forte	3	as it happened, perhaps; after si, nisi or ne, by any chance: si forte, if perhaps
+forte	4	the ablative of fors, chance
+fortiter	1	bravely
+fortiter	2	strongly
+fortiter	3	boldly, valiantly, manfully; also powerfully, vigorously, the adverb of fortis
+frequenter	1	frequently
+frequenter	2	often
+frequenter	3	in great numbers, in crowds, the adverb of frequens
+graviter	1	heavily
+graviter	2	seriously
+graviter	3	severely, violently: graviter aegrotare, to be seriously ill; graviter ferre, to take something hard
+graviter	4	with dignity, weightily, the adverb of gravis
+honeste	1	honourably
+honeste	2	decently
+honeste	3	respectably, with propriety, the adverb of honestus
+humaniter	1	humanly
+humaniter	2	kindly
+humaniter	3	courteously, politely, as befits a human being, also written humane
+ignave	1	lazily
+ignave	2	in a cowardly way
+ignave	3	sluggishly, without spirit, the adverb of ignavus
+illuc2	1	there
+illuc2	2	to that place
+illuc2	3	that way, in that direction; of time, to that point
+impavide	1	fearlessly
+impavide	2	undauntedly, the adverb of impavidus
+imprimis	1	especially
+imprimis	2	above all
+imprimis	3	chiefly, first of all, also written in primis
+impune	1	with impunity
+impune	2	safely
+impune	3	without punishment, without harm: impune ferre, to go unpunished
+incaute	1	carelessly
+incaute	2	incautiously
+incaute	3	heedlessly, off one's guard, the adverb of incautus
+inconsiderate	1	thoughtlessly
+inconsiderate	2	rashly
+inconsiderate	3	inconsiderately, without reflection
+indigne	1	unworthily
+indigne	2	shamefully
+indigne	3	undeservedly; indigne ferre, to resent, to be indignant at
+inique	1	unfairly
+inique	2	unequally
+inique	3	unjustly; of things, unevenly, the adverb of iniquus
+injuste	1	unjustly
+injuste	2	wrongfully, unfairly, the adverb of injustus
+insigniter	1	remarkably
+insigniter	2	notably
+insigniter	3	extraordinarily, conspicuously, the adverb of insignis
+invite	1	unwillingly
+invite	2	against one's will, the adverb of invitus
+irate	1	angrily
+irate	2	in anger, the adverb of iratus
+juste	1	justly
+juste	2	rightly
+juste	3	equitably, duly, in due form, the adverb of justus
+laete	1	joyfully
+laete	2	gladly
+laete	3	cheerfully; of plants, luxuriantly, abundantly, the adverb of laetus
+large	1	generously
+large	2	abundantly
+large	3	plentifully, liberally, the adverb of largus
+late	1	widely
+late	2	broadly
+late	3	extensively; longe lateque, far and wide
+leniter	1	gently
+leniter	2	softly
+leniter	3	mildly, calmly, moderately, the adverb of lenis
+leviter	1	lightly
+leviter	2	slightly
+leviter	3	gently, softly; a little, somewhat; of the mind, lightly, inconsistently, the adverb of levis
+libenter	1	gladly
+libenter	2	willingly
+libenter	3	with pleasure, cheerfully, also written lubenter
+libere	1	freely
+libere	2	frankly
+libere	3	without restraint, openly, boldly; like a free man, the adverb of liber
+longe	1	far
+longe	2	far off
+longe	3	by far, very much, with comparatives and superlatives: longe maximus, by far the greatest
+longe	4	of time, long, for a long time
+magis1	1	more
+magis1	2	rather
+magis1	3	in a higher degree, forming comparatives: magis idoneus, more suitable; magis ... quam, rather ... than
+magis1	4	eo magis, all the more; non magis ... quam, no more ... than
+magnifice	1	magnificently
+magnifice	2	splendidly
+magnifice	3	grandly, sumptuously, nobly; in a bad sense, boastfully
+mature	1	early
+mature	2	in good time
+mature	3	seasonably, soon, quickly; too early, prematurely, the adverb of maturus
+maxime	1	most
+maxime	2	especially
+maxime	3	in the highest degree, very, forming superlatives: maxime idoneus, most suitable
+maxime	4	in answers, certainly, by all means, yes
+merito1	1	deservedly
+merito1	2	justly
+merito1	3	according to desert, rightly, often with jure: merito ac jure, deservedly and rightly
+minime	1	least
+minime	2	not at all
+minime	3	very little, in the smallest degree, the superlative of parum; in answers, by no means, no
+mire	1	wonderfully
+mire	2	marvellously
+mire	3	strangely, exceedingly, uncommonly, the adverb of mirus
+misere	1	wretchedly
+misere	2	miserably
+misere	3	desperately, excessively: misere amare, to be desperately in love
+moderate	1	moderately
+moderate	2	with restraint
+moderate	3	temperately, calmly, the adverb of moderatus
+modeste	1	modestly
+modeste	2	moderately
+modeste	3	with restraint, temperately, discreetly, the adverb of modestus
+multo1	1	by far
+multo1	2	much
+multo1	3	by much, with comparatives: multo major, much greater; multo ante, long before
+multum	1	much
+multum	2	greatly
+multum	3	very, often, far: multum valere, to be very powerful
+nimium	1	too much
+nimium	2	too
+nimium	3	excessively; also very, exceedingly: nimium quantum, ever so much
+nobiliter	1	nobly
+nobiliter	2	splendidly
+nobiliter	3	famously, excellently, the adverb of nobilis
+obscure	1	obscurely
+obscure	2	darkly
+obscure	3	secretly, covertly; indistinctly, unintelligibly, the adverb of obscurus
+optime	1	best
+optime	2	very well
+optime	3	excellently, the superlative of bene; in answers, very good!
+parce	1	sparingly
+parce	2	frugally
+parce	3	moderately, with restraint, the adverb of parcus
+pariter	1	equally
+pariter	2	together
+pariter	3	in like manner, as well; at the same time: pariter ac or pariter atque, just as
+paululum	1	a very little
+paululum	2	a little bit, for a short while
+paulum	1	a little
+paulum	2	somewhat
+paulum	3	a little while, a short distance: paulum supra, a little above
+pavide	1	fearfully
+pavide	2	timidly, in a panic, the adverb of pavidus
+pejus	1	worse
+pejus	2	the comparative of male, badly; superlative pessime
+perseveranter	1	persistently
+perseveranter	2	steadily, perseveringly, the adverb of perseverans
+pessime	1	worst
+pessime	2	very badly
+pessime	3	the superlative of male, badly
+pie	1	dutifully
+pie	2	piously
+pie	3	affectionately, religiously, the adverb of pius
+placide	1	calmly
+placide	2	gently
+placide	3	quietly, peacefully, the adverb of placidus
+plane	1	clearly
+plane	2	plainly
+plane	3	entirely, quite, completely; in answers, certainly
+plene	1	fully
+plene	2	completely
+plene	3	wholly, thoroughly, abundantly, the adverb of plenus
+potius	1	rather
+potius	2	more, preferably: potius quam, rather than
+praecipue	1	especially
+praecipue	2	chiefly
+praecipue	3	principally, particularly, the adverb of praecipuus
+praeclare	1	splendidly
+praeclare	2	excellently
+praeclare	3	very clearly, very plainly; nobly, admirably
+primo	1	at first
+primo	2	in the beginning, at the start, often answered by deinde or post
+primum	1	first
+primum	2	for the first time
+primum	3	first of all, in the first place; ut primum or cum primum, as soon as; quam primum, as soon as possible
+prius	1	before
+prius	2	sooner
+prius	3	earlier, first; prius ... quam or priusquam, before
+probe	1	well
+probe	2	rightly
+probe	3	properly, excellently, thoroughly, the adverb of probus
+propius	1	nearer
+propius	2	more closely, the comparative of prope; superlative proxime
+prospere	1	prosperously
+prospere	2	successfully
+prospere	3	fortunately, favourably, the adverb of prosper
+provide	1	prudently
+provide	2	with foresight
+provide	3	providently, cautiously, the adverb of providus
+proxime	1	nearest
+proxime	2	next
+proxime	3	very near, next after; of time, very lately, most recently
+publice	1	publicly
+publice	2	on behalf of the state, at public expense, officially, the adverb of publicus
+pulchre	1	beautifully
+pulchre	2	excellently
+pulchre	3	finely, nobly; in answers, bravo, very good
+quanto	1	by how much
+quanto	2	with comparatives, the more: quanto ... tanto, the more ... the more
+quantum	1	as much as
+quantum	2	how much
+quantum	3	so far as: quantum possum, as much as I can; quantum in me est, as far as in me lies
+raro	1	rarely
+raro	2	seldom
+repente	1	suddenly
+repente	2	all at once, unexpectedly
+reverenter	1	respectfully
+reverenter	2	reverently, the adverb of reverens
+rite	1	duly
+rite	2	rightly
+rite	3	with due religious rites, properly, according to custom; fitly, in due form
+sane	1	certainly
+sane	2	truly
+sane	3	indeed, very, quite; in answers, of course, by all means; in concessions, to be sure
+sapienter	1	wisely
+sapienter	2	sensibly
+sapienter	3	prudently, judiciously, the adverb of sapiens
+sat	1	enough
+sat	2	sufficiently, a shorter form of satis, chiefly in poetry
+secreto	1	secretly
+secreto	2	in private
+secreto	3	apart, separately, in secret
+secure	1	securely
+secure	2	safely
+secure	3	without care, unconcernedly, the adverb of securus
+sedulo	1	busily
+sedulo	2	diligently
+sedulo	3	zealously, carefully; on purpose, intentionally
+serio	1	seriously
+serio	2	in earnest
+serio	3	nec joco nec serio, neither in jest nor in earnest
+sero4	1	late
+sero4	2	too late
+sero4	3	at a late hour; comparative serius, superlative serissime
+severe	1	severely
+severe	2	strictly
+severe	3	gravely, sternly, austerely, the adverb of severus
+similiter	1	similarly
+similiter	2	likewise
+similiter	3	in like manner: similiter ac or similiter atque, just as
+simpliciter	1	simply
+simpliciter	2	plainly
+simpliciter	3	frankly, openly, without reserve, the adverb of simplex
+sincere	1	sincerely
+sincere	2	honestly
+sincere	3	frankly, uprightly, the adverb of sincerus
+sollicite	1	anxiously
+sollicite	2	carefully
+sollicite	3	with concern, punctiliously, the adverb of sollicitus
+solum2	1	only
+solum2	2	merely
+solum2	3	alone, barely; non solum ... sed etiam, not only ... but also
+stulte	1	foolishly
+stulte	2	stupidly, the adverb of stultus
+suaviter	1	sweetly
+suaviter	2	pleasantly
+suaviter	3	agreeably, delightfully, the adverb of suavis
+summe	1	extremely
+summe	2	in the highest degree
+summe	3	most highly, greatly
+superbe	1	proudly
+superbe	2	haughtily
+superbe	3	arrogantly, insolently, the adverb of superbus
+tacite	1	silently
+tacite	2	secretly
+tacite	3	in silence, quietly; tacitly, by implication
+tantum	1	only
+tantum	2	so much
+tantum	3	to such an extent, so far; tantum ... quantum, as much ... as; tantum non, all but, almost
+tarde	1	slowly
+tarde	2	late
+tarde	3	tardily, not in time, the adverb of tardus
+tenuiter	1	thinly
+tenuiter	2	slightly
+tenuiter	3	meagrely, poorly; of style, simply, plainly
+timide	1	timidly
+timide	2	fearfully, the adverb of timidus
+tranquille	1	calmly
+tranquille	2	quietly
+tranquille	3	tranquilly, peacefully, the adverb of tranquillus
+turpiter	1	shamefully
+turpiter	2	disgracefully
+turpiter	3	basely; literally, in an ugly or unsightly manner
+tuto1	1	safely
+tuto1	2	securely
+tuto1	3	in safety, without danger, also written tute
+una	1	together
+una	2	at the same time, in the same place, in company: una cum, together with
+unice	1	especially
+unice	2	solely
+unice	3	singularly, above all others: unice diligere, to love above all
+urbane	1	courteously
+urbane	2	wittily
+urbane	3	politely, elegantly, with refinement, the adverb of urbanus
+utiliter	1	usefully
+utiliter	2	profitably
+utiliter	3	advantageously, beneficially, the adverb of utilis
+valde	1	very
+valde	2	greatly
+valde	3	strongly, exceedingly, intensely, a contracted form from validus
+varie	1	variously
+varie	2	diversely
+varie	3	in different ways, with changing fortune, the adverb of varius
+velociter	1	swiftly
+velociter	2	quickly, speedily, the adverb of velox
+venuste	1	charmingly
+venuste	2	gracefully
+venuste	3	elegantly, beautifully, the adverb of venustus
+verecunde	1	modestly
+verecunde	2	shyly
+verecunde	3	bashfully, respectfully, the adverb of verecundus
+vere	1	truly
+vere	2	really
+vere	3	rightly, correctly, sincerely, the adverb of verus
+vero1	1	truly
+vero1	2	but
+vero1	3	in fact, indeed, certainly; in answers, yes; as a conjunction, usually the second word, but, however
+vero1	4	immo vero, nay rather
+verum3	1	but
+verum3	2	truly
+verum3	3	as a conjunction, but, yet; non modo ... verum etiam, not only ... but also
+vigilanter	1	vigilantly
+vigilanter	2	watchfully, the adverb of vigilans
+viriliter	1	manfully
+viriliter	2	courageously
+viriliter	3	like a man, vigorously, the adverb of virilis
+vulgo1	1	commonly
+vulgo1	2	generally
+vulgo1	3	publicly, everywhere, before everyone, from vulgus, the common people
+avide	1	eagerly
+avide	2	greedily
+avide	3	longingly, the adverb of avidus
+avare	1	greedily
+avare	2	avariciously
+avare	3	covetously, stingily, the adverb of avarus
+aliquamdiu	1	for a while
+aliquamdiu	2	for some time, for a considerable time
+aliquanto	1	considerably
+aliquanto	2	somewhat
+aliquanto	3	by a good deal, with comparatives: aliquanto major, considerably greater; aliquanto post, some time after
+alias	1	at another time
+alias	2	otherwise
+alias	3	elsewhere; alias ... alias, at one time ... at another
+alio	1	elsewhere
+alio	2	to another place, in another direction; to another purpose or person
+perpetuo1	1	constantly
+perpetuo1	2	forever
+perpetuo1	3	without interruption, continually, permanently, the adverb of perpetuus
