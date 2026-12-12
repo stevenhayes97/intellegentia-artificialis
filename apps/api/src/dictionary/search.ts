@@ -11,6 +11,7 @@ import { classifyPart } from "./paradigm.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import {
   englishPhrase,
+  GLOSS_TIER_BOUNDARY_RANK1,
   GLOSS_TIER_LEADING,
   searchEnglishGlosses,
 } from "./english-gloss.ts";
@@ -187,6 +188,11 @@ export function searchForms(
 
   if (!form) return { ok: true, query: "", matches: [] };
 
+  const formMatches = findInflectedFormMatches(form, letterform, options.partsOfSpeech);
+  // A query that is itself a Latin headword (malum) keeps only English hits in an entry's
+  // rank-1 gloss. Lower-ranked definitions quote Latin ("malum immedicabile cancer" under
+  // cancer) and hold incidental words, so a match there is noise beside the Latin entries.
+  const latinHeadword = formMatches.some((match) => lemmaFromKey(match.key) === form);
   const phrase = englishPhrase(rawQuery);
   const english =
     mode !== "latin" && phrase.length > 0
@@ -194,6 +200,7 @@ export function searchForms(
           letterform,
           contextLatin: options.contextLatin,
           partsOfSpeech: options.partsOfSpeech,
+          maxTier: latinHeadword ? GLOSS_TIER_BOUNDARY_RANK1 : undefined,
         })
       : null;
   const preferEnglish =
@@ -202,7 +209,7 @@ export function searchForms(
     english.bestTier <= GLOSS_TIER_LEADING;
 
   const found = new Map<string, RankedMatch>();
-  for (const match of findInflectedFormMatches(form, letterform, options.partsOfSpeech)) {
+  for (const match of formMatches) {
     if (preferEnglish && lemmaFromKey(match.key) !== form) continue;
     found.set(match.key, { rank: FORM_RANK, match });
   }
