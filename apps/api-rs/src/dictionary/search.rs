@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use super::db::with_db;
 use super::english_gloss::{
-    EnglishGlossSearch, GLOSS_TIER_LEADING, compare_keys, english_phrase, search_english_glosses, strip_spaces,
+    EnglishGlossSearch, GLOSS_TIER_BOUNDARY_RANK1, GLOSS_TIER_LEADING, compare_keys, english_phrase, search_english_glosses, strip_spaces,
 };
 use super::form_index::{entries_with_form, entries_with_imperative};
 use super::key_index;
@@ -190,7 +190,7 @@ pub fn suggest_with_forms(raw_query: &str, options: &SearchFormsOptions) -> Sugg
 pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> SuggestionList {
     let letterform = options.letterform;
     let form = normalize_search(raw_query);
-    let english_options = EnglishGlossSearch {
+    let mut english_options = EnglishGlossSearch {
         letterform,
         context_latin: options.context_latin,
         parts_of_speech: options.parts_of_speech,
@@ -210,13 +210,20 @@ pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> Suggestion
         return SuggestionList::new("", Vec::new());
     }
 
+    let form_matches = find_inflected_form_matches(&form, letterform, options.parts_of_speech);
+    // A query that is itself a Latin headword (malum) keeps only English hits in an entry's
+    // rank-1 gloss. Lower-ranked definitions quote Latin ("malum immedicabile cancer" under
+    // cancer) and hold incidental words, so a match there is noise beside the Latin entries.
+    if form_matches.iter().any(|item| lemma_from_key(&item.key) == form) {
+        english_options.max_tier = GLOSS_TIER_BOUNDARY_RANK1;
+    }
     let phrase = english_phrase(raw_query);
     let english = (options.mode != SearchMode::Latin && !phrase.is_empty())
         .then(|| search_english_glosses(raw_query, &english_options));
     let prefer_english = english.as_ref().and_then(|e| e.best_tier).is_some_and(|tier| tier <= GLOSS_TIER_LEADING);
 
     let mut found = Ranked::default();
-    for item in find_inflected_form_matches(&form, letterform, options.parts_of_speech) {
+    for item in form_matches {
         if prefer_english && lemma_from_key(&item.key) != form {
             continue;
         }
@@ -250,5 +257,20 @@ mod tests {
         assert_eq!(parse_search_mode(Some("both")), Some(SearchMode::Dictionary));
         assert_eq!(parse_search_mode(Some("x")), None);
         assert_eq!(parse_search_mode(None), None);
+    }
+
+    // Checks that a Latin headword query skips English hits below an entry's rank-1 gloss, as search.ts does.
+    // cancer was listed for malum because a lower-ranked definition quotes "malum immedicabile cancer".
+    #[test]
+    fn latin_headword_skips_quoted_latin() {
+        let search = |q: &str, mode: SearchMode| {
+            let options = SearchFormsOptions { letterform: Letterform::I, mode, context_latin: None, parts_of_speech: None };
+            search_forms(q, &options).matches.into_iter().map(|m| m.key).collect::<Vec<_>>()
+        };
+        let malum = search("malum", SearchMode::Dictionary);
+        assert!(malum.contains(&"malum1".to_string()) && malum.contains(&"malus2".to_string()));
+        assert!(!malum.contains(&"cancer1".to_string()));
+        assert_eq!(search("puella", SearchMode::Dictionary), vec!["puella".to_string()]);
+        assert!(search("malum", SearchMode::English).contains(&"cancer1".to_string()));
     }
 }

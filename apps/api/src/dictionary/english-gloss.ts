@@ -386,6 +386,8 @@ export type EnglishGlossSearchOptions = {
   limit?: number;
   /** Keep only entries in these part-of-speech groups (all when omitted or empty). */
   partsOfSpeech?: ReadonlySet<PartOfSpeechFilter>;
+  /** Drop entries whose best match is a worse (higher) tier than this. */
+  maxTier?: number;
 };
 
 export type EnglishGlossSearchResult = {
@@ -443,7 +445,8 @@ export function searchEnglishGlosses(
     }
   }
 
-  const ranked = [...bestByKey.entries()].sort((left, right) => {
+  const maxTier = options.maxTier ?? GLOSS_TIER_SUBSTRING;
+  const ranked = [...bestByKey.entries()].filter(([, item]) => item.score.tier <= maxTier).sort((left, right) => {
     const byScore = compareGlossScores(left[1].score, right[1].score);
     if (byScore !== 0) return byScore;
     return compareKeys(left[0], right[0]);

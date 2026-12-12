@@ -9,6 +9,8 @@ use serde::Serialize;
 use super::db::with_db;
 use super::latin::{Letterform, fold_latin, format_latin, lemma_from_key};
 use super::noun_principal::noun_principal_highlight;
+use super::paradigm::WordClass;
+use super::proper_name::proper_name_kind;
 use crate::js;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -222,8 +224,9 @@ fn noun_pool_entries() -> &'static [DailyNounEntry] {
                 })
                 .expect("noun pool rows");
             rows.filter_map(Result::ok)
-                // Skip crude, explicit, or sexual nouns.
-                .filter(|(key, ..)| !is_excluded_lemma(key))
+                // Skip crude, explicit, or sexual nouns, and proper names (Troia, Apollo): the word of
+                // the day is a common noun.
+                .filter(|(key, ..)| !is_excluded_lemma(key) && proper_name_kind(key, WordClass::Noun).is_none())
                 .filter_map(|(key, orthography, genitive, declension, definition)| {
                     to_daily_noun_entry(key, orthography, genitive, declension, definition)
                 })
