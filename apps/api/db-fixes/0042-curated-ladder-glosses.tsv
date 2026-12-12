@@ -1,0 +1,180 @@
+# Curated learner glosses for entries that had none (fix 0042).
+# Columns: entry_key, rank, definition. Ranks start at 1 with no gaps; rank 1 (and
+# any short rank right after it) is the headline gloss search results show.
+#
+# Every vocabulary-ladder word (apps/api/tutor/vocabulary-ladder.json) whose entry
+# had no curated definition, plus malum1 (evil) and malus2 (apple tree). Most of
+# these are Lewis & Short cross-references ("v. castrum", "v. 1. lego", "Fin.")
+# whose meaning is printed in another article, so their word pages were blank and
+# search showed "-". Glosses are read from that article (the target's sense, or the
+# adverb, participle or substantive it describes). Latin examples are Lewis &
+# Short's own. j spellings follow Lewis & Short, as in the rest of the layer.
+entry_key	rank	definition
+malum1	1	evil
+malum1	2	misfortune
+malum1	3	anything bad, harm, mischief, calamity, the noun of malus
+malum1	4	punishment, ill-usage: sine malo, without punishment
+malum1	5	in abuse and exclamations, plague!, curse it!: quid tu, malum, me sequere? why the plague are you following me?
+malus2	1	apple tree
+malus2	2	an apple tree, or a tree of the same kind: malus granata, the pomegranate tree
+liberi	1	children
+liberi	2	a person's children, sons and daughters together, always plural
+vacca1	1	cow
+discipula	1	pupil
+discipula	2	a female pupil or disciple, the feminine of discipulus
+diligens	1	careful
+diligens	2	diligent
+diligens	3	attentive, painstaking, exact, properly the participle of diligo
+diligens	4	of household matters, thrifty, economical
+iratus	1	angry
+iratus	2	angry with someone, with the dative: iratus alicui, angry with someone
+iratus	3	of things, raging, furious, properly the participle of irascor
+doctus	1	learned
+doctus	2	skilled
+doctus	3	taught, trained, experienced, properly the participle of doceo
+male	1	badly
+male	2	ill, wrongly, wickedly, unfortunately, the adverb of malus; comparative pejus, superlative pessime
+male	3	with words of a good sense, hardly, not at all: male sanus, out of one's mind
+male	4	with words of a bad sense, excessively, greatly: male odisse, to hate bitterly
+celeriter	1	quickly
+celeriter	2	swiftly, speedily, the adverb of celer; comparative celerius, superlative celerrime
+lente	1	slowly
+lente	2	calmly, coolly, without haste or passion, the adverb of lentus
+raeda	1	carriage
+raeda	2	a four-wheeled travelling carriage or wagon, a word of Gallic origin
+Mercurius	1	Mercury
+Mercurius	2	the messenger of the gods, son of Jupiter and Maia, god of eloquence, trade, travellers and thieves
+Pharus	1	Pharos
+Pharus	2	lighthouse
+Pharus	3	the island off Alexandria in Egypt with its famous lighthouse; hence pharus, any lighthouse
+Neptunus	1	Neptune
+Neptunus	2	the god of the sea and of other waters, brother of Jupiter
+Neptunus	3	in poetry, the sea itself
+tutus	1	safe
+tutus	2	secure
+tutus	3	safe from something, with ab and the ablative: tutus ab hostibus, safe from the enemy
+tutus	4	cautious, prudent, properly the participle of tueor
+subito	1	suddenly
+subito	2	unexpectedly, all at once, the adverb of subitus
+maritus2	1	husband
+maritus2	2	a married man; in poetry also a suitor or lover
+saltatrix	1	dancer
+saltatrix	2	a female dancer, a dancing girl
+ultimus	1	last
+ultimus	2	farthest
+ultimus	3	most distant, extreme, the superlative of ulterior: ultimae terrae, the most remote lands
+ultimus	4	of time, the earliest or the latest
+ultimus	5	of degree, the greatest or the lowest: ultimum supplicium, the extreme penalty, death
+octo	1	eight
+novem	1	nine
+Juppiter	1	Jupiter
+Juppiter	2	the king of the gods, son of Saturn, brother and husband of Juno, god of the sky and of thunder
+Juppiter	3	in poetry, the sky, the open air: sub Jove, under the open sky
+Juno	1	Juno
+Juno	2	the queen of the gods, daughter of Saturn, sister and wife of Jupiter, guardian of women and marriage
+Olympus1	1	Olympus
+Olympus1	2	Mount Olympus, on the border of Macedonia and Thessaly, the seat of the gods
+Olympus1	3	in poetry, heaven, the sky
+potens	1	powerful
+potens	2	able, capable, properly the participle of possum
+potens	3	having power over something, with the genitive: potens sui, master of oneself
+serpens	1	snake
+serpens	2	serpent
+serpens	3	properly the participle of serpo, creeping; as a noun, a creeping thing, usually feminine
+Diana	1	Diana
+Diana	2	the goddess of hunting, daughter of Jupiter and Latona, sister of Apollo
+Diana	3	in poetry, the moon
+castra	1	camp
+castra	2	a military camp, the plural of castrum: castra ponere, to pitch camp; castra movere, to break camp
+castra	3	a day's march: tertiis castris, on the third day's march
+Mars	1	Mars
+Mars	2	the god of war, father of Romulus and Remus
+Mars	3	war, battle, the fortune of war: aequo Marte, with even fortune
+armatus1	1	armed
+armatus1	2	equipped with weapons, properly the participle of armo; as a noun, armati, armed men
+pictor1	1	painter
+Minerva	1	Minerva
+Minerva	2	the goddess of wisdom, of the arts and crafts, and of spinning and weaving, identified with Athena
+Minerva	3	invita Minerva, against one's natural bent, without talent
+fabrico	1	build
+fabrico	2	make
+fabrico	3	to frame, forge, fashion, the active form of fabricor
+quadriga	1	four-horse chariot
+quadriga	2	a team of four horses abreast, or the chariot it draws, more often in the plural quadrigae
+advocatus2	1	advocate
+advocatus2	2	legal counsel
+advocatus2	3	one called in to help in a lawsuit, as adviser or witness; later, a pleader in court
+comitia	1	assembly
+comitia	2	the assembly of the Roman people, met to elect magistrates or pass laws
+comitia	3	elections: comitia consularia, the consular elections
+privatus	1	private
+privatus	2	belonging to an individual, not to the state: res privata, private property
+privatus	3	as a noun, privatus, a private citizen, one who holds no office
+vinea	1	vineyard
+vinea	2	a vine
+vinea	3	in war, a movable shed that sheltered besiegers
+Troia	1	Troy
+Troia	2	the city of Priam in Asia Minor, besieged by the Greeks for ten years
+Graecus2	1	a Greek
+Graecus2	2	a Greek man; in the plural, Graeci, the Greeks
+Ulixes	1	Ulysses
+Ulixes	2	the Latin name of Odysseus, king of Ithaca, famed for his cunning in the Trojan War
+Hercules	1	Hercules
+Hercules	2	the hero son of Jupiter and Alcmena, famed for his twelve labours
+Hercules	3	hercle or mehercule, by Hercules!, as an oath
+Cyclops	1	Cyclops
+Cyclops	2	one of the Cyclopes, one-eyed giants of Sicily who forged Jupiter's thunderbolts
+Minotaurus	1	Minotaur
+Minotaurus	2	the monster, half bull and half man, kept in the Labyrinth of Crete
+inferi	1	the dead
+inferi	2	the underworld
+inferi	3	those below, the dwellers in the lower world: apud inferos, in the underworld
+Apollo	1	Apollo
+Apollo	2	the son of Jupiter and Latona, twin brother of Diana, god of the sun, prophecy, music, poetry and archery
+saga1	1	wise woman
+saga1	2	witch
+saga1	3	a fortune-teller or sorceress, the feminine of sagus, prophetic
+legatus	1	envoy
+legatus	2	legate
+legatus	3	an ambassador sent by the state, properly the participle of lego, to depute
+legatus	4	a general's second in command, lieutenant; under the Empire, the governor of a province
+tributum	1	tax
+tributum	2	tribute
+tributum	3	a contribution paid by citizens to the state, or by subject peoples to Rome
+Gallia	1	Gaul
+Gallia	2	the land of the Gauls: Gallia Cisalpina, northern Italy; Gallia Transalpina, beyond the Alps
+Graecia	1	Greece
+Graecia	2	Magna Graecia, the Greek cities of southern Italy
+Africa	1	Africa
+Africa	2	the territory of Carthage, later the Roman province; more widely, the land south of the Mediterranean
+Athenae	1	Athens
+Athenae	2	the chief city of Attica, plural in form
+Carthago1	1	Carthage
+Carthago1	2	the Phoenician city in North Africa, Rome's great rival in the Punic Wars
+Carthago1	3	Carthago Nova, New Carthage in Spain, now Cartagena
+beatus	1	happy
+beatus	2	blessed
+beatus	3	fortunate, prosperous, wealthy, properly the participle of beo
+sapiens	1	wise
+sapiens	2	sensible, judicious, properly the participle of sapio
+sapiens	3	as a noun, a wise man, a sage, a philosopher
+falsus	1	false
+falsus	2	untrue, deceptive, feigned, properly the participle of fallo
+falsus	3	of a person, mistaken, deceived
+falsus	4	as a noun, falsum, a falsehood
+Ostia	1	Ostia
+Ostia	2	the port of Rome at the mouth of the Tiber
+Vesuvius	1	Vesuvius
+Vesuvius	2	the volcano in Campania that buried Pompeii in AD 79
+Pompeji	1	Pompeii
+Pompeji	2	a town in Campania buried by the eruption of Vesuvius in AD 79
+praefectus3	1	prefect
+praefectus3	2	commander
+praefectus3	3	an overseer or officer set over something: praefectus classis, admiral; praefectus urbi, prefect of the city
+Musa1	1	Muse
+Musa1	2	one of the nine goddesses of poetry, music and the arts
+Musa1	3	a song or poem
+Venus1	1	Venus
+Venus1	2	the goddess of love and beauty
+Venus1	3	love; charm, grace, beauty
+Venus1	4	the planet Venus

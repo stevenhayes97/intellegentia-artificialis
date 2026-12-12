@@ -7,6 +7,9 @@ import { createApp } from "./app.ts";
 import { searchForms, suggestWithForms } from "./dictionary/search.ts";
 import { SUGGESTION_LIMIT, type SuggestionList } from "./dictionary/suggest.ts";
 import { loadWord, type SenseNode, type WordDetail } from "./dictionary/word.ts";
+import { dictionaryDb } from "./dictionary/db.ts";
+import { resolveLadderWord } from "./flashcards.ts";
+import { VOCABULARY_UNITS } from "./vocabulary-ladder.ts";
 
 describe("dictionary word API", () => {
   let server: Server;
@@ -521,11 +524,15 @@ describe("dictionary word API", () => {
   // Checks that Latin form matches come before English definition matches.
   // A Latin word typed by the student should find that word first, not words that mention it in English.
   it("lists Latin form hits before English definition hits", async () => {
-    const body = await getSearch(base, "puella");
+    // regem is a form of rex, and also appears inside English definitions (consaluto: regem consalutare).
+    const body = await getSearch(base, "regem");
     const keys = body.matches.map((match) => match.key);
-    assert.equal(keys[0], "puella");
-    // bellus, biceps, and rarus mention "puella" inside an English definition.
-    assert.ok(keys.includes("bellus"));
+    assert.equal(keys[0], "rex1");
+    assert.ok(keys.includes("consaluto"));
+    // A query that is a Latin headword skips lower-ranked definitions: bellus, biceps and rarus only
+    // quote "puella" in Latin examples (bella puella), the noise db-fix 0042's search change removed.
+    const puella = searchForms("puella").matches.map((match) => match.key);
+    assert.deepEqual(puella, ["puella"]);
   });
 
   // Checks that search matches carry the gloss and declension or conjugation number.
@@ -932,5 +939,36 @@ describe("curated glosses and sentences (db-fixes 0038)", () => {
     for (const key of ["detrimentum", "oppidum", "quoque1", "parvus"]) {
       for (const text of glosses(key)) assert.ok(!text.includes("—"), `${key}: ${text}`);
     }
+  });
+});
+
+describe("curated glosses for cross-references and ladder words (db-fix 0042)", () => {
+  const curatedGloss = dictionaryDb.prepare(
+    "SELECT definition FROM curated_definitions WHERE entry_key = ? AND rank = 1",
+  );
+
+  // Checks that every vocabulary-ladder word's entry has a curated gloss. Most of those that lacked one are
+  // Lewis & Short cross-references (male "v. 1. malus", castra "v. castrum"): search showed "-" and the page was blank.
+  it("glosses the entry of every ladder word", () => {
+    const missing = VOCABULARY_UNITS.flatMap((unit) => unit.words).flatMap((word) => {
+      const resolved = resolveLadderWord(word);
+      return resolved.ok && !curatedGloss.get(resolved.key) ? [`${word} (${resolved.key})`] : [];
+    });
+    assert.deepEqual(missing, []);
+  });
+
+  // Checks the search from the bug report: mălum (evil) and mālus (apple tree) had no gloss, and cancer
+  // was listed because one of its lower-ranked definitions quotes "malum immedicabile cancer".
+  it("glosses malum and keeps Latin quotations out of a Latin search", () => {
+    const matches = searchForms("malum").matches;
+    const gloss = (key: string) => matches.find((match) => match.key === key)?.gloss;
+    assert.equal(gloss("malum1"), "evil, misfortune");
+    assert.equal(gloss("malus2"), "apple tree");
+    assert.equal(loadWord("malum1")?.word.gender, "N");
+    assert.ok(!matches.some((match) => match.key === "cancer1"), "cancer1 listed for malum");
+    // English hits in a rank-1 gloss still come with a Latin headword query (actor: histrio).
+    assert.ok(searchForms("actor").matches.some((match) => match.key === "histrio"));
+    // A query that is not a Latin headword still reaches lower-ranked English definitions.
+    assert.ok(searchForms("malum", { mode: "english" }).matches.some((match) => match.key === "cancer1"));
   });
 });

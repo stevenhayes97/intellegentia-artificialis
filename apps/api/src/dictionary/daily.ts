@@ -7,6 +7,7 @@ import {
   type LatinLetterform,
 } from "./latin.ts";
 import { nounPrincipalHighlight } from "./noun-principal.ts";
+import { properNameKind } from "./proper-name.ts";
 
 export type Declension = "I" | "II" | "III" | "IV" | "V";
 
@@ -205,8 +206,9 @@ function nounPoolEntries(): readonly DailyNounEntry[] {
   if (pool) return pool;
   const built: DailyNounEntry[] = [];
   for (const row of nounRows.all() as NounRow[]) {
-    // Skip crude, explicit, or sexual nouns.
-    if (isExcludedLemma(row.entry_key)) continue;
+    // Skip crude, explicit, or sexual nouns, and proper names (Troia, Apollo): the word of
+    // the day is a common noun.
+    if (isExcludedLemma(row.entry_key) || properNameKind(row.entry_key, "noun")) continue;
     const noun = toDailyNounEntry(row);
     if (noun) built.push(noun);
   }

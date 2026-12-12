@@ -392,11 +392,19 @@ pub struct EnglishGlossSearch<'a> {
     pub limit: usize,
     /// Keep only entries in these part-of-speech groups (all when None or empty).
     pub parts_of_speech: Option<&'a [PartOfSpeechFilter]>,
+    /// Drop entries whose best match is a worse (higher) tier than this.
+    pub max_tier: u8,
 }
 
 impl Default for EnglishGlossSearch<'_> {
     fn default() -> Self {
-        EnglishGlossSearch { letterform: Letterform::I, context_latin: None, limit: SUGGESTION_LIMIT, parts_of_speech: None }
+        EnglishGlossSearch {
+            letterform: Letterform::I,
+            context_latin: None,
+            limit: SUGGESTION_LIMIT,
+            parts_of_speech: None,
+            max_tier: GLOSS_TIER_SUBSTRING,
+        }
     }
 }
 
@@ -463,6 +471,7 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
         }
     }
 
+    best.retain(|(score, _)| score.tier <= options.max_tier);
     best.sort_by(|left, right| {
         compare_gloss_scores(&left.0, &right.0).then_with(|| compare_keys(&left.1.entry.entry_key, &right.1.entry.entry_key))
     });

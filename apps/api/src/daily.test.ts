@@ -130,6 +130,14 @@ describe("noun pool", () => {
     }
     assert.ok(nounPool().length > 1000);
   });
+
+  // Checks that proper names with a curated gloss (Troia, Apollo, Carthago) stay out of the pool.
+  // The word of the day teaches a common noun; db-fix 0042 gave the ladder's names curated glosses.
+  it("leaves proper names out of the pool", () => {
+    const nominatives = new Set(nounPool().map((noun) => foldLatin(noun.nominative)));
+    for (const lemma of ["troia", "apollo", "carthago", "gallia", "athenae"]) assert.equal(nominatives.has(lemma), false, lemma);
+    assert.ok(nominatives.has("vacca"));
+  });
 });
 
 describe("wordOfTheDay", () => {
