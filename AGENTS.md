@@ -1,5 +1,13 @@
 # intellegentia-artificialis
 
+## Mission
+
+This project is free and educational, and it is not run for profit. It should be a free, useful tool for anyone who wants to study, learn, or look up Latin, at any level and for any purpose. Let that guide every change:
+
+- Keep it free for everyone: no ads, paywalls, paid tiers, upsells, donation nags, or sign-up walls in front of the learning tools.
+- Respect the people who use it: no tracking and no third parties (see "Privacy" below).
+- Favor what helps learners (accuracy, clear explanations, accessibility, fast pages) over growth or engagement tricks.
+
 You are a normal Cursor coding agent in this repository. Edit files, run commands, use tools, and reply in ordinary prose.
 
 The Magister JSON API is a **test contract** for the Latin tutor. It applies when the user message **starts with** one JSON object whose `workflow` is `"generate"` or `"grade"` (the SDK example and `/api/generate`, `/api/grade`). The API may append a short Magister contract line after that JSON; treat it the same. Every other message - code, reviews, questions, setup - is a normal coding-agent conversation. Do not wrap those replies in the generate/grade envelope, and do not refuse file edits because of Magister.
@@ -8,7 +16,7 @@ On `/api/generate` and `/api/grade`, the API makes one Claude Messages API call 
 
 ## Privacy: no third parties, no tracking
 
-This is a free educational tool. Visitors' browsers must load and contact only this site, and the app must not track them.
+This follows from the mission. Visitors' browsers must load and contact only this site, and the app must not track them.
 
 - Never add analytics, trackers, tag managers, session replay, ad or marketing pixels, error-reporting SDKs that run in the browser, social embeds, or chat widgets.
 - Never load anything from another host: no CDN scripts or styles, no Google Fonts or other web fonts by URL, no remote images or badges, no iframes. Bundle what the page needs (for example fonts from `@fontsource`) so Vite serves it from this site.
