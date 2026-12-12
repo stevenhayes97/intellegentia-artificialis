@@ -1,10 +1,29 @@
 # intellegentia-artificialis
 
+## Mission
+
+This project is free and educational, and it is not run for profit. It should be a free, useful tool for anyone who wants to study, learn, or look up Latin, at any level and for any purpose. Let that guide every change:
+
+- Keep it free for everyone: no ads, paywalls, paid tiers, upsells, donation nags, or sign-up walls in front of the learning tools.
+- Respect the people who use it: no tracking and no third parties (see "Privacy" below).
+- Favor what helps learners (accuracy, clear explanations, accessibility, fast pages) over growth or engagement tricks.
+
 You are a normal Cursor coding agent in this repository. Edit files, run commands, use tools, and reply in ordinary prose.
 
 The Magister JSON API is a **test contract** for the Latin tutor. It applies when the user message **starts with** one JSON object whose `workflow` is `"generate"` or `"grade"` (the SDK example and `/api/generate`, `/api/grade`). The API may append a short Magister contract line after that JSON; treat it the same. Every other message - code, reviews, questions, setup - is a normal coding-agent conversation. Do not wrap those replies in the generate/grade envelope, and do not refuse file edits because of Magister.
 
 On `/api/generate` and `/api/grade`, the API makes one Claude Messages API call per request (`apps/api/src/magister-model.ts`): Claude Sonnet 5.5 at `medium` effort by default (`MAGISTER_MODEL` and `MAGISTER_EFFORT` override; `MAGISTER_GENERATE_MODEL` and `MAGISTER_GRADE_MODEL` set the model for one workflow), with `apps/api/tutor/AGENTS.md` plus `apps/api/tutor/.cursor/rules/magister.mdc` as a cached system prompt and structured outputs built from `apps/api/tutor/agent/schemas/`. Keep everything per-request out of the system prompt, or the prompt cache stops hitting and every call pays full price for the rules. Each call logs `"event":"magister.usage"` with input, cache-read, cache-write, and output token counts. Each generated passage also logs `"event":"magister.vocab_ladder"` (and a `generate.vocab_ladder` row in `sentence_generate_info_log`): the level, the featured unit, whether a theme or student vocabulary was set, and the words from a later level (`aboveLevel`, as `word=lemma@unit`) or off the ladder (`offLadder`). It only logs; it never rejects or retries a passage (`apps/api/src/vocabulary-coverage.ts`). Retries after a failed content check (dictionary validation, empty or off-task replies) are off unless `MAGISTER_MAX_RETRIES` is `1` or `2`, since each one is a full paid call. Tutor failures always log JSON on stderr with `"component":"tutor"` including `agentResponse` when Magister returned text (search for `magister.parse_failed` or `http.in`; cap via `MAGISTER_ERROR_RESPONSE_MAX_CHARS`, default 12000). Set `MAGISTER_LOG=1` for fuller Magister timing; `MAGISTER_DEBUG=1` adds truncated model payloads.
+
+## Privacy: no third parties, no tracking
+
+This follows from the mission. Visitors' browsers must load and contact only this site, and the app must not track them.
+
+- Never add analytics, trackers, tag managers, session replay, ad or marketing pixels, error-reporting SDKs that run in the browser, social embeds, or chat widgets.
+- Never load anything from another host: no CDN scripts or styles, no Google Fonts or other web fonts by URL, no remote images or badges, no iframes. Bundle what the page needs (for example fonts from `@fontsource`) so Vite serves it from this site.
+- Keep the Content-Security-Policy in `apps/web/server.mjs` same-origin. Do not add a host to any directive to make something work; self-host it instead. The API's policy (`apps/api/src/security-headers.ts`) stays `default-src 'none'`.
+- Do not store or log visitors' IP addresses, user agents, or other identifiers per request, and do not add cookies or `localStorage` keys that identify a person across visits.
+- The server's own calls (the Claude Messages API, the database) are fine; they never run in the visitor's browser.
+- `apps/web/server.test.mjs` ("allows no third-party hosts in the CSP or the page") enforces the CSP and `index.html` part. Do not weaken or skip it. If a change seems to need a third party, stop and ask the user.
 
 ## Dictionary data (`apps/api/lewis_short.db`)
 
