@@ -972,3 +972,21 @@ describe("curated glosses for cross-references and ladder words (db-fix 0042)", 
     assert.ok(searchForms("malum", { mode: "english" }).matches.some((match) => match.key === "cancer1"));
   });
 });
+
+describe("curated glosses for common adverbs (db-fix 0043)", () => {
+  // Checks that common adverbs Lewis & Short prints only inside another article ("fortiter, v. fortis",
+  // "valde, v. validus") have a gloss in search and on their page, which showed "-" and "Fin." before.
+  it("glosses adverbs whose Lewis & Short entry is only a pointer", () => {
+    const gloss = (query: string, key = query) => searchForms(query).matches.find((match) => match.key === key)?.gloss;
+    assert.equal(gloss("fortiter"), "bravely, strongly");
+    assert.equal(gloss("valde"), "very, greatly");
+    assert.equal(gloss("forte"), "by chance, accidentally");
+    assert.equal(gloss("vero", "vero1"), "truly, but");
+    for (const key of ["aegre", "certe", "magis1", "maxime", "primum", "tantum", "diligenter", "facile"]) {
+      assert.ok(loadWord(key)?.customDefinition.length, `${key} has no curated definition`);
+    }
+    assert.equal(loadWord("magnifice")?.word.partOfSpeech, "adverb");
+    // English search reaches them too.
+    assert.ok(searchForms("bravely", { mode: "english" }).matches.some((match) => match.key === "fortiter"));
+  });
+});
