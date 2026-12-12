@@ -41,7 +41,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Lemmas split across numbered homograph keys (acer1/acer2) | 2,022 |
 | P3 | Homograph groups with the same part_of_speech | 848 / 2,022 (41.9%) |
 | P3 | Empty sense_text (placeholder parent where the source list opened with a sub-list) | 29 / 101,551 (0.0%) |
-| P3 | Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`) | 49,026 / 101,551 (48.3%) |
+| P3 | Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`) | 48,734 / 101,551 (48.0%) |
 | P3 | Duplicate (entry_key, form_kind, form_text) | 187 |
 | P3 | Alternate 'genitive' forms that are not genitives (`a, um`, principal parts) | 397 / 2,339 (17.0%) |
 | P3 | Fragmentary alternate orthographies (`-on`, `fēn-`) | 1,591 / 6,053 (26.3%) |
@@ -344,7 +344,7 @@ Expected for true homographs. Listed so homographs whose labels look identical c
 
 42 of these have curated definitions, so curation has skipped every one of them. Their raw_json `senses` list is empty too: the source had no sense list, not a failed import.
 
-**P3 · Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`):** 49,026 of 101,551 (48.3%)
+**P3 · Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`):** 48,734 of 101,551 (48.0%)
 
 The converter dropped markup without leaving a space. The same loss produces `comp.melior, uscf. Gr.` in *bonus*. Readable, but it breaks any tokenising or citation parsing.
 
