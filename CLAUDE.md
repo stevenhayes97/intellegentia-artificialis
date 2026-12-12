@@ -6,6 +6,10 @@ See [`AGENTS.md`](AGENTS.md) for project instructions.
 
 - No em dashes (—) anywhere in the UI. This covers labels, buttons, headings, placeholders, tooltips, error messages, and any other user-facing copy. Use a normal hyphen (-), a comma, a colon, parentheses, or a separate sentence, whichever reads best in context.
 
+## No third parties, no tracking
+
+Never add analytics, trackers, third-party scripts, fonts, images, or any other request to another host, and never widen the CSP to allow one. Self-host instead, or ask me first. Full rule in `AGENTS.md` ("Privacy: no third parties, no tracking").
+
 ## How to approach a feature request
 
 This approach worked well (the vocabulary ladder, PR #423). Follow it for similar requests:
