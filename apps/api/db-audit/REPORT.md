@@ -24,10 +24,10 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P2 | Labelled rows whose header contradicts the label (adjective/verb header under another label) | 7 / 51,601 (0.0%) |
 | P2 | Adjectives stored as nouns (title_genitive is `a, um`) | 0 / 25,220 (0.0%) |
 | P2 | Nouns with no genitive | 121 / 25,220 (0.5%) |
-| P2 | Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`) | 1,173 / 25,220 (4.7%) |
+| P2 | Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`) | 1,172 / 25,220 (4.6%) |
 | P2 | Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`) | 646 / 25,220 (2.6%) |
 | P2 | Entries with no senses at all (definition only in main_notes) | 6,708 / 51,601 (13.0%) |
-| P2 | Embedded headwords with no entry of their own | 0 / 101,552 (0.0%) |
+| P2 | Embedded headwords with no entry of their own | 0 / 101,551 (0.0%) |
 | P2 | Curated entries with part_of_speech = NULL | 1 / 12,010 (0.0%) |
 | P2 | Curated sentences with a word the form recognizer rejects | 5 / 8,388 (0.1%) |
 | P2 | Curated sentences that do not seem to use their own headword | 2 / 8,388 (0.0%) |
@@ -40,8 +40,8 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Noun genitives with extra text (commas, parentheses, more than an ending) | 24 / 25,220 (0.1%) |
 | P3 | Lemmas split across numbered homograph keys (acer1/acer2) | 2,022 |
 | P3 | Homograph groups with the same part_of_speech | 848 / 2,022 (41.9%) |
-| P3 | Empty sense_text (placeholder parent where the source list opened with a sub-list) | 29 / 101,552 (0.0%) |
-| P3 | Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`) | 49,122 / 101,552 (48.4%) |
+| P3 | Empty sense_text (placeholder parent where the source list opened with a sub-list) | 29 / 101,551 (0.0%) |
+| P3 | Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`) | 49,026 / 101,551 (48.3%) |
 | P3 | Duplicate (entry_key, form_kind, form_text) | 187 |
 | P3 | Alternate 'genitive' forms that are not genitives (`a, um`, principal parts) | 397 / 2,339 (17.0%) |
 | P3 | Fragmentary alternate orthographies (`-on`, `fēn-`) | 1,591 / 6,053 (26.3%) |
@@ -72,7 +72,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | entry_extra | table | 0 |
 | entry_forms | table | 8,392 |
 | pronunciations | table | 51,321 |
-| senses | table | 101,552 |
+| senses | table | 101,551 |
 | verb_headers | table | 21 |
 | learner_entries | view | 12,010 |
 
@@ -259,9 +259,9 @@ _none_
 | aithales | ăīthăles | (evergreen) |
 | Alba Aemilus | Alba Aemilus |  |
 
-**P2 · Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`):** 1,173 of 25,220 (4.7%)
+**P2 · Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`):** 1,172 of 25,220 (4.6%)
 
-84 distinct non-canonical values. Every "m./f./n." found anywhere in the article was appended, so `acer1` (maple, neuter) is `N.f`. Code reads only the first letter, which is usually right; `Com`/`Comm` variants are inconsistent spellings of common gender.
+83 distinct non-canonical values. Every "m./f./n." found anywhere in the article was appended, so `acer1` (maple, neuter) is `N.f`. Code reads only the first letter, which is usually right; `Com`/`Comm` variants are inconsistent spellings of common gender.
 
 | gender | rows |
 | --- | --- |
@@ -332,19 +332,19 @@ Expected for true homographs. Listed so homographs whose labels look identical c
 
 ## 7. Senses
 
-**- · Orphan senses (entry_key not in entries):** 0 of 101,552 (0.0%)
+**- · Orphan senses (entry_key not in entries):** 0 of 101,551 (0.0%)
 
-**- · Broken parent links / parent in another entry / depth ≠ parent depth + 1:** 0 of 101,552 (0.0%)
+**- · Broken parent links / parent in another entry / depth ≠ parent depth + 1:** 0 of 101,551 (0.0%)
 
 **- · Duplicate (entry_key, sort_key) or (entry_key, path):** 0
 
-**P3 · Empty sense_text (placeholder parent where the source list opened with a sub-list):** 29 of 101,552 (0.0%)
+**P3 · Empty sense_text (placeholder parent where the source list opened with a sub-list):** 29 of 101,551 (0.0%)
 
 **P2 · Entries with no senses at all (definition only in main_notes):** 6,708 of 51,601 (13.0%)
 
 42 of these have curated definitions, so curation has skipped every one of them. Their raw_json `senses` list is empty too: the source had no sense list, not a failed import.
 
-**P3 · Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`):** 49,122 of 101,552 (48.4%)
+**P3 · Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`):** 49,026 of 101,551 (48.3%)
 
 The converter dropped markup without leaving a space. The same loss produces `comp.melior, uscf. Gr.` in *bonus*. Readable, but it breaks any tokenising or citation parsing.
 
@@ -356,7 +356,7 @@ The converter dropped markup without leaving a space. The same loss produces `co
 | ab | 4.1.1 | d adulescentem a patre ex Seleucia veniat,Plaut. Trin. |
 | ab | 4.2.1 | ion: ego te afuisse tam diu a nobis dolui,Cic. Fam. 2, |
 
-**P2 · Embedded headwords with no entry of their own:** 0 of 101,552 (0.0%)
+**P2 · Embedded headwords with no entry of their own:** 0 of 101,551 (0.0%)
 
 A word L&S prints inside another word's article (`Dĕcĭmum, adv.` under *decimus*) that has no entry, so a search for it finds nothing. Fix 0015 splits them out.
 
