@@ -45,7 +45,8 @@
 
 /* Study panels: a slate head rule, like a textbook sidebar box. */
 :root .page > .card,
-:root .page > .sheet {
+:root .page > .sheet,
+:root .detail > .card {
   border-top: 3px solid var(--scholar);
 }
 
@@ -108,4 +109,81 @@
   background-position: top left;
   background-size: 5rem 1px;
   background-repeat: no-repeat;
+}
+
+/*
+ * Dictionary entry (word page): section heads marked like a lexicon, and the
+ * senses numbered with hanging figures.
+ */
+:root .detail > .card section > h2 {
+  border-bottom-color: var(--scholar);
+  color: var(--scholar);
+}
+
+:root .detail > .card section > h2::before {
+  content: "§";
+  margin-right: 0.5em;
+  color: var(--accent);
+  font-family: var(--text);
+  font-size: 1.15em;
+  letter-spacing: 0;
+}
+
+:root .detail > .card section:has(> .sense) {
+  counter-reset: sense;
+}
+
+:root .detail > .card .sense {
+  position: relative;
+  padding-left: 1.75em;
+}
+
+:root .detail > .card .sense::before {
+  counter-increment: sense;
+  content: counter(sense) ".";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+
+/* Word suggestions as an index: dotted leaders from the word to its meaning. */
+:root .matches a:has(> .match-gloss)::before {
+  content: "";
+  order: 1;
+  flex: 1 1 1.5rem;
+  align-self: center;
+  min-width: 1.5rem;
+  border-bottom: 1px dotted var(--rule);
+}
+
+:root .matches a > .match-gloss {
+  order: 2;
+  text-align: right;
+}
+
+/* Flashcards as ruled index cards: a red head line and faint blue rules below. */
+:root .flashcard .face {
+  outline-color: transparent;
+  background-color: var(--card);
+  background-image:
+    linear-gradient(rgba(138, 42, 34, 0.6), rgba(138, 42, 34, 0.6)),
+    repeating-linear-gradient(transparent 0 1.75rem, rgba(52, 73, 90, 0.07) 1.75rem calc(1.75rem + 1px));
+  background-position: 0 2.75rem, 0 2.75rem;
+  background-size: 100% 1px, 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Sentences: the marked exercise sits in a box with the same slate head rule. */
+:root .result {
+  border-top: 3px solid var(--scholar);
+}
+
+:root .result .score {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  font-variant-numeric: lining-nums;
 }
