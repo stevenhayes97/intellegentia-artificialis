@@ -14,7 +14,7 @@
   import colosseum from "./assets/colosseum-rome.jpg";
   import { searchWords, type WordMatch } from "./api";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
-  import { navigateIfSingleSearchMatch } from "./search-route";
+  import { navigateIfSingleSearchMatch, submitDictionarySearch } from "./search-route";
   import { markSearchReturn } from "./search-return";
   import {
     loadSearchOptions,
@@ -36,21 +36,9 @@
 
   let trimmed = $derived(query.trim());
 
-  async function onSearch(event: SubmitEvent) {
+  function onSearch(event: SubmitEvent) {
     event.preventDefault();
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    const next = draft.trim();
-    if (next.length < 2) {
-      location.hash = `search/${encodeURIComponent(next)}`;
-      return;
-    }
-    try {
-      const result = await searchWords(next, searchLanguage, partsOfSpeech);
-      if (navigateIfSingleSearchMatch(result.matches)) return;
-    } catch {
-      /* fall through to results page */
-    }
-    location.hash = `search/${encodeURIComponent(next)}`;
+    void submitDictionarySearch(draft, (trimmed) => searchWords(trimmed, searchLanguage, partsOfSpeech));
   }
   let matches = $state<WordMatch[] | null>(null);
   let error = $state("");

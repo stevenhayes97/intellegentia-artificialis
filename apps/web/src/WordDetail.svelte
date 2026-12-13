@@ -21,8 +21,22 @@
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
   import { wordGlossIconHtml } from "./word-gloss-icons";
   import { readSearchReturn, searchReturnHash } from "./search-return";
+  import DictionarySearchBar from "./DictionarySearchBar.svelte";
+  import { searchWords } from "./api";
+  import { submitDictionarySearch } from "./search-route";
+  import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
 
   let { wordKey }: { wordKey: string } = $props();
+
+  let lookupQuery = $state("");
+  const initialSearchOptions = loadSearchOptions();
+  let searchLanguage = $state<SearchLanguage>(initialSearchOptions.language);
+  let partsOfSpeech = $state<PartOfSpeechFilter[]>(initialSearchOptions.partsOfSpeech);
+
+  function onLookup(event: SubmitEvent) {
+    event.preventDefault();
+    void submitDictionarySearch(lookupQuery, (trimmed) => searchWords(trimmed, searchLanguage, partsOfSpeech));
+  }
 
   let page = $state<WordPage | null>(null);
   let error = $state("");
@@ -30,6 +44,7 @@
 
   $effect(() => {
     const key = wordKey;
+    lookupQuery = "";
     let cancelled = false;
     loading = true;
     error = "";
@@ -120,9 +135,6 @@
 {/snippet}
 
 <main class="detail">
-  {#if searchReturn && searchReturnLabel}
-    <a class="back-search" href={searchReturn} aria-label={searchReturnLabel}>← Back to search</a>
-  {/if}
   <img
     class="ground"
     src={forum}
@@ -130,6 +142,21 @@
     height="1202"
     alt="Columns in the Roman Forum, seen through the Arch of Septimius Severus."
   />
+
+  <div class="top-strip">
+    {#if searchReturn && searchReturnLabel}
+      <a class="back-search" href={searchReturn} aria-label={searchReturnLabel}>← Back to search</a>
+    {/if}
+    <form class="lookup" role="search" onsubmit={onLookup}>
+      <DictionarySearchBar
+        inputId="lookup-word"
+        compact
+        bind:query={lookupQuery}
+        bind:language={searchLanguage}
+        bind:partsOfSpeech
+      />
+    </form>
+  </div>
 
   <article class="card">
     <p class="where">Roman Forum, Rome</p>
@@ -384,21 +411,38 @@
   .detail {
     position: relative;
     min-height: calc(100vh - 3.25rem);
-    padding: 2.5rem 1.25rem 3rem;
+    padding: 1rem 1.25rem 3rem;
+  }
+
+  .top-strip {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.9rem;
+    max-width: 40rem;
+    margin: 0 auto 1.25rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--sheet);
+    box-shadow: var(--shadow);
+  }
+
+  .lookup {
+    flex: 1 1 16rem;
+    min-width: 0;
   }
 
   .back-search {
-    position: absolute;
-    z-index: 2;
-    top: 1rem;
-    left: 1.25rem;
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     padding: 0.35rem 0.65rem;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--sheet);
-    box-shadow: var(--shadow);
     font-family: var(--display);
     font-size: 0.72rem;
     letter-spacing: 0.1em;

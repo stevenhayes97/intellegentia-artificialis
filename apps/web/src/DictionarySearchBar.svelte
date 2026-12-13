@@ -22,6 +22,7 @@
     language = $bindable<SearchLanguage>("both"),
     partsOfSpeech = $bindable<PartOfSpeechFilter[]>([]),
     labelMargin = "normal",
+    compact = false,
     oninput,
     onlanguagechange,
   }: {
@@ -32,6 +33,11 @@
     partsOfSpeech?: PartOfSpeechFilter[];
     /** Extra top margin on the label (used on the results page). */
     labelMargin?: "normal" | "results";
+    /**
+     * One-line bar for the top of other pages (the word page): the label is kept for screen readers only
+     * and the Advanced panel is left out. Saved or working search options still apply and are summarized.
+     */
+    compact?: boolean;
     oninput?: (event: Event) => void;
     /** Called when the language or the part-of-speech filter changes. */
     onlanguagechange?: () => void;
@@ -111,8 +117,8 @@
   }
 </script>
 
-<label for={inputId} class:results-label={labelMargin === "results"}>Look up a word</label>
-<div class="search">
+<label for={inputId} class:results-label={labelMargin === "results"} class:visually-hidden={compact}>Look up a word</label>
+<div class="search" class:compact>
   <div class="search-row">
     <input
       id={inputId}
@@ -128,15 +134,17 @@
     />
     <button type="submit" class="submit">Search</button>
   </div>
-  <button
-    type="button"
-    class="advanced-toggle"
-    aria-expanded={advancedOpen}
-    aria-controls="{inputId}-advanced"
-    onclick={toggleAdvanced}
-  >
-    Advanced
-  </button>
+  {#if !compact}
+    <button
+      type="button"
+      class="advanced-toggle"
+      aria-expanded={advancedOpen}
+      aria-controls="{inputId}-advanced"
+      onclick={toggleAdvanced}
+    >
+      Advanced
+    </button>
+  {/if}
   {#if activeSummary}
     <p class="active-summary">
       Filtering: {activeSummary}{isSaved ? " (saved)" : ""}
@@ -144,7 +152,7 @@
   {/if}
 </div>
 
-{#if advancedOpen}
+{#if advancedOpen && !compact}
   <div id="{inputId}-advanced" class="advanced">
     <fieldset class="language-field">
       <legend>Language</legend>
@@ -215,6 +223,23 @@
 
   .results-label {
     margin-top: 1rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .compact input,
+  .compact button {
+    height: 2.4rem;
   }
 
   .search {
