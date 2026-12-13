@@ -16,7 +16,7 @@
   import basilica from "./assets/st-peters-basilica.jpg";
   import { ApiError, fetchDailyNoun, searchWords, suggestWords, type WordMatch } from "./api";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
-  import { navigateIfSingleSearchMatch } from "./search-route";
+  import { submitDictionarySearch } from "./search-route";
   import {
     loadSearchOptions,
     type PartOfSpeechFilter,
@@ -39,21 +39,9 @@
   let requestId = 0;
   const pause = createKeystrokePause(SUGGEST_PAUSE_MS);
 
-  async function onSearch(event: SubmitEvent) {
+  function onSearch(event: SubmitEvent) {
     event.preventDefault();
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      location.hash = `search/${encodeURIComponent(trimmed)}`;
-      return;
-    }
-    try {
-      const result = await searchWords(trimmed, searchLanguage, partsOfSpeech);
-      if (navigateIfSingleSearchMatch(result.matches)) return;
-    } catch {
-      /* fall through to results page */
-    }
-    location.hash = `search/${encodeURIComponent(trimmed)}`;
+    void submitDictionarySearch(query, (trimmed) => searchWords(trimmed, searchLanguage, partsOfSpeech));
   }
 
   function onQueryInput(event: Event) {
