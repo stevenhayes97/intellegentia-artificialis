@@ -3,11 +3,14 @@
 
   let {
     table,
-    surface = "var(--sheet)",
+    surface = "var(--paper)",
     large = false,
   }: {
     table: WordTable;
-    /** Background behind the pinned person column; match the card it sits on. */
+    /**
+     * Opaque background behind the pinned person column; match the card it sits
+     * on. The default is the solid twin of the translucent `--sheet`.
+     */
     surface?: string;
     /** Larger Latin cells, for the lookup dialog. */
     large?: boolean;
@@ -177,11 +180,12 @@
     color: var(--accent);
   }
 
+  /* The surface must be opaque, or the forms scrolling underneath show through. */
   .sticky-col {
     position: sticky;
     left: 0;
     z-index: 1;
-    background: var(--paradigm-surface);
+    background-color: var(--paradigm-surface);
     box-shadow: 1px 0 0 var(--line);
   }
 
