@@ -86,9 +86,13 @@
   color: var(--scholar);
 }
 
+/*
+ * The band is an image layer, not a background color, so a cell's own solid
+ * color (the pinned person column of a wide paradigm) stays under it.
+ */
 :root tbody tr:nth-child(even) > th,
 :root tbody tr:nth-child(even) > td {
-  background-color: var(--scholar-soft);
+  background-image: linear-gradient(var(--scholar-soft), var(--scholar-soft));
 }
 
 :root tbody tr:last-child > th,
