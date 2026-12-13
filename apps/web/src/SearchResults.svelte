@@ -25,14 +25,11 @@
 
   let { query }: { query: string } = $props();
 
-  let draft = $state(query);
+  // Writable derived: follows `query` on navigation, while the search bar can edit it locally.
+  let draft = $derived(query);
   const initialOptions = loadSearchOptions();
   let searchLanguage = $state<SearchLanguage>(initialOptions.language);
   let partsOfSpeech = $state<PartOfSpeechFilter[]>(initialOptions.partsOfSpeech);
-
-  $effect(() => {
-    draft = query;
-  });
 
   let trimmed = $derived(query.trim());
 
