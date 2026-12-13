@@ -1,0 +1,111 @@
+/*
+ * Academic look (experiment).
+ *
+ * A thin layer over app.css and the page styles that gives the classical look a
+ * quieter, scholarly feel: textbook tables, a slate "library binding" accent,
+ * footnote-style credits, and a faint graph-paper ground.
+ *
+ * To roll it back, delete the `import "./academic.css";` line in main.ts (and
+ * this file). Nothing else depends on it.
+ *
+ * Every rule starts with :root so it outranks the scoped page styles it adjusts.
+ */
+
+:root {
+  --scholar: #34495a;
+  --scholar-soft: rgba(52, 73, 90, 0.04);
+  --grid: rgba(52, 73, 90, 0.045);
+}
+
+/* Faint graph paper, only where the plain page shows through. */
+:root body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  font-variant-numeric: oldstyle-nums;
+}
+
+/* Running text links: a fine, offset underline, as in a printed reference. */
+:root a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* Masthead: a slate band across the top, like a university press header. */
+:root header.bar {
+  border-top: 3px solid var(--scholar);
+}
+
+:root header.bar nav a[aria-current="page"]:not(.nav-home) {
+  border-bottom-width: 2px;
+  border-bottom-color: var(--accent);
+}
+
+/* Study panels: a slate head rule, like a textbook sidebar box. */
+:root .page > .card,
+:root .page > .sheet {
+  border-top: 3px solid var(--scholar);
+}
+
+/* Section headings in the grammar reference read as numbered sections. */
+:root .group > h2::before {
+  content: "§";
+  margin-right: 0.45em;
+  color: var(--accent);
+  font-family: var(--text);
+  font-size: 0.9em;
+  letter-spacing: 0;
+}
+
+:root .group > h2 {
+  border-bottom-color: var(--scholar);
+}
+
+/* Tabs: the selected one carries a firmer rule. */
+:root [role="tab"][aria-selected="true"] {
+  border-bottom-width: 2px;
+  border-bottom-color: var(--accent);
+}
+
+/*
+ * Tables as in a scholarly grammar: a heavy rule above and below, a fine rule
+ * under the headings, hairlines between rows, lining figures in columns, and a
+ * barely-there band on alternate rows to guide the eye across.
+ */
+:root table {
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+:root thead th {
+  border-bottom: 1px solid var(--ink);
+  color: var(--scholar);
+}
+
+:root tbody tr:nth-child(even) > th,
+:root tbody tr:nth-child(even) > td {
+  background-color: var(--scholar-soft);
+}
+
+:root tbody tr:last-child > th,
+:root tbody tr:last-child > td {
+  border-bottom-color: transparent;
+}
+
+/* Primary actions: a slight pressed edge, as in study software. */
+:root button.primary:not(:disabled),
+:root button[type="submit"]:not(:disabled) {
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* Photo credits and sources as footnotes: a short rule instead of a full one. */
+:root .credit {
+  border-top-color: transparent;
+  background-image: linear-gradient(var(--rule), var(--rule));
+  background-position: top left;
+  background-size: 5rem 1px;
+  background-repeat: no-repeat;
+}
