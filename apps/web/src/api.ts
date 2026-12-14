@@ -1017,6 +1017,15 @@ export type CuratedLookupWord = {
   key: string;
   headword: string;
   definitions: Array<{ rank: number; text: string }>;
+  /** Principal parts as on the word page ("rex, rēgis"); the noun genitive's stem is in principalHighlight. */
+  principal: string | null;
+  principalHighlight: NounPrincipalHighlight | null;
+  partOfSpeech: string | null;
+  class: WordClass;
+  gender: string | null;
+  declension: number | null;
+  conjugation: number | null;
+  properNameKind: ProperNameKind | null;
 };
 
 export type CuratedLookup = {
@@ -1049,6 +1058,17 @@ function readCuratedLookupWord(value: unknown): CuratedLookupWord | null {
     key: value.key,
     headword: value.headword,
     definitions,
+    principal: typeof value.principal === "string" && value.principal.trim() ? value.principal : null,
+    principalHighlight: readPrincipalHighlight(value.principalHighlight),
+    partOfSpeech: typeof value.partOfSpeech === "string" ? value.partOfSpeech : null,
+    class:
+      typeof value.class === "string" && WORD_CLASSES.has(value.class as WordClass)
+        ? (value.class as WordClass)
+        : "other",
+    gender: typeof value.gender === "string" ? value.gender : null,
+    declension: typeof value.declension === "number" ? value.declension : null,
+    conjugation: typeof value.conjugation === "number" ? value.conjugation : null,
+    properNameKind: readProperNameKind(value.properNameKind),
   };
 }
 

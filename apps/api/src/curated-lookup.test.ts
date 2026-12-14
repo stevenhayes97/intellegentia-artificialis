@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { lookupCurated } from "./dictionary/curated-lookup.ts";
+import { loadWord } from "./dictionary/word.ts";
 
 describe("lookupCurated", () => {
   // Checks that an inflected form (puellam) is resolved to its lemma puella, with ranked curated definitions starting at rank 1.
@@ -72,5 +73,36 @@ describe("lookupCurated", () => {
     });
     assert.ok(result.word);
     assert.equal(result.word.key, "puella");
+  });
+
+  // Checks that the looked-up word carries the word page's principal parts and grammar.
+  // The Sentences word lookup shows "rex, rēgis" with the stem rēg bold, then noun · masculine · declension III.
+  it("sends the principal parts, genitive stem and grammar of the word", () => {
+    const rex = lookupCurated("rex").word;
+    const page = loadWord("rex1");
+    assert.equal(rex?.key, "rex1");
+    assert.equal(rex?.principal, page?.word.principal);
+    assert.deepEqual(rex?.principalHighlight, page?.word.principalHighlight);
+    assert.deepEqual(rex?.principalHighlight, { genitiveStem: "rēg", genitiveEnding: "is" });
+    assert.equal(rex?.class, "noun");
+    assert.equal(rex?.partOfSpeech, page?.word.partOfSpeech);
+    assert.equal(rex?.gender, "M");
+    assert.equal(rex?.declension, 3);
+    assert.equal(rex?.conjugation, null);
+
+    const amo = lookupCurated("amat").word;
+    assert.equal(amo?.key, "amo");
+    assert.equal(amo?.class, "verb");
+    assert.equal(amo?.conjugation, 1);
+    assert.equal(amo?.principalHighlight, null);
+    assert.equal(amo?.principal, loadWord("amo")?.word.principal);
+  });
+
+  // Checks that English mode (the Sentences page) also carries the grammar of the Latin word.
+  it("sends the grammar in English mode too", () => {
+    const word = lookupCurated("king", { mode: "english" }).word;
+    assert.ok(word);
+    assert.ok(word.principal, "principal parts");
+    assert.notEqual(word.class, "other");
   });
 });

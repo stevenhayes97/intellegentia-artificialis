@@ -8,15 +8,10 @@
     type SenseNode,
     type WordPage,
   } from "./api";
-  import {
-    formatConjugationRoman,
-    formatDeclensionRoman,
-    speechLabel,
-  } from "./speech-type";
+  import { formatConjugationRoman, wordMetaParts } from "./speech-type";
   import PrincipalLine from "./PrincipalLine.svelte";
   import ParadigmTable from "./ParadigmTable.svelte";
   import PronunciationCadence from "./PronunciationCadence.svelte";
-  import { genderMetaLabel } from "./gender";
   import { prepositionSpellingGuide } from "./preposition-spelling";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
   import { wordGlossIconHtml } from "./word-gloss-icons";
@@ -66,26 +61,12 @@
   });
 
   const rankedDefinitions = $derived(page?.customDefinition ?? []);
-  const declensionRoman = $derived(
-    page && page.word.declension != null
-      ? formatDeclensionRoman(page.word.class, page.word.declension)
-      : null,
-  );
   const conjugationRoman = $derived(
     page && page.word.conjugation != null
       ? formatConjugationRoman(page.word.conjugation)
       : null,
   );
-  const speech = $derived(page ? speechLabel(page.word) : null);
-  const metaParts = $derived.by(() => {
-    if (!page) return [];
-    const parts: Array<{ label: string; numeral?: string }> = [];
-    if (speech) parts.push({ label: speech });
-    if (page.word.gender) parts.push({ label: genderMetaLabel(page.word.key, page.word.gender) });
-    if (declensionRoman) parts.push({ label: "declension", numeral: declensionRoman });
-    if (conjugationRoman) parts.push({ label: "conjugation", numeral: conjugationRoman });
-    return parts;
-  });
+  const metaParts = $derived(page ? wordMetaParts(page.word) : []);
   const glossIcon = $derived(page ? wordGlossIconHtml(wordKey, page.word.gloss) : null);
   const prepositionSpelling = $derived(
     page ? prepositionSpellingGuide(page.word.key) : null,
