@@ -39,7 +39,7 @@ import {
 } from "./prompt-guard.ts";
 
 export type Direction = "en-la" | "la-en";
-export type Difficulty = "beginner" | "elementary" | "intermediate" | "advanced";
+export type Difficulty = "beginner" | "elementary" | "intermediate" | "advanced" | "expert";
 
 export type Sentence = {
   id: string;

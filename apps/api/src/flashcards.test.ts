@@ -183,7 +183,7 @@ describe("flashcard filters", () => {
     assert.equal(parseFlashcardQuery({ count: "101" }).ok, false);
     assert.equal(parseFlashcardQuery({ count: "abc" }).ok, false);
     assert.equal(parseFlashcardQuery({ theme: "unit:99" }).ok, false);
-    assert.equal(parseFlashcardQuery({ theme: "level:expert" }).ok, false);
+    assert.equal(parseFlashcardQuery({ theme: "level:master" }).ok, false);
     const parsed = parseFlashcardQuery({
       count: "10",
       theme: "level:elementary",

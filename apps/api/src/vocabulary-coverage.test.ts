@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import type { Difficulty } from "./magister.ts";
 import { ladderCoverage, ladderCoverageLog } from "./vocabulary-coverage.ts";
 
 const ARMY =
@@ -9,15 +10,16 @@ describe("ladderCoverage", () => {
   // Checks that the example passages in the tutor rules report no words above their level, off the ladder, or unresolved.
   // If the rules' own examples broke the ladder, the model would learn to break it too, and the check itself would be wrong.
   it("finds nothing to report in the rules' own examples at their level", () => {
-    const examples: Array<[string, "beginner" | "elementary" | "intermediate" | "advanced"]> = [
+    const examples: Array<[string, Difficulty]> = [
       ["Marcus in villa habitat. Marcus canem habet. Canis est magnus.", "beginner"],
-      ["Mercator pueris fabulam de navibus narrabat.", "elementary"],
+      ["Filia mercatoris ex oppido ad portum ambulabat.", "elementary"],
       [
-        "Marcus et Iulia in villa avi habitabant. Cotidie in hortum ambulabant et flores carpebant. Cras cum patre ad urbem ibunt.",
+        "Marcus et Iulia in villa avi habitabant. Cotidie in hortum ambulabant et flores carpebant. Heri cum patre ad urbem venerunt.",
         "elementary",
       ],
       ["Postquam mercator ad portum venit, nautas qui naves parabant salutavit.", "intermediate"],
-      [ARMY, "advanced"],
+      ["Nave parata, mercator nautis dixit tempestatem venire.", "advanced"],
+      [ARMY, "expert"],
     ];
     for (const [text, level] of examples) {
       const coverage = ladderCoverage(text, level);
@@ -27,7 +29,7 @@ describe("ladderCoverage", () => {
     }
   });
 
-  // Checks that an advanced passage checked at beginner level reports later-level words with their lemma and the unit that introduces them.
+  // Checks that an expert passage checked at beginner level reports later-level words with their lemma and the unit that introduces them.
   // These reports show which words a passage used too early, so the lemma and unit must be right.
   it("reports words from a later level with the unit that introduces them", () => {
     const coverage = ladderCoverage(ARMY, "beginner");
@@ -43,7 +45,7 @@ describe("ladderCoverage", () => {
   // Checks that a word not on any unit of the ladder (triclinio) is reported as off the ladder with its lemma.
   // Words outside the ladder are the other kind of drift we want to measure.
   it("reports words that are on no unit of the ladder", () => {
-    const coverage = ladderCoverage("Senex in triclinio cenat.", "advanced");
+    const coverage = ladderCoverage("Senex in triclinio cenat.", "expert");
     assert.deepEqual(coverage.offLadder, [{ word: "triclinio", lemmas: ["triclinium"] }]);
   });
 

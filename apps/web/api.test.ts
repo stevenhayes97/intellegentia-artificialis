@@ -349,7 +349,7 @@ describe("generate and grade errors", () => {
 
     const request = practiceRequest({
       sourceLanguage: "la",
-      difficulty: "advanced",
+      difficulty: "expert",
       count: 2,
       theme: " the farm ",
       vocabulary: "nauta, navigo",
@@ -361,7 +361,7 @@ describe("generate and grade errors", () => {
     const sentences = await generateSentences(request);
     assert.deepEqual(body, {
       direction: "la-en",
-      difficulty: "advanced",
+      difficulty: "expert",
       count: 2,
       theme: "the farm",
       vocabulary: "nauta, navigo",
