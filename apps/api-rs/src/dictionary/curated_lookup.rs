@@ -6,18 +6,64 @@ use serde::Serialize;
 use super::db::with_db;
 use super::english_gloss::is_english_stopword;
 use super::latin::{Letterform, display_headword};
+use super::noun_principal::NounPrincipalHighlight;
+use super::paradigm::WordClass;
+use super::proper_name::ProperNameKind;
 use super::search::{SearchFormsOptions, search_forms};
 use super::suggest::{SearchMode, WordSuggestion};
-use super::word::CustomDefinition;
+use super::word::{CustomDefinition, load_word_table};
 use crate::js;
 
 pub const LOOKUP_MATCH_LIMIT: usize = 10;
+
+/// The word page's principal parts and grammar, shown under the headword in the Sentences lookup.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WordGrammar {
+    pub principal: Option<String>,
+    pub principal_highlight: Option<NounPrincipalHighlight>,
+    pub part_of_speech: Option<&'static str>,
+    pub class: WordClass,
+    pub gender: Option<String>,
+    pub declension: Option<i64>,
+    pub conjugation: Option<i64>,
+    pub proper_name_kind: Option<ProperNameKind>,
+}
+
+const NO_GRAMMAR: WordGrammar = WordGrammar {
+    principal: None,
+    principal_highlight: None,
+    part_of_speech: None,
+    class: WordClass::Other,
+    gender: None,
+    declension: None,
+    conjugation: None,
+    proper_name_kind: None,
+};
+
+fn word_grammar(key: &str, letterform: Letterform) -> WordGrammar {
+    let Some(summary) = load_word_table(key, letterform).map(|t| t.word) else {
+        return NO_GRAMMAR;
+    };
+    WordGrammar {
+        principal: summary.principal,
+        principal_highlight: summary.principal_highlight,
+        part_of_speech: summary.part_of_speech,
+        class: summary.class,
+        gender: summary.gender,
+        declension: summary.declension,
+        conjugation: summary.conjugation,
+        proper_name_kind: summary.proper_name_kind,
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct CuratedWord {
     pub key: String,
     pub headword: String,
     pub definitions: Vec<CustomDefinition>,
+    #[serde(flatten)]
+    pub grammar: WordGrammar,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -56,7 +102,7 @@ pub fn word_from_key(key: &str, matches: &[WordSuggestion], letterform: Letterfo
         .map(|(rank, definition)| CustomDefinition { rank, text: js::trim(&definition).to_string() })
         .filter(|row| !row.text.is_empty())
         .collect();
-    Some(CuratedWord { key: key.to_string(), headword, definitions })
+    Some(CuratedWord { key: key.to_string(), headword, definitions, grammar: word_grammar(key, letterform) })
 }
 
 pub fn lookup_curated(

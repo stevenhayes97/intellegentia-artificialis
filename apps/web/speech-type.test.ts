@@ -6,6 +6,7 @@ import {
   principalWithoutConjugation,
   formatDeclensionRoman,
   formatSpeechType,
+  wordMetaParts,
 } from "./src/speech-type.ts";
 
 function match(partial: Partial<WordMatch> & Pick<WordMatch, "key" | "headword" | "class">): WordMatch {
@@ -171,5 +172,42 @@ describe("principalWithoutConjugation", () => {
   it("keeps the digit when there is no numeral, and leaves other principal parts alone", () => {
     assert.equal(principalWithoutConjugation("ămo, āvi, ātum, 1", null), "ămo, āvi, ātum, 1");
     assert.equal(principalWithoutConjugation("pŭella, ae", "I"), "pŭella, ae");
+  });
+});
+
+describe("wordMetaParts", () => {
+  // Checks the line under a noun headword: part of speech, gender, declension numeral.
+  // The word page and the Sentences word lookup both show it, so they must agree.
+  it("lists part of speech, gender and declension for a noun", () => {
+    assert.deepEqual(
+      wordMetaParts(match({ key: "rex1", headword: "rex", class: "noun", partOfSpeech: "noun", gender: "M", declension: 3 })),
+      [{ label: "noun" }, { label: "masculine" }, { label: "declension", numeral: "III" }],
+    );
+  });
+
+  // Checks that a verb shows its conjugation, not a declension or gender.
+  it("lists the conjugation for a verb", () => {
+    assert.deepEqual(
+      wordMetaParts(match({ key: "amo", headword: "amo", class: "verb", partOfSpeech: "verb", conjugation: 1 })),
+      [{ label: "verb" }, { label: "conjugation", numeral: "I" }],
+    );
+  });
+
+  // Checks that first/second-declension adjectives read I/II, as in the search table.
+  it("shows I/II for a first/second declension adjective", () => {
+    const parts = wordMetaParts(
+      match({ key: "assiduus2", headword: "assĭdŭus", class: "adjective", partOfSpeech: "adjective", declension: 1 }),
+    );
+    assert.equal(parts[0].label, "adjective");
+    assert.equal(parts[1].label, "declension");
+    assert.match(parts[1].numeral ?? "", /^I\s*\/\s*II$/);
+  });
+
+  // Checks that a word with no grammar data (an adverb) gives only its part of speech.
+  it("gives only the part of speech when there is no paradigm", () => {
+    assert.deepEqual(
+      wordMetaParts(match({ key: "semper", headword: "semper", class: "other", partOfSpeech: "adverb" })),
+      [{ label: "adverb" }],
+    );
   });
 });

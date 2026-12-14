@@ -7,6 +7,7 @@ import {
   generateBody,
   generateSentences,
   gradeTranslation,
+  lookupCuratedWord,
   practiceRequest,
   readGovernment,
   readPluralSenses,
@@ -840,5 +841,67 @@ describe("readPluralSenses", () => {
   it("returns null for missing or empty plural senses", () => {
     assert.equal(readPluralSenses(null), null);
     assert.equal(readPluralSenses({ singular: "x", forms: [] }), null);
+  });
+});
+
+describe("lookupCuratedWord", () => {
+  // Checks that the Sentences word lookup reads the principal parts, the genitive stem split and
+  // the grammar the API sends with the looked-up word, so the card can show "rex, rēgis" with rēg bold.
+  it("reads the principal parts and grammar of the looked-up word", async () => {
+    stubFetch((url) => {
+      assert.match(String(url), /\/api\/lookup\?q=king&mode=english/);
+      return Response.json({
+        ok: true,
+        query: "king",
+        stopword: false,
+        matches: [],
+        word: {
+          key: "rex1",
+          headword: "rex",
+          definitions: [{ rank: 1, text: "king" }],
+          principal: "rex, rēgis",
+          principalHighlight: { genitiveStem: "rēg", genitiveEnding: "is" },
+          partOfSpeech: "noun",
+          class: "noun",
+          gender: "M",
+          declension: 3,
+          conjugation: null,
+          properNameKind: null,
+        },
+      });
+    });
+    const result = await lookupCuratedWord("king", { mode: "english" });
+    assert.deepEqual(result.word, {
+      key: "rex1",
+      headword: "rex",
+      definitions: [{ rank: 1, text: "king" }],
+      principal: "rex, rēgis",
+      principalHighlight: { genitiveStem: "rēg", genitiveEnding: "is" },
+      partOfSpeech: "noun",
+      class: "noun",
+      gender: "M",
+      declension: 3,
+      conjugation: null,
+      properNameKind: null,
+    });
+  });
+
+  // Checks that an older API answer without the grammar fields still shows the glosses.
+  // The web app and the API deploy separately, so either may be ahead for a while.
+  it("defaults the grammar when the API does not send it", async () => {
+    stubFetch(() =>
+      Response.json({
+        ok: true,
+        query: "rain",
+        stopword: false,
+        matches: [],
+        word: { key: "imber", headword: "imber", definitions: [{ rank: 1, text: "rain" }] },
+      }),
+    );
+    const result = await lookupCuratedWord("rain");
+    assert.equal(result.word?.principal, null);
+    assert.equal(result.word?.principalHighlight, null);
+    assert.equal(result.word?.class, "other");
+    assert.deepEqual(result.word?.definitions, [{ rank: 1, text: "rain" }]);
   });
 });
