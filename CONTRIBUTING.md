@@ -19,6 +19,21 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked --release
 ```
 
+## Sentences and Translate tabs: bring your own key
+
+The Sentences and Translate tabs call the Claude API (`/api/generate`, `/api/grade`, and `/api/translate`). The project does not share its API key, so to run or test these tabs locally you need your own Anthropic API key:
+
+1. Create a key in the [Claude Console](https://platform.claude.com/settings/keys) and set a monthly spend limit there. You pay for the calls you make.
+2. Put it in the gitignored `apps/api/.env` file, which `npm run dev:api` loads (see [`README.md`](README.md#run-the-api-and-ui)):
+
+   ```
+   ANTHROPIC_API_KEY=sk-ant-...
+   ```
+
+3. Never commit the key or paste it into an issue or pull request.
+
+Without a key, those routes answer `503` ("Set ANTHROPIC_API_KEY to call the Claude API."). The other tabs work without one.
+
 ## House rules
 
 - Work on a branch and open a pull request against `main`.
