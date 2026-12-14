@@ -13,6 +13,7 @@ import {
   wordOfTheDay,
   type DailyNoun,
 } from "./dictionary/daily.ts";
+import { dictionaryDb } from "./dictionary/db.ts";
 import { foldLatin } from "./dictionary/latin.ts";
 
 function findNoun(lemma: string, definition?: string): DailyNoun | undefined {
@@ -129,6 +130,63 @@ describe("noun pool", () => {
       assert.equal(nominatives.has(lemma), false);
     }
     assert.ok(nounPool().length > 1000);
+  });
+
+  // Checks that nouns whose short gloss looks harmless but whose next gloss is sexual stay out,
+  // and that a numbered exclusion (testis2, testicle) keeps its ordinary homograph (testis1, witness).
+  // lumbus showed as "loin" on the card, and its entry page said "genitals".
+  it("skips nouns whose second gloss is sexual, by key where a homograph is ordinary", () => {
+    const keys = new Set(nounPool().map((noun) => noun.key));
+    for (const key of [
+      "lumbus",
+      "penis",
+      "vagina",
+      "testis2",
+      "inguen",
+      "pubes2",
+      "sexus",
+      "coitus2",
+      "compressio",
+      "compressus2",
+      "mistura",
+      "urina",
+      "hippomanes",
+      "leno2",
+      "perductor",
+      "conciliatrix",
+      "limax",
+      "probrum",
+      "obscenitas",
+    ]) {
+      assert.equal(isExcludedLemma(key), true, key);
+      assert.equal(keys.has(key), false, key);
+    }
+    assert.equal(isExcludedLemma("testis1"), false);
+    assert.ok(keys.has("testis1"));
+    for (const key of ["lupa", "navis", "natura", "toga", "natis", "stercus"]) assert.ok(keys.has(key), key);
+  });
+
+  // Checks every pooled noun's first two curated glosses against sexual and sex-trade terms, so a
+  // new curated definition cannot put one on the front page unnoticed. A hit is either added to the
+  // exclusion lists in daily.ts and daily.rs, or reviewed as ordinary and listed here.
+  it("has no pooled noun whose first two glosses are sexual", () => {
+    const reviewed = new Set([
+      "lupa", // she-wolf, of Romulus and Remus; "prostitute" comes second
+      "congressio", // meeting; intercourse, in the sense of dealings
+      "commercium", // trade; intercourse, in the sense of dealings
+      "ganea", // a dive; a cheap tavern, its prostitutes mentioned in passing
+      "quaestus", // gain; a trade, with "prostitution as a trade" as one example
+    ]);
+    const sexual =
+      /\b(genital\w*|private parts|copulat\w*|carnal|intercourse|sexual\w*|prostitut\w*|pimps?|procuress|bawd\w*|harlots?|brothels?|lewd\w*|obscen\w*|testicles?|penis|vagina|semen|pubic)\b/i;
+    const glosses = dictionaryDb.prepare(
+      "SELECT definition FROM curated_definitions WHERE entry_key = ? AND rank <= 2 ORDER BY rank",
+    );
+    const flagged = nounPool()
+      .filter((noun) => !reviewed.has(noun.key))
+      .filter((noun) => (glosses.all(noun.key) as { definition: string }[]).some((row) => sexual.test(row.definition)))
+      .map((noun) => noun.key);
+    assert.deepEqual(flagged, []);
   });
 
   // Checks that proper names with a curated gloss (Troia, Apollo, Carthago) stay out of the pool.
