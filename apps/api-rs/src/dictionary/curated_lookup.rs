@@ -11,7 +11,7 @@ use super::paradigm::WordClass;
 use super::proper_name::ProperNameKind;
 use super::search::{SearchFormsOptions, search_forms};
 use super::suggest::{SearchMode, WordSuggestion};
-use super::word::{CustomDefinition, load_word_table};
+use super::word::{CustomDefinition, load_word_summary};
 use crate::js;
 
 pub const LOOKUP_MATCH_LIMIT: usize = 10;
@@ -42,7 +42,7 @@ const NO_GRAMMAR: WordGrammar = WordGrammar {
 };
 
 fn word_grammar(key: &str, letterform: Letterform) -> WordGrammar {
-    let Some(summary) = load_word_table(key, letterform).map(|t| t.word) else {
+    let Some(summary) = load_word_summary(key, letterform) else {
         return NO_GRAMMAR;
     };
     WordGrammar {
