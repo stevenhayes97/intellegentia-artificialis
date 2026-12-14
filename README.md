@@ -10,12 +10,12 @@ The HTTP API and one-page UI are separate apps: [`apps/api`](apps/api) (Express)
 
 [`.railway/railway.ts`](.railway/railway.ts) describes two services in one project:
 
-| Service | Root directory | Start | Health |
-| --- | --- | --- | --- |
-| `api` | `apps/api` | `npm start` | `GET /health` |
-| `web` | `apps/web` | `npm start` | `GET /health` |
+| Service | Install | Start | Health | Redeploys on |
+| --- | --- | --- | --- | --- |
+| `api` | `npm ci -w api` | `npm start -w api` | `GET /health` | `apps/api/**`, root `package.json`, `package-lock.json` |
+| `web` | `npm ci -w web`, then `npm run build -w web` | `npm start -w web` | `GET /health` | `apps/web/**`, root `package.json`, `package-lock.json` |
 
-Railway only deploys the files inside a service’s root directory. The API carries its own tutor contract in `apps/api/tutor` (the system prompt and response schemas it sends to Claude). The UI does not import the API package.
+Both services build from the repository root, so production installs the exact versions in the root `package-lock.json` (set through `RAILPACK_NODE_NPM_INSTALL`; Railpack would otherwise run `npm install`). Each installs only its own workspace's packages. A service redeploys only when its watch paths change, so keep runtime code inside its own app: the API carries its own tutor contract in `apps/api/tutor` (the system prompt and response schemas it sends to Claude), and the UI does not import the API package.
 
 Set these after each service has a public domain. A bare hostname is fine; the apps add `https://`.
 
