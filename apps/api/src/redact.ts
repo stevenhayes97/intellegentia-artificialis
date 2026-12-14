@@ -51,9 +51,22 @@ export function secretValues(env: NodeJS.ProcessEnv = process.env): string[] {
   return [...values].sort((a, b) => b.length - a.length);
 }
 
+let cachedKey: string | undefined;
+let cachedValues: string[] = [];
+
+/** `secretValues`, recomputed only when one of the secret variables changes (it runs on every write). */
+function cachedSecretValues(env: NodeJS.ProcessEnv): string[] {
+  const key = SECRET_ENV_NAMES.map((name) => env[name] ?? "").join("\0");
+  if (key !== cachedKey) {
+    cachedValues = secretValues(env);
+    cachedKey = key;
+  }
+  return cachedValues;
+}
+
 export function redactSecrets(text: string, env: NodeJS.ProcessEnv = process.env): string {
   let out = text;
-  for (const value of secretValues(env)) {
+  for (const value of cachedSecretValues(env)) {
     if (out.includes(value)) out = out.replaceAll(value, REDACTED);
   }
   for (const [pattern, replacement] of SECRET_PATTERNS) {
