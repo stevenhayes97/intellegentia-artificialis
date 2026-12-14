@@ -1,3 +1,4 @@
+import "./log-redaction.ts";
 import { app } from "./app.ts";
 import { warmFormIndex } from "./dictionary/form-index.ts";
 import { warmFlashcards } from "./flashcards.ts";

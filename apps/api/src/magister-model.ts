@@ -193,7 +193,9 @@ export async function callMagisterModel(workflow: MagisterWorkflow, userMessage:
     if (err instanceof Anthropic.AuthenticationError) fail("Claude API key was rejected.", 503);
     if (err instanceof Anthropic.APIError) {
       const retryable = err.status === undefined || err.status >= 500;
-      fail(`Claude API error: ${err.message}`, retryable ? 503 : 502);
+      // The upstream text stays in the server log; the student gets a fixed message.
+      tutorTrace("magister.api_error", { workflow, status: err.status ?? null, error: err.message });
+      fail("The tutor is unavailable right now. Try again in a moment.", retryable ? 503 : 502);
     }
     throw err;
   }
