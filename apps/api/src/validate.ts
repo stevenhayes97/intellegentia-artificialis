@@ -6,6 +6,7 @@ export const DIFFICULTIES = new Set<Difficulty>([
   "beginner",
   "elementary",
   "intermediate",
+  "upper-intermediate",
   "advanced",
 ]);
 

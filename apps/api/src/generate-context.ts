@@ -69,26 +69,35 @@ export const GENERATE_BEGINNER_PASSAGE_CONTEXT =
 export const GENERATE_ELEMENTARY_PASSAGE_CONTEXT =
   "Elementary passage: choose the cast once and do not change subjects from sentence to sentence. Keep one or two characters and one setting for the whole passage, like a reading a few chapters into a first-year textbook. Do not open with a bare introduction such as 'Marcus est puer'; the first sentence already shows the cast doing something. Let the story move through time: what used to happen or was happening (imperfect), what happens now (present), and what happened once and is done (perfect). No future tense. Each sentence adds an action or fact that follows from the one before, linked with words such as tum, deinde, postea, cotidie, heri, subito, sed, et, or -que. Example: Marcus et Iulia in villa avi habitabant. Cotidie in hortum ambulabant et flores carpebant. Heri cum patre ad urbem venerunt.";
 
-/** Intermediate and advanced passages: clauses, not sentence-initial connectives, carry the story. */
+/** Intermediate and higher passages: clauses, not sentence-initial connectives, carry the story. */
 export const GENERATE_UPPER_PASSAGE_CONTEXT =
-  "Intermediate and advanced passage: one short narrative with the same characters and setting throughout, where subordinate clauses and participles carry the links between events (when, after, because, so that, what someone saw or heard) instead of a string of simple sentences joined by tum or deinde.";
+  "Intermediate and higher passage: one short narrative with the same characters and setting throughout, where the level's subordinate clauses (and participles, from upper intermediate on) carry some of the links between events (when, after, because, so that, what someone saw or heard) instead of a string of simple sentences joined by tum or deinde.";
 
 /**
- * What each level must contain. The rules only described intermediate and advanced in one vague
- * line each, so the model wrote beginner-style sentences at every level. Each spec gives a length,
- * the constructions to use, and what separates it from the level below. Sent per request, after
- * the cached system prompt.
+ * What each level must contain. Each level builds on the one below: a spec names only the
+ * grammar the level adds, and everything from earlier levels stays in use. Five levels keep
+ * each step to a small chunk of new grammar. Sent per request, after the cached system prompt.
  */
 export const GENERATE_LEVEL_CONTEXT: Record<Difficulty, string> = {
   beginner:
     "Difficulty beginner: one short clause per sentence, about 3 to 6 Latin words (up to about 8 with a relative clause). Present indicative only, in any person and number; nominative, accusative, and ablative after in or cum; est or sunt with a noun or adjective; simple agreeing adjectives. The one subordinate clause allowed is a short relative clause in the present with qui, quae, quod (nominative) or quem, quam, quod (accusative), or their plurals, right after the noun it describes. No other tenses, no other subordinate clauses, no infinitive or participle constructions. Example: Puella quae in horto sedet rosam carpit.",
   elementary:
-    "Difficulty elementary: about 5 to 9 Latin words per sentence, main clauses only (two main clauses joined by et, sed, or -que are fine). Present, imperfect, and perfect indicative (the imperfect for what was going on or used to happen, the perfect for a single completed action), no future; the prepositions in, ad, cum, ab, ex, and de; genitive of possession; dative indirect object. What sets it above beginner: every sentence has at least one of an imperfect or perfect verb, a genitive or dative, a preposition other than in or cum, or two joined clauses, and a passage uses at least one tense besides the present. Relative clauses with qui, quae, quod are allowed in any case (cuius, cui, quo, qua, and the plurals) and in the level's tenses. No other subordinate clauses (quod meaning because, cum, ubi, postquam), no infinitive constructions, no participle phrases. Example: Mercator pueris fabulam de navibus narrabat. Pueri quibus mercator fabulam narrabat ridebant.",
+    "Difficulty elementary: about 4 to 8 Latin words per sentence. Everything from beginner, plus these new points: the imperfect and perfect indicative (the imperfect for what was going on or used to happen, the perfect for a single completed action); the genitive of possession; the prepositions ad, ab, ex, and de; two main clauses joined by et, sed, or -que. Relative clauses with qui, quae, quod are allowed as at beginner (nominative or accusative), now in the level's tenses. Not yet: no future, no dative, no other subordinate clauses (quod meaning because, cum, ubi, postquam), no infinitive constructions, no participle phrases. Example: Filia mercatoris ex oppido ad portum ambulabat.",
   intermediate:
-    "Difficulty intermediate: about 8 to 14 Latin words per sentence, second-year textbook level. Every sentence has at least one subordinate or infinitive construction: a relative clause (qui, quae, quod), a temporal or causal clause with ubi, postquam, quod, or quia, cum with the subjunctive, indirect statement (accusative and infinitive), a purpose clause with ut or ne, an ablative absolute, or a participle phrase. Use the future and pluperfect as well as the present, imperfect, and perfect, and the passive voice where it fits. What sets it above elementary: no sentence is a bare main clause, and a passage uses at least two different constructions. When the student sees English, write English whose Latin rendering needs these constructions. Name each construction in hints. Example: Postquam mercator ad portum venit, nautas qui naves parabant salutavit.",
+    "Difficulty intermediate: about 6 to 12 Latin words per sentence. Everything from elementary, plus these new points: the future and pluperfect indicative; the dative of the indirect object; relative clauses in any case (cuius, cui, quo, qua, and the plurals); temporal and causal clauses in the indicative with ubi, postquam, quod (because), or quia; the complementary infinitive (possum, volo, debeo with an infinitive). Not yet: no passive, no participles or ablative absolute, no indirect statement, no subjunctive. When the student sees English, write English whose Latin rendering needs the new points it uses, and name each construction in hints. Example: Postquam mercator ad portum venit, nautas qui naves parabant salutavit.",
+  "upper-intermediate":
+    "Difficulty upper intermediate: about 8 to 14 Latin words per sentence. Everything from intermediate, plus these new points: the passive voice; the future perfect; participles (present active, perfect passive) and participle phrases; the ablative absolute; indirect statement (accusative and infinitive); and the first subjunctive clauses: cum with the subjunctive, and purpose clauses with ut or ne. Not yet: no result clauses, indirect questions, subjunctive conditionals, gerunds or gerundives, and no periodic style. When the student sees English, write English whose Latin rendering needs the new points it uses, and name each construction in hints. Example: Nave parata, mercator nautis dixit tempestatem venire.",
   advanced:
-    "Difficulty advanced: about 12 to 25 Latin words per sentence in the periodic style of Caesar, Cicero, or Livy: subordinate clauses and participle phrases come before the main verb, which usually ends the sentence. Every sentence combines at least two of cum with the subjunctive, ablative absolute, indirect statement or indirect question, purpose or result clause, gerund or gerundive (including the gerundive of obligation), participle phrases, conditional sentences (including contrary to fact), and relative clauses of characteristic, with correct sequence of tenses. Wider classical vocabulary and idiom are welcome, still only dictionary forms. What sets it above intermediate: two or more constructions in every sentence and the subjunctive in most of them. When the student sees English, write English whose Latin rendering needs these constructions. Name each construction in hints. Example: Cum dux audivisset hostes castra movisse, ponte celeriter facto milites trans flumen duxit ut oppidum occuparent.",
+    "Difficulty advanced: about 12 to 25 Latin words per sentence. Everything from upper intermediate, plus these new points: the periodic style of Caesar, Cicero, or Livy (subordinate clauses and participle phrases come before the main verb, which usually ends the sentence); result clauses; indirect questions; conditional sentences (including contrary to fact); gerunds and gerundives (including the gerundive of obligation); relative clauses of characteristic; correct sequence of tenses. A sentence that carries the new points combines two or more constructions. Wider classical vocabulary and idiom are welcome, still only dictionary forms. When the student sees English, write English whose Latin rendering needs these constructions, and name each construction in hints. Example: Cum dux audivisset hostes castra movisse, ponte celeriter facto milites trans flumen duxit ut oppidum occuparent.",
 };
+
+/**
+ * Every level above beginner once had to show its new grammar in every sentence, so each
+ * passage read as a drill of one pattern and a step up meant no familiar sentences at all.
+ * Now about half the sentences carry the new points and the rest are review.
+ */
+export const GENERATE_NEW_AND_REVIEW_CONTEXT =
+  "New grammar and review: in a passage, about half the sentences use one of this level's new points (two at most in one sentence), spread through the passage and not in every sentence. The other sentences use only grammar from earlier levels, still at this level's length and with its vocabulary. Vary which new point appears so no sentence pattern repeats. A single sentence (count 1) uses one of the level's new points.";
 
 /** English→Latin: mark invariant singular/plural nouns when number is not obvious from the English surface form. */
 export const GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT =
@@ -203,6 +212,9 @@ export function buildGenerateContext(input: GenerateInput, options?: GenerateCon
     parts.push(GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT);
   }
   parts.push(GENERATE_LEVEL_CONTEXT[input.difficulty] ?? GENERATE_LEVEL_CONTEXT.beginner);
+  if (input.difficulty !== "beginner") {
+    parts.push(GENERATE_NEW_AND_REVIEW_CONTEXT);
+  }
   const count = input.count ?? 3;
   if (input.difficulty === "beginner" || input.difficulty === "elementary") {
     parts.push(GENERATE_SUBJECT_VARIETY_CONTEXT);

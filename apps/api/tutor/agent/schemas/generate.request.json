@@ -26,7 +26,7 @@
     },
     "difficulty": {
       "type": "string",
-      "enum": ["beginner", "elementary", "intermediate", "advanced"],
+      "enum": ["beginner", "elementary", "intermediate", "upper-intermediate", "advanced"],
       "default": "beginner"
     },
     "partsOfSpeech": {

@@ -24,6 +24,7 @@
     { value: "beginner", label: "Beginner" },
     { value: "elementary", label: "Elementary" },
     { value: "intermediate", label: "Intermediate" },
+    { value: "upper-intermediate", label: "Upper intermediate" },
     { value: "advanced", label: "Advanced" },
   ];
 

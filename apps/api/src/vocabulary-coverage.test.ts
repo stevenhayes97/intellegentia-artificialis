@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import type { Difficulty } from "./magister.ts";
 import { ladderCoverage, ladderCoverageLog } from "./vocabulary-coverage.ts";
 
 const ARMY =
@@ -9,14 +10,15 @@ describe("ladderCoverage", () => {
   // Checks that the example passages in the tutor rules report no words above their level, off the ladder, or unresolved.
   // If the rules' own examples broke the ladder, the model would learn to break it too, and the check itself would be wrong.
   it("finds nothing to report in the rules' own examples at their level", () => {
-    const examples: Array<[string, "beginner" | "elementary" | "intermediate" | "advanced"]> = [
+    const examples: Array<[string, Difficulty]> = [
       ["Marcus in villa habitat. Marcus canem habet. Canis est magnus.", "beginner"],
-      ["Mercator pueris fabulam de navibus narrabat.", "elementary"],
+      ["Filia mercatoris ex oppido ad portum ambulabat.", "elementary"],
       [
         "Marcus et Iulia in villa avi habitabant. Cotidie in hortum ambulabant et flores carpebant. Heri cum patre ad urbem venerunt.",
         "elementary",
       ],
       ["Postquam mercator ad portum venit, nautas qui naves parabant salutavit.", "intermediate"],
+      ["Nave parata, mercator nautis dixit tempestatem venire.", "upper-intermediate"],
       [ARMY, "advanced"],
     ];
     for (const [text, level] of examples) {

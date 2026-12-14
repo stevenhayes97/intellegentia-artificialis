@@ -12,12 +12,13 @@ import {
 } from "./vocabulary-ladder.ts";
 
 describe("vocabulary ladder", () => {
-  // Checks that every level has exactly six units, that units are ordered by level, and that unit numbers run 1, 2, 3 without gaps.
-  // The ladder is built on six units per level, and level ceilings and log labels depend on that numbering.
-  it("has six units per level, in level order", () => {
-    for (const level of LADDER_LEVELS) {
-      assert.equal(unitsForLevel(level).length, 6, level);
-    }
+  // Checks that every level has its units (six, but three each for intermediate and upper intermediate, which split the old intermediate's six), that units are ordered by level, and that unit numbers run 1, 2, 3 without gaps.
+  // Level ceilings and log labels depend on that numbering, and a level with no units would fall back to random words from the whole ladder.
+  it("gives every level its units, in level order", () => {
+    assert.deepEqual(
+      LADDER_LEVELS.map((level) => unitsForLevel(level).length),
+      [6, 6, 3, 3, 6],
+    );
     const order = VOCABULARY_UNITS.map((unit) => LADDER_LEVELS.indexOf(unit.level));
     assert.deepEqual(order, [...order].sort((a, b) => a - b));
     assert.deepEqual(
@@ -26,10 +27,10 @@ describe("vocabulary ladder", () => {
     );
   });
 
-  // Checks that each level's vocabulary ceiling is its last unit (6, 12, 18, 24).
+  // Checks that each level's vocabulary ceiling is its last unit (6, 12, 15, 18, 24).
   // A request may use words up to its ceiling, so a wrong ceiling would let words in too early or block words the student has learned.
   it("makes each level's ceiling the last unit of that level", () => {
-    assert.deepEqual(LADDER_LEVELS.map(lastUnitNumber), [6, 12, 18, 24]);
+    assert.deepEqual(LADDER_LEVELS.map(lastUnitNumber), [6, 12, 15, 18, 24]);
   });
 
   // Checks that no word appears in more than one unit and that the ladder has at least 600 words.

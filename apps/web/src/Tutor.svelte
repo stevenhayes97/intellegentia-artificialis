@@ -11,6 +11,7 @@
     TutorRequestCancelled,
     type CuratedLookup,
     type WordMatch,
+    DIFFICULTY_LABEL,
     type Difficulty,
     type Direction,
     type GradeResult,
@@ -55,11 +56,13 @@
   const DIFFICULTY_HINT: Record<Difficulty, string> = {
     beginner: "Short clauses in the present tense with basic cases, and first relative clauses with qui. Core words for family, home, the farm, school, the market, and the weather.",
     elementary:
-      "Longer main clauses in the present, imperfect, and perfect, with relative clauses but no other subordinate clauses yet. Adds words for travel, the sea, the body, feasts, the gods, and wild animals.",
+      "Builds on beginner: the imperfect and perfect, the genitive, more prepositions, and two clauses joined by et or sed. Adds words for travel, the sea, the body, feasts, the gods, and wild animals.",
     intermediate:
-      "Subordinate clauses, the future and pluperfect, more cases, and textbook constructions. Adds words for the army, city trades, the games, government, the estate, and myth.",
+      "Builds on elementary: the future and pluperfect, the dative, and first subordinate clauses (when, after, because). Adds words for the army, city trades, and the games.",
+    "upper-intermediate":
+      "Builds on intermediate: the passive, participles, the ablative absolute, indirect statement, and the first subjunctive clauses. Adds words for government, the estate, and myth.",
     advanced:
-      "Long periodic sentences and richer idiom. Adds words for empire, philosophy, duty, trade, nature, and poetry.",
+      "Builds on upper intermediate: long periodic sentences, the rest of the subjunctive, gerundives, and richer idiom. Adds words for empire, philosophy, duty, trade, nature, and poetry.",
   };
 
   const GRADING_LABEL: Record<Grading, string> = {
@@ -166,10 +169,6 @@
       ? "You translate this sentence into Latin."
       : "You translate this sentence into English.",
   );
-
-  function titleCase(value: string): string {
-    return value.charAt(0).toUpperCase() + value.slice(1);
-  }
 
   function tone(verdict: Verdict): string {
     if (verdict === "correct" || verdict === "mostly_correct") return "correct";
@@ -469,6 +468,10 @@
           Intermediate
         </label>
         <label>
+          <input type="radio" name="sentence-difficulty" value="upper-intermediate" bind:group={difficulty} />
+          Upper intermediate
+        </label>
+        <label>
           <input type="radio" name="sentence-difficulty" value="advanced" bind:group={difficulty} />
           Advanced
         </label>
@@ -613,7 +616,7 @@
   {#if generatingSentence}
     <article class="sentence sentence-loading" bind:this={practiceEl} aria-busy="true" aria-live="polite">
       <p class="kicker">
-        {DIRECTION_LABEL[pendingDirection]} · {titleCase(difficulty)} · {GRADING_LABEL[grading]}
+        {DIRECTION_LABEL[pendingDirection]} · {DIFFICULTY_LABEL[difficulty]} · {GRADING_LABEL[grading]}
       </p>
       <div class="sentence-loading-body">
         <div class="sentence-progress" role="progressbar" aria-label="Generating sentence"></div>
@@ -627,7 +630,7 @@
     {#if item}
     <article class="sentence" bind:this={practiceEl} aria-busy={gradingInProgress}>
       <p class="kicker">
-        {DIRECTION_LABEL[batch.direction]} · {titleCase(batch.difficulty)} · {GRADING_LABEL[grading]}
+        {DIRECTION_LABEL[batch.direction]} · {DIFFICULTY_LABEL[batch.difficulty]} · {GRADING_LABEL[grading]}
       </p>
       {#if item.sentence.theme}
         <p class="theme">{item.sentence.theme}</p>

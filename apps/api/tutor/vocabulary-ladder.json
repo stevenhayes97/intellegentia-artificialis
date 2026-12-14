@@ -1,5 +1,5 @@
 {
-  "about": "Graded vocabulary for generated sentences, in the spirit of Lingua Latina per se Illustrata: each unit centers on one topic, introduces a small set of common words for it, and every later unit reuses the words before it. Six units per difficulty level. A request at a level may use every unit up to the end of that level. Settings and leads are the random scenes for requests without a theme. `npm run tutor:sync` writes the word lists into the cached system prompt; edit this file, then run it.",
+  "about": "Graded vocabulary for generated sentences, in the spirit of Lingua Latina per se Illustrata: each unit centers on one topic, introduces a small set of common words for it, and every later unit reuses the words before it. Six units per difficulty level, except intermediate and upper intermediate, which split the second-year units three and three. A request at a level may use every unit up to the end of that level. Settings and leads are the random scenes for requests without a theme. `npm run tutor:sync` writes the word lists into the cached system prompt; edit this file, then run it.",
   "units": [
     {
       "level": "beginner",
@@ -122,7 +122,7 @@
       "leads": ["a gladiator (gladiator)", "a charioteer (auriga)", "an actor (histrio)", "the crowd (turba)", "a spectator (spectator)"]
     },
     {
-      "level": "intermediate",
+      "level": "upper-intermediate",
       "title": "Res publica",
       "topic": "government, law courts, and kings",
       "words": ["senatus", "senator", "consul", "populus", "lex", "ius", "iudex", "advocatus", "reus", "curia", "comitia", "candidatus", "suffragium", "libertas", "carcer", "rex", "regina", "regnum", "aula", "eligo", "iudico", "accuso", "damno", "absolvo", "persuadeo", "iustus", "iniustus", "publicus", "privatus", "nobilis"],
@@ -130,7 +130,7 @@
       "leads": ["a queen (regina)", "a king (rex)", "a senator (senator)", "a judge (iudex)", "a consul (consul)", "a lawyer (advocatus)", "the people (populus)"]
     },
     {
-      "level": "intermediate",
+      "level": "upper-intermediate",
       "title": "Res rustica",
       "topic": "running a country estate: crops, harvest, and the year's work",
       "words": ["fundus", "vilicus", "colonus", "messor", "bos", "aratrum", "frumentum", "seges", "messis", "vinea", "olea", "oleum", "horreum", "mola", "sero", "meto", "colligo", "premo", "cresco", "maturus", "fertilis"],
@@ -138,7 +138,7 @@
       "leads": ["a farm manager (vilicus)", "a tenant farmer (colonus)", "a reaper (messor)", "an ox (bos)"]
     },
     {
-      "level": "intermediate",
+      "level": "upper-intermediate",
       "title": "Fabulae antiquae",
       "topic": "myths and legends: heroes, monsters, and fate",
       "words": ["Troia", "Graecus", "Ulixes", "Hercules", "Cyclops", "labyrinthus", "Minotaurus", "gigas", "monstrum", "heros", "umbra", "inferi", "Apollo", "vates", "saga", "oraculum", "fatum", "fortuna", "dolus", "ira", "mors", "vita", "sors", "effugio", "decipio", "necesse"],
