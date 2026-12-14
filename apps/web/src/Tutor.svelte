@@ -59,10 +59,10 @@
       "Builds on beginner: the imperfect and perfect, the genitive, more prepositions, and two clauses joined by et or sed. Adds words for travel, the sea, the body, feasts, the gods, and wild animals.",
     intermediate:
       "Builds on elementary: the future and pluperfect, the dative, and first subordinate clauses (when, after, because). Adds words for the army, city trades, and the games.",
-    "upper-intermediate":
-      "Builds on intermediate: the passive, participles, the ablative absolute, indirect statement, and the first subjunctive clauses. Adds words for government, the estate, and myth.",
     advanced:
-      "Builds on upper intermediate: long periodic sentences, the rest of the subjunctive, gerundives, and richer idiom. Adds words for empire, philosophy, duty, trade, nature, and poetry.",
+      "Builds on intermediate: the passive, participles, the ablative absolute, indirect statement, and the first subjunctive clauses. Adds words for government, the estate, and myth.",
+    expert:
+      "Builds on advanced: long periodic sentences, the rest of the subjunctive, gerundives, and richer idiom. Adds words for empire, philosophy, duty, trade, nature, and poetry.",
   };
 
   const GRADING_LABEL: Record<Grading, string> = {
@@ -468,12 +468,12 @@
           Intermediate
         </label>
         <label>
-          <input type="radio" name="sentence-difficulty" value="upper-intermediate" bind:group={difficulty} />
-          Upper intermediate
-        </label>
-        <label>
           <input type="radio" name="sentence-difficulty" value="advanced" bind:group={difficulty} />
           Advanced
+        </label>
+        <label>
+          <input type="radio" name="sentence-difficulty" value="expert" bind:group={difficulty} />
+          Expert
         </label>
       </div>
       <p class="hint" id="difficulty-hint">{DIFFICULTY_HINT[difficulty]}</p>

@@ -24,15 +24,15 @@ export type VocabularyUnit = {
   leads: readonly string[];
 };
 
-export const LADDER_LEVELS: readonly Difficulty[] = ["beginner", "elementary", "intermediate", "upper-intermediate", "advanced"];
+export const LADDER_LEVELS: readonly Difficulty[] = ["beginner", "elementary", "intermediate", "advanced", "expert"];
 
 /** How each level is named in prompts and logs. */
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   beginner: "Beginner",
   elementary: "Elementary",
   intermediate: "Intermediate",
-  "upper-intermediate": "Upper intermediate",
   advanced: "Advanced",
+  expert: "Expert",
 };
 
 const ladderPath = join(dirname(fileURLToPath(import.meta.url)), "../tutor/vocabulary-ladder.json");
@@ -74,9 +74,9 @@ export const OFF_LADDER_RULE: Record<Difficulty, string> = {
     "At most one word from outside those units in the whole passage, only when the scene cannot do without it, and gloss it in hints (word = meaning).",
   intermediate:
     "At most one word from outside those units per sentence, only when the scene needs it, and gloss it in hints (word = meaning).",
-  "upper-intermediate":
-    "At most two words from outside those units per sentence, only when the scene needs them, and gloss them in hints (word = meaning).",
   advanced:
+    "At most two words from outside those units per sentence, only when the scene needs them, and gloss them in hints (word = meaning).",
+  expert:
     "Those units are the core; wider classical vocabulary is welcome where the style calls for it. Gloss any uncommon word in hints (word = meaning).",
 };
 

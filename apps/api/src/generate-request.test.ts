@@ -44,7 +44,7 @@ describe("parseGenerateBody", () => {
   it("keeps a full generate request", () => {
     const parsed = parseGenerateBody({
       direction: "la-en",
-      difficulty: "advanced",
+      difficulty: "expert",
       count: 3,
       theme: " daily life in the forum ",
       partsOfSpeech: ["noun", "verb"],
@@ -242,7 +242,7 @@ describe("generate prompt", () => {
           { sourceText: "The sailor sails.", referenceTranslation: "Nauta navigat." },
         ],
       },
-      { direction: "la-en", difficulty: "advanced", count: 2 },
+      { direction: "la-en", difficulty: "expert", count: 2 },
     );
     assert.equal(sentences.length, 1);
     assert.equal(sentences[0]?.sourceText, "Nauta navigat.");

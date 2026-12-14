@@ -37,7 +37,7 @@ export const FLASHCARD_FORMATS: readonly { value: FlashcardFormat; label: string
   { value: "english-first", label: "English first" },
 ];
 
-export type FlashcardLevel = "beginner" | "elementary" | "intermediate" | "upper-intermediate" | "advanced";
+export type FlashcardLevel = "beginner" | "elementary" | "intermediate" | "advanced" | "expert";
 
 export type FlashcardTheme = {
   unit: number;
@@ -149,7 +149,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 const PART_VALUES = new Set<string>(FLASHCARD_PARTS.map((part) => part.value));
 const GENDERS = new Set(["masculine", "feminine", "neuter", "common"]);
-const LEVELS = new Set(["beginner", "elementary", "intermediate", "upper-intermediate", "advanced"]);
+const LEVELS = new Set(["beginner", "elementary", "intermediate", "advanced", "expert"]);
 
 function readNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;

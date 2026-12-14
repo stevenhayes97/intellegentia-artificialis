@@ -6,8 +6,8 @@ export const DIFFICULTIES = new Set<Difficulty>([
   "beginner",
   "elementary",
   "intermediate",
-  "upper-intermediate",
   "advanced",
+  "expert",
 ]);
 
 export function parseDifficulty(raw: unknown, fallback: Difficulty = "beginner"): Difficulty {

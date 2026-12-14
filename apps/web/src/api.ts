@@ -14,14 +14,14 @@ import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 import { partsOfSpeechParam } from "./search-language.ts";
 
 export type Direction = "en-la" | "la-en";
-export type Difficulty = "beginner" | "elementary" | "intermediate" | "upper-intermediate" | "advanced";
+export type Difficulty = "beginner" | "elementary" | "intermediate" | "advanced" | "expert";
 
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   beginner: "Beginner",
   elementary: "Elementary",
   intermediate: "Intermediate",
-  "upper-intermediate": "Upper intermediate",
   advanced: "Advanced",
+  expert: "Expert",
 };
 export type Grading = "literal" | "loose";
 export type Verdict = "correct" | "mostly_correct" | "partial" | "incorrect" | "needs_attempt";
@@ -130,7 +130,7 @@ export function resumeTutorJobPolling(): void {
   resumeTutorJobPoll?.();
 }
 
-const DIFFICULTIES = new Set<Difficulty>(["beginner", "elementary", "intermediate", "upper-intermediate", "advanced"]);
+const DIFFICULTIES = new Set<Difficulty>(["beginner", "elementary", "intermediate", "advanced", "expert"]);
 const GRADINGS = new Set<Grading>(["literal", "loose"]);
 const DECLENSION_NAMES = new Set<Declension>(["I", "II", "III", "IV", "V"]);
 
@@ -535,7 +535,7 @@ export function generateBody(request: SentenceRequest): Record<string, unknown> 
     throw new ApiError("direction must be en-la or la-en.");
   }
   if (!DIFFICULTIES.has(request.difficulty)) {
-    throw new ApiError("difficulty must be beginner, elementary, intermediate, upper-intermediate, or advanced.");
+    throw new ApiError("difficulty must be beginner, elementary, intermediate, advanced, or expert.");
   }
 
   const body: Record<string, unknown> = {

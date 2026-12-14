@@ -18,8 +18,8 @@ describe("ladderCoverage", () => {
         "elementary",
       ],
       ["Postquam mercator ad portum venit, nautas qui naves parabant salutavit.", "intermediate"],
-      ["Nave parata, mercator nautis dixit tempestatem venire.", "upper-intermediate"],
-      [ARMY, "advanced"],
+      ["Nave parata, mercator nautis dixit tempestatem venire.", "advanced"],
+      [ARMY, "expert"],
     ];
     for (const [text, level] of examples) {
       const coverage = ladderCoverage(text, level);
@@ -29,7 +29,7 @@ describe("ladderCoverage", () => {
     }
   });
 
-  // Checks that an advanced passage checked at beginner level reports later-level words with their lemma and the unit that introduces them.
+  // Checks that an expert passage checked at beginner level reports later-level words with their lemma and the unit that introduces them.
   // These reports show which words a passage used too early, so the lemma and unit must be right.
   it("reports words from a later level with the unit that introduces them", () => {
     const coverage = ladderCoverage(ARMY, "beginner");
@@ -45,7 +45,7 @@ describe("ladderCoverage", () => {
   // Checks that a word not on any unit of the ladder (triclinio) is reported as off the ladder with its lemma.
   // Words outside the ladder are the other kind of drift we want to measure.
   it("reports words that are on no unit of the ladder", () => {
-    const coverage = ladderCoverage("Senex in triclinio cenat.", "advanced");
+    const coverage = ladderCoverage("Senex in triclinio cenat.", "expert");
     assert.deepEqual(coverage.offLadder, [{ word: "triclinio", lemmas: ["triclinium"] }]);
   });
 

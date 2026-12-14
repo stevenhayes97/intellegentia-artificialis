@@ -133,8 +133,8 @@ export function readGradeReportBody(body: unknown): GradeReportInput {
     raw.difficulty === "beginner" ||
     raw.difficulty === "elementary" ||
     raw.difficulty === "intermediate" ||
-    raw.difficulty === "upper-intermediate" ||
-    raw.difficulty === "advanced"
+    raw.difficulty === "advanced" ||
+    raw.difficulty === "expert"
       ? raw.difficulty
       : undefined;
   const sentenceId =

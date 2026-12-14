@@ -12,7 +12,7 @@ import {
 } from "./vocabulary-ladder.ts";
 
 describe("vocabulary ladder", () => {
-  // Checks that every level has its units (six, but three each for intermediate and upper intermediate, which split the old intermediate's six), that units are ordered by level, and that unit numbers run 1, 2, 3 without gaps.
+  // Checks that every level has its units (six, but three each for intermediate and advanced, which split the old intermediate's six), that units are ordered by level, and that unit numbers run 1, 2, 3 without gaps.
   // Level ceilings and log labels depend on that numbering, and a level with no units would fall back to random words from the whole ladder.
   it("gives every level its units, in level order", () => {
     assert.deepEqual(
