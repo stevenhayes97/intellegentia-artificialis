@@ -19,8 +19,9 @@ name: pr-claims
 #
 # Who can trigger it: only branches in this repository (fork PRs never get here, and
 # GitHub withholds secrets from them anyway), and the action itself requires the actor
-# to have write access. So any collaborator with write access can trigger a run; add a
-# login check to `judge`'s `if` to narrow that further.
+# to have write access. The owner's own PRs are skipped, except agent branches: Claude
+# Code sessions (`claude/*`) and Sweeney (`sweeney/*`) open PRs as the owner's account,
+# so the branch prefix is what tells them apart. Collaborators' PRs always run.
 
 on:
   pull_request:
@@ -33,6 +34,9 @@ jobs:
     # `edited` also fires on a base-branch change; re-check only when the title or body changed.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.pull_request.user.login != github.repository_owner ||
+        startsWith(github.event.pull_request.head.ref, 'claude/') ||
+        startsWith(github.event.pull_request.head.ref, 'sweeney/')) &&
       !github.event.pull_request.draft &&
       github.event.pull_request.user.login != 'dependabot[bot]' &&
       !contains(github.event.pull_request.labels.*.name, 'skip-claims-check') &&
