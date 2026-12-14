@@ -13,7 +13,7 @@ describe("ladderCoverage", () => {
       ["Marcus in villa habitat. Marcus canem habet. Canis est magnus.", "beginner"],
       ["Mercator pueris fabulam de navibus narrabat.", "elementary"],
       [
-        "Marcus et Iulia in villa avi habitabant. Cotidie in hortum ambulabant et flores carpebant. Cras cum patre ad urbem ibunt.",
+        "Marcus et Iulia in villa avi habitabant. Cotidie in hortum ambulabant et flores carpebant. Heri cum patre ad urbem venerunt.",
         "elementary",
       ],
       ["Postquam mercator ad portum venit, nautas qui naves parabant salutavit.", "intermediate"],

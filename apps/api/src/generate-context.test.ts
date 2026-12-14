@@ -187,6 +187,16 @@ describe("buildGenerateContext", () => {
     }
   });
 
+  // Checks that elementary adds only the imperfect and perfect to the present, and that the future waits for intermediate.
+  // Adding two new tenses plus the future at once was too big a jump from the present-only beginner level.
+  it("gives elementary the imperfect and perfect, and moves the future to intermediate", () => {
+    assert.match(GENERATE_LEVEL_CONTEXT.elementary, /Present, imperfect, and perfect indicative/);
+    assert.match(GENERATE_LEVEL_CONTEXT.elementary, /no future/);
+    assert.match(GENERATE_ELEMENTARY_PASSAGE_CONTEXT, /No future tense/);
+    assert.doesNotMatch(GENERATE_ELEMENTARY_PASSAGE_CONTEXT, /\bcras\b|ibunt/);
+    assert.match(GENERATE_LEVEL_CONTEXT.intermediate, /future and pluperfect/);
+  });
+
   // Checks that beginner and elementary specs allow relative clauses with qui, quae, quod but no other subordinate clauses.
   // Relative clauses were brought into these levels on purpose, and other clauses are still too hard for them.
   it("lets beginner and elementary use relative clauses with qui", () => {

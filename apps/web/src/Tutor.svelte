@@ -55,9 +55,9 @@
   const DIFFICULTY_HINT: Record<Difficulty, string> = {
     beginner: "Short clauses in the present tense with basic cases, and first relative clauses with qui. Core words for family, home, the farm, school, the market, and the weather.",
     elementary:
-      "Longer main clauses in the present, imperfect, and future, with relative clauses but no other subordinate clauses yet. Adds words for travel, the sea, the body, feasts, the gods, and wild animals.",
+      "Longer main clauses in the present, imperfect, and perfect, with relative clauses but no other subordinate clauses yet. Adds words for travel, the sea, the body, feasts, the gods, and wild animals.",
     intermediate:
-      "Subordinate clauses, more cases and tenses, and textbook constructions. Adds words for the army, city trades, the games, government, the estate, and myth.",
+      "Subordinate clauses, the future and pluperfect, more cases, and textbook constructions. Adds words for the army, city trades, the games, government, the estate, and myth.",
     advanced:
       "Long periodic sentences and richer idiom. Adds words for empire, philosophy, duty, trade, nature, and poetry.",
   };
