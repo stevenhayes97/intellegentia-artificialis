@@ -46,11 +46,16 @@ const PLURAL_ENDINGS = new Set([
 const BARE_ENDINGS = new Set(["ae", "i", "ii", "ei", "e", "a", "us", "is", "es", "os", "um"]);
 
 // Skip crude, explicit, or sexual nouns. Ordinary words stay, including body, love (amor), and girl.
-// The dictionary has no content flag, so this is a short list of obvious lemmas.
+// The dictionary has no content flag, so this is a short list of obvious lemmas. The rule: a noun
+// is skipped when its first or second curated gloss is a sex act, the genitals, or the sex trade
+// (lumbus, "loin; genitals"), or the Latin reads as explicit in English (penis, vagina). An everyday
+// word with only a late euphemistic sense (navis, natura, toga, lupa) stays.
 const EXCLUDED_LEMMAS = new Set([
   "adulter",
   "adulterium",
   "cinaedus",
+  "compressio",
+  "conciliatrix",
   "concubina",
   "concubinatus",
   "concubinus",
@@ -62,32 +67,48 @@ const EXCLUDED_LEMMAS = new Set([
   "fellator",
   "fellatrix",
   "fututrix",
+  "hippomanes",
   "impudicitia",
+  "inguen",
   "irrumator",
   "ithyphallus",
   "landica",
   "lena",
   "lenocinium",
+  "limax",
+  "lumbus",
   "lupanar",
   "mentula",
   "meretrix",
+  "mistura",
   "moecha",
   "moechus",
   "mutonium",
+  "obscenitas",
   "paedico",
   "paelex",
   "pathicus",
   "pelicatus",
+  "penis",
+  "perductor",
   "phallus",
+  "probrum",
   "prostibula",
   "prostibulum",
   "salaputium",
   "scortator",
   "scortillum",
   "scortum",
+  "sexus",
   "stuprum",
+  "urina",
+  "vagina",
   "verpa",
 ]);
+
+// One numbered entry of a lemma whose other entries are ordinary words: testis2 (testicle)
+// goes, testis1 (witness) stays.
+const EXCLUDED_KEYS = new Set(["coitus2", "compressus2", "leno2", "pubes2", "testis2"]);
 
 type NounRow = {
   entry_key: string;
@@ -124,7 +145,7 @@ let pool: DailyNounEntry[] | null = null;
 let rotation: DailyNounEntry[] | null = null;
 
 export function isExcludedLemma(entryKey: string): boolean {
-  return EXCLUDED_LEMMAS.has(lemmaFromKey(entryKey));
+  return EXCLUDED_KEYS.has(entryKey) || EXCLUDED_LEMMAS.has(lemmaFromKey(entryKey));
 }
 
 /**

@@ -66,14 +66,21 @@ const PLURAL_ENDINGS: &[&str] = &["arum", "orum", "um", "ium", "erum", "uum", "i
 /// Endings a dictionary prints after the comma, rather than the whole genitive.
 const BARE_ENDINGS: &[&str] = &["ae", "i", "ii", "ei", "e", "a", "us", "is", "es", "os", "um"];
 
-/// Crude, explicit, or sexual nouns, skipped for the word of the day.
+/// Crude, explicit, or sexual nouns, skipped for the word of the day: a first or second curated
+/// gloss that is a sex act, the genitals, or the sex trade, or Latin that reads as explicit in English.
+/// Keep in step with `EXCLUDED_LEMMAS` in `daily.ts`.
 const EXCLUDED_LEMMAS: &[&str] = &[
-    "adulter", "adulterium", "cinaedus", "concubina", "concubinatus", "concubinus", "concubitus", "culus", "cunnus",
-    "draucus", "fascinum", "fellator", "fellatrix", "fututrix", "impudicitia", "irrumator", "ithyphallus", "landica",
-    "lena", "lenocinium", "lupanar", "mentula", "meretrix", "moecha", "moechus", "mutonium", "paedico", "paelex",
-    "pathicus", "pelicatus", "phallus", "prostibula", "prostibulum", "salaputium", "scortator", "scortillum",
-    "scortum", "stuprum", "verpa",
+    "adulter", "adulterium", "cinaedus", "compressio", "conciliatrix", "concubina", "concubinatus", "concubinus",
+    "concubitus", "culus", "cunnus", "draucus", "fascinum", "fellator", "fellatrix", "fututrix", "hippomanes",
+    "impudicitia", "inguen", "irrumator", "ithyphallus", "landica", "lena", "lenocinium", "limax", "lumbus",
+    "lupanar", "mentula", "meretrix", "mistura", "moecha", "moechus", "mutonium", "obscenitas", "paedico", "paelex",
+    "pathicus", "pelicatus", "penis", "perductor", "phallus", "probrum", "prostibula", "prostibulum", "salaputium",
+    "scortator", "scortillum", "scortum", "sexus", "stuprum", "urina", "vagina", "verpa",
 ];
+
+/// One numbered entry of a lemma whose other entries are ordinary words: testis2 (testicle)
+/// goes, testis1 (witness) stays.
+const EXCLUDED_KEYS: &[&str] = &["coitus2", "compressus2", "leno2", "pubes2", "testis2"];
 
 static LETTERS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-z]+$").unwrap());
 static LEADING_DASH: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[–-]").unwrap());
@@ -83,7 +90,7 @@ static VOWEL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[aeiouy]").unwrap(
 static REPEAT_TAIL_END: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([aeiouy]|[eiu]r)$").unwrap());
 
 pub fn is_excluded_lemma(entry_key: &str) -> bool {
-    EXCLUDED_LEMMAS.contains(&lemma_from_key(entry_key).as_str())
+    EXCLUDED_KEYS.contains(&entry_key) || EXCLUDED_LEMMAS.contains(&lemma_from_key(entry_key).as_str())
 }
 
 /// A missing declension read from the genitive ending: -ae, -ī, -is/-es/-os, -ūs, -ēī.
