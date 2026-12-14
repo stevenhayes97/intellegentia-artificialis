@@ -21,6 +21,11 @@
   box-sizing: border-box;
 }
 
+/* Keep scrolled-to targets clear of the pinned top bar (set in App.svelte). */
+html {
+  scroll-padding-top: var(--bar-height, 0px);
+}
+
 body {
   margin: 0;
   font: 18px/1.5 var(--text);
