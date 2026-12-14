@@ -84,7 +84,7 @@ jobs:
           fi
 
       # Pinned to a commit like claude-issue: this step holds the OAuth secret. Dependabot bumps it.
-      - uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1
+      - uses: anthropics/claude-code-action@a052a3efa871868d76f33efdaf97d0a367b6798d # v1
         id: claude
         if: steps.fetch.outputs.skipped_reason == ''
         with:
