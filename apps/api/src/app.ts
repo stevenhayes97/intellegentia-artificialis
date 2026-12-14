@@ -13,6 +13,7 @@ import { gradeRouter } from "./routes/grade.ts";
 import { healthRouter } from "./routes/health.ts";
 import { tutorJobRouter } from "./routes/tutor-job.ts";
 import { createTranslateRouter } from "./routes/translate.ts";
+import { redactResponses } from "./redact.ts";
 import { securityHeaders } from "./security-headers.ts";
 import { tutorGlobalDailyLimiter, tutorGlobalLimiter } from "./tutor-budget.ts";
 import { wordRouter } from "./routes/word.ts";
@@ -22,6 +23,7 @@ export function createApp() {
 
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
+  app.use(redactResponses());
   app.use(securityHeaders());
   if (process.env.DICTIONARY_FUZZ !== "1") {
     app.use(
@@ -84,6 +86,21 @@ export function createApp() {
   app.use("/api", dailyRouter);
   app.use("/api", flashcardsRouter);
   app.use("/api", tutorJobRouter);
+
+  // Anything a route did not handle: log it, answer with a fixed message. Express's own handler
+  // would send the stack trace outside production.
+  app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    tutorTrace("http.unhandled_error", {
+      method: req.method,
+      path: req.path,
+      error: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
+    });
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+    res.status(500).json({ ok: false, error: { code: "internal_error", message: "Unexpected error." } });
+  });
 
   return app;
 }
