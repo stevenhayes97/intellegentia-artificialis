@@ -1,0 +1,29 @@
+# Code owners. With "Require review from Code Owners" on in the main ruleset,
+# a pull request that touches any path below needs the owner's approval.
+#
+# These paths control what runs: CI and its secrets, git hooks, npm scripts,
+# dependencies, the dictionary fixes, and the instructions that Claude sessions
+# (including the scheduled Sweeney run) follow with the owner's credentials.
+
+# CI workflows, Dependabot, issue templates, and this file
+/.github/                   @stevenhayes97
+
+# Claude skills and agents (ship-it, ace-scan, sweeney) and project instructions
+/.claude/                   @stevenhayes97
+/CLAUDE.md                  @stevenhayes97
+/AGENTS.md                  @stevenhayes97
+
+# Magister grading rules, schemas, and the tutor's copies of them
+/.cursor/                   @stevenhayes97
+/apps/api/tutor/            @stevenhayes97
+/agent/schemas/             @stevenhayes97
+
+# Git hooks (installed by `npm install`), npm scripts, and npm and Cargo dependencies
+/.githooks/                 @stevenhayes97
+package.json                @stevenhayes97
+package-lock.json           @stevenhayes97
+Cargo.toml                  @stevenhayes97
+Cargo.lock                  @stevenhayes97
+
+# Dictionary fixes (run by CI and the pre-commit hook)
+/apps/api/db-fixes/         @stevenhayes97
