@@ -990,3 +990,32 @@ describe("curated glosses for common adverbs (db-fix 0043)", () => {
     assert.ok(searchForms("bravely", { mode: "english" }).matches.some((match) => match.key === "fortiter"));
   });
 });
+
+describe("adverbs that were cross-reference stubs (db-fix 0051)", () => {
+  const flatten = (nodes: SenseNode[]): SenseNode[] => nodes.flatMap((node) => [node, ...flatten(node.children)]);
+
+  // Checks that adverbs whose only Lewis & Short sense was "Fin." or "P. a. fin." now show the paragraph
+  // copied from the end of the adjective's article, not the pointer.
+  it("shows the meaning from the parent article instead of Fin.", () => {
+    for (const [key, expected] of [
+      ["abdite", /secretly/],
+      ["fortiter", /bravely/],
+      ["valde", /vehemently/],
+      ["male", /badly/],
+    ] as const) {
+      const senses = flatten(loadWord(key)?.lewisShort ?? []);
+      assert.ok(senses.length > 0, `${key} has no senses`);
+      assert.ok(
+        senses.every((sense) => !/^(?:P\. a\. )?fin\.(?: [A-Za-z]\.?)?$/i.test(sense.text.trim())),
+        `${key} still shows a Fin. stub`,
+      );
+      assert.ok(senses.some((sense) => expected.test(sense.text)), `${key} lacks ${expected}`);
+    }
+  });
+
+  // Checks that sub-senses were renumbered the way the import numbers them (1, 1.1, 1.2).
+  it("numbers copied sub-senses under the entry's own first sense", () => {
+    const senses = flatten(loadWord("fortiter")?.lewisShort ?? []);
+    assert.deepEqual(senses.map((sense) => sense.path), ["1", "1.1", "1.2"]);
+  });
+});

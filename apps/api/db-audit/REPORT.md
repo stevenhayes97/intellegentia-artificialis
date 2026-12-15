@@ -17,7 +17,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P1 | Nouns with a fourth- or fifth-declension genitive but no declension | 0 / 25,221 (0.0%) |
 | P1 | Entries whose curated ranks have a gap | 0 / 12,086 (0.0%) |
 | P1 | Headers cut at a bracket, with the rest filed as sense 1 | 11 / 51,601 (0.0%) |
-| P1 | Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`) | 1,600 / 51,601 (3.1%) |
+| P1 | Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`) | 607 / 51,601 (1.2%) |
 | P1 | Verb rows whose header has no readable conjugation digit | 2,739 / 7,470 (36.7%) |
 | P2 | Distinct non-canonical part_of_speech values | 158 |
 | P2 | Rows with a concatenated / non-canonical label | 2,373 / 51,601 (4.6%) |
@@ -27,7 +27,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P2 | Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`) | 1,172 / 25,221 (4.6%) |
 | P2 | Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`) | 646 / 25,221 (2.6%) |
 | P2 | Entries with no senses at all (definition only in main_notes) | 6,708 / 51,601 (13.0%) |
-| P2 | Embedded headwords with no entry of their own | 0 / 101,551 (0.0%) |
+| P2 | Embedded headwords with no entry of their own | 0 / 101,658 (0.0%) |
 | P2 | Curated entries with part_of_speech = NULL | 1 / 12,086 (0.0%) |
 | P2 | Curated sentences with a word the form recognizer rejects | 5 / 8,389 (0.1%) |
 | P2 | Curated sentences that do not seem to use their own headword | 2 / 8,389 (0.0%) |
@@ -40,8 +40,8 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Noun genitives with extra text (commas, parentheses, more than an ending) | 24 / 25,221 (0.1%) |
 | P3 | Lemmas split across numbered homograph keys (acer1/acer2) | 2,022 |
 | P3 | Homograph groups with the same part_of_speech | 848 / 2,022 (41.9%) |
-| P3 | Empty sense_text (placeholder parent where the source list opened with a sub-list) | 29 / 101,551 (0.0%) |
-| P3 | Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`) | 48,734 / 101,551 (48.0%) |
+| P3 | Empty sense_text (placeholder parent where the source list opened with a sub-list) | 29 / 101,658 (0.0%) |
+| P3 | Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`) | 48,734 / 101,658 (47.9%) |
 | P3 | Duplicate (entry_key, form_kind, form_text) | 187 |
 | P3 | Alternate 'genitive' forms that are not genitives (`a, um`, principal parts) | 397 / 2,339 (17.0%) |
 | P3 | Fragmentary alternate orthographies (`-on`, `fēn-`) | 1,591 / 6,053 (26.3%) |
@@ -72,7 +72,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | entry_extra | table | 0 |
 | entry_forms | table | 8,392 |
 | pronunciations | table | 51,324 |
-| senses | table | 101,551 |
+| senses | table | 101,658 |
 | verb_headers | table | 21 |
 | learner_entries | view | 12,086 |
 
@@ -332,19 +332,19 @@ Expected for true homographs. Listed so homographs whose labels look identical c
 
 ## 7. Senses
 
-**- · Orphan senses (entry_key not in entries):** 0 of 101,551 (0.0%)
+**- · Orphan senses (entry_key not in entries):** 0 of 101,658 (0.0%)
 
-**- · Broken parent links / parent in another entry / depth ≠ parent depth + 1:** 0 of 101,551 (0.0%)
+**- · Broken parent links / parent in another entry / depth ≠ parent depth + 1:** 0 of 101,658 (0.0%)
 
 **- · Duplicate (entry_key, sort_key) or (entry_key, path):** 0
 
-**P3 · Empty sense_text (placeholder parent where the source list opened with a sub-list):** 29 of 101,551 (0.0%)
+**P3 · Empty sense_text (placeholder parent where the source list opened with a sub-list):** 29 of 101,658 (0.0%)
 
 **P2 · Entries with no senses at all (definition only in main_notes):** 6,708 of 51,601 (13.0%)
 
 67 of these have curated definitions, so curation has skipped every one of them. Their raw_json `senses` list is empty too: the source had no sense list, not a failed import.
 
-**P3 · Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`):** 48,734 of 101,551 (48.0%)
+**P3 · Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`):** 48,734 of 101,658 (47.9%)
 
 The converter dropped markup without leaving a space. The same loss produces `comp.melior, uscf. Gr.` in *bonus*. Readable, but it breaks any tokenising or citation parsing.
 
@@ -356,7 +356,7 @@ The converter dropped markup without leaving a space. The same loss produces `co
 | ab | 4.1.1 | d adulescentem a patre ex Seleucia veniat,Plaut. Trin. |
 | ab | 4.2.1 | ion: ego te afuisse tam diu a nobis dolui,Cic. Fam. 2, |
 
-**P2 · Embedded headwords with no entry of their own:** 0 of 101,551 (0.0%)
+**P2 · Embedded headwords with no entry of their own:** 0 of 101,658 (0.0%)
 
 A word L&S prints inside another word's article (`Dĕcĭmum, adv.` under *decimus*) that has no entry, so a search for it finds nothing. Fix 0015 splits them out.
 
@@ -560,17 +560,17 @@ Left behind when a header fix moved the header into its own columns and only bra
 | adnepos | noun | "()" |
 | adneptis | noun | "()" |
 
-**P1 · Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`):** 1,600 of 51,601 (3.1%)
+**P1 · Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`):** 607 of 51,601 (1.2%)
 
-1,611 such senses in all. Mostly adverbs (*male*, *valde*, *fortiter*) whose meaning is printed at the end of the adjective article; their word page shows "Fin." as the definition.
+618 such senses in all. Mostly adverbs (*male*, *valde*, *fortiter*) whose meaning is printed at the end of the adjective article; their word page shows "Fin." as the definition.
 
 | entry_key | label | curated |
 | --- | --- | --- |
-| abdite | adverb |  |
 | abjecte | adverb |  |
 | abominandus |  |  |
 | abrupte | adverb |  |
-| abscise | adverb |  |
+| abstruse | adverb |  |
+| acre | adverb |  |
 
 **P1 · Verb rows whose header has no readable conjugation digit:** 2,739 of 7,470 (36.7%)
 
