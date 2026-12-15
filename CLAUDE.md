@@ -27,6 +27,15 @@ This approach worked well (the vocabulary ladder, PR #423). Follow it for simila
 - Defaults should be structured and level-appropriate. Anything the student customizes (`theme`, `vocabulary`, `notes`, and the other custom fields) overrides them: use at your own risk.
 - Send a short progress update while working, and end with what changed, the trade-offs (cost, what is not enforced), and what was not verified.
 
+## Skills
+
+Project skills live in `.claude/skills/`; full list and rules in `AGENTS.md` ("Skills and agents"), human guide in `.claude/skills/README.md`.
+
+- `/ace-scan` and `/ship-it` are user-only (`disable-model-invocation: true`). Invoke them with the Skill tool only when I type the command; never start them yourself, suggest them as a next step at most. Subagents (Sweeney included) must not run them.
+- When `/ship-it` runs, follow its `SKILL.md` without stopping to confirm, except where it says to ask (complex `/ace-scan` fixes) or stop (risky merge conflicts, failing checks). The authorization ends with that PR.
+- You may run `node .claude/skills/ace-scan/scan.mjs` on its own as a check while working; it changes nothing.
+- When you add or change a skill or agent, update `.claude/skills/README.md`, the "Skills and agents" section of `AGENTS.md`, and this section in the same PR.
+
 ## Sweeney (maintenance subagent)
 
 Run the `sweeney` agent (`.claude/agents/sweeney.md`) in the background without asking first:
