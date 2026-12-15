@@ -1,3 +1,4 @@
+import { readEntryReference, type EntryReference } from "./entry-reference.ts";
 import type { DailyNoun, Declension } from "./word-of-the-day";
 import { CLIENT_REPORT_PATH } from "./client-report-path.ts";
 import {
@@ -854,6 +855,8 @@ export type WordMatch = {
   declension: number | null;
   conjugation: number | null;
   properNameKind: ProperNameKind | null;
+  /** Set for false readings and cross-reference entries; absent or null for ordinary words. */
+  reference?: EntryReference | null;
 };
 
 export type WordSuggestions = {
@@ -971,6 +974,8 @@ export type WordPage = {
   customDefinition: Array<{ rank: number; text: string }>;
   customSentence: { latin: string; english: string } | null;
   lewisShort: SenseNode[];
+  /** Set for false readings and cross-reference entries; null for ordinary words. */
+  reference: EntryReference | null;
 };
 
 const WORD_CLASSES = new Set<WordClass>(["noun", "verb", "adjective", "other"]);
@@ -1191,6 +1196,7 @@ function readMatch(value: unknown): WordMatch[] {
     declension: typeof value.declension === "number" ? value.declension : null,
     conjugation: typeof value.conjugation === "number" ? value.conjugation : null,
     properNameKind: readProperNameKind(value.properNameKind),
+    reference: readEntryReference(value.reference),
   }];
 }
 
@@ -1227,6 +1233,7 @@ function readWordPage(value: unknown): WordPage | null {
     customDefinition: readDefinitions(value.customDefinition),
     customSentence: readSentencePair(value.customSentence),
     lewisShort: readSenses(value.lewisShort),
+    reference: readEntryReference(value.reference),
   };
 }
 

@@ -19,6 +19,7 @@
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { searchWords } from "./api";
   import { submitDictionarySearch } from "./search-route";
+  import { referenceHref, referenceNote, referenceTag } from "./entry-reference";
   import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
 
   let { wordKey }: { wordKey: string } = $props();
@@ -165,6 +166,16 @@
       {#if metaParts.length > 0}
         <p class="meta">
           {#each metaParts as part, index (part.label)}{#if index > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span class="numeral">{part.numeral}</span>{/if}{/each}
+        </p>
+      {/if}
+
+      {#if page.reference}
+        {@const reference = page.reference}
+        {@const note = referenceNote(reference)}
+        {@const href = referenceHref(reference)}
+        <p class="reference-note" class:spurious={reference.relation === "spurious"} role="note">
+          <span class="reference-note-label">{referenceTag(reference).label}</span>
+          {note.before}{#if reference.target}{#if href}<a lang="la" {href}>{reference.target}</a>{:else}<span lang="la">{reference.target}</span>{/if}{/if}{note.after}
         </p>
       {/if}
 
@@ -651,6 +662,28 @@
     font-size: 0.88rem;
     line-height: 1.45;
     color: var(--muted);
+  }
+
+  .reference-note {
+    margin: 0.75rem 0 1rem;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid var(--accent);
+    background: var(--sheet);
+    line-height: 1.5;
+  }
+
+  .reference-note.spurious {
+    border-left-style: dashed;
+  }
+
+  .reference-note-label {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-family: var(--display);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
   }
 
   .government-note-label {

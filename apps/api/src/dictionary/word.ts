@@ -33,6 +33,7 @@ import {
 } from "./verb-government.ts";
 import { formatNounPrincipal, type NounPrincipalHighlight } from "./noun-principal.ts";
 import { loadPluralSenses, type PluralSenses } from "./plural-senses.ts";
+import { entryReference, type EntryReference } from "./entry-reference.ts";
 
 export type SenseNode = {
   path: string;
@@ -78,6 +79,8 @@ export type WordDetail = {
   customDefinition: Array<{ rank: number; text: string }>;
   customSentence: { latin: string; english: string } | null;
   lewisShort: SenseNode[];
+  /** Set when the entry is a false reading or only points to another entry; null for ordinary words. */
+  reference: EntryReference | null;
 };
 
 type EntryRow = {
@@ -335,6 +338,7 @@ export function loadWord(
       ? { latin: formatLatin(sentence.latin, letterform), english: sentence.english }
       : null,
     lewisShort: senseTree(senseRows),
+    reference: entryReference(entry.entry_key, letterform),
   };
 }
 

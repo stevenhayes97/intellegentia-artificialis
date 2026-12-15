@@ -1,0 +1,79 @@
+/**
+ * Labels and links for entries that are not ordinary words: false readings (not Latin at all)
+ * and cross-references (entries whose only content is a pointer to another entry). The API's
+ * `reference` field (from db-fixes/0052) says which; this module words it for the UI.
+ */
+
+export type EntryReferenceRelation = "spurious" | "see" | "same_as" | "see_end";
+
+export type EntryReference = {
+  relation: EntryReferenceRelation;
+  target: string | null;
+  targetKey: string | null;
+  detail: string | null;
+};
+
+const RELATIONS = new Set<EntryReferenceRelation>(["spurious", "see", "same_as", "see_end"]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+/** Parse the API's `reference` field; anything malformed reads as an ordinary entry. */
+export function readEntryReference(value: unknown): EntryReference | null {
+  if (!isRecord(value)) return null;
+  if (typeof value.relation !== "string" || !RELATIONS.has(value.relation as EntryReferenceRelation)) return null;
+  const relation = value.relation as EntryReferenceRelation;
+  const target = typeof value.target === "string" && value.target.trim() ? value.target : null;
+  // A cross-reference with nothing to point at says nothing useful.
+  if (relation !== "spurious" && !target) return null;
+  return {
+    relation,
+    target: relation === "spurious" ? null : target,
+    targetKey: relation !== "spurious" && typeof value.targetKey === "string" && value.targetKey ? value.targetKey : null,
+    detail: typeof value.detail === "string" && value.detail.trim() ? value.detail.trim() : null,
+  };
+}
+
+/** Short tag for search results and the word page heading. */
+export function referenceTag(reference: EntryReference): { label: string; title: string } {
+  return reference.relation === "spurious"
+    ? { label: "false reading", title: "Not a genuine Latin word: a misreading or corruption found in some texts" }
+    : { label: "cross-reference", title: "This entry has no definition of its own; it points to another entry" };
+}
+
+/**
+ * Where the target link goes: its word page when the dictionary has exactly one entry for it,
+ * otherwise a search for the printed form (which lists every homograph). Never for false readings.
+ */
+export function referenceHref(reference: EntryReference): string | null {
+  if (reference.relation === "spurious" || !reference.target) return null;
+  if (reference.targetKey) return `#word/${encodeURIComponent(reference.targetKey)}`;
+  const query = reference.target.replace(/^-+|-+$/g, "");
+  return query ? `#search/${encodeURIComponent(query)}` : null;
+}
+
+/** "See", "Same as": the words before the target link in search results. */
+export function referenceLead(reference: EntryReference): string {
+  return reference.relation === "same_as" ? "Same as" : "See";
+}
+
+/** The word page's explanation, split around the target so the target can be a link. */
+export function referenceNote(reference: EntryReference): { before: string; after: string } {
+  const section = reference.detail ? ` (section ${reference.detail})` : "";
+  switch (reference.relation) {
+    case "spurious":
+      return {
+        before:
+          "This is not a genuine Latin word. Lewis & Short lists it because it appears in some manuscripts, " +
+          "editions or grammarians as a misreading, a corruption or an assumed form. The entry below says what the text should read.",
+        after: "",
+      };
+    case "see":
+      return { before: "This entry has no definition of its own. Lewis & Short points to ", after: `${section} for it.` };
+    case "same_as":
+      return { before: "Lewis & Short gives this word the same meaning as ", after: `${section}. See that entry for the definition.` };
+    case "see_end":
+      return { before: "Lewis & Short gives the meaning of this word near the end of the entry for ", after: `${section}.` };
+  }
+}

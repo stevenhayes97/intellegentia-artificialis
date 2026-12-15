@@ -1,3 +1,4 @@
+import { entryReference } from "./entry-reference.ts";
 import { readFileSync } from "node:fs";
 import { dictionaryDb } from "./db.ts";
 import {
@@ -368,6 +369,7 @@ function toMatch(row: EntryRow, letterform: LatinLetterform): WordSuggestion {
     declension: numbers.declension,
     conjugation: numbers.conjugation,
     properNameKind: properNameKind(row.entry_key, className),
+    reference: entryReference(row.entry_key, letterform),
   };
 }
 

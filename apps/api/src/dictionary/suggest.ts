@@ -11,6 +11,7 @@ import { paradigmNumbers } from "./match-meta.ts";
 import { matchesPartsOfSpeech, partOfSpeechLabel, type PartOfSpeechFilter } from "./part-of-speech.ts";
 import { classifyPart, type WordClass } from "./paradigm.ts";
 import { properNameKind, type ProperNameKind } from "./proper-name.ts";
+import { entryReference, type EntryReference } from "./entry-reference.ts";
 
 export const SUGGESTION_LIMIT = 25;
 
@@ -24,6 +25,8 @@ export type WordSuggestion = {
   declension: number | null;
   conjugation: number | null;
   properNameKind: ProperNameKind | null;
+  /** Set for false readings and entries that only point to another entry. */
+  reference: EntryReference | null;
 };
 
 export type SuggestionList = {
@@ -94,6 +97,7 @@ export function suggestWords(
       declension: numbers.declension,
       conjugation: numbers.conjugation,
       properNameKind: properNameKind(row.entry_key, className),
+      reference: entryReference(row.entry_key, letterform),
     };
   });
   const kept = matches
