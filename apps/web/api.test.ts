@@ -3,6 +3,7 @@ import { afterEach, describe, it } from "node:test";
 import {
   ApiError,
   fetchDailyNoun,
+  fetchWord,
   fileGradeReport,
   generateBody,
   generateSentences,
@@ -16,6 +17,7 @@ import {
   TUTOR_BUSY_MESSAGE,
   TUTOR_DAILY_LIMIT_MESSAGE,
   TutorRequestCancelled,
+  WORD_NOT_FOUND_MESSAGE,
   translateToLatin,
 } from "./src/api.ts";
 
@@ -903,5 +905,31 @@ describe("lookupCuratedWord", () => {
     assert.equal(result.word?.principalHighlight, null);
     assert.equal(result.word?.class, "other");
     assert.deepEqual(result.word?.definitions, [{ rank: 1, text: "rain" }]);
+  });
+});
+
+describe("fetchWord", () => {
+  // Checks that a 404 for an unknown key reads as not found, not as a dictionary outage.
+  it("reports a missing entry as not found with status 404", async () => {
+    stubFetch(() =>
+      Response.json({ ok: false, error: { code: "not_found", message: "No entry for that word." } }, { status: 404 }),
+    );
+    await assert.rejects(fetchWord("civilis"), (err: unknown) => {
+      assert.ok(err instanceof ApiError);
+      assert.equal(err.message, WORD_NOT_FOUND_MESSAGE);
+      assert.equal(err.status, 404);
+      return true;
+    });
+  });
+
+  // Checks that server errors still read as the dictionary being unavailable.
+  it("keeps the outage message for a 500", async () => {
+    stubFetch(() => Response.json({ ok: false }, { status: 500 }));
+    await assert.rejects(fetchWord("civilis"), (err: unknown) => {
+      assert.ok(err instanceof ApiError);
+      assert.equal(err.message, "The dictionary is temporarily unavailable.");
+      assert.equal(err.status, 500);
+      return true;
+    });
   });
 });

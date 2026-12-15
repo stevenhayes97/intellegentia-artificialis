@@ -35,6 +35,7 @@
 
   let page = $state<WordPage | null>(null);
   let error = $state("");
+  let notFound = $state(false);
   let loading = $state(true);
 
   $effect(() => {
@@ -43,6 +44,7 @@
     let cancelled = false;
     loading = true;
     error = "";
+    notFound = false;
     page = null;
     fetchWord(key)
       .then((result) => {
@@ -53,6 +55,7 @@
       .catch((err: unknown) => {
         if (cancelled) return;
         error = err instanceof ApiError ? err.message : "Could not load that word.";
+        notFound = err instanceof ApiError && err.status === 404;
         loading = false;
       });
     return () => {
@@ -145,6 +148,11 @@
       <p class="note">Looking up that word.</p>
     {:else if error}
       <p class="note">{error}</p>
+      {#if notFound}
+        <p class="note">
+          <a href={`#search/${encodeURIComponent(wordKey)}`}>Search the dictionary for <span lang="la">{wordKey}</span></a>
+        </p>
+      {/if}
     {:else if page}
       <h1 lang="la">{page.word.headword}</h1>
       {#if page.word.principal}
