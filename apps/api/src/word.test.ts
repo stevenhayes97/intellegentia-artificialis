@@ -990,3 +990,40 @@ describe("curated glosses for common adverbs (db-fix 0043)", () => {
     assert.ok(searchForms("bravely", { mode: "english" }).matches.some((match) => match.key === "fortiter"));
   });
 });
+
+describe("part of speech inferred from stubs and senses (db-fix 0050)", () => {
+  // Checks the rows db-fix 0050 labelled: spelling-variant stubs take their target's class, "Advv." senses
+  // are adverbs, and Roman family names are nouns with a genitive. A noun or adjective must not be left
+  // without the genitive/endings and declension, which would add to the audit's noun and adjective counts.
+  it("labels variant stubs, adverb senses and Roman names", () => {
+    const row = (key: string) =>
+      dictionaryDb
+        .prepare(`SELECT part_of_speech, title_orthography, title_genitive, declension, gender FROM entries WHERE entry_key = ?`)
+        .get(key) as { part_of_speech: string | null; title_orthography: string | null; title_genitive: string | null; declension: number | null; gender: string | null };
+    assert.equal(row("rheda").part_of_speech, "noun");
+    assert.equal(row("rheda").title_genitive, "ae");
+    assert.equal(row("rheda").declension, 1);
+    assert.equal(row("coena").gender, "F");
+    assert.equal(row("herilis").part_of_speech, "adjective");
+    assert.equal(row("herilis").declension, 3);
+    assert.equal(row("quanquam").part_of_speech, "conjunction");
+    assert.equal(row("fortuito").part_of_speech, "adverb");
+    assert.equal(row("Lucretius").part_of_speech, "noun");
+    assert.equal(row("Lucretius").title_genitive, "ii");
+    // The verb whose stub points at a mislabelled target stays unlabelled rather than becoming an adverb.
+    assert.equal(row("dispargo").part_of_speech, null);
+  });
+
+  it("leaves no noun or adjective from this fix without its endings and declension", () => {
+    const gaps = dictionaryDb
+      .prepare(
+        `SELECT entry_key FROM entries
+          WHERE main_notes GLOB '*, v. *' AND length(main_notes) < 30
+            AND ((part_of_speech = 'noun' AND (title_genitive IS NULL OR declension IS NULL))
+              OR (part_of_speech = 'adjective' AND (title_genitive IS NULL OR declension IS NULL)))
+            AND title_orthography IS NOT NULL`,
+      )
+      .all();
+    assert.deepEqual(gaps, []);
+  });
+});
