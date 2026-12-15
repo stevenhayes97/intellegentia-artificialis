@@ -8,7 +8,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 
 | Severity | Check | Count |
 | --- | --- | --- |
-| P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 8,731 / 18,911 (46.2%) |
+| P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 8,730 / 18,911 (46.2%) |
 | P1 | Adjective rows (any `adj…` label) with declension = NULL | 355 / 10,497 (3.4%) |
 | P1 | Rows with part_of_speech = NULL | 3,542 / 51,601 (6.9%) |
 | P1 | Verbs stored as nouns (principal parts in title_genitive, a gender assigned) | 0 |
@@ -35,7 +35,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P2 | main_notes that are only punctuation (`(`, `), ,`) | 538 / 51,601 (1.0%) |
 | P3 | entry_extra is empty | 1 |
 | P3 | Nouns stored as declension 4 or 5 | 970 / 25,220 (3.8%) |
-| P3 | Noun headwords containing spaces or commas (`sub -dĭăcŏnus`, `Milyădum Commūne`) | 52 / 25,220 (0.2%) |
+| P3 | Noun headwords containing spaces or commas (`sub -dĭăcŏnus`, `Milyădum Commūne`) | 51 / 25,220 (0.2%) |
 | P3 | Stored declension disagrees with the first genitive | 4 / 25,220 (0.0%) |
 | P3 | Noun genitives with extra text (commas, parentheses, more than an ending) | 24 / 25,220 (0.1%) |
 | P3 | Lemmas split across numbered homograph keys (acer1/acer2) | 2,022 |
@@ -49,11 +49,11 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Curated sentences for entries without curated definitions | 0 / 8,389 (0.0%) |
 | P3 | curated_tags coverage | 97 / 12,011 (0.8%) |
 | P3 | Duplicate English definitions within one entry | 0 |
-| P3 | Rows whose columns differ from raw_json | 20,681 / 51,601 (40.1%) |
+| P3 | Rows whose columns differ from raw_json | 20,682 / 51,601 (40.1%) |
 | P3 | raw_json uses the misspelt key `alternative_genative` | 1,737 / 51,601 (3.4%) |
-| P3 | Entries without a pronunciation | 24 / 51,345 (0.0%) |
-| P3 | Pronunciations built from the bare entry key (no vowel quantities) | 32 / 51,321 (0.1%) |
-| P3 | Pronunciations whose accent depends on an unmarked penult | 743 / 51,321 (1.4%) |
+| P3 | Entries without a pronunciation | 21 / 51,345 (0.0%) |
+| P3 | Pronunciations built from the bare entry key (no vowel quantities) | 32 / 51,324 (0.1%) |
+| P3 | Pronunciations whose accent depends on an unmarked penult | 742 / 51,324 (1.4%) |
 | P3 | Headwords containing `†`, `‡`, `_` or `*` | 14 / 51,601 (0.0%) |
 | P3 | Noun genitives in capitals or with diaeresis letters (`COLLEGIVS, ii`, `önis`) | 10 / 25,220 (0.0%) |
 
@@ -71,7 +71,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | entries | table | 51,601 |
 | entry_extra | table | 0 |
 | entry_forms | table | 8,392 |
-| pronunciations | table | 51,321 |
+| pronunciations | table | 51,324 |
 | senses | table | 101,551 |
 | verb_headers | table | 21 |
 | learner_entries | view | 12,011 |
@@ -90,12 +90,12 @@ The importer filled `title_orthography`, `title_genitive`, `declension`, and `ge
 | noun | 25,220 | 25,220 (100.0%) | 25,099 (99.5%) | 24,941 (98.9%) | 24,044 (95.3%) |
 | adjective | 10,497 | 10,142 (96.6%) | 10,142 (96.6%) | 10,142 (96.6%) | 0 (0.0%) |
 | verb | 7,470 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| (none) | 3,542 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| (none) | 3,542 | 1 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | adverb | 2,553 | 5 (0.2%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | participle (P. a.) | 2,012 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | other | 307 | 33 (10.7%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 
-**P1 · Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty):** 8,731 of 18,911 (46.2%)
+**P1 · Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty):** 8,730 of 18,911 (46.2%)
 
 The importer filled these only for nouns; `db-fixes/0004` fills adjectives. Code that reads `title_orthography` (search display, suggestions, paradigm lookup) has nothing for these rows and falls back to the entry key. Verbs are not counted: their principal parts stay in `main_notes`.
 
@@ -282,7 +282,7 @@ _none_
 
 `declensionTable()` refuses any orthography containing `-` or whitespace, so these never get a table; other callers strip the hyphen.
 
-**P3 · Noun headwords containing spaces or commas (`sub -dĭăcŏnus`, `Milyădum Commūne`):** 52 of 25,220 (0.2%)
+**P3 · Noun headwords containing spaces or commas (`sub -dĭăcŏnus`, `Milyădum Commūne`):** 51 of 25,220 (0.2%)
 
 | entry_key | orthography | genitive |
 | --- | --- | --- |
@@ -475,7 +475,7 @@ The UI never shows an em dash (CLAUDE.md); use a comma, colon or parentheses.
 
 ## 10. raw_json drift and import quirks
 
-**P3 · Rows whose columns differ from raw_json:** 20,681 of 51,601 (40.1%)
+**P3 · Rows whose columns differ from raw_json:** 20,682 of 51,601 (40.1%)
 
 Expected for rows repaired by `db-fixes/` (raw_json is kept as the import record). Any later re-import from raw_json would undo those repairs.
 
@@ -503,7 +503,7 @@ Harmless inside the database, but any script that re-reads raw_json must use the
 
 ## 11. Pronunciations
 
-**P3 · Entries without a pronunciation:** 24 of 51,345 (0.0%)
+**P3 · Entries without a pronunciation:** 21 of 51,345 (0.0%)
 
 Built by `db-fixes/0014-pronunciations.mjs`. The rest are single letters (A, B, …) and keys with stray punctuation, which have no headword to pronounce.
 
@@ -517,11 +517,11 @@ Built by `db-fixes/0014-pronunciations.mjs`. The rest are single letters (A, B, 
 
 **- · Orphan or spurious rows in pronunciations:** 0
 
-**P3 · Pronunciations built from the bare entry key (no vowel quantities):** 32 of 51,321 (0.1%)
+**P3 · Pronunciations built from the bare entry key (no vowel quantities):** 32 of 51,324 (0.1%)
 
 No marked headword in title_orthography or main_notes spells the key, so vowel lengths are guessed.
 
-**P3 · Pronunciations whose accent depends on an unmarked penult:** 743 of 51,321 (1.4%)
+**P3 · Pronunciations whose accent depends on an unmarked penult:** 742 of 51,324 (1.4%)
 
 The penult is open and Lewis & Short does not mark its vowel, so it was taken as short and the accent put on the antepenult. Mostly Greek -y- words and vowels before a stop + l/r.
 
