@@ -86,12 +86,14 @@ mod tests {
         let abjicio = entry_reference("abjicio", Letterform::J).unwrap();
         assert_eq!(abjicio.relation, EntryReferenceRelation::See);
         assert_eq!(abjicio.target_key.as_deref(), Some("abicio"));
-        let acerbe = entry_reference("acerbe", Letterform::I).unwrap();
-        assert_eq!(acerbe.relation, EntryReferenceRelation::SeeEnd);
-        assert_eq!(acerbe.target_key.as_deref(), Some("acerbus"));
+        // "ācre, v. 2. acer" + "Fin.": the homograph number picks acer2.
+        let acre = entry_reference("acre", Letterform::I).unwrap();
+        assert_eq!(acre.relation, EntryReferenceRelation::SeeEnd);
+        assert_eq!(acre.target_key.as_deref(), Some("acer2"));
         let acclamito = entry_reference("acclamito", Letterform::I).unwrap();
         assert_eq!(acclamito.relation, EntryReferenceRelation::Spurious);
         assert_eq!(acclamito.target, None);
+        assert!(acclamito.detail.unwrap().contains("false read."));
         assert_eq!(entry_reference("amo", Letterform::I), None);
     }
 }

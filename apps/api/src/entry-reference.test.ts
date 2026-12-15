@@ -21,15 +21,23 @@ describe("entry references (db-fixes/0052)", () => {
     assert.equal(loadWord("Curionianus")?.reference?.targetKey, "Curio2");
   });
 
-  // Checks that a false reading is marked and never given a target.
-  // acclamito is a misreading in Plautus, not a Latin verb.
+  // Checks that a false reading is marked, never given a target, and carries Lewis & Short's own line
+  // (the word page shows no other text for it). acclamito is a misreading in Plautus, not a Latin verb.
   it("marks a false reading without a target", () => {
     assert.deepEqual(loadWord("acclamito")?.reference, {
       relation: "spurious",
       target: null,
       targetKey: null,
-      detail: null,
+      detail: "acclāmĭto, āre, a false read. in Plaut. Am. 3, 2, 3, for occlamitat.",
     });
+  });
+
+  // Checks that a "Fin." stub still unresolved points to the end of its parent article, and that one
+  // db-fix 0051 filled in (acerbe) is no longer marked: the derived table follows the senses.
+  it("marks unresolved Fin. stubs only", () => {
+    assert.equal(loadWord("acre")?.reference?.relation, "see_end");
+    assert.equal(loadWord("acre")?.reference?.targetKey, "acer2");
+    assert.equal(loadWord("acerbe")?.reference, null);
   });
 
   // Checks that real words are not marked, including ones that only mention a false reading of
