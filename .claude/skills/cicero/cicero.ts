@@ -30,7 +30,7 @@
  *       fetches with curl, so it follows the session's proxy and network allowlist.
  */
 import { execFileSync, spawn } from "node:child_process";
-import { createWriteStream, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { createWriteStream, existsSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -224,11 +224,14 @@ function addedLines(base: string, path: string, untracked: boolean): Added[] {
   const diff = git("diff", "-U0", "--no-color", "--no-ext-diff", base, "--", path);
   const out: Added[] = [];
   let next = 0;
+  let inHunk = false;
   for (const raw of diff.split("\n")) {
     const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(raw);
     if (hunk) {
       next = Number(hunk[1]);
-    } else if (raw.startsWith("+") && !raw.startsWith("+++")) {
+      inHunk = true;
+    } else if (inHunk && raw.startsWith("+")) {
+      // Inside a hunk every "+" line is content, even one whose text starts with "++".
       out.push({ line: next, text: raw.slice(1) });
       next += 1;
     }
@@ -710,7 +713,16 @@ function fetchText(name: string, url: string): string {
   if (name === "gaffiot") {
     const cache = join(tmpdir(), "cicero-gaffiot.js");
     const fresh = existsSync(cache) && Date.now() - statSync(cache).mtimeMs < 24 * 3600 * 1000;
-    if (!fresh) execFileSync("curl", ["-sS", "-L", "--fail", "--max-time", "120", "-A", agent, "-o", cache, url]);
+    if (!fresh) {
+      // Download beside the cache and rename, so a failed or cut-off download never passes for a fresh cache.
+      const partial = `${cache}.${process.pid}.part`;
+      try {
+        execFileSync("curl", ["-sS", "-L", "--fail", "--max-time", "120", "-A", agent, "-o", partial, url]);
+        renameSync(partial, cache);
+      } finally {
+        rmSync(partial, { force: true });
+      }
+    }
     return readFileSync(cache, "utf8");
   }
   const out = execFileSync("curl", ["-sS", "-L", "--max-time", "40", "-A", agent, "-w", "\n%{http_code}", url], {
