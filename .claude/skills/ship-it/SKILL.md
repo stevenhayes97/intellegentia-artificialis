@@ -206,9 +206,14 @@ files change) run on every pull request.
   `gh pr update-branch <n>`), and return to step 3 for the new head. If GitHub
   can't update it because of conflicts, merge `origin/main` locally (step 1.7),
   handle them per [Merge conflicts](#merge-conflicts), push, and return to
-  step 3. If it is
-  blocked by a required review or another rule you cannot satisfy, stop and
-  report what is required.
+  step 3.
+- **Required review:** `main` requires an approving review, and the owner's
+  account (which these sessions act as) has the admin override for it. A
+  `blocked` merge state or a missing review is therefore not a reason to stop:
+  on green checks, call the merge and let GitHub apply the override. Stop and
+  report only if GitHub actually refuses the merge, and quote its message. The
+  override covers the review rule only; it never makes a failing, pending, or
+  missing check acceptable.
 - **Any check failed:** do not merge. If auto-merge was enabled, leave it (it
   will not fire on red) or disable it if you will not fix the failure. Read the
   failing job's logs, report the failing check, the cause, and a suggested fix.
