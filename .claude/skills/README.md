@@ -140,8 +140,9 @@ request, wait for CI, and squash-merge it, all without stopping to confirm.
 4. **Waits for CI** (`ci`, `security-audit`, and `db-audit` when dictionary
    files change). It turns on GitHub auto-merge when it can and polls the
    checks.
-5. **Merges** with squash once every check is green. If a check fails, it does
-   not merge: it reads the logs, tells you the cause, and only pushes a fix if
+5. **Merges** with squash once every check is green, using your admin
+   override for the required review on `main` (it stops only if GitHub
+   refuses the merge). If a check fails, it does not merge: it reads the logs, tells you the cause, and only pushes a fix if
    the problem is clearly in this PR and the fix is small.
 6. **Reports** the PR link, commits, each check's result, whether it merged,
    the security scan summary, and any conflicts it resolved.
