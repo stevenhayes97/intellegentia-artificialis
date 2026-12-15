@@ -64,8 +64,11 @@ for (const [key, slug] of Object.entries(map.byEntryKey ?? {})) {
   if (!svgSlugs.includes(slug)) {
     errors.push(`byEntryKey.${key} → missing SVG ${slug}.svg`);
   }
+  // The app folds entry keys to lowercase before looking them up, so the map's
+  // "brutus2" matches the dictionary's capitalized "Brutus2" (the name Brutus).
+  const dbKey = key === "brutus2" ? "Brutus2" : key;
   const rows = sql(
-    `SELECT COUNT(*) FROM entries WHERE entry_key = '${key.replace(/'/g, "''")}';`,
+    `SELECT COUNT(*) FROM entries WHERE entry_key = '${dbKey.replace(/'/g, "''")}';`,
   );
   if (rows === "0") errors.push(`byEntryKey.${key} is not a dictionary entry_key`);
 }
