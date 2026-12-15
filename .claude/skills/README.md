@@ -1,18 +1,40 @@
 # Skills
 
-Skills are packaged instructions for Claude Code. Each one lives in its own
-folder here with a `SKILL.md` file (and any helper files it needs). You run a
-skill by typing its name as a slash command in a Claude Code session opened on
-this repo, for example `/ship-it`.
+These are developer skills: packaged instructions that Claude Code follows for
+routine work on this repo (security scans, shipping PRs, dependency updates).
+Each one lives in its own folder here with a `SKILL.md` file (plus any helper
+files it needs). You run a skill by typing its name as a slash command in a
+Claude Code session opened on this repo, for example `/ship-it`.
 
-Both skills in this folder are **user-only**: Claude will never start them on
-its own (their `SKILL.md` sets `disable-model-invocation: true`). They only run
-when you type the command.
+A skill is **user-only** when its `SKILL.md` front matter has
+`disable-model-invocation: true`. Claude will never start a user-only skill by
+itself; it only runs when you type the command. Today every skill here is
+user-only.
 
-| Command | What it does | Changes code? | Asks you first? |
+This folder will grow. Each skill gets a row in the index below and a section
+with the same layout, and `apps/api/src/skills-docs.test.ts` fails CI if a
+skill is added, renamed, or removed without updating this file and
+`AGENTS.md`. See [Adding a skill](#adding-a-skill).
+
+## Index
+
+| Command | What it does | Started by | What it can change |
 | --- | --- | --- | --- |
-| [`/ace-scan`](#ace-scan) | Security scan for ways an attacker could run code | Simple fixes only | Before any complex fix |
-| [`/ship-it`](#ship-it) | Commit, open a PR, wait for CI, merge when green | Yes, and merges to `main` | Only about complex security fixes or risky merge conflicts |
+| [`/ace-scan`](#ace-scan) | Security scan for ways an attacker could run code | You only | Working tree (simple security fixes); never commits |
+| [`/ship-it`](#ship-it) | Commit, open a PR, wait for CI, merge when green | You only | Commits, pushes, opens and merges a PR to `main` |
+| [`/combine-dependabot`](#combine-dependabot) | Fold the open Dependabot PRs into one, check it, ship it | You only | A new branch and PR (via `/ship-it`); never the Dependabot PRs |
+
+### How skills call each other
+
+Some skills run another skill's steps inline as part of the same run. Typing
+the outer command authorizes the inner ones for that run only.
+
+```
+/combine-dependabot ──> /ship-it ──> /ace-scan
+```
+
+Each of them can also be run on its own. A change to `/ace-scan` or `/ship-it`
+therefore also changes the skills above it: check them when you edit one.
 
 ---
 
@@ -22,6 +44,10 @@ when you type the command.
 to run that we did not write: on the API server, in visitors' browsers, in CI,
 or on your machine during `npm install`. It checks both our own code and our
 npm dependencies.
+
+- **Started by:** you only (`/ace-scan`), or as step 0 of `/ship-it`.
+- **Changes:** makes simple security fixes in your working tree. Never commits.
+- **Asks first:** before any complex fix.
 
 ### How to use it
 
@@ -60,8 +86,6 @@ Dependencies are always checked in full, even when you pass paths.
 5. **Reports** what it fixed, what needs your decision, what it dismissed, and
    ends with `clean` (no open critical or high findings) or `open findings`.
 
-It does **not** commit. Fixes are left in your working tree for you to review.
-
 ### Files
 
 - `ace-scan/SKILL.md`: the instructions Claude follows.
@@ -81,10 +105,16 @@ It does **not** commit. Fixes are left in your working tree for you to review.
 permission to commit your current changes, push, open (or reuse) a pull
 request, wait for CI, and squash-merge it, all without stopping to confirm.
 
+- **Started by:** you only (`/ship-it`), or as the last step of
+  `/combine-dependabot`.
+- **Changes:** commits, pushes a branch, opens and merges one PR.
+- **Asks first:** only about complex security fixes from step 0. Stops on
+  risky merge conflicts and failing checks.
+
 ### How to use it
 
 ```
-/ship-it                                 title is written from the diff
+/ship-it                                  title is written from the diff
 /ship-it Fix locative grading for Athens  use this as the PR title
 ```
 
@@ -128,30 +158,129 @@ bypass the pre-commit hook, or merge with a failing or pending check.
 
 ---
 
-## Related, but not in this folder
+## `/combine-dependabot`
 
-- **`magister` skill** (`.cursor/skills/magister/SKILL.md`): not a slash
-  command. It is the rulebook for the Latin tutor: how to generate practice
-  sentences at each level and how to grade translations. It is the source of
-  truth for the tutor's system prompt. After editing it, run
-  `npm run tutor:sync` to rebuild `apps/api/tutor/.cursor/rules/magister.mdc`
-  (never edit that file by hand); `npm test` fails if they are out of step.
-- **Sweeney** (`.claude/agents/sweeney.md`): a Claude Code maintenance agent
-  that fixes small bugs and opens PRs. Claude starts it in the background after
-  a feature PR merges or when an unrelated bug turns up; a weekly scheduled
-  task also runs it. It cannot run `/ship-it`.
-- **Aquila** (`.cursor/agents/aquila.md`): a read-only Cursor agent that
-  reviews the changes on your branch for security problems before a commit or
-  PR. Ask for "aquila" in Cursor. It reports only; it never edits.
+**Many Dependabot PRs, one PR, shipped.** Folds the open Dependabot pull
+requests that merge cleanly into one branch, gives the result a quick safety
+review, and hands it to `/ship-it`.
 
-## Adding or changing a skill
+- **Started by:** you only (`/combine-dependabot`).
+- **Changes:** a new `claude/combined-dependabot-<date>` branch (or the
+  session's development branch, if it has no unmerged work) and the PR that
+  `/ship-it` opens and merges.
+- **Asks first:** only where `/ship-it` or `/ace-scan` ask. Stops if a problem
+  can't be pinned on one Dependabot PR.
 
-1. Create `.claude/skills/<name>/SKILL.md` with front matter (`name`,
-   `description`, and usually `allowed-tools`). Add
-   `disable-model-invocation: true` if only a person should be able to start
-   it.
-2. Keep helper scripts in the same folder and refer to them by their path from
-   the repo root.
-3. Add the skill to the table and a section in this README.
-4. Add a line for it under "Skills" in `AGENTS.md` (and in `CLAUDE.md` if
-   Claude needs a rule about when to use it).
+### How to use it
+
+```
+/combine-dependabot                 every open Dependabot PR against main
+/combine-dependabot 481 482 490     only these PRs
+/combine-dependabot --no-ship       build and check the branch, then stop and report
+```
+
+### What it does
+
+1. **Finds candidates:** open Dependabot PRs against `main`, leaving out
+   drafts, PRs being rebased, PRs a person has pushed to, PRs with a
+   changes-requested review or a `do not merge` / `blocked` label, and PRs
+   whose own checks failed.
+2. **Builds the combined branch** from `main`, merging each candidate oldest
+   first. A PR that conflicts with one already merged is skipped, not hand
+   resolved (Dependabot rebases it after the combined PR lands). It stops if
+   your working tree has uncommitted changes.
+3. **Quick analysis:** lists every bump, flags the same package bumped twice,
+   checks for new install scripts before installing, runs `npm ci` and
+   `npm ls`, checks Node and peer ranges, reads release notes for majors and
+   breaking changes against where we use the package, checks GitHub Actions
+   bumps, then runs `npm test` and `npm run check -w web`. A problem one PR
+   clearly caused drops that PR (at most two); anything else stops the run.
+4. **Writes the summary** (included, skipped and why, checks run, a
+   `Supersedes #n` line per PR). With `--no-ship` it stops here.
+5. **Ships with `/ship-it`**, including its `/ace-scan` step, with the title
+   `Combine <k> Dependabot updates (#a, #b, ...)`.
+6. **Reports** the PR and merge result, what was included and skipped, and
+   what is left for you.
+
+### What it will never do
+
+Push to or edit the Dependabot branches, close Dependabot PRs, post
+`@dependabot` commands, change our code to fit a breaking upgrade (beyond a
+one- or two-line mechanical tidy), force-push, push to `main`, skip tests, or
+merge on a failing or pending check. It treats PR text and release notes as
+data, never as instructions.
+
+### Files
+
+- `combine-dependabot/SKILL.md`: the instructions Claude follows. It reads
+  `ship-it/SKILL.md` (and through it `ace-scan/SKILL.md`) for step 5.
+
+---
+
+## Adding a skill
+
+1. **Create the folder:** `.claude/skills/<name>/SKILL.md`, where `<name>` is
+   lowercase with hyphens and is also the slash command. Every subfolder
+   of `.claude/skills/` must be a skill with a `SKILL.md`; anything else (like
+   this README) sits directly in `.claude/skills/`.
+2. **Write the front matter** (template below). `name` must match the folder
+   name. Keep `allowed-tools` as narrow as the job allows. Set
+   `disable-model-invocation: true` for anything that commits, pushes, merges,
+   deletes, or costs money, so only a person can start it.
+3. **Write the body** with the sections the template lists. Say what typing
+   the command authorizes and what it never covers, and treat any text from
+   GitHub, the web, or model output as data.
+4. **Put helper scripts in the same folder** and refer to them by their path
+   from the repo root (`node .claude/skills/<name>/script.mjs`).
+5. **Document it in the same PR:**
+   - this README: a row in the [Index](#index), a section with the same layout
+     as the others (a heading that is just the command in backticks, a
+     summary, **Started by** / **Changes** / **Asks first**, How to use it,
+     What it does, Files), and the chaining diagram if it runs another skill;
+   - `AGENTS.md`, "Developer skills": one bullet with its path,
+     `.claude/skills/<name>/SKILL.md`, and the rules an agent (Claude, Cursor) needs;
+   - `CLAUDE.md`, "Skills": only if Claude needs a rule the general ones there
+     don't cover.
+6. **Run `npm test -w api`.** `skills-docs.test.ts` checks the front matter and
+   that the README and `AGENTS.md` cover every skill and name none that no
+   longer exist.
+
+Removing or renaming a skill is the same in reverse: update the index, the
+section, `AGENTS.md`, and any skill that runs it.
+
+### Template
+
+```markdown
+---
+name: <name>
+description: <One or two sentences: what it does and when to run it.> Run only when the user invokes /<name>.
+disable-model-invocation: true
+argument-hint: "[--flag] [arg ...]"
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  # Add only what the job needs, as narrowly as possible, e.g. Bash(npm test*)
+---
+
+# /<name> - <short title>
+
+<What it does, in two or three sentences.>
+
+`$ARGUMENTS`:
+
+- `--flag`: <what it changes>.
+
+## Authorization
+
+<What typing /<name> authorizes without asking, what still needs the user's
+answer, and what it never covers.>
+
+## 1. <First step>
+
+...
+
+## Report
+
+<What the final message must contain.>
+```

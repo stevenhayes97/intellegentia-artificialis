@@ -29,12 +29,12 @@ This approach worked well (the vocabulary ladder, PR #423). Follow it for simila
 
 ## Skills
 
-Project skills live in `.claude/skills/`; full list and rules in `AGENTS.md` ("Skills and agents"), human guide in `.claude/skills/README.md`.
+Project skills live in `.claude/skills/`; full list and rules in `AGENTS.md` ("Developer skills"), human guide in `.claude/skills/README.md`.
 
-- `/ace-scan` and `/ship-it` are user-only (`disable-model-invocation: true`). Invoke them with the Skill tool only when I type the command; never start them yourself, suggest them as a next step at most. Subagents (Sweeney included) must not run them.
-- When `/ship-it` runs, follow its `SKILL.md` without stopping to confirm, except where it says to ask (complex `/ace-scan` fixes) or stop (risky merge conflicts, failing checks). The authorization ends with that PR.
+- Any skill with `disable-model-invocation: true` in its front matter is user-only (today, every skill in `.claude/skills/`). Invoke it with the Skill tool only when I type the command; never start one yourself, suggest it as a next step at most. Subagents (Sweeney included) must not run them.
+- When a skill runs, follow its `SKILL.md` without stopping to confirm, except where it says to ask or stop. A skill that runs another (`/combine-dependabot` runs `/ship-it`, which runs `/ace-scan`) reads that skill's `SKILL.md` and follows it inline. The authorization ends with that run.
 - You may run `node .claude/skills/ace-scan/scan.mjs` on its own as a check while working; it changes nothing.
-- When you add or change a skill or agent, update `.claude/skills/README.md`, the "Skills and agents" section of `AGENTS.md`, and this section in the same PR.
+- When you add, rename, or remove a skill, follow "Adding a skill" in `.claude/skills/README.md` (it has a template): update the README, the "Developer skills" section of `AGENTS.md`, and this section only if the general rules here don't cover it, all in the same PR. `apps/api/src/skills-docs.test.ts` fails when they are out of step.
 
 ## Sweeney (maintenance subagent)
 
