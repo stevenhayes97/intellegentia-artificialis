@@ -22,7 +22,7 @@
     type SearchLanguage,
   } from "./search-language";
   import { formatSpeechType } from "./speech-type";
-  import { referenceHref, referenceLead, referenceTag } from "./entry-reference";
+  import { referenceHref, referenceLead, referenceTag, showReferenceTag } from "./entry-reference";
 
   let { query }: { query: string } = $props();
 
@@ -127,7 +127,7 @@
                     {:else if match.properNameKind === "proper_adjective"}
                       <abbr class="proper-mark" title="Proper adjective (gentilic)">pa</abbr>
                     {/if}
-                    {#if match.reference}
+                    {#if match.reference && showReferenceTag(match.reference, match.gloss)}
                       {@const tag = referenceTag(match.reference)}
                       <span
                         class="reference-mark"
@@ -338,6 +338,16 @@
 
   .reference-def a {
     font-style: normal;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.2em;
+  }
+
+  .reference-def a:hover {
+    color: var(--ink);
+    text-decoration-color: var(--ink);
   }
 
   .def {

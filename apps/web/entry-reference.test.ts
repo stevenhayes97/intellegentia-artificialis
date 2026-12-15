@@ -6,6 +6,8 @@ import {
   referenceLead,
   referenceNote,
   referenceTag,
+  showReferenceTag,
+  spuriousSource,
 } from "./src/entry-reference.ts";
 
 describe("readEntryReference", () => {
@@ -69,8 +71,29 @@ describe("reference wording", () => {
     }
   });
 
+  // Checks that a word with its own curated definition is not told it has none (plus, v. multus),
+  // and that search results tag it only when it has no gloss to show.
+  it("words a cross-reference on a defined word", () => {
+    const plus = { relation: "see" as const, target: "multus", targetKey: "multus", detail: null };
+    assert.match(referenceNote(plus, { hasOwnDefinition: true }).before, /full entry for this word is under $/);
+    assert.equal(showReferenceTag(plus, "more"), false);
+    assert.equal(showReferenceTag(plus, null), true);
+    assert.equal(showReferenceTag({ relation: "spurious", target: null, targetKey: null, detail: null }, "x"), true);
+    assert.equal(showReferenceTag(null, null), false);
+  });
+
   // Checks that a named section is shown after the target.
   it("names the section", () => {
-    assert.match(referenceNote({ relation: "see", target: "accipio", targetKey: "accipio", detail: "II. E." }).after, /section II\. E\./);
+    assert.match(referenceNote({ relation: "see", target: "accipio", targetKey: "accipio", detail: "II. E." }).after, /\(section II\. E\) for it\./);
+  });
+
+  // Checks that a false reading shows Lewis & Short's own line, and only points to the entry
+  // below when there is one and no line to show.
+  it("shows the false reading's source", () => {
+    const acclamito = { relation: "spurious" as const, target: null, targetKey: null, detail: "acclāmĭto, āre, a false read. for occlamitat." };
+    assert.equal(spuriousSource(acclamito), acclamito.detail);
+    assert.doesNotMatch(referenceNote(acclamito, { hasSenses: false }).before, /below/);
+    assert.match(referenceNote({ ...acclamito, detail: null }, { hasSenses: true }).before, /entry below/);
+    assert.equal(spuriousSource({ relation: "see", target: "a", targetKey: null, detail: "II." }), null);
   });
 });

@@ -58,15 +58,41 @@ export function referenceLead(reference: EntryReference): string {
   return reference.relation === "same_as" ? "Same as" : "See";
 }
 
+/** Should search results tag this match? A cross-reference to a word with its own curated gloss (plus,
+ * v. multus) is an ordinary word to a student, so only the pointer-only entries and false readings are tagged. */
+export function showReferenceTag(reference: EntryReference | null | undefined, gloss: string | null): boolean {
+  if (!reference) return false;
+  return reference.relation === "spurious" || !gloss;
+}
+
+export type ReferencePage = {
+  /** The page shows curated definitions, so it must not say the word has none. */
+  hasOwnDefinition?: boolean;
+  /** The page shows Lewis & Short senses below the note. */
+  hasSenses?: boolean;
+};
+
+/**
+ * Lewis & Short's own line about a false reading ("acclāmĭto, āre, a false read. in Plaut. ... for
+ * occlamitat"), shown under the note because word pages do not otherwise show it; null for the rest.
+ */
+export function spuriousSource(reference: EntryReference): string | null {
+  return reference.relation === "spurious" ? reference.detail : null;
+}
+
 /** The word page's explanation, split around the target so the target can be a link. */
-export function referenceNote(reference: EntryReference): { before: string; after: string } {
-  const section = reference.detail ? ` (section ${reference.detail})` : "";
+export function referenceNote(reference: EntryReference, page: ReferencePage = {}): { before: string; after: string } {
+  const section = reference.detail ? ` (section ${reference.detail.replace(/\.$/, "")})` : "";
+  if (page.hasOwnDefinition && reference.relation !== "spurious") {
+    return { before: "Lewis & Short's full entry for this word is under ", after: `${section}.` };
+  }
   switch (reference.relation) {
     case "spurious":
       return {
         before:
           "This is not a genuine Latin word. Lewis & Short lists it because it appears in some manuscripts, " +
-          "editions or grammarians as a misreading, a corruption or an assumed form. The entry below says what the text should read.",
+          "editions or grammarians as a misreading, a corruption or an assumed form." +
+          (page.hasSenses && !reference.detail ? " The Lewis & Short entry below gives the details." : ""),
         after: "",
       };
     case "see":

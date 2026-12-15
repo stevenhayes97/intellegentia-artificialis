@@ -19,7 +19,7 @@
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { searchWords } from "./api";
   import { submitDictionarySearch } from "./search-route";
-  import { referenceHref, referenceNote, referenceTag } from "./entry-reference";
+  import { referenceHref, referenceNote, referenceTag, spuriousSource } from "./entry-reference";
   import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
 
   let { wordKey }: { wordKey: string } = $props();
@@ -171,11 +171,18 @@
 
       {#if page.reference}
         {@const reference = page.reference}
-        {@const note = referenceNote(reference)}
+        {@const note = referenceNote(reference, {
+          hasOwnDefinition: page.customDefinition.length > 0,
+          hasSenses: page.lewisShort.length > 0,
+        })}
         {@const href = referenceHref(reference)}
+        {@const source = spuriousSource(reference)}
         <p class="reference-note" class:spurious={reference.relation === "spurious"} role="note">
-          <span class="reference-note-label">{referenceTag(reference).label}</span>
+          <span class="reference-note-label">{page.customDefinition.length > 0 && reference.relation !== "spurious" ? "Lewis & Short" : referenceTag(reference).label}</span>
           {note.before}{#if reference.target}{#if href}<a lang="la" {href}>{reference.target}</a>{:else}<span lang="la">{reference.target}</span>{/if}{/if}{note.after}
+          {#if source}
+            <span class="reference-source"><span class="reference-source-label">Lewis &amp; Short:</span> <span lang="la">{source}</span></span>
+          {/if}
         </p>
       {/if}
 
@@ -674,6 +681,30 @@
 
   .reference-note.spurious {
     border-left-style: dashed;
+  }
+
+  .reference-note a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.2em;
+  }
+
+  .reference-note a:hover {
+    color: var(--ink);
+    text-decoration-color: var(--ink);
+  }
+
+  .reference-source {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-size: 0.95em;
+  }
+
+  .reference-source-label {
+    font-style: italic;
   }
 
   .reference-note-label {

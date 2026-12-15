@@ -24,7 +24,10 @@
 //                homograph number picks one); NULL when it is ambiguous or missing,
 //                and the UI then links to a search for `target` instead
 //   detail       the section the pointer names, when it names one ("II. E.",
-//                "P. a.", "fin."), else NULL
+//                "P. a.", "fin."); for a spurious entry with no senses, Lewis &
+//                Short's own line about it (word pages show no main_notes, so this
+//                is the only place a student sees "a false read. ... for
+//                occlamitat"); else NULL
 //
 // An entry is a pointer only when nothing in it is a meaning: no senses (or only
 // stub senses), and its header is the headword, its endings and labels, then the
@@ -180,7 +183,8 @@ for (const entry of entries) {
   // Real words often mention a false reading of another passage in passing ("insalutaris ...
   // (also a false read. for salutare)"), so the header test applies only when there are no senses.
   if (entry.entry_type === "spur" || (!entrySenses.length && FALSE_READING.test(notes.slice(0, 160)))) {
-    desired.set(entry.entry_key, { relation: "spurious", target: null, target_key: null, detail: null });
+    const line = entrySenses.length ? "" : notes.replace(/\s+/g, " ").trim();
+    desired.set(entry.entry_key, { relation: "spurious", target: null, target_key: null, detail: line || null });
     continue;
   }
   if (!entrySenses.every((text) => STUB_SENSE.test(text) && text.trim().length < 25)) continue;
