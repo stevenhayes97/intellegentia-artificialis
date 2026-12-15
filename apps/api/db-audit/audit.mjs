@@ -210,8 +210,28 @@ finding("P2", "Distinct non-canonical part_of_speech values", concatenated.lengt
   "The converter appended every label it found anywhere in the article, so values such as `adj.adv.`, `v. a.P. a.adv.`, `adv.adj.adv.` (magnus) and `v. a.prep.P. a.adv.` (amo) appear. `classifyPart()` only looks at the prefix, so `adv.adj.adv.` on *magnus* is classed as `other`, not adjective.");
 finding("P2", "Rows with a concatenated / non-canonical label", concatenated.reduce((a, l) => a + l.n, 0), total);
 table(concatenated.slice(0, 15).map((l) => ({ label: l.label, rows: fmt(l.n) })));
-const unlabeled = entries.filter((e) => e.part_of_speech == null);
-finding("P1", "Rows with part_of_speech = NULL", unlabeled.length, total);
+// Lewis & Short lists some scribal errors as headwords ("acclamito, āre, a false read.
+// in Plaut. ... for occlamitat"). They are not Latin words, so they stay unlabelled on
+// purpose (a label would give them paradigms) and are counted apart from the NULL rows.
+const FALSE_READING = /false\s+read/i;
+const firstSense = new Map(
+  all(`SELECT entry_key, sense_text FROM senses s
+       WHERE parent_sense_id IS NULL
+         AND sort_key = (SELECT MIN(x.sort_key) FROM senses x WHERE x.entry_key = s.entry_key AND x.parent_sense_id IS NULL)
+         AND entry_key IN (SELECT entry_key FROM entries WHERE part_of_speech IS NULL)`)
+    .map((r) => [r.entry_key, r.sense_text ?? ""]),
+);
+const isFalseReading = (e) =>
+  FALSE_READING.test((e.main_notes ?? "").slice(0, 160)) || FALSE_READING.test((firstSense.get(e.entry_key) ?? "").slice(0, 80));
+const unlabeledAll = entries.filter((e) => e.part_of_speech == null);
+const falseReadings = unlabeledAll.filter(isFalseReading);
+const unlabeled = unlabeledAll.filter((e) => !isFalseReading(e));
+finding("P1", "Rows with part_of_speech = NULL", unlabeled.length, total,
+  `Excludes ${fmt(falseReadings.length)} false readings (scribal errors, not words), which are counted below and left unlabelled on purpose.`);
+finding("P3", "False readings left with part_of_speech = NULL on purpose", falseReadings.length, total,
+  "Headwords Lewis & Short marks as a false reading (`acclamito, āre, a false read. ... for occlamitat`). Information only: a label would give a non-word a paradigm.",
+  { track: false });
+table(falseReadings.slice(0, EXAMPLES).map((e) => ({ entry_key: e.entry_key, header: clip(e.main_notes, 70) })));
 const unlabeledShapes = {};
 for (const e of unlabeled) {
   const s = headerShape(e.main_notes) ?? "unrecognised";

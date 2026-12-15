@@ -10,7 +10,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | --- | --- | --- |
 | P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 8,414 / 18,619 (45.2%) |
 | P1 | Adjective rows (any `adj…` label) with declension = NULL | 355 / 10,521 (3.4%) |
-| P1 | Rows with part_of_speech = NULL | 3,139 / 51,601 (6.1%) |
+| P1 | Rows with part_of_speech = NULL | 2,939 / 51,601 (5.7%) |
 | P1 | Verbs stored as nouns (principal parts in title_genitive, a gender assigned) | 0 |
 | P1 | Nouns with declension = NULL | 279 / 25,512 (1.1%) |
 | P1 | Curated nouns missing gender, genitive or declension | 0 / 4,772 (0.0%) |
@@ -34,6 +34,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P2 | Em dashes in curated definitions or sentences | 0 |
 | P2 | main_notes that are only punctuation (`(`, `), ,`) | 538 / 51,601 (1.0%) |
 | P3 | entry_extra is empty | 1 |
+| P3 | False readings left with part_of_speech = NULL on purpose | 200 / 51,601 (0.4%) |
 | P3 | Nouns stored as declension 4 or 5 | 970 / 25,512 (3.8%) |
 | P3 | Noun headwords containing spaces or commas (`sub -dĭăcŏnus`, `Milyădum Commūne`) | 51 / 25,512 (0.2%) |
 | P3 | Stored declension disagrees with the first genitive | 4 / 25,512 (0.0%) |
@@ -168,14 +169,27 @@ The converter appended every label it found anywhere in the article, so values s
 | adj.adv.adv. | 17 |
 | adj.adj.adv. | 16 |
 
-**P1 · Rows with part_of_speech = NULL:** 3,139 of 51,601 (6.1%)
+**P1 · Rows with part_of_speech = NULL:** 2,939 of 51,601 (5.7%)
+
+Excludes 200 false readings (scribal errors, not words), which are counted below and left unlabelled on purpose.
+
+**P3 · False readings left with part_of_speech = NULL on purpose:** 200 of 51,601 (0.4%)
+
+Headwords Lewis & Short marks as a false reading (`acclamito, āre, a false read. ... for occlamitat`). Information only: a label would give a non-word a paradigm.
+
+| entry_key | header |
+| --- | --- |
+| Ababus | Ababus, false read. in inscrr., written for abavus. |
+| abathon | abathon, false read. in Vitr. for ἄβυτον. |
+| Abba1 | Abba, ae, false read. in Liv. 30, 7, 10, Instead of |
+| abhiemo | abhĭĕmo, a false read. for hiemo, Plin. 18, 35, 81, § 354. |
+| abstruo | ab-strŭo, a false read. in Tert. adv. Marc. 4, 27. |
 
 | header shape | rows | curated | examples |
 | --- | --- | --- | --- |
-| unrecognised | 3,088 | 1 | Ababus: Ababus, false read. in inscr… · abambulantes: ăbambŭlantes: ab… |
-| verb | 25 | 0 | accrementum: accrēmentum, i, a false read… · adutor: ăd-ūtor, -ūsus, a… |
-| adj-1/2 | 20 | 0 | atritus: atrītus, a, um, a false read… · consolidus: con-sŏlĭdus, a, u… |
-| adj-3 | 6 | 0 | inorabilis: ĭnōrābĭlis, e, false reading… · memoralis: mĕmŏrālis, e, f… |
+| unrecognised | 2,924 | 1 | abambulantes: ăbambŭlantes: abscedentes, P… · abante: ăbanteab-ante, l… |
+| verb | 14 | 0 | Burrus2: Burrus, an old form for Pyrr… · decotes: decotes, togae detri… |
+| adj-3 | 1 | 0 | quojas: quōjas or quōjātis, e, i. q.… |
 
 Unlabelled rows with an adjective header are mostly perfect participles (`abditus, a, um, Part. of abdo`); unlabelled rows with a verb header include everyday verbs such as *abduco*.
 
