@@ -22,6 +22,7 @@
     type SearchLanguage,
   } from "./search-language";
   import { formatSpeechType } from "./speech-type";
+  import { referenceHref, referenceLead, referenceTag, showReferenceTag } from "./entry-reference";
 
   let { query }: { query: string } = $props();
 
@@ -126,9 +127,29 @@
                     {:else if match.properNameKind === "proper_adjective"}
                       <abbr class="proper-mark" title="Proper adjective (gentilic)">pa</abbr>
                     {/if}
+                    {#if match.reference && showReferenceTag(match.reference, match.gloss)}
+                      {@const tag = referenceTag(match.reference)}
+                      <span
+                        class="reference-mark"
+                        class:spurious={match.reference.relation === "spurious"}
+                        title={tag.title}
+                      >{tag.label}</span>
+                    {/if}
                   </td>
                   <td class="def">
-                    {#if match.gloss}
+                    {#if match.reference?.relation === "spurious" && !match.gloss}
+                      <span class="reference-def">Not a Latin word</span>
+                    {:else if match.reference && match.reference.target && !match.gloss}
+                      {@const href = referenceHref(match.reference)}
+                      <span class="reference-def">
+                        {referenceLead(match.reference)}
+                        {#if href}
+                          <a lang="la" {href} onclick={() => markSearchReturn(trimmed)}>{match.reference.target}</a>
+                        {:else}
+                          <span lang="la">{match.reference.target}</span>
+                        {/if}
+                      </span>
+                    {:else if match.gloss}
                       {#each match.gloss.split(/,\s*/) as sense, index (sense)}
                         {#if index > 0}<span class="def-sep" aria-hidden="true">, </span>{/if}
                         <span class="def-sense">{sense}</span>
@@ -288,6 +309,45 @@
     color: var(--muted);
     vertical-align: super;
     cursor: help;
+  }
+
+  .reference-mark {
+    margin-left: 0.35rem;
+    padding: 0.05rem 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 0.2rem;
+    font-family: var(--display);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    vertical-align: super;
+    white-space: nowrap;
+    cursor: help;
+  }
+
+  .reference-mark.spurious {
+    border-style: dashed;
+  }
+
+  .reference-def {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .reference-def a {
+    font-style: normal;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.2em;
+  }
+
+  .reference-def a:hover {
+    color: var(--ink);
+    text-decoration-color: var(--ink);
   }
 
   .def {

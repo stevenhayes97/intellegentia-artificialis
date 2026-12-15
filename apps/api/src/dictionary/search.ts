@@ -1,3 +1,4 @@
+import { entryReference } from "./entry-reference.ts";
 import { dictionaryDb } from "./db.ts";
 import {
   DEFAULT_LATIN_LETTERFORM,
@@ -245,6 +246,7 @@ function toMatch(row: EntryRow, letterform: LatinLetterform): WordSuggestion {
     declension: numbers.declension,
     conjugation: numbers.conjugation,
     properNameKind: properNameKind(row.entry_key, className),
+    reference: entryReference(row.entry_key, letterform),
   };
 }
 

@@ -7,6 +7,7 @@ use serde::Serialize;
 use super::adjective_degrees::{DegreeEntry, adjective_degree_tables};
 use super::db::with_db;
 use super::degree_attestation::is_attested_degree_form;
+use super::entry_reference::{EntryReference, entry_reference};
 use super::irregular_nouns::irregular_noun_table;
 use super::irregular_verbs::{IrregularVerb, irregular_verb};
 use super::latin::{Letterform, display_headword, format_latin, ij_key_variants, normalize_search};
@@ -97,6 +98,8 @@ pub struct WordDetail {
     pub custom_definition: Vec<CustomDefinition>,
     pub custom_sentence: Option<CustomSentence>,
     pub lewis_short: Vec<SenseNode>,
+    /// Set when the entry is a false reading or only points to another entry; None for ordinary words.
+    pub reference: Option<EntryReference>,
 }
 
 /// The word summary and shipped table only: what `/api/paradigm` reads from the word page.
@@ -398,6 +401,7 @@ pub fn load_word(raw_key: &str, letterform: Letterform) -> Option<WordDetail> {
         custom_definition: definitions,
         custom_sentence: sentence(key).map(|(latin, english)| CustomSentence { latin: format_latin(&latin, letterform), english }),
         lewis_short: sense_tree(sense_rows),
+        reference: entry_reference(key, letterform),
     })
 }
 

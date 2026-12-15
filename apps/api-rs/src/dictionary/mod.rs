@@ -8,6 +8,7 @@ pub mod daily;
 pub mod db;
 pub mod degree_attestation;
 pub mod english_gloss;
+pub mod entry_reference;
 pub mod form_index;
 pub mod form_recognizer;
 pub mod gloss_loader;

@@ -12,6 +12,7 @@ use super::latin::{Letterform, display_headword, ij_key_variants, normalize_sear
 use super::match_meta::paradigm_numbers;
 use super::paradigm::{WordClass, classify_part};
 use super::part_of_speech::{PartOfSpeechFilter, matches_parts_of_speech, part_of_speech_label};
+use super::entry_reference::{EntryReference, entry_reference};
 use super::proper_name::{ProperNameKind, proper_name_kind};
 use crate::js;
 
@@ -29,6 +30,8 @@ pub struct WordSuggestion {
     pub declension: Option<i64>,
     pub conjugation: Option<i64>,
     pub proper_name_kind: Option<ProperNameKind>,
+    /// Set for false readings and entries that only point to another entry.
+    pub reference: Option<EntryReference>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -106,6 +109,7 @@ impl MatchRow {
             declension,
             conjugation,
             proper_name_kind: proper_name_kind(&self.entry_key, class_name),
+            reference: entry_reference(&self.entry_key, letterform),
         }
     }
 }
