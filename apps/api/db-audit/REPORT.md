@@ -13,9 +13,9 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P1 | Rows with part_of_speech = NULL | 3,542 / 51,601 (6.9%) |
 | P1 | Verbs stored as nouns (principal parts in title_genitive, a gender assigned) | 0 |
 | P1 | Nouns with declension = NULL | 279 / 25,220 (1.1%) |
-| P1 | Curated nouns missing gender, genitive or declension | 0 / 4,726 (0.0%) |
+| P1 | Curated nouns missing gender, genitive or declension | 0 / 4,727 (0.0%) |
 | P1 | Nouns with a fourth- or fifth-declension genitive but no declension | 0 / 25,220 (0.0%) |
-| P1 | Entries whose curated ranks have a gap | 0 / 12,010 (0.0%) |
+| P1 | Entries whose curated ranks have a gap | 0 / 12,011 (0.0%) |
 | P1 | Headers cut at a bracket, with the rest filed as sense 1 | 11 / 51,601 (0.0%) |
 | P1 | Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`) | 1,600 / 51,601 (3.1%) |
 | P1 | Verb rows whose header has no readable conjugation digit | 2,739 / 7,470 (36.7%) |
@@ -28,9 +28,9 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P2 | Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`) | 646 / 25,220 (2.6%) |
 | P2 | Entries with no senses at all (definition only in main_notes) | 6,708 / 51,601 (13.0%) |
 | P2 | Embedded headwords with no entry of their own | 0 / 101,551 (0.0%) |
-| P2 | Curated entries with part_of_speech = NULL | 1 / 12,010 (0.0%) |
-| P2 | Curated sentences with a word the form recognizer rejects | 5 / 8,388 (0.1%) |
-| P2 | Curated sentences that do not seem to use their own headword | 2 / 8,388 (0.0%) |
+| P2 | Curated entries with part_of_speech = NULL | 1 / 12,011 (0.0%) |
+| P2 | Curated sentences with a word the form recognizer rejects | 5 / 8,389 (0.1%) |
+| P2 | Curated sentences that do not seem to use their own headword | 2 / 8,389 (0.0%) |
 | P2 | Em dashes in curated definitions or sentences | 0 |
 | P2 | main_notes that are only punctuation (`(`, `), ,`) | 538 / 51,601 (1.0%) |
 | P3 | entry_extra is empty | 1 |
@@ -46,8 +46,8 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Alternate 'genitive' forms that are not genitives (`a, um`, principal parts) | 397 / 2,339 (17.0%) |
 | P3 | Fragmentary alternate orthographies (`-on`, `fēn-`) | 1,591 / 6,053 (26.3%) |
 | P3 | curated_skips rows that conflict with curated content | 0 / 131 (0.0%) |
-| P3 | Curated sentences for entries without curated definitions | 0 / 8,388 (0.0%) |
-| P3 | curated_tags coverage | 96 / 12,010 (0.8%) |
+| P3 | Curated sentences for entries without curated definitions | 0 / 8,389 (0.0%) |
+| P3 | curated_tags coverage | 97 / 12,011 (0.8%) |
 | P3 | Duplicate English definitions within one entry | 0 |
 | P3 | Rows whose columns differ from raw_json | 20,681 / 51,601 (40.1%) |
 | P3 | raw_json uses the misspelt key `alternative_genative` | 1,737 / 51,601 (3.4%) |
@@ -63,18 +63,18 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 
 | name | type | rows |
 | --- | --- | --- |
-| curated_definitions | table | 32,143 |
+| curated_definitions | table | 32,145 |
 | curated_plural_senses | table | 35 |
-| curated_sentences | table | 8,388 |
+| curated_sentences | table | 8,389 |
 | curated_skips | table | 131 |
-| curated_tags | table | 96 |
+| curated_tags | table | 97 |
 | entries | table | 51,601 |
 | entry_extra | table | 0 |
 | entry_forms | table | 8,392 |
 | pronunciations | table | 51,321 |
 | senses | table | 101,551 |
 | verb_headers | table | 21 |
-| learner_entries | view | 12,010 |
+| learner_entries | view | 12,011 |
 
 **P3 · entry_extra is empty:** 1
 
@@ -217,7 +217,7 @@ What the stored genitive says those NULL rows should be:
 | Greek genitive (-os/-es/-us) | 6 | Cambūnii, Montes · fĭber, extremus · Īō, Iūs · Māia, like ejjus, pejju… |
 | 1 (-ae) | 1 | Stoechădĕs, insulae |
 
-**P1 · Curated nouns missing gender, genitive or declension:** 0 of 4,726 (0.0%)
+**P1 · Curated nouns missing gender, genitive or declension:** 0 of 4,727 (0.0%)
 
 Curated learner nouns (a rank-1 curated definition) with no gender, no genitive, no headword, or no declension when the genitive is not `indecl.`. These are the words students see, so a gap here means a missing or wrong table on a word page. Fix with a hand-read TSV, as in `db-fixes/0025-curated-noun-fields.tsv`.
 
@@ -403,8 +403,8 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 
 | rank | n |
 | --- | --- |
-| 1 | 12010 |
-| 2 | 9732 |
+| 1 | 12011 |
+| 2 | 9733 |
 | 3 | 5431 |
 | 4 | 2409 |
 | 5 | 1242 |
@@ -414,19 +414,19 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 | 9 | 97 |
 | 10 | 41 |
 
-**P1 · Entries whose curated ranks have a gap:** 0 of 12,010 (0.0%)
+**P1 · Entries whose curated ranks have a gap:** 0 of 12,011 (0.0%)
 
-Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 9,732 rows against 5,431 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
+Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 9,733 rows against 5,431 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
 
 _none_
 
-**P2 · Curated entries with part_of_speech = NULL:** 1 of 12,010 (0.0%)
+**P2 · Curated entries with part_of_speech = NULL:** 1 of 12,011 (0.0%)
 
 Learners see these words (they have curated glosses), but the UI cannot say what kind of word they are.
 
 | part_of_speech | curated_entries |
 | --- | --- |
-| noun | 4726 |
+| noun | 4727 |
 | verb | 3147 |
 | adjective | 1990 |
 | adverb | 525 |
@@ -439,15 +439,15 @@ Learners see these words (they have curated glosses), but the UI cannot say what
 
 **P3 · curated_skips rows that conflict with curated content:** 0 of 131 (0.0%)
 
-**P3 · Curated sentences for entries without curated definitions:** 0 of 8,388 (0.0%)
+**P3 · Curated sentences for entries without curated definitions:** 0 of 8,389 (0.0%)
 
-**P3 · curated_tags coverage:** 96 of 12,010 (0.8%)
+**P3 · curated_tags coverage:** 97 of 12,011 (0.8%)
 
-Tags: animal 14, catholic 6, religion 14, roman 41, sea 8, war 13. Tagging has barely started.
+Tags: animal 15, catholic 6, religion 14, roman 41, sea 8, war 13. Tagging has barely started.
 
 **P3 · Duplicate English definitions within one entry:** 0
 
-**P2 · Curated sentences with a word the form recognizer rejects:** 5 of 8,388 (0.1%)
+**P2 · Curated sentences with a word the form recognizer rejects:** 5 of 8,389 (0.1%)
 
 A wrong ending (`saucit` for first-conjugation `sauciat`) or a word that is not in the dictionary. Proper names and rare forms the recognizer does not know (`Atellana`, `Cybelen`, `Potin`) also land here; they are correct.
 
@@ -459,7 +459,7 @@ A wrong ending (`saucit` for first-conjugation `sauciat`) or a word that is not 
 | quindecimvir | Quindecimvir libros Sibyllinos servat | Sibyllinos |
 | semimas | Sacerdos semimas Cybelen colit | Cybelen |
 
-**P2 · Curated sentences that do not seem to use their own headword:** 2 of 8,388 (0.0%)
+**P2 · Curated sentences that do not seem to use their own headword:** 2 of 8,389 (0.0%)
 
 A sentence is there to show its word in use. Matched by stem, so a suppletive or respelled form (`fatur` for `for`, `adicio` for `adjicio`) is listed though correct.
 

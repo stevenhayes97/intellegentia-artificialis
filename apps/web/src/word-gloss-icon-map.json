@@ -65,6 +65,7 @@
     "lepus": "hare",
     "ursus": "bear",
     "columba": "dove",
+    "psittacus": "parrot",
     "elephantus": "elephant",
     "delphinus": "dolphin",
     "testudo": "tortoise",
@@ -574,6 +575,9 @@
     "dove": [
       "dove",
       "pigeon"
+    ],
+    "parrot": [
+      "parrot"
     ],
     "mouse": [
       "mouse",

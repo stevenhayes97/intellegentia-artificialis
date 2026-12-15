@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Parrot perched</title>
+  <!-- Head, back, belly; upright posture -->
+  <path d="M6.6 5C7.3 3.4 8.8 2.5 10.5 2.7c2.1.3 3.4 2.1 3.4 4.3 0 1.6.8 3 1.6 4.6.9 1.8.9 3.7-.3 5-1.6 1.6-4.4 1.5-6.1-.2-1.5-1.5-2-3.6-2.3-5.6l-.6-2.4" />
+  <!-- Hooked beak -->
+  <path d="M6.6 5C5 4.8 3.9 6.1 4.1 7.7c.1.9.6 1.5 1.3 1.6l-.2-1.2h1.5" />
+  <!-- Wing -->
+  <path d="M10.4 9.2c1.6 1.9 2.8 4.2 3.3 6.9" />
+  <!-- Long tail -->
+  <path d="M13.2 16.9l3.1 5.4 1.5-.8-2.1-5.3" />
+  <!-- Eye and eye ring -->
+  <circle cx="9.3" cy="5.6" r="0.5" fill="currentColor" stroke="none" />
+  <circle cx="9.3" cy="5.6" r="1.3" stroke-width="1" />
+  <!-- Feet gripping the branch -->
+  <path d="M10.4 17.1v1.4M12.2 17.3v1.2M4 18.6h10" />
+</svg>
