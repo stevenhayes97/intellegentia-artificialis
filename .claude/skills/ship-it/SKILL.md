@@ -1,6 +1,6 @@
 ---
 name: ship-it
-description: Commit the current changes, open a pull request against main, wait for CI, and merge it automatically once every check passes. Run only when the user invokes /ship-it.
+description: Commit the current changes, check them for security (/ace-scan) and Latin accuracy (/cicero), open a pull request against main, wait for CI, and merge it automatically once every check passes. Run only when the user invokes /ship-it.
 disable-model-invocation: true
 argument-hint: "[optional PR title or note]"
 allowed-tools:
@@ -18,6 +18,9 @@ allowed-tools:
   - Bash(npm view*)
   - Bash(npm explain*)
   - Bash(npm query*)
+  - Bash(npx tsx .claude/skills/cicero/cicero.ts*)
+  - WebFetch
+  - WebSearch
   - AskUserQuestion
   - Read
   - Edit
@@ -46,8 +49,8 @@ allowed-tools:
 
 Invoking `/ship-it` is the user's standing authorization for this whole run: commit,
 push, open the PR, and merge it when CI is green. **Do not stop to ask for
-confirmation** at any step below, with one exception: step 0 asks before
-applying a complex security fix. Stop and report only on the failure cases
+confirmation** at any step below, with two exceptions: step 0 asks before
+applying a complex security fix, and step 0b asks about Latin judgment calls. Stop and report only on the failure cases
 named here. `$ARGUMENTS`, if given, is a title or note for the PR.
 
 The authorization covers this one run and this one PR. It never covers
@@ -66,8 +69,17 @@ Read `.claude/skills/ace-scan/SKILL.md` and follow it in full (it is the
 `/ace-scan` skill; run it inline, don't invoke it as a separate command). Its
 "When run from /ship-it" section applies: simple fixes are made without asking
 and shipped in this PR, complex fixes are asked about first, and the user's
-answers decide what happens. Then continue with step 1. If step 1 would
-report "nothing to ship" but step 0 made fixes, ship those fixes.
+answers decide what happens. Then continue with step 0b.
+
+## 0b. Latin accuracy check
+
+Read `.claude/skills/cicero/SKILL.md` and follow it in full (it is the
+`/cicero` skill; run it inline, don't invoke it as a separate command). Its
+"When run from /ship-it" section applies: it checks the Latin in this branch's
+changes only, fixes clear errors without asking and ships them in this PR, asks
+about judgment calls, and the user's answers decide what happens. A change with
+no Latin in it takes seconds. Then continue with step 1. If step 1 would report
+"nothing to ship" but step 0 or 0b made fixes, ship those fixes.
 
 ## 1. Prepare the branch
 
@@ -227,6 +239,8 @@ files change) run on every pull request.
 One short message: PR URL, the commit(s) shipped, each check's result, and
 whether it merged (with the merge commit) or why it did not. Include the
 step 0 scan summary (fixed, approved, accepted, skipped); if a critical or
-high finding was skipped, lead with **Open security findings**. If there were merge
+high finding was skipped, lead with **Open security findings**. Include the
+step 0b Latin summary (verified, fixed, open, or no Latin in the change); if an
+error or unverified item was left open, lead with **Open Latin findings**. If there were merge
 conflicts, say which were resolved and how; if any were risky, lead with
 **Needs review** and the conflict summary.
