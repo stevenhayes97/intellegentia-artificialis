@@ -65,5 +65,8 @@ describe("normalizeRomanDisplay", () => {
     assert.equal(normalizeRomanDisplay("mild"), "mild");
     assert.equal(normalizeRomanDisplay("civil (ii)"), "civil (II)");
     assert.equal(normalizeRomanDisplay("I/II"), "I/II");
+    const decomposed = "-ī".normalize("NFD");
+    assert.equal(normalizeRomanDisplay(decomposed), decomposed);
+    assert.equal(normalizeRomanDisplay("iii (-iō)".normalize("NFD")), "III (-iō)".normalize("NFD"));
   });
 });

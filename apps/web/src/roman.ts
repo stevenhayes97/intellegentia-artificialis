@@ -1,9 +1,9 @@
 /**
- * Matches a standalone run of Roman numeral letters: no letter (macron vowels
- * included) directly before or after, so `l` in `Irregular` and `i` in `-iō`
- * are left alone.
+ * Matches a standalone run of Roman numeral letters: no letter or combining mark
+ * (macron vowels included, precomposed or decomposed) directly before or after,
+ * so `l` in `Irregular` and `i` in `-iō` or a decomposed `-ī` are left alone.
  */
-const ROMAN_LETTERS = /(?<!\p{L})[ivxlcdm]+(?!\p{L})/giu;
+const ROMAN_LETTERS = /(?<![\p{L}\p{M}])[ivxlcdm]+(?![\p{L}\p{M}])/giu;
 
 function parseRomanToken(value: string): number | null {
   if (!/^[IVXLCDM]+$/.test(value)) return null;
