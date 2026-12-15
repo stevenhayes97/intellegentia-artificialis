@@ -1,0 +1,187 @@
+# Curated learner glosses for words a dictionary scan found without one (fix 0049).
+# Columns: entry_key, rank, definition. Ranks start at 1 with no gaps; rank 1 (and
+# any short rank right after it) is the headline gloss search results show.
+#
+# Two groups: words the app's own example sentences use (a learner clicks them),
+# and common words from the long tail of uncurated entries. Many are Lewis & Short
+# pointer entries ("noctu, v. nox"; "rectus, Part. and P. a. of rego"); their glosses
+# are read from the paragraph of the article they point to, and agree with the
+# glosses already curated there. Church senses cite the Clementine Vulgate.
+entry_key	rank	definition
+a2	1	from
+a2	2	by
+a2	3	the form of ab used before consonants: a Roma, from Rome; a me, by me
+noctu	1	by night
+noctu	2	at night, an old ablative of nox used as an adverb
+me	1	me
+me	2	the accusative and ablative of ego: me vidit, he saw me; a me, by me
+tibi	1	to you
+tibi	2	for you
+tibi	3	the dative of tu
+se1	1	himself
+se1	2	herself
+se1	3	themselves, itself: the accusative and ablative of the reflexive sui, referring back to the subject
+mecum	1	with me
+mecum	2	ego with cum joined after it, like tecum, secum, nobiscum
+plus	1	more
+plus	2	the comparative of multus: plus pecuniae, more money; as an adverb, more, rather
+quotidie	1	daily
+quotidie	2	every day; another spelling of cottidie
+silenter	1	silently
+silenter	2	quietly, without noise, the adverb of silens
+patria	1	homeland
+patria	2	native land, one's own country (from patrius, of a father)
+zona	1	belt
+zona	2	girdle
+zona	3	a girdle worn about the waist by women; a money-belt worn by men
+zona	4	transferred, one of the five zones of the earth; the belt of Orion
+salix	1	willow
+salix	2	a willow-tree, sallow; by extension, a willow branch, withy
+crumena	1	purse
+crumena	2	a small money-bag, usually hung from the neck
+crumena	3	transferred, one's money: non deficiente crumena, while the purse does not run dry
+triticum	1	wheat
+camelus	1	camel
+basilica	1	basilica
+basilica	2	a public hall in the forum with colonnades, used for law courts and business
+medicina	1	medicine
+medicina	2	remedy
+medicina	3	the art of healing, medicine, surgery
+eloquentia	1	eloquence
+satira	1	satire
+satira	2	a poem of mixed content, Roman verse satire; also spelt satura
+venefica	1	sorceress
+venefica	2	witch
+venefica	3	a woman who poisons or works spells, the feminine of veneficus
+prunus	1	plum tree
+prunus	2	prunus silvestris, the blackthorn or sloe
+pirum	1	pear
+falco	1	falcon
+lappa	1	bur
+lappa	2	the prickly seed head of a plant that clings to things
+subula	1	awl
+subula	2	figuratively, a tiny weapon: subula leonem excipis, you meet a lion with an awl
+tentorium	1	tent
+stragulum	1	coverlet
+stragulum	2	blanket
+stragulum	3	any spread covering: a bedspread, a carpet, a horse-cloth, or a pall
+hiberna	1	winter quarters
+hiberna	2	a military camp for the winter, the plural of hibernum
+storea	1	mat
+storea	2	a mat of plaited straw, rushes, or rope
+regia	1	palace
+regia	2	a royal palace or court; the Regia, Numa's residence on the Sacred Way
+rostra	1	speaker's platform
+rostra	2	the Rostra in the Roman Forum, decorated with the beaks of captured ships
+responsum	1	answer
+responsum	2	reply
+responsum	3	a formal answer: the reply of an oracle, or a lawyer's opinion
+sigillum	1	figurine
+sigillum	2	seal
+sigillum	3	a small image or statuette; a seal for stamping
+synagoga	1	synagogue
+synagoga	2	a congregation of Jews, or the place where they meet
+crustum	1	pastry
+crustum	2	anything baked, a cake
+mulsum	1	honey-wine
+mulsum	2	wine mixed with honey
+mandatum	1	order
+mandatum	2	commission
+mandatum	3	a charge or instruction given to someone to carry out
+gymnicus	1	gymnastic
+gymnicus	2	of athletic exercise: ludi gymnici, athletic games
+coquina	1	kitchen
+coquina	2	cookery
+capsa1	1	box
+capsa1	2	case
+capsa1	3	a box or case, especially for book-rolls
+agnos	1	chaste-tree
+agnos	2	a tall plant like the willow, also called agnus castus
+molendinum	1	mill
+molendinum	2	a mill-house (Church Latin)
+acutus	1	sharp
+acutus	2	pointed
+acutus	3	keen, shrill, or clever: made sharp by skill, where acer is sharp by nature
+rectus	1	straight
+rectus	2	right
+rectus	3	upright, correct, proper; morally right, virtuous
+constans1	1	steady
+constans1	2	constant
+constans1	3	firm, unchangeable, consistent; of persons, resolute
+tectus	1	covered
+tectus	2	hidden
+tectus	3	roofed; of persons, reserved, guarded, secretive
+fulgens	1	shining
+fulgens	2	bright
+fulgens	3	gleaming, glittering; figuratively, illustrious
+silens	1	silent
+silens	2	still
+silens	3	as a noun, silentes, the dead, the silent ones
+subitus	1	sudden
+subitus	2	unexpected
+subitus	3	as a noun, subitum, a sudden occurrence
+desertum	1	desert
+desertum	2	wilderness
+desertum	3	usually plural, deserta, lonely or desolate places
+notus1	1	known
+notus1	2	familiar
+notus1	3	well-known, famous; also notorious
+maximus	1	greatest
+maximus	2	largest
+maximus	3	the superlative of magnus; of age, eldest: maximus natu
+adversus1	1	opposite
+adversus1	2	hostile
+adversus1	3	facing, in front; unfavourable: res adversae, misfortune
+ulter	1	farther
+ulter	2	the positive is not used: comparative ulterior, farther, on the far side; superlative ultimus, farthest, last
+magus1	1	magus
+magus1	2	magician
+magus1	3	a Magian, one of the learned priests of the Persians; the magi of the Gospel (Vulg. Matt. 2, 1)
+cetus	1	sea monster
+cetus	2	whale
+cetus	3	any large sea creature, as a whale, shark, or dolphin; the constellation the Whale
+gehenna	1	hell
+gehenna	2	Gehenna
+gehenna	3	the valley of Hinnom near Jerusalem; hence, in Church Latin, hell (Vulg. Matt. 5, 22)
+diadema	1	diadem
+diadema	2	a royal headband, the sign of a king
+carrus	1	wagon
+carrus	2	cart
+carrus	3	a Gallic wagon for carrying baggage, as in Caesar
+calvaria	1	skull
+calvaria	2	Calvary
+calvaria	3	calvariae locus, the place of a skull (Vulg. Matt. 27, 33); in Church Latin, Calvary
+peccatrix	1	sinner
+peccatrix	2	a woman who sins (Vulg. Luc. 7, 39); as an adjective, sinful
+revelatio	1	revelation
+revelatio	2	uncovering
+revelatio	3	in Church Latin, a revelation from God; the Revelation of St. John
+paracletus	1	advocate
+paracletus	2	comforter
+paracletus	3	a helper or defender; in the Vulgate, the Holy Spirit (Paraclitus, John 14, 26)
+insufflo	1	blow into
+insufflo	2	breathe upon
+lavacrum	1	bath
+lavacrum	2	washing
+lavacrum	3	in Church Latin, the washing of baptism: lavacrum regenerationis (Vulg. Tit. 3, 5)
+sanctuarium	1	sanctuary
+sanctuarium	2	shrine
+sanctuarium	3	a place for keeping sacred things; the private cabinet of a prince
+thesaurizo	1	store up
+thesaurizo	2	to lay up treasure (late Latin): thesaurizastis vobis iram (Vulg. Jac. 5, 3)
+aloe	1	aloe
+aloe	2	the bitter aloe plant, used as a medicine and in embalming; figuratively, bitterness
+sedecim	1	sixteen
+septuaginta	1	seventy
+quotienscumque	1	whenever
+quotienscumque	2	as often as, however often
+vivifico	1	bring to life
+vivifico	2	to restore to life, quicken (Church Latin)
+jubilo	1	shout
+jubilo	2	shout for joy
+jubilo	3	to call out to someone (early Latin); in the Vulgate, to sing for joy: jubilate Deo
+vocatio	1	summons
+vocatio	2	invitation
+vocatio	3	in Church Latin, calling, vocation (Vulg. 1 Cor. 1, 26)
+beneplaceo	1	please
+beneplaceo	2	to be well-pleasing to someone (Vulgate); beneplacitum, good pleasure
