@@ -8,36 +8,36 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 
 | Severity | Check | Count |
 | --- | --- | --- |
-| P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 8,731 / 18,911 (46.2%) |
+| P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 8,729 / 18,910 (46.2%) |
 | P1 | Adjective rows (any `adj…` label) with declension = NULL | 355 / 10,497 (3.4%) |
-| P1 | Rows with part_of_speech = NULL | 3,542 / 51,601 (6.9%) |
+| P1 | Rows with part_of_speech = NULL | 3,535 / 51,601 (6.9%) |
 | P1 | Verbs stored as nouns (principal parts in title_genitive, a gender assigned) | 0 |
-| P1 | Nouns with declension = NULL | 279 / 25,220 (1.1%) |
-| P1 | Curated nouns missing gender, genitive or declension | 0 / 4,727 (0.0%) |
-| P1 | Nouns with a fourth- or fifth-declension genitive but no declension | 0 / 25,220 (0.0%) |
-| P1 | Entries whose curated ranks have a gap | 0 / 12,011 (0.0%) |
+| P1 | Nouns with declension = NULL | 279 / 25,221 (1.1%) |
+| P1 | Curated nouns missing gender, genitive or declension | 0 / 4,772 (0.0%) |
+| P1 | Nouns with a fourth- or fifth-declension genitive but no declension | 0 / 25,221 (0.0%) |
+| P1 | Entries whose curated ranks have a gap | 0 / 12,086 (0.0%) |
 | P1 | Headers cut at a bracket, with the rest filed as sense 1 | 11 / 51,601 (0.0%) |
 | P1 | Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`) | 1,600 / 51,601 (3.1%) |
 | P1 | Verb rows whose header has no readable conjugation digit | 2,739 / 7,470 (36.7%) |
 | P2 | Distinct non-canonical part_of_speech values | 158 |
 | P2 | Rows with a concatenated / non-canonical label | 2,373 / 51,601 (4.6%) |
 | P2 | Labelled rows whose header contradicts the label (adjective/verb header under another label) | 7 / 51,601 (0.0%) |
-| P2 | Adjectives stored as nouns (title_genitive is `a, um`) | 0 / 25,220 (0.0%) |
-| P2 | Nouns with no genitive | 121 / 25,220 (0.5%) |
-| P2 | Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`) | 1,172 / 25,220 (4.6%) |
-| P2 | Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`) | 646 / 25,220 (2.6%) |
+| P2 | Adjectives stored as nouns (title_genitive is `a, um`) | 0 / 25,221 (0.0%) |
+| P2 | Nouns with no genitive | 121 / 25,221 (0.5%) |
+| P2 | Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`) | 1,172 / 25,221 (4.6%) |
+| P2 | Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`) | 646 / 25,221 (2.6%) |
 | P2 | Entries with no senses at all (definition only in main_notes) | 6,708 / 51,601 (13.0%) |
 | P2 | Embedded headwords with no entry of their own | 0 / 101,551 (0.0%) |
-| P2 | Curated entries with part_of_speech = NULL | 1 / 12,011 (0.0%) |
+| P2 | Curated entries with part_of_speech = NULL | 1 / 12,086 (0.0%) |
 | P2 | Curated sentences with a word the form recognizer rejects | 5 / 8,389 (0.1%) |
 | P2 | Curated sentences that do not seem to use their own headword | 2 / 8,389 (0.0%) |
 | P2 | Em dashes in curated definitions or sentences | 0 |
 | P2 | main_notes that are only punctuation (`(`, `), ,`) | 538 / 51,601 (1.0%) |
 | P3 | entry_extra is empty | 1 |
-| P3 | Nouns stored as declension 4 or 5 | 970 / 25,220 (3.8%) |
-| P3 | Noun headwords containing spaces or commas (`sub -dĭăcŏnus`, `Milyădum Commūne`) | 52 / 25,220 (0.2%) |
-| P3 | Stored declension disagrees with the first genitive | 4 / 25,220 (0.0%) |
-| P3 | Noun genitives with extra text (commas, parentheses, more than an ending) | 24 / 25,220 (0.1%) |
+| P3 | Nouns stored as declension 4 or 5 | 970 / 25,221 (3.8%) |
+| P3 | Noun headwords containing spaces or commas (`sub -dĭăcŏnus`, `Milyădum Commūne`) | 51 / 25,221 (0.2%) |
+| P3 | Stored declension disagrees with the first genitive | 4 / 25,221 (0.0%) |
+| P3 | Noun genitives with extra text (commas, parentheses, more than an ending) | 24 / 25,221 (0.1%) |
 | P3 | Lemmas split across numbered homograph keys (acer1/acer2) | 2,022 |
 | P3 | Homograph groups with the same part_of_speech | 848 / 2,022 (41.9%) |
 | P3 | Empty sense_text (placeholder parent where the source list opened with a sub-list) | 29 / 101,551 (0.0%) |
@@ -47,15 +47,15 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Fragmentary alternate orthographies (`-on`, `fēn-`) | 1,591 / 6,053 (26.3%) |
 | P3 | curated_skips rows that conflict with curated content | 0 / 131 (0.0%) |
 | P3 | Curated sentences for entries without curated definitions | 0 / 8,389 (0.0%) |
-| P3 | curated_tags coverage | 97 / 12,011 (0.8%) |
+| P3 | curated_tags coverage | 97 / 12,086 (0.8%) |
 | P3 | Duplicate English definitions within one entry | 0 |
-| P3 | Rows whose columns differ from raw_json | 20,681 / 51,601 (40.1%) |
+| P3 | Rows whose columns differ from raw_json | 20,689 / 51,601 (40.1%) |
 | P3 | raw_json uses the misspelt key `alternative_genative` | 1,737 / 51,601 (3.4%) |
-| P3 | Entries without a pronunciation | 24 / 51,345 (0.0%) |
-| P3 | Pronunciations built from the bare entry key (no vowel quantities) | 32 / 51,321 (0.1%) |
-| P3 | Pronunciations whose accent depends on an unmarked penult | 743 / 51,321 (1.4%) |
+| P3 | Entries without a pronunciation | 21 / 51,345 (0.0%) |
+| P3 | Pronunciations built from the bare entry key (no vowel quantities) | 32 / 51,324 (0.1%) |
+| P3 | Pronunciations whose accent depends on an unmarked penult | 742 / 51,324 (1.4%) |
 | P3 | Headwords containing `†`, `‡`, `_` or `*` | 14 / 51,601 (0.0%) |
-| P3 | Noun genitives in capitals or with diaeresis letters (`COLLEGIVS, ii`, `önis`) | 10 / 25,220 (0.0%) |
+| P3 | Noun genitives in capitals or with diaeresis letters (`COLLEGIVS, ii`, `önis`) | 10 / 25,221 (0.0%) |
 
 Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken parent links / parent in another entry / depth ≠ parent depth + 1; Duplicate (entry_key, sort_key) or (entry_key, path); Orphan forms; Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips / curated_plural_senses; Orphan or spurious rows in pronunciations.
 
@@ -63,7 +63,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 
 | name | type | rows |
 | --- | --- | --- |
-| curated_definitions | table | 32,145 |
+| curated_definitions | table | 32,322 |
 | curated_plural_senses | table | 35 |
 | curated_sentences | table | 8,389 |
 | curated_skips | table | 131 |
@@ -71,10 +71,10 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | entries | table | 51,601 |
 | entry_extra | table | 0 |
 | entry_forms | table | 8,392 |
-| pronunciations | table | 51,321 |
+| pronunciations | table | 51,324 |
 | senses | table | 101,551 |
 | verb_headers | table | 21 |
-| learner_entries | view | 12,011 |
+| learner_entries | view | 12,086 |
 
 **P3 · entry_extra is empty:** 1
 
@@ -87,15 +87,15 @@ The importer filled `title_orthography`, `title_genitive`, `declension`, and `ge
 
 | family | rows | has orthography | has genitive | has declension | has gender |
 | --- | --- | --- | --- | --- | --- |
-| noun | 25,220 | 25,220 (100.0%) | 25,099 (99.5%) | 24,941 (98.9%) | 24,044 (95.3%) |
+| noun | 25,221 | 25,221 (100.0%) | 25,100 (99.5%) | 24,942 (98.9%) | 24,053 (95.4%) |
 | adjective | 10,497 | 10,142 (96.6%) | 10,142 (96.6%) | 10,142 (96.6%) | 0 (0.0%) |
 | verb | 7,470 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| (none) | 3,542 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| adverb | 2,553 | 5 (0.2%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| (none) | 3,535 | 1 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| adverb | 2,556 | 5 (0.2%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | participle (P. a.) | 2,012 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| other | 307 | 33 (10.7%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| other | 310 | 33 (10.6%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 
-**P1 · Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty):** 8,731 of 18,911 (46.2%)
+**P1 · Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty):** 8,729 of 18,910 (46.2%)
 
 The importer filled these only for nouns; `db-fixes/0004` fills adjectives. Code that reads `title_orthography` (search display, suggestions, paradigm lookup) has nothing for these rows and falls back to the entry key. Verbs are not counted: their principal parts stay in `main_notes`.
 
@@ -168,11 +168,11 @@ The converter appended every label it found anywhere in the article, so values s
 | adj.adv.adv. | 17 |
 | adj.adj.adv. | 16 |
 
-**P1 · Rows with part_of_speech = NULL:** 3,542 of 51,601 (6.9%)
+**P1 · Rows with part_of_speech = NULL:** 3,535 of 51,601 (6.9%)
 
 | header shape | rows | curated | examples |
 | --- | --- | --- | --- |
-| unrecognised | 3,491 | 1 | Ababus: Ababus, false read. in inscr… · abambulantes: ăbambŭlantes: ab… |
+| unrecognised | 3,484 | 1 | Ababus: Ababus, false read. in inscr… · abambulantes: ăbambŭlantes: ab… |
 | verb | 25 | 0 | accrementum: accrēmentum, i, a false read… · adutor: ăd-ūtor, -ūsus, a… |
 | adj-1/2 | 20 | 0 | atritus: atrītus, a, um, a false read… · consolidus: con-sŏlĭdus, a, u… |
 | adj-3 | 6 | 0 | inorabilis: ĭnōrābĭlis, e, false reading… · memoralis: mĕmŏrālis, e, f… |
@@ -202,7 +202,7 @@ _none_
 
 ## 5. Nouns
 
-**P1 · Nouns with declension = NULL:** 279 of 25,220 (1.1%)
+**P1 · Nouns with declension = NULL:** 279 of 25,221 (1.1%)
 
 `deriveDeclension()` in `daily.ts` and `declensionNumber()` in `paradigm-lookup.ts` re-derive some of these at runtime, but `search.ts`/`declensionTable()` and `match-meta.ts` use the stored value as is.
 
@@ -217,17 +217,17 @@ What the stored genitive says those NULL rows should be:
 | Greek genitive (-os/-es/-us) | 6 | Cambūnii, Montes · fĭber, extremus · Īō, Iūs · Māia, like ejjus, pejju… |
 | 1 (-ae) | 1 | Stoechădĕs, insulae |
 
-**P1 · Curated nouns missing gender, genitive or declension:** 0 of 4,727 (0.0%)
+**P1 · Curated nouns missing gender, genitive or declension:** 0 of 4,772 (0.0%)
 
 Curated learner nouns (a rank-1 curated definition) with no gender, no genitive, no headword, or no declension when the genitive is not `indecl.`. These are the words students see, so a gap here means a missing or wrong table on a word page. Fix with a hand-read TSV, as in `db-fixes/0025-curated-noun-fields.tsv`.
 
 _none_
 
-**P1 · Nouns with a fourth- or fifth-declension genitive but no declension:** 0 of 25,220 (0.0%)
+**P1 · Nouns with a fourth- or fifth-declension genitive but no declension:** 0 of 25,221 (0.0%)
 
 The original converter only mapped -ae → 1, -i → 2, -is → 3; `db-fixes/0005` sets 4 and 5. What is left is mostly Greek names in -ō with genitive -ūs (Sapphō, ēcho), left NULL on purpose.
 
-**P3 · Nouns stored as declension 4 or 5:** 970 of 25,220 (3.8%)
+**P3 · Nouns stored as declension 4 or 5:** 970 of 25,221 (3.8%)
 
 | entry_key | title_orthography | title_genitive | declension | gender |
 | --- | --- | --- | --- | --- |
@@ -243,13 +243,13 @@ The original converter only mapped -ae → 1, -i → 2, -is → 3; `db-fixes/000
 | senatus | sĕnātus | ūs | 4 | M |
 | spes | spes | spēi | 5 | F |
 
-**P2 · Adjectives stored as nouns (title_genitive is `a, um`):** 0 of 25,220 (0.0%)
+**P2 · Adjectives stored as nouns (title_genitive is `a, um`):** 0 of 25,221 (0.0%)
 
 The noun-header repair read the adjective ending as a genitive. These rows carry a gender and no declension.
 
 _none_
 
-**P2 · Nouns with no genitive:** 121 of 25,220 (0.5%)
+**P2 · Nouns with no genitive:** 121 of 25,221 (0.5%)
 
 | entry_key | orthography | main_notes |
 | --- | --- | --- |
@@ -259,7 +259,7 @@ _none_
 | aithales | ăīthăles | (evergreen) |
 | Alba Aemilus | Alba Aemilus |  |
 
-**P2 · Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`):** 1,172 of 25,220 (4.6%)
+**P2 · Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`):** 1,172 of 25,221 (4.6%)
 
 83 distinct non-canonical values. Every "m./f./n." found anywhere in the article was appended, so `acer1` (maple, neuter) is `N.f`. Code reads only the first letter, which is usually right; `Com`/`Comm` variants are inconsistent spellings of common gender.
 
@@ -278,11 +278,11 @@ _none_
 | N.m.m | 11 |
 | M.m.f | 10 |
 
-**P2 · Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`):** 646 of 25,220 (2.6%)
+**P2 · Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`):** 646 of 25,221 (2.6%)
 
 `declensionTable()` refuses any orthography containing `-` or whitespace, so these never get a table; other callers strip the hyphen.
 
-**P3 · Noun headwords containing spaces or commas (`sub -dĭăcŏnus`, `Milyădum Commūne`):** 52 of 25,220 (0.2%)
+**P3 · Noun headwords containing spaces or commas (`sub -dĭăcŏnus`, `Milyădum Commūne`):** 51 of 25,221 (0.2%)
 
 | entry_key | orthography | genitive |
 | --- | --- | --- |
@@ -292,7 +292,7 @@ _none_
 | Anna Perenna | Anna Perenna | ae |
 | Arsia2 | Arsĭa Silva | ae |
 
-**P3 · Stored declension disagrees with the first genitive:** 4 of 25,220 (0.0%)
+**P3 · Stored declension disagrees with the first genitive:** 4 of 25,221 (0.0%)
 
 Accepts singular, plurale tantum, and Greek genitives for each declension. What remains are mostly Greek names with two genitives.
 
@@ -303,7 +303,7 @@ Accepts singular, plurale tantum, and Greek genitives for each declension. What 
 | druppa | druppa | drupa, ae | 1 |
 | papas | papas | ae and ătis | 3 |
 
-**P3 · Noun genitives with extra text (commas, parentheses, more than an ending):** 24 of 25,220 (0.1%)
+**P3 · Noun genitives with extra text (commas, parentheses, more than an ending):** 24 of 25,221 (0.1%)
 
 | entry_key | orthography | genitive |
 | --- | --- | --- |
@@ -342,7 +342,7 @@ Expected for true homographs. Listed so homographs whose labels look identical c
 
 **P2 · Entries with no senses at all (definition only in main_notes):** 6,708 of 51,601 (13.0%)
 
-42 of these have curated definitions, so curation has skipped every one of them. Their raw_json `senses` list is empty too: the source had no sense list, not a failed import.
+67 of these have curated definitions, so curation has skipped every one of them. Their raw_json `senses` list is empty too: the source had no sense list, not a failed import.
 
 **P3 · Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`):** 48,734 of 101,551 (48.0%)
 
@@ -403,10 +403,10 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 
 | rank | n |
 | --- | --- |
-| 1 | 12011 |
-| 2 | 9733 |
-| 3 | 5431 |
-| 4 | 2409 |
+| 1 | 12086 |
+| 2 | 9800 |
+| 3 | 5465 |
+| 4 | 2410 |
 | 5 | 1242 |
 | 6 | 660 |
 | 7 | 344 |
@@ -414,25 +414,25 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 | 9 | 97 |
 | 10 | 41 |
 
-**P1 · Entries whose curated ranks have a gap:** 0 of 12,011 (0.0%)
+**P1 · Entries whose curated ranks have a gap:** 0 of 12,086 (0.0%)
 
-Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 9,733 rows against 5,431 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
+Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 9,800 rows against 5,465 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
 
 _none_
 
-**P2 · Curated entries with part_of_speech = NULL:** 1 of 12,011 (0.0%)
+**P2 · Curated entries with part_of_speech = NULL:** 1 of 12,086 (0.0%)
 
 Learners see these words (they have curated glosses), but the UI cannot say what kind of word they are.
 
 | part_of_speech | curated_entries |
 | --- | --- |
-| noun | 4727 |
-| verb | 3147 |
-| adjective | 1990 |
-| adverb | 525 |
+| noun | 4772 |
+| verb | 3152 |
+| adjective | 1995 |
+| adverb | 530 |
 | adj.adv. | 427 |
 | v. a.P. a. | 285 |
-| adj.Subst. | 72 |
+| adj.Subst. | 73 |
 | v. a.P. a.adv. | 68 |
 | v. n.P. a. | 65 |
 | v. a.adv. | 64 |
@@ -441,7 +441,7 @@ Learners see these words (they have curated glosses), but the UI cannot say what
 
 **P3 · Curated sentences for entries without curated definitions:** 0 of 8,389 (0.0%)
 
-**P3 · curated_tags coverage:** 97 of 12,011 (0.8%)
+**P3 · curated_tags coverage:** 97 of 12,086 (0.8%)
 
 Tags: animal 15, catholic 6, religion 14, roman 41, sea 8, war 13. Tagging has barely started.
 
@@ -475,7 +475,7 @@ The UI never shows an em dash (CLAUDE.md); use a comma, colon or parentheses.
 
 ## 10. raw_json drift and import quirks
 
-**P3 · Rows whose columns differ from raw_json:** 20,681 of 51,601 (40.1%)
+**P3 · Rows whose columns differ from raw_json:** 20,689 of 51,601 (40.1%)
 
 Expected for rows repaired by `db-fixes/` (raw_json is kept as the import record). Any later re-import from raw_json would undo those repairs.
 
@@ -493,7 +493,7 @@ Harmless inside the database, but any script that re-reads raw_json must use the
 
 | entry_type | n | unlabeled |
 | --- | --- | --- |
-| main | 40028 | 2477 |
+| main | 40028 | 2470 |
 | greek | 4891 | 76 |
 | hapax | 4478 | 33 |
 | gloss | 1838 | 743 |
@@ -503,7 +503,7 @@ Harmless inside the database, but any script that re-reads raw_json must use the
 
 ## 11. Pronunciations
 
-**P3 · Entries without a pronunciation:** 24 of 51,345 (0.0%)
+**P3 · Entries without a pronunciation:** 21 of 51,345 (0.0%)
 
 Built by `db-fixes/0014-pronunciations.mjs`. The rest are single letters (A, B, …) and keys with stray punctuation, which have no headword to pronounce.
 
@@ -517,11 +517,11 @@ Built by `db-fixes/0014-pronunciations.mjs`. The rest are single letters (A, B, 
 
 **- · Orphan or spurious rows in pronunciations:** 0
 
-**P3 · Pronunciations built from the bare entry key (no vowel quantities):** 32 of 51,321 (0.1%)
+**P3 · Pronunciations built from the bare entry key (no vowel quantities):** 32 of 51,324 (0.1%)
 
 No marked headword in title_orthography or main_notes spells the key, so vowel lengths are guessed.
 
-**P3 · Pronunciations whose accent depends on an unmarked penult:** 743 of 51,321 (1.4%)
+**P3 · Pronunciations whose accent depends on an unmarked penult:** 742 of 51,324 (1.4%)
 
 The penult is open and Lewis & Short does not mark its vowel, so it was taken as short and the accent put on the antepenult. Mostly Greek -y- words and vowels before a stop + l/r.
 
@@ -574,7 +574,7 @@ Left behind when a header fix moved the header into its own columns and only bra
 
 **P1 · Verb rows whose header has no readable conjugation digit:** 2,739 of 7,470 (36.7%)
 
-525 are curated. `parseVerbHeader()` needs `<lemma>, <parts>, <1-4>` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (`ab-brĕvĭo, āre`), the digit is missing, or the header was cut (see the split-header check above). A verb with a curated clause in `verb_headers` is read from that clause.
+526 are curated. `parseVerbHeader()` needs `<lemma>, <parts>, <1-4>` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (`ab-brĕvĭo, āre`), the digit is missing, or the header was cut (see the split-header check above). A verb with a curated clause in `verb_headers` is read from that clause.
 
 | entry_key | label | header |
 | --- | --- | --- |
@@ -596,7 +596,7 @@ Editorial marks and length-mark residue kept in `title_orthography` (`† moecha
 | moera1 | † moera |
 | molinarius | ‡ mŏlīnārĭus |
 
-**P3 · Noun genitives in capitals or with diaeresis letters (`COLLEGIVS, ii`, `önis`):** 10 of 25,220 (0.0%)
+**P3 · Noun genitives in capitals or with diaeresis letters (`COLLEGIVS, ii`, `önis`):** 10 of 25,221 (0.0%)
 
 Inscription forms and OCR-style ö/ü for ō/ū. The declension rules fold macrons, not diaereses, so these are misread.
 
