@@ -23,9 +23,9 @@
     "icons:map:suggest": "node --no-warnings apps/web/scripts/word-gloss-icon-map.mjs --suggest"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "railway": "^3.20.3",
+    "railway": "^3.22.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   }
