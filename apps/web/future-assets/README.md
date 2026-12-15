@@ -120,6 +120,7 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `bear.svg` | Bear | ursus |
 | `rooster.svg` | Rooster | gallus |
 | `dove.svg` | Dove in flight | columba |
+| `parrot.svg` | Parrot perched: hooked beak, eye ring, long tail | psittacus |
 | `elephant.svg` | Elephant | elephantus |
 | `mouse.svg` | Mouse | mus |
 | `dolphin.svg` | Dolphin leaping | delphinus |
