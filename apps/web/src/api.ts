@@ -147,11 +147,17 @@ const VERDICTS = new Set<Verdict>([
 ]);
 
 export class ApiError extends Error {
-  constructor(message: string) {
+  /** HTTP status of the failed response, when there was one. */
+  readonly status: number | null;
+
+  constructor(message: string, status: number | null = null) {
     super(message);
     this.name = "ApiError";
+    this.status = status;
   }
 }
+
+export const WORD_NOT_FOUND_MESSAGE = "No dictionary entry matches that word.";
 
 export function apiBase(): string {
   const raw = window.API_URL?.trim();
@@ -431,7 +437,7 @@ async function requestJson(
   }
 
   if (!response.ok || (isRecord(data) && data.ok === false)) {
-    throw new ApiError(userFacingHttpError(data, response.status, invalidMessage));
+    throw new ApiError(userFacingHttpError(data, response.status, invalidMessage), response.status);
   }
 
   return data;
@@ -1125,7 +1131,14 @@ export async function fetchFlashcards(settings: FlashcardSettings): Promise<Flas
 }
 
 export async function fetchWord(key: string): Promise<WordPage> {
-  const data = await getJson(withLatinLetterform(`/api/words/${encodeURIComponent(key)}`));
+  let data: unknown;
+  try {
+    data = await getJson(withLatinLetterform(`/api/words/${encodeURIComponent(key)}`));
+  } catch (err) {
+    // A 404 means the key names no entry (a hand-typed or stale link), not an outage.
+    if (err instanceof ApiError && err.status === 404) throw new ApiError(WORD_NOT_FOUND_MESSAGE, 404);
+    throw err;
+  }
   const page = readWordPage(data);
   if (!page) throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
   return page;
