@@ -8,8 +8,9 @@ Claude Code session opened on this repo, for example `/ship-it`.
 
 A skill is **user-only** when its `SKILL.md` front matter has
 `disable-model-invocation: true`. Claude will never start a user-only skill by
-itself; it only runs when you type the command. Today every skill here is
-user-only.
+itself; it only runs when you type the command. Every skill here is user-only
+except `/cicero`, which Claude also runs on its own after it writes Latin, so
+mistakes are caught while the work is fresh.
 
 This folder will grow. Each skill gets a row in the index below and a section
 with the same layout, and `apps/api/src/skills-docs.test.ts` fails CI if a
@@ -21,6 +22,7 @@ skill is added, renamed, or removed without updating this file and
 | Command | What it does | Started by | What it can change |
 | --- | --- | --- | --- |
 | [`/ace-scan`](#ace-scan) | Security scan for ways an attacker could run code | You only | Working tree (simple security fixes); never commits |
+| [`/cicero`](#cicero) | Check that changed Latin is accurate classical (and, where relevant, ecclesiastical) Latin | You or Claude | Working tree (clear Latin errors in changed files); never commits |
 | [`/ship-it`](#ship-it) | Commit, open a PR, wait for CI, merge when green | You only | Commits, pushes, opens and merges a PR to `main` |
 | [`/combine-dependabot`](#combine-dependabot) | Fold the open Dependabot PRs into one, check it, ship it | You only | A new branch and PR (via `/ship-it`); never the Dependabot PRs |
 
@@ -30,11 +32,13 @@ Some skills run another skill's steps inline as part of the same run. Typing
 the outer command authorizes the inner ones for that run only.
 
 ```
-/combine-dependabot ──> /ship-it ──> /ace-scan
+/combine-dependabot ──> /ship-it ──┬──> /ace-scan   (step 0)
+                                   └──> /cicero     (step 0b)
 ```
 
-Each of them can also be run on its own. A change to `/ace-scan` or `/ship-it`
-therefore also changes the skills above it: check them when you edit one.
+Each of them can also be run on its own. A change to `/ace-scan`, `/cicero`, or
+`/ship-it` therefore also changes the skills above it: check them when you edit
+one.
 
 ---
 
@@ -99,6 +103,81 @@ Dependencies are always checked in full, even when you pass paths.
 
 ---
 
+## `/cicero`
+
+**Latin accuracy check, on changed files only.** Makes sure every piece of Latin
+a change adds or alters is right: real classical Latin a Roman author could have
+written, and, for prayers, the Vulgate, and other Church texts, the Church's own
+text. That covers Latin shown in the UI, curated definitions and example
+sentences, mottos and prayers, Magister prompt examples, and the paradigms and
+principal parts the dictionary code generates. Each item ends **Verified** (with
+the sources that show it), **Fixed**, or **Open**; nothing passes because it
+looks right.
+
+- **Started by:** you (`/cicero`), Claude on its own during a dev session once
+  it has written or changed Latin, or as step 0b of `/ship-it`.
+- **Changes:** fixes clear Latin errors (and the English that goes with them)
+  in the changed files. Never commits, never edits the database by hand.
+- **Asks first:** about judgment calls (more than one right answer, classical
+  against ecclesiastical, a quotation it cannot find, a bug in generator code).
+  When Claude started it mid-session, it lists them instead, and `/ship-it`
+  asks before merging.
+
+### How to use it
+
+```
+/cicero                                check all Latin in this branch's changes
+/cicero --report-only                  check and report, change nothing
+/cicero apps/api/src/phrases.ts        only these changed files
+/cicero --base origin/some-branch      compare with another branch
+```
+
+### What it does
+
+1. **Finds the Latin in scope.** `cicero.ts scope` lists the changed files
+   (committed, staged, unstaged, untracked) with their added lines, and marks
+   lines that look like Latin. If dictionary code or the database changed,
+   `cicero.ts pages` rebuilds every word page from `main` and from your
+   working tree and lists every value learners would see differently.
+2. **Checks every item:** the form exists, the parse and agreement fit, the
+   word means what the English says in classical usage and is attested in
+   classical authors, the Latin reads naturally (no English calques),
+   ecclesiastical texts match the Church's text without being "classicized",
+   quotations match their source and citation, macrons sit only on long
+   vowels, and the English is faithful. It never flags missing macrons or
+   i/j and u/v.
+3. **Uses scholarly sources:** the bundled Lewis & Short (the Perseus
+   digitization), Gaffiot, Allen & Greenough, The Latin Library, the
+   Clementine and Nova Vulgata, and the Vatican's Latin prayers, plus
+   Wiktionary as corroboration only. An item is Verified only when the
+   dictionary and an independent source agree; a source it cannot reach leaves
+   the item Open, never Verified.
+4. **Fixes clear errors** (a source shows what is wrong and what is right) and
+   asks about judgment calls, then reruns the checks and the tests.
+5. **Reports** a table of every item with its verdict and sources, any source it
+   could not reach, and `Latin: verified` or `Latin: open items`.
+
+### Network access
+
+The web sources need these hosts allowed in a cloud environment:
+`gaffiot.fr`, `dcc.dickinson.edu`, `www.thelatinlibrary.com`,
+`www.biblegateway.com`, `www.vatican.va`, `en.wiktionary.org` (and optionally
+`www.perseus.tufts.edu`, `archives.nd.edu`, `www.zeno.org`,
+`ducange.enc.sorbonne.fr`, `latin.packhum.org`, `logeion.uchicago.edu`, which
+often refuse automated requests). Without them it still checks against the
+bundled dictionary, and reports the items it could not verify.
+
+### Files
+
+- `cicero/SKILL.md`: the instructions Claude follows.
+- `cicero/cicero.ts`: the helper (`npx tsx .claude/skills/cicero/cicero.ts
+  scope|words|entry|pages|web`). You can run it yourself: `words "Bene
+  fēcistī"` checks words against the dictionary, `entry saucio` prints a Lewis
+  & Short article, `web gaffiot saucio` reads Gaffiot. It never edits the repo,
+  and `web` only reads the fixed list of sources above.
+
+---
+
 ## `/ship-it`
 
 **PR to `main`, auto-merged when CI is green.** Typing `/ship-it` gives Claude
@@ -108,8 +187,9 @@ request, wait for CI, and squash-merge it, all without stopping to confirm.
 - **Started by:** you only (`/ship-it`), or as the last step of
   `/combine-dependabot`.
 - **Changes:** commits, pushes a branch, opens and merges one PR.
-- **Asks first:** only about complex security fixes from step 0. Stops on
-  risky merge conflicts and failing checks.
+- **Asks first:** only about complex security fixes from step 0 and Latin
+  judgment calls from step 0b. Stops on risky merge conflicts and failing
+  checks.
 
 ### How to use it
 
@@ -124,6 +204,10 @@ request, wait for CI, and squash-merge it, all without stopping to confirm.
    Simple security fixes go into the same PR. If there are complex findings, it
    pauses to ask you, then carries on with whatever you decided. Skipped
    critical or high findings are listed at the top of the final report.
+
+   0b. **Runs `/cicero`** on the Latin in the branch's changes. Clear Latin
+   errors are fixed in the same PR; judgment calls are asked about. Open
+   errors or unverified Latin are listed at the top of the final report.
 1. **Prepares the branch.** Creates a `claude/...` branch if you are on
    `main`, commits with a short message, and pushes. It never stages secrets
    (`.env*`, keys, `.claude/settings.local.json`). If the dictionary database
@@ -145,7 +229,7 @@ request, wait for CI, and squash-merge it, all without stopping to confirm.
    refuses the merge). If a check fails, it does not merge: it reads the logs, tells you the cause, and only pushes a fix if
    the problem is clearly in this PR and the fix is small.
 6. **Reports** the PR link, commits, each check's result, whether it merged,
-   the security scan summary, and any conflicts it resolved.
+   the security scan and Latin check summaries, and any conflicts it resolved.
 
 ### What it will never do
 
@@ -155,7 +239,7 @@ bypass the pre-commit hook, or merge with a failing or pending check.
 ### Files
 
 - `ship-it/SKILL.md`: the instructions Claude follows. It reads
-  `ace-scan/SKILL.md` for step 0.
+  `ace-scan/SKILL.md` for step 0 and `cicero/SKILL.md` for step 0b.
 
 ---
 
@@ -169,7 +253,7 @@ review, and hands it to `/ship-it`.
 - **Changes:** a new `claude/combined-dependabot-<date>` branch (or the
   session's development branch, if it has no unmerged work) and the PR that
   `/ship-it` opens and merges.
-- **Asks first:** only where `/ship-it` or `/ace-scan` ask. Stops if a problem
+- **Asks first:** only where `/ship-it`, `/ace-scan`, or `/cicero` ask. Stops if a problem
   can't be pinned on one Dependabot PR.
 
 ### How to use it

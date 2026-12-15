@@ -20,6 +20,7 @@ allowed-tools:
   - Bash(npm explain*)
   - Bash(npm query*)
   - Bash(node .claude/skills/ace-scan/scan.mjs*)
+  - Bash(npx tsx .claude/skills/cicero/cicero.ts*)
   - AskUserQuestion
   - Read
   - Edit
@@ -60,8 +61,8 @@ the branch to `/ship-it`.
 
 Invoking `/combine-dependabot` is the user's standing authorization for this
 whole run, **including the chained `/ship-it` run in step 5** (commit, push,
-open the PR, merge on green). Don't stop to ask, except where `/ship-it` or
-`/ace-scan` themselves say to ask. Stop and report only on the failure cases
+open the PR, merge on green). Don't stop to ask, except where `/ship-it`,
+`/ace-scan`, or `/cicero` themselves say to ask. Stop and report only on the failure cases
 named here.
 
 It never covers: force-pushing, pushing to `main`, pushing to or editing the
@@ -210,6 +211,8 @@ invoke it as a separate command; it is user-only). For that run:
   or the original Dependabot PR title when only one PR is included.
 - Its step 0 (`/ace-scan`) runs as written. New or changed packages are its
   supply-chain check; a complex fix it wants to ask about is asked about.
+- Its step 0b (`/cicero`) runs as written. Dependency bumps carry no Latin, so
+  it normally reports "no Latin in this change" at once.
 - Its step 1 finds the merge commits ahead of `main` and pushes the branch. If
   its update from `main` conflicts (`main` moved during the run), its
   [Merge conflicts](../ship-it/SKILL.md#merge-conflicts) rules apply as written.
