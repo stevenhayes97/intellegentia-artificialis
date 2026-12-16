@@ -260,6 +260,44 @@ export function scoreLexiconSense(
   };
 }
 
+/** Names rank after every common-word sense in the lexicon tier (whose ranks stay under 2000). */
+const NAME_SENSE_RANK = 10_000;
+
+/** A name's entry key is capitalized (Proserpina, Athenae); a common word's is not. */
+export function isNameKey(entryKey: string): boolean {
+  return /^[A-Z]/.test(entryKey);
+}
+
+/**
+ * Score the opening of a name's Lewis & Short sense: null unless its first phrase, past an
+ * article, is the English name the query asks for ("Proserpine, daughter of Ceres" under
+ * Proserpina, "The Rhine" under Rhenus). Only that phrase counts, so "put to death" does not list
+ * everyone L&S says was executed, nor "Jupiter" all of his children. It must start with a capital
+ * ("A nymph" is a description) and not end in a period ("Poet.", "Transf." are abbreviations).
+ * Among senses at one depth, the Latin name spelled most like the English comes first
+ * (Proserpine: Proserpina, then Persephone and Libera).
+ */
+export function scoreNameSense(
+  variants: readonly string[],
+  entryKey: string,
+  rawHead: string,
+  depth: number,
+): GlossMatchScore | null {
+  const lead = (rawHead.split(/[,;]/, 1)[0] ?? "").trim().replace(/^(?:a|an|the)\s+/i, "");
+  if (!/^\p{Uppercase}/u.test(lead) || lead.endsWith(".")) return null;
+  const name = foldEnglish(lead);
+  if (!variants.some((variant) => foldEnglish(variant) === name)) return null;
+  const lemma = lemmaFromKey(entryKey).toLowerCase();
+  let shared = 0;
+  while (shared < 99 && shared < name.length && name[shared] === lemma[shared]) shared += 1;
+  return {
+    tier: GLOSS_TIER_LEXICON,
+    definitionRank: NAME_SENSE_RANK + depth * 100 + (99 - shared),
+    lemmaLength: 0,
+    inContext: false,
+  };
+}
+
 export function compareGlossScores(left: GlossMatchScore, right: GlossMatchScore): number {
   if (left.tier !== right.tier) return left.tier - right.tier;
   if (left.inContext !== right.inContext) return left.inContext ? -1 : 1;
@@ -364,15 +402,27 @@ const SENSE_HEAD = "SUBSTR(s.sense_text, 1, INSTR(s.sense_text || ':', ':') - 1)
 
 type LexiconCandidateRow = Omit<GlossCandidateRow, "def_rank" | "definition"> & { depth: number; head: string };
 
+/** "rhine" → the openings "rhine…", "the rhine…", and the same after "a" and "an". */
+function namePrefixPatterns(phrases: readonly string[]): string[] {
+  const patterns: string[] = [];
+  for (const phrase of phrases) {
+    for (const article of ["", "a ", "an ", "the "]) patterns.push(`${article}${escapeLike(phrase)}%`);
+  }
+  return [...new Set(patterns)];
+}
+
 /**
- * Senses whose opening contains a variant. Skips names (capitalized keys: "put to death" would
- * list everyone L&S says was executed) and entries marked as false readings. Run only when the
- * curated glosses come up short, since it scans every sense (about 30 ms).
+ * Senses whose opening contains a variant, and senses of names (capitalized keys) whose opening
+ * starts with one: scoreNameSense keeps only those that open with the name itself. Skips entries
+ * marked as false readings. Run only when the curated glosses come up short, since it scans every
+ * sense (about 30 ms).
  */
 function fetchLexiconCandidates(phrases: readonly string[]): LexiconCandidateRow[] {
   const patterns = [...new Set(phrases.map(likeContains))];
   if (patterns.length === 0) return [];
-  const whereParts = patterns.map(() => `UPPER(${SENSE_HEAD}) LIKE UPPER(?) ESCAPE '\\'`);
+  const prefixes = namePrefixPatterns(phrases);
+  const like = (list: readonly string[]) =>
+    list.map(() => `UPPER(${SENSE_HEAD}) LIKE UPPER(?) ESCAPE '\\'`).join(" OR ");
   return dictionaryDb
     .prepare(
       `SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
@@ -381,15 +431,17 @@ function fetchLexiconCandidates(phrases: readonly string[]): LexiconCandidateRow
        FROM senses s
        JOIN entries e ON e.entry_key = s.entry_key
        LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
-       WHERE (${whereParts.join(" OR ")})
-         AND UNICODE(e.entry_key) NOT BETWEEN 65 AND 90
+       WHERE (
+           (UNICODE(e.entry_key) NOT BETWEEN 65 AND 90 AND (${like(patterns)}))
+           OR (UNICODE(e.entry_key) BETWEEN 65 AND 90 AND (${like(prefixes)}))
+         )
          AND NOT EXISTS (
            SELECT 1 FROM entry_references r WHERE r.entry_key = s.entry_key AND r.relation = 'spurious'
          )
        ORDER BY s.sense_id
        LIMIT ${CANDIDATE_LIMIT}`,
     )
-    .all(...patterns) as LexiconCandidateRow[];
+    .all(...patterns, ...prefixes) as LexiconCandidateRow[];
 }
 
 /** The entry columns a match is built from. */
@@ -536,7 +588,9 @@ export function searchEnglishGlosses(
   if (options.lexicon !== false && maxTier >= GLOSS_TIER_LEXICON && curated < limit) {
     for (const row of fetchLexiconCandidates(variants)) {
       if (partsOfSpeech && ![...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group))) continue;
-      const score = scoreLexiconSense(variants, row.head, row.depth, Boolean(row.gloss?.trim()));
+      const score = isNameKey(row.entry_key)
+        ? scoreNameSense(variants, row.entry_key, row.head, row.depth)
+        : scoreLexiconSense(variants, row.head, row.depth, Boolean(row.gloss?.trim()));
       if (score) keep(row, score);
     }
   }
