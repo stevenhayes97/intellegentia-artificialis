@@ -515,10 +515,10 @@ describe("dictionary word API", () => {
   // Searching each word separately would give unrelated results.
   it("keeps spaces in a multi-word English query", async () => {
     const body = await getSearch(base, "young girl");
-    assert.deepEqual(
-      body.matches.map((match) => match.key),
-      ["adulescentula", "juvenculus"],
-    );
+    const keys = body.matches.map((match) => match.key);
+    // The curated matches first, then Lewis & Short senses that say "young girl" (virgo).
+    assert.deepEqual(keys.slice(0, 2), ["adulescentula", "juvenculus"]);
+    assert.ok(keys.includes("virgo"), keys.join(", "));
   });
 
   // Checks that Latin form matches come before English definition matches.

@@ -5,14 +5,17 @@ import {
   GLOSS_TIER_BOUNDARY_LOWER,
   GLOSS_TIER_EXACT,
   GLOSS_TIER_LEADING,
+  GLOSS_TIER_LEXICON,
   GLOSS_TIER_SUBSTRING,
   ENGLISH_FUNCTION_WORDS,
   englishFunctionWordKeys,
   englishQueryVariants,
   isEnglishStopword,
   scoreEnglishDefinition,
+  scoreLexiconSense,
   searchEnglishGlosses,
 } from "./dictionary/english-gloss.ts";
+import { searchForms } from "./dictionary/search.ts";
 
 describe("englishQueryVariants", () => {
   // Checks that common English endings are removed from a query (walks to walk, picks to pick, gardens to garden).
@@ -211,5 +214,61 @@ describe("preposition filter on function words labelled adv.prep.", () => {
       assert.ok(keys.includes("supra"), `${query}: supra`);
       assert.ok(keys.includes("super2"), `${query}: super2`);
     }
+  });
+});
+
+describe("Lewis & Short senses as a last resort", () => {
+  const keys = (query: string, mode: "dictionary" | "english" = "english") =>
+    searchForms(query, { mode }).matches.map((match) => match.key);
+
+  // Checks that wield finds tracto (and torqueo, utor) from their Lewis & Short senses, after every curated match.
+  // The translator renders "wields a sword" as gladium tractat, and tracto's curated glosses ("handle", "manage") never say wield.
+  it("finds tracto for wield after the curated matches", () => {
+    for (const mode of ["english", "dictionary"] as const) {
+      const found = keys("wield", mode);
+      assert.deepEqual(found.slice(0, 4), ["gesto", "quatio", "habeo", "inhabilis"], mode);
+      for (const key of ["tracto", "torqueo", "utor"]) assert.ok(found.includes(key), `${mode}: ${key}`);
+    }
+  });
+
+  // Checks that harbor (American spelling) finds portus, which the curated glosses list only as harbour.
+  // Before the Lewis & Short tier this search came back empty.
+  it("finds portus for harbor", () => {
+    assert.ok(keys("harbor").includes("portus"));
+  });
+
+  // Checks that the tier only fills the list: a search with 25 curated matches (love) is unchanged by it.
+  // Curated glosses are reviewed for learners, so Lewis & Short must never push one of them out.
+  it("does not run when the curated glosses fill the list", () => {
+    const withLexicon = searchEnglishGlosses("love").matches.map((match) => match.key);
+    const without = searchEnglishGlosses("love", { lexicon: false }).matches.map((match) => match.key);
+    assert.deepEqual(withLexicon, without);
+  });
+
+  // Checks that a query that is a Latin word (amo, cave) does not search the senses, which quote Latin.
+  // Otherwise amo would find amasco through the etymology "[amo], to begin to love".
+  it("skips a query that is a Latin form", () => {
+    assert.ok(!keys("amo").includes("amasco"));
+    assert.ok(!keys("amo", "dictionary").includes("amasco"));
+  });
+
+  // Checks that names are left out: put to death lists the verbs, not everyone Lewis & Short says was executed.
+  it("leaves out proper names", () => {
+    const found = keys("put to death");
+    assert.ok(found.includes("neco"));
+    assert.ok(found.every((key) => !/^[A-Z]/.test(key)), found.join(", "));
+  });
+
+  // Checks the tier's scoring: whole words only, case kept after the first letter, and a sense that opens with the word first.
+  // "Cat." is Lewis & Short's abbreviation for Catullus, and CAVE CANEM is Latin, not the English cave.
+  it("scores whole words with case kept after the first letter", () => {
+    const opens = scoreLexiconSense(["sword"], "A sword, brand.", 0, true);
+    const mentions = scoreLexiconSense(["sword"], "In late Lat., a sword", 0, true);
+    assert.equal(opens?.tier, GLOSS_TIER_LEXICON);
+    assert.ok(opens && mentions && opens.definitionRank < mentions.definitionRank);
+    assert.ok(scoreLexiconSense(["wield"], "To touch, take in hand, handle, manage, wield; to exercise", 0, true));
+    assert.equal(scoreLexiconSense(["cat"], "A kind of plant, Cat. 4, 5", 0, true), null);
+    assert.equal(scoreLexiconSense(["cave"], "CAVE CANEM, beware of the dog", 2, true), null);
+    assert.equal(scoreLexiconSense(["wield"], "Unwieldy", 0, true), null);
   });
 });
