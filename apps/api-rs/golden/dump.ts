@@ -107,6 +107,7 @@ const LIST_EDGE = [
   "%", "_", "a%", "a_o", "\\", "am*", "a?o", "[a]", "1", "a1", "rege", "vide", "dic", "fer", "es", "regis", "vidit",
   "cepit", "agricolam", "the", " The ", "to", "running", "carried", "glasses", "girls", "young girl", "  YOUNG   girl ",
   "to love", "love", "lov", "war", "wars", "warred", "warring", "go", "goes", "ἀγάπη", "😀", "naïve", "café", "x y z",
+  "Proserpine", "proserpine", "the Rhine", "Mercury", "Trojans", "nymph", "Poet", "put to death",
 ];
 const LIST_MODES = [undefined, "dictionary", "latin", "english", "both", " ENGLISH ", "bogus"];
 const LIST_POS: Array<string[] | undefined> = [undefined, ["noun"], ["verb", "adjective"], ["other"], ["adverb,preposition", "bogus"], ["bogus"]];
