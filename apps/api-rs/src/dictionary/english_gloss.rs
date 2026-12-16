@@ -13,7 +13,7 @@ use super::db::with_db;
 use super::form_index::entries_with_form;
 use super::gloss_loader::apply_primary_glosses;
 use super::latin::{Letterform, fold_latin, lemma_from_key};
-use super::part_of_speech::{PartOfSpeechFilter, PartOfSpeech, part_of_speech_filter_group};
+use super::part_of_speech::{PartOfSpeechFilter, part_of_speech_filter_groups};
 use super::suggest::{MATCH_COLUMNS, MatchRow, SUGGESTION_LIMIT, WordSuggestion, escape_like};
 use crate::js;
 
@@ -284,6 +284,13 @@ pub fn score_lexicon_sense(variants: &QueryVariants, raw_head: &str, depth: i64,
     })
 }
 
+/// True when any of the entry's filter groups is selected (partOfSpeechFilterGroups in TS).
+fn in_filter_groups(row: &MatchRow, filters: &[PartOfSpeechFilter]) -> bool {
+    part_of_speech_filter_groups(&row.entry_key, row.part_of_speech.as_deref(), row.main_notes.as_deref())
+        .iter()
+        .any(|group| filters.contains(group))
+}
+
 pub fn compare_gloss_scores(left: &GlossMatchScore, right: &GlossMatchScore) -> Ordering {
     left.tier
         .cmp(&right.tier)
@@ -344,8 +351,7 @@ fn function_word_matches(
         .filter_map(|key| function_word_entry(key))
         .filter(|row| {
             parts_of_speech.is_none_or(|filters| {
-                let label = row.part_of_speech_label().and_then(PartOfSpeech::parse);
-                filters.contains(&part_of_speech_filter_group(label))
+                in_filter_groups(row, filters)
             })
         })
         .collect();
@@ -553,8 +559,7 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
         .into_iter()
         .filter(|row| {
             parts_of_speech.is_none_or(|filters| {
-                let label = row.entry.part_of_speech_label().and_then(PartOfSpeech::parse);
-                filters.contains(&part_of_speech_filter_group(label))
+                in_filter_groups(&row.entry, filters)
             })
         })
         .collect();
@@ -600,8 +605,7 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
         };
     for row in &lexicon_rows {
         let allowed = parts_of_speech.is_none_or(|filters| {
-            let label = row.entry.part_of_speech_label().and_then(PartOfSpeech::parse);
-            filters.contains(&part_of_speech_filter_group(label))
+            in_filter_groups(&row.entry, filters)
         });
         if !allowed {
             continue;
