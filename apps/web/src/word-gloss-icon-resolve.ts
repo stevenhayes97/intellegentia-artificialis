@@ -11,9 +11,16 @@ export type WordGlossIconMap = {
    * when the rank-1 gloss matches loosely (e.g. soldier → legionary).
    */
   slugKeywords?: Record<string, string[]>;
+  /**
+   * Gloss words that only look like a keyword plus a suffix (crowd is not crow + d, mistress is
+   * not mist + ress). They still match a keyword exactly, but never by the prefix rule.
+   */
+  noPrefixGlossTokens?: string[];
 };
 
 const map = iconMap as WordGlossIconMap;
+
+const NO_PREFIX_GLOSS_TOKENS = new Set(map.noPrefixGlossTokens ?? []);
 
 const PANTHEON_PREFIX = "pantheon/";
 
@@ -44,6 +51,7 @@ function glossTokens(gloss: string): string[] {
  * Single-word keywords: exact token, or a gloss token that starts with a keyword of 4+ letters
  * (soldier → soldiers). A short gloss token is never stretched to fit a longer keyword: that
  * gave "sold" the soldier, "infant" the infantry, "flow" the flower and "come" the comedy masks.
+ * Tokens listed in `noPrefixGlossTokens` never use the prefix rule.
  * Multi-word keywords: substring in normalized gloss.
  */
 export function glossKeywordMatchScore(gloss: string, keyword: string): number {
@@ -58,7 +66,7 @@ export function glossKeywordMatchScore(gloss: string, keyword: string): number {
 
   for (const token of glossTokens(gloss)) {
     if (token === kw) return kw.length + 2;
-    if (token.startsWith(kw) && kw.length >= 4) return kw.length;
+    if (token.startsWith(kw) && kw.length >= 4 && !NO_PREFIX_GLOSS_TOKENS.has(token)) return kw.length;
   }
   return 0;
 }

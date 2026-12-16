@@ -938,5 +938,22 @@
       "corsair",
       "sea-robber"
     ]
-  }
+  },
+  "noPrefixGlossTokens": [
+    "balanced",
+    "carthage",
+    "crossing",
+    "crossroads",
+    "crowd",
+    "crowded",
+    "crowning",
+    "lampoon",
+    "mistletoe",
+    "mistress",
+    "parrotfish",
+    "start",
+    "surface",
+    "teethe",
+    "waver"
+  ]
 }

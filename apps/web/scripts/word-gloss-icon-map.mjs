@@ -86,6 +86,12 @@ for (const [slug, keywords] of Object.entries(map.slugKeywords ?? {})) {
   }
 }
 
+for (const token of map.noPrefixGlossTokens ?? []) {
+  if (typeof token !== "string" || !/^[a-z0-9-]+$/.test(token)) {
+    errors.push(`noPrefixGlossTokens entry ${JSON.stringify(token)} must be one lowercase gloss word`);
+  }
+}
+
 const mappedSlugs = new Set([
   ...Object.values(map.byLemma ?? {}),
   ...Object.values(map.byEntryKey ?? {}),

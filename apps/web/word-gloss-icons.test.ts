@@ -181,6 +181,20 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("zzznope", slugs, "soldiers"), "legionary");
   });
 
+  // Checks that a gloss word which only starts with a keyword is not given that icon.
+  // crowd is not a crow, mistress is not mist, crossing is not a cross.
+  it("does not prefix-match listed look-alike gloss words", () => {
+    const slugs = new Set([...SLUGS, "raven", "cloud", "cross", "star", "wave", "lamp", "cart", "tooth"]);
+    assert.equal(svgSlugForWordKey("turba", slugs, "crowd, uproar"), null);
+    assert.equal(svgSlugForWordKey("magistra", slugs, "mistress"), null);
+    assert.equal(svgSlugForWordKey("transitio", slugs, "crossing"), null);
+    assert.equal(svgSlugForWordKey("trivium", slugs, "crossroads"), null);
+    assert.equal(svgSlugForWordKey("superficies", slugs, "surface"), null);
+    assert.equal(svgSlugForWordKey("vacillo", slugs, "stagger, waver"), null);
+    assert.equal(svgSlugForWordKey("Carthago1", slugs, "Carthage"), null);
+    assert.equal(svgSlugForWordKey("zzznope", slugs, "crows"), "raven");
+  });
+
   // Checks that a word with no match gets null.
   // Most words have no icon, and the page must show none rather than a wrong one.
   it("returns null when nothing matches", () => {
