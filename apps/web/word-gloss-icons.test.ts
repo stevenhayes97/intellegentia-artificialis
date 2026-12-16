@@ -140,6 +140,61 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("homo", slugs, "person"), null);
   });
 
+  // Checks that trades and ages of life get their own figures, but not the namesakes (Agricola the general, anus "ring").
+  // These are beginner-ladder nouns that are easy to picture.
+  it("maps trades and ages of life to their figures", () => {
+    const slugs = new Set([
+      ...SLUGS, "hunter", "farmer", "shepherd", "cook", "old-man", "old-woman", "baby", "gladiator",
+    ]);
+    assert.equal(svgSlugForWordKey("venator", slugs, "hunter"), "hunter");
+    assert.equal(svgSlugForWordKey("agricola1", slugs, "farmer"), "farmer");
+    assert.equal(svgSlugForWordKey("Agricola2", slugs, null), null);
+    assert.equal(svgSlugForWordKey("colonus", slugs, "farmer"), "farmer");
+    assert.equal(svgSlugForWordKey("pastor", slugs, "shepherd"), "shepherd");
+    assert.equal(svgSlugForWordKey("coquus", slugs, "cook"), "cook");
+    assert.equal(svgSlugForWordKey("senex", slugs, "old man"), "old-man");
+    assert.equal(svgSlugForWordKey("anus3", slugs, "old woman"), "old-woman");
+    assert.equal(svgSlugForWordKey("anus1", slugs, null), null);
+    assert.equal(svgSlugForWordKey("infans", slugs, "infant, baby"), "baby");
+    assert.equal(svgSlugForWordKey("gladiator", slugs, "gladiator"), "gladiator");
+  });
+
+  // Checks ladder nouns that borrow an icon already drawn for another word (king → crown, harbour → anchor).
+  // Reusing an emblem costs nothing and covers words a learner meets early.
+  it("maps ladder nouns to existing emblems", () => {
+    const slugs = new Set([...SLUGS, "crown", "anchor", "snow", "sandal"]);
+    assert.equal(svgSlugForWordKey("rex1", slugs, "king"), "crown");
+    assert.equal(svgSlugForWordKey("Rex2", slugs, null), null);
+    assert.equal(svgSlugForWordKey("portus", slugs, "harbour"), "anchor");
+    assert.equal(svgSlugForWordKey("hiems", slugs, "winter"), "snow");
+    assert.equal(svgSlugForWordKey("exercitus2", slugs, "army"), "legionary");
+    assert.equal(svgSlugForWordKey("caliga", slugs, "soldier's boot"), "sandal");
+  });
+
+  // Checks that a short gloss word is not stretched to fit a longer keyword.
+  // That rule gave veneo (be sold) the soldier, infans (infant) the legionary, and fluo (flow) a flower.
+  it("does not match a gloss word that is only the start of a keyword", () => {
+    const slugs = new Set([...SLUGS, "flower", "theatre-masks"]);
+    assert.equal(svgSlugForWordKey("veneo", slugs, "be sold"), null);
+    assert.equal(svgSlugForWordKey("fluo", slugs, "flow"), null);
+    assert.equal(svgSlugForWordKey("venio", slugs, "come"), null);
+    assert.equal(svgSlugForWordKey("zzznope", slugs, "soldiers"), "legionary");
+  });
+
+  // Checks that a gloss word which only starts with a keyword is not given that icon.
+  // crowd is not a crow, mistress is not mist, crossing is not a cross.
+  it("does not prefix-match listed look-alike gloss words", () => {
+    const slugs = new Set([...SLUGS, "raven", "cloud", "cross", "star", "wave", "lamp", "cart", "tooth"]);
+    assert.equal(svgSlugForWordKey("turba", slugs, "crowd, uproar"), null);
+    assert.equal(svgSlugForWordKey("magistra", slugs, "mistress"), null);
+    assert.equal(svgSlugForWordKey("transitio", slugs, "crossing"), null);
+    assert.equal(svgSlugForWordKey("trivium", slugs, "crossroads"), null);
+    assert.equal(svgSlugForWordKey("superficies", slugs, "surface"), null);
+    assert.equal(svgSlugForWordKey("vacillo", slugs, "stagger, waver"), null);
+    assert.equal(svgSlugForWordKey("Carthago1", slugs, "Carthage"), null);
+    assert.equal(svgSlugForWordKey("zzznope", slugs, "crows"), "raven");
+  });
+
   // Checks that a word with no match gets null.
   // Most words have no icon, and the page must show none rather than a wrong one.
   it("returns null when nothing matches", () => {
