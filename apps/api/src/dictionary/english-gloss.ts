@@ -42,6 +42,12 @@ export const GLOSS_TIER_LEADING = 1;
 export const GLOSS_TIER_BOUNDARY_RANK1 = 2;
 export const GLOSS_TIER_BOUNDARY_LOWER = 3;
 export const GLOSS_TIER_SUBSTRING = 4;
+/**
+ * The word in the opening of a Lewis & Short sense, for entries whose curated glosses miss it
+ * (tracto: curated "handle", L&S "To touch, take in hand, handle, manage, wield"). Last, and only
+ * to fill the list when the curated glosses find fewer than its limit.
+ */
+export const GLOSS_TIER_LEXICON = 5;
 
 export type GlossMatchScore = {
   tier: number;
@@ -212,6 +218,48 @@ export function scoreEnglishDefinition(
   return best;
 }
 
+/** "A sword." → "sword", "To wield or handle a lance" → "wield or handle a lance". */
+function leadingLexiconSense(head: string): string {
+  return leadingSense(head)
+    .replace(/^(?:a|an|the|to)\s+/, "")
+    .replace(/[.\s]+$/, "");
+}
+
+/** The phrase as a whole word or words, letter case kept. */
+function caseSensitiveBoundaryRegex(phrase: string): RegExp {
+  return new RegExp(phraseWordBoundaryRegex(phrase).source, "u");
+}
+
+/**
+ * Score the opening of a Lewis & Short sense (its text before the first colon, where the
+ * citations begin): null unless a variant is a whole word or phrase there. Case counts after the
+ * first letter, so "cat" does not find the abbreviation "Cat." (Catullus) or "cave" the Latin
+ * "CAVE CANEM". definitionRank orders the tier: a sense that opens with the word ("A sword")
+ * first, then entries with a curated gloss (the words learners meet), then senses nearer the top.
+ */
+export function scoreLexiconSense(
+  variants: readonly string[],
+  rawHead: string,
+  depth: number,
+  glossed: boolean,
+): GlossMatchScore | null {
+  const head = rawHead.charAt(0).toLowerCase() + rawHead.slice(1);
+  const variantSet = [...new Set(variants.map(foldEnglish))];
+  const isMultiWord = variantSet.some((v) => v.includes(" "));
+  const hit = variantSet.some((variant) => {
+    const boundary = caseSensitiveBoundaryRegex(variant);
+    return isMultiWord ? boundary.test(head) : glossSegments(head).some((segment) => boundary.test(segment));
+  });
+  if (!hit) return null;
+  const leading = variantSet.includes(leadingLexiconSense(head));
+  return {
+    tier: GLOSS_TIER_LEXICON,
+    definitionRank: (leading ? 0 : 1000) + (glossed ? 0 : 100) + depth,
+    lemmaLength: 0,
+    inContext: false,
+  };
+}
+
 export function compareGlossScores(left: GlossMatchScore, right: GlossMatchScore): number {
   if (left.tier !== right.tier) return left.tier - right.tier;
   if (left.inContext !== right.inContext) return left.inContext ? -1 : 1;
@@ -311,6 +359,39 @@ function fetchGlossCandidates(phrases: readonly string[]): GlossCandidateRow[] {
   return [...byRow.values()];
 }
 
+/** The opening of a Lewis & Short sense: its text before the first colon, where citations begin. */
+const SENSE_HEAD = "SUBSTR(s.sense_text, 1, INSTR(s.sense_text || ':', ':') - 1)";
+
+type LexiconCandidateRow = Omit<GlossCandidateRow, "def_rank" | "definition"> & { depth: number; head: string };
+
+/**
+ * Senses whose opening contains a variant. Skips names (capitalized keys: "put to death" would
+ * list everyone L&S says was executed) and entries marked as false readings. Run only when the
+ * curated glosses come up short, since it scans every sense (about 30 ms).
+ */
+function fetchLexiconCandidates(phrases: readonly string[]): LexiconCandidateRow[] {
+  const patterns = [...new Set(phrases.map(likeContains))];
+  if (patterns.length === 0) return [];
+  const whereParts = patterns.map(() => `UPPER(${SENSE_HEAD}) LIKE UPPER(?) ESCAPE '\\'`);
+  return dictionaryDb
+    .prepare(
+      `SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
+              e.declension, e.gender, e.main_notes, g.definition AS gloss,
+              s.depth, ${SENSE_HEAD} AS head
+       FROM senses s
+       JOIN entries e ON e.entry_key = s.entry_key
+       LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
+       WHERE (${whereParts.join(" OR ")})
+         AND UNICODE(e.entry_key) NOT BETWEEN 65 AND 90
+         AND NOT EXISTS (
+           SELECT 1 FROM entry_references r WHERE r.entry_key = s.entry_key AND r.relation = 'spurious'
+         )
+       ORDER BY s.sense_id
+       LIMIT ${CANDIDATE_LIMIT}`,
+    )
+    .all(...patterns) as LexiconCandidateRow[];
+}
+
 /** The entry columns a match is built from. */
 type EntryRow = Omit<GlossCandidateRow, "def_rank" | "definition">;
 
@@ -390,6 +471,12 @@ export type EnglishGlossSearchOptions = {
   partsOfSpeech?: ReadonlySet<PartOfSpeechFilter>;
   /** Drop entries whose best match is a worse (higher) tier than this. */
   maxTier?: number;
+  /**
+   * Also search the opening of each Lewis & Short sense when the curated glosses find fewer than
+   * `limit` entries (default true). Off for a query that is a Latin word (cave, amo):
+   * the senses quote Latin, so it would find that word in the quotations.
+   */
+  lexicon?: boolean;
 };
 
 export type EnglishGlossSearchResult = {
@@ -429,25 +516,31 @@ export function searchEnglishGlosses(
   );
   const contextLemmas = latinContextLemmas(options.contextLatin);
 
-  const bestByKey = new Map<
-    string,
-    { score: GlossMatchScore; row: GlossCandidateRow }
-  >();
-
-  for (const row of rows) {
-    const score = scoreEnglishDefinition(phrase, variants, row.def_rank, row.definition);
-    if (!score) continue;
-
+  const bestByKey = new Map<string, { score: GlossMatchScore; row: EntryRow }>();
+  const keep = (row: EntryRow, score: GlossMatchScore) => {
     score.lemmaLength = lemmaFromKey(row.entry_key).length;
     score.inContext = contextLemmas.has(lemmaFromKey(row.entry_key));
-
     const existing = bestByKey.get(row.entry_key);
     if (!existing || compareGlossScores(score, existing.score) < 0) {
       bestByKey.set(row.entry_key, { score, row });
     }
+  };
+
+  for (const row of rows) {
+    const score = scoreEnglishDefinition(phrase, variants, row.def_rank, row.definition);
+    if (score) keep(row, score);
   }
 
-  const maxTier = options.maxTier ?? GLOSS_TIER_SUBSTRING;
+  const maxTier = options.maxTier ?? GLOSS_TIER_LEXICON;
+  const curated = [...bestByKey.values()].filter((item) => item.score.tier <= maxTier).length;
+  if (options.lexicon !== false && maxTier >= GLOSS_TIER_LEXICON && curated < limit) {
+    for (const row of fetchLexiconCandidates(variants)) {
+      if (partsOfSpeech && ![...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group))) continue;
+      const score = scoreLexiconSense(variants, row.head, row.depth, Boolean(row.gloss?.trim()));
+      if (score) keep(row, score);
+    }
+  }
+
   const ranked = [...bestByKey.entries()].filter(([, item]) => item.score.tier <= maxTier).sort((left, right) => {
     const byScore = compareGlossScores(left[1].score, right[1].score);
     if (byScore !== 0) return byScore;
