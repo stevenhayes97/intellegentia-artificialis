@@ -14,6 +14,7 @@ import {
   scoreEnglishDefinition,
   scoreLexiconSense,
   scoreNameSense,
+  senseNames,
   searchEnglishGlosses,
 } from "./dictionary/english-gloss.ts";
 import { searchForms } from "./dictionary/search.ts";
@@ -271,24 +272,53 @@ describe("Lewis & Short senses as a last resort", () => {
     assert.ok(keys("Rhine").includes("Rhenus"));
   });
 
-  // Checks that names only fill the list after the common words: Mercury keeps its curated matches first.
-  it("puts names after the curated matches", () => {
-    const found = keys("Mercury");
-    assert.deepEqual(found.slice(0, 6), ["Mercurius", "lyra", "alipes", "talaris", "caduceum", "plantaris"]);
-    assert.ok(found.includes("Arcas"));
+  // Checks that a name spelled like its Latin headword leads, even when the curated glosses fill the list: Rome finds Roma first, then urbs, arx and the rest.
+  // So many curated glosses mention Rome that the Lewis & Short tier never ran, and the city itself was missing.
+  it("puts the entry a name is spelled like first", () => {
+    for (const mode of ["english", "dictionary"] as const) {
+      for (const query of ["Rome", "rome"]) {
+        const found = keys(query, mode);
+        assert.equal(found[0], "Roma", `${mode}: ${query}`);
+        assert.equal(found.length, 25, `${mode}: ${query}`);
+        for (const key of ["urbs", "arx"]) assert.ok(found.includes(key), `${mode}: ${query} ${key}`);
+      }
+    }
+    assert.equal(keys("Tiber")[0], "Tiberis");
+    assert.equal(keys("Syracuse")[0], "Syracusae");
+    assert.deepEqual(keys("Mercury").slice(0, 6), ["Mercurius", "lyra", "alipes", "talaris", "caduceum", "plantaris"]);
+    assert.ok(keys("Mercury").includes("Arcas"));
   });
 
-  // Checks the name rule: the sense's first phrase, past an article, must be the name, capitalized, and not an abbreviation.
+  // Checks which English names a sense opens with: the first phrase past an article, or the name after a kind word with "in …" or "(…)" cut off.
   // Otherwise Jupiter would list his children, nymph every nymph, and poet every sense that opens "Poet.".
-  it("scores a name only when its sense opens with it", () => {
-    const opens = scoreNameSense(["proserpine"], "Proserpina", "Proserpine, daughter of Ceres and Jupiter", 0);
-    const farther = scoreNameSense(["proserpine"], "Libera", "Proserpine, daughter of Ceres, and sister of Liber", 0);
-    assert.equal(opens?.tier, GLOSS_TIER_LEXICON);
-    assert.ok(opens && farther && opens.definitionRank < farther.definitionRank);
-    assert.ok(scoreNameSense(["rhine"], "Rhenus", "The Rhine, the river which divided Gaul from Germany", 0));
-    assert.equal(scoreNameSense(["jupiter"], "Aegle", "A nymph, daughter of Jupiter and Neoera", 0), null);
-    assert.equal(scoreNameSense(["nymph"], "Aegle", "A nymph, daughter of Jupiter and Neoera", 0), null);
-    assert.equal(scoreNameSense(["poet"], "Achaia", "Poet., opp. to Trojan", 0), null);
+  it("reads the names a sense opens with", () => {
+    assert.deepEqual(senseNames("Proserpine, daughter of Ceres and Jupiter"), [{ name: "proserpine", kind: false }]);
+    assert.deepEqual(senseNames("The Rhine, the river which divided Gaul from Germany"), [{ name: "rhine", kind: false }]);
+    assert.deepEqual(senseNames("The city of Rome, founded in the second year"), [{ name: "rome", kind: true }]);
+    assert.deepEqual(senseNames("The river Tiber, now Tevere"), [{ name: "tiber", kind: true }]);
+    assert.deepEqual(senseNames("The city of Syracuse in Sicily"), [{ name: "syracuse", kind: true }]);
+    assert.deepEqual(senseNames("Mount Etna"), [
+      { name: "mount etna", kind: false },
+      { name: "etna", kind: true },
+    ]);
+    assert.deepEqual(senseNames("A nymph, daughter of Jupiter and Neoera"), []);
+    assert.deepEqual(senseNames("Son of Priam and Hecuba"), [{ name: "son of priam and hecuba", kind: false }]);
+    assert.deepEqual(senseNames("Poet., opp. to Trojan"), []);
+    assert.deepEqual(senseNames("A town of Thessaly"), [{ name: "thessaly", kind: true }]);
+  });
+
+  // Checks the scoring: spelled like the headword leads (Proserpina), otherwise it fills the list last (Persephone, Libera); after a kind word it must be spelled like the headword.
+  // "town of Thessaly" (Thetidium) is a town inside Thessaly, not Thessaly.
+  it("scores a name by how its headword is spelled", () => {
+    const leads = scoreNameSense("proserpine", false, "Proserpina", 0);
+    const fills = scoreNameSense("proserpine", false, "Persephone", 0);
+    assert.equal(leads?.tier, GLOSS_TIER_LEADING);
+    assert.equal(fills?.tier, GLOSS_TIER_LEXICON);
+    assert.equal(scoreNameSense("rome", true, "Roma", 0)?.tier, GLOSS_TIER_LEADING);
+    assert.equal(scoreNameSense("thessaly", true, "Thetidium", 0), null);
+    const named = scoreNameSense("tiber", false, "Tiberis", 0);
+    const kind = scoreNameSense("tiber", true, "Tiberis", 0);
+    assert.ok(named && kind && named.definitionRank < kind.definitionRank);
   });
 
   // Checks the tier's scoring: whole words only, case kept after the first letter, and a sense that opens with the word first.
