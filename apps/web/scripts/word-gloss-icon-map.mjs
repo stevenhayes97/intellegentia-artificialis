@@ -111,7 +111,6 @@ function glossKeywordHit(def, keyword) {
   for (const token of tokens) {
     if (token === kw) return kw.length + 2;
     if (token.startsWith(kw) && kw.length >= 4) return kw.length;
-    if (kw.startsWith(token) && token.length >= 4) return token.length;
   }
   return 0;
 }

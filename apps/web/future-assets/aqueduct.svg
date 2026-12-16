@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Aqueduct: two tiers of arches carrying a water channel</title>
+  <path d="M2 21.5V4.5h20v17M2 6.2h20M2 12.6h20" />
+  <!-- Upper arches -->
+  <path d="M3.6 12.6V9.4a1.7 1.7 0 0 1 3.4 0v3.2M10.3 12.6V9.4a1.7 1.7 0 0 1 3.4 0v3.2M17 12.6V9.4a1.7 1.7 0 0 1 3.4 0v3.2" stroke-width="1.2" />
+  <!-- Lower arches -->
+  <path d="M3.4 21.5v-5.2a1.9 1.9 0 0 1 3.8 0v5.2M10.1 21.5v-5.2a1.9 1.9 0 0 1 3.8 0v5.2M16.8 21.5v-5.2a1.9 1.9 0 0 1 3.8 0v5.2" />
+  <!-- Water in the channel -->
+  <path d="M4 2.6c1-.6 2-.6 3 0s2 .6 3 0 2-.6 3 0 2 .6 3 0 2-.6 3 0" stroke-width="1" />
+</svg>

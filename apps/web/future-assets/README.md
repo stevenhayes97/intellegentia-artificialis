@@ -81,7 +81,9 @@ One emblem per god rather than a picture of the god: the twelve Dii Consentes, p
 
 ## Everyday nouns
 
-Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (death → skull, victory → laurel wreath, justice → scales, liberty → felt cap, war → crossed swords, time → hourglass, love → heart). Purely abstract nouns (hunger, hope, anger) have no icon. Some words reuse an existing icon instead of a new file: peace and olive → `pantheon/minerva.svg` (olive branch), grain → `pantheon/ceres.svg`, lyre → `pantheon/apollo.svg`, hammer → `pantheon/vulcan.svg`, sickle → `pantheon/saturn.svg`, sea → `wave.svg`, night → `moon.svg`, day → `sun.svg`, wisdom → `owl.svg`, bull → `cow.svg`, she-wolf → `wolf.svg`, lily/violet/poppy → `flower.svg`, pine and fig tree → `tree.svg`, ivy → `leaf.svg`, ear of grain → `pantheon/ceres.svg`, fleece → `sheep.svg`, roof → `house.svg`, queen → `crown.svg`, shellfish → `pantheon/venus.svg` (scallop shell), rudder → `oar.svg` (the Roman steering oar), anvil → `pantheon/vulcan.svg`, hearth → `pantheon/vesta.svg`, furnace → `fire.svg`, pickaxe → `axe.svg`, carriage → `cart.svg`, skiff → `boat.svg`, food → `bread.svg`, swallow/thrush/sparrow → `bird.svg`, fort → `tower.svg`, citadel → `city.svg`, Brutus (the noun `Brutus2` only) → `dagger.svg`.
+Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (death → skull, victory → laurel wreath, justice → scales, liberty → felt cap, war → crossed swords, time → hourglass, love → heart). Purely abstract nouns (hunger, hope, anger) have no icon. Some words reuse an existing icon instead of a new file: peace and olive → `pantheon/minerva.svg` (olive branch), grain → `pantheon/ceres.svg`, lyre → `pantheon/apollo.svg`, hammer → `pantheon/vulcan.svg`, sickle → `pantheon/saturn.svg`, sea → `wave.svg`, night → `moon.svg`, day → `sun.svg`, wisdom → `owl.svg`, bull → `cow.svg`, she-wolf → `wolf.svg`, lily/violet/poppy → `flower.svg`, pine and fig tree → `tree.svg`, ivy → `leaf.svg`, ear of grain → `pantheon/ceres.svg`, fleece → `sheep.svg`, roof → `house.svg`, queen → `crown.svg`, shellfish → `pantheon/venus.svg` (scallop shell), rudder → `oar.svg` (the Roman steering oar), anvil → `pantheon/vulcan.svg`, hearth → `pantheon/vesta.svg`, furnace → `fire.svg`, pickaxe → `axe.svg`, carriage → `cart.svg`, skiff → `boat.svg`, food → `bread.svg`, swallow/thrush/sparrow → `bird.svg`, fort → `tower.svg`, citadel → `city.svg`, Brutus (the noun `Brutus2` only) → `dagger.svg`, king → `crown.svg`, army and legion → `legionary.svg`, soldier's boot → `sandal.svg`, harbour → `anchor.svg`, fleet and ship → `ship.svg`, sail → `boat.svg`, marine → `sailor.svg`, helmsman → `oar.svg`, prison → `chain.svg`, standard (signum) → `standard.svg`, arms → `scutum.svg`, law, right and judge → `scales.svg`, victor → `laurel-wreath.svg`, archer → `bow.svg`, vine → `wine.svg`, the seasons → `flower.svg` (spring), `sun.svg` (summer), `leaf.svg` (autumn), `snow.svg` (winter), evening → `star.svg` (the evening star), hill and Olympus → `mountain.svg`, spring (fons) → `water.svg`, sacrifice → `altar.svg`, carriage (raeda) → `cart.svg`, pack → `sack.svg`, price, tax, toll and profit → `coin.svg`, portico → `column.svg`, Cyclops → `eye.svg`, fortune → `wheel.svg` (Fortune's wheel), wedding → `ring.svg`, song → `pantheon/apollo.svg` (lyre), peacock → `pantheon/juno.svg`, swan → `bird.svg`, reaper → `pantheon/saturn.svg` (sickle), harvest → `pantheon/ceres.svg`, cornfield → `field.svg`, craftsman → `pantheon/vulcan.svg` (hammer), potter → `amphora.svg`, baker → `bread.svg`, fisherman → `fish.svg`, actor → `mask.svg`, circus → `chariot.svg`, father, mother, son, daughter and husband → `man.svg`, `woman.svg`, `boy.svg`, `girl.svg`.
+
+Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss keywords, wherever a keyword would also catch verbs or derived adjectives (venor, "hunt"; gladiatorius, "gladiatorial").
 
 ### Nature
 
@@ -101,7 +103,9 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `rose.svg` | Rose | rosa |
 | `stone.svg` | Stones (a heap of rocks) | lapis, saxum |
 | `grass.svg` | Tufts of grass | gramen, herba |
-| `field.svg` | Ploughed field running to the horizon | ager, campus |
+| `field.svg` | Ploughed field running to the horizon | ager, campus, seges |
+| `volcano.svg` | Volcano erupting: cone, lava, plume of smoke | Aetna, Vesuvius |
+| `storm.svg` | Thundercloud with lightning and rain | procella, tempestas |
 
 ### Animals
 
@@ -134,6 +138,9 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `ant.svg` | Ant | formica |
 | `octopus.svg` | Octopus | polypus |
 | `nest.svg` | Nest with eggs | nidus |
+| `goose.svg` | Goose: long neck, upturned tail | anser |
+| `ape.svg` | Ape's face: round ears, bare muzzle | simia |
+| `crab.svg` | Crab with raised pincers and eyes on stalks | cancer |
 
 ### Buildings and places
 
@@ -151,6 +158,9 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `altar.svg` | Altar with a flame | ara |
 | `well.svg` | Well | puteus |
 | `window.svg` | Arched window | fenestra |
+| `aqueduct.svg` | Aqueduct: two tiers of arches under a water channel | aquaeductus |
+| `tent.svg` | Army tent (tentorium) with its door flaps open | castra, tabernaculum, tentorium |
+| `labyrinth.svg` | Square labyrinth, as in Roman mosaics | labyrinthus |
 
 ### Objects
 
@@ -204,6 +214,9 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `wing.svg` | Wing | ala |
 | `wood.svg` | Stacked logs | lignum |
 | `gold.svg` | Gold ingots | aurum |
+| `fasces.svg` | Fasces: rods bound with thongs, an axe blade at the top | consul, fascis, lictor |
+| `net.svg` | Net hanging from a cord, with a sinker | casses, plaga, rete, retiarius |
+| `ball.svg` | Ball stitched from three leather panels | pila |
 
 ### Food
 
@@ -236,6 +249,14 @@ Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (
 | `woman.svg` | Woman with long hair | femina, mulier, uxor |
 | `sailor.svg` | Sailor in a white cap and square collar | nauta, navita |
 | `pirate.svg` | Pirate with a tricorn hat and eye patch | pirata |
+| `hunter.svg` | Hunter: feathered cap, boar spear with a crossbar | venator |
+| `farmer.svg` | Farmer: broad straw hat, pitchfork | agricola, colonus |
+| `shepherd.svg` | Shepherd: headcloth, crook | opilio, pastor |
+| `cook.svg` | Cook: tall puffed cap, double-breasted jacket | coquus |
+| `gladiator.svg` | Gladiator (murmillo): crested helmet with a broad brim and grilled visor | andabata, gladiator, lanista, mirmillo, murmillo |
+| `old-man.svg` | Old man: bald, bearded, with a walking stick | avus, senex |
+| `old-woman.svg` | Old woman: hair in a bun, round glasses | anicula, anus, avia |
+| `baby.svg` | Baby in swaddling bands | infans |
 
 ### Emblems
 
