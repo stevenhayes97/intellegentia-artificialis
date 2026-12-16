@@ -56,6 +56,69 @@ export function pickRelativeClause(input: GenerateInput, random: () => number = 
 }
 
 /**
+ * Who the sentences are about. Without a choice from the API, almost every passage came out in
+ * the third person: the passage rules and their examples name a cast ("Marcus in villa habitat"),
+ * and only four beginner leads were "I", "we", or "you", so elementary and higher levels never
+ * practised the first or second person. Like the relative clause, the API decides per request.
+ * The full rule is in the cached system prompt (`.cursor/skills/magister/SKILL.md`, "Point of
+ * view"); a request only names the person.
+ */
+export type NarratorPerson = "1sg" | "1pl" | "2sg" | "2pl";
+
+export const NARRATOR_PERSONS: readonly NarratorPerson[] = ["1sg", "1pl", "2sg", "2pl"];
+
+/** Share of requests, at every level, that get a first- or second-person point of view. */
+export const NARRATOR_PERSON_SHARE = 1 / 3;
+
+export const GENERATE_PERSON_CONTEXT: Record<NarratorPerson, string> = {
+  "1sg":
+    "Point of view: first person singular. The speaker (ego) is the scene's lead, telling their own story; follow the point-of-view rule.",
+  "1pl":
+    "Point of view: first person plural. The speakers (nos) are the scene's lead and the people with them; follow the point-of-view rule.",
+  "2sg":
+    "Point of view: second person singular. The sentences speak to one listener (tu), the scene's lead; follow the point-of-view rule.",
+  "2pl":
+    "Point of view: second person plural. The sentences speak to several listeners (vos), the scene's lead and the people with them; follow the point-of-view rule.",
+};
+
+/** English "you" hides its number, so English→Latin second-person items mark it. */
+export const GENERATE_ENGLISH_YOU_MARKING_CONTEXT =
+  'English "you" does not show number: mark it in sourceText as the point-of-view rule says, you* (singular) or you* (plural), unless the English already makes the number clear.';
+
+/** The four ladder leads that are already a person ("I, the speaker (first person singular)"). */
+const LEAD_PERSON: ReadonlyArray<[RegExp, NarratorPerson]> = [
+  [/\(first person singular\)/, "1sg"],
+  [/\(first person plural\)/, "1pl"],
+  [/\(second person singular\)/, "2sg"],
+  [/\(second person plural\)/, "2pl"],
+];
+
+/** The person a ladder scene's lead already is, if any. */
+export function personOfScene(scene: string): NarratorPerson | null {
+  for (const [pattern, person] of LEAD_PERSON) {
+    if (pattern.test(scene)) return person;
+  }
+  return null;
+}
+
+/**
+ * The point of view for a request: the lead's own person when the ladder scene's lead is "I",
+ * "we", or "you", otherwise first or second person in about a third of requests at every level.
+ * Never when the student set a theme, constructions, or notes: those are theirs to steer.
+ */
+export function pickNarratorPerson(
+  input: GenerateInput,
+  scene?: LadderScene,
+  random: () => number = Math.random,
+): NarratorPerson | null {
+  if (input.theme?.trim() || input.constructions?.length || input.notes?.trim()) return null;
+  const fromLead = scene ? personOfScene(scene.scene) : null;
+  if (fromLead) return fromLead;
+  if (random() >= NARRATOR_PERSON_SHARE) return null;
+  return NARRATOR_PERSONS[Math.min(NARRATOR_PERSONS.length - 1, Math.floor(random() * NARRATOR_PERSONS.length))]!;
+}
+
+/**
  * Multi-sentence beginner/elementary drafts used to read as loosely related one-liners. Pick the
  * cast once, then hold it.
  */
@@ -199,6 +262,8 @@ export type GenerateContextOptions = {
   scene?: LadderScene;
   /** Ask for a relative clause; defaults to a fresh pickRelativeClause. */
   relativeClause?: boolean;
+  /** Point of view; null for none, undefined for a fresh pickNarratorPerson. */
+  person?: NarratorPerson | null;
 };
 
 export function buildGenerateContext(input: GenerateInput, options?: GenerateContextOptions): string {
@@ -232,16 +297,25 @@ export function buildGenerateContext(input: GenerateInput, options?: GenerateCon
   if (options?.relativeClause ?? pickRelativeClause(input)) {
     parts.push(count > 1 ? GENERATE_RELATIVE_CLAUSE_CONTEXT.passage : GENERATE_RELATIVE_CLAUSE_CONTEXT.single);
   }
+  const ladderScene = input.theme?.trim() ? undefined : (options?.scene ?? pickLadderScene(input.difficulty));
+  const person = options?.person !== undefined ? options.person : pickNarratorPerson(input, ladderScene);
   const studentVocabulary = Boolean(input.vocabulary?.trim());
-  if (input.theme?.trim()) {
+  if (!ladderScene) {
     parts.push(GENERATE_THEME_CONTEXT);
-    parts.push(buildThemeGenerateContext(input.theme));
+    parts.push(buildThemeGenerateContext(input.theme ?? ""));
     parts.push(buildVocabularyContext(input.difficulty, { theme: true }));
   } else {
-    const { unit, scene } = options?.scene ?? pickLadderScene(input.difficulty);
+    const { unit, scene } = ladderScene;
     parts.push(GENERATE_VARIETY_CONTEXT);
     parts.push(`Scene for this request: ${scene}.`);
     parts.push(buildVocabularyContext(input.difficulty, { unit, studentVocabulary }));
+  }
+  // After the scene, so "the scene's lead" already has a referent.
+  if (person) {
+    parts.push(GENERATE_PERSON_CONTEXT[person]);
+    if (input.direction === "en-la" && (person === "2sg" || person === "2pl")) {
+      parts.push(GENERATE_ENGLISH_YOU_MARKING_CONTEXT);
+    }
   }
   if (studentVocabulary) {
     parts.push(
