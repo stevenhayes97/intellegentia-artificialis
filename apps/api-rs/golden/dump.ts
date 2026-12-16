@@ -108,6 +108,7 @@ const LIST_EDGE = [
   "cepit", "agricolam", "the", " The ", "to", "running", "carried", "glasses", "girls", "young girl", "  YOUNG   girl ",
   "to love", "love", "lov", "war", "wars", "warred", "warring", "go", "goes", "ἀγάπη", "😀", "naïve", "café", "x y z",
   "Proserpine", "proserpine", "the Rhine", "Mercury", "Trojans", "nymph", "Poet", "put to death",
+  "Rome", "rome", "Tiber", "Syracuse", "Thessaly", "Mount Etna",
 ];
 const LIST_MODES = [undefined, "dictionary", "latin", "english", "both", " ENGLISH ", "bogus"];
 const LIST_POS: Array<string[] | undefined> = [undefined, ["noun"], ["verb", "adjective"], ["other"], ["adverb,preposition", "bogus"], ["bogus"]];
