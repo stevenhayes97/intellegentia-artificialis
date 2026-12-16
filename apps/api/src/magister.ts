@@ -11,7 +11,9 @@ import { applyLexicalFlexibility, buildGradeContext, type Grading } from "./lexi
 export type { Grading };
 import {
   buildGenerateContext,
+  pickNarratorPerson,
   pickRelativeClause,
+  type NarratorPerson,
   formatLatinValidationFeedback,
   rectifyBilingualFields,
   latinSurface,
@@ -471,7 +473,12 @@ function normalizeSentence(
 
 export function generatePrompt(
   input: GenerateInput,
-  options?: { validationFeedback?: string; scene?: LadderScene; relativeClause?: boolean },
+  options?: {
+    validationFeedback?: string;
+    scene?: LadderScene;
+    relativeClause?: boolean;
+    person?: NarratorPerson | null;
+  },
 ): Record<string, unknown> {
   const prompt: Record<string, unknown> = {
     workflow: "generate",
@@ -481,6 +488,7 @@ export function generatePrompt(
       validationFeedback: options?.validationFeedback,
       scene: options?.scene,
       relativeClause: options?.relativeClause,
+      person: options?.person,
     }),
   };
   if (input.theme) prompt.theme = input.theme;
@@ -685,14 +693,16 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
   // Picked once, so a retry keeps the same unit and the ladder log can name it.
   const scene = input.theme?.trim() ? undefined : pickLadderScene(input.difficulty);
   const relativeClause = pickRelativeClause(input);
+  const person = pickNarratorPerson(input, scene);
   for (let attempt = 0; attempt < attempts; attempt += 1) {
-    const prompt = generatePrompt(input, { validationFeedback, scene, relativeClause });
+    const prompt = generatePrompt(input, { validationFeedback, scene, relativeClause, person });
     magisterLog("generate.validation_attempt", {
       attempt,
       direction: input.direction,
       difficulty: input.difficulty,
       count: input.count ?? 1,
       relativeClause,
+      person,
       hasValidationFeedback: Boolean(validationFeedback),
     });
     logSentenceGenerateInfo("generate.validation_attempt", {
@@ -702,6 +712,7 @@ export async function generateSentences(input: GenerateInput): Promise<Sentence[
         direction: input.direction,
         difficulty: input.difficulty,
         count: input.count ?? 1,
+        person,
         hasValidationFeedback: Boolean(validationFeedback),
       },
     });
