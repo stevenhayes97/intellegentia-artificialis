@@ -192,6 +192,33 @@ pub fn part_of_speech_filter_group(label: Option<PartOfSpeech>) -> PartOfSpeechF
     }
 }
 
+/// Every filter group an entry belongs to. Words like supra (`adv.prep.adv.`) are both
+/// adverb and preposition, so a function word matches each function-word label it carries.
+/// Other entries (verbs, nouns) keep only their own group, since trailing labels there
+/// belong to derived words.
+pub fn part_of_speech_filter_groups(
+    entry_key: &str,
+    part_of_speech: Option<&str>,
+    main_notes: Option<&str>,
+) -> Vec<PartOfSpeechFilter> {
+    let primary = part_of_speech_filter_group(part_of_speech_label(entry_key, part_of_speech, main_notes));
+    let mut groups = vec![primary];
+    if matches!(primary, PartOfSpeechFilter::Adverb | PartOfSpeechFilter::Preposition | PartOfSpeechFilter::Conjunction) {
+        let raw = part_of_speech.unwrap_or("").to_lowercase();
+        for (needle, group) in [
+            ("adv", PartOfSpeechFilter::Adverb),
+            ("prep", PartOfSpeechFilter::Preposition),
+            ("conj", PartOfSpeechFilter::Conjunction),
+            ("interj", PartOfSpeechFilter::Interjection),
+        ] {
+            if raw.contains(needle) && !groups.contains(&group) {
+                groups.push(group);
+            }
+        }
+    }
+    groups
+}
+
 /// Parses `pos=noun,verb` (or repeated `pos=`) into a filter set. Unknown values are
 /// dropped; returns None when nothing valid is selected (no filtering).
 pub fn parse_part_of_speech_filters(raw: &[&str]) -> Option<Vec<PartOfSpeechFilter>> {
@@ -217,6 +244,16 @@ pub fn matches_parts_of_speech(part_of_speech: Option<&str>, filters: Option<&[P
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Checks that a function word carrying several labels (supra: adv. and prep.) matches each
+    // function-word filter, while a verb keeps only its own group, as in the TypeScript version.
+    #[test]
+    fn filter_groups() {
+        let supra = part_of_speech_filter_groups("supra", Some("adv.prep.adv."), None);
+        assert!(supra.contains(&PartOfSpeechFilter::Adverb));
+        assert!(supra.contains(&PartOfSpeechFilter::Preposition));
+        assert_eq!(part_of_speech_filter_groups("amo", Some("v. a.adv."), None), vec![PartOfSpeechFilter::Verb]);
+    }
 
     // Checks that Lewis & Short labels are mapped to parts of speech (adv., P. a., noun, letter), and that blank or unknown labels give none.
     // The Rust service must label words exactly like the TypeScript version so search filters and pages agree.
