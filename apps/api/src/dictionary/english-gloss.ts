@@ -413,7 +413,8 @@ function namePrefixPatterns(phrases: readonly string[]): string[] {
 
 /**
  * Senses whose opening contains a variant, and senses of names (capitalized keys) whose opening
- * starts with one: scoreNameSense keeps only those that open with the name itself. Skips entries
+ * starts with one: scoreNameSense keeps only those that open with the name itself. Every prefix
+ * pattern implies a contains pattern, so the prefixes are only tested on names that already match. Skips entries
  * marked as false readings. Run only when the curated glosses come up short, since it scans every
  * sense (about 30 ms).
  */
@@ -431,10 +432,8 @@ function fetchLexiconCandidates(phrases: readonly string[]): LexiconCandidateRow
        FROM senses s
        JOIN entries e ON e.entry_key = s.entry_key
        LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
-       WHERE (
-           (UNICODE(e.entry_key) NOT BETWEEN 65 AND 90 AND (${like(patterns)}))
-           OR (UNICODE(e.entry_key) BETWEEN 65 AND 90 AND (${like(prefixes)}))
-         )
+       WHERE (${like(patterns)})
+         AND (UNICODE(e.entry_key) NOT BETWEEN 65 AND 90 OR (${like(prefixes)}))
          AND NOT EXISTS (
            SELECT 1 FROM entry_references r WHERE r.entry_key = s.entry_key AND r.relation = 'spurious'
          )

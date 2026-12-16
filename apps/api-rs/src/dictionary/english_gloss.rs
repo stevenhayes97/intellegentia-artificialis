@@ -507,9 +507,10 @@ fn name_prefix_patterns(phrases: &[String]) -> Vec<String> {
 }
 
 /// Senses whose opening contains a variant, and senses of names (capitalized keys) whose opening
-/// starts with one: score_name_sense keeps only those that open with the name itself. Skips
-/// entries marked as false readings. Run only when the curated glosses come up short, since it
-/// scans every sense.
+/// starts with one: score_name_sense keeps only those that open with the name itself. Every prefix
+/// pattern implies a contains pattern, so the prefixes are only tested on names that already match.
+/// Skips entries marked as false readings. Run only when the curated glosses come up short, since
+/// it scans every sense.
 fn fetch_lexicon_candidates(phrases: &[String]) -> Vec<LexiconCandidateRow> {
     let mut patterns: Vec<String> = Vec::new();
     for phrase in phrases {
@@ -529,10 +530,8 @@ fn fetch_lexicon_candidates(phrases: &[String]) -> Vec<LexiconCandidateRow> {
          FROM senses s \
          JOIN entries e ON e.entry_key = s.entry_key \
          LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1 \
-         WHERE ( \
-             (UNICODE(e.entry_key) NOT BETWEEN 65 AND 90 AND ({contains})) \
-             OR (UNICODE(e.entry_key) BETWEEN 65 AND 90 AND ({starts})) \
-           ) \
+         WHERE ({contains}) \
+           AND (UNICODE(e.entry_key) NOT BETWEEN 65 AND 90 OR ({starts})) \
            AND NOT EXISTS ( \
              SELECT 1 FROM entry_references r WHERE r.entry_key = s.entry_key AND r.relation = 'spurious' \
            ) \
