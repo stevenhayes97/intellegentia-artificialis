@@ -13,6 +13,7 @@ import {
   isEnglishStopword,
   scoreEnglishDefinition,
   scoreLexiconSense,
+  scoreNameSense,
   searchEnglishGlosses,
 } from "./dictionary/english-gloss.ts";
 import { searchForms } from "./dictionary/search.ts";
@@ -252,11 +253,42 @@ describe("Lewis & Short senses as a last resort", () => {
     assert.ok(!keys("amo", "dictionary").includes("amasco"));
   });
 
-  // Checks that names are left out: put to death lists the verbs, not everyone Lewis & Short says was executed.
-  it("leaves out proper names", () => {
+  // Checks that a phrase found only inside names' senses lists no names: put to death lists the verbs, not everyone Lewis & Short says was executed.
+  it("leaves out names whose sense only mentions the phrase", () => {
     const found = keys("put to death");
     assert.ok(found.includes("neco"));
     assert.ok(found.every((key) => !/^[A-Z]/.test(key)), found.join(", "));
+  });
+
+  // Checks that an English name finds the Latin names whose sense opens with it, the nearest spelling first, in either case.
+  // Lewis & Short glosses Proserpina, Persephone and Libera as "Proserpine", and the search used to come back empty.
+  it("finds a name by its English form", () => {
+    for (const mode of ["english", "dictionary"] as const) {
+      for (const query of ["Proserpine", "proserpine"]) {
+        assert.deepEqual(keys(query, mode), ["Proserpina", "Persephone", "Libera"], `${mode}: ${query}`);
+      }
+    }
+    assert.ok(keys("Rhine").includes("Rhenus"));
+  });
+
+  // Checks that names only fill the list after the common words: Mercury keeps its curated matches first.
+  it("puts names after the curated matches", () => {
+    const found = keys("Mercury");
+    assert.deepEqual(found.slice(0, 6), ["Mercurius", "lyra", "alipes", "talaris", "caduceum", "plantaris"]);
+    assert.ok(found.includes("Arcas"));
+  });
+
+  // Checks the name rule: the sense's first phrase, past an article, must be the name, capitalized, and not an abbreviation.
+  // Otherwise Jupiter would list his children, nymph every nymph, and poet every sense that opens "Poet.".
+  it("scores a name only when its sense opens with it", () => {
+    const opens = scoreNameSense(["proserpine"], "Proserpina", "Proserpine, daughter of Ceres and Jupiter", 0);
+    const farther = scoreNameSense(["proserpine"], "Libera", "Proserpine, daughter of Ceres, and sister of Liber", 0);
+    assert.equal(opens?.tier, GLOSS_TIER_LEXICON);
+    assert.ok(opens && farther && opens.definitionRank < farther.definitionRank);
+    assert.ok(scoreNameSense(["rhine"], "Rhenus", "The Rhine, the river which divided Gaul from Germany", 0));
+    assert.equal(scoreNameSense(["jupiter"], "Aegle", "A nymph, daughter of Jupiter and Neoera", 0), null);
+    assert.equal(scoreNameSense(["nymph"], "Aegle", "A nymph, daughter of Jupiter and Neoera", 0), null);
+    assert.equal(scoreNameSense(["poet"], "Achaia", "Poet., opp. to Trojan", 0), null);
   });
 
   // Checks the tier's scoring: whole words only, case kept after the first letter, and a sense that opens with the word first.
