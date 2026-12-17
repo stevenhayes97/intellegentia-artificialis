@@ -6,6 +6,7 @@
   import Dictionary from "./Dictionary.svelte";
   import Flashcards from "./Flashcards.svelte";
   import Grammar from "./Grammar.svelte";
+  import History from "./History.svelte";
   import Home from "./Home.svelte";
   import Prayers from "./Prayers.svelte";
   import SearchResults from "./SearchResults.svelte";
@@ -26,6 +27,7 @@
     | "flashcards"
     | "translate"
     | "prayers"
+    | "history"
     | "word"
     | "search"
     | "about";
@@ -52,6 +54,7 @@
     if (hash === "flashcards") return { screen: "flashcards", query: "" };
     if (hash === "about") return { screen: "about", query: "" };
     if (hash === "prayers" || hash === "common-prayers") return { screen: "prayers", query: "" };
+    if (hash === "history") return { screen: "history", query: "" };
     return { screen: "home", query: "" };
   }
 
@@ -72,6 +75,7 @@
     { hash: "flashcards", label: "Flashcards", screens: ["flashcards"] },
     { hash: "translate", label: "Translate", screens: ["translate"] },
     { hash: "prayers", label: "Prayers", screens: ["prayers"] },
+    { hash: "history", label: "History", screens: ["history"] },
     { hash: "about", label: "About", screens: ["about"] },
   ];
 
@@ -101,6 +105,7 @@
       flashcards: "Flashcards",
       translate: "Translate",
       prayers: "Common prayers",
+      history: "Roman history",
       search: "Results",
       about: "About",
     };
@@ -234,6 +239,8 @@
     <About />
   {:else if screen === "prayers"}
     <Prayers />
+  {:else if screen === "history"}
+    <History />
   {:else if screen === "dictionary"}
     <Dictionary />
   {:else}
@@ -333,7 +340,8 @@
     display: none;
   }
 
-  @media (max-width: 1080px) {
+  /* Ten links need about 1300px at full spacing; tighter spacing keeps them on one line down to about 1170px. */
+  @media (max-width: 1320px) {
     nav,
     .links {
       column-gap: 1.4rem;
