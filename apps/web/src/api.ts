@@ -971,12 +971,18 @@ export type WordPage = {
   government: VerbGovernment | null;
   /** What the noun means in the plural, when that differs from the singular. */
   plural: PluralSenses | null;
-  customDefinition: Array<{ rank: number; text: string }>;
+  customDefinition: CustomDefinition[];
   customSentence: { latin: string; english: string } | null;
   lewisShort: SenseNode[];
   /** Set for false readings and cross-reference entries; null for ordinary words. */
   reference: EntryReference | null;
 };
+
+/** A Latin phrase or quotation showing a definition in use; `english` is null for a bare list of forms. */
+export type DefinitionExample = { latin: string; english: string | null };
+
+/** A curated definition: plain English meaning, with its usage examples kept apart. */
+export type CustomDefinition = { rank: number; text: string; examples: DefinitionExample[] };
 
 const WORD_CLASSES = new Set<WordClass>(["noun", "verb", "adjective", "other"]);
 const PROPER_NAME_KINDS = new Set<ProperNameKind>(["proper_noun", "proper_adjective"]);
@@ -1398,11 +1404,19 @@ export function readTable(value: unknown): WordTable | null {
   };
 }
 
-function readDefinitions(value: unknown): Array<{ rank: number; text: string }> {
+export function readDefinitions(value: unknown): CustomDefinition[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {
     if (!isRecord(item) || typeof item.rank !== "number" || typeof item.text !== "string") return [];
-    return [{ rank: item.rank, text: item.text }];
+    return [{ rank: item.rank, text: item.text, examples: readDefinitionExamples(item.examples) }];
+  });
+}
+
+function readDefinitionExamples(value: unknown): DefinitionExample[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!isRecord(item) || typeof item.latin !== "string") return [];
+    return [{ latin: item.latin, english: typeof item.english === "string" ? item.english : null }];
   });
 }
 
