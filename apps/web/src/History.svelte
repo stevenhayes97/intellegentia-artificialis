@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import augustus from "./assets/bust-augustus.jpg";
-  import { ERAS, RANK_CATEGORIES, type EraId } from "./roman-history.ts";
+  import { ERAS, RANK_CATEGORIES, type EraId, type RankCategory } from "./roman-history.ts";
 
   let categoryId = $state(RANK_CATEGORIES[0].id);
   let eraId = $state<EraId>(ERAS[0].id);
@@ -10,6 +11,55 @@
   const category = $derived(RANK_CATEGORIES.find((item) => item.id === categoryId) ?? RANK_CATEGORIES[0]);
   const era = $derived(ERAS.find((item) => item.id === eraId) ?? ERAS[0]);
   const ranks = $derived(category.ranks[era.id]);
+
+  // On wider screens the card fits the window and only the list of ranks scrolls; fades at its top and bottom
+  // edges show when there is more to see. On phones the page scrolls as usual and the scroller never overflows.
+  let scroller = $state<HTMLElement>();
+  let controls = $state<HTMLElement>();
+  let moreAbove = $state(false);
+  let moreBelow = $state(false);
+
+  function measure() {
+    if (!scroller) return;
+    moreAbove = scroller.scrollTop > 2;
+    moreBelow = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2;
+  }
+
+  // A new topic or era starts at the top of its list.
+  $effect(() => {
+    void ranks;
+    if (!scroller) return;
+    scroller.scrollTop = 0;
+    measure();
+  });
+
+  $effect(() => {
+    if (!scroller) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  });
+
+  /**
+   * On phones the page itself scrolls, under the pinned tabs. After a tab change, bring the start of the new list
+   * back into view if the reader had scrolled past it.
+   */
+  async function showListStart() {
+    await tick();
+    if (!scroller || !controls || scroller.scrollHeight > scroller.clientHeight) return;
+    const gap = scroller.getBoundingClientRect().top - controls.getBoundingClientRect().bottom;
+    if (gap < 0) window.scrollBy(0, gap);
+  }
+
+  function chooseCategory(id: RankCategory["id"]) {
+    categoryId = id;
+    void showListStart();
+  }
+
+  function chooseEra(id: EraId) {
+    eraId = id;
+    void showListStart();
+  }
 
   /** Arrow keys, Home, and End move between tabs, as in the WAI-ARIA tabs pattern. */
   function nextIndex(event: KeyboardEvent, index: number, count: number): number | undefined {
@@ -25,7 +75,7 @@
     const next = nextIndex(event, index, RANK_CATEGORIES.length);
     if (next === undefined) return;
     event.preventDefault();
-    categoryId = RANK_CATEGORIES[next].id;
+    chooseCategory(RANK_CATEGORIES[next].id);
     categoryTabs[next]?.focus();
   }
 
@@ -34,7 +84,7 @@
     const next = nextIndex(event, index, ERAS.length);
     if (next === undefined) return;
     event.preventDefault();
-    eraId = ERAS[next].id;
+    chooseEra(ERAS[next].id);
     eraTabs[next]?.focus();
   }
 </script>
@@ -53,24 +103,24 @@
     <h1>Roman history</h1>
     <p class="lede">The ranks and offices of Rome, era by era, with their Latin titles.</p>
 
-    <div class="tablist topics" role="tablist" aria-label="Topics" tabindex="-1" onkeydown={onCategoryKeydown}>
-      {#each RANK_CATEGORIES as item, index (item.id)}
-        <button
-          type="button"
-          role="tab"
-          id="history-tab-{item.id}"
-          bind:this={categoryTabs[index]}
-          aria-selected={item.id === category.id}
-          aria-controls="history-panel"
-          tabindex={item.id === category.id ? 0 : -1}
-          onclick={() => (categoryId = item.id)}
-        >
-          {item.title}
-        </button>
-      {/each}
-    </div>
+    <div class="controls" bind:this={controls}>
+      <div class="tablist topics" role="tablist" aria-label="Topics" tabindex="-1" onkeydown={onCategoryKeydown}>
+        {#each RANK_CATEGORIES as item, index (item.id)}
+          <button
+            type="button"
+            role="tab"
+            id="history-tab-{item.id}"
+            bind:this={categoryTabs[index]}
+            aria-selected={item.id === category.id}
+            aria-controls="history-panel"
+            tabindex={item.id === category.id ? 0 : -1}
+            onclick={() => chooseCategory(item.id)}
+          >
+            {item.title}
+          </button>
+        {/each}
+      </div>
 
-    <div class="panel" role="tabpanel" id="history-panel" aria-labelledby="history-tab-{category.id}">
       <div class="tablist eras" role="tablist" aria-label="Eras" tabindex="-1" onkeydown={onEraKeydown}>
         {#each ERAS as item, index (item.id)}
           <button
@@ -81,46 +131,62 @@
             aria-selected={item.id === era.id}
             aria-controls="history-era-panel"
             tabindex={item.id === era.id ? 0 : -1}
-            onclick={() => (eraId = item.id)}
+            onclick={() => chooseEra(item.id)}
           >
             {item.title}
           </button>
         {/each}
       </div>
+    </div>
 
+    <div class="panel" role="tabpanel" id="history-panel" aria-labelledby="history-tab-{category.id}">
       <div class="era" role="tabpanel" id="history-era-panel" aria-labelledby="history-era-{era.id}">
-        <h2>{category.title}: {era.title}</h2>
-        <p class="dates">{era.dates}</p>
-        <p class="summary">{era.summary}</p>
+        <div class="frame" class:more-above={moreAbove} class:more-below={moreBelow}>
+          <!-- A scrolling region must be focusable so it can be scrolled from the keyboard. -->
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+          <div
+            class="scroller"
+            role="region"
+            aria-label="{category.title}, {era.title}"
+            tabindex="0"
+            bind:this={scroller}
+            onscroll={measure}
+          >
+            <h2>{category.title}: {era.title}</h2>
+            <p class="dates">{era.dates}</p>
+            <p class="summary">{era.summary}</p>
 
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Latin</th>
-              <th scope="col">English</th>
-              <th scope="col">Description</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each ranks as rank (rank.latin)}
-              <tr>
-                <th scope="row" class="la" lang="la">{rank.latin}</th>
-                <td class="en">{rank.english}</td>
-                <td class="about">{rank.about}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Latin</th>
+                  <th scope="col">English</th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each ranks as rank (rank.latin)}
+                  <tr>
+                    <th scope="row" class="la" lang="la">{rank.latin}</th>
+                    <td class="en">{rank.english}</td>
+                    <td class="about">{rank.about}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+
+            <p class="credit">
+              Photograph: Bust of Augustus, Altes Museum, Berlin,
+              <a href="https://commons.wikimedia.org/wiki/File:Marble_Bust_of_Emperor_Augustus,_27_BC-14_AD_(28657882661).jpg"
+                >Gary Todd</a
+              >
+              (CC0 1.0).
+            </p>
+          </div>
+        </div>
       </div>
     </div>
 
-    <p class="credit">
-      Photograph: Bust of Augustus, Altes Museum, Berlin,
-      <a href="https://commons.wikimedia.org/wiki/File:Marble_Bust_of_Emperor_Augustus,_27_BC-14_AD_(28657882661).jpg"
-        >Gary Todd</a
-      >
-      (CC0 1.0).
-    </p>
   </article>
 </main>
 
@@ -248,16 +314,51 @@
     outline-offset: 2px;
   }
 
-  .panel {
+  .era {
     margin-top: 0.25rem;
   }
 
-  .era {
-    margin-top: 1.25rem;
+  .frame {
+    position: relative;
+  }
+
+  /* Fades at the list's edges while there is more to scroll to (wider screens only). */
+  .frame::before,
+  .frame::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    left: 0;
+    height: 2.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  .frame::before {
+    /* Below the pinned column headings. */
+    top: 1.6rem;
+    background: linear-gradient(var(--paper), transparent);
+  }
+
+  .frame::after {
+    bottom: 0;
+    background: linear-gradient(transparent, var(--paper));
+  }
+
+  .frame.more-above::before,
+  .frame.more-below::after {
+    opacity: 1;
+  }
+
+  .scroller:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   h2 {
-    margin: 0;
+    margin: 1rem 0 0;
     font-size: 1.15rem;
     letter-spacing: 0.05em;
   }
@@ -274,14 +375,22 @@
     line-height: 1.45;
   }
 
+  /* Separate borders: with collapsed borders, Chromium lets rows show through the pinned column headings. */
   table {
     width: 100%;
     margin-top: 1rem;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
   }
 
   thead th {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    height: 1.6rem;
     padding: 0 0.75rem 0.35rem 0;
+    background: var(--paper);
+    vertical-align: bottom;
     border-bottom: 1px solid var(--rule);
     font-family: var(--display);
     font-size: 0.78rem;
@@ -335,10 +444,79 @@
     color: inherit;
   }
 
+  /* Wider screens: the card fits the window, its heading and tabs stay put, and only the list of ranks scrolls. */
+  @media (min-width: 34.01rem) and (min-height: 34rem) {
+    .page {
+      display: flex;
+      justify-content: center;
+      height: calc(100dvh - var(--bar-height, 3.25rem));
+      min-height: 0;
+      padding: clamp(1rem, 6vh, 4rem) 1.25rem 1.25rem;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-height: 100%;
+      margin: 0;
+    }
+
+    .panel,
+    .era,
+    .frame {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* A little room on each side so italic Latin is not clipped at the scroll box's edge. */
+    .scroller {
+      flex: 1 1 auto;
+      min-height: 7rem;
+      margin: 0 -0.4rem;
+      padding: 0 0.4rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
+  /* Short windows (most laptops): a smaller heading leaves more room for the list. */
+  @media (min-width: 34.01rem) and (min-height: 34rem) and (max-height: 50rem) {
+    .where,
+    .lede {
+      display: none;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+    }
+
+    .topics {
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+    }
+  }
+
   /* On a phone, each rank becomes a small block: Latin and English on one line, the description under them. */
   @media (max-width: 34rem) {
     .card {
       padding: 1.4rem 1.1rem 1.1rem;
+    }
+
+    /* The page scrolls; both rows of tabs stay pinned under the top bar. */
+    .controls {
+      position: sticky;
+      z-index: 3;
+      top: var(--bar-height, 3.25rem);
+      margin: 0 -1.1rem;
+      padding: 0 1.1rem 0.1rem;
+      background: var(--paper);
+    }
+
+    .topics {
+      padding-bottom: 0.1rem;
     }
 
     thead {
