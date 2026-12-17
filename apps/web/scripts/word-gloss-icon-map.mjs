@@ -97,7 +97,9 @@ const mappedSlugs = new Set([
   ...Object.values(map.byEntryKey ?? {}),
   ...Object.keys(map.slugKeywords ?? {}),
   ...svgSlugs.filter((s) => {
-    const lemma = foldLatin(s).replace(/-/g, "");
+    // Match on the file name alone (`pantheon/mars` resolves for the headword `Mars`), keeping J
+    // as the resolver and `mainKeys` do (`janus`, not `ianus`).
+    const lemma = iconLemmaFromKey(s.replace(/^.*\//, ""));
     return mainKeys.some((key) => key.startsWith(lemma));
   }),
 ]);
