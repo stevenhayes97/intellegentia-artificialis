@@ -43,6 +43,7 @@ English file names stay as-is; add or adjust rows in `word-gloss-icon-map.json` 
 | `arena.svg` | After the Colosseum: arcaded storeys with the ruined upper edge |
 | `legionary.svg` | Infantryman from the front: helmet with cheek guards, segmented armour, pilum held upright |
 | `centurion.svg` | Centurion from the front: helmet with the side-to-side crest, phalerae (medals) on a harness |
+| `tribune.svg` | Military tribune from the front: helmet with a tall front-to-back plume, cloak pinned at the shoulder, knotted officer's sash |
 | `curia.svg` | Senate house (Curia Julia): low pediment, tall facade, three windows, bronze doors, steps |
 | `star.svg` | Astronomical star: four long concave rays, short diagonal glints, bright core |
 | `wave.svg` | Breaking wave above a swell |
@@ -214,7 +215,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `wing.svg` | Wing | ala |
 | `wood.svg` | Stacked logs | lignum |
 | `gold.svg` | Gold ingots | aurum |
-| `fasces.svg` | Fasces: rods bound with thongs, an axe blade at the top | consul, fascis, lictor |
+| `fasces.svg` | Fasces: rods bound with thongs, an axe blade at the top | consul, dictator, fascis, lictor, praetor, proconsul, propraetor |
 | `net.svg` | Net hanging from a cord, with a sinker | casses, plaga, rete, retiarius |
 | `ball.svg` | Ball stitched from three leather panels | pila |
 
