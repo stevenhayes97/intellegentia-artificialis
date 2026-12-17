@@ -40,6 +40,32 @@ describe("entry references (db-fixes/0052)", () => {
     assert.equal(loadWord("acerbe")?.reference, null);
   });
 
+  // Checks that an "Init." stub is read as the tail of its pointer: Lewis & Short prints "glădĭum,
+  // ii, n., v. gladius init." (see the start of gladius), and the source split it into notes
+  // "v. gladius" and a lone sense "Init.", which the word page showed as the whole entry.
+  it("marks Init. and Med. stubs as pointers with their place", () => {
+    assert.deepEqual(loadWord("gladium")?.reference, {
+      relation: "see",
+      target: "gladius",
+      targetKey: "gladius",
+      detail: "init.",
+    });
+    // A section in the notes and the stub together: "heic, v. hic, III. 2" + "Init.".
+    assert.equal(loadWord("heic")?.reference?.detail, "III. 2 init.");
+    // A stub with a second place: "v. caelum" + "Init. and I. 2.".
+    assert.equal(loadWord("caelus")?.reference?.detail, "init. and I. 2.");
+    // "aula, = olla, q. v." + "Init." stays an equation.
+    assert.equal(loadWord("aula2")?.reference?.relation, "same_as");
+    // No single-sense "Init." or "Med." stub is left as a see_end, which would say "near the end".
+    const wrong = dictionaryDb
+      .prepare(
+        `SELECT r.entry_key FROM entry_references r JOIN senses s USING (entry_key)
+          WHERE r.relation = 'see_end' AND (s.sense_text LIKE 'Init.%' OR s.sense_text LIKE 'Med.%')`,
+      )
+      .all();
+    assert.deepEqual(wrong, []);
+  });
+
   // Checks that real words are not marked, including ones that only mention a false reading of
   // another passage in their senses (insalutaris: "also a false read. for salutare").
   it("leaves real words unmarked", () => {
