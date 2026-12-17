@@ -36,6 +36,21 @@ describe("grammar", () => {
     }
   });
 
+  // Checks that the Adverbs section shows how adverbs are formed from first-second and third declension adjectives, and how they compare.
+  // Students need to see both formation patterns (-ē and -iter) side by side.
+  it("has an Adverbs section contrasting first-second and third declension formation", () => {
+    const adverbs = GRAMMAR_SECTIONS.find((section) => section.id === "adverbs");
+    assert.ok(adverbs);
+    assert.deepEqual(
+      adverbs.groups.map((group) => group.id),
+      ["formation", "comparison"],
+    );
+    const names = adverbs.groups.flatMap((group) => group.entries.map((entry) => entry.name));
+    for (const name of ["First and second", "Third", "Comparative", "Superlative"]) {
+      assert.ok(names.includes(name), name);
+    }
+  });
+
   // Checks that group and entry names are unique and that every entry has a Latin and English example and a one-sentence explanation of at most 110 characters.
   // The page is meant as a quick reference, so entries must stay short and each must show an example.
   it("keeps every entry to one short sentence and one example", () => {

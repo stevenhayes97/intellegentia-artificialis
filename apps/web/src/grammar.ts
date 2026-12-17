@@ -1,5 +1,5 @@
 /**
- * Quick-reference content for the Grammar page. Each section (Verbs, Nouns, and later Adjectives, ...) holds short
+ * Quick-reference content for the Grammar page. Each section (Verbs, Nouns, Adverbs, and later Adjectives, ...) holds short
  * groups of entries: one sentence on what the form does, and one short example in Latin and English.
  *
  * Keep entries short: this is a cheat sheet, not a textbook.
@@ -455,4 +455,59 @@ const NOUNS: GrammarSection = {
   ],
 };
 
-export const GRAMMAR_SECTIONS: readonly GrammarSection[] = [VERBS, NOUNS];
+const ADVERBS: GrammarSection = {
+  id: "adverbs",
+  title: "Adverbs",
+  groups: [
+    {
+      id: "formation",
+      title: "Formation",
+      entries: [
+        {
+          name: "First and second",
+          explain: "Adjectives of the first and second declensions add -ē to the stem: laetus, laetē.",
+          latin: "Puerī laetē lūdunt.",
+          english: "The boys play happily.",
+        },
+        {
+          name: "Third",
+          explain: "Third-declension adjectives add -iter to the stem: fortis, fortiter.",
+          latin: "Mīlitēs fortiter pugnant.",
+          english: "The soldiers fight bravely.",
+        },
+        {
+          name: "Third in -ns",
+          explain: "Adjectives in -ns add only -er to the stem: sapiēns, sapienter.",
+          latin: "Senex sapienter loquitur.",
+          english: "The old man speaks wisely.",
+        },
+        {
+          name: "Irregular",
+          explain: "A few common adverbs are irregular: bonus gives bene, and malus gives male.",
+          latin: "Bene dīxistī.",
+          english: "You spoke well.",
+        },
+      ],
+    },
+    {
+      id: "comparison",
+      title: "Comparison",
+      entries: [
+        {
+          name: "Comparative",
+          explain: "Add -ius to the stem in every declension: laetius, fortius.",
+          latin: "Hodiē celerius currit.",
+          english: "Today he runs faster.",
+        },
+        {
+          name: "Superlative",
+          explain: "Change the superlative adjective's -us to -ē: laetissimus, laetissimē; fortissimus, fortissimē.",
+          latin: "Fortissimē pugnāvērunt.",
+          english: "They fought very bravely.",
+        },
+      ],
+    },
+  ],
+};
+
+export const GRAMMAR_SECTIONS: readonly GrammarSection[] = [VERBS, NOUNS, ADVERBS];
