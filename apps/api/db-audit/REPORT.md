@@ -57,12 +57,13 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Headwords containing `†`, `‡`, `_` or `*` | 14 / 51,601 (0.0%) |
 | P3 | Noun genitives in capitals or with diaeresis letters (`COLLEGIVS, ii`, `önis`) | 10 / 25,220 (0.0%) |
 
-Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken parent links / parent in another entry / depth ≠ parent depth + 1; Duplicate (entry_key, sort_key) or (entry_key, path); Orphan forms; Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips / curated_plural_senses; Orphan or spurious rows in pronunciations.
+Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken parent links / parent in another entry / depth ≠ parent depth + 1; Duplicate (entry_key, sort_key) or (entry_key, path); Orphan forms; Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips / curated_plural_senses / curated_definition_examples; Orphan or spurious rows in pronunciations.
 
 ## 1. Table inventory
 
 | name | type | rows |
 | --- | --- | --- |
+| curated_definition_examples | table | 3,924 |
 | curated_definitions | table | 32,143 |
 | curated_plural_senses | table | 35 |
 | curated_sentences | table | 8,388 |
@@ -399,7 +400,7 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 
 ## 9. Curated layers
 
-**- · Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips / curated_plural_senses:** 0
+**- · Orphan rows in curated_definitions / curated_sentences / curated_tags / curated_skips / curated_plural_senses / curated_definition_examples:** 0
 
 | rank | n |
 | --- | --- |

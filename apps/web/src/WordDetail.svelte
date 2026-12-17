@@ -51,6 +51,8 @@
   });
 
   const rankedDefinitions = $derived(page?.customDefinition ?? []);
+  // Usage examples sit in their own section so the definitions above stay plain English meanings.
+  const illustrated = $derived(rankedDefinitions.filter((item) => item.examples.length > 0));
   const declensionRoman = $derived(
     page && page.word.declension != null
       ? formatDeclensionRoman(page.word.class, page.word.declension)
@@ -271,6 +273,27 @@
           <h2>Definition</h2>
           {#each rankedDefinitions as item (item.rank)}
             <p class="sense">{item.text}</p>
+          {/each}
+        </section>
+      {/if}
+
+      {#if illustrated.length > 0}
+        <section class="usage">
+          <h2>In use</h2>
+          {#each illustrated as item (item.rank)}
+            <div class="usage-group">
+              <p class="usage-sense">{item.text}</p>
+              <ul class="usage-examples">
+                {#each item.examples as example, index (index)}
+                  <li>
+                    <p class="usage-latin" lang="la">{example.latin}</p>
+                    {#if example.english}
+                      <p class="usage-english">{example.english}</p>
+                    {/if}
+                  </li>
+                {/each}
+              </ul>
+            </div>
           {/each}
         </section>
       {/if}
@@ -562,6 +585,37 @@
     font-weight: normal;
     letter-spacing: 0.14em;
     text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .usage-group + .usage-group {
+    margin-top: 0.9rem;
+  }
+
+  .usage-sense {
+    margin: 0 0 0.3rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .usage-examples {
+    margin: 0;
+    padding: 0 0 0 0.9rem;
+    list-style: none;
+    border-left: 2px solid var(--line);
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .usage-latin {
+    margin: 0;
+    font-size: 1.02rem;
+    font-style: italic;
+  }
+
+  .usage-english {
+    margin: 0.1rem 0 0;
+    font-size: 0.9rem;
     color: var(--muted);
   }
 

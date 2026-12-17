@@ -506,9 +506,10 @@ describe("dictionary word API", () => {
   // Checks that English words are found anywhere in a lower-ranked definition, ignoring case.
   // Phrases like seize the day are only in later definitions of carpo, and students should still find it.
   it("matches English anywhere in a lower-ranked definition, ignoring case", async () => {
-    const body = await getSearch(base, "Seize The Day");
+    // carpo rank 3: "of animals, to crop or browse".
+    const body = await getSearch(base, "Crop Or Browse");
     assert.ok(body.matches.some((match) => match.key === "carpo"));
-    assert.deepEqual(body.matches, (await getSearch(base, "seize the day")).matches);
+    assert.deepEqual(body.matches, (await getSearch(base, "crop or browse")).matches);
   });
 
   // Checks that a multi-word English query keeps its spaces and matches the phrase.
@@ -968,8 +969,10 @@ describe("curated glosses for cross-references and ladder words (db-fix 0042)", 
     assert.ok(!matches.some((match) => match.key === "cancer1"), "cancer1 listed for malum");
     // English hits in a rank-1 gloss still come with a Latin headword query (actor: histrio).
     assert.ok(searchForms("actor").matches.some((match) => match.key === "histrio"));
-    // A query that is not a Latin headword still reaches lower-ranked English definitions.
-    assert.ok(searchForms("malum", { mode: "english" }).matches.some((match) => match.key === "cancer1"));
+    // A lower-ranked English definition is still found (cancer1 rank 5, "in medicine a spreading eating ulcer").
+    assert.ok(searchForms("eating ulcer", { mode: "english" }).matches.some((match) => match.key === "cancer1"));
+    // Its Latin quotation (malum immedicabile cancer) is now a usage example, which English search does not read (db-fix 0055).
+    assert.ok(!searchForms("malum", { mode: "english" }).matches.some((match) => match.key === "cancer1"));
   });
 });
 
@@ -988,5 +991,66 @@ describe("curated glosses for common adverbs (db-fix 0043)", () => {
     assert.equal(loadWord("magnifice")?.word.partOfSpeech, "adverb");
     // English search reaches them too.
     assert.ok(searchForms("bravely", { mode: "english" }).matches.some((match) => match.key === "fortiter"));
+  });
+});
+
+describe("definition examples (db-fix 0055)", () => {
+  const definition = (key: string, rank: number, letterform?: "i" | "j") =>
+    loadWord(key, letterform)?.customDefinition.find((item) => item.rank === rank);
+
+  // Checks that a definition keeps only its English meaning and its Lewis & Short quotation comes back as an example.
+  it("keeps the meaning in the definition and the quotation in examples", () => {
+    assert.deepEqual(definition("asinus", 4), {
+      rank: 4,
+      text: "as an insult, a dolt or blockhead",
+      examples: [{ latin: "quid tu huic, asine, auscultas", english: "why listen to him, you ass" }],
+    });
+    // A definition with no example has an empty list.
+    assert.deepEqual(definition("asinus", 1)?.examples, []);
+  });
+
+  // Checks examples that sat in a trailing parenthesis, with a grammar note kept in the definition.
+  it("splits parenthesised examples and keeps grammar notes", () => {
+    assert.equal(definition("de2", 3)?.text, "of material, made of, out of");
+    assert.deepEqual(definition("de2", 3)?.examples, [{ latin: "signum de marmore", english: "a statue of marble" }]);
+    assert.equal(definition("decoro", 2)?.text, "figuratively, to honour, distinguish (with an ablative)");
+  });
+
+  // Checks several examples on one definition, in order, and a bare list of Latin forms with no English.
+  it("keeps several examples in order and allows Latin with no English", () => {
+    assert.deepEqual(
+      definition("castra", 2)?.examples.map((example) => example.latin),
+      ["castra ponere", "castra movere"],
+    );
+    assert.deepEqual(definition("in1", 5)?.examples, [{ latin: "illabor, immitto, impello", english: null }]);
+  });
+
+  // Checks that example Latin follows the reader's letterform, like the rest of the page.
+  it("formats example Latin in the chosen letterform", () => {
+    assert.equal(definition("jus2", 4, "j")?.examples[0]?.latin, "in jus ire");
+    assert.equal(definition("jus2", 4, "i")?.examples[0]?.latin, "in ius ire");
+  });
+
+  // Checks the data: every example belongs to a curated definition, and no definition still carries the Latin it lost.
+  it("has no orphan examples and no example left in its definition", () => {
+    const orphans = dictionaryDb
+      .prepare(
+        `SELECT COUNT(*) AS n FROM curated_definition_examples x
+         WHERE NOT EXISTS (SELECT 1 FROM curated_definitions d WHERE d.entry_key = x.entry_key AND d.rank = x.rank)`,
+      )
+      .get() as { n: number };
+    assert.equal(orphans.n, 0);
+    const doubled = dictionaryDb
+      .prepare(
+        `SELECT x.entry_key, x.rank FROM curated_definition_examples x
+         JOIN curated_definitions d ON d.entry_key = x.entry_key AND d.rank = x.rank
+         WHERE instr(d.definition, x.latin) > 0 AND length(x.latin) > 12`,
+      )
+      .all();
+    assert.deepEqual(doubled, []);
+    const blank = dictionaryDb
+      .prepare(`SELECT COUNT(*) AS n FROM curated_definitions WHERE trim(definition) = '' OR definition LIKE '%:'`)
+      .get() as { n: number };
+    assert.equal(blank.n, 0);
   });
 });

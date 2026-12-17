@@ -8,6 +8,7 @@ import {
   generateSentences,
   gradeTranslation,
   practiceRequest,
+  readDefinitions,
   readGovernment,
   readPluralSenses,
   readTable,
@@ -620,6 +621,34 @@ describe("generate and grade errors", () => {
       assert.equal(err.message, "The tutor is temporarily unavailable. Try again in a moment.");
       return true;
     });
+  });
+});
+
+describe("readDefinitions", () => {
+  // Checks that definitions carry their usage examples, that a missing English stays null, and that malformed items are dropped.
+  // The word page shows the examples in their own section, apart from the definitions.
+  it("reads definitions with their examples", () => {
+    assert.deepEqual(
+      readDefinitions([
+        {
+          rank: 4,
+          text: "as an insult, a dolt or blockhead",
+          examples: [{ latin: "quid tu huic, asine, auscultas", english: "why listen to him, you ass" }, { latin: 3 }],
+        },
+        { rank: 5, text: "in composition", examples: [{ latin: "illabor, immitto", english: null }] },
+        { rank: 1, text: "ass" },
+        { rank: "2", text: "fool" },
+      ]),
+      [
+        {
+          rank: 4,
+          text: "as an insult, a dolt or blockhead",
+          examples: [{ latin: "quid tu huic, asine, auscultas", english: "why listen to him, you ass" }],
+        },
+        { rank: 5, text: "in composition", examples: [{ latin: "illabor, immitto", english: null }] },
+        { rank: 1, text: "ass", examples: [] },
+      ],
+    );
   });
 });
 
