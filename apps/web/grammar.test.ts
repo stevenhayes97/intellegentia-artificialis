@@ -36,6 +36,23 @@ describe("grammar", () => {
     }
   });
 
+  // Checks that the Adjectives section covers both declension types, agreement, and comparison, and comes before Adverbs.
+  // Adverbs are built from adjectives, so students meet the adjective forms first.
+  it("has an Adjectives section before Adverbs covering declensions, agreement, and comparison", () => {
+    const ids = GRAMMAR_SECTIONS.map((section) => section.id);
+    assert.ok(ids.indexOf("adjectives") >= 0 && ids.indexOf("adjectives") < ids.indexOf("adverbs"));
+    const adjectives = GRAMMAR_SECTIONS.find((section) => section.id === "adjectives");
+    assert.ok(adjectives);
+    assert.deepEqual(
+      adjectives.groups.map((group) => group.id),
+      ["declensions", "agreement", "comparison"],
+    );
+    const names = adjectives.groups.flatMap((group) => group.entries.map((entry) => entry.name));
+    for (const name of ["First and second", "Third, two endings", "Third, one ending", "Comparative", "Superlative", "Irregular"]) {
+      assert.ok(names.includes(name), name);
+    }
+  });
+
   // Checks that the Adverbs section shows how adverbs are formed from first-second and third declension adjectives, and how they compare.
   // Students need to see both formation patterns (-ē and -iter) side by side.
   it("has an Adverbs section contrasting first-second and third declension formation", () => {
