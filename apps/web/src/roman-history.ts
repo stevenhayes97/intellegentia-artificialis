@@ -394,11 +394,6 @@ const POLITICAL: RankCategory = {
         english: "Prefect of the city",
         about: "Governed Rome in the king's name while he was away at war.",
       },
-      {
-        latin: "duumvirī perduelliōnis",
-        english: "Two men for treason",
-        about: "A pair of judges named to try a case of treason, as in Livy's story of Horatius.",
-      },
     ],
     republic: [
       {
