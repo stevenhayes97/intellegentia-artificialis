@@ -135,6 +135,7 @@
                         title={tag.title}
                       >{tag.label}</span>
                     {/if}
+                    <span class="pos-stacked">{formatSpeechType(match)}</span>
                   </td>
                   <td class="def">
                     {#if match.reference?.relation === "spurious" && !match.gloss}
@@ -243,7 +244,10 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    /* Auto layout on small viewports so long lemmas can wrap instead of colliding with glosses. */
+    /*
+     * Auto layout at every width: the column widths below are preferences, and the Latin
+     * column still grows to fit its longest word, so a headword is never split mid-word.
+     */
     table-layout: auto;
     font-size: 0.95rem;
   }
@@ -256,11 +260,30 @@
     text-align: left;
   }
 
-  @media (min-width: 40rem) {
-    table {
-      table-layout: fixed;
+  /*
+   * Phones: three columns leave the Latin too little room (the Definition and Part of speech
+   * headers alone take about 175px), so the part of speech moves under the headword.
+   */
+  .pos-stacked {
+    display: none;
+  }
+
+  @media (max-width: 29.99rem) {
+    th:nth-child(3),
+    td:nth-child(3) {
+      display: none;
     }
 
+    .pos-stacked {
+      display: block;
+      margin-top: 0.15rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.3;
+    }
+  }
+
+  @media (min-width: 40rem) {
     th:nth-child(1),
     td:nth-child(1) {
       width: 26%;
@@ -290,9 +313,14 @@
     display: inline-block;
     margin: 0;
     font-size: 1.05rem;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    hyphens: auto;
+    /*
+     * Never break a headword inside a word: browsers have no Latin hyphenation, so a split
+     * shows no hyphen and "circumsedeo" reads as two words. Multi-word headwords still wrap
+     * at spaces; the table makes room for the longest single word.
+     */
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: manual;
   }
 
   .proper-mark {
@@ -366,7 +394,8 @@
   }
 
   .pos {
-    overflow-wrap: anywhere;
+    /* Wrap only between words ("noun · / feminine (III)"); the definition column absorbs the squeeze. */
+    overflow-wrap: normal;
     color: var(--muted);
     font-size: 0.92rem;
     line-height: 1.35;
