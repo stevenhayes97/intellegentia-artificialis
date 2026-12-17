@@ -14,7 +14,7 @@
   import colosseum from "./assets/colosseum-rome.jpg";
   import { searchWords, type WordMatch } from "./api";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
-  import { navigateIfSingleSearchMatch } from "./search-route";
+  import { navigateIfSingleSearchMatch, submitDictionarySearch } from "./search-route";
   import { markSearchReturn } from "./search-return";
   import {
     loadSearchOptions,
@@ -22,35 +22,21 @@
     type SearchLanguage,
   } from "./search-language";
   import { formatSpeechType } from "./speech-type";
+  import { referenceHref, referenceLead, referenceTag, showReferenceTag } from "./entry-reference";
 
   let { query }: { query: string } = $props();
 
-  let draft = $state(query);
+  // Writable derived: follows `query` on navigation, while the search bar can edit it locally.
+  let draft = $derived(query);
   const initialOptions = loadSearchOptions();
   let searchLanguage = $state<SearchLanguage>(initialOptions.language);
   let partsOfSpeech = $state<PartOfSpeechFilter[]>(initialOptions.partsOfSpeech);
 
-  $effect(() => {
-    draft = query;
-  });
-
   let trimmed = $derived(query.trim());
 
-  async function onSearch(event: SubmitEvent) {
+  function onSearch(event: SubmitEvent) {
     event.preventDefault();
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    const next = draft.trim();
-    if (next.length < 2) {
-      location.hash = `search/${encodeURIComponent(next)}`;
-      return;
-    }
-    try {
-      const result = await searchWords(next, searchLanguage, partsOfSpeech);
-      if (navigateIfSingleSearchMatch(result.matches)) return;
-    } catch {
-      /* fall through to results page */
-    }
-    location.hash = `search/${encodeURIComponent(next)}`;
+    void submitDictionarySearch(draft, (trimmed) => searchWords(trimmed, searchLanguage, partsOfSpeech));
   }
   let matches = $state<WordMatch[] | null>(null);
   let error = $state("");
@@ -141,10 +127,31 @@
                     {:else if match.properNameKind === "proper_adjective"}
                       <abbr class="proper-mark" title="Proper adjective (gentilic)">pa</abbr>
                     {/if}
+                    {#if match.reference && showReferenceTag(match.reference, match.gloss)}
+                      {@const tag = referenceTag(match.reference)}
+                      <span
+                        class="reference-mark"
+                        class:spurious={match.reference.relation === "spurious"}
+                        title={tag.title}
+                      >{tag.label}</span>
+                    {/if}
+                    <span class="pos-stacked">{formatSpeechType(match)}</span>
                   </td>
                   <td class="def">
-                    {#if match.gloss}
-                      {#each match.gloss.split(/,\s*/) as sense, index (sense)}
+                    {#if match.reference?.relation === "spurious" && !match.gloss}
+                      <span class="reference-def">Not a Latin word</span>
+                    {:else if match.reference && match.reference.target && !match.gloss}
+                      {@const href = referenceHref(match.reference)}
+                      <span class="reference-def">
+                        {referenceLead(match.reference)}
+                        {#if href}
+                          <a lang="la" {href} onclick={() => markSearchReturn(trimmed)}>{match.reference.target}</a>
+                        {:else}
+                          <span lang="la">{match.reference.target}</span>
+                        {/if}
+                      </span>
+                    {:else if match.gloss}
+                      {#each match.gloss.split(/,\s*/) as sense, index (index)}
                         {#if index > 0}<span class="def-sep" aria-hidden="true">, </span>{/if}
                         <span class="def-sense">{sense}</span>
                       {/each}
@@ -237,7 +244,10 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    /* Auto layout on small viewports so long lemmas can wrap instead of colliding with glosses. */
+    /*
+     * Auto layout at every width: the column widths below are preferences, and the Latin
+     * column still grows to fit its longest word, so a headword is never split mid-word.
+     */
     table-layout: auto;
     font-size: 0.95rem;
   }
@@ -250,11 +260,30 @@
     text-align: left;
   }
 
-  @media (min-width: 40rem) {
-    table {
-      table-layout: fixed;
+  /*
+   * Phones: three columns leave the Latin too little room (the Definition and Part of speech
+   * headers alone take about 175px), so the part of speech moves under the headword.
+   */
+  .pos-stacked {
+    display: none;
+  }
+
+  @media (max-width: 29.99rem) {
+    th:nth-child(3),
+    td:nth-child(3) {
+      display: none;
     }
 
+    .pos-stacked {
+      display: block;
+      margin-top: 0.15rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.3;
+    }
+  }
+
+  @media (min-width: 40rem) {
     th:nth-child(1),
     td:nth-child(1) {
       width: 26%;
@@ -284,9 +313,14 @@
     display: inline-block;
     margin: 0;
     font-size: 1.05rem;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    hyphens: auto;
+    /*
+     * Never break a headword inside a word: browsers have no Latin hyphenation, so a split
+     * shows no hyphen and "circumsedeo" reads as two words. Multi-word headwords still wrap
+     * at spaces; the table makes room for the longest single word.
+     */
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: manual;
   }
 
   .proper-mark {
@@ -305,6 +339,45 @@
     cursor: help;
   }
 
+  .reference-mark {
+    margin-left: 0.35rem;
+    padding: 0.05rem 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 0.2rem;
+    font-family: var(--display);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    vertical-align: super;
+    white-space: nowrap;
+    cursor: help;
+  }
+
+  .reference-mark.spurious {
+    border-style: dashed;
+  }
+
+  .reference-def {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .reference-def a {
+    font-style: normal;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.2em;
+  }
+
+  .reference-def a:hover {
+    color: var(--ink);
+    text-decoration-color: var(--ink);
+  }
+
   .def {
     line-height: 1.45;
     min-width: 0;
@@ -321,7 +394,8 @@
   }
 
   .pos {
-    overflow-wrap: anywhere;
+    /* Wrap only between words ("noun · / feminine (III)"); the definition column absorbs the squeeze. */
+    overflow-wrap: normal;
     color: var(--muted);
     font-size: 0.92rem;
     line-height: 1.35;

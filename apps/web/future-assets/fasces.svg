@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Fasces: bound rods with an axe</title>
+  <!-- Axe: haft rising from the bundle, blade to one side -->
+  <path d="M9.2 3.6H12M12 2.4v3" />
+  <path d="M9.2 2.6C6.8 3 5 5 4.8 7.8c1.4-.6 2.8-.8 4.4-.8z" />
+  <!-- Rods -->
+  <path d="M9.2 5.6v16M11 5.2v16.8M12.8 5.2v16.8M14.6 5.6v16" stroke-width="1.1" />
+  <!-- Thongs binding them -->
+  <path d="M8.6 7h6.6M8.6 13.8h6.6M8.6 20.4h6.6M8.8 7.6l6.2 5.6M8.8 14.4l6.2 5.4" stroke-width="1" />
+</svg>

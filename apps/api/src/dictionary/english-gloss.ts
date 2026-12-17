@@ -1,3 +1,4 @@
+import { entryReference } from "./entry-reference.ts";
 import { readFileSync } from "node:fs";
 import { dictionaryDb } from "./db.ts";
 import {
@@ -41,6 +42,12 @@ export const GLOSS_TIER_LEADING = 1;
 export const GLOSS_TIER_BOUNDARY_RANK1 = 2;
 export const GLOSS_TIER_BOUNDARY_LOWER = 3;
 export const GLOSS_TIER_SUBSTRING = 4;
+/**
+ * The word in the opening of a Lewis & Short sense, for entries whose curated glosses miss it
+ * (tracto: curated "handle", L&S "To touch, take in hand, handle, manage, wield"). Last, and only
+ * to fill the list when the curated glosses find fewer than its limit.
+ */
+export const GLOSS_TIER_LEXICON = 5;
 
 export type GlossMatchScore = {
   tier: number;
@@ -211,6 +218,117 @@ export function scoreEnglishDefinition(
   return best;
 }
 
+/** "A sword." → "sword", "To wield or handle a lance" → "wield or handle a lance". */
+function leadingLexiconSense(head: string): string {
+  return leadingSense(head)
+    .replace(/^(?:a|an|the|to)\s+/, "")
+    .replace(/[.\s]+$/, "");
+}
+
+/** The phrase as a whole word or words, letter case kept. */
+function caseSensitiveBoundaryRegex(phrase: string): RegExp {
+  return new RegExp(phraseWordBoundaryRegex(phrase).source, "u");
+}
+
+/**
+ * Score the opening of a Lewis & Short sense (its text before the first colon, where the
+ * citations begin): null unless a variant is a whole word or phrase there. Case counts after the
+ * first letter, so "cat" does not find the abbreviation "Cat." (Catullus) or "cave" the Latin
+ * "CAVE CANEM". definitionRank orders the tier: a sense that opens with the word ("A sword")
+ * first, then entries with a curated gloss (the words learners meet), then senses nearer the top.
+ */
+export function scoreLexiconSense(
+  variants: readonly string[],
+  rawHead: string,
+  depth: number,
+  glossed: boolean,
+): GlossMatchScore | null {
+  const head = rawHead.charAt(0).toLowerCase() + rawHead.slice(1);
+  const variantSet = [...new Set(variants.map(foldEnglish))];
+  const isMultiWord = variantSet.some((v) => v.includes(" "));
+  const hit = variantSet.some((variant) => {
+    const boundary = caseSensitiveBoundaryRegex(variant);
+    return isMultiWord ? boundary.test(head) : glossSegments(head).some((segment) => boundary.test(segment));
+  });
+  if (!hit) return null;
+  const leading = variantSet.includes(leadingLexiconSense(head));
+  return {
+    tier: GLOSS_TIER_LEXICON,
+    definitionRank: (leading ? 0 : 1000) + (glossed ? 0 : 100) + depth,
+    lemmaLength: 0,
+    inContext: false,
+  };
+}
+
+/** Names rank after every common-word sense in the lexicon tier (whose ranks stay under 2000). */
+const NAME_SENSE_RANK = 10_000;
+/** A name after a kind word ("city of Rome") ranks after names that open the sense ("Rome"). */
+const NAME_KIND_RANK = 1000;
+
+/**
+ * Words that say what kind of place or deity the name is: "The city of Rome" (Roma), "The river
+ * Tiber" (Tiberis), "The goddess Juno". Not "son of", "town in", "temple of": those point at
+ * someone or somewhere else.
+ */
+const NAME_KINDS = [
+  "city",
+  "town",
+  "river",
+  "island",
+  "country",
+  "province",
+  "region",
+  "mountain",
+  "mount",
+  "lake",
+  "goddess",
+  "god",
+] as const;
+const NAME_KIND = new RegExp(`^(?:${NAME_KINDS.join("|")})(?:\\s+of)?\\s+(\\p{Uppercase}.*)$`, "u");
+
+/**
+ * The English names a name's Lewis & Short sense opens with, folded: its first phrase past an
+ * article ("Proserpine, daughter of Ceres" under Proserpina, "The Rhine" under Rhenus), and the
+ * name after a kind word in it ("The city of Rome", "The river Tiber", see NAME_KINDS), with any
+ * "in Sicily" or "(…)" after that cut off. Only the first phrase counts, so "put to death" does
+ * not list everyone L&S says was executed, nor "Jupiter" all of his children. A name must start
+ * with a capital ("A nymph" is a description), and a phrase that ends in a period is an
+ * abbreviation ("Poet.", "Transf."), not a name.
+ */
+export function senseNames(rawHead: string): { name: string; kind: boolean }[] {
+  const lead = (rawHead.split(/[,;]/, 1)[0] ?? "").trim().replace(/^(?:a|an|the)\s+/i, "");
+  if (lead.endsWith(".")) return [];
+  const names: { name: string; kind: boolean }[] = [];
+  if (/^\p{Uppercase}/u.test(lead)) names.push({ name: foldEnglish(lead), kind: false });
+  const match = NAME_KIND.exec(lead.charAt(0).toLowerCase() + lead.slice(1));
+  const written = match?.[1].split(/\s+(?:in|or)\s+|\s*\(/, 1)[0] ?? "";
+  if (/^\p{Uppercase}/u.test(written)) names.push({ name: foldEnglish(written), kind: true });
+  return names;
+}
+
+/**
+ * Score a name's sense that opens with the English name asked for (senseNames). When the Latin
+ * headword is spelled like the English (Rome, Roma; Proserpine, Proserpina), the sense says what
+ * the entry is: it ranks with the curated glosses that open with the word, so Roma leads a search
+ * for Rome that the curated glosses would fill (urbs, arx, augur). Otherwise it fills the list
+ * last, the nearest spelling first (Proserpine: Persephone, then Libera). After a kind word the
+ * name must be spelled like the headword, since "country of Persia" or "town of Thessaly" can mean
+ * a place inside it; those rank after names that open their sense.
+ */
+export function scoreNameSense(name: string, kind: boolean, entryKey: string, depth: number): GlossMatchScore | null {
+  const lemma = lemmaFromKey(entryKey).toLowerCase();
+  let shared = 0;
+  while (shared < 99 && shared < name.length && name[shared] === lemma[shared]) shared += 1;
+  const spelledLike = shared >= 3 && shared >= Math.min(name.length, lemma.length) - 2;
+  if (kind && !spelledLike) return null;
+  return {
+    tier: spelledLike ? GLOSS_TIER_LEADING : GLOSS_TIER_LEXICON,
+    definitionRank: NAME_SENSE_RANK + (kind ? NAME_KIND_RANK : 0) + depth * 100 + (99 - shared),
+    lemmaLength: 0,
+    inContext: false,
+  };
+}
+
 export function compareGlossScores(left: GlossMatchScore, right: GlossMatchScore): number {
   if (left.tier !== right.tier) return left.tier - right.tier;
   if (left.inContext !== right.inContext) return left.inContext ? -1 : 1;
@@ -310,6 +428,79 @@ function fetchGlossCandidates(phrases: readonly string[]): GlossCandidateRow[] {
   return [...byRow.values()];
 }
 
+/** The opening of a Lewis & Short sense: its text before the first colon, where citations begin. */
+const SENSE_HEAD = "SUBSTR(s.sense_text, 1, INSTR(s.sense_text || ':', ':') - 1)";
+
+type LexiconCandidateRow = Omit<GlossCandidateRow, "def_rank" | "definition"> & { depth: number; head: string };
+
+/**
+ * Senses whose opening contains a variant. Skips names (capitalized keys: "put to death" would
+ * list everyone L&S says was executed; nameSensesFor finds names) and entries marked as false
+ * readings. Run only when the curated glosses come up short, since it scans every sense (about
+ * 30 ms).
+ */
+function fetchLexiconCandidates(phrases: readonly string[]): LexiconCandidateRow[] {
+  const patterns = [...new Set(phrases.map(likeContains))];
+  if (patterns.length === 0) return [];
+  const whereParts = patterns.map(() => `UPPER(${SENSE_HEAD}) LIKE UPPER(?) ESCAPE '\\'`);
+  return dictionaryDb
+    .prepare(
+      `SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
+              e.declension, e.gender, e.main_notes, g.definition AS gloss,
+              s.depth, ${SENSE_HEAD} AS head
+       FROM senses s
+       JOIN entries e ON e.entry_key = s.entry_key
+       LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
+       WHERE (${whereParts.join(" OR ")})
+         AND UNICODE(e.entry_key) NOT BETWEEN 65 AND 90
+         AND NOT EXISTS (
+           SELECT 1 FROM entry_references r WHERE r.entry_key = s.entry_key AND r.relation = 'spurious'
+         )
+       ORDER BY s.sense_id
+       LIMIT ${CANDIDATE_LIMIT}`,
+    )
+    .all(...patterns) as LexiconCandidateRow[];
+}
+
+/** A name's sense, filed under an English name it opens with. */
+type NameSense = { row: EntryRow; depth: number; kind: boolean };
+
+let nameIndex: Map<string, NameSense[]> | undefined;
+
+/**
+ * The senses of names (capitalized keys) filed by the English names they open with (senseNames),
+ * built once from every name's senses (about 13,500, in sense order), so a search only looks one up.
+ * Skips entries marked as false readings.
+ */
+function nameSensesFor(name: string): readonly NameSense[] {
+  if (!nameIndex) {
+    nameIndex = new Map();
+    const rows = dictionaryDb
+      .prepare(
+        `SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
+                e.declension, e.gender, e.main_notes, g.definition AS gloss,
+                s.depth, ${SENSE_HEAD} AS head
+         FROM senses s
+         JOIN entries e ON e.entry_key = s.entry_key
+         LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
+         WHERE UNICODE(e.entry_key) BETWEEN 65 AND 90
+           AND NOT EXISTS (
+             SELECT 1 FROM entry_references r WHERE r.entry_key = s.entry_key AND r.relation = 'spurious'
+           )
+         ORDER BY s.sense_id`,
+      )
+      .all() as LexiconCandidateRow[];
+    for (const { depth, head, ...row } of rows) {
+      for (const { name: written, kind } of senseNames(head ?? "")) {
+        const list = nameIndex.get(written);
+        if (list) list.push({ row, depth, kind });
+        else nameIndex.set(written, [{ row, depth, kind }]);
+      }
+    }
+  }
+  return nameIndex.get(name) ?? [];
+}
+
 /** The entry columns a match is built from. */
 type EntryRow = Omit<GlossCandidateRow, "def_rank" | "definition">;
 
@@ -368,6 +559,7 @@ function toMatch(row: EntryRow, letterform: LatinLetterform): WordSuggestion {
     declension: numbers.declension,
     conjugation: numbers.conjugation,
     properNameKind: properNameKind(row.entry_key, className),
+    reference: entryReference(row.entry_key, letterform),
   };
 }
 
@@ -388,6 +580,12 @@ export type EnglishGlossSearchOptions = {
   partsOfSpeech?: ReadonlySet<PartOfSpeechFilter>;
   /** Drop entries whose best match is a worse (higher) tier than this. */
   maxTier?: number;
+  /**
+   * Also search the opening of each Lewis & Short sense when the curated glosses find fewer than
+   * `limit` entries (default true). Off for a query that is a Latin word (cave, amo):
+   * the senses quote Latin, so it would find that word in the quotations.
+   */
+  lexicon?: boolean;
 };
 
 export type EnglishGlossSearchResult = {
@@ -427,25 +625,41 @@ export function searchEnglishGlosses(
   );
   const contextLemmas = latinContextLemmas(options.contextLatin);
 
-  const bestByKey = new Map<
-    string,
-    { score: GlossMatchScore; row: GlossCandidateRow }
-  >();
-
-  for (const row of rows) {
-    const score = scoreEnglishDefinition(phrase, variants, row.def_rank, row.definition);
-    if (!score) continue;
-
+  const bestByKey = new Map<string, { score: GlossMatchScore; row: EntryRow }>();
+  const keep = (row: EntryRow, score: GlossMatchScore) => {
     score.lemmaLength = lemmaFromKey(row.entry_key).length;
     score.inContext = contextLemmas.has(lemmaFromKey(row.entry_key));
-
     const existing = bestByKey.get(row.entry_key);
     if (!existing || compareGlossScores(score, existing.score) < 0) {
       bestByKey.set(row.entry_key, { score, row });
     }
+  };
+
+  for (const row of rows) {
+    const score = scoreEnglishDefinition(phrase, variants, row.def_rank, row.definition);
+    if (score) keep(row, score);
   }
 
-  const maxTier = options.maxTier ?? GLOSS_TIER_SUBSTRING;
+  const maxTier = options.maxTier ?? GLOSS_TIER_LEXICON;
+  const curated = [...bestByKey.values()].filter((item) => item.score.tier <= maxTier).length;
+  if (options.lexicon !== false && maxTier >= GLOSS_TIER_LEXICON && curated < limit) {
+    for (const row of fetchLexiconCandidates(variants)) {
+      if (partsOfSpeech && ![...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group))) continue;
+      const score = scoreLexiconSense(variants, row.head, row.depth, Boolean(row.gloss?.trim()));
+      if (score) keep(row, score);
+    }
+  }
+  // Names whose sense opens with the English name: looked up, so on every search the lexicon may run.
+  if (options.lexicon !== false && maxTier >= GLOSS_TIER_LEADING) {
+    for (const name of new Set(variants.map(foldEnglish))) {
+      for (const { row, depth, kind } of nameSensesFor(name)) {
+        if (partsOfSpeech && ![...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group))) continue;
+        const score = scoreNameSense(name, kind, row.entry_key, depth);
+        if (score) keep(row, score);
+      }
+    }
+  }
+
   const ranked = [...bestByKey.entries()].filter(([, item]) => item.score.tier <= maxTier).sort((left, right) => {
     const byScore = compareGlossScores(left[1].score, right[1].score);
     if (byScore !== 0) return byScore;

@@ -1,3 +1,4 @@
+import { entryReference } from "./entry-reference.ts";
 import { dictionaryDb } from "./db.ts";
 import {
   DEFAULT_LATIN_LETTERFORM,
@@ -181,6 +182,7 @@ export function searchForms(
       letterform,
       contextLatin: options.contextLatin,
       partsOfSpeech: options.partsOfSpeech,
+      lexicon: !form || findInflectedFormMatches(form, letterform).length === 0,
     });
     if (stopword) return { ok: true, query: englishPhrase(rawQuery).toLowerCase(), matches: [] };
     return { ok: true, query: form || englishPhrase(rawQuery).toLowerCase().replace(/\s+/g, ""), matches };
@@ -201,6 +203,7 @@ export function searchForms(
           contextLatin: options.contextLatin,
           partsOfSpeech: options.partsOfSpeech,
           maxTier: latinHeadword ? GLOSS_TIER_BOUNDARY_RANK1 : undefined,
+          lexicon: formMatches.length === 0,
         })
       : null;
   const preferEnglish =
@@ -245,6 +248,7 @@ function toMatch(row: EntryRow, letterform: LatinLetterform): WordSuggestion {
     declension: numbers.declension,
     conjugation: numbers.conjugation,
     properNameKind: properNameKind(row.entry_key, className),
+    reference: entryReference(row.entry_key, letterform),
   };
 }
 

@@ -210,8 +210,23 @@ finding("P2", "Distinct non-canonical part_of_speech values", concatenated.lengt
   "The converter appended every label it found anywhere in the article, so values such as `adj.adv.`, `v. a.P. a.adv.`, `adv.adj.adv.` (magnus) and `v. a.prep.P. a.adv.` (amo) appear. `classifyPart()` only looks at the prefix, so `adv.adj.adv.` on *magnus* is classed as `other`, not adjective.");
 finding("P2", "Rows with a concatenated / non-canonical label", concatenated.reduce((a, l) => a + l.n, 0), total);
 table(concatenated.slice(0, 15).map((l) => ({ label: l.label, rows: fmt(l.n) })));
-const unlabeled = entries.filter((e) => e.part_of_speech == null);
-finding("P1", "Rows with part_of_speech = NULL", unlabeled.length, total);
+// Lewis & Short lists some false readings, corrupt words and assumed forms as headwords
+// ("acclamito, āre, a false read. in Plaut. ... for occlamitat"). They are not Latin
+// words, so they stay unlabelled on purpose (a label would give them paradigms) and are
+// counted apart from the NULL rows. db-fixes/0052 marks them in entry_references.
+const spuriousKeys = new Set(
+  one(`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'entry_references'`) ? all(`SELECT entry_key FROM entry_references WHERE relation = 'spurious'`).map((r) => r.entry_key) : [],
+);
+const isFalseReading = (e) => spuriousKeys.has(e.entry_key);
+const unlabeledAll = entries.filter((e) => e.part_of_speech == null);
+const falseReadings = unlabeledAll.filter(isFalseReading);
+const unlabeled = unlabeledAll.filter((e) => !isFalseReading(e));
+finding("P1", "Rows with part_of_speech = NULL", unlabeled.length, total,
+  `Excludes ${fmt(falseReadings.length)} false readings and other spurious headwords (not words), which are counted below and left unlabelled on purpose.`);
+finding("P3", "False readings and other spurious headwords left with part_of_speech = NULL on purpose", falseReadings.length, total,
+  "Headwords that are not Latin words: false readings (`acclamito, āre, a false read. ... for occlamitat`), corrupt words and forms grammarians assumed (`entry_references.relation = 'spurious'`, from db-fixes/0052). Information only: a label would give a non-word a paradigm. Word pages and search results mark them.",
+  { track: false });
+table(falseReadings.slice(0, EXAMPLES).map((e) => ({ entry_key: e.entry_key, header: clip(e.main_notes, 70) })));
 const unlabeledShapes = {};
 for (const e of unlabeled) {
   const s = headerShape(e.main_notes) ?? "unrecognised";

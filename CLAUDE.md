@@ -27,6 +27,16 @@ This approach worked well (the vocabulary ladder, PR #423). Follow it for simila
 - Defaults should be structured and level-appropriate. Anything the student customizes (`theme`, `vocabulary`, `notes`, and the other custom fields) overrides them: use at your own risk.
 - Send a short progress update while working, and end with what changed, the trade-offs (cost, what is not enforced), and what was not verified.
 
+## Skills
+
+Project skills live in `.claude/skills/`; full list and rules in `AGENTS.md` ("Developer skills"), human guide in `.claude/skills/README.md`.
+
+- Any skill with `disable-model-invocation: true` in its front matter is user-only (today, every skill in `.claude/skills/` except `/cicero`). Invoke it with the Skill tool only when I type the command; never start one yourself, suggest it as a next step at most. Subagents (Sweeney included) must not run them.
+- `/cicero` (Latin accuracy) is the exception: run it yourself once you have written or changed Latin (UI text, curated definitions or sentences, mottos, prayers, prompt examples, or dictionary code that generates forms), before telling me the work is done. It checks changed files only; when you start it, it fixes clear errors and lists judgment calls for me instead of asking.
+- When a skill runs, follow its `SKILL.md` without stopping to confirm, except where it says to ask or stop. A skill that runs another (`/combine-dependabot` runs `/ship-it`, which runs `/ace-scan` and `/cicero`) reads that skill's `SKILL.md` and follows it inline. The authorization ends with that run.
+- You may run `node .claude/skills/ace-scan/scan.mjs` on its own as a check while working; it changes nothing.
+- When you add, rename, or remove a skill, follow "Adding a skill" in `.claude/skills/README.md` (it has a template): update the README, the "Developer skills" section of `AGENTS.md`, and this section only if the general rules here don't cover it, all in the same PR. `apps/api/src/skills-docs.test.ts` fails when they are out of step.
+
 ## Sweeney (maintenance subagent)
 
 Run the `sweeney` agent (`.claude/agents/sweeney.md`) in the background without asking first:

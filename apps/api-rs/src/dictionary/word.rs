@@ -7,6 +7,7 @@ use serde::Serialize;
 use super::adjective_degrees::{DegreeEntry, adjective_degree_tables};
 use super::db::with_db;
 use super::degree_attestation::is_attested_degree_form;
+use super::entry_reference::{EntryReference, entry_reference};
 use super::irregular_nouns::irregular_noun_table;
 use super::irregular_verbs::{IrregularVerb, irregular_verb};
 use super::latin::{Letterform, display_headword, format_latin, ij_key_variants, normalize_search};
@@ -112,6 +113,8 @@ pub struct WordDetail {
     pub custom_definition: Vec<WordDefinition>,
     pub custom_sentence: Option<CustomSentence>,
     pub lewis_short: Vec<SenseNode>,
+    /// Set when the entry is a false reading or only points to another entry; None for ordinary words.
+    pub reference: Option<EntryReference>,
 }
 
 /// The word summary and shipped table only: what `/api/paradigm` reads from the word page.
@@ -279,10 +282,12 @@ fn table_principal(table: &ParadigmTable) -> Option<String> {
     Some(format!("{}, {}", cell("Nominative")?, cell("Genitive")?))
 }
 
-/// Everything on the word page that comes from the entry row alone, plus the gloss.
-fn word_table(entry: &EntryRow, paradigm: EntryParadigm, gloss: Option<String>, letterform: Letterform) -> WordTable {
+/// The word page's summary (headword, principal parts, part of speech, gender, declension or
+/// conjugation), without formatting the paradigm table.
+fn word_summary(entry: &EntryRow, paradigm: &EntryParadigm, gloss: Option<String>, letterform: Letterform) -> WordSummary {
     let key = entry.entry_key.as_str();
-    let EntryParadigm { class_name, irregular, pronoun_part, orthography, genitive, header, curated, table } = paradigm;
+    let EntryParadigm { class_name, irregular, pronoun_part, orthography, genitive, header, curated, .. } = paradigm;
+    let class_name = *class_name;
     let gender = blank_to_null(entry.gender.as_deref());
 
     let noun_principal = match (&orthography, &genitive) {
@@ -312,6 +317,37 @@ fn word_table(entry: &EntryRow, paradigm: EntryParadigm, gloss: Option<String>, 
         None => (principal_raw.filter(|p| !p.is_empty()).map(|p| format_latin(&p, letterform)), None),
     };
 
+    let part_of_speech = if irregular.is_some() {
+        Some("verb")
+    } else if let Some(part) = pronoun_part {
+        Some(part.label())
+    } else if class_name == WordClass::Verb {
+        Some("verb")
+    } else {
+        part_of_speech_label(key, entry.part_of_speech.as_deref(), entry.main_notes.as_deref()).map(|p| p.as_str())
+    };
+
+    WordSummary {
+        key: entry.entry_key.clone(),
+        headword: display_headword(key, orthography.as_deref(), letterform),
+        principal,
+        principal_highlight,
+        part_of_speech,
+        class: class_name,
+        gender,
+        declension: entry.declension,
+        conjugation: header.as_ref().map(|h| h.conjugation),
+        gloss,
+        proper_name_kind: proper_name_kind(key, class_name),
+    }
+}
+
+/// Everything on the word page that comes from the entry row alone, plus the gloss.
+fn word_table(entry: &EntryRow, paradigm: EntryParadigm, gloss: Option<String>, letterform: Letterform) -> WordTable {
+    let key = entry.entry_key.as_str();
+    let word = word_summary(entry, &paradigm, gloss, letterform);
+    let EntryParadigm { class_name, orthography, genitive, curated, table, .. } = paradigm;
+    let gender = blank_to_null(entry.gender.as_deref());
     let formatted = match curated {
         Some(curated) => Some(format_paradigm_table(curated, letterform)),
         None => display_marked_paradigm_table(
@@ -330,33 +366,16 @@ fn word_table(entry: &EntryRow, paradigm: EntryParadigm, gloss: Option<String>, 
     };
     // Added after macron marking so the locative reuses the marked genitive, dative or ablative cell.
     let shipped = if class_name == WordClass::Noun { with_locative(formatted, key) } else { formatted };
+    WordTable { word, table: shipped }
+}
 
-    let part_of_speech = if irregular.is_some() {
-        Some("verb")
-    } else if let Some(part) = pronoun_part {
-        Some(part.label())
-    } else if class_name == WordClass::Verb {
-        Some("verb")
-    } else {
-        part_of_speech_label(key, entry.part_of_speech.as_deref(), entry.main_notes.as_deref()).map(|p| p.as_str())
-    };
-
-    WordTable {
-        word: WordSummary {
-            key: entry.entry_key.clone(),
-            headword: display_headword(key, orthography.as_deref(), letterform),
-            principal,
-            principal_highlight,
-            part_of_speech,
-            class: class_name,
-            gender,
-            declension: entry.declension,
-            conjugation: header.map(|h| h.conjugation),
-            gloss,
-            proper_name_kind: proper_name_kind(key, class_name),
-        },
-        table: shipped,
-    }
+/// The word page's summary alone, without tables, senses or pronunciation (the Sentences word
+/// lookup shows it under the headword). None when the key is not an entry. Mirrors `loadWordSummary`.
+pub fn load_word_summary(raw_key: &str, letterform: Letterform) -> Option<WordSummary> {
+    let entry = find_entry(js::trim(raw_key))?;
+    let paradigm = entry_paradigm(&entry);
+    let gloss = definition_rank_one(&entry.entry_key);
+    Some(word_summary(&entry, &paradigm, gloss, letterform))
 }
 
 /// The word summary and table for `/api/paradigm`, without the senses, pronunciation,
@@ -397,6 +416,7 @@ pub fn load_word(raw_key: &str, letterform: Letterform) -> Option<WordDetail> {
         custom_definition: with_examples(key, definitions, letterform),
         custom_sentence: sentence(key).map(|(latin, english)| CustomSentence { latin: format_latin(&latin, letterform), english }),
         lewis_short: sense_tree(sense_rows),
+        reference: entry_reference(key, letterform),
     })
 }
 

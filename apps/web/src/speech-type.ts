@@ -1,5 +1,5 @@
 import type { ProperNameKind, WordClass, WordMatch } from "./api";
-import { genderDisplayLabel } from "./gender.ts";
+import { genderDisplayLabel, genderMetaLabel } from "./gender.ts";
 import { formatRomanNumeral, normalizeRomanDisplay } from "./roman.ts";
 
 export {
@@ -86,4 +86,24 @@ export function formatSpeechType(match: WordMatch): string {
   if (gender) return `${label} · ${gender}${paradigm}`;
   if (paradigm) return `${label}${paradigm}`;
   return label;
+}
+
+export type WordMetaPart = { label: string; numeral?: string };
+
+/**
+ * The line under a headword: part of speech, gender, then declension or conjugation in Roman
+ * numerals ("noun · masculine · declension III"). Shared by the word page and the Sentences lookup.
+ */
+export function wordMetaParts(
+  word: Pick<WordMatch, "key" | "class" | "partOfSpeech" | "properNameKind" | "gender" | "declension" | "conjugation">,
+): WordMetaPart[] {
+  const parts: WordMetaPart[] = [];
+  const speech = speechLabel(word);
+  if (speech) parts.push({ label: speech });
+  if (word.gender) parts.push({ label: genderMetaLabel(word.key, word.gender) });
+  const declension = word.declension != null ? formatDeclensionRoman(word.class, word.declension) : null;
+  if (declension) parts.push({ label: "declension", numeral: declension });
+  const conjugation = word.conjugation != null ? formatConjugationRoman(word.conjugation) : null;
+  if (conjugation) parts.push({ label: "conjugation", numeral: conjugation });
+  return parts;
 }

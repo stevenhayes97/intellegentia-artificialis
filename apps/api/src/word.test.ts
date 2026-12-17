@@ -516,10 +516,10 @@ describe("dictionary word API", () => {
   // Searching each word separately would give unrelated results.
   it("keeps spaces in a multi-word English query", async () => {
     const body = await getSearch(base, "young girl");
-    assert.deepEqual(
-      body.matches.map((match) => match.key),
-      ["adulescentula", "juvenculus"],
-    );
+    const keys = body.matches.map((match) => match.key);
+    // The curated matches first, then Lewis & Short senses that say "young girl" (virgo).
+    assert.deepEqual(keys.slice(0, 2), ["adulescentula", "juvenculus"]);
+    assert.ok(keys.includes("virgo"), keys.join(", "));
   });
 
   // Checks that Latin form matches come before English definition matches.
@@ -1052,5 +1052,71 @@ describe("definition examples (db-fix 0055)", () => {
       .prepare(`SELECT COUNT(*) AS n FROM curated_definitions WHERE trim(definition) = '' OR definition LIKE '%:'`)
       .get() as { n: number };
     assert.equal(blank.n, 0);
+  });
+});
+
+describe("part of speech inferred from stubs and senses (db-fix 0050)", () => {
+  // Checks the rows db-fix 0050 labelled: spelling-variant stubs take their target's class, "Advv." senses
+  // are adverbs, and Roman family names are nouns with a genitive. A noun or adjective must not be left
+  // without the genitive/endings and declension, which would add to the audit's noun and adjective counts.
+  it("labels variant stubs, adverb senses and Roman names", () => {
+    const row = (key: string) =>
+      dictionaryDb
+        .prepare(`SELECT part_of_speech, title_orthography, title_genitive, declension, gender FROM entries WHERE entry_key = ?`)
+        .get(key) as { part_of_speech: string | null; title_orthography: string | null; title_genitive: string | null; declension: number | null; gender: string | null };
+    assert.equal(row("rheda").part_of_speech, "noun");
+    assert.equal(row("rheda").title_genitive, "ae");
+    assert.equal(row("rheda").declension, 1);
+    assert.equal(row("coena").gender, "F");
+    assert.equal(row("herilis").part_of_speech, "adjective");
+    assert.equal(row("herilis").declension, 3);
+    assert.equal(row("quanquam").part_of_speech, "conjunction");
+    assert.equal(row("fortuito").part_of_speech, "adverb");
+    assert.equal(row("Lucretius").part_of_speech, "noun");
+    assert.equal(row("Lucretius").title_genitive, "ii");
+    // The verb whose stub points at a mislabelled target stays unlabelled rather than becoming an adverb.
+    assert.equal(row("dispargo").part_of_speech, null);
+  });
+
+  it("leaves no noun or adjective from this fix without its endings and declension", () => {
+    const gaps = dictionaryDb
+      .prepare(
+        `SELECT entry_key FROM entries
+          WHERE main_notes GLOB '*, v. *' AND length(main_notes) < 30
+            AND ((part_of_speech = 'noun' AND (title_genitive IS NULL OR declension IS NULL))
+              OR (part_of_speech = 'adjective' AND (title_genitive IS NULL OR declension IS NULL)))
+            AND title_orthography IS NOT NULL`,
+      )
+      .all();
+    assert.deepEqual(gaps, []);
+  });
+});
+
+describe("adverbs that were cross-reference stubs (db-fix 0051)", () => {
+  const flatten = (nodes: SenseNode[]): SenseNode[] => nodes.flatMap((node) => [node, ...flatten(node.children)]);
+
+  // Checks that adverbs whose only Lewis & Short sense was "Fin." or "P. a. fin." now show the paragraph
+  // copied from the end of the adjective's article, not the pointer.
+  it("shows the meaning from the parent article instead of Fin.", () => {
+    for (const [key, expected] of [
+      ["abdite", /secretly/],
+      ["fortiter", /bravely/],
+      ["valde", /vehemently/],
+      ["male", /badly/],
+    ] as const) {
+      const senses = flatten(loadWord(key)?.lewisShort ?? []);
+      assert.ok(senses.length > 0, `${key} has no senses`);
+      assert.ok(
+        senses.every((sense) => !/^(?:P\. a\. )?fin\.(?: [A-Za-z]\.?)?$/i.test(sense.text.trim())),
+        `${key} still shows a Fin. stub`,
+      );
+      assert.ok(senses.some((sense) => expected.test(sense.text)), `${key} lacks ${expected}`);
+    }
+  });
+
+  // Checks that sub-senses were renumbered the way the import numbers them (1, 1.1, 1.2).
+  it("numbers copied sub-senses under the entry's own first sense", () => {
+    const senses = flatten(loadWord("fortiter")?.lewisShort ?? []);
+    assert.deepEqual(senses.map((sense) => sense.path), ["1", "1.1", "1.2"]);
   });
 });

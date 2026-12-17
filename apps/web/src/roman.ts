@@ -1,10 +1,9 @@
-/** Matches a run of Roman numeral letters (classical subset used in this app). */
-const ROMAN_LETTERS = /[ivxlcdm]+/gi;
-
-function isLatinMacronLetter(char: string | undefined): boolean {
-  if (!char) return false;
-  return /[āēīōūĀĒĪŌŪ]/u.test(char);
-}
+/**
+ * Matches a standalone run of Roman numeral letters: no letter or combining mark
+ * (macron vowels included, precomposed or decomposed) directly before or after,
+ * so `l` in `Irregular` and `i` in `-iō` or a decomposed `-ī` are left alone.
+ */
+const ROMAN_LETTERS = /(?<![\p{L}\p{M}])[ivxlcdm]+(?![\p{L}\p{M}])/giu;
 
 function parseRomanToken(value: string): number | null {
   if (!/^[IVXLCDM]+$/.test(value)) return null;
@@ -21,9 +20,7 @@ function parseRomanToken(value: string): number | null {
 
 /** Uppercase Roman numeral letter runs in UI copy (e.g. `iv` → `IV`, leaves `(-iō)` alone). */
 export function normalizeRomanDisplay(text: string): string {
-  return text.replace(ROMAN_LETTERS, (letters, offset, whole) => {
-    const after = whole[offset + letters.length];
-    if (isLatinMacronLetter(after)) return letters;
+  return text.replace(ROMAN_LETTERS, (letters) => {
     const upper = letters.toUpperCase();
     return parseRomanToken(upper) !== null ? upper : letters;
   });

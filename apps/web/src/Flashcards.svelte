@@ -25,6 +25,7 @@
     { value: "elementary", label: "Elementary" },
     { value: "intermediate", label: "Intermediate" },
     { value: "advanced", label: "Advanced" },
+    { value: "expert", label: "Expert" },
   ];
 
   let settings = $state<FlashcardSettings>(defaultFlashcardSettings());

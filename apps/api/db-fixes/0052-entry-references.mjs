@@ -1,0 +1,302 @@
+// db-fix: derived
+//
+// Mark the entries that are not words with a meaning of their own, so word pages
+// and search results can say so instead of showing them like ordinary headwords.
+//
+// Creates the `entry_references` table, one row per marked entry:
+//
+//   entry_key    the marked entry
+//   relation     'spurious'       not a genuine Latin word: entry_type 'spur' (Lewis
+//                                 & Short's own mark for false readings, corrupt words
+//                                 and forms grammarians assumed), plus entries with no
+//                                 senses whose header calls them a false reading
+//                                 ("acclamito, āre, a false read. in Plaut. ... for
+//                                 occlamitat"). No target: the UI does not link it.
+//                'see'            the whole entry is a pointer: "abjicio, v. abicio."
+//                'same_as'        the whole entry is an equation: "aeviternus, =
+//                                 aeternus, q. v."
+//                'see_end'        the only senses are "Fin." / "Adv." stubs: the
+//                                 meaning is printed at the end of the target's
+//                                 article ("acerbe, v. acerbus" + "Fin.").
+//                                 An "Init." or "Med." stub is the tail of the
+//                                 pointer itself ("glădĭum, ii, n., v. gladius
+//                                 init.", split into notes "v. gladius" and a
+//                                 sense "Init."): that entry is a 'see', with the
+//                                 stub as its detail ("init.").
+//   target       the target as printed, accents kept ("2. ācer" -> "ācer"); NULL for
+//                spurious entries
+//   target_key   the target's entry key when exactly one entry matches it (or the
+//                homograph number picks one); NULL when it is ambiguous or missing,
+//                and the UI then links to a search for `target` instead
+//   detail       the section the pointer names, when it names one ("II. E.",
+//                "P. a.", "fin.", or "init." / "med." from a stub sense); for a spurious entry with no senses, Lewis &
+//                Short's own line about it (word pages show no main_notes, so this
+//                is the only place a student sees "a false read. ... for
+//                occlamitat"); else NULL
+//
+// An entry is a pointer only when nothing in it is a meaning: no senses (or only
+// stub senses), and its header is the headword, its endings and labels, then the
+// reference, then at most a citation. A header with English in it is left alone.
+//
+// The table is derived from entries and senses, so this script reconciles it with
+// them: it inserts, rewrites and deletes rows until they match, and a second run
+// changes nothing. The "db-fix: derived" marker makes run-all.mjs run it once more
+// after every later fix (so a fix that fills in a "Fin." stub's meaning removes its
+// row in the same pass).
+//
+// Usage (from the repo root):
+//   node apps/api/db-fixes/0052-entry-references.mjs                  # report only
+//   node apps/api/db-fixes/0052-entry-references.mjs --verbose        # also list samples
+//   node apps/api/db-fixes/0052-entry-references.mjs --apply          # write to lewis_short.db
+//   node apps/api/db-fixes/0052-entry-references.mjs --apply --db /tmp/copy.db
+
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { fileURLToPath } from "node:url";
+
+const args = process.argv.slice(2);
+const apply = args.includes("--apply");
+const verbose = args.includes("--verbose");
+const dbArg = args.indexOf("--db");
+if (dbArg !== -1 && !args[dbArg + 1]) {
+  console.error("error: --db needs a path");
+  process.exit(1);
+}
+const databaseFile =
+  dbArg >= 0 ? resolve(args[dbArg + 1]) : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
+if (!existsSync(databaseFile)) {
+  console.error(`database not found: ${databaseFile}`);
+  process.exit(1);
+}
+const db = new DatabaseSync(databaseFile, { readOnly: !apply });
+
+// ---------------------------------------------------------------------------
+// Text helpers
+
+/** Letters only, no accents, no case, i/j and u/v merged: how a printed target is matched to keys. */
+export function fold(text) {
+  return text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[‡†*_\-\s'’]/g, "")
+    .replace(/j/g, "i")
+    .replace(/v/g, "u");
+}
+
+const FALSE_READING = /false\s+read/i;
+const ADV_SECTION = String.raw`adv\.(?:\s*[A-Z]\.)?`;
+const STUB_SENSE = /^\s*(?:Fin\.|Adv\.|Advv\.|Init\.|Med\.)/;
+// A stub that only says where in the target's article to look: the start or the middle, sometimes
+// with a second place ("Init. and I. 2.", "Init., under magnus.").
+const LOCATOR_SENSE = /^\s*(?:Init|Med)\..*$/;
+const WORD = String.raw`[\p{L}\p{M}][\p{L}\p{M}\-]*`;
+// "v. 2. ācer", "v. accipio, II. E.", "v. abstineo, P. a.", "= aeternus, q. v."
+// Sections go down to "I. B. 1. b." and "A. 3. β.".
+const SUBSECTION = String.raw`(?:\s*\d+\.?)?(?:\s*[a-zα-ω]\.)?`;
+const SECTION = String.raw`(?:${ADV_SECTION}|P\.\s*a\.|[IVX]+\.(?:\s*[A-Z]\.)?${SUBSECTION}|[A-Z]\.${SUBSECTION}|fin\.?|init\.?|sub fin\.?)`;
+const REFERENCE = new RegExp(
+  String.raw`(?:^|[\s,;(])(v\.|=)\s*(?:(\d)\.\s*)?(${WORD})\.?(?:\s*\([^()]{1,30}\))?((?:\s*,?\s*${SECTION})*)(?:\s*,?\s*q\.\s*v\.)?\s*[.,;]?\s*(.*)$`,
+  "u",
+);
+// What may stand after the target: a citation ("Plaut. Capt. 2, 3", "Vulg. 2 Macc. 6, 12", "Eccl.").
+const CITATION = /^(?:(?:acc\. to|ap\.|in|id\.)\s+)?[A-Z][a-z]{1,10}\.?(?:\s+[A-Za-z]{1,10}\.?)*(?:[\s\d,.;§()]|Müll\.|ib\.|fin\.|init\.|al\.|Rib\.|P\.|Jan\.|[A-Z][a-z]{0,8}\.)*$/u;
+// What may stand before the reference: the headword with its endings, variants and labels.
+// Any word of plain English (three or more ASCII letters that is not a Latin label) disqualifies.
+const LABELS = new Set([
+  "adv", "adj", "comp", "sup", "subst", "dep", "inch", "act", "pass", "neutr", "plur", "sing", "indecl",
+  "and", "or", "also", "id", "eccl", "lat", "gen", "abl", "acc", "dat", "nom", "voc", "fem", "masc",
+  "praep", "prep", "conj", "interj", "num", "card", "ord", "distr", "dim", "freq", "desid", "part", "perf",
+  "fut", "inf", "imp", "pres", "sup", "rel", "pron", "demonstr", "interrog", "poss", "late", "post", "class",
+  "ante", "old", "form", "forms", "written", "orth", "erron", "contr", "init",
+]);
+
+function headerOnly(text, key) {
+  const lemma = fold(key.replace(/\d+$/, ""));
+  // Short parentheses hold spelling variants and prefixes: "astrictus (ads-)", "accumulate (adc.)".
+  text = text.replace(/\([^()]{1,12}\)/g, " ");
+  for (const raw of text.match(/[\p{L}\p{M}]+/gu) ?? []) {
+    // A word printed with a macron, breve or Greek letters is Latin or Greek, never English.
+    if (!/^[A-Za-z]+$/.test(raw) || raw.length < 3) continue;
+    const word = raw.toLowerCase();
+    if (LABELS.has(word)) continue;
+    // Plain ASCII words must be the headword, a variant spelling of it, or part of it.
+    const folded = fold(raw);
+    if (lemma.includes(folded) || folded.includes(lemma) || folded.slice(0, 4) === lemma.slice(0, 4)) continue;
+    return false;
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Load
+
+const entries = db.prepare("SELECT entry_key, entry_type, title_orthography, main_notes FROM entries").all();
+const senses = new Map();
+for (const row of db.prepare("SELECT entry_key, sense_text FROM senses ORDER BY entry_key, sort_key").all()) {
+  if (!senses.has(row.entry_key)) senses.set(row.entry_key, []);
+  senses.get(row.entry_key).push(row.sense_text ?? "");
+}
+
+const keysByLemma = new Map();
+const keySet = new Set();
+for (const { entry_key: key } of entries) {
+  keySet.add(key);
+  const lemma = fold(key.replace(/\d+$/, ""));
+  if (!keysByLemma.has(lemma)) keysByLemma.set(lemma, []);
+  keysByLemma.get(lemma).push(key);
+}
+
+function resolveTarget(word, number, selfKey) {
+  const lemma = fold(word);
+  const keys = (keysByLemma.get(lemma) ?? []).filter((k) => k !== selfKey);
+  if (number) {
+    const numbered = keys.find((k) => k.endsWith(number) && fold(k.replace(/\d+$/, "")) === lemma);
+    if (numbered) return numbered;
+  }
+  return keys.length === 1 ? keys[0] : null;
+}
+
+/** The pointer an entry consists of, or null when the entry has a meaning of its own. */
+function pointer(entry, entrySenses) {
+  const notes = (entry.main_notes ?? "").replace(/\s+/g, " ").trim();
+  if (!notes || notes.length > 200) return null;
+  const match = REFERENCE.exec(notes);
+  if (!match) return null;
+  const [whole, mark, number, word, sections, rest] = match;
+  const before = notes.slice(0, match.index + (whole.length - whole.trimStart().length));
+  if (!headerOnly(before, entry.entry_key)) return null;
+  const tail = rest.trim();
+  if (tail && !CITATION.test(tail)) return null;
+  if (fold(word) === fold(entry.entry_key.replace(/\d+$/, "")) && !number) return null;
+  if (fold(word).length < 2) return null;
+  const section = sections.replace(/^[\s,]+/, "").replace(/\s+/g, " ").trim();
+  // A lone "Init." / "Med." sense is the pointer's own place, cut off into a sense ("v. gladius
+  // init."). The meaning is in the target's article like any "v." pointer, so the entry is a 'see'
+  // (or 'same_as') and the stub, lowercased as printed, joins the section as its detail:
+  // "v. hic, III. 2" + "Init." -> "III. 2 init.".
+  if (entrySenses.length === 1 && LOCATOR_SENSE.test(entrySenses[0])) {
+    const place = entrySenses[0].trim().replace(/^\w/, (letter) => letter.toLowerCase());
+    return {
+      relation: mark === "=" ? "same_as" : "see",
+      target: word,
+      target_key: resolveTarget(word, number, entry.entry_key),
+      detail: section ? `${section} ${place}` : place,
+    };
+  }
+  const stub = entrySenses.length > 0;
+  return {
+    relation: stub ? "see_end" : mark === "=" ? "same_as" : "see",
+    target: word,
+    target_key: resolveTarget(word, number, entry.entry_key),
+    detail: section || null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Classify
+
+const desired = new Map();
+const rejected = [];
+for (const entry of entries) {
+  const entrySenses = senses.get(entry.entry_key) ?? [];
+  const notes = entry.main_notes ?? "";
+  // Real words often mention a false reading of another passage in passing ("insalutaris ...
+  // (also a false read. for salutare)"), so the header test applies only when there are no senses.
+  if (entry.entry_type === "spur" || (!entrySenses.length && FALSE_READING.test(notes.slice(0, 160)))) {
+    const line = entrySenses.length ? "" : notes.replace(/\s+/g, " ").trim();
+    desired.set(entry.entry_key, { relation: "spurious", target: null, target_key: null, detail: line || null });
+    continue;
+  }
+  if (!entrySenses.every((text) => STUB_SENSE.test(text) && text.trim().length < 25)) continue;
+  const found = pointer(entry, entrySenses);
+  if (found) desired.set(entry.entry_key, found);
+  else if (entrySenses.length || /\b(?:v\.|=)\s/.test(notes)) rejected.push(entry);
+}
+
+// ---------------------------------------------------------------------------
+// Reconcile
+
+const COLUMNS = ["relation", "target", "target_key", "detail"];
+const SCHEMA = `CREATE TABLE IF NOT EXISTS entry_references (
+  entry_key TEXT NOT NULL PRIMARY KEY REFERENCES entries (entry_key),
+  relation TEXT NOT NULL CHECK (relation IN ('spurious', 'see', 'same_as', 'see_end')),
+  target TEXT,
+  target_key TEXT REFERENCES entries (entry_key),
+  detail TEXT,
+  CHECK ((relation = 'spurious') = (target IS NULL))
+)`;
+const hasTable = Boolean(
+  db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'entry_references'").get(),
+);
+const existing = new Map();
+if (hasTable) for (const row of db.prepare("SELECT * FROM entry_references").all()) existing.set(row.entry_key, row);
+
+const upserts = [];
+for (const [key, row] of desired) {
+  const old = existing.get(key);
+  if (!old || COLUMNS.some((c) => old[c] !== row[c])) upserts.push({ entry_key: key, ...row });
+}
+const deletes = [...existing.keys()].filter((key) => !desired.has(key));
+
+const byRelation = {};
+let linked = 0;
+for (const row of desired.values()) {
+  byRelation[row.relation] = (byRelation[row.relation] ?? 0) + 1;
+  if (row.target_key) linked++;
+}
+console.log(
+  `0052: ${desired.size} marked entries (${Object.entries(byRelation)
+    .map(([k, v]) => `${k} ${v}`)
+    .join(", ")}); ${linked} with a single target entry; ${rejected.length} pointer-like entries left unmarked.`,
+);
+console.log(`0052: ${hasTable ? "" : "create table; "}${upserts.length} upsert(s), ${deletes.length} delete(s).`);
+
+if (verbose) {
+  const show = (label, rows) => {
+    console.log(`-- ${label}`);
+    for (const r of rows) console.log(`   ${r}`);
+  };
+  const shuffled = [...desired].sort(() => Math.random() - 0.5);
+  const byKey = new Map(entries.map((e) => [e.entry_key, e]));
+  for (const relation of ["see", "same_as", "see_end", "spurious"]) {
+    show(
+      relation,
+      shuffled
+        .filter(([, r]) => r.relation === relation)
+        .slice(0, 25)
+        .map(([k, r]) => `${k} -> ${r.target ?? ""} [${r.target_key ?? "-"}] ${r.detail ?? ""} | ${(byKey.get(k).main_notes ?? "").slice(0, 90)}`),
+    );
+  }
+  show(
+    "left unmarked",
+    rejected
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 40)
+      .map((e) => `${e.entry_key} | ${(e.main_notes ?? "").slice(0, 110)} | ${(senses.get(e.entry_key) ?? []).join(" / ").slice(0, 30)}`),
+  );
+}
+
+if (apply && (!hasTable || upserts.length || deletes.length)) {
+  db.exec("BEGIN");
+  try {
+    db.exec(SCHEMA);
+    const cols = ["entry_key", ...COLUMNS];
+    const upsert = db.prepare(
+      `INSERT INTO entry_references (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})
+       ON CONFLICT (entry_key) DO UPDATE SET ${COLUMNS.map((c) => `${c} = excluded.${c}`).join(", ")}`,
+    );
+    for (const row of upserts) upsert.run(...cols.map((c) => row[c]));
+    const remove = db.prepare("DELETE FROM entry_references WHERE entry_key = ?");
+    for (const key of deletes) remove.run(key);
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+  console.log(`0052: wrote ${databaseFile}.`);
+} else if (!apply) {
+  console.log("0052: dry run; pass --apply to write.");
+}
+db.close();

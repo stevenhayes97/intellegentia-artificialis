@@ -1,5 +1,5 @@
 /**
- * Quick-reference content for the Grammar page. Each section (Verbs, Nouns, and later Adjectives, ...) holds short
+ * Quick-reference content for the Grammar page. Each section (Verbs, Nouns, Adjectives, Adverbs, ...) holds short
  * groups of entries: one sentence on what the form does, and one short example in Latin and English.
  *
  * Keep entries short: this is a cheat sheet, not a textbook.
@@ -455,4 +455,150 @@ const NOUNS: GrammarSection = {
   ],
 };
 
-export const GRAMMAR_SECTIONS: readonly GrammarSection[] = [VERBS, NOUNS];
+const ADJECTIVES: GrammarSection = {
+  id: "adjectives",
+  title: "Adjectives",
+  groups: [
+    {
+      id: "declensions",
+      title: "Declensions",
+      entries: [
+        {
+          name: "First and second",
+          explain: "Masculine and neuter decline like the second declension, feminine like the first: bonus, bona, bonum.",
+          latin: "Servus bonus et ancilla bona labōrant.",
+          english: "The good slave and the good maid work.",
+        },
+        {
+          name: "In -er",
+          explain: "Some masculines end in -er, and many drop the e in other forms: pulcher, pulchra, pulchrum.",
+          latin: "Puella pulchra cantat.",
+          english: "The beautiful girl sings.",
+        },
+        {
+          name: "Third, two endings",
+          explain: "One form for masculine and feminine and another for neuter: fortis, forte.",
+          latin: "Fortēs fortūna adiuvat.",
+          english: "Fortune helps the brave.",
+        },
+        {
+          name: "Third, one ending",
+          explain: "One nominative for every gender, with the stem shown by the genitive: fēlīx, fēlīcis.",
+          latin: "Ingēns templum vīdimus.",
+          english: "We saw a huge temple.",
+        },
+      ],
+    },
+    {
+      id: "agreement",
+      title: "Agreement",
+      entries: [
+        {
+          name: "With the noun",
+          explain: "An adjective matches its noun in gender, number, and case, but not always in ending.",
+          latin: "Agricola bonus labōrat.",
+          english: "The good farmer works.",
+        },
+        {
+          name: "After sum",
+          explain: "An adjective after sum agrees with the subject.",
+          latin: "Rosae pulchrae sunt.",
+          english: "The roses are beautiful.",
+        },
+        {
+          name: "As a noun",
+          explain: "An adjective alone can stand for people or things: bonī, good men; multa, many things.",
+          latin: "Multa vīdī.",
+          english: "I have seen many things.",
+        },
+      ],
+    },
+    {
+      id: "comparison",
+      title: "Comparison",
+      entries: [
+        {
+          name: "Comparative",
+          explain: "Add -ior (neuter -ius) to the stem and decline it in the third declension: altior, altius.",
+          latin: "Hic mōns altior est quam ille.",
+          english: "This mountain is higher than that one.",
+        },
+        {
+          name: "Superlative",
+          explain: "Add -issimus to the stem: altissimus, fortissimus.",
+          latin: "Hic mōns altissimus est.",
+          english: "This mountain is the highest.",
+        },
+        {
+          name: "In -er and -lis",
+          explain: "Adjectives in -er add -rimus, and six in -lis add -limus: pulcherrimus, facillimus.",
+          latin: "Rōma urbs pulcherrima est.",
+          english: "Rome is a very beautiful city.",
+        },
+        {
+          name: "Irregular",
+          explain: "A few common adjectives are irregular: bonus, melior, optimus; malus, peior, pessimus.",
+          latin: "Hic liber melior est.",
+          english: "This book is better.",
+        },
+      ],
+    },
+  ],
+};
+
+const ADVERBS: GrammarSection = {
+  id: "adverbs",
+  title: "Adverbs",
+  groups: [
+    {
+      id: "formation",
+      title: "Formation",
+      entries: [
+        {
+          name: "First and second",
+          explain: "Adjectives of the first and second declensions add -ē to the stem: laetus, laetē.",
+          latin: "Puerī laetē lūdunt.",
+          english: "The boys play happily.",
+        },
+        {
+          name: "Third",
+          explain: "Third-declension adjectives add -iter to the stem: fortis, fortiter.",
+          latin: "Mīlitēs fortiter pugnant.",
+          english: "The soldiers fight bravely.",
+        },
+        {
+          name: "Third in -ns",
+          explain: "Adjectives in -ns add only -er to the stem: sapiēns, sapienter.",
+          latin: "Senex sapienter loquitur.",
+          english: "The old man speaks wisely.",
+        },
+        {
+          name: "Irregular",
+          explain: "A few common adverbs are irregular: bonus gives bene, and malus gives male.",
+          latin: "Bene dīxistī.",
+          english: "You spoke well.",
+        },
+      ],
+    },
+    {
+      id: "comparison",
+      title: "Comparison",
+      entries: [
+        {
+          name: "Comparative",
+          explain: "Add -ius to the stem in every declension: laetius, fortius.",
+          latin: "Hodiē celerius currit.",
+          english: "Today he runs faster.",
+        },
+        {
+          name: "Superlative",
+          explain: "Change the superlative adjective's -us to -ē: laetissimus, laetissimē; fortissimus, fortissimē.",
+          latin: "Fortissimē pugnāvērunt.",
+          english: "They fought very bravely.",
+        },
+      ],
+    },
+  ],
+};
+
+export const GRAMMAR_SECTIONS: readonly GrammarSection[] = [VERBS, NOUNS, ADJECTIVES, ADVERBS];

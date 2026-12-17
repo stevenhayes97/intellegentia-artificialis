@@ -3,10 +3,12 @@ import { afterEach, describe, it } from "node:test";
 import {
   ApiError,
   fetchDailyNoun,
+  fetchWord,
   fileGradeReport,
   generateBody,
   generateSentences,
   gradeTranslation,
+  lookupCuratedWord,
   practiceRequest,
   readDefinitions,
   readGovernment,
@@ -16,6 +18,7 @@ import {
   TUTOR_BUSY_MESSAGE,
   TUTOR_DAILY_LIMIT_MESSAGE,
   TutorRequestCancelled,
+  WORD_NOT_FOUND_MESSAGE,
   translateToLatin,
 } from "./src/api.ts";
 
@@ -350,7 +353,7 @@ describe("generate and grade errors", () => {
 
     const request = practiceRequest({
       sourceLanguage: "la",
-      difficulty: "advanced",
+      difficulty: "expert",
       count: 2,
       theme: " the farm ",
       vocabulary: "nauta, navigo",
@@ -362,7 +365,7 @@ describe("generate and grade errors", () => {
     const sentences = await generateSentences(request);
     assert.deepEqual(body, {
       direction: "la-en",
-      difficulty: "advanced",
+      difficulty: "expert",
       count: 2,
       theme: "the farm",
       vocabulary: "nauta, navigo",
@@ -869,5 +872,93 @@ describe("readPluralSenses", () => {
   it("returns null for missing or empty plural senses", () => {
     assert.equal(readPluralSenses(null), null);
     assert.equal(readPluralSenses({ singular: "x", forms: [] }), null);
+  });
+});
+
+describe("lookupCuratedWord", () => {
+  // Checks that the Sentences word lookup reads the principal parts, the genitive stem split and
+  // the grammar the API sends with the looked-up word, so the card can show "rex, rēgis" with rēg bold.
+  it("reads the principal parts and grammar of the looked-up word", async () => {
+    stubFetch((url) => {
+      assert.match(String(url), /\/api\/lookup\?q=king&mode=english/);
+      return Response.json({
+        ok: true,
+        query: "king",
+        stopword: false,
+        matches: [],
+        word: {
+          key: "rex1",
+          headword: "rex",
+          definitions: [{ rank: 1, text: "king" }],
+          principal: "rex, rēgis",
+          principalHighlight: { genitiveStem: "rēg", genitiveEnding: "is" },
+          partOfSpeech: "noun",
+          class: "noun",
+          gender: "M",
+          declension: 3,
+          conjugation: null,
+          properNameKind: null,
+        },
+      });
+    });
+    const result = await lookupCuratedWord("king", { mode: "english" });
+    assert.deepEqual(result.word, {
+      key: "rex1",
+      headword: "rex",
+      definitions: [{ rank: 1, text: "king" }],
+      principal: "rex, rēgis",
+      principalHighlight: { genitiveStem: "rēg", genitiveEnding: "is" },
+      partOfSpeech: "noun",
+      class: "noun",
+      gender: "M",
+      declension: 3,
+      conjugation: null,
+      properNameKind: null,
+    });
+  });
+
+  // Checks that an older API answer without the grammar fields still shows the glosses.
+  // The web app and the API deploy separately, so either may be ahead for a while.
+  it("defaults the grammar when the API does not send it", async () => {
+    stubFetch(() =>
+      Response.json({
+        ok: true,
+        query: "rain",
+        stopword: false,
+        matches: [],
+        word: { key: "imber", headword: "imber", definitions: [{ rank: 1, text: "rain" }] },
+      }),
+    );
+    const result = await lookupCuratedWord("rain");
+    assert.equal(result.word?.principal, null);
+    assert.equal(result.word?.principalHighlight, null);
+    assert.equal(result.word?.class, "other");
+    assert.deepEqual(result.word?.definitions, [{ rank: 1, text: "rain" }]);
+  });
+});
+
+describe("fetchWord", () => {
+  // Checks that a 404 for an unknown key reads as not found, not as a dictionary outage.
+  it("reports a missing entry as not found with status 404", async () => {
+    stubFetch(() =>
+      Response.json({ ok: false, error: { code: "not_found", message: "No entry for that word." } }, { status: 404 }),
+    );
+    await assert.rejects(fetchWord("civilis"), (err: unknown) => {
+      assert.ok(err instanceof ApiError);
+      assert.equal(err.message, WORD_NOT_FOUND_MESSAGE);
+      assert.equal(err.status, 404);
+      return true;
+    });
+  });
+
+  // Checks that server errors still read as the dictionary being unavailable.
+  it("keeps the outage message for a 500", async () => {
+    stubFetch(() => Response.json({ ok: false }, { status: 500 }));
+    await assert.rejects(fetchWord("civilis"), (err: unknown) => {
+      assert.ok(err instanceof ApiError);
+      assert.equal(err.message, "The dictionary is temporarily unavailable.");
+      assert.equal(err.status, 500);
+      return true;
+    });
   });
 });

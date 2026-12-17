@@ -2,14 +2,25 @@ import { defineRailway, github, preserve, project, service } from "railway/iac";
 
 const repo = "stevenhayes97/intellegentia-artificialis";
 
+// api and web build from the repository root so the root package-lock.json is used: with a
+// service root of apps/api or apps/web there is no lockfile, and Railpack resolved fresh
+// versions on every deploy. Railpack defaults to `npm install` even with a lockfile, so
+// RAILPACK_NODE_NPM_INSTALL makes each service run `npm ci` for its own workspace only: exact
+// locked versions, and the api image holds none of web's packages. "/" is set explicitly:
+// leaving rootDirectory out would not clear the old value on apply.
+const lockedRoot = { rootDirectory: "/" };
+const rootFiles = ["package.json", "package-lock.json"];
+
 export default defineRailway(() => {
   const api = service("api", {
-    source: github(repo, { rootDirectory: "apps/api" }),
-    start: "npm start",
+    source: github(repo, lockedRoot),
+    build: { watchPatterns: ["apps/api/**", ...rootFiles] },
+    start: "npm start -w api",
     healthcheck: "/health",
     healthcheckTimeout: 30,
     env: {
       RAILPACK_NODE_VERSION: "22",
+      RAILPACK_NODE_NPM_INSTALL: "npm ci -w api",
       ANTHROPIC_API_KEY: preserve(),
       // Optional Claude model ids per workflow. Unset falls back to MAGISTER_MODEL, then
       // claude-sonnet-5-5. Set the values in the Railway dashboard; preserve() keeps them.
@@ -58,12 +69,13 @@ export default defineRailway(() => {
   });
 
   const web = service("web", {
-    source: github(repo, { rootDirectory: "apps/web" }),
-    build: "npm run build",
-    start: "npm start",
+    source: github(repo, lockedRoot),
+    build: { buildCommand: "npm run build -w web", watchPatterns: ["apps/web/**", ...rootFiles] },
+    start: "npm start -w web",
     healthcheck: "/health",
     env: {
       RAILPACK_NODE_VERSION: "22",
+      RAILPACK_NODE_NPM_INSTALL: "npm ci -w web",
       API_URL: preserve(),
       // Optional proxies appending to X-Forwarded-For in front of web (default 1).
       WEB_TRUSTED_PROXY_HOPS: preserve(),

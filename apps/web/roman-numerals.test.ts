@@ -57,4 +57,16 @@ describe("normalizeRomanDisplay", () => {
     assert.equal(normalizeRomanDisplay("iii (-iō)"), "III (-iō)");
     assert.equal(normalizeRomanDisplay("noun (iv)"), "noun (IV)");
   });
+
+  // Checks that numeral letters inside an ordinary word are not uppercased.
+  // The Conjugations tab "Irregular" once showed as "IrreguLar" because the lone l was read as fifty.
+  it("leaves numeral letters inside words alone", () => {
+    assert.equal(normalizeRomanDisplay("Irregular"), "Irregular");
+    assert.equal(normalizeRomanDisplay("mild"), "mild");
+    assert.equal(normalizeRomanDisplay("civil (ii)"), "civil (II)");
+    assert.equal(normalizeRomanDisplay("I/II"), "I/II");
+    const decomposed = "-ī".normalize("NFD");
+    assert.equal(normalizeRomanDisplay(decomposed), decomposed);
+    assert.equal(normalizeRomanDisplay("iii (-iō)".normalize("NFD")), "III (-iō)".normalize("NFD"));
+  });
 });

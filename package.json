@@ -19,13 +19,13 @@
     "db:audit": "node --no-warnings apps/api/db-audit/audit.mjs --write",
     "tutor:sync": "node scripts/sync-tutor-rules.mjs",
     "labels:tutor-grading": "tsx scripts/ensure-tutor-grading-label.mjs",
-    "icons:map": "node --no-warnings apps/web/scripts/word-gloss-icon-map.mjs",
-    "icons:map:suggest": "node --no-warnings apps/web/scripts/word-gloss-icon-map.mjs --suggest"
+    "icons:map": "node --no-warnings --experimental-strip-types apps/web/scripts/word-gloss-icon-map.mjs",
+    "icons:map:suggest": "node --no-warnings --experimental-strip-types apps/web/scripts/word-gloss-icon-map.mjs --suggest"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "railway": "^3.20.3",
+    "railway": "^3.22.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   }

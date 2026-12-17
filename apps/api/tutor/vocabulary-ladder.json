@@ -1,5 +1,5 @@
 {
-  "about": "Graded vocabulary for generated sentences, in the spirit of Lingua Latina per se Illustrata: each unit centers on one topic, introduces a small set of common words for it, and every later unit reuses the words before it. Six units per difficulty level. A request at a level may use every unit up to the end of that level. Settings and leads are the random scenes for requests without a theme. `npm run tutor:sync` writes the word lists into the cached system prompt; edit this file, then run it.",
+  "about": "Graded vocabulary for generated sentences, in the spirit of Lingua Latina per se Illustrata: each unit centers on one topic, introduces a small set of common words for it, and every later unit reuses the words before it. Six units per difficulty level, except intermediate and advanced, which split the second-year units three and three. A request at a level may use every unit up to the end of that level. Settings and leads are the random scenes for requests without a theme. `npm run tutor:sync` writes the word lists into the cached system prompt; edit this file, then run it.",
   "units": [
     {
       "level": "beginner",
@@ -122,7 +122,7 @@
       "leads": ["a gladiator (gladiator)", "a charioteer (auriga)", "an actor (histrio)", "the crowd (turba)", "a spectator (spectator)"]
     },
     {
-      "level": "intermediate",
+      "level": "advanced",
       "title": "Res publica",
       "topic": "government, law courts, and kings",
       "words": ["senatus", "senator", "consul", "populus", "lex", "ius", "iudex", "advocatus", "reus", "curia", "comitia", "candidatus", "suffragium", "libertas", "carcer", "rex", "regina", "regnum", "aula", "eligo", "iudico", "accuso", "damno", "absolvo", "persuadeo", "iustus", "iniustus", "publicus", "privatus", "nobilis"],
@@ -130,7 +130,7 @@
       "leads": ["a queen (regina)", "a king (rex)", "a senator (senator)", "a judge (iudex)", "a consul (consul)", "a lawyer (advocatus)", "the people (populus)"]
     },
     {
-      "level": "intermediate",
+      "level": "advanced",
       "title": "Res rustica",
       "topic": "running a country estate: crops, harvest, and the year's work",
       "words": ["fundus", "vilicus", "colonus", "messor", "bos", "aratrum", "frumentum", "seges", "messis", "vinea", "olea", "oleum", "horreum", "mola", "sero", "meto", "colligo", "premo", "cresco", "maturus", "fertilis"],
@@ -138,7 +138,7 @@
       "leads": ["a farm manager (vilicus)", "a tenant farmer (colonus)", "a reaper (messor)", "an ox (bos)"]
     },
     {
-      "level": "intermediate",
+      "level": "advanced",
       "title": "Fabulae antiquae",
       "topic": "myths and legends: heroes, monsters, and fate",
       "words": ["Troia", "Graecus", "Ulixes", "Hercules", "Cyclops", "labyrinthus", "Minotaurus", "gigas", "monstrum", "heros", "umbra", "inferi", "Apollo", "vates", "saga", "oraculum", "fatum", "fortuna", "dolus", "ira", "mors", "vita", "sors", "effugio", "decipio", "necesse"],
@@ -146,7 +146,7 @@
       "leads": ["a prophet (vates)", "a witch (saga)", "Apollo (Apollo)", "a giant (gigas)", "a monster (monstrum)", "a hero (heros)", "a ghost (umbra)", "Ulysses (Ulixes)", "Hercules (Hercules)"]
     },
     {
-      "level": "advanced",
+      "level": "expert",
       "title": "Imperium et provinciae",
       "topic": "conquest, empire, and the provinces",
       "words": ["imperium", "provincia", "imperator", "legatus", "obses", "proconsul", "gens", "natio", "foedus", "socius", "tributum", "colonia", "triumphus", "elephantus", "epistula", "Gallia", "Britannia", "Graecia", "Africa", "Athenae", "Carthago", "condo", "deleo", "subigo", "expello", "regno", "polliceor", "barbarus", "externus"],
@@ -154,7 +154,7 @@
       "leads": ["an emperor (imperator)", "an elephant (elephantus)", "an envoy (legatus)", "a hostage (obses)", "a governor (proconsul)"]
     },
     {
-      "level": "advanced",
+      "level": "expert",
       "title": "Eloquentia et philosophia",
       "topic": "oratory, philosophy, and the life of the mind",
       "words": ["philosophus", "rhetor", "orator", "oratio", "scriptor", "sapientia", "virtus", "ratio", "mens", "animus", "natura", "veritas", "opinio", "sententia", "porticus", "disputo", "cogito", "intellego", "puto", "arbitror", "existimo", "honestus", "utilis", "turpis", "beatus", "sapiens", "prudens", "verus", "falsus"],
@@ -162,7 +162,7 @@
       "leads": ["a writer (scriptor)", "a philosopher (philosophus)", "an orator (orator)", "a teacher of rhetoric (rhetor)"]
     },
     {
-      "level": "advanced",
+      "level": "expert",
       "title": "Mores et officia",
       "topic": "duty, loyalty, patrons and clients, death and inheritance",
       "words": ["patronus", "cliens", "libertus", "heres", "vidua", "inimicus", "testamentum", "hereditas", "officium", "fides", "pietas", "gratia", "beneficium", "iniuria", "mos", "funus", "sepulcrum", "salutatio", "manumitto", "lugeo", "debeo", "ulciscor", "ingratus", "fidelis", "pius", "liberalis"],
@@ -170,7 +170,7 @@
       "leads": ["an enemy (inimicus)", "a freedman (libertus)", "a patron (patronus)", "a client (cliens)", "an heir (heres)", "a widow (vidua)"]
     },
     {
-      "level": "advanced",
+      "level": "expert",
       "title": "Negotia et classis",
       "topic": "trade, money, and the fleet",
       "words": ["argentarius", "negotiator", "negotium", "commercium", "pretium", "lucrum", "damnum", "faenus", "classis", "portorium", "Ostia", "simia", "credo", "solvo", "onero", "exonero", "mutuor", "dives", "pauper", "opulentus"],
@@ -178,7 +178,7 @@
       "leads": ["a monkey (simia)", "a banker (argentarius)", "a trader (negotiator)"]
     },
     {
-      "level": "advanced",
+      "level": "expert",
       "title": "Natura rerum",
       "topic": "earthquakes, storms, eruptions, and the heavens",
       "words": ["motus", "tremor", "fulmen", "tonitrus", "cinis", "sidus", "astrum", "Vesuvius", "Pompeii", "inundatio", "praefectus", "astrologus", "orior", "occido", "tremo", "effundo", "obruo", "mirabilis", "horribilis", "ingens"],
@@ -186,7 +186,7 @@
       "leads": ["an admiral (praefectus)", "an astronomer (astrologus)", "the citizens (cives)"]
     },
     {
-      "level": "advanced",
+      "level": "expert",
       "title": "Amor et carmina",
       "topic": "love, grief, exile, and poetry",
       "words": ["amor", "amator", "desiderium", "lacrima", "cura", "invidia", "odium", "laetitia", "maeror", "carmen", "versus", "Musa", "lyra", "cantor", "exsul", "exsilium", "Venus", "Cupido", "fleo", "gemo", "cupio", "odi", "suspiro", "miser", "crudelis", "tener", "aeternus"],

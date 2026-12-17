@@ -17,3 +17,25 @@ export function navigateIfSingleSearchMatch(matches: readonly { key: string }[])
   replaceLocationHash(hash);
   return true;
 }
+
+/**
+ * Submit a dictionary search from any page: open the entry directly when there is exactly one match,
+ * otherwise go to the results page. Queries shorter than two letters go straight to the results page,
+ * which explains the minimum.
+ */
+export async function submitDictionarySearch(
+  query: string,
+  lookup: (trimmed: string) => Promise<{ matches: readonly { key: string }[] }>,
+): Promise<void> {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  const trimmed = query.trim();
+  if (trimmed.length >= 2) {
+    try {
+      const result = await lookup(trimmed);
+      if (navigateIfSingleSearchMatch(result.matches)) return;
+    } catch {
+      /* fall through to results page */
+    }
+  }
+  location.hash = `search/${encodeURIComponent(trimmed)}`;
+}

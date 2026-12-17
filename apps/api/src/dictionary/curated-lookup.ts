@@ -3,6 +3,7 @@ import { DEFAULT_LATIN_LETTERFORM, displayHeadword, type LatinLetterform } from 
 import { isEnglishStopword } from "./english-gloss.ts";
 import { searchForms, type SearchFormsOptions, type SearchMode } from "./search.ts";
 import type { WordSuggestion } from "./suggest.ts";
+import { loadWordSummary, type WordDetail } from "./word.ts";
 
 export const LOOKUP_MATCH_LIMIT = 10;
 
@@ -12,17 +13,56 @@ export type CuratedLookupOptions = {
   contextLatin?: string;
 };
 
+type WordGrammar = Pick<
+  WordDetail["word"],
+  | "principal"
+  | "principalHighlight"
+  | "partOfSpeech"
+  | "class"
+  | "gender"
+  | "declension"
+  | "conjugation"
+  | "properNameKind"
+>;
+
 export type CuratedLookupResult = {
   ok: true;
   query: string;
   stopword: boolean;
   matches: WordSuggestion[];
-  word: {
+  /** Curated glosses plus the word page's principal parts and grammar, shown under the headword. */
+  word: ({
     key: string;
     headword: string;
     definitions: Array<{ rank: number; text: string }>;
-  } | null;
+  } & WordGrammar) | null;
 };
+
+const NO_GRAMMAR: WordGrammar = {
+  principal: null,
+  principalHighlight: null,
+  partOfSpeech: null,
+  class: "other",
+  gender: null,
+  declension: null,
+  conjugation: null,
+  properNameKind: null,
+};
+
+function wordGrammar(key: string, letterform: LatinLetterform): WordGrammar {
+  const summary = loadWordSummary(key, letterform);
+  if (!summary) return NO_GRAMMAR;
+  return {
+    principal: summary.principal,
+    principalHighlight: summary.principalHighlight,
+    partOfSpeech: summary.partOfSpeech,
+    class: summary.class,
+    gender: summary.gender,
+    declension: summary.declension,
+    conjugation: summary.conjugation,
+    properNameKind: summary.properNameKind,
+  };
+}
 
 const curatedByKey = dictionaryDb.prepare(`
   SELECT rank, definition
@@ -56,6 +96,7 @@ function wordFromKey(
     key,
     headword,
     definitions: rows.map((row) => ({ rank: row.rank, text: row.definition.trim() })).filter((row) => row.text),
+    ...wordGrammar(key, letterform),
   };
 }
 

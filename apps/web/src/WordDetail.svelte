@@ -8,31 +8,44 @@
     type SenseNode,
     type WordPage,
   } from "./api";
-  import {
-    formatConjugationRoman,
-    formatDeclensionRoman,
-    speechLabel,
-  } from "./speech-type";
+  import { formatConjugationRoman, wordMetaParts } from "./speech-type";
   import PrincipalLine from "./PrincipalLine.svelte";
   import ParadigmTable from "./ParadigmTable.svelte";
   import PronunciationCadence from "./PronunciationCadence.svelte";
-  import { genderMetaLabel } from "./gender";
   import { prepositionSpellingGuide } from "./preposition-spelling";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
   import { wordGlossIconHtml } from "./word-gloss-icons";
   import { readSearchReturn, searchReturnHash } from "./search-return";
+  import DictionarySearchBar from "./DictionarySearchBar.svelte";
+  import { searchWords } from "./api";
+  import { submitDictionarySearch } from "./search-route";
+  import { onlyPlaceSenses, referenceHref, referenceNote, referenceTag, spuriousSource } from "./entry-reference";
+  import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
 
   let { wordKey }: { wordKey: string } = $props();
 
+  let lookupQuery = $state("");
+  const initialSearchOptions = loadSearchOptions();
+  let searchLanguage = $state<SearchLanguage>(initialSearchOptions.language);
+  let partsOfSpeech = $state<PartOfSpeechFilter[]>(initialSearchOptions.partsOfSpeech);
+
+  function onLookup(event: SubmitEvent) {
+    event.preventDefault();
+    void submitDictionarySearch(lookupQuery, (trimmed) => searchWords(trimmed, searchLanguage, partsOfSpeech));
+  }
+
   let page = $state<WordPage | null>(null);
   let error = $state("");
+  let notFound = $state(false);
   let loading = $state(true);
 
   $effect(() => {
     const key = wordKey;
+    lookupQuery = "";
     let cancelled = false;
     loading = true;
     error = "";
+    notFound = false;
     page = null;
     fetchWord(key)
       .then((result) => {
@@ -43,6 +56,7 @@
       .catch((err: unknown) => {
         if (cancelled) return;
         error = err instanceof ApiError ? err.message : "Could not load that word.";
+        notFound = err instanceof ApiError && err.status === 404;
         loading = false;
       });
     return () => {
@@ -53,26 +67,12 @@
   const rankedDefinitions = $derived(page?.customDefinition ?? []);
   // Usage examples sit in their own section so the definitions above stay plain English meanings.
   const illustrated = $derived(rankedDefinitions.filter((item) => item.examples.length > 0));
-  const declensionRoman = $derived(
-    page && page.word.declension != null
-      ? formatDeclensionRoman(page.word.class, page.word.declension)
-      : null,
-  );
   const conjugationRoman = $derived(
     page && page.word.conjugation != null
       ? formatConjugationRoman(page.word.conjugation)
       : null,
   );
-  const speech = $derived(page ? speechLabel(page.word) : null);
-  const metaParts = $derived.by(() => {
-    if (!page) return [];
-    const parts: Array<{ label: string; numeral?: string }> = [];
-    if (speech) parts.push({ label: speech });
-    if (page.word.gender) parts.push({ label: genderMetaLabel(page.word.key, page.word.gender) });
-    if (declensionRoman) parts.push({ label: "declension", numeral: declensionRoman });
-    if (conjugationRoman) parts.push({ label: "conjugation", numeral: conjugationRoman });
-    return parts;
-  });
+  const metaParts = $derived(page ? wordMetaParts(page.word) : []);
   const glossIcon = $derived(page ? wordGlossIconHtml(wordKey, page.word.gloss) : null);
   const prepositionSpelling = $derived(
     page ? prepositionSpellingGuide(page.word.key) : null,
@@ -122,9 +122,6 @@
 {/snippet}
 
 <main class="detail">
-  {#if searchReturn && searchReturnLabel}
-    <a class="back-search" href={searchReturn} aria-label={searchReturnLabel}>← Back to search</a>
-  {/if}
   <img
     class="ground"
     src={forum}
@@ -133,12 +130,32 @@
     alt="Columns in the Roman Forum, seen through the Arch of Septimius Severus."
   />
 
+  <div class="top-strip">
+    {#if searchReturn && searchReturnLabel}
+      <a class="back-search" href={searchReturn} aria-label={searchReturnLabel}>← Back to search</a>
+    {/if}
+    <form class="lookup" role="search" onsubmit={onLookup}>
+      <DictionarySearchBar
+        inputId="lookup-word"
+        compact
+        bind:query={lookupQuery}
+        bind:language={searchLanguage}
+        bind:partsOfSpeech
+      />
+    </form>
+  </div>
+
   <article class="card">
     <p class="where">Roman Forum, Rome</p>
     {#if loading}
       <p class="note">Looking up that word.</p>
     {:else if error}
       <p class="note">{error}</p>
+      {#if notFound}
+        <p class="note">
+          <a href={`#search/${encodeURIComponent(wordKey)}`}>Search the dictionary for <span lang="la">{wordKey}</span></a>
+        </p>
+      {/if}
     {:else if page}
       <h1 lang="la">{page.word.headword}</h1>
       {#if page.word.principal}
@@ -151,6 +168,23 @@
       {#if metaParts.length > 0}
         <p class="meta">
           {#each metaParts as part, index (part.label)}{#if index > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span class="numeral">{part.numeral}</span>{/if}{/each}
+        </p>
+      {/if}
+
+      {#if page.reference}
+        {@const reference = page.reference}
+        {@const note = referenceNote(reference, {
+          hasOwnDefinition: page.customDefinition.length > 0,
+          hasSenses: page.lewisShort.length > 0,
+        })}
+        {@const href = referenceHref(reference)}
+        {@const source = spuriousSource(reference)}
+        <p class="reference-note" class:spurious={reference.relation === "spurious"} role="note">
+          <span class="reference-note-label">{page.customDefinition.length > 0 && reference.relation !== "spurious" ? "Lewis & Short" : referenceTag(reference).label}</span>
+          {note.before}{#if reference.target}{#if href}<a lang="la" {href}>{reference.target}</a>{:else}<span lang="la">{reference.target}</span>{/if}{/if}{note.after}
+          {#if source}
+            <span class="reference-source"><span class="reference-source-label">Lewis &amp; Short:</span> <span lang="la">{source}</span></span>
+          {/if}
         </p>
       {/if}
 
@@ -387,7 +421,7 @@
         </section>
       {/if}
 
-      {#if page.lewisShort.length > 0}
+      {#if page.lewisShort.length > 0 && !onlyPlaceSenses(page.reference, page.lewisShort)}
         <section>
           <h2>Lewis &amp; Short</h2>
           {@render senseList(page.lewisShort)}
@@ -407,21 +441,38 @@
   .detail {
     position: relative;
     min-height: calc(100vh - 3.25rem);
-    padding: 2.5rem 1.25rem 3rem;
+    padding: 1rem 1.25rem 3rem;
+  }
+
+  .top-strip {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.9rem;
+    max-width: 40rem;
+    margin: 0 auto 1.25rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--sheet);
+    box-shadow: var(--shadow);
+  }
+
+  .lookup {
+    flex: 1 1 16rem;
+    min-width: 0;
   }
 
   .back-search {
-    position: absolute;
-    z-index: 2;
-    top: 1rem;
-    left: 1.25rem;
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     padding: 0.35rem 0.65rem;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--sheet);
-    box-shadow: var(--shadow);
     font-family: var(--display);
     font-size: 0.72rem;
     letter-spacing: 0.1em;
@@ -672,6 +723,52 @@
     font-size: 0.88rem;
     line-height: 1.45;
     color: var(--muted);
+  }
+
+  .reference-note {
+    margin: 0.75rem 0 1rem;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid var(--accent);
+    background: var(--sheet);
+    line-height: 1.5;
+  }
+
+  .reference-note.spurious {
+    border-left-style: dashed;
+  }
+
+  .reference-note a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.2em;
+  }
+
+  .reference-note a:hover {
+    color: var(--ink);
+    text-decoration-color: var(--ink);
+  }
+
+  .reference-source {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-size: 0.95em;
+  }
+
+  .reference-source-label {
+    font-style: italic;
+  }
+
+  .reference-note-label {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-family: var(--display);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
   }
 
   .government-note-label {

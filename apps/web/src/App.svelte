@@ -130,7 +130,16 @@
   onMount(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    // The bar is pinned, so in-page jumps (scrollIntoView, anchors) must stop below it.
+    const root = document.documentElement;
+    const measure = () => root.style.setProperty("--bar-height", `${bar?.offsetHeight ?? 0}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (bar) observer.observe(bar);
+    return () => {
+      window.removeEventListener("hashchange", onHashChange);
+      observer.disconnect();
+    };
   });
 </script>
 
@@ -237,14 +246,29 @@
     overflow-anchor: none;
   }
 
+  /* Pinned to the top while the page scrolls. */
   .bar {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 10;
     display: flex;
     justify-content: center;
     padding: 0.85rem 1.25rem 0.7rem;
     border-bottom: 3px double var(--line);
     background: var(--paper);
+  }
+
+  /* On a pull-down (iOS rubber band) the page slides down under the fixed photos;
+     paper above the bar keeps that gap plain instead of showing the photo. */
+  .bar::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 100vh;
+    background: var(--paper);
+    pointer-events: none;
   }
 
   nav {
@@ -385,6 +409,10 @@
       border-bottom: 3px double var(--line);
       background: var(--paper);
       box-shadow: var(--shadow);
+      /* The bar is pinned, so a short screen scrolls the menu itself. */
+      max-height: calc(100dvh - var(--bar-height, 4rem));
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     .links.open {

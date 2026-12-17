@@ -10,7 +10,9 @@
     practiceRequest,
     TutorRequestCancelled,
     type CuratedLookup,
+    type CuratedLookupWord,
     type WordMatch,
+    DIFFICULTY_LABEL,
     type Difficulty,
     type Direction,
     type GradeResult,
@@ -18,7 +20,8 @@
     type Sentence,
     type Verdict,
   } from "./api";
-  import { formatSpeechType } from "./speech-type";
+  import { formatConjugationRoman, formatSpeechType, wordMetaParts } from "./speech-type";
+  import PrincipalLine from "./PrincipalLine.svelte";
   import { gradeReportDraftUrl, type GradeReportKind } from "./grade-report";
   import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 
@@ -55,11 +58,13 @@
   const DIFFICULTY_HINT: Record<Difficulty, string> = {
     beginner: "Short clauses in the present tense with basic cases, and first relative clauses with qui. Core words for family, home, the farm, school, the market, and the weather.",
     elementary:
-      "Longer main clauses in the present, imperfect, and future, with relative clauses but no other subordinate clauses yet. Adds words for travel, the sea, the body, feasts, the gods, and wild animals.",
+      "Builds on beginner: the imperfect and perfect, the genitive, more prepositions, and two clauses joined by et or sed. Adds words for travel, the sea, the body, feasts, the gods, and wild animals.",
     intermediate:
-      "Subordinate clauses, more cases and tenses, and textbook constructions. Adds words for the army, city trades, the games, government, the estate, and myth.",
+      "Builds on elementary: the future and pluperfect, the dative, and first subordinate clauses (when, after, because). Adds words for the army, city trades, and the games.",
     advanced:
-      "Long periodic sentences and richer idiom. Adds words for empire, philosophy, duty, trade, nature, and poetry.",
+      "Builds on intermediate: the passive, participles, the ablative absolute, indirect statement, and the first subjunctive clauses. Adds words for government, the estate, and myth.",
+    expert:
+      "Builds on advanced: long periodic sentences, the rest of the subjunctive, gerundives, and richer idiom. Adds words for empire, philosophy, duty, trade, nature, and poetry.",
   };
 
   const GRADING_LABEL: Record<Grading, string> = {
@@ -167,10 +172,6 @@
       : "You translate this sentence into English.",
   );
 
-  function titleCase(value: string): string {
-    return value.charAt(0).toUpperCase() + value.slice(1);
-  }
-
   function tone(verdict: Verdict): string {
     if (verdict === "correct" || verdict === "mostly_correct") return "correct";
     if (verdict === "incorrect") return "incorrect";
@@ -246,7 +247,19 @@
         : null;
     lookupResult = {
       ...lookupResult,
-      word: cached ?? { key: match.key, headword: match.headword, definitions: [] },
+      word: cached ?? {
+        key: match.key,
+        headword: match.headword,
+        definitions: [],
+        principal: null,
+        principalHighlight: null,
+        partOfSpeech: match.partOfSpeech,
+        class: match.class,
+        gender: match.gender,
+        declension: match.declension,
+        conjugation: match.conjugation,
+        properNameKind: match.properNameKind,
+      },
     };
     if (!cached) void reloadLookupPick(match.key);
   }
@@ -472,6 +485,10 @@
           <input type="radio" name="sentence-difficulty" value="advanced" bind:group={difficulty} />
           Advanced
         </label>
+        <label>
+          <input type="radio" name="sentence-difficulty" value="expert" bind:group={difficulty} />
+          Expert
+        </label>
       </div>
       <p class="hint" id="difficulty-hint">{DIFFICULTY_HINT[difficulty]}</p>
     </fieldset>
@@ -613,7 +630,7 @@
   {#if generatingSentence}
     <article class="sentence sentence-loading" bind:this={practiceEl} aria-busy="true" aria-live="polite">
       <p class="kicker">
-        {DIRECTION_LABEL[pendingDirection]} · {titleCase(difficulty)} · {GRADING_LABEL[grading]}
+        {DIRECTION_LABEL[pendingDirection]} · {DIFFICULTY_LABEL[difficulty]} · {GRADING_LABEL[grading]}
       </p>
       <div class="sentence-loading-body">
         <div class="sentence-progress" role="progressbar" aria-label="Generating sentence"></div>
@@ -627,7 +644,7 @@
     {#if item}
     <article class="sentence" bind:this={practiceEl} aria-busy={gradingInProgress}>
       <p class="kicker">
-        {DIRECTION_LABEL[batch.direction]} · {titleCase(batch.difficulty)} · {GRADING_LABEL[grading]}
+        {DIRECTION_LABEL[batch.direction]} · {DIFFICULTY_LABEL[batch.difficulty]} · {GRADING_LABEL[grading]}
       </p>
       {#if item.sentence.theme}
         <p class="theme">{item.sentence.theme}</p>
@@ -645,6 +662,32 @@
         </ul>
       </details>
     {/if}
+
+    {#snippet lookupWordCard(word: CuratedLookupWord)}
+      {@const metaParts = wordMetaParts(word)}
+      <div class="word-lookup-result">
+        <p class="word-lookup-head">
+          <a lang="la" href={`#word/${encodeURIComponent(word.key)}`} target="_blank" rel="noopener">{word.headword}</a>
+        </p>
+        {#if word.principal}
+          <PrincipalLine
+            principal={word.principal}
+            highlight={word.principalHighlight}
+            conjugationRoman={word.conjugation != null ? formatConjugationRoman(word.conjugation) : null}
+          />
+        {/if}
+        {#if metaParts.length > 0}
+          <p class="word-lookup-meta">
+            {#each metaParts as part, index (part.label)}{#if index > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span class="numeral">{part.numeral}</span>{/if}{/each}
+          </p>
+        {/if}
+        <ul>
+          {#each word.definitions as def (def.rank)}
+            <li>{def.text}</li>
+          {/each}
+        </ul>
+      </div>
+    {/snippet}
 
     <section class="word-lookup" aria-label="Word lookup">
       <div class="word-lookup-top">
@@ -719,28 +762,10 @@
           </table>
         </div>
         {#if lookupResult.word && lookupResult.word.definitions.length > 0}
-          <div class="word-lookup-result">
-            <p class="word-lookup-head">
-              <a lang="la" href={`#word/${encodeURIComponent(lookupResult.word.key)}`} target="_blank" rel="noopener">{lookupResult.word.headword}</a>
-            </p>
-            <ul>
-              {#each lookupResult.word.definitions as def (def.rank)}
-                <li>{def.text}</li>
-              {/each}
-            </ul>
-          </div>
+          {@render lookupWordCard(lookupResult.word)}
         {/if}
       {:else if lookupResult?.word}
-        <div class="word-lookup-result">
-          <p class="word-lookup-head">
-            <a lang="la" href={`#word/${encodeURIComponent(lookupResult.word.key)}`} target="_blank" rel="noopener">{lookupResult.word.headword}</a>
-          </p>
-          <ul>
-            {#each lookupResult.word.definitions as def (def.rank)}
-              <li>{def.text}</li>
-            {/each}
-          </ul>
-        </div>
+        {@render lookupWordCard(lookupResult.word)}
       {:else if lookupResult && lookupQuery.trim().length > 0 && !lookupBusy}
         <p class="word-lookup-note">No custom definition for that word.</p>
       {/if}
@@ -1402,6 +1427,17 @@
     font-family: var(--display);
     font-size: 1.05rem;
     letter-spacing: 0.04em;
+  }
+
+  .word-lookup-result :global(.principal) {
+    margin: 0 0 0.1rem;
+    text-align: left;
+  }
+
+  .word-lookup-meta {
+    margin: 0 0 0.25rem;
+    color: var(--muted);
+    font-size: 0.95rem;
   }
 
   .word-lookup-head a {

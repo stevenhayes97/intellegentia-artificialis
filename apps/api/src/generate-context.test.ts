@@ -1,13 +1,23 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   GENERATE_BEGINNER_PASSAGE_CONTEXT,
   GENERATE_ELEMENTARY_PASSAGE_CONTEXT,
+  GENERATE_NEW_AND_REVIEW_CONTEXT,
   GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT,
   GENERATE_LEVEL_CONTEXT,
   GENERATE_RELATIVE_CLAUSE_CONTEXT,
   RELATIVE_CLAUSE_SINGLE_SHARE,
   pickRelativeClause,
+  GENERATE_ENGLISH_YOU_MARKING_CONTEXT,
+  GENERATE_PERSON_CONTEXT,
+  NARRATOR_PERSONS,
+  NARRATOR_PERSON_SHARE,
+  personOfScene,
+  pickNarratorPerson,
   GENERATE_UPPER_PASSAGE_CONTEXT,
   GENERATE_SUBJECT_VARIETY_CONTEXT,
   GENERATE_THEME_CONTEXT,
@@ -20,7 +30,7 @@ import {
 } from "./generate-context.ts";
 import { dictionaryDb } from "./dictionary/db.ts";
 import type { Difficulty, Sentence } from "./magister.ts";
-import { VOCABULARY_UNITS, unitsForLevel } from "./vocabulary-ladder.ts";
+import { LADDER_LEVELS, VOCABULARY_UNITS, unitsForLevel } from "./vocabulary-ladder.ts";
 
 describe("buildThemeGenerateContext", () => {
   // Checks that a blank or whitespace-only theme gives no theme context.
@@ -74,7 +84,7 @@ describe("buildGenerateContext", () => {
     assert.ok(context.includes(GENERATE_VARIETY_CONTEXT));
     assert.ok(context.includes("Scene for this request: a soldier (miles) at an army camp."));
     assert.ok(context.includes(`Feature unit ${unit.number}, ${unit.title}`));
-    assert.match(context, /take Latin words from units 1 to 18\./);
+    assert.match(context, /take Latin words from units 1 to 15\./);
     assert.ok(!context.includes(GENERATE_THEME_CONTEXT));
     assert.doesNotMatch(context, /practice theme/i);
   });
@@ -82,7 +92,7 @@ describe("buildGenerateContext", () => {
   // Checks over many requests at each level that the featured unit belongs to that level and the scene is built from that unit's leads and settings.
   // Scenes used to be picked from one list whatever the level, which gave beginners advanced scenes.
   it("picks the scene from a unit at the requested level", () => {
-    for (const difficulty of ["beginner", "elementary", "intermediate", "advanced"] as const) {
+    for (const difficulty of ["beginner", "elementary", "intermediate", "advanced", "expert"] as const) {
       const units = unitsForLevel(difficulty);
       for (let i = 0; i < 20; i += 1) {
         const context = buildGenerateContext({ direction: "en-la", difficulty, count: 1 });
@@ -114,14 +124,14 @@ describe("buildGenerateContext", () => {
     assert.match(context, /build around these lemmas: elephantus/);
   });
 
-  // Checks that beginner and elementary passages are told to rotate subjects, and intermediate and advanced are not.
+  // Checks that beginner and elementary passages are told to rotate subjects, and intermediate and above are not.
   // Simple passages tend to start every sentence with the same subject, which reads badly and teaches less.
   it("asks beginner and elementary drafts to rotate subjects", () => {
     for (const difficulty of ["beginner", "elementary"] as const) {
       const context = buildGenerateContext({ direction: "en-la", difficulty, count: 3 });
       assert.ok(context.includes(GENERATE_SUBJECT_VARIETY_CONTEXT), difficulty);
     }
-    for (const difficulty of ["intermediate", "advanced"] as const) {
+    for (const difficulty of ["intermediate", "advanced", "expert"] as const) {
       const context = buildGenerateContext({ direction: "en-la", difficulty, count: 3 });
       assert.ok(!context.includes(GENERATE_SUBJECT_VARIETY_CONTEXT), difficulty);
     }
@@ -134,7 +144,7 @@ describe("buildGenerateContext", () => {
     assert.ok(passage.includes(GENERATE_BEGINNER_PASSAGE_CONTEXT));
     const single = buildGenerateContext({ direction: "la-en", difficulty: "beginner", count: 1 });
     assert.ok(!single.includes(GENERATE_BEGINNER_PASSAGE_CONTEXT));
-    for (const difficulty of ["elementary", "intermediate", "advanced"] as const) {
+    for (const difficulty of ["elementary", "intermediate", "advanced", "expert"] as const) {
       const passage = buildGenerateContext({ direction: "la-en", difficulty, count: 3 });
       assert.ok(!passage.includes(GENERATE_BEGINNER_PASSAGE_CONTEXT), difficulty);
     }
@@ -149,18 +159,18 @@ describe("buildGenerateContext", () => {
     assert.ok(!passage("beginner").includes(GENERATE_ELEMENTARY_PASSAGE_CONTEXT));
     assert.ok(passage("elementary").includes(GENERATE_ELEMENTARY_PASSAGE_CONTEXT));
     assert.ok(!passage("elementary").includes(GENERATE_BEGINNER_PASSAGE_CONTEXT));
-    for (const difficulty of ["intermediate", "advanced"] as const) {
+    for (const difficulty of ["intermediate", "advanced", "expert"] as const) {
       assert.ok(passage(difficulty).includes(GENERATE_UPPER_PASSAGE_CONTEXT), difficulty);
       assert.ok(!passage(difficulty).includes(GENERATE_ELEMENTARY_PASSAGE_CONTEXT), difficulty);
     }
-    const single = buildGenerateContext({ direction: "la-en", difficulty: "advanced", count: 1 });
+    const single = buildGenerateContext({ direction: "la-en", difficulty: "expert", count: 1 });
     assert.ok(!single.includes(GENERATE_UPPER_PASSAGE_CONTEXT));
   });
 
   // Checks that the context includes only the requested level's grammar spec.
   // Sending every level's spec would cost more and could make the model use grammar from the wrong level.
   it("sends only the requested level's spec", () => {
-    const levels = ["beginner", "elementary", "intermediate", "advanced"] as const;
+    const levels = ["beginner", "elementary", "intermediate", "advanced", "expert"] as const;
     for (const difficulty of levels) {
       const context = buildGenerateContext({ direction: "en-la", difficulty, count: 1 });
       for (const other of levels) {
@@ -185,6 +195,42 @@ describe("buildGenerateContext", () => {
       if (!example) continue;
       assert.deepEqual(unknownLatinTokens(example), [], example);
     }
+  });
+
+  // Checks that each level above beginner builds on the one below and names what it does not use yet.
+  // The levels are meant to stack, so a step up adds a small chunk of grammar instead of a new set of rules.
+  it("builds each level on the one below", () => {
+    assert.match(GENERATE_LEVEL_CONTEXT.elementary, /Everything from beginner, plus/);
+    assert.match(GENERATE_LEVEL_CONTEXT.intermediate, /Everything from elementary, plus/);
+    assert.match(GENERATE_LEVEL_CONTEXT.advanced, /Everything from intermediate, plus/);
+    assert.match(GENERATE_LEVEL_CONTEXT.expert, /Everything from advanced, plus/);
+    for (const level of ["elementary", "intermediate", "advanced"] as const) {
+      assert.match(GENERATE_LEVEL_CONTEXT[level], /Not yet:/, level);
+    }
+  });
+
+  // Checks where each tense and the first subjunctive come in: imperfect and perfect at elementary, future and pluperfect at intermediate, cum and purpose clauses at advanced.
+  // Elementary used to add the imperfect, future, dative, and relatives in every case at once, which was too big a jump from the present-only beginner level.
+  it("spreads the tenses and the subjunctive across the levels", () => {
+    assert.match(GENERATE_LEVEL_CONTEXT.elementary, /imperfect and perfect indicative/);
+    assert.match(GENERATE_LEVEL_CONTEXT.elementary, /no future, no dative/);
+    assert.match(GENERATE_ELEMENTARY_PASSAGE_CONTEXT, /No future tense/);
+    assert.doesNotMatch(GENERATE_ELEMENTARY_PASSAGE_CONTEXT, /\bcras\b|ibunt/);
+    assert.match(GENERATE_LEVEL_CONTEXT.intermediate, /future and pluperfect/);
+    assert.match(GENERATE_LEVEL_CONTEXT.intermediate, /no subjunctive/);
+    assert.match(GENERATE_LEVEL_CONTEXT.advanced, /cum with the subjunctive, and purpose clauses/);
+  });
+
+  // Checks that every level above beginner gets the new-grammar-and-review rule, and beginner does not.
+  // Putting the new grammar in every sentence turned passages into one repeated pattern, so only about half carry it.
+  it("asks levels above beginner to mix new grammar with review", () => {
+    const levels = ["beginner", "elementary", "intermediate", "advanced", "expert"] as const;
+    for (const difficulty of levels) {
+      const context = buildGenerateContext({ direction: "la-en", difficulty, count: 3 });
+      assert.equal(context.includes(GENERATE_NEW_AND_REVIEW_CONTEXT), difficulty !== "beginner", difficulty);
+    }
+    assert.match(GENERATE_NEW_AND_REVIEW_CONTEXT, /about half the sentences/);
+    assert.match(GENERATE_NEW_AND_REVIEW_CONTEXT, /not in every sentence/);
   });
 
   // Checks that beginner and elementary specs allow relative clauses with qui, quae, quod but no other subordinate clauses.
@@ -221,16 +267,94 @@ describe("buildGenerateContext", () => {
     assert.ok(!without.includes(GENERATE_RELATIVE_CLAUSE_CONTEXT.passage));
   });
 
-  // Checks that no relative clause is forced at intermediate or advanced, or when the student set their own constructions or notes, while a theme alone does not stop it.
+  // Checks that no relative clause is forced at intermediate and above, or when the student set their own constructions or notes, while a theme alone does not stop it.
   // Higher levels already allow clauses, and a student's own grammar choices override the default.
   it("leaves relative clauses to the level rules above elementary and to the student's own grammar", () => {
-    for (const difficulty of ["intermediate", "advanced"] as const) {
+    for (const difficulty of ["intermediate", "advanced", "expert"] as const) {
       assert.equal(pickRelativeClause({ direction: "la-en", difficulty, count: 3 }, () => 0), false);
     }
     const passage = { direction: "la-en", difficulty: "beginner", count: 3 } as const;
     assert.equal(pickRelativeClause({ ...passage, constructions: ["ablative absolute"] }, () => 0), false);
     assert.equal(pickRelativeClause({ ...passage, notes: "only the dative" }, () => 0), false);
     assert.equal(pickRelativeClause({ ...passage, theme: "chariot races" }, () => 0.99), true);
+  });
+
+  // Checks that about a third of requests at every level get a first- or second-person point of view, and that each of the four persons can be picked.
+  // Elementary and higher levels never produced ego, nos, tu, or vos, because only four beginner leads were in those persons.
+  it("picks a first- or second-person point of view in about a third of requests at every level", () => {
+    for (const difficulty of LADDER_LEVELS) {
+      const input = { direction: "la-en", difficulty, count: 3 } as const;
+      assert.equal(pickNarratorPerson(input, undefined, () => NARRATOR_PERSON_SHARE), null, difficulty);
+      const picked = new Set<string | null>();
+      for (const second of [0, 0.25, 0.5, 0.75, 0.9999]) {
+        const rolls = [0, second];
+        picked.add(pickNarratorPerson(input, undefined, () => rolls.shift()!));
+      }
+      assert.deepEqual([...picked].sort(), [...NARRATOR_PERSONS].sort(), difficulty);
+    }
+  });
+
+  // Checks that a ladder lead that is already a person ("I, the speaker") always gets that point of view, whatever the roll.
+  // Otherwise the scene could say "I" while the point of view says "you all".
+  it("follows the person of a first- or second-person ladder lead", () => {
+    const personLeads = VOCABULARY_UNITS.flatMap((unit) =>
+      unit.leads.filter((lead) => /person/.test(lead)).map((lead) => ({ unit, lead })),
+    );
+    assert.ok(personLeads.length >= 4);
+    const seen = new Set<string>();
+    for (const { unit, lead } of personLeads) {
+      const scene = { unit, scene: `${lead} at ${unit.settings[0]}` };
+      const person = pickNarratorPerson({ direction: "en-la", difficulty: unit.level, count: 3 }, scene, () => 0.99);
+      assert.ok(person, lead);
+      assert.equal(person, personOfScene(lead), lead);
+      seen.add(person);
+    }
+    assert.deepEqual([...seen].sort(), [...NARRATOR_PERSONS].sort());
+    for (const unit of VOCABULARY_UNITS) {
+      for (const lead of unit.leads.filter((lead) => !/person/.test(lead))) {
+        assert.equal(personOfScene(lead), null, lead);
+      }
+    }
+  });
+
+  // Checks that no point of view is forced when the student set a theme, constructions, or notes.
+  // Those are the student's own choices and decide who the sentences are about.
+  it("leaves the point of view to the student's theme, constructions, or notes", () => {
+    const base = { direction: "la-en", difficulty: "elementary", count: 3 } as const;
+    assert.equal(pickNarratorPerson({ ...base, theme: "chariot races" }, undefined, () => 0), null);
+    assert.equal(pickNarratorPerson({ ...base, constructions: ["genitive"] }, undefined, () => 0), null);
+    assert.equal(pickNarratorPerson({ ...base, notes: "only the perfect" }, undefined, () => 0), null);
+  });
+
+  // Checks that the picked point of view is sent after the scene, and that English "you" is marked only for English→Latin second-person requests.
+  // The context names "the scene's lead", and English "you" hides whether the Latin needs tu or vos.
+  it("sends the point of view after the scene and marks English you for second person", () => {
+    for (const person of NARRATOR_PERSONS) {
+      for (const direction of ["en-la", "la-en"] as const) {
+        const context = buildGenerateContext({ direction, difficulty: "intermediate", count: 3 }, { person });
+        const at = context.indexOf(GENERATE_PERSON_CONTEXT[person]);
+        assert.ok(at > context.indexOf("Scene for this request:"), `${person} ${direction}`);
+        const marked = context.includes(GENERATE_ENGLISH_YOU_MARKING_CONTEXT);
+        assert.equal(marked, direction === "en-la" && person.startsWith("2"), `${person} ${direction}`);
+      }
+    }
+    const none = buildGenerateContext({ direction: "en-la", difficulty: "beginner", count: 1 }, { person: null });
+    for (const text of Object.values(GENERATE_PERSON_CONTEXT)) assert.ok(!none.includes(text));
+    assert.ok(!none.includes(GENERATE_ENGLISH_YOU_MARKING_CONTEXT));
+  });
+
+  // Checks that the point-of-view rule is in the cached system prompt with dictionary-attested examples for all four persons.
+  // The per-request context only names the person and points to that rule.
+  it("keeps the point-of-view rule, with attested examples, in the Magister skill", () => {
+    const skill = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../.cursor/skills/magister/SKILL.md"), "utf8");
+    const rule = skill.split("\n").find((line) => line.startsWith("- **Point of view** (every level)"));
+    assert.ok(rule, "no Point of view rule in SKILL.md");
+    assert.match(skill, /English “you” \(`sourceLanguage: "en"`\)/);
+    const examples = [...rule.slice(rule.indexOf("Examples:"), rule.indexOf("A student's")).matchAll(/`([^`]+)`/g)].map((match) => match[1]!);
+    assert.equal(examples.length, 4);
+    for (const example of [...examples, "ambulo ambulamus ambulas ambulatis Videsne canem"]) {
+      assert.deepEqual(unknownLatinTokens(example), [], example);
+    }
   });
 
   // Checks that the Latin in the relative clause examples is all dictionary words.

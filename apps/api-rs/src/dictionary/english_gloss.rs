@@ -1,4 +1,5 @@
-//! Port of `english-gloss.ts`: Latin entries whose curated English definitions match the query.
+//! Port of `english-gloss.ts`: Latin entries whose curated English definitions match the query,
+//! then, to fill the list, entries whose Lewis & Short senses open with it.
 
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
@@ -12,7 +13,7 @@ use super::db::with_db;
 use super::form_index::entries_with_form;
 use super::gloss_loader::apply_primary_glosses;
 use super::latin::{Letterform, fold_latin, lemma_from_key};
-use super::part_of_speech::{PartOfSpeechFilter, PartOfSpeech, part_of_speech_filter_group};
+use super::part_of_speech::{PartOfSpeechFilter, part_of_speech_filter_groups};
 use super::suggest::{MATCH_COLUMNS, MatchRow, SUGGESTION_LIMIT, WordSuggestion, escape_like};
 use crate::js;
 
@@ -32,6 +33,10 @@ pub const GLOSS_TIER_LEADING: u8 = 1;
 pub const GLOSS_TIER_BOUNDARY_RANK1: u8 = 2;
 pub const GLOSS_TIER_BOUNDARY_LOWER: u8 = 3;
 pub const GLOSS_TIER_SUBSTRING: u8 = 4;
+/// The word in the opening of a Lewis & Short sense, for entries whose curated glosses miss it
+/// (tracto: curated "handle", L&S "To touch, take in hand, handle, manage, wield"). Last, and only
+/// to fill the list when the curated glosses find fewer than its limit.
+pub const GLOSS_TIER_LEXICON: u8 = 5;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GlossMatchScore {
@@ -158,10 +163,18 @@ fn phrase_word_boundary_regex(phrase: &str) -> Regex {
     Regex::new(&format!(r"(?i)(?:^|[^\p{{L}}]){spaced}(?:[^\p{{L}}]|$)")).expect("phrase boundary pattern")
 }
 
+/// The phrase as a whole word or words, letter case kept.
+fn case_sensitive_boundary_regex(phrase: &str) -> Regex {
+    let spaced = SPACES.replace_all(&regex::escape(phrase), r"\s+").into_owned();
+    Regex::new(&format!(r"(?:^|[^\p{{L}}]){spaced}(?:[^\p{{L}}]|$)")).expect("phrase boundary pattern")
+}
+
 /// Folded query variants with their word-boundary patterns, compiled once per search.
 pub struct QueryVariants {
     folded: Vec<String>,
     boundaries: Vec<Regex>,
+    /// The same patterns with letter case kept, for Lewis & Short senses.
+    case_sensitive: Vec<Regex>,
     multi_word: bool,
 }
 
@@ -175,8 +188,9 @@ impl QueryVariants {
             }
         }
         let boundaries = folded.iter().map(|v| phrase_word_boundary_regex(v)).collect();
+        let case_sensitive = folded.iter().map(|v| case_sensitive_boundary_regex(v)).collect();
         let multi_word = folded.iter().any(|v| v.contains(' '));
-        QueryVariants { folded, boundaries, multi_word }
+        QueryVariants { folded, boundaries, case_sensitive, multi_word }
     }
 }
 
@@ -223,6 +237,137 @@ pub fn score_english_definition(variants: &QueryVariants, definition_rank: i64, 
     }
 
     best.map(|tier| GlossMatchScore { tier, definition_rank, lemma_length: 0, in_context: false })
+}
+
+/// "A sword." → "sword", "To wield or handle a lance" → "wield or handle a lance".
+fn leading_lexicon_sense(head: &str) -> String {
+    static ARTICLE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"^(?:a|an|the|to)[\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+")
+            .unwrap()
+    });
+    static TRAILING: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"[.\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+$")
+            .unwrap()
+    });
+    let lead = leading_sense(head);
+    let lead = ARTICLE.replace(&lead, "");
+    TRAILING.replace(&lead, "").into_owned()
+}
+
+/// Score the opening of a Lewis & Short sense (its text before the first colon, where the
+/// citations begin): None unless a variant is a whole word or phrase there. Case counts after the
+/// first letter, so "cat" does not find the abbreviation "Cat." (Catullus) or "cave" the Latin
+/// "CAVE CANEM". definition_rank orders the tier: a sense that opens with the word ("A sword")
+/// first, then entries with a curated gloss (the words learners meet), then senses nearer the top.
+pub fn score_lexicon_sense(variants: &QueryVariants, raw_head: &str, depth: i64, glossed: bool) -> Option<GlossMatchScore> {
+    let mut chars = raw_head.chars();
+    let head: String = match chars.next() {
+        Some(first) => first.to_lowercase().chain(chars).collect(),
+        None => String::new(),
+    };
+    let hit = variants.case_sensitive.iter().any(|boundary| {
+        if variants.multi_word {
+            boundary.is_match(&head)
+        } else {
+            gloss_segments(&head).any(|segment| boundary.is_match(segment))
+        }
+    });
+    if !hit {
+        return None;
+    }
+    let leading = variants.folded.contains(&leading_lexicon_sense(&head));
+    Some(GlossMatchScore {
+        tier: GLOSS_TIER_LEXICON,
+        definition_rank: if leading { 0 } else { 1000 } + if glossed { 0 } else { 100 } + depth,
+        lemma_length: 0,
+        in_context: false,
+    })
+}
+
+/// Names rank after every common-word sense in the lexicon tier (whose ranks stay under 2000).
+const NAME_SENSE_RANK: i64 = 10_000;
+/// A name after a kind word ("city of Rome") ranks after names that open the sense ("Rome").
+const NAME_KIND_RANK: i64 = 1000;
+
+/// Words that say what kind of place or deity the name is: "The city of Rome" (Roma), "The river
+/// Tiber" (Tiberis), "The goddess Juno". Not "son of", "town in", "temple of": those point at
+/// someone or somewhere else.
+const NAME_KINDS: [&str; 12] =
+    ["city", "town", "river", "island", "country", "province", "region", "mountain", "mount", "lake", "goddess", "god"];
+
+/// JavaScript `\s`, for the name patterns below.
+const JS_SPACE: &str = r"[\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]";
+
+/// The English names a name's Lewis & Short sense opens with, folded: its first phrase past an
+/// article ("Proserpine, daughter of Ceres" under Proserpina, "The Rhine" under Rhenus), and the
+/// name after a kind word in it ("The city of Rome", "The river Tiber", see NAME_KINDS), with any
+/// "in Sicily" or "(…)" after that cut off. Only the first phrase counts, so "put to death" does
+/// not list everyone L&S says was executed, nor "Jupiter" all of his children. A name must start
+/// with a capital ("A nymph" is a description), and a phrase that ends in a period is an
+/// abbreviation ("Poet.", "Transf."), not a name. Returns (name, after a kind word).
+pub fn sense_names(raw_head: &str) -> Vec<(String, bool)> {
+    static ARTICLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(&format!("(?i)^(?:a|an|the){JS_SPACE}+")).unwrap());
+    // JavaScript `.` stops at every line terminator.
+    static KIND: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(&format!(
+            r"^(?:{})(?:{JS_SPACE}+of)?{JS_SPACE}+(\p{{Uppercase}}[^\n\r\x{{2028}}\x{{2029}}]*)$",
+            NAME_KINDS.join("|")
+        ))
+        .unwrap()
+    });
+    static TAIL: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(&format!(r"{JS_SPACE}+(?:in|or){JS_SPACE}+|{JS_SPACE}*\(")).unwrap());
+    let first = raw_head.split([',', ';']).next().unwrap_or("");
+    let lead = ARTICLE.replace(js::trim(first), "");
+    if lead.ends_with('.') {
+        return Vec::new();
+    }
+    let mut names = Vec::new();
+    if lead.starts_with(char::is_uppercase) {
+        names.push((fold_english(&lead), false));
+    }
+    let mut chars = lead.chars();
+    let lowered: String = match chars.next() {
+        Some(first) => first.to_lowercase().chain(chars).collect(),
+        None => String::new(),
+    };
+    if let Some(found) = KIND.captures(&lowered).and_then(|c| c.get(1)) {
+        let tail = found.as_str();
+        let written = TAIL.find(tail).map_or(tail, |cut| &tail[..cut.start()]);
+        if written.starts_with(char::is_uppercase) {
+            names.push((fold_english(written), true));
+        }
+    }
+    names
+}
+
+/// Score a name's sense that opens with the English name asked for (sense_names). When the Latin
+/// headword is spelled like the English (Rome, Roma; Proserpine, Proserpina), the sense says what
+/// the entry is: it ranks with the curated glosses that open with the word, so Roma leads a search
+/// for Rome that the curated glosses would fill (urbs, arx, augur). Otherwise it fills the list
+/// last, the nearest spelling first (Proserpine: Persephone, then Libera). After a kind word the
+/// name must be spelled like the headword, since "country of Persia" or "town of Thessaly" can mean
+/// a place inside it; those rank after names that open their sense.
+pub fn score_name_sense(name: &str, kind: bool, entry_key: &str, depth: i64) -> Option<GlossMatchScore> {
+    let lemma = lemma_from_key(entry_key).to_lowercase();
+    let shared = name.chars().zip(lemma.chars()).take(99).take_while(|(n, l)| n == l).count() as i64;
+    let spelled_like = shared >= 3 && shared >= (js_length(name) as i64).min(js_length(&lemma) as i64) - 2;
+    if kind && !spelled_like {
+        return None;
+    }
+    Some(GlossMatchScore {
+        tier: if spelled_like { GLOSS_TIER_LEADING } else { GLOSS_TIER_LEXICON },
+        definition_rank: NAME_SENSE_RANK + if kind { NAME_KIND_RANK } else { 0 } + depth * 100 + (99 - shared),
+        lemma_length: 0,
+        in_context: false,
+    })
+}
+
+/// True when any of the entry's filter groups is selected (partOfSpeechFilterGroups in TS).
+fn in_filter_groups(row: &MatchRow, filters: &[PartOfSpeechFilter]) -> bool {
+    part_of_speech_filter_groups(&row.entry_key, row.part_of_speech.as_deref(), row.main_notes.as_deref())
+        .iter()
+        .any(|group| filters.contains(group))
 }
 
 pub fn compare_gloss_scores(left: &GlossMatchScore, right: &GlossMatchScore) -> Ordering {
@@ -285,8 +430,7 @@ fn function_word_matches(
         .filter_map(|key| function_word_entry(key))
         .filter(|row| {
             parts_of_speech.is_none_or(|filters| {
-                let label = row.part_of_speech_label().and_then(PartOfSpeech::parse);
-                filters.contains(&part_of_speech_filter_group(label))
+                in_filter_groups(row, filters)
             })
         })
         .collect();
@@ -379,6 +523,83 @@ fn fetch_gloss_candidates(phrases: &[String]) -> Vec<GlossCandidateRow> {
     rows
 }
 
+/// The opening of a Lewis & Short sense: its text before the first colon, where citations begin.
+const SENSE_HEAD: &str = "SUBSTR(s.sense_text, 1, INSTR(s.sense_text || ':', ':') - 1)";
+
+struct LexiconCandidateRow {
+    entry: MatchRow,
+    depth: i64,
+    head: String,
+}
+
+/// Senses whose opening contains a variant. Skips names (capitalized keys: "put to death" would
+/// list everyone L&S says was executed; NAME_INDEX finds names) and entries marked as false readings. Run only when the
+/// curated glosses come up short, since it scans every sense.
+fn fetch_lexicon_candidates(phrases: &[String]) -> Vec<LexiconCandidateRow> {
+    let mut patterns: Vec<String> = Vec::new();
+    for phrase in phrases {
+        let pattern = like_contains(phrase);
+        if !patterns.contains(&pattern) {
+            patterns.push(pattern);
+        }
+    }
+    if patterns.is_empty() {
+        return Vec::new();
+    }
+    let where_parts = vec![format!("UPPER({SENSE_HEAD}) LIKE UPPER(?) ESCAPE '\\'"); patterns.len()].join(" OR ");
+    let sql = format!(
+        "SELECT {MATCH_COLUMNS}, s.depth, {SENSE_HEAD} AS head \
+         FROM senses s \
+         JOIN entries e ON e.entry_key = s.entry_key \
+         LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1 \
+         WHERE ({where_parts}) \
+           AND UNICODE(e.entry_key) NOT BETWEEN 65 AND 90 \
+           AND NOT EXISTS ( \
+             SELECT 1 FROM entry_references r WHERE r.entry_key = s.entry_key AND r.relation = 'spurious' \
+           ) \
+         ORDER BY s.sense_id \
+         LIMIT {CANDIDATE_LIMIT}"
+    );
+    with_db(|db| {
+        db.prepare_cached(&sql)
+            .and_then(|mut s| {
+                s.query_map(rusqlite::params_from_iter(patterns.iter()), |row| {
+                    Ok(LexiconCandidateRow { entry: MatchRow::from_row(row)?, depth: row.get(7)?, head: row.get(8)? })
+                })?
+                .collect()
+            })
+            .expect("lexicon candidates query")
+    })
+}
+
+/// A name's sense, filed under an English name it opens with.
+struct NameSense {
+    entry: MatchRow,
+    depth: i64,
+    kind: bool,
+}
+
+/// The senses of names (capitalized keys) filed by the English names they open with (sense_names),
+/// built once from every name's senses (about 13,500, in sense order), so a search only looks one
+/// up. Skips entries marked as false readings.
+static NAME_INDEX: LazyLock<HashMap<String, Vec<NameSense>>> = LazyLock::new(|| {
+    let sql = format!(
+        "SELECT {MATCH_COLUMNS}, s.depth, {SENSE_HEAD} AS head          FROM senses s          JOIN entries e ON e.entry_key = s.entry_key          LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1          WHERE UNICODE(e.entry_key) BETWEEN 65 AND 90            AND NOT EXISTS (              SELECT 1 FROM entry_references r WHERE r.entry_key = s.entry_key AND r.relation = 'spurious'            )          ORDER BY s.sense_id"
+    );
+    let rows: Vec<(MatchRow, i64, Option<String>)> = with_db(|db| {
+        db.prepare(&sql)
+            .and_then(|mut s| s.query_map([], |row| Ok((MatchRow::from_row(row)?, row.get(7)?, row.get(8)?)))?.collect())
+            .expect("name senses query")
+    });
+    let mut index: HashMap<String, Vec<NameSense>> = HashMap::new();
+    for (entry, depth, head) in rows {
+        for (name, kind) in sense_names(head.as_deref().unwrap_or("")) {
+            index.entry(name).or_default().push(NameSense { entry: entry.clone(), depth, kind });
+        }
+    }
+    index
+});
+
 /// TypeScript `compareKeys`: case-insensitive, then by code unit. Entry keys are ASCII, where
 /// `localeCompare` on the lower-cased keys is plain code-point order.
 pub fn compare_keys(left: &str, right: &str) -> Ordering {
@@ -394,6 +615,10 @@ pub struct EnglishGlossSearch<'a> {
     pub parts_of_speech: Option<&'a [PartOfSpeechFilter]>,
     /// Drop entries whose best match is a worse (higher) tier than this.
     pub max_tier: u8,
+    /// Also search the opening of each Lewis & Short sense when the curated glosses find fewer than
+    /// `limit` entries. Off for a query that is a Latin word (cave, amo): the senses quote Latin, so
+    /// it would find that word in the quotations.
+    pub lexicon: bool,
 }
 
 impl Default for EnglishGlossSearch<'_> {
@@ -403,7 +628,8 @@ impl Default for EnglishGlossSearch<'_> {
             context_latin: None,
             limit: SUGGESTION_LIMIT,
             parts_of_speech: None,
-            max_tier: GLOSS_TIER_SUBSTRING,
+            max_tier: GLOSS_TIER_LEXICON,
+            lexicon: true,
         }
     }
 }
@@ -440,44 +666,83 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
         .into_iter()
         .filter(|row| {
             parts_of_speech.is_none_or(|filters| {
-                let label = row.entry.part_of_speech_label().and_then(PartOfSpeech::parse);
-                filters.contains(&part_of_speech_filter_group(label))
+                in_filter_groups(&row.entry, filters)
             })
         })
         .collect();
     let context_lemmas = latin_context_lemmas(options.context_latin);
 
     // Best score per entry; on a tie the first row seen stays.
-    let mut best: Vec<(GlossMatchScore, &GlossCandidateRow)> = Vec::new();
+    let mut best: Vec<(GlossMatchScore, &MatchRow)> = Vec::new();
     let mut by_key: HashMap<&str, usize> = HashMap::new();
-    for row in &rows {
-        let Some(mut score) = score_english_definition(&compiled, row.def_rank, &row.definition) else {
-            continue;
-        };
-        let lemma = lemma_from_key(&row.entry.entry_key);
+    fn keep<'r>(
+        best: &mut Vec<(GlossMatchScore, &'r MatchRow)>,
+        by_key: &mut HashMap<&'r str, usize>,
+        context_lemmas: &HashSet<String>,
+        entry: &'r MatchRow,
+        mut score: GlossMatchScore,
+    ) {
+        let lemma = lemma_from_key(&entry.entry_key);
         score.lemma_length = js_length(&lemma);
         score.in_context = context_lemmas.contains(&lemma);
-
-        match by_key.get(row.entry.entry_key.as_str()) {
+        match by_key.get(entry.entry_key.as_str()) {
             Some(&at) => {
                 if compare_gloss_scores(&score, &best[at].0) == Ordering::Less {
-                    best[at] = (score, row);
+                    best[at] = (score, entry);
                 }
             }
             None => {
-                by_key.insert(&row.entry.entry_key, best.len());
-                best.push((score, row));
+                by_key.insert(&entry.entry_key, best.len());
+                best.push((score, entry));
+            }
+        }
+    }
+    for row in &rows {
+        if let Some(score) = score_english_definition(&compiled, row.def_rank, &row.definition) {
+            keep(&mut best, &mut by_key, &context_lemmas, &row.entry, score);
+        }
+    }
+
+    let curated = best.iter().filter(|(score, _)| score.tier <= options.max_tier).count();
+    let lexicon_rows: Vec<LexiconCandidateRow> =
+        if options.lexicon && options.max_tier >= GLOSS_TIER_LEXICON && curated < options.limit {
+            fetch_lexicon_candidates(&variants)
+        } else {
+            Vec::new()
+        };
+    for row in &lexicon_rows {
+        let allowed = parts_of_speech.is_none_or(|filters| {
+            in_filter_groups(&row.entry, filters)
+        });
+        if !allowed {
+            continue;
+        }
+        let glossed = row.entry.gloss.as_deref().is_some_and(|gloss| !js::trim(gloss).is_empty());
+        if let Some(score) = score_lexicon_sense(&compiled, &row.head, row.depth, glossed) {
+            keep(&mut best, &mut by_key, &context_lemmas, &row.entry, score);
+        }
+    }
+    // Names whose sense opens with the English name: looked up, so on every search the lexicon may run.
+    if options.lexicon && options.max_tier >= GLOSS_TIER_LEADING {
+        for name in &compiled.folded {
+            for sense in NAME_INDEX.get(name).map_or(&[][..], Vec::as_slice) {
+                if !parts_of_speech.is_none_or(|filters| in_filter_groups(&sense.entry, filters)) {
+                    continue;
+                }
+                if let Some(score) = score_name_sense(name, sense.kind, &sense.entry.entry_key, sense.depth) {
+                    keep(&mut best, &mut by_key, &context_lemmas, &sense.entry, score);
+                }
             }
         }
     }
 
     best.retain(|(score, _)| score.tier <= options.max_tier);
     best.sort_by(|left, right| {
-        compare_gloss_scores(&left.0, &right.0).then_with(|| compare_keys(&left.1.entry.entry_key, &right.1.entry.entry_key))
+        compare_gloss_scores(&left.0, &right.0).then_with(|| compare_keys(&left.1.entry_key, &right.1.entry_key))
     });
     best.truncate(options.limit);
     let best_tier = best.iter().map(|(score, _)| score.tier).min();
-    let matches = apply_primary_glosses(best.iter().map(|(_, row)| row.entry.to_match(options.letterform)).collect());
+    let matches = apply_primary_glosses(best.iter().map(|(_, entry)| entry.to_match(options.letterform)).collect());
 
     EnglishGlossSearchResult { phrase, stopword: false, best_tier, matches }
 }
@@ -525,5 +790,75 @@ mod tests {
         assert_eq!(score_english_definition(&variants, 2, "a little girl").unwrap().tier, GLOSS_TIER_BOUNDARY_LOWER);
         assert_eq!(score_english_definition(&variants, 2, "girlhood").unwrap().tier, GLOSS_TIER_SUBSTRING);
         assert!(score_english_definition(&variants, 1, "boy").is_none());
+    }
+
+    // Checks that wield finds tracto from its Lewis & Short sense, after every curated match, as in the TypeScript API.
+    // tracto's curated glosses ("handle", "manage") never say wield, though the translator uses it for wield.
+    #[test]
+    fn lexicon_fills_after_curated() {
+        let keys: Vec<String> =
+            search_english_glosses("wield", &EnglishGlossSearch::default()).matches.into_iter().map(|m| m.key).collect();
+        assert_eq!(keys[..4], ["gesto", "quatio", "habeo", "inhabilis"]);
+        assert!(keys.contains(&"tracto".to_string()));
+        let off = EnglishGlossSearch { lexicon: false, ..Default::default() };
+        assert_eq!(search_english_glosses("wield", &off).matches.len(), 4);
+    }
+
+    // Checks the Lewis & Short tier's scoring: whole words, case kept after the first letter, a sense that opens with the word first.
+    #[test]
+    fn scores_lexicon_senses() {
+        let sword = QueryVariants::new(&english_query_variants("sword"));
+        let opens = score_lexicon_sense(&sword, "A sword, brand.", 0, true).unwrap();
+        let mentions = score_lexicon_sense(&sword, "In late Lat., a sword", 0, true).unwrap();
+        assert_eq!(opens.tier, GLOSS_TIER_LEXICON);
+        assert!(opens.definition_rank < mentions.definition_rank);
+        let cat = QueryVariants::new(&english_query_variants("cat"));
+        assert!(score_lexicon_sense(&cat, "A kind of plant, Cat. 4, 5", 0, true).is_none());
+        let cave = QueryVariants::new(&english_query_variants("cave"));
+        assert!(score_lexicon_sense(&cave, "CAVE CANEM, beware of the dog", 2, true).is_none());
+    }
+
+    // Checks which English names a sense opens with: the first phrase past an article, or the name after a kind word with "in …" or "(…)" cut off.
+    // Otherwise Jupiter would list his children, nymph every nymph, and poet every sense that opens "Poet.".
+    #[test]
+    fn reads_sense_names() {
+        let names = |head: &str| sense_names(head);
+        assert_eq!(names("Proserpine, daughter of Ceres and Jupiter"), [("proserpine".to_string(), false)]);
+        assert_eq!(names("The Rhine, the river which divided Gaul from Germany"), [("rhine".to_string(), false)]);
+        assert_eq!(names("The city of Rome, founded in the second year"), [("rome".to_string(), true)]);
+        assert_eq!(names("The river Tiber, now Tevere"), [("tiber".to_string(), true)]);
+        assert_eq!(names("The city of Syracuse in Sicily"), [("syracuse".to_string(), true)]);
+        assert_eq!(names("Mount Etna"), [("mount etna".to_string(), false), ("etna".to_string(), true)]);
+        assert!(names("A nymph, daughter of Jupiter and Neoera").is_empty());
+        assert!(names("Poet., opp. to Trojan").is_empty());
+        assert_eq!(names("A town of Thessaly"), [("thessaly".to_string(), true)]);
+    }
+
+    // Checks the scoring: spelled like the headword leads (Proserpina), otherwise it fills the list last (Persephone); after a kind word it must be spelled like the headword.
+    #[test]
+    fn scores_name_senses() {
+        assert_eq!(score_name_sense("proserpine", false, "Proserpina", 0).unwrap().tier, GLOSS_TIER_LEADING);
+        assert_eq!(score_name_sense("proserpine", false, "Persephone", 0).unwrap().tier, GLOSS_TIER_LEXICON);
+        assert_eq!(score_name_sense("rome", true, "Roma", 0).unwrap().tier, GLOSS_TIER_LEADING);
+        assert!(score_name_sense("thessaly", true, "Thetidium", 0).is_none());
+        let named = score_name_sense("tiber", false, "Tiberis", 0).unwrap();
+        let kind = score_name_sense("tiber", true, "Tiberis", 0).unwrap();
+        assert!(named.definition_rank < kind.definition_rank);
+    }
+
+    // Checks names found by their English form: Proserpine in spelling order, Rome first though the curated glosses fill the list, and put to death with no names.
+    #[test]
+    fn finds_names_by_english_form() {
+        let keys = |query: &str| -> Vec<String> {
+            search_english_glosses(query, &EnglishGlossSearch::default()).matches.into_iter().map(|m| m.key).collect()
+        };
+        assert_eq!(keys("Proserpine"), ["Proserpina", "Persephone", "Libera"]);
+        let rome = keys("rome");
+        assert_eq!(rome[0], "Roma");
+        assert_eq!(rome.len(), 25);
+        assert_eq!(keys("Tiber")[0], "Tiberis");
+        let death = keys("put to death");
+        assert!(death.contains(&"neco".to_string()));
+        assert!(death.iter().all(|key| !key.starts_with(|c: char| c.is_ascii_uppercase())), "{death:?}");
     }
 }

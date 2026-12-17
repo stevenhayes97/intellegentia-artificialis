@@ -5,14 +5,19 @@ import {
   GLOSS_TIER_BOUNDARY_LOWER,
   GLOSS_TIER_EXACT,
   GLOSS_TIER_LEADING,
+  GLOSS_TIER_LEXICON,
   GLOSS_TIER_SUBSTRING,
   ENGLISH_FUNCTION_WORDS,
   englishFunctionWordKeys,
   englishQueryVariants,
   isEnglishStopword,
   scoreEnglishDefinition,
+  scoreLexiconSense,
+  scoreNameSense,
+  senseNames,
   searchEnglishGlosses,
 } from "./dictionary/english-gloss.ts";
+import { searchForms } from "./dictionary/search.ts";
 
 describe("englishQueryVariants", () => {
   // Checks that common English endings are removed from a query (walks to walk, picks to pick, gardens to garden).
@@ -201,6 +206,60 @@ describe("searchEnglishGlosses", () => {
     assert.ok(keys.indexOf("edo1") < keys.indexOf("ambedo"));
     assert.equal(searchEnglishGlosses("eat").bestTier, GLOSS_TIER_EXACT);
   });
+
+  // Checks that rooster and cock both find gallus first, from its curated gloss "rooster, cock".
+  // Learners today say rooster; before db-fix 0053 the gloss said only cock and rooster found nothing curated.
+  it("finds gallus for rooster and cock", () => {
+    for (const query of ["rooster", "cock"]) {
+      assert.equal(searchEnglishGlosses(query).matches[0]?.key, "gallus1", query);
+    }
+  });
+
+  // Checks that everyday English finds the vocabulary-ladder word it belongs to (house finds domus, work finds laboro).
+  // Before db-fix 0054 their curated glosses left these words out, and most of them found nothing curated or something obscure.
+  it("finds ladder words by the common English that db-fix 0054 added", () => {
+    const first: Record<string, string> = {
+      donkey: "asinus",
+      house: "domus",
+      family: "familia",
+      monkey: "simia",
+      port: "portus",
+      lady: "domina",
+      chicken: "gallina1",
+      cart: "plaustrum",
+      capture: "capio1",
+      defeat: "vinco",
+      cry: "fleo",
+    };
+    for (const [query, key] of Object.entries(first)) {
+      assert.equal(searchEnglishGlosses(query).matches[0]?.key, key, query);
+    }
+    // Where an older single-word gloss rightly comes first (stay: mansio, commoror), the ladder word is still near the top.
+    const nearTop: Record<string, string> = {
+      student: "discipulus",
+      wood: "silva",
+      stomach: "venter",
+      illness: "morbus",
+      grave: "sepulcrum",
+      marriage: "nuptiae",
+      work: "laboro",
+      put: "pono",
+      stay: "maneo",
+      bring: "fero",
+      keep: "servo",
+      want: "cupio",
+      live: "habito",
+      reply: "respondeo",
+      tell: "dico2",
+      listen: "audio",
+      leave: "discedo",
+      command: "jubeo",
+    };
+    for (const [query, key] of Object.entries(nearTop)) {
+      const keys = searchEnglishGlosses(query).matches.slice(0, 4).map((match) => match.key);
+      assert.ok(keys.includes(key), `${query}: ${keys.join(", ")}`);
+    }
+  });
 });
 describe("preposition filter on function words labelled adv.prep.", () => {
   // Checks that above and over find supra and super when the search is filtered to prepositions.
@@ -211,5 +270,121 @@ describe("preposition filter on function words labelled adv.prep.", () => {
       assert.ok(keys.includes("supra"), `${query}: supra`);
       assert.ok(keys.includes("super2"), `${query}: super2`);
     }
+  });
+});
+
+describe("Lewis & Short senses as a last resort", () => {
+  const keys = (query: string, mode: "dictionary" | "english" = "english") =>
+    searchForms(query, { mode }).matches.map((match) => match.key);
+
+  // Checks that wield finds tracto (and torqueo, utor) from their Lewis & Short senses, after every curated match.
+  // The translator renders "wields a sword" as gladium tractat, and tracto's curated glosses ("handle", "manage") never say wield.
+  it("finds tracto for wield after the curated matches", () => {
+    for (const mode of ["english", "dictionary"] as const) {
+      const found = keys("wield", mode);
+      assert.deepEqual(found.slice(0, 4), ["gesto", "quatio", "habeo", "inhabilis"], mode);
+      for (const key of ["tracto", "torqueo", "utor"]) assert.ok(found.includes(key), `${mode}: ${key}`);
+    }
+  });
+
+  // Checks that harbor (American spelling) finds portus, which the curated glosses list only as harbour.
+  // Before the Lewis & Short tier this search came back empty.
+  it("finds portus for harbor", () => {
+    assert.ok(keys("harbor").includes("portus"));
+  });
+
+  // Checks that the tier only fills the list: a search with 25 curated matches (love) is unchanged by it.
+  // Curated glosses are reviewed for learners, so Lewis & Short must never push one of them out.
+  it("does not run when the curated glosses fill the list", () => {
+    const withLexicon = searchEnglishGlosses("love").matches.map((match) => match.key);
+    const without = searchEnglishGlosses("love", { lexicon: false }).matches.map((match) => match.key);
+    assert.deepEqual(withLexicon, without);
+  });
+
+  // Checks that a query that is a Latin word (amo, cave) does not search the senses, which quote Latin.
+  // Otherwise amo would find amasco through the etymology "[amo], to begin to love".
+  it("skips a query that is a Latin form", () => {
+    assert.ok(!keys("amo").includes("amasco"));
+    assert.ok(!keys("amo", "dictionary").includes("amasco"));
+  });
+
+  // Checks that a phrase found only inside names' senses lists no names: put to death lists the verbs, not everyone Lewis & Short says was executed.
+  it("leaves out names whose sense only mentions the phrase", () => {
+    const found = keys("put to death");
+    assert.ok(found.includes("neco"));
+    assert.ok(found.every((key) => !/^[A-Z]/.test(key)), found.join(", "));
+  });
+
+  // Checks that an English name finds the Latin names whose sense opens with it, the nearest spelling first, in either case.
+  // Lewis & Short glosses Proserpina, Persephone and Libera as "Proserpine", and the search used to come back empty.
+  it("finds a name by its English form", () => {
+    for (const mode of ["english", "dictionary"] as const) {
+      for (const query of ["Proserpine", "proserpine"]) {
+        assert.deepEqual(keys(query, mode), ["Proserpina", "Persephone", "Libera"], `${mode}: ${query}`);
+      }
+    }
+    assert.ok(keys("Rhine").includes("Rhenus"));
+  });
+
+  // Checks that a name spelled like its Latin headword leads, even when the curated glosses fill the list: Rome finds Roma first, then urbs, arx and the rest.
+  // So many curated glosses mention Rome that the Lewis & Short tier never ran, and the city itself was missing.
+  it("puts the entry a name is spelled like first", () => {
+    for (const mode of ["english", "dictionary"] as const) {
+      for (const query of ["Rome", "rome"]) {
+        const found = keys(query, mode);
+        assert.equal(found[0], "Roma", `${mode}: ${query}`);
+        assert.equal(found.length, 25, `${mode}: ${query}`);
+        for (const key of ["urbs", "arx"]) assert.ok(found.includes(key), `${mode}: ${query} ${key}`);
+      }
+    }
+    assert.equal(keys("Tiber")[0], "Tiberis");
+    assert.equal(keys("Syracuse")[0], "Syracusae");
+    assert.deepEqual(keys("Mercury").slice(0, 6), ["Mercurius", "lyra", "alipes", "talaris", "caduceum", "plantaris"]);
+    assert.ok(keys("Mercury").includes("Arcas"));
+  });
+
+  // Checks which English names a sense opens with: the first phrase past an article, or the name after a kind word with "in …" or "(…)" cut off.
+  // Otherwise Jupiter would list his children, nymph every nymph, and poet every sense that opens "Poet.".
+  it("reads the names a sense opens with", () => {
+    assert.deepEqual(senseNames("Proserpine, daughter of Ceres and Jupiter"), [{ name: "proserpine", kind: false }]);
+    assert.deepEqual(senseNames("The Rhine, the river which divided Gaul from Germany"), [{ name: "rhine", kind: false }]);
+    assert.deepEqual(senseNames("The city of Rome, founded in the second year"), [{ name: "rome", kind: true }]);
+    assert.deepEqual(senseNames("The river Tiber, now Tevere"), [{ name: "tiber", kind: true }]);
+    assert.deepEqual(senseNames("The city of Syracuse in Sicily"), [{ name: "syracuse", kind: true }]);
+    assert.deepEqual(senseNames("Mount Etna"), [
+      { name: "mount etna", kind: false },
+      { name: "etna", kind: true },
+    ]);
+    assert.deepEqual(senseNames("A nymph, daughter of Jupiter and Neoera"), []);
+    assert.deepEqual(senseNames("Son of Priam and Hecuba"), [{ name: "son of priam and hecuba", kind: false }]);
+    assert.deepEqual(senseNames("Poet., opp. to Trojan"), []);
+    assert.deepEqual(senseNames("A town of Thessaly"), [{ name: "thessaly", kind: true }]);
+  });
+
+  // Checks the scoring: spelled like the headword leads (Proserpina), otherwise it fills the list last (Persephone, Libera); after a kind word it must be spelled like the headword.
+  // "town of Thessaly" (Thetidium) is a town inside Thessaly, not Thessaly.
+  it("scores a name by how its headword is spelled", () => {
+    const leads = scoreNameSense("proserpine", false, "Proserpina", 0);
+    const fills = scoreNameSense("proserpine", false, "Persephone", 0);
+    assert.equal(leads?.tier, GLOSS_TIER_LEADING);
+    assert.equal(fills?.tier, GLOSS_TIER_LEXICON);
+    assert.equal(scoreNameSense("rome", true, "Roma", 0)?.tier, GLOSS_TIER_LEADING);
+    assert.equal(scoreNameSense("thessaly", true, "Thetidium", 0), null);
+    const named = scoreNameSense("tiber", false, "Tiberis", 0);
+    const kind = scoreNameSense("tiber", true, "Tiberis", 0);
+    assert.ok(named && kind && named.definitionRank < kind.definitionRank);
+  });
+
+  // Checks the tier's scoring: whole words only, case kept after the first letter, and a sense that opens with the word first.
+  // "Cat." is Lewis & Short's abbreviation for Catullus, and CAVE CANEM is Latin, not the English cave.
+  it("scores whole words with case kept after the first letter", () => {
+    const opens = scoreLexiconSense(["sword"], "A sword, brand.", 0, true);
+    const mentions = scoreLexiconSense(["sword"], "In late Lat., a sword", 0, true);
+    assert.equal(opens?.tier, GLOSS_TIER_LEXICON);
+    assert.ok(opens && mentions && opens.definitionRank < mentions.definitionRank);
+    assert.ok(scoreLexiconSense(["wield"], "To touch, take in hand, handle, manage, wield; to exercise", 0, true));
+    assert.equal(scoreLexiconSense(["cat"], "A kind of plant, Cat. 4, 5", 0, true), null);
+    assert.equal(scoreLexiconSense(["cave"], "CAVE CANEM, beware of the dog", 2, true), null);
+    assert.equal(scoreLexiconSense(["wield"], "Unwieldy", 0, true), null);
   });
 });

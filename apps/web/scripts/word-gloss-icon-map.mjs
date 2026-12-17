@@ -3,14 +3,19 @@
  * Validate `src/word-gloss-icon-map.json` against Lewis & Short and future-assets.
  * Suggest new `byLemma` rows from rank-1 curated glosses when an SVG basename is English.
  *
- * Usage:
- *   node apps/web/scripts/word-gloss-icon-map.mjs           # validate
- *   node apps/web/scripts/word-gloss-icon-map.mjs --suggest # print suggestions
+ * Usage (from the repo root):
+ *   npm run icons:map           # validate
+ *   npm run icons:map:suggest   # print suggestions
+ *
+ * It imports src/latin-key.ts, so run it directly with
+ * `node --experimental-strip-types apps/web/scripts/word-gloss-icon-map.mjs`.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
-import { execFileSync } from "node:child_process";
+// The app's own key folding, so this check matches keys exactly as word pages do.
+import { foldLatin, iconLemmaFromKey, lemmaFromKey } from "../src/latin-key.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const webRoot = join(here, "..");
@@ -21,24 +26,23 @@ const assetsDir = join(webRoot, "future-assets");
 
 const suggest = process.argv.includes("--suggest");
 
-function foldLatin(value) {
-  return value
-    .normalize("NFKD")
-    .replace(/[\uFEFF\u00AD\u200B-\u200D\u2060\u2061-\u2064]/gu, "")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/æ/g, "ae")
-    .replace(/œ/g, "oe")
-    .replace(/j/g, "i");
+const db = new DatabaseSync(dbPath, { readOnly: true });
+const entries = db.prepare("SELECT entry_key, entry_type FROM entries").all();
+
+/**
+ * Every form under which `svgSlugForWordKey` (src/word-gloss-icon-resolve.ts) can find
+ * an entry in `byEntryKey`: the folded key (`Brutus2` → `brutus2`) or the icon lemma.
+ */
+const lookupKeys = new Set();
+for (const { entry_key: key } of entries) {
+  lookupKeys.add(foldLatin(key));
+  lookupKeys.add(iconLemmaFromKey(key));
 }
 
-function lemmaFromKey(key) {
-  return foldLatin(key).replace(/[0-9]+$/, "").replace(/-/g, "");
-}
-
-function sql(query) {
-  return execFileSync("sqlite3", [dbPath, query], { encoding: "utf8" }).trim();
-}
+/** Main headwords, lowercased without hyphens, for the "has a dictionary entry" note. */
+const mainKeys = entries
+  .filter((row) => row.entry_type === "main")
+  .map((row) => row.entry_key.toLowerCase().replace(/-/g, ""));
 
 function listSvgSlugs(dir, prefix = "") {
   /** @type {string[]} */
@@ -64,10 +68,7 @@ for (const [key, slug] of Object.entries(map.byEntryKey ?? {})) {
   if (!svgSlugs.includes(slug)) {
     errors.push(`byEntryKey.${key} → missing SVG ${slug}.svg`);
   }
-  const rows = sql(
-    `SELECT COUNT(*) FROM entries WHERE entry_key = '${key.replace(/'/g, "''")}';`,
-  );
-  if (rows === "0") errors.push(`byEntryKey.${key} is not a dictionary entry_key`);
+  if (!lookupKeys.has(key)) errors.push(`byEntryKey.${key} matches no dictionary entry_key`);
 }
 
 for (const [lemma, slug] of Object.entries(map.byLemma ?? {})) {
@@ -85,15 +86,19 @@ for (const [slug, keywords] of Object.entries(map.slugKeywords ?? {})) {
   }
 }
 
+for (const token of map.noPrefixGlossTokens ?? []) {
+  if (typeof token !== "string" || !/^[a-z0-9-]+$/.test(token)) {
+    errors.push(`noPrefixGlossTokens entry ${JSON.stringify(token)} must be one lowercase gloss word`);
+  }
+}
+
 const mappedSlugs = new Set([
   ...Object.values(map.byLemma ?? {}),
   ...Object.values(map.byEntryKey ?? {}),
   ...Object.keys(map.slugKeywords ?? {}),
   ...svgSlugs.filter((s) => {
     const lemma = foldLatin(s).replace(/-/g, "");
-    return sql(
-      `SELECT COUNT(*) FROM entries WHERE lower(replace(entry_key, '-', '')) GLOB '${lemma.replace(/'/g, "''")}*' AND entry_type='main' LIMIT 1;`,
-    ) !== "0";
+    return mainKeys.some((key) => key.startsWith(lemma));
   }),
 ]);
 
@@ -112,24 +117,21 @@ function glossKeywordHit(def, keyword) {
   for (const token of tokens) {
     if (token === kw) return kw.length + 2;
     if (token.startsWith(kw) && kw.length >= 4) return kw.length;
-    if (kw.startsWith(token) && token.length >= 4) return token.length;
   }
   return 0;
 }
 
 if (suggest) {
-  const glossRows = sql(
-    `SELECT e.entry_key, c.definition FROM curated_definitions c
-     JOIN entries e ON e.entry_key = c.entry_key
-     WHERE c.rank = 1 AND e.entry_type = 'main';`,
-  );
+  const glossRows = db
+    .prepare(
+      `SELECT e.entry_key, c.definition FROM curated_definitions c
+       JOIN entries e ON e.entry_key = c.entry_key
+       WHERE c.rank = 1 AND e.entry_type = 'main'`,
+    )
+    .all();
   const byLemma = new Map();
-  for (const line of glossRows.split("\n")) {
-    if (!line) continue;
-    const pipe = line.indexOf("|");
-    if (pipe < 0) continue;
-    const entryKey = line.slice(0, pipe);
-    const def = line.slice(pipe + 1).toLowerCase();
+  for (const { entry_key: entryKey, definition } of glossRows) {
+    const def = definition.toLowerCase();
     const lemma = lemmaFromKey(entryKey);
     if (!byLemma.has(lemma)) byLemma.set(lemma, { entryKey, def });
   }

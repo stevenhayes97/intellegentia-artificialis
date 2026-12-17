@@ -1,3 +1,4 @@
+import { readEntryReference, type EntryReference } from "./entry-reference.ts";
 import type { DailyNoun, Declension } from "./word-of-the-day";
 import { CLIENT_REPORT_PATH } from "./client-report-path.ts";
 import {
@@ -14,7 +15,15 @@ import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 import { partsOfSpeechParam } from "./search-language.ts";
 
 export type Direction = "en-la" | "la-en";
-export type Difficulty = "beginner" | "elementary" | "intermediate" | "advanced";
+export type Difficulty = "beginner" | "elementary" | "intermediate" | "advanced" | "expert";
+
+export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
+  beginner: "Beginner",
+  elementary: "Elementary",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+  expert: "Expert",
+};
 export type Grading = "literal" | "loose";
 export type Verdict = "correct" | "mostly_correct" | "partial" | "incorrect" | "needs_attempt";
 
@@ -122,7 +131,7 @@ export function resumeTutorJobPolling(): void {
   resumeTutorJobPoll?.();
 }
 
-const DIFFICULTIES = new Set<Difficulty>(["beginner", "elementary", "intermediate", "advanced"]);
+const DIFFICULTIES = new Set<Difficulty>(["beginner", "elementary", "intermediate", "advanced", "expert"]);
 const GRADINGS = new Set<Grading>(["literal", "loose"]);
 const DECLENSION_NAMES = new Set<Declension>(["I", "II", "III", "IV", "V"]);
 
@@ -139,11 +148,17 @@ const VERDICTS = new Set<Verdict>([
 ]);
 
 export class ApiError extends Error {
-  constructor(message: string) {
+  /** HTTP status of the failed response, when there was one. */
+  readonly status: number | null;
+
+  constructor(message: string, status: number | null = null) {
     super(message);
     this.name = "ApiError";
+    this.status = status;
   }
 }
+
+export const WORD_NOT_FOUND_MESSAGE = "No dictionary entry matches that word.";
 
 export function apiBase(): string {
   const raw = window.API_URL?.trim();
@@ -423,7 +438,7 @@ async function requestJson(
   }
 
   if (!response.ok || (isRecord(data) && data.ok === false)) {
-    throw new ApiError(userFacingHttpError(data, response.status, invalidMessage));
+    throw new ApiError(userFacingHttpError(data, response.status, invalidMessage), response.status);
   }
 
   return data;
@@ -527,7 +542,7 @@ export function generateBody(request: SentenceRequest): Record<string, unknown> 
     throw new ApiError("direction must be en-la or la-en.");
   }
   if (!DIFFICULTIES.has(request.difficulty)) {
-    throw new ApiError("difficulty must be beginner, elementary, intermediate, or advanced.");
+    throw new ApiError("difficulty must be beginner, elementary, intermediate, advanced, or expert.");
   }
 
   const body: Record<string, unknown> = {
@@ -840,6 +855,8 @@ export type WordMatch = {
   declension: number | null;
   conjugation: number | null;
   properNameKind: ProperNameKind | null;
+  /** Set for false readings and cross-reference entries; absent or null for ordinary words. */
+  reference?: EntryReference | null;
 };
 
 export type WordSuggestions = {
@@ -957,6 +974,8 @@ export type WordPage = {
   customDefinition: CustomDefinition[];
   customSentence: { latin: string; english: string } | null;
   lewisShort: SenseNode[];
+  /** Set for false readings and cross-reference entries; null for ordinary words. */
+  reference: EntryReference | null;
 };
 
 /** A Latin phrase or quotation showing a definition in use; `english` is null for a bare list of forms. */
@@ -1015,6 +1034,15 @@ export type CuratedLookupWord = {
   key: string;
   headword: string;
   definitions: Array<{ rank: number; text: string }>;
+  /** Principal parts as on the word page ("rex, rēgis"); the noun genitive's stem is in principalHighlight. */
+  principal: string | null;
+  principalHighlight: NounPrincipalHighlight | null;
+  partOfSpeech: string | null;
+  class: WordClass;
+  gender: string | null;
+  declension: number | null;
+  conjugation: number | null;
+  properNameKind: ProperNameKind | null;
 };
 
 export type CuratedLookup = {
@@ -1047,6 +1075,17 @@ function readCuratedLookupWord(value: unknown): CuratedLookupWord | null {
     key: value.key,
     headword: value.headword,
     definitions,
+    principal: typeof value.principal === "string" && value.principal.trim() ? value.principal : null,
+    principalHighlight: readPrincipalHighlight(value.principalHighlight),
+    partOfSpeech: typeof value.partOfSpeech === "string" ? value.partOfSpeech : null,
+    class:
+      typeof value.class === "string" && WORD_CLASSES.has(value.class as WordClass)
+        ? (value.class as WordClass)
+        : "other",
+    gender: typeof value.gender === "string" ? value.gender : null,
+    declension: typeof value.declension === "number" ? value.declension : null,
+    conjugation: typeof value.conjugation === "number" ? value.conjugation : null,
+    properNameKind: readProperNameKind(value.properNameKind),
   };
 }
 
@@ -1103,7 +1142,14 @@ export async function fetchFlashcards(settings: FlashcardSettings): Promise<Flas
 }
 
 export async function fetchWord(key: string): Promise<WordPage> {
-  const data = await getJson(withLatinLetterform(`/api/words/${encodeURIComponent(key)}`));
+  let data: unknown;
+  try {
+    data = await getJson(withLatinLetterform(`/api/words/${encodeURIComponent(key)}`));
+  } catch (err) {
+    // A 404 means the key names no entry (a hand-typed or stale link), not an outage.
+    if (err instanceof ApiError && err.status === 404) throw new ApiError(WORD_NOT_FOUND_MESSAGE, 404);
+    throw err;
+  }
   const page = readWordPage(data);
   if (!page) throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
   return page;
@@ -1156,6 +1202,7 @@ function readMatch(value: unknown): WordMatch[] {
     declension: typeof value.declension === "number" ? value.declension : null,
     conjugation: typeof value.conjugation === "number" ? value.conjugation : null,
     properNameKind: readProperNameKind(value.properNameKind),
+    reference: readEntryReference(value.reference),
   }];
 }
 
@@ -1192,6 +1239,7 @@ function readWordPage(value: unknown): WordPage | null {
     customDefinition: readDefinitions(value.customDefinition),
     customSentence: readSentencePair(value.customSentence),
     lewisShort: readSenses(value.lewisShort),
+    reference: readEntryReference(value.reference),
   };
 }
 

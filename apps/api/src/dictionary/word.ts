@@ -33,6 +33,7 @@ import {
 } from "./verb-government.ts";
 import { formatNounPrincipal, type NounPrincipalHighlight } from "./noun-principal.ts";
 import { loadPluralSenses, type PluralSenses } from "./plural-senses.ts";
+import { entryReference, type EntryReference } from "./entry-reference.ts";
 
 export type SenseNode = {
   path: string;
@@ -78,6 +79,8 @@ export type WordDetail = {
   customDefinition: CustomDefinition[];
   customSentence: { latin: string; english: string } | null;
   lewisShort: SenseNode[];
+  /** Set when the entry is a false reading or only points to another entry; null for ordinary words. */
+  reference: EntryReference | null;
 };
 
 /** A Latin phrase or quotation showing a definition in use; `english` is null for a bare list of forms. */
@@ -239,28 +242,16 @@ export function* allEntryTables(): Generator<{ key: string; tables: ParadigmTabl
   }
 }
 
-export function loadWord(
-  rawKey: string,
-  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
-): WordDetail | null {
-  const entry = findEntry(rawKey.trim());
-  if (!entry) return null;
+type EntryParadigm = ReturnType<typeof entryParadigm>;
 
-  const { className, irregular, pronoun, orthography, genitive, header, curated, table } = entryParadigm(entry);
-  const nameKind = properNameKind(entry.entry_key, className);
-  const definitions = definitionsByKey.all(entry.entry_key) as Array<{ rank: number; definition: string }>;
-  const examples = definitionExamplesByKey.all(entry.entry_key) as Array<{
-    rank: number;
-    latin: string;
-    english: string | null;
-  }>;
-  const sentence = sentenceByKey.get(entry.entry_key) as { latin: string; english: string } | undefined;
-  const gloss = definitions.find((item) => item.rank === 1)?.definition ?? null;
-  const senseRows = sensesByKey.all(entry.entry_key) as SenseRow[];
-  const government =
-    curatedVerbGovernment(entry.entry_key, letterform) ??
-    (className === "verb" ? lewisShortVerbGovernment(senseRows.map((row) => row.sense_text)) : null);
-
+/** The word page's summary (headword, principal parts, part of speech, gender, declension or conjugation). */
+function wordSummary(
+  entry: EntryRow,
+  paradigm: EntryParadigm,
+  gloss: string | null,
+  letterform: LatinLetterform,
+): WordDetail["word"] {
+  const { className, irregular, pronoun, orthography, genitive, header, curated } = paradigm;
   const nounPrincipal =
     className === "noun" && orthography && genitive
       ? formatNounPrincipal(orthography, genitive, asInt(entry.declension), blankToNull(entry.gender), letterform)
@@ -279,7 +270,60 @@ export function loadWord(
               : null;
   const principal =
     nounPrincipal?.principal ?? (principalRaw ? formatLatin(principalRaw, letterform) : null);
-  const principalHighlight = nounPrincipal?.highlight ?? null;
+
+  return {
+    key: entry.entry_key,
+    headword: displayHeadword(entry.entry_key, orthography, letterform),
+    principal,
+    principalHighlight: nounPrincipal?.highlight ?? null,
+    partOfSpeech: irregular
+      ? "verb"
+      : (pronoun?.partOfSpeech ?? (className === "verb" ? "verb" : partOfSpeechLabel(entry))),
+    class: className,
+    gender: blankToNull(entry.gender),
+    declension: asInt(entry.declension),
+    conjugation: header?.conjugation ?? null,
+    gloss,
+    properNameKind: properNameKind(entry.entry_key, className),
+  };
+}
+
+/**
+ * The word page's summary alone, without tables, senses or pronunciation (the Sentences word
+ * lookup shows it under the headword). Null when the key is not an entry.
+ */
+export function loadWordSummary(
+  rawKey: string,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): WordDetail["word"] | null {
+  const entry = findEntry(rawKey.trim());
+  if (!entry) return null;
+  const gloss = (definitionsByKey.all(entry.entry_key) as Array<{ rank: number; definition: string }>)
+    .find((item) => item.rank === 1)?.definition ?? null;
+  return wordSummary(entry, entryParadigm(entry), gloss, letterform);
+}
+
+export function loadWord(
+  rawKey: string,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): WordDetail | null {
+  const entry = findEntry(rawKey.trim());
+  if (!entry) return null;
+
+  const paradigm = entryParadigm(entry);
+  const { className, orthography, genitive, curated, table } = paradigm;
+  const definitions = definitionsByKey.all(entry.entry_key) as Array<{ rank: number; definition: string }>;
+  const examples = definitionExamplesByKey.all(entry.entry_key) as Array<{
+    rank: number;
+    latin: string;
+    english: string | null;
+  }>;
+  const sentence = sentenceByKey.get(entry.entry_key) as { latin: string; english: string } | undefined;
+  const gloss = definitions.find((item) => item.rank === 1)?.definition ?? null;
+  const senseRows = sensesByKey.all(entry.entry_key) as SenseRow[];
+  const government =
+    curatedVerbGovernment(entry.entry_key, letterform) ??
+    (className === "verb" ? lewisShortVerbGovernment(senseRows.map((row) => row.sense_text)) : null);
 
   const formatted = curated
     ? formatParadigmTable(curated, letterform)
@@ -301,21 +345,7 @@ export function loadWord(
 
   return {
     ok: true,
-    word: {
-      key: entry.entry_key,
-      headword: displayHeadword(entry.entry_key, orthography, letterform),
-      principal,
-      principalHighlight,
-      partOfSpeech: irregular
-        ? "verb"
-        : (pronoun?.partOfSpeech ?? (className === "verb" ? "verb" : partOfSpeechLabel(entry))),
-      class: className,
-      gender: blankToNull(entry.gender),
-      declension: asInt(entry.declension),
-      conjugation: header?.conjugation ?? null,
-      gloss,
-      properNameKind: nameKind,
-    },
+    word: wordSummary(entry, paradigm, gloss, letterform),
     pronunciation: loadPronunciation(entry.entry_key, letterform),
     table: shipped,
     degrees: adjectiveDegrees(entry, className, orthography, letterform),
@@ -332,6 +362,7 @@ export function loadWord(
       ? { latin: formatLatin(sentence.latin, letterform), english: sentence.english }
       : null,
     lewisShort: senseTree(senseRows),
+    reference: entryReference(entry.entry_key, letterform),
   };
 }
 

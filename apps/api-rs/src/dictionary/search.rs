@@ -198,6 +198,7 @@ pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> Suggestion
     };
 
     if options.mode == SearchMode::English {
+        english_options.lexicon = form.is_empty() || find_inflected_form_matches(&form, letterform, None).is_empty();
         let result = search_english_glosses(raw_query, &english_options);
         if result.stopword {
             return SuggestionList::new(english_phrase(raw_query).to_lowercase(), Vec::new());
@@ -211,6 +212,7 @@ pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> Suggestion
     }
 
     let form_matches = find_inflected_form_matches(&form, letterform, options.parts_of_speech);
+    english_options.lexicon = form_matches.is_empty();
     // A query that is itself a Latin headword (malum) keeps only English hits in an entry's
     // rank-1 gloss. Lower-ranked definitions quote Latin ("malum immedicabile cancer" under
     // cancer) and hold incidental words, so a match there is noise beside the Latin entries.

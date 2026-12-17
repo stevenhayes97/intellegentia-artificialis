@@ -56,6 +56,69 @@ export function pickRelativeClause(input: GenerateInput, random: () => number = 
 }
 
 /**
+ * Who the sentences are about. Without a choice from the API, almost every passage came out in
+ * the third person: the passage rules and their examples name a cast ("Marcus in villa habitat"),
+ * and only four beginner leads were "I", "we", or "you", so elementary and higher levels never
+ * practised the first or second person. Like the relative clause, the API decides per request.
+ * The full rule is in the cached system prompt (`.cursor/skills/magister/SKILL.md`, "Point of
+ * view"); a request only names the person.
+ */
+export type NarratorPerson = "1sg" | "1pl" | "2sg" | "2pl";
+
+export const NARRATOR_PERSONS: readonly NarratorPerson[] = ["1sg", "1pl", "2sg", "2pl"];
+
+/** Share of requests, at every level, that get a first- or second-person point of view. */
+export const NARRATOR_PERSON_SHARE = 1 / 3;
+
+export const GENERATE_PERSON_CONTEXT: Record<NarratorPerson, string> = {
+  "1sg":
+    "Point of view: first person singular. The speaker (ego) is the scene's lead, telling their own story; follow the point-of-view rule.",
+  "1pl":
+    "Point of view: first person plural. The speakers (nos) are the scene's lead and the people with them; follow the point-of-view rule.",
+  "2sg":
+    "Point of view: second person singular. The sentences speak to one listener (tu), the scene's lead; follow the point-of-view rule.",
+  "2pl":
+    "Point of view: second person plural. The sentences speak to several listeners (vos), the scene's lead and the people with them; follow the point-of-view rule.",
+};
+
+/** English "you" hides its number, so English→Latin second-person items mark it. */
+export const GENERATE_ENGLISH_YOU_MARKING_CONTEXT =
+  'English "you" does not show number: mark it in sourceText as the point-of-view rule says, you* (singular) or you* (plural), unless the English already makes the number clear.';
+
+/** The four ladder leads that are already a person ("I, the speaker (first person singular)"). */
+const LEAD_PERSON: ReadonlyArray<[RegExp, NarratorPerson]> = [
+  [/\(first person singular\)/, "1sg"],
+  [/\(first person plural\)/, "1pl"],
+  [/\(second person singular\)/, "2sg"],
+  [/\(second person plural\)/, "2pl"],
+];
+
+/** The person a ladder scene's lead already is, if any. */
+export function personOfScene(scene: string): NarratorPerson | null {
+  for (const [pattern, person] of LEAD_PERSON) {
+    if (pattern.test(scene)) return person;
+  }
+  return null;
+}
+
+/**
+ * The point of view for a request: the lead's own person when the ladder scene's lead is "I",
+ * "we", or "you", otherwise first or second person in about a third of requests at every level.
+ * Never when the student set a theme, constructions, or notes: those are theirs to steer.
+ */
+export function pickNarratorPerson(
+  input: GenerateInput,
+  scene?: LadderScene,
+  random: () => number = Math.random,
+): NarratorPerson | null {
+  if (input.theme?.trim() || input.constructions?.length || input.notes?.trim()) return null;
+  const fromLead = scene ? personOfScene(scene.scene) : null;
+  if (fromLead) return fromLead;
+  if (random() >= NARRATOR_PERSON_SHARE) return null;
+  return NARRATOR_PERSONS[Math.min(NARRATOR_PERSONS.length - 1, Math.floor(random() * NARRATOR_PERSONS.length))]!;
+}
+
+/**
  * Multi-sentence beginner/elementary drafts used to read as loosely related one-liners. Pick the
  * cast once, then hold it.
  */
@@ -67,28 +130,37 @@ export const GENERATE_BEGINNER_PASSAGE_CONTEXT =
  * Same one-cast rule, but the story moves through time with the tenses elementary adds.
  */
 export const GENERATE_ELEMENTARY_PASSAGE_CONTEXT =
-  "Elementary passage: choose the cast once and do not change subjects from sentence to sentence. Keep one or two characters and one setting for the whole passage, like a reading a few chapters into a first-year textbook. Do not open with a bare introduction such as 'Marcus est puer'; the first sentence already shows the cast doing something. Let the story move through time: what used to happen or was happening (imperfect), what happens now (present), and what will happen (future). Each sentence adds an action or fact that follows from the one before, linked with words such as tum, deinde, postea, cotidie, cras, sed, et, or -que. Example: Marcus et Iulia in villa avi habitabant. Cotidie in hortum ambulabant et flores carpebant. Cras cum patre ad urbem ibunt.";
+  "Elementary passage: choose the cast once and do not change subjects from sentence to sentence. Keep one or two characters and one setting for the whole passage, like a reading a few chapters into a first-year textbook. Do not open with a bare introduction such as 'Marcus est puer'; the first sentence already shows the cast doing something. Let the story move through time: what used to happen or was happening (imperfect), what happens now (present), and what happened once and is done (perfect). No future tense. Each sentence adds an action or fact that follows from the one before, linked with words such as tum, deinde, postea, cotidie, heri, subito, sed, et, or -que. Example: Marcus et Iulia in villa avi habitabant. Cotidie in hortum ambulabant et flores carpebant. Heri cum patre ad urbem venerunt.";
 
-/** Intermediate and advanced passages: clauses, not sentence-initial connectives, carry the story. */
+/** Intermediate and higher passages: clauses, not sentence-initial connectives, carry the story. */
 export const GENERATE_UPPER_PASSAGE_CONTEXT =
-  "Intermediate and advanced passage: one short narrative with the same characters and setting throughout, where subordinate clauses and participles carry the links between events (when, after, because, so that, what someone saw or heard) instead of a string of simple sentences joined by tum or deinde.";
+  "Intermediate and higher passage: one short narrative with the same characters and setting throughout, where the level's subordinate clauses (and participles, from advanced on) carry some of the links between events (when, after, because, so that, what someone saw or heard) instead of a string of simple sentences joined by tum or deinde.";
 
 /**
- * What each level must contain. The rules only described intermediate and advanced in one vague
- * line each, so the model wrote beginner-style sentences at every level. Each spec gives a length,
- * the constructions to use, and what separates it from the level below. Sent per request, after
- * the cached system prompt.
+ * What each level must contain. Each level builds on the one below: a spec names only the
+ * grammar the level adds, and everything from earlier levels stays in use. Five levels keep
+ * each step to a small chunk of new grammar. Sent per request, after the cached system prompt.
  */
 export const GENERATE_LEVEL_CONTEXT: Record<Difficulty, string> = {
   beginner:
     "Difficulty beginner: one short clause per sentence, about 3 to 6 Latin words (up to about 8 with a relative clause). Present indicative only, in any person and number; nominative, accusative, and ablative after in or cum; est or sunt with a noun or adjective; simple agreeing adjectives. The one subordinate clause allowed is a short relative clause in the present with qui, quae, quod (nominative) or quem, quam, quod (accusative), or their plurals, right after the noun it describes. No other tenses, no other subordinate clauses, no infinitive or participle constructions. Example: Puella quae in horto sedet rosam carpit.",
   elementary:
-    "Difficulty elementary: about 5 to 9 Latin words per sentence, main clauses only (two main clauses joined by et, sed, or -que are fine). Present, imperfect, and future indicative; the prepositions in, ad, cum, ab, ex, and de; genitive of possession; dative indirect object. What sets it above beginner: every sentence has at least one of an imperfect or future verb, a genitive or dative, a preposition other than in or cum, or two joined clauses, and a passage uses at least one tense besides the present. Relative clauses with qui, quae, quod are allowed in any case (cuius, cui, quo, qua, and the plurals) and in the level's tenses. No other subordinate clauses (quod meaning because, cum, ubi, postquam), no infinitive constructions, no participle phrases. Example: Mercator pueris fabulam de navibus narrabat. Pueri quibus mercator fabulam narrabat ridebant.",
+    "Difficulty elementary: about 4 to 8 Latin words per sentence. Everything from beginner, plus these new points: the imperfect and perfect indicative (the imperfect for what was going on or used to happen, the perfect for a single completed action); the genitive of possession; the prepositions ad, ab, ex, and de; two main clauses joined by et, sed, or -que. Relative clauses with qui, quae, quod are allowed as at beginner (nominative or accusative), now in the level's tenses. Not yet: no future, no dative, no other subordinate clauses (quod meaning because, cum, ubi, postquam), no infinitive constructions, no participle phrases. Example: Filia mercatoris ex oppido ad portum ambulabat.",
   intermediate:
-    "Difficulty intermediate: about 8 to 14 Latin words per sentence, second-year textbook level. Every sentence has at least one subordinate or infinitive construction: a relative clause (qui, quae, quod), a temporal or causal clause with ubi, postquam, quod, or quia, cum with the subjunctive, indirect statement (accusative and infinitive), a purpose clause with ut or ne, an ablative absolute, or a participle phrase. Use the perfect and pluperfect as well as the present and imperfect, and the passive voice where it fits. What sets it above elementary: no sentence is a bare main clause, and a passage uses at least two different constructions. When the student sees English, write English whose Latin rendering needs these constructions. Name each construction in hints. Example: Postquam mercator ad portum venit, nautas qui naves parabant salutavit.",
+    "Difficulty intermediate: about 6 to 12 Latin words per sentence. Everything from elementary, plus these new points: the future and pluperfect indicative; the dative of the indirect object; relative clauses in any case (cuius, cui, quo, qua, and the plurals); temporal and causal clauses in the indicative with ubi, postquam, quod (because), or quia; the complementary infinitive (possum, volo, debeo with an infinitive). Not yet: no passive, no participles or ablative absolute, no indirect statement, no subjunctive. When the student sees English, write English whose Latin rendering needs the new points it uses, and name each construction in hints. Example: Postquam mercator ad portum venit, nautas qui naves parabant salutavit.",
   advanced:
-    "Difficulty advanced: about 12 to 25 Latin words per sentence in the periodic style of Caesar, Cicero, or Livy: subordinate clauses and participle phrases come before the main verb, which usually ends the sentence. Every sentence combines at least two of cum with the subjunctive, ablative absolute, indirect statement or indirect question, purpose or result clause, gerund or gerundive (including the gerundive of obligation), participle phrases, conditional sentences (including contrary to fact), and relative clauses of characteristic, with correct sequence of tenses. Wider classical vocabulary and idiom are welcome, still only dictionary forms. What sets it above intermediate: two or more constructions in every sentence and the subjunctive in most of them. When the student sees English, write English whose Latin rendering needs these constructions. Name each construction in hints. Example: Cum dux audivisset hostes castra movisse, ponte celeriter facto milites trans flumen duxit ut oppidum occuparent.",
+    "Difficulty advanced: about 8 to 14 Latin words per sentence. Everything from intermediate, plus these new points: the passive voice; the future perfect; participles (present active, perfect passive) and participle phrases; the ablative absolute; indirect statement (accusative and infinitive); and the first subjunctive clauses: cum with the subjunctive, and purpose clauses with ut or ne. Not yet: no result clauses, indirect questions, subjunctive conditionals, gerunds or gerundives, and no periodic style. When the student sees English, write English whose Latin rendering needs the new points it uses, and name each construction in hints. Example: Nave parata, mercator nautis dixit tempestatem venire.",
+  expert:
+    "Difficulty expert: about 12 to 25 Latin words per sentence. Everything from advanced, plus these new points: the periodic style of Caesar, Cicero, or Livy (subordinate clauses and participle phrases come before the main verb, which usually ends the sentence); result clauses; indirect questions; conditional sentences (including contrary to fact); gerunds and gerundives (including the gerundive of obligation); relative clauses of characteristic; correct sequence of tenses. A sentence that carries the new points combines two or more constructions. Wider classical vocabulary and idiom are welcome, still only dictionary forms. When the student sees English, write English whose Latin rendering needs these constructions, and name each construction in hints. Example: Cum dux audivisset hostes castra movisse, ponte celeriter facto milites trans flumen duxit ut oppidum occuparent.",
 };
+
+/**
+ * Every level above beginner once had to show its new grammar in every sentence, so each
+ * passage read as a drill of one pattern and a step up meant no familiar sentences at all.
+ * Now about half the sentences carry the new points and the rest are review.
+ */
+export const GENERATE_NEW_AND_REVIEW_CONTEXT =
+  "New grammar and review: in a passage, about half the sentences use one of this level's new points (two at most in one sentence), spread through the passage and not in every sentence. The other sentences use only grammar from earlier levels, still at this level's length and with its vocabulary. Vary which new point appears so no sentence pattern repeats. A single sentence (count 1) uses one of the level's new points.";
 
 /** English→Latin: mark invariant singular/plural nouns when number is not obvious from the English surface form. */
 export const GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT =
@@ -190,6 +262,8 @@ export type GenerateContextOptions = {
   scene?: LadderScene;
   /** Ask for a relative clause; defaults to a fresh pickRelativeClause. */
   relativeClause?: boolean;
+  /** Point of view; null for none, undefined for a fresh pickNarratorPerson. */
+  person?: NarratorPerson | null;
 };
 
 export function buildGenerateContext(input: GenerateInput, options?: GenerateContextOptions): string {
@@ -203,6 +277,9 @@ export function buildGenerateContext(input: GenerateInput, options?: GenerateCon
     parts.push(GENERATE_ENGLISH_NUMBER_MARKING_CONTEXT);
   }
   parts.push(GENERATE_LEVEL_CONTEXT[input.difficulty] ?? GENERATE_LEVEL_CONTEXT.beginner);
+  if (input.difficulty !== "beginner") {
+    parts.push(GENERATE_NEW_AND_REVIEW_CONTEXT);
+  }
   const count = input.count ?? 3;
   if (input.difficulty === "beginner" || input.difficulty === "elementary") {
     parts.push(GENERATE_SUBJECT_VARIETY_CONTEXT);
@@ -220,16 +297,25 @@ export function buildGenerateContext(input: GenerateInput, options?: GenerateCon
   if (options?.relativeClause ?? pickRelativeClause(input)) {
     parts.push(count > 1 ? GENERATE_RELATIVE_CLAUSE_CONTEXT.passage : GENERATE_RELATIVE_CLAUSE_CONTEXT.single);
   }
+  const ladderScene = input.theme?.trim() ? undefined : (options?.scene ?? pickLadderScene(input.difficulty));
+  const person = options?.person !== undefined ? options.person : pickNarratorPerson(input, ladderScene);
   const studentVocabulary = Boolean(input.vocabulary?.trim());
-  if (input.theme?.trim()) {
+  if (!ladderScene) {
     parts.push(GENERATE_THEME_CONTEXT);
-    parts.push(buildThemeGenerateContext(input.theme));
+    parts.push(buildThemeGenerateContext(input.theme ?? ""));
     parts.push(buildVocabularyContext(input.difficulty, { theme: true }));
   } else {
-    const { unit, scene } = options?.scene ?? pickLadderScene(input.difficulty);
+    const { unit, scene } = ladderScene;
     parts.push(GENERATE_VARIETY_CONTEXT);
     parts.push(`Scene for this request: ${scene}.`);
     parts.push(buildVocabularyContext(input.difficulty, { unit, studentVocabulary }));
+  }
+  // After the scene, so "the scene's lead" already has a referent.
+  if (person) {
+    parts.push(GENERATE_PERSON_CONTEXT[person]);
+    if (input.direction === "en-la" && (person === "2sg" || person === "2pl")) {
+      parts.push(GENERATE_ENGLISH_YOU_MARKING_CONTEXT);
+    }
   }
   if (studentVocabulary) {
     parts.push(

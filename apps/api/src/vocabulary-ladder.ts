@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import type { Difficulty } from "./magister.ts";
 
 /**
- * Graded vocabulary, in the spirit of Lingua Latina per se Illustrata: thematic units, six per
- * level, each adding a small set of common words to everything before it. Generated sentences
+ * Graded vocabulary, in the spirit of Lingua Latina per se Illustrata: thematic units, four to six
+ * per level, each adding a small set of common words to everything before it. Generated sentences
  * used to pick a random scene from one flat list at every level, so a beginner could get a
  * philosopher at a moneychanger's table and an advanced student a girl in a garden. Now each
  * level draws its scenes from its own units, and its words from those units and every earlier one.
@@ -24,7 +24,16 @@ export type VocabularyUnit = {
   leads: readonly string[];
 };
 
-export const LADDER_LEVELS: readonly Difficulty[] = ["beginner", "elementary", "intermediate", "advanced"];
+export const LADDER_LEVELS: readonly Difficulty[] = ["beginner", "elementary", "intermediate", "advanced", "expert"];
+
+/** How each level is named in prompts and logs. */
+export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
+  beginner: "Beginner",
+  elementary: "Elementary",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+  expert: "Expert",
+};
 
 const ladderPath = join(dirname(fileURLToPath(import.meta.url)), "../tutor/vocabulary-ladder.json");
 
@@ -66,12 +75,10 @@ export const OFF_LADDER_RULE: Record<Difficulty, string> = {
   intermediate:
     "At most one word from outside those units per sentence, only when the scene needs it, and gloss it in hints (word = meaning).",
   advanced:
+    "At most two words from outside those units per sentence, only when the scene needs them, and gloss them in hints (word = meaning).",
+  expert:
     "Those units are the core; wider classical vocabulary is welcome where the style calls for it. Gloss any uncommon word in hints (word = meaning).",
 };
-
-function levelLabel(level: Difficulty): string {
-  return level.charAt(0).toUpperCase() + level.slice(1);
-}
 
 /**
  * The per-request vocabulary line. Without a theme, the sentences are built around a featured
@@ -87,7 +94,7 @@ export function buildVocabularyContext(
     return `Vocabulary: the student's theme decides the words. Where a ladder word from units 1 to ${last} (in the rules) fits the theme, prefer it over a rarer one.`;
   }
   const parts = [
-    `Vocabulary ladder (in the rules): this request is ${levelLabel(level)}, so take Latin words from units 1 to ${last}.`,
+    `Vocabulary ladder (in the rules): this request is ${DIFFICULTY_LABEL[level]}, so take Latin words from units 1 to ${last}.`,
   ];
   if (options.unit) {
     const { unit } = options;
