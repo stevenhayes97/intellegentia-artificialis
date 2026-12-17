@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Curule chair (sella curulis)</title>
+  <!-- Cushion and seat -->
+  <path d="M5.4 6.4h13.2" stroke-width="1" />
+  <path d="M4.4 8.2h15.2" />
+  <!-- Curved crossed legs -->
+  <path d="M6 8.6c1.6 3.8 6.4 7.4 11.6 10.4M18 8.6c-1.6 3.8-6.4 7.4-11.6 10.4" />
+  <!-- Pivot -->
+  <circle cx="12" cy="13.6" r="0.7" fill="currentColor" stroke="none" />
+  <!-- Feet -->
+  <path d="M4.4 19.4h4.2M15.4 19.4h4.2" />
+</svg>
