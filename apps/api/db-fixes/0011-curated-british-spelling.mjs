@@ -16,7 +16,10 @@
 //
 // A row whose old word is gone and whose new word is present is "already
 // done", so a second run changes nothing; any other mismatch stops the run
-// before anything is written.
+// before anything is written. Since db-fix 0055 moved Latin usage examples out
+// of curated definitions, a definition's word may now sit in one of its
+// examples (curated_definition_examples); finding the new word there counts as
+// done too.
 //
 // Usage (from the repo root):
 //   node apps/api/db-fixes/0011-curated-british-spelling.mjs                 # report only
@@ -57,6 +60,15 @@ const sql = {
   },
 };
 
+const hasExamples = db
+  .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'curated_definition_examples'")
+  .get();
+const exampleText = hasExamples
+  ? db.prepare(
+      "SELECT group_concat(coalesce(english, ''), ' ') AS text FROM curated_definition_examples WHERE entry_key = ? AND rank = ?",
+    )
+  : null;
+
 // Several TSV rows can touch the same row (two words); apply them in sequence.
 const pending = new Map();
 let done = 0;
@@ -72,7 +84,8 @@ for (const [i, line] of lines.entries()) {
   if (current === undefined) fail(`${where}: no such row`);
   const word = new RegExp(`\\b${old}\\b`, "g");
   if (!word.test(current)) {
-    if (new RegExp(`\\b${replacement}\\b`).test(current)) {
+    const moved = table === "definitions" ? (exampleText?.get(key, rank)?.text ?? "") : "";
+    if (new RegExp(`\\b${replacement}\\b`).test(current) || new RegExp(`\\b${replacement}\\b`).test(moved)) {
       done++;
       continue;
     }

@@ -76,12 +76,18 @@ export type WordDetail = {
   government: VerbGovernment | null;
   /** What the noun means in the plural, when that differs from the singular (castra, a camp); null otherwise. */
   plural: PluralSenses | null;
-  customDefinition: Array<{ rank: number; text: string }>;
+  customDefinition: CustomDefinition[];
   customSentence: { latin: string; english: string } | null;
   lewisShort: SenseNode[];
   /** Set when the entry is a false reading or only points to another entry; null for ordinary words. */
   reference: EntryReference | null;
 };
+
+/** A Latin phrase or quotation showing a definition in use; `english` is null for a bare list of forms. */
+export type DefinitionExample = { latin: string; english: string | null };
+
+/** A curated definition: plain English meaning, with its usage examples kept apart. */
+export type CustomDefinition = { rank: number; text: string; examples: DefinitionExample[] };
 
 type EntryRow = {
   entry_key: string;
@@ -111,6 +117,13 @@ const definitionsByKey = dictionaryDb.prepare(`
   FROM curated_definitions
   WHERE entry_key = ?
   ORDER BY rank
+`);
+
+const definitionExamplesByKey = dictionaryDb.prepare(`
+  SELECT rank, latin, english
+  FROM curated_definition_examples
+  WHERE entry_key = ?
+  ORDER BY rank, position
 `);
 
 const sentenceByKey = dictionaryDb.prepare(`
@@ -300,6 +313,11 @@ export function loadWord(
   const paradigm = entryParadigm(entry);
   const { className, orthography, genitive, curated, table } = paradigm;
   const definitions = definitionsByKey.all(entry.entry_key) as Array<{ rank: number; definition: string }>;
+  const examples = definitionExamplesByKey.all(entry.entry_key) as Array<{
+    rank: number;
+    latin: string;
+    english: string | null;
+  }>;
   const sentence = sentenceByKey.get(entry.entry_key) as { latin: string; english: string } | undefined;
   const gloss = definitions.find((item) => item.rank === 1)?.definition ?? null;
   const senseRows = sensesByKey.all(entry.entry_key) as SenseRow[];
@@ -333,7 +351,13 @@ export function loadWord(
     degrees: adjectiveDegrees(entry, className, orthography, letterform),
     government,
     plural: loadPluralSenses(entry.entry_key, letterform),
-    customDefinition: definitions.map((item) => ({ rank: item.rank, text: item.definition })),
+    customDefinition: definitions.map((item) => ({
+      rank: item.rank,
+      text: item.definition,
+      examples: examples
+        .filter((example) => example.rank === item.rank)
+        .map((example) => ({ latin: formatLatin(example.latin, letterform), english: example.english })),
+    })),
     customSentence: sentence
       ? { latin: formatLatin(sentence.latin, letterform), english: sentence.english }
       : null,

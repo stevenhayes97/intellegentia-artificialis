@@ -77,6 +77,21 @@ pub struct CustomDefinition {
     pub text: String,
 }
 
+/// A Latin phrase or quotation showing a definition in use; `english` is None for a bare list of forms.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct DefinitionExample {
+    pub latin: String,
+    pub english: Option<String>,
+}
+
+/// A curated definition on the word page: plain English meaning, with its usage examples kept apart.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct WordDefinition {
+    pub rank: i64,
+    pub text: String,
+    pub examples: Vec<DefinitionExample>,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct CustomSentence {
     pub latin: String,
@@ -95,7 +110,7 @@ pub struct WordDetail {
     pub government: Option<VerbGovernment>,
     /// What the noun means in the plural, when that differs from the singular (castra, a camp); None otherwise.
     pub plural: Option<PluralSenses>,
-    pub custom_definition: Vec<CustomDefinition>,
+    pub custom_definition: Vec<WordDefinition>,
     pub custom_sentence: Option<CustomSentence>,
     pub lewis_short: Vec<SenseNode>,
     /// Set when the entry is a false reading or only points to another entry; None for ordinary words.
@@ -398,7 +413,7 @@ pub fn load_word(raw_key: &str, letterform: Letterform) -> Option<WordDetail> {
         degrees: adjective_degrees(&entry, class_name, orthography.as_deref(), letterform),
         government,
         plural: load_plural_senses(key, letterform),
-        custom_definition: definitions,
+        custom_definition: with_examples(key, definitions, letterform),
         custom_sentence: sentence(key).map(|(latin, english)| CustomSentence { latin: format_latin(&latin, letterform), english }),
         lewis_short: sense_tree(sense_rows),
         reference: entry_reference(key, letterform),
@@ -460,6 +475,32 @@ fn load_pronunciation(entry_key: &str, letterform: Letterform) -> Option<Pronunc
         syllables: format_latin(&row.syllables, letterform),
         ..row
     })
+}
+
+/// Attaches each definition's usage examples, in order, with the Latin in the reader's letterform.
+fn with_examples(key: &str, definitions: Vec<CustomDefinition>, letterform: Letterform) -> Vec<WordDefinition> {
+    let rows: Vec<(i64, String, Option<String>)> = with_db(|db| {
+        db.prepare_cached(
+            "SELECT rank, latin, english FROM curated_definition_examples WHERE entry_key = ? ORDER BY rank, position",
+        )
+        .and_then(|mut s| {
+            s.query_map([key], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+                .collect::<rusqlite::Result<Vec<_>>>()
+        })
+        .expect("definition examples query")
+    });
+    definitions
+        .into_iter()
+        .map(|item| WordDefinition {
+            examples: rows
+                .iter()
+                .filter(|(rank, _, _)| *rank == item.rank)
+                .map(|(_, latin, english)| DefinitionExample { latin: format_latin(latin, letterform), english: english.clone() })
+                .collect(),
+            rank: item.rank,
+            text: item.text,
+        })
+        .collect()
 }
 
 fn definitions(key: &str) -> Vec<CustomDefinition> {
@@ -574,4 +615,31 @@ fn sense_tree(rows: Vec<SenseRow>) -> Vec<SenseNode> {
         kept
     }
     prune(&roots, &rows, &children, 0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn definition(key: &str, rank: i64, letterform: Letterform) -> WordDefinition {
+        let detail = load_word(key, letterform).expect("word");
+        detail.custom_definition.into_iter().find(|item| item.rank == rank).expect("definition")
+    }
+
+    // Checks that a definition keeps only its English meaning and its quotation comes back as an example (db-fix 0055).
+    #[test]
+    fn definition_examples_are_kept_apart() {
+        let asinus = definition("asinus", 4, Letterform::J);
+        assert_eq!(asinus.text, "as an insult, a dolt or blockhead");
+        assert_eq!(
+            asinus.examples,
+            vec![DefinitionExample {
+                latin: "quid tu huic, asine, auscultas".into(),
+                english: Some("why listen to him, you ass".into()),
+            }]
+        );
+        assert!(definition("asinus", 1, Letterform::J).examples.is_empty());
+        assert_eq!(definition("in1", 5, Letterform::J).examples[0].english, None);
+        assert_eq!(definition("jus2", 4, Letterform::I).examples[0].latin, "in ius ire");
+    }
 }

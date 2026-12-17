@@ -273,6 +273,9 @@ mod tests {
         assert!(malum.contains(&"malum1".to_string()) && malum.contains(&"malus2".to_string()));
         assert!(!malum.contains(&"cancer1".to_string()));
         assert_eq!(search("puella", SearchMode::Dictionary), vec!["puella".to_string()]);
-        assert!(search("malum", SearchMode::English).contains(&"cancer1".to_string()));
+        // A lower-ranked English definition is still found (cancer1 rank 5, "in medicine a spreading eating ulcer").
+        assert!(search("eating ulcer", SearchMode::English).contains(&"cancer1".to_string()));
+        // Its Latin quotation (malum immedicabile cancer) is now a usage example, which English search does not read (db-fix 0055).
+        assert!(!search("malum", SearchMode::English).contains(&"cancer1".to_string()));
     }
 }
