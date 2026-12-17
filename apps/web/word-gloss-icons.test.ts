@@ -171,6 +171,44 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("caliga", slugs, "soldier's boot"), "sandal");
   });
 
+  // Checks Roman officers and magistrates: the tribune gets its own figure, magistrates with lictors get the fasces.
+  // Only the nouns are mapped, so praetorian and tribuneship stay without an icon.
+  it("maps tribunus to the tribune and praetor-type magistrates to the fasces", () => {
+    const slugs = new Set([...SLUGS, "centurion", "tribune", "fasces"]);
+    assert.equal(svgSlugForWordKey("centurio", slugs, "centurion"), "centurion");
+    assert.equal(svgSlugForWordKey("tribunus", slugs, "tribune"), "tribune");
+    assert.equal(svgSlugForWordKey("praetor", slugs, "praetor"), "fasces");
+    assert.equal(svgSlugForWordKey("propraetor", slugs, "propraetor"), "fasces");
+    assert.equal(svgSlugForWordKey("proconsul", slugs, "proconsul"), "fasces");
+    assert.equal(svgSlugForWordKey("dictator", slugs, "dictator"), "fasces");
+    assert.equal(svgSlugForWordKey("praetorius", slugs, "praetorian"), null);
+    assert.equal(svgSlugForWordKey("tribunatus", slugs, "tribuneship"), null);
+  });
+
+  // Checks the wider set of Roman military and political nouns: new figures and emblems, and reused ones.
+  // Where a proper name shares the lemma (Tiro, Parma, Cornicen), only the common noun gets the icon.
+  it("maps Roman military and political nouns, not their proper-name homographs", () => {
+    const slugs = new Set([
+      ...SLUGS, "general", "curule-chair", "sling", "coin", "fasces", "caesar-bust", "horn", "scutum", "toga", "pileus",
+    ]);
+    assert.equal(svgSlugForWordKey("imperator", slugs, "general"), "general");
+    assert.equal(svgSlugForWordKey("dux", slugs, "leader"), "general");
+    assert.equal(svgSlugForWordKey("aedilis", slugs, "aedile"), "curule-chair");
+    assert.equal(svgSlugForWordKey("censor", slugs, "censor"), "curule-chair");
+    assert.equal(svgSlugForWordKey("funda", slugs, "sling"), "sling");
+    assert.equal(svgSlugForWordKey("quaestor", slugs, "quaestor"), "coin");
+    assert.equal(svgSlugForWordKey("imperium", slugs, "command"), "fasces");
+    assert.equal(svgSlugForWordKey("Caesar", slugs, null), "caesar-bust");
+    assert.equal(svgSlugForWordKey("libertus", slugs, "freedman"), "pileus");
+    assert.equal(svgSlugForWordKey("candidatus1", slugs, "candidate"), "toga");
+    assert.equal(svgSlugForWordKey("tiro1", slugs, "recruit"), "legionary");
+    assert.equal(svgSlugForWordKey("Tiro2", slugs, null), null);
+    assert.equal(svgSlugForWordKey("parma1", slugs, "buckler"), "scutum");
+    assert.equal(svgSlugForWordKey("Parma2", slugs, null), null);
+    assert.equal(svgSlugForWordKey("cornicen1", slugs, null), "horn");
+    assert.equal(svgSlugForWordKey("Cornicen2", slugs, null), null);
+  });
+
   // Checks that a short gloss word is not stretched to fit a longer keyword.
   // That rule gave veneo (be sold) the soldier, infans (infant) the legionary, and fluo (flow) a flower.
   it("does not match a gloss word that is only the start of a keyword", () => {
