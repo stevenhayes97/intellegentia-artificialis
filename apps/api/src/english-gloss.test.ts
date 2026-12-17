@@ -206,6 +206,14 @@ describe("searchEnglishGlosses", () => {
     assert.ok(keys.indexOf("edo1") < keys.indexOf("ambedo"));
     assert.equal(searchEnglishGlosses("eat").bestTier, GLOSS_TIER_EXACT);
   });
+
+  // Checks that rooster and cock both find gallus first, from its curated gloss "rooster, cock".
+  // Learners today say rooster; before db-fix 0053 the gloss said only cock and rooster found nothing curated.
+  it("finds gallus for rooster and cock", () => {
+    for (const query of ["rooster", "cock"]) {
+      assert.equal(searchEnglishGlosses(query).matches[0]?.key, "gallus1", query);
+    }
+  });
 });
 describe("preposition filter on function words labelled adv.prep.", () => {
   // Checks that above and over find supra and super when the search is filtered to prepositions.
