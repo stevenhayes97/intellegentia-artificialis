@@ -59,6 +59,18 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("Mercurius", SLUGS), "pantheon/mercury");
   });
 
+  // Checks that other names for a god reach the same icon (Mavors to Mars, Dis to Pluto), but Dis's namesakes do not.
+  // Poets often use these names, and dis1 (dis, "rich") and dis3 (the prefix "apart") must not show Pluto's bident.
+  it("maps other names of a god to the god's icon", () => {
+    const slugs = new Set([...SLUGS, "pantheon/mars", "pantheon/pluto"]);
+    assert.equal(svgSlugForWordKey("Mars", slugs), "pantheon/mars");
+    assert.equal(svgSlugForWordKey("Mavors", slugs), "pantheon/mars");
+    assert.equal(svgSlugForWordKey("Pluto", slugs), "pantheon/pluto");
+    assert.equal(svgSlugForWordKey("Dis2", slugs), "pantheon/pluto");
+    assert.equal(svgSlugForWordKey("dis1", slugs, "rich"), null);
+    assert.equal(svgSlugForWordKey("dis3", slugs, null), null);
+  });
+
   // Checks that only the right homograph gets an icon (malum2 apple, os2 bone, gallus1 rooster), while namesakes get none.
   // Showing an apple for malum (evil) or a bone for os (mouth) would be wrong and confusing.
   it("maps only the concrete homograph, not its namesakes", () => {

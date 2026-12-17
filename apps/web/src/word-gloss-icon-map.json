@@ -23,6 +23,7 @@
     "juppiter": "pantheon/jupiter",
     "iuppiter": "pantheon/jupiter",
     "saturnus": "pantheon/saturn",
+    "mavors": "pantheon/mars",
     "miles": "legionary",
     "quercus": "tree",
     "aqua": "water",
@@ -408,6 +409,7 @@
     "olympus1": "mountain",
     "olor1": "bird",
     "pavo1": "pantheon/juno",
+    "dis2": "pantheon/pluto",
     "victor1": "laurel-wreath"
   },
   "slugKeywords": {
