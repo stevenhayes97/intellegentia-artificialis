@@ -214,6 +214,52 @@ describe("searchEnglishGlosses", () => {
       assert.equal(searchEnglishGlosses(query).matches[0]?.key, "gallus1", query);
     }
   });
+
+  // Checks that everyday English finds the vocabulary-ladder word it belongs to (house finds domus, work finds laboro).
+  // Before db-fix 0054 their curated glosses left these words out, and most of them found nothing curated or something obscure.
+  it("finds ladder words by the common English that db-fix 0054 added", () => {
+    const first: Record<string, string> = {
+      donkey: "asinus",
+      house: "domus",
+      family: "familia",
+      monkey: "simia",
+      port: "portus",
+      lady: "domina",
+      chicken: "gallina1",
+      cart: "plaustrum",
+      capture: "capio1",
+      defeat: "vinco",
+      cry: "fleo",
+    };
+    for (const [query, key] of Object.entries(first)) {
+      assert.equal(searchEnglishGlosses(query).matches[0]?.key, key, query);
+    }
+    // Where an older single-word gloss rightly comes first (stay: mansio, commoror), the ladder word is still near the top.
+    const nearTop: Record<string, string> = {
+      student: "discipulus",
+      wood: "silva",
+      stomach: "venter",
+      illness: "morbus",
+      grave: "sepulcrum",
+      marriage: "nuptiae",
+      work: "laboro",
+      put: "pono",
+      stay: "maneo",
+      bring: "fero",
+      keep: "servo",
+      want: "cupio",
+      live: "habito",
+      reply: "respondeo",
+      tell: "dico2",
+      listen: "audio",
+      leave: "discedo",
+      command: "jubeo",
+    };
+    for (const [query, key] of Object.entries(nearTop)) {
+      const keys = searchEnglishGlosses(query).matches.slice(0, 4).map((match) => match.key);
+      assert.ok(keys.includes(key), `${query}: ${keys.join(", ")}`);
+    }
+  });
 });
 describe("preposition filter on function words labelled adv.prep.", () => {
   // Checks that above and over find supra and super when the search is filtered to prepositions.
