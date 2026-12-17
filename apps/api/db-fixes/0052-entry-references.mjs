@@ -18,13 +18,18 @@
 //                'see_end'        the only senses are "Fin." / "Adv." stubs: the
 //                                 meaning is printed at the end of the target's
 //                                 article ("acerbe, v. acerbus" + "Fin.").
+//                                 An "Init." or "Med." stub is the tail of the
+//                                 pointer itself ("glădĭum, ii, n., v. gladius
+//                                 init.", split into notes "v. gladius" and a
+//                                 sense "Init."): that entry is a 'see', with the
+//                                 stub as its detail ("init.").
 //   target       the target as printed, accents kept ("2. ācer" -> "ācer"); NULL for
 //                spurious entries
 //   target_key   the target's entry key when exactly one entry matches it (or the
 //                homograph number picks one); NULL when it is ambiguous or missing,
 //                and the UI then links to a search for `target` instead
 //   detail       the section the pointer names, when it names one ("II. E.",
-//                "P. a.", "fin."); for a spurious entry with no senses, Lewis &
+//                "P. a.", "fin.", or "init." / "med." from a stub sense); for a spurious entry with no senses, Lewis &
 //                Short's own line about it (word pages show no main_notes, so this
 //                is the only place a student sees "a false read. ... for
 //                occlamitat"); else NULL
@@ -82,7 +87,10 @@ export function fold(text) {
 
 const FALSE_READING = /false\s+read/i;
 const ADV_SECTION = String.raw`adv\.(?:\s*[A-Z]\.)?`;
-const STUB_SENSE = /^\s*(?:Fin\.|Adv\.|Advv\.)/;
+const STUB_SENSE = /^\s*(?:Fin\.|Adv\.|Advv\.|Init\.|Med\.)/;
+// A stub that only says where in the target's article to look: the start or the middle, sometimes
+// with a second place ("Init. and I. 2.", "Init., under magnus.").
+const LOCATOR_SENSE = /^\s*(?:Init|Med)\..*$/;
 const WORD = String.raw`[\p{L}\p{M}][\p{L}\p{M}\-]*`;
 // "v. 2. ācer", "v. accipio, II. E.", "v. abstineo, P. a.", "= aeternus, q. v."
 // Sections go down to "I. B. 1. b." and "A. 3. β.".
@@ -163,12 +171,26 @@ function pointer(entry, entrySenses) {
   if (tail && !CITATION.test(tail)) return null;
   if (fold(word) === fold(entry.entry_key.replace(/\d+$/, "")) && !number) return null;
   if (fold(word).length < 2) return null;
+  const section = sections.replace(/^[\s,]+/, "").replace(/\s+/g, " ").trim();
+  // A lone "Init." / "Med." sense is the pointer's own place, cut off into a sense ("v. gladius
+  // init."). The meaning is in the target's article like any "v." pointer, so the entry is a 'see'
+  // (or 'same_as') and the stub, lowercased as printed, joins the section as its detail:
+  // "v. hic, III. 2" + "Init." -> "III. 2 init.".
+  if (entrySenses.length === 1 && LOCATOR_SENSE.test(entrySenses[0])) {
+    const place = entrySenses[0].trim().replace(/^\w/, (letter) => letter.toLowerCase());
+    return {
+      relation: mark === "=" ? "same_as" : "see",
+      target: word,
+      target_key: resolveTarget(word, number, entry.entry_key),
+      detail: section ? `${section} ${place}` : place,
+    };
+  }
   const stub = entrySenses.length > 0;
   return {
     relation: stub ? "see_end" : mark === "=" ? "same_as" : "see",
     target: word,
     target_key: resolveTarget(word, number, entry.entry_key),
-    detail: sections.replace(/^[\s,]+/, "").replace(/\s+/g, " ").trim() || null,
+    detail: section || null,
   };
 }
 

@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  onlyPlaceSenses,
   readEntryReference,
   referenceHref,
   referenceLead,
   referenceNote,
+  referencePlace,
   referenceTag,
   showReferenceTag,
   spuriousSource,
@@ -85,6 +87,38 @@ describe("reference wording", () => {
   // Checks that a named section is shown after the target.
   it("names the section", () => {
     assert.match(referenceNote({ relation: "see", target: "accipio", targetKey: "accipio", detail: "II. E." }).after, /\(section II\. E\) for it\./);
+  });
+
+  // Checks that Lewis & Short's place abbreviations read as words, not "section init": gladium is
+  // "v. gladius init.", at the start of the gladius article.
+  it("words the place in the target's article", () => {
+    assert.equal(referencePlace("init."), "near the start of that entry");
+    assert.equal(referencePlace("med."), "in the middle of that entry");
+    assert.equal(referencePlace("fin."), "near the end of that entry");
+    assert.equal(referencePlace("III. 2 init."), "section III. 2, near the start");
+    assert.equal(referencePlace("init. and I. 2. b."), "near the start of that entry and in section I. 2. b");
+    assert.equal(referencePlace("init., under magnus."), "near the start of that entry, under magnus");
+    assert.equal(referencePlace("II. E."), "section II. E");
+    assert.equal(referencePlace("P. a."), "section P. a");
+    const gladium = { relation: "see" as const, target: "gladius", targetKey: "gladius", detail: "init." };
+    assert.equal(referenceNote(gladium).after, " (near the start of that entry) for it.");
+    assert.doesNotMatch(referenceNote(gladium).after, /section init/);
+  });
+
+  // Checks that a cross-reference whose only Lewis & Short senses are place stubs ("Init.", "Fin.")
+  // hides them, so the page does not show "Init." as the whole entry; real senses always show.
+  it("hides senses that only give the place", () => {
+    const see = { relation: "see" as const, target: "gladius", targetKey: "gladius", detail: "init." };
+    const leaf = (text: string) => ({ text, children: [] });
+    assert.equal(onlyPlaceSenses(see, [leaf("Init.")]), true);
+    assert.equal(onlyPlaceSenses({ ...see, relation: "see_end" }, [leaf("Fin.")]), true);
+    assert.equal(onlyPlaceSenses(see, [leaf("Init. and I. 2.")]), true);
+    assert.equal(onlyPlaceSenses(see, [leaf("A sword.")]), false);
+    assert.equal(onlyPlaceSenses(see, [leaf("Init."), leaf("A sword.")]), false);
+    assert.equal(onlyPlaceSenses(see, [{ text: "Init.", children: [leaf("A sword.")] }]), false);
+    assert.equal(onlyPlaceSenses(see, []), false);
+    assert.equal(onlyPlaceSenses(null, [leaf("Init.")]), false);
+    assert.equal(onlyPlaceSenses({ relation: "spurious", target: null, targetKey: null, detail: null }, [leaf("Init.")]), false);
   });
 
   // Checks that a false reading shows Lewis & Short's own line, and only points to the entry

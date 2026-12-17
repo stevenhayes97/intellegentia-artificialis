@@ -80,9 +80,49 @@ export function spuriousSource(reference: EntryReference): string | null {
   return reference.relation === "spurious" ? reference.detail : null;
 }
 
+const PLACES: Record<string, string> = {
+  init: "near the start",
+  med: "in the middle",
+  fin: "near the end",
+  "sub fin": "near the end",
+};
+
+/**
+ * Where in the target's article to look, in words. Lewis & Short abbreviates the place: "init." (at
+ * the start), "med." (in the middle), "fin." (at the end), alone or with a section ("III. 2 init.",
+ * "init. and I. 2."). A plain section stays a section: "II. E." -> "section II. E".
+ */
+export function referencePlace(detail: string): string {
+  const text = detail.trim().replace(/\.$/, "");
+  const match = /^(.*?)[\s,]*\b(sub fin|init|med|fin)\b\.?(.*)$/i.exec(text);
+  if (!match) return `section ${text}`;
+  const [, section, abbreviation, rest] = match;
+  const place = PLACES[abbreviation.toLowerCase()];
+  const head = section.trim() ? `section ${section.trim()}, ${place}` : `${place} of that entry`;
+  const also = /^\s*and\s+(.+)$/.exec(rest);
+  return also ? `${head} and in section ${also[1].trim()}` : `${head}${rest}`;
+}
+
+// A Lewis & Short "sense" that only says where to look ("Init.", "Fin.", "Init. and I. 2."): part
+// of the pointer, not a meaning.
+const PLACE_SENSE = /^\s*(?:Init|Med|Fin)\.[^]{0,20}$/;
+
+/**
+ * Should the word page hide the Lewis & Short senses? Yes when the entry is a cross-reference and its
+ * only senses are place stubs: the note above already says where to look, and "Init." on its own
+ * reads as the whole entry.
+ */
+export function onlyPlaceSenses(
+  reference: EntryReference | null | undefined,
+  senses: Array<{ text: string; children: unknown[] }>,
+): boolean {
+  if (!reference || reference.relation === "spurious" || senses.length === 0) return false;
+  return senses.every((sense) => sense.children.length === 0 && PLACE_SENSE.test(sense.text));
+}
+
 /** The word page's explanation, split around the target so the target can be a link. */
 export function referenceNote(reference: EntryReference, page: ReferencePage = {}): { before: string; after: string } {
-  const section = reference.detail ? ` (section ${reference.detail.replace(/\.$/, "")})` : "";
+  const section = reference.detail ? ` (${referencePlace(reference.detail)})` : "";
   if (page.hasOwnDefinition && reference.relation !== "spurious") {
     return { before: "Lewis & Short's full entry for this word is under ", after: `${section}.` };
   }

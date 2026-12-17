@@ -19,7 +19,7 @@
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { searchWords } from "./api";
   import { submitDictionarySearch } from "./search-route";
-  import { referenceHref, referenceNote, referenceTag, spuriousSource } from "./entry-reference";
+  import { onlyPlaceSenses, referenceHref, referenceNote, referenceTag, spuriousSource } from "./entry-reference";
   import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
 
   let { wordKey }: { wordKey: string } = $props();
@@ -398,7 +398,7 @@
         </section>
       {/if}
 
-      {#if page.lewisShort.length > 0}
+      {#if page.lewisShort.length > 0 && !onlyPlaceSenses(page.reference, page.lewisShort)}
         <section>
           <h2>Lewis &amp; Short</h2>
           {@render senseList(page.lewisShort)}

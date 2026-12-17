@@ -72,7 +72,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | entries | table | 51,601 |
 | entry_extra | table | 0 |
 | entry_forms | table | 8,392 |
-| entry_references | table | 4,538 |
+| entry_references | table | 4,975 |
 | pronunciations | table | 51,324 |
 | senses | table | 101,658 |
 | verb_headers | table | 21 |
