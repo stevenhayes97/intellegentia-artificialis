@@ -151,7 +151,7 @@
                         {/if}
                       </span>
                     {:else if match.gloss}
-                      {#each match.gloss.split(/,\s*/) as sense, index (sense)}
+                      {#each match.gloss.split(/,\s*/) as sense, index (index)}
                         {#if index > 0}<span class="def-sep" aria-hidden="true">, </span>{/if}
                         <span class="def-sense">{sense}</span>
                       {/each}
