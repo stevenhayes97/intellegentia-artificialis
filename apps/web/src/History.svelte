@@ -1,16 +1,20 @@
 <script lang="ts">
   import { tick } from "svelte";
   import augustus from "./assets/bust-augustus.jpg";
-  import { ERAS, RANK_CATEGORIES, type EraId, type RankCategory } from "./roman-history.ts";
+  import { EMPERORS, ERAS, RANK_CATEGORIES, TOPICS, erasFor, type EraId, type TopicId } from "./roman-history.ts";
 
-  let categoryId = $state(RANK_CATEGORIES[0].id);
+  let categoryId = $state<TopicId>(TOPICS[0].id);
   let eraId = $state<EraId>(ERAS[0].id);
   let categoryTabs: HTMLButtonElement[] = [];
   let eraTabs: HTMLButtonElement[] = [];
 
-  const category = $derived(RANK_CATEGORIES.find((item) => item.id === categoryId) ?? RANK_CATEGORIES[0]);
-  const era = $derived(ERAS.find((item) => item.id === eraId) ?? ERAS[0]);
-  const ranks = $derived(category.ranks[era.id]);
+  const category = $derived(TOPICS.find((item) => item.id === categoryId) ?? TOPICS[0]);
+  // Emperors cover only the imperial eras. A chosen era the topic lacks falls back to its first one, and comes back
+  // when the reader returns to a topic that has it.
+  const eras = $derived(erasFor(category.id));
+  const era = $derived(eras.find((item) => item.id === eraId) ?? eras[0]);
+  const ranks = $derived(RANK_CATEGORIES.find((item) => item.id === category.id)?.ranks[era.id] ?? []);
+  const emperors = $derived(category.id === "emperors" && era.id in EMPERORS ? EMPERORS[era.id as keyof typeof EMPERORS] : []);
 
   // On wider screens the card fits the window and only the list of ranks scrolls; fades at its top and bottom
   // edges show when there is more to see. On phones the page scrolls as usual and the scroller never overflows.
@@ -28,6 +32,7 @@
   // A new topic or era starts at the top of its list.
   $effect(() => {
     void ranks;
+    void emperors;
     if (!scroller) return;
     scroller.scrollTop = 0;
     measure();
@@ -51,7 +56,7 @@
     if (gap < 0) window.scrollBy(0, gap);
   }
 
-  function chooseCategory(id: RankCategory["id"]) {
+  function chooseCategory(id: TopicId) {
     categoryId = id;
     void showListStart();
   }
@@ -71,20 +76,20 @@
   }
 
   function onCategoryKeydown(event: KeyboardEvent) {
-    const index = RANK_CATEGORIES.findIndex((item) => item.id === category.id);
-    const next = nextIndex(event, index, RANK_CATEGORIES.length);
+    const index = TOPICS.findIndex((item) => item.id === category.id);
+    const next = nextIndex(event, index, TOPICS.length);
     if (next === undefined) return;
     event.preventDefault();
-    chooseCategory(RANK_CATEGORIES[next].id);
+    chooseCategory(TOPICS[next].id);
     categoryTabs[next]?.focus();
   }
 
   function onEraKeydown(event: KeyboardEvent) {
-    const index = ERAS.findIndex((item) => item.id === era.id);
-    const next = nextIndex(event, index, ERAS.length);
+    const index = eras.findIndex((item) => item.id === era.id);
+    const next = nextIndex(event, index, eras.length);
     if (next === undefined) return;
     event.preventDefault();
-    chooseEra(ERAS[next].id);
+    chooseEra(eras[next].id);
     eraTabs[next]?.focus();
   }
 </script>
@@ -101,11 +106,11 @@
   <article class="card">
     <p class="where">Augustus, Altes Museum, Berlin</p>
     <h1>Roman history</h1>
-    <p class="lede">The ranks and offices of Rome, era by era, with their Latin titles.</p>
+    <p class="lede">The ranks and offices of Rome, era by era, with their Latin titles, and the emperors who ruled it.</p>
 
     <div class="controls" bind:this={controls}>
       <div class="tablist topics" role="tablist" aria-label="Topics" tabindex="-1" onkeydown={onCategoryKeydown}>
-        {#each RANK_CATEGORIES as item, index (item.id)}
+        {#each TOPICS as item, index (item.id)}
           <button
             type="button"
             role="tab"
@@ -122,7 +127,7 @@
       </div>
 
       <div class="tablist eras" role="tablist" aria-label="Eras" tabindex="-1" onkeydown={onEraKeydown}>
-        {#each ERAS as item, index (item.id)}
+        {#each eras as item, index (item.id)}
           <button
             type="button"
             role="tab"
@@ -156,24 +161,45 @@
             <p class="dates">{era.dates}</p>
             <p class="summary">{era.summary}</p>
 
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Latin</th>
-                  <th scope="col">English</th>
-                  <th scope="col">Description</th>
-                </tr>
-              </thead>
-              <tbody>
-                {#each ranks as rank (rank.latin)}
+            {#if category.id === "emperors"}
+              <table>
+                <thead>
                   <tr>
-                    <th scope="row" class="la" lang="la">{rank.latin}</th>
-                    <td class="en">{rank.english}</td>
-                    <td class="about">{rank.about}</td>
+                    <th scope="col">Emperor</th>
+                    <th scope="col">Reign</th>
+                    <th scope="col">Summary</th>
                   </tr>
-                {/each}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {#each emperors as emperor (emperor.name)}
+                    <tr>
+                      <th scope="row" class="name">{emperor.name}</th>
+                      <td class="en">{emperor.reign}</td>
+                      <td class="about">{emperor.about}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            {:else}
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Latin</th>
+                    <th scope="col">English</th>
+                    <th scope="col">Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each ranks as rank (rank.latin)}
+                    <tr>
+                      <th scope="row" class="la" lang="la">{rank.latin}</th>
+                      <td class="en">{rank.english}</td>
+                      <td class="about">{rank.about}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            {/if}
 
             <p class="credit">
               Photograph: Bust of Augustus, Altes Museum, Berlin,
@@ -416,6 +442,11 @@
   .la {
     width: 30%;
     font-style: italic;
+    font-weight: inherit;
+  }
+
+  .name {
+    width: 30%;
     font-weight: inherit;
   }
 

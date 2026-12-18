@@ -547,6 +547,35 @@ export const PRAYERS: readonly Prayer[] = [
     ].join("\n"),
   },
   {
+    // The commendation of the dying, said as death draws near: the Ordo Unctionis Infirmorum (1972), no. 146.
+    // The rite prints no Amen. The English is our own close rendering of the Latin.
+    id: "proficiscere",
+    latinTitle: "Proficiscere, anima christiana",
+    englishTitle: "Prayer of Commendation",
+    latinText: [
+      "Proficiscere, anima christiana, de hoc mundo,",
+      "in nomine Dei Patris omnipotentis, qui te creavit,",
+      "in nomine Iesu Christi Filii Dei vivi, qui pro te passus est,",
+      "in nomine Spiritus Sancti, qui in te effusus est;",
+      "hodie sit in pace locus tuus",
+      "et habitatio tua apud Deum in sancta Sion,",
+      "cum sancta Dei Genetrice Virgine Maria,",
+      "cum sancto Ioseph",
+      "et omnibus Angelis et Sanctis Dei.",
+    ].join("\n"),
+    englishText: [
+      "Go forth, Christian soul, from this world,",
+      "in the name of God the Father almighty, who created you,",
+      "in the name of Jesus Christ, Son of the living God, who suffered for you,",
+      "in the name of the Holy Spirit, who was poured out upon you;",
+      "today may your place be in peace",
+      "and your dwelling with God in holy Zion,",
+      "with the holy Mother of God, the Virgin Mary,",
+      "with Saint Joseph,",
+      "and with all the Angels and Saints of God.",
+    ].join("\n"),
+  },
+  {
     id: "gloria-in-excelsis",
     latinTitle: "Gloria",
     englishTitle: "Glory to God",

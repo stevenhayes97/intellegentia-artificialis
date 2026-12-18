@@ -29,6 +29,7 @@ describe("prayers", () => {
         "benedic-domine",
         "agimus-tibi-gratias",
         "requiem-aeternam",
+        "proficiscere",
         "gloria-in-excelsis",
         "sanctus",
         "agnus-dei",
@@ -83,6 +84,14 @@ describe("prayers", () => {
     assert.ok(sanctus);
     assert.match(sanctus.latinText, /^Sanctus, Sanctus, Sanctus Dominus Deus Sabaoth\./);
     assert.match(sanctus.englishText, /^Holy, Holy, Holy Lord God of hosts\./);
+
+    // The commendation of the dying from the Church's rite (Ordo Unctionis Infirmorum, 1972, no. 146).
+    const proficiscere = prayerById("proficiscere");
+    assert.ok(proficiscere);
+    assert.equal(prayerLabel(proficiscere), "Proficiscere, anima christiana (Prayer of Commendation)");
+    assert.match(proficiscere.latinText, /^Proficiscere, anima christiana, de hoc mundo,\nin nomine Dei Patris omnipotentis/);
+    assert.match(proficiscere.latinText, /cum sancto Ioseph\net omnibus Angelis et Sanctis Dei\.$/);
+    assert.match(proficiscere.englishText, /^Go forth, Christian soul, from this world,/);
 
     const tantum = prayerById("tantum-ergo");
     assert.ok(tantum);

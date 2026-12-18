@@ -660,3 +660,444 @@ const POLITICAL: RankCategory = {
 };
 
 export const RANK_CATEGORIES: readonly RankCategory[] = [MILITARY, POLITICAL];
+
+export type Emperor = {
+  /** The usual English name, e.g. "Marcus Aurelius". */
+  name: string;
+  /** Years of rule, e.g. "98 to 117"; after 395, the half of the empire is added: "395 to 423, West". */
+  reign: string;
+  /** One sentence summing up the reign. */
+  about: string;
+};
+
+/** The imperial eras, the only ones with emperors. */
+export type ImperialEraId = Extract<EraId, "early-empire" | "late-empire">;
+
+/**
+ * Emperors in order of accession, era by era. The usual list: co-emperors who ruled in their own right are in it,
+ * minor co-rulers and usurpers are left out. After 395 both halves of the empire are listed, up to 476.
+ */
+export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
+  "early-empire": [
+    {
+      name: "Augustus",
+      reign: "27 BC to AD 14",
+      about: "Ended the civil wars and founded the Principate, ruling for over forty years behind the forms of the Republic.",
+    },
+    {
+      name: "Tiberius",
+      reign: "14 to 37",
+      about: "An able general who grew suspicious and withdrew to Capri, leaving Rome to the prefect Sejanus and to treason trials.",
+    },
+    {
+      name: "Caligula",
+      reign: "37 to 41",
+      about: "Began his reign popular but turned capricious and cruel, and was murdered by officers of his own Praetorian Guard.",
+    },
+    {
+      name: "Claudius",
+      reign: "41 to 54",
+      about: "Made emperor by the Praetorian Guard, he added Britain to the empire and relied on freedmen as his ministers.",
+    },
+    {
+      name: "Nero",
+      reign: "54 to 68",
+      about: "Remembered for the Great Fire of 64 and his punishment of the Christians for it, he took his own life when the army and Senate turned against him.",
+    },
+    {
+      name: "Galba",
+      reign: "68 to 69",
+      about: "An elderly governor of Spain who rose against Nero and was killed by the Praetorian Guard within months.",
+    },
+    {
+      name: "Otho",
+      reign: "69",
+      about: "Seized power by having Galba murdered, and took his own life after his army lost to Vitellius.",
+    },
+    {
+      name: "Vitellius",
+      reign: "69",
+      about: "Proclaimed by the legions on the Rhine, he was killed in Rome when Vespasian's troops took the city.",
+    },
+    {
+      name: "Vespasian",
+      reign: "69 to 79",
+      about: "Founder of the Flavian dynasty, he restored order and the treasury after the civil war and began the Colosseum.",
+    },
+    {
+      name: "Titus",
+      reign: "79 to 81",
+      about: "The general who took Jerusalem in 70; as emperor he faced the eruption of Vesuvius and opened the Colosseum.",
+    },
+    {
+      name: "Domitian",
+      reign: "81 to 96",
+      about: "An efficient but autocratic ruler whose open contempt for the Senate ended in his assassination.",
+    },
+    {
+      name: "Nerva",
+      reign: "96 to 98",
+      about: "An elderly senator chosen after Domitian's murder, who adopted Trajan and so began the line of adopted emperors.",
+    },
+    {
+      name: "Trajan",
+      reign: "98 to 117",
+      about: "Conquered Dacia and, for a time, Mesopotamia, bringing the empire to its greatest extent; the Senate called him optimus princeps.",
+    },
+    {
+      name: "Hadrian",
+      reign: "117 to 138",
+      about: "Gave up Trajan's eastern conquests, toured nearly every province, and built the wall across northern Britain.",
+    },
+    {
+      name: "Antoninus Pius",
+      reign: "138 to 161",
+      about: "Ruled through a long, peaceful reign without leaving Italy, and pushed the frontier in Britain north to a new wall.",
+    },
+    {
+      name: "Marcus Aurelius",
+      reign: "161 to 180",
+      about: "The philosopher emperor, author of the Meditations, who spent much of his reign at war on the Danube while plague swept the empire.",
+    },
+    {
+      name: "Lucius Verus",
+      reign: "161 to 169",
+      about: "Co-emperor with Marcus Aurelius, the first time Rome had two emperors at once, and nominal leader of the war against Parthia.",
+    },
+    {
+      name: "Commodus",
+      reign: "180 to 192",
+      about: "Son of Marcus Aurelius, he left government to favorites, fought in the arena as a gladiator, and was strangled in a palace plot.",
+    },
+    {
+      name: "Pertinax",
+      reign: "193",
+      about: "A respected general who tried to restore discipline and was killed by the Praetorian Guard after less than three months.",
+    },
+    {
+      name: "Didius Julianus",
+      reign: "193",
+      about: "Bought the throne when the Praetorian Guard sold it to the highest bidder, and was killed about two months later.",
+    },
+    {
+      name: "Septimius Severus",
+      reign: "193 to 211",
+      about: "Won the civil wars that followed, founded the Severan dynasty, favored the army, and died at York on campaign in Britain.",
+    },
+    {
+      name: "Geta",
+      reign: "209 to 211",
+      about: "Co-emperor with his father and his brother Caracalla, who had him murdered less than a year after their father's death.",
+    },
+    {
+      name: "Caracalla",
+      reign: "211 to 217",
+      about: "Had his brother Geta murdered, gave Roman citizenship to nearly every free person in the empire, and was killed by his own officers.",
+    },
+    {
+      name: "Macrinus",
+      reign: "217 to 218",
+      about: "The praetorian prefect behind Caracalla's murder, the first emperor who was not a senator, overthrown within a year.",
+    },
+    {
+      name: "Elagabalus",
+      reign: "218 to 222",
+      about: "A teenage priest of the Syrian sun god Elagabal, whose religious innovations scandalized Rome until the Praetorians killed him.",
+    },
+    {
+      name: "Severus Alexander",
+      reign: "222 to 235",
+      about: "Guided by his mother Julia Mamaea, he was killed by his own troops on the Rhine, which opened fifty years of crisis.",
+    },
+    {
+      name: "Maximinus Thrax",
+      reign: "235 to 238",
+      about: "A soldier risen from the ranks who never came to Rome as emperor, killed by his own men while besieging Aquileia.",
+    },
+    {
+      name: "Gordian I and Gordian II",
+      reign: "238",
+      about: "Father and son proclaimed in Africa against Maximinus, both dead within a month.",
+    },
+    {
+      name: "Pupienus and Balbinus",
+      reign: "238",
+      about: "Two senators chosen by the Senate to rule jointly, murdered by the Praetorian Guard after about three months.",
+    },
+    {
+      name: "Gordian III",
+      reign: "238 to 244",
+      about: "Made emperor as a boy of thirteen, he died on campaign against Persia.",
+    },
+    {
+      name: "Philip the Arab",
+      reign: "244 to 249",
+      about: "Made peace with Persia, celebrated Rome's thousandth birthday in 248, and was killed fighting the usurper Decius.",
+    },
+    {
+      name: "Decius",
+      reign: "249 to 251",
+      about: "Ordered every inhabitant of the empire to sacrifice to the gods, and was the first emperor killed in battle against a foreign enemy, the Goths.",
+    },
+    {
+      name: "Trebonianus Gallus",
+      reign: "251 to 253",
+      about: "Bought peace from the Goths while plague raged, and was killed by his own troops when Aemilian rebelled.",
+    },
+    {
+      name: "Aemilian",
+      reign: "253",
+      about: "A general on the Danube who marched on Rome and was killed by his own men within three months.",
+    },
+    {
+      name: "Valerian",
+      reign: "253 to 260",
+      about: "Persecuted the Christians and was captured by the Persian king Shapur I, the only emperor to die a prisoner of a foreign enemy.",
+    },
+    {
+      name: "Gallienus",
+      reign: "253 to 268",
+      about: "Co-emperor with his father Valerian and then alone, he watched Gaul and the East break away while he rebuilt the army around mobile cavalry.",
+    },
+    {
+      name: "Claudius II Gothicus",
+      reign: "268 to 270",
+      about: "Defeated the Goths at Naissus, which earned him the name Gothicus, and died of plague.",
+    },
+    {
+      name: "Quintillus",
+      reign: "270",
+      about: "Brother of Claudius II, who died within months when the army chose Aurelian instead.",
+    },
+    {
+      name: "Aurelian",
+      reign: "270 to 275",
+      about: "Reunited the empire by defeating Zenobia of Palmyra and the Gallic Empire, walled the city of Rome, and was murdered by his officers.",
+    },
+    {
+      name: "Tacitus",
+      reign: "275 to 276",
+      about: "An elderly senator chosen after Aurelian's murder, who died after a few months on campaign.",
+    },
+    {
+      name: "Florian",
+      reign: "276",
+      about: "Half-brother of Tacitus, killed by his own troops after less than three months when Probus challenged him.",
+    },
+    {
+      name: "Probus",
+      reign: "276 to 282",
+      about: "Drove invaders back across the Rhine and the Danube, put his soldiers to work planting vineyards, and was killed by them.",
+    },
+    {
+      name: "Carus",
+      reign: "282 to 283",
+      about: "Invaded Persia and took its capital, Ctesiphon, then died in camp, struck by lightning, the story went.",
+    },
+    {
+      name: "Numerian",
+      reign: "283 to 284",
+      about: "Son of Carus, found dead in his closed litter on the march home from Persia, which led the army to choose Diocletian.",
+    },
+    {
+      name: "Carinus",
+      reign: "283 to 285",
+      about: "Elder son of Carus, who ruled the West and was killed by his own officers in battle against Diocletian.",
+    },
+  ],
+  "late-empire": [
+    {
+      name: "Diocletian",
+      reign: "284 to 305",
+      about: "Ended the crisis by sharing power in the Tetrarchy and reforming the provinces, army, and taxes, launched the Great Persecution, and retired of his own will.",
+    },
+    {
+      name: "Maximian",
+      reign: "286 to 305",
+      about: "Diocletian's fellow Augustus in the West, who retired with him and later tried, and failed, to take power again.",
+    },
+    {
+      name: "Constantius I",
+      reign: "305 to 306",
+      about: "Caesar in the West from 293 and then Augustus, father of Constantine, who died at York.",
+    },
+    {
+      name: "Galerius",
+      reign: "305 to 311",
+      about: "Diocletian's successor in the East and the driving force of the Great Persecution, which he ended with an edict of toleration as he lay dying.",
+    },
+    {
+      name: "Severus II",
+      reign: "306 to 307",
+      about: "Made Augustus of the West by Galerius, he was abandoned by his army in Italy and put to death by Maxentius.",
+    },
+    {
+      name: "Constantine I",
+      reign: "306 to 337",
+      about: "The first Christian emperor, who won at the Milvian Bridge in 312, called the Council of Nicaea, and founded Constantinople.",
+    },
+    {
+      name: "Maxentius",
+      reign: "306 to 312",
+      about: "Son of Maximian, he held Rome and Italy until Constantine defeated him at the Milvian Bridge.",
+    },
+    {
+      name: "Licinius",
+      reign: "308 to 324",
+      about: "Agreed with Constantine in 313 to tolerate Christians, ruled the East, and lost it to Constantine in 324.",
+    },
+    {
+      name: "Maximinus Daia",
+      reign: "310 to 313",
+      about: "Nephew of Galerius, who renewed the persecution in the East and died soon after his defeat by Licinius.",
+    },
+    {
+      name: "Constantine II",
+      reign: "337 to 340",
+      about: "Eldest son of Constantine, who ruled Gaul, Spain, and Britain, and was killed invading his brother Constans' lands in Italy.",
+    },
+    {
+      name: "Constantius II",
+      reign: "337 to 361",
+      about: "Ruled the East and, from 353, the whole empire, favored the Arian bishops, and died marching against his cousin Julian.",
+    },
+    {
+      name: "Constans",
+      reign: "337 to 350",
+      about: "Youngest son of Constantine, who ruled the West until the general Magnentius overthrew and killed him.",
+    },
+    {
+      name: "Julian",
+      reign: "361 to 363",
+      about: "Called the Apostate, he tried to restore the worship of the old gods and was killed on campaign in Persia.",
+    },
+    {
+      name: "Jovian",
+      reign: "363 to 364",
+      about: "Chosen by the army in Persia, he gave up eastern lands to bring it home safely and died after eight months.",
+    },
+    {
+      name: "Valentinian I",
+      reign: "364 to 375",
+      about: "A hard soldier who defended the Rhine and the Danube for the West, and died of a stroke while shouting at envoys of the Quadi.",
+    },
+    {
+      name: "Valens",
+      reign: "364 to 378",
+      about: "Valentinian's brother in the East, who let the Goths cross the Danube in 376 and died fighting them at Adrianople.",
+    },
+    {
+      name: "Gratian",
+      reign: "367 to 383",
+      about: "Son of Valentinian, who removed the Altar of Victory from the Senate house and was killed during the revolt of Magnus Maximus.",
+    },
+    {
+      name: "Valentinian II",
+      reign: "375 to 392",
+      about: "Made emperor at four, he ruled the West under the control of others and was found hanged at Vienne.",
+    },
+    {
+      name: "Theodosius I",
+      reign: "379 to 395",
+      about: "Made Nicene Christianity the religion of the state, banned pagan sacrifice, and was the last emperor to rule the whole empire.",
+    },
+    {
+      name: "Arcadius",
+      reign: "395 to 408, East",
+      about: "Elder son of Theodosius, a weak ruler dominated by his ministers and his wife Eudoxia.",
+    },
+    {
+      name: "Honorius",
+      reign: "395 to 423, West",
+      about: "Younger son of Theodosius, who ruled from Ravenna while the Visigoths sacked Rome in 410 and Britain was given up.",
+    },
+    {
+      name: "Theodosius II",
+      reign: "408 to 450, East",
+      about: "Reigned for over forty years, in which Constantinople got its great land walls and the laws were collected in the Theodosian Code.",
+    },
+    {
+      name: "Valentinian III",
+      reign: "425 to 455, West",
+      about: "Ruled while his general Aetius held real power and the Vandals took Africa; he murdered Aetius and was murdered by Aetius' men.",
+    },
+    {
+      name: "Marcian",
+      reign: "450 to 457, East",
+      about: "Refused to keep paying tribute to Attila and called the Council of Chalcedon in 451.",
+    },
+    {
+      name: "Petronius Maximus",
+      reign: "455, West",
+      about: "Seized the throne after Valentinian's murder and was killed by a Roman mob as the Vandals arrived to sack the city.",
+    },
+    {
+      name: "Avitus",
+      reign: "455 to 456, West",
+      about: "A Gallic noble raised by the Visigoths, deposed by the general Ricimer and made a bishop.",
+    },
+    {
+      name: "Leo I",
+      reign: "457 to 474, East",
+      about: "Sent a vast fleet against the Vandals in 468 that ended in disaster, and broke the power of his general Aspar by having him killed.",
+    },
+    {
+      name: "Majorian",
+      reign: "457 to 461, West",
+      about: "The last vigorous emperor of the West, who lost his fleet to the Vandals and was deposed and put to death by Ricimer.",
+    },
+    {
+      name: "Libius Severus",
+      reign: "461 to 465, West",
+      about: "A puppet of Ricimer whom the Eastern court never recognized.",
+    },
+    {
+      name: "Anthemius",
+      reign: "467 to 472, West",
+      about: "An Eastern noble sent by Leo I to rule the West, killed when Ricimer took Rome in a civil war between them.",
+    },
+    {
+      name: "Olybrius",
+      reign: "472, West",
+      about: "Ricimer's last choice of emperor, who died of illness a few months later.",
+    },
+    {
+      name: "Glycerius",
+      reign: "473 to 474, West",
+      about: "A commander of the guard set on the throne by the Burgundian Gundobad, deposed by Julius Nepos and made a bishop.",
+    },
+    {
+      name: "Leo II",
+      reign: "474, East",
+      about: "Grandson of Leo I, who came to the throne as a child and died within the year.",
+    },
+    {
+      name: "Zeno",
+      reign: "474 to 491, East",
+      about: "An Isaurian general who survived a usurpation and received the Western regalia from Odoacer when the line in the West ended.",
+    },
+    {
+      name: "Julius Nepos",
+      reign: "474 to 475, West",
+      about: "Driven from Italy by his general Orestes, he kept the title in Dalmatia and was still recognized by the East until his murder in 480.",
+    },
+    {
+      name: "Romulus Augustulus",
+      reign: "475 to 476, West",
+      about: "A boy set on the throne by his father Orestes, deposed by Odoacer in 476, the traditional end of the Roman Empire in the West.",
+    },
+  ],
+};
+
+export type TopicId = RankCategory["id"] | "emperors";
+
+/** The History page's topic tabs, in order. */
+export const TOPICS: readonly { id: TopicId; title: string }[] = [
+  ...RANK_CATEGORIES.map(({ id, title }) => ({ id, title })),
+  { id: "emperors", title: "Emperors" },
+];
+
+/** The eras a topic covers: every era for ranks, the imperial eras for emperors. */
+export function erasFor(topic: TopicId): readonly Era[] {
+  return topic === "emperors" ? ERAS.filter((era) => era.id in EMPERORS) : ERAS;
+}
