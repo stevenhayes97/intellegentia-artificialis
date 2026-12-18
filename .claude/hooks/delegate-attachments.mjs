@@ -5,9 +5,10 @@
 // Images pasted inline into a prompt never go through Read, so this never
 // fires for them. Any parse error lets the read through (fail open).
 
-const EXT = /\.(png|jpe?g|gif|webp|heic|heif|bmp|tiff?|pdf)$/i;
+const EXT = /\.(png|jpe?g|gif|webp|avif|apng|jfif|ico|heic|heif|bmp|tiff?|pdf)$/i;
 
 let raw = "";
+process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => (raw += chunk));
 process.stdin.on("end", () => {
   let input;
