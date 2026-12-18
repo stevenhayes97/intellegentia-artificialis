@@ -39,7 +39,9 @@ Project skills live in `.claude/skills/`; full list and rules in `AGENTS.md` ("D
 
 ## Attachments: read them with a Haiku subagent
 
-To save main-model usage, don't open an uploaded attachment yourself (a screenshot, image, PDF, log, or any other file). Instead, start an `Agent` subagent with `model: "haiku"` and `run_in_background: false`, give it the file's path and what you need from it, and work from its report.
+This section is for the main agent only. If you are the `attachment-reader` subagent (or any other subagent), open the files you were given yourself: you are the reader this rule delegates to.
+
+To save main-model usage, don't open an uploaded attachment yourself (a screenshot, image, PDF, log, or any other file). Instead, start the `attachment-reader` subagent (`.claude/agents/attachment-reader.md`: Haiku, Read only, so it costs far less to start than a general-purpose agent) with `run_in_background: false`, give it the file's path and what you need from it, and work from its report.
 
 - Ask for a report you can act on: transcribe any visible text, error messages, and code exactly; describe the UI state, layout, and anything that looks wrong; for a long file, summarize it and quote the parts that bear on the task. Ask it to say plainly what it could not read or is unsure of.
 - Send one subagent for all the attachments in a message, not one each.
