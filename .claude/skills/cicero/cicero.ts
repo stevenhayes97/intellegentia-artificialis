@@ -1,6 +1,7 @@
 /**
- * Helper for the /cicero skill: finds the Latin a change touches, checks it against the bundled
- * Lewis & Short, and reads a fixed list of scholarly web sources. It never edits the repo.
+ * Helper for the /cicero skill: finds the Latin and Roman history content a change touches (or,
+ * with --audit, all of the files named), checks Latin against the bundled Lewis & Short, and reads
+ * a fixed list of scholarly web sources. It never edits the repo.
  *
  * Run from the repo root:
  *
@@ -8,6 +9,14 @@
  *       Changed files (committed since the merge base with REF, staged, unstaged, untracked),
  *       sorted by kind, with their added lines. Lines that look like Latin are marked "L".
  *       REF defaults to origin/main (main if there is no origin/main).
+ *
+ *   npx tsx .claude/skills/cicero/cicero.ts scope --audit <path ...>
+ *       The same listing for every line of the files named, changed or not: an audit of content
+ *       that is already on main, such as apps/web/src/roman-history.ts.
+ *
+ *   npx tsx .claude/skills/cicero/cicero.ts history
+ *       The History page (apps/web/src/roman-history.ts) as a numbered checklist with file:line:
+ *       each era's dates and summary, and each rank's Latin title, English, and description.
  *
  *   npx tsx .claude/skills/cicero/cicero.ts words <latin text ...>     (or text on stdin)
  *       For every word: whether the dictionary knows it, which entries' tables hold the form
@@ -25,8 +34,9 @@
  *
  *   npx tsx .claude/skills/cicero/cicero.ts web <source> <query> [--find TEXT] [--max-chars N]
  *       Reads one of a fixed list of scholarly sources (Gaffiot, Allen & Greenough, The Latin
- *       Library, the Clementine and Nova Vulgata, the Vatican's Latin prayers, Wiktionary) and
- *       prints the text, or only the passages around TEXT. `web` alone lists the sources. It
+ *       Library, the Clementine and Nova Vulgata, the Vatican's Latin prayers, Wiktionary, and for
+ *       Roman history Smith's Dictionary of Antiquities and the translated ancient historians on
+ *       LacusCurtius, and Livius.org) and prints the text, or only the passages around TEXT. `web` alone lists the sources. It
  *       fetches with curl, so it follows the session's proxy and network allowlist.
  */
 import { execFileSync, spawn } from "node:child_process";
@@ -45,10 +55,14 @@ const option = (name: string): string | undefined => {
   const i = args.indexOf(`--${name}`);
   return i > 0 ? args[i + 1] : undefined;
 };
+/** Flags that take no value. */
+const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(["--audit"]);
+const flag = (name: string): boolean => args.includes(`--${name}`);
 /** Positional arguments after the command, without --flags and their values. */
 const positional = (): string[] => {
   const out: string[] = [];
   for (let i = 1; i < args.length; i += 1) {
+    if (BOOLEAN_FLAGS.has(args[i])) continue;
     if (args[i].startsWith("--")) i += 1;
     else out.push(args[i]);
   }
@@ -87,7 +101,7 @@ function changedFiles(base: string): string[] {
 // ---------------------------------------------------------------------------------------------
 // Kinds of file. The order matters: the first rule that matches wins.
 
-type Kind = "skip" | "database" | "curated" | "generator" | "prompt" | "ui" | "test" | "docs" | "other";
+type Kind = "skip" | "database" | "history" | "curated" | "generator" | "prompt" | "ui" | "test" | "docs" | "other";
 
 const KIND_RULES: Array<[Kind, RegExp]> = [
   // Generated copies and reports: their sources are checked instead.
@@ -95,6 +109,8 @@ const KIND_RULES: Array<[Kind, RegExp]> = [
   ["skip", /\.(png|jpe?g|gif|webp|ico|svg|woff2?|ttf|otf|mp3|wav|ogg|pdf|zip|gz)$/i],
   ["skip", /^\.claude\/skills\/cicero\/cicero\.ts$/],
   ["database", /^apps\/api\/lewis_short\.db$/],
+  // The History tab. Keep in step with HISTORY_FILES in .claude/hooks/history-cicero.mjs.
+  ["history", /^apps\/web\/src\/(roman-history\.ts|History\.svelte)$/],
   ["curated", /^apps\/api\/db-fixes\//],
   ["curated", /^apps\/api\/tutor\/vocabulary-ladder\.json$|^apps\/api\/src\/flashcard-entries\.json$|^apps\/api\/src\/dictionary\/english-function-words\.json$/],
   ["curated", /^apps\/api\/src\/(phrases|grade-pedagogy|grade-errors)\.ts$|^apps\/web\/src\/(prayers|grammar|word-of-the-day|roman)\.ts$/],
@@ -111,11 +127,12 @@ function kindOf(path: string): Kind {
 }
 
 /** Kinds whose added lines are all shown, not only the ones that look like Latin. */
-const SHOW_ALL: ReadonlySet<Kind> = new Set(["curated"]);
+const SHOW_ALL: ReadonlySet<Kind> = new Set(["curated", "history"]);
 
 const KIND_NOTE: Record<Kind, string> = {
   skip: "generated, binary, or the Cicero helper: not checked",
   database: "the dictionary database: run `pages` to see what learners will see differently",
+  history: "Roman history content: check every Latin title and its English, and every historical claim (`history` lists them)",
   curated: "curated learner content: check every Latin word and every English gloss",
   generator: "code that builds Latin (paradigms, principal parts, search): run `pages`",
   prompt: "Magister prompts and schemas: check the Latin examples they teach the model",
@@ -245,14 +262,33 @@ function isBinary(path: string): boolean {
   return readFileSync(abs).subarray(0, 8000).includes(0);
 }
 
-async function scope(): Promise<void> {
-  const { ref, sha } = mergeBase();
-  const files = changedFiles(sha);
-  const untracked = new Set(git("ls-files", "--others", "--exclude-standard").split("\n").filter(Boolean));
-  const dictionary = await loadDictionary(repoRoot);
-  const max = Number(option("max") ?? 400);
+/** The files named for --audit, as repo-relative paths; every one must be a file inside the repo. */
+function auditFiles(): string[] {
+  const paths = positional();
+  if (paths.length === 0) throw new Error("--audit needs the files to check, e.g. scope --audit apps/web/src/roman-history.ts");
+  return paths.map((p) => {
+    const abs = resolve(repoRoot, p);
+    const rel = abs.slice(repoRoot.length + 1);
+    if (!abs.startsWith(`${repoRoot}/`) || !existsSync(abs) || !statSync(abs).isFile()) throw new Error(`not a file in the repo: ${p}`);
+    return rel;
+  });
+}
 
-  console.log(`# Cicero scope: changes since ${ref} (merge base ${sha.slice(0, 10)})\n`);
+async function scope(): Promise<void> {
+  const audit = flag("audit");
+  const { ref, sha } = audit ? { ref: "", sha: "" } : mergeBase();
+  const files = audit ? auditFiles() : changedFiles(sha);
+  const untracked = audit
+    ? new Set(files)
+    : new Set(git("ls-files", "--others", "--exclude-standard").split("\n").filter(Boolean));
+  const dictionary = await loadDictionary(repoRoot);
+  const max = Number(option("max") ?? (audit ? 2000 : 400));
+
+  console.log(
+    audit
+      ? "# Cicero audit: every line of the files named, changed or not\n"
+      : `# Cicero scope: changes since ${ref} (merge base ${sha.slice(0, 10)})\n`,
+  );
   if (files.length === 0) {
     console.log("No changed files. Nothing for Cicero to check.");
     return;
@@ -265,8 +301,8 @@ async function scope(): Promise<void> {
     const kind = kindOf(path);
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
     const abs = join(repoRoot, path);
-    if (kind === "database" || kind === "generator") runPages.add(path);
-    if (path.startsWith("apps/api/db-fixes/")) runPages.add(path);
+    if (!audit && (kind === "database" || kind === "generator")) runPages.add(path);
+    if (!audit && path.startsWith("apps/api/db-fixes/")) runPages.add(path);
     if (!existsSync(abs)) {
       console.log(`## ${path}  [${kind}]  deleted\n`);
       continue;
@@ -275,6 +311,7 @@ async function scope(): Promise<void> {
       console.log(`## ${path}  [${kind}]  ${KIND_NOTE[kind]}\n`);
       continue;
     }
+    // An untracked file, or any file under --audit, counts as added in full.
     const added = addedLines(sha, path, untracked.has(path)).filter((a) => a.text.trim() !== "");
     const marked = added.map((a) => ({ ...a, latin: looksLatin(a.text, dictionary) }));
     const shown = SHOW_ALL.has(kind) ? marked : marked.filter((a) => a.latin);
@@ -282,7 +319,7 @@ async function scope(): Promise<void> {
     latinLines += latinCount;
     console.log(`## ${path}  [${kind}]  +${added.length} lines, ${latinCount} look like Latin`);
     console.log(`   ${KIND_NOTE[kind]}`);
-    if (/^apps\/api\/db-fixes\/\d{4}-/.test(path) && gitOk("cat-file", "-e", `${sha}:${path}`)) {
+    if (!audit && /^apps\/api\/db-fixes\/\d{4}-/.test(path) && gitOk("cat-file", "-e", `${sha}:${path}`)) {
       console.log(
         "   WARNING: this fix already existed on the base branch. Fixes only touch rows that still have their" +
           " problem, so an edit here may never reach a database that already ran it: correct Latin with a new" +
@@ -300,6 +337,9 @@ async function scope(): Promise<void> {
   console.log("# Summary\n");
   for (const [kind, n] of [...counts].sort()) console.log(`- ${kind}: ${n} file(s)`);
   console.log(`- lines that look like Latin: ${latinLines}`);
+  if (counts.has("history")) {
+    console.log("- Roman history content: run `history` for a checklist of every era and rank, then check each claim");
+  }
   console.log(
     "\nThe \"L\" mark is a guess from the dictionary: read the whole hunk around it, and look for Latin" +
       " in unmarked lines too (single words, names, Latin in template strings).",
@@ -582,6 +622,8 @@ const sitePath = (query: string): string => {
   if (!/^[A-Za-z0-9_./-]+$/.test(query) || query.includes("..")) throw new Error(`not a plain site path: ${query}`);
   return query.replace(/^\/+/, "");
 };
+/** A LacusCurtius path: a plain site path that may also hold "*", which the site uses in its file names (Livy/1*.html). */
+const lacusPath = (query: string): string => sitePath(query.replace(/\*/g, "_STAR_")).replace(/_STAR_/g, "*");
 
 const SOURCES: Record<string, Source> = {
   gaffiot: {
@@ -631,6 +673,39 @@ const SOURCES: Record<string, Source> = {
       return end < 0 ? text.slice(0, 3000) : text.slice(0, end);
     },
   },
+  smith: {
+    describe:
+      "Smith's Dictionary of Greek and Roman Antiquities (1875) on LacusCurtius: article file name, e.g. Dictator, " +
+      "Legatus, Praefectus_Praetorio; 'home' lists the articles (--find a word to get its file name). Detailed and sourced, but dated: corroborate with a primary text.",
+    url: (q) =>
+      q === "home"
+        ? "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/secondary/SMIGRA/home.html"
+        : `https://penelope.uchicago.edu/Thayer/E/Roman/Texts/secondary/SMIGRA*/${sitePath(q).replace(/\.html$/, "")}.html`,
+    extract: (body, query) => {
+      if (query !== "home") return htmlToText(body);
+      // The index links many articles by an image or bare initial, so list the file names themselves.
+      const names = [...body.matchAll(/SMIGRA\*\/([A-Za-z0-9_]+)\.html/g)].map((m) => m[1]);
+      return [...new Set(names)].sort().join("\n");
+    },
+  },
+  lacus: {
+    describe:
+      "LacusCurtius (Bill Thayer, University of Chicago): path under /Thayer/, e.g. E/Roman/Texts/Cassius_Dio/53*.html, " +
+      "E/Roman/Texts/Suetonius/12Caesars/Augustus*.html, E/Roman/Texts/home.html (every text). English translations of " +
+      "Polybius, Dio, Suetonius, Ammianus, Frontinus, and others (not Livy: read him in Latin on latinlibrary). Use --find.",
+    url: (q) => `https://penelope.uchicago.edu/Thayer/${lacusPath(q).replace(/^Thayer\//, "")}`,
+    extract: (body) => htmlToText(body),
+  },
+  livius: {
+    describe:
+      "Livius.org (Jona Lendering): path, e.g. articles/concept/dictator/. Modern reference articles that cite their " +
+      "ancient sources: corroboration and leads, checked against the primary text where it matters.",
+    url: (q) => `https://www.livius.org/${sitePath(q)}`,
+    extract: (body) => {
+      const start = body.search(/<main\b|<article\b/);
+      return htmlToText(start < 0 ? body : body.slice(start));
+    },
+  },
   vatican: {
     describe:
       "vatican.va: 'prayers' (Compendium of the Catechism, Appendix A, common prayers in Latin), " +
@@ -663,12 +738,13 @@ function htmlToText(body: string): string {
   const named: Record<string, string> = {
     amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", aelig: "æ", AElig: "Æ", oelig: "œ", OElig: "Œ",
     szlig: "ß", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", laquo: "«", raquo: "»", hellip: "…", ndash: "–",
-    mdash: "\u2014", middot: "·", dagger: "†", sect: "§",
+    mdash: "\u2014", middot: "·", dagger: "†", sect: "§", shy: "",
   };
   const marks: Record<string, string> = {
     acute: "\u0301", grave: "\u0300", circ: "\u0302", uml: "\u0308", tilde: "\u0303", macr: "\u0304", ring: "\u030A", cedil: "\u0327",
   };
   return body
+    .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, " ")
     .replace(/<br\s*\/?>|<\/(p|div|li|h\d|tr)>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
@@ -758,11 +834,59 @@ async function web(): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------------------------
+// history
 
-const commands: Record<string, () => Promise<void>> = { scope, words, entry, pages, web, dump };
+type HistoryModule = {
+  ERAS: ReadonlyArray<{ id: string; title: string; dates: string; summary: string }>;
+  RANK_CATEGORIES: ReadonlyArray<{
+    id: string;
+    title: string;
+    ranks: Readonly<Record<string, ReadonlyArray<{ latin: string; english: string; about: string }>>>;
+  }>;
+};
+
+/** The History page as a checklist: every era and every rank, in page order, with file:line. */
+async function history(): Promise<void> {
+  const path = "apps/web/src/roman-history.ts";
+  const lines = readFileSync(join(repoRoot, path), "utf8").split("\n");
+  const { ERAS, RANK_CATEGORIES } = (await import(pathToFileURL(join(repoRoot, path)).href)) as HistoryModule;
+  // Entries are written in page order, so each one is found by searching on from the last.
+  let cursor = 0;
+  const lineOf = (needle: string): number => {
+    const at = lines.findIndex((text, i) => i >= cursor && text.includes(needle));
+    if (at < 0) return 0;
+    cursor = at + 1;
+    return at + 1;
+  };
+  let n = 0;
+  console.log(`# History page checklist (${path})\n`);
+  console.log("Check each item's Latin (steps 2.1 to 2.11) and each claim in its English (step 2.12).\n");
+  console.log("## Eras");
+  for (const era of ERAS) {
+    n += 1;
+    console.log(`${n}. ${path}:${lineOf(`id: ${JSON.stringify(era.id)}`)}  ${era.title} (${era.dates}): ${era.summary}`);
+  }
+  for (const category of RANK_CATEGORIES) {
+    cursor = 0;
+    lineOf(`id: ${JSON.stringify(category.id)}`);
+    for (const era of ERAS) {
+      const ranks = category.ranks[era.id] ?? [];
+      console.log(`\n## ${category.title}: ${era.title} (${ranks.length})`);
+      for (const rank of ranks) {
+        n += 1;
+        console.log(`${n}. ${path}:${lineOf(`latin: ${JSON.stringify(rank.latin)}`)}  ${rank.latin} = ${rank.english}: ${rank.about}`);
+      }
+    }
+  }
+  console.log(`\n${n} items.`);
+}
+
+// ---------------------------------------------------------------------------------------------
+
+const commands: Record<string, () => Promise<void>> = { scope, words, entry, pages, web, history, dump };
 const run = commands[command ?? ""];
 if (!run) {
-  console.log("Usage: npx tsx .claude/skills/cicero/cicero.ts scope|words|entry|pages|web [options] (see the comment at the top)");
+  console.log("Usage: npx tsx .claude/skills/cicero/cicero.ts scope|words|entry|pages|web|history [options] (see the comment at the top)");
   process.exit(command ? 1 : 0);
 }
 run().catch((error: unknown) => {
