@@ -109,7 +109,8 @@ const KIND_RULES: Array<[Kind, RegExp]> = [
   ["skip", /\.(png|jpe?g|gif|webp|ico|svg|woff2?|ttf|otf|mp3|wav|ogg|pdf|zip|gz)$/i],
   ["skip", /^\.claude\/skills\/cicero\/cicero\.ts$/],
   ["database", /^apps\/api\/lewis_short\.db$/],
-  ["history", /^apps\/web\/src\/roman-history\.ts$/],
+  // The History tab. Keep in step with HISTORY_FILES in .claude/hooks/history-cicero.mjs.
+  ["history", /^apps\/web\/src\/(roman-history\.ts|History\.svelte)$/],
   ["curated", /^apps\/api\/db-fixes\//],
   ["curated", /^apps\/api\/tutor\/vocabulary-ladder\.json$|^apps\/api\/src\/flashcard-entries\.json$|^apps\/api\/src\/dictionary\/english-function-words\.json$/],
   ["curated", /^apps\/api\/src\/(phrases|grade-pedagogy|grade-errors)\.ts$|^apps\/web\/src\/(prayers|grammar|word-of-the-day|roman)\.ts$/],

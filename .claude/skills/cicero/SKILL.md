@@ -58,8 +58,10 @@ documents them.
   `grammar.ts` and other UI files, Magister prompt examples (`.cursor/skills/magister/`,
   `apps/api/tutor/`, `generate-context.ts`), tests that pin Latin output, and code that
   generates Latin (`apps/api/src/dictionary/`, `apps/api-rs/src/`), and Roman history content
-  (`apps/web/src/roman-history.ts`: the History page). Run it once per batch of Latin or
-  history work, not after every edit, and not on a change with neither in it.
+  (the History tab: `apps/web/src/roman-history.ts` and `apps/web/src/History.svelte`). Run it
+  once per batch of Latin or history work, not after every edit, and not on a change with
+  neither in it. A project hook (`.claude/hooks/history-cicero.mjs`, set in
+  `.claude/settings.json`) reminds you after any edit to a History tab file.
 - **`/ship-it` runs it as step 0b**, before anything is committed, so its fixes ship in the same
   PR. See [When run from /ship-it](#when-run-from-ship-it).
 
@@ -91,7 +93,8 @@ judgment calls in your message to the user. `/ship-it` asks about them before an
 1. Run `cicero scope` (pass `--base` if given; with `--audit`, run `cicero scope --audit <paths>`,
    which lists every line of those files instead). It lists every changed file by kind with its
    added lines and marks lines that look like Latin with `L`. A `[history]` file shows every
-   added line: run `cicero history` for the History page as a numbered checklist with
+   added line (in `History.svelte`, check the text the page shows: headings, captions, the
+   lede, credits): run `cicero history` for the History page's data as a numbered checklist with
    `file:line`, and check the items on changed lines (with `--audit`, all of them). With path arguments, keep only
    those files. The mark is a guess: read each hunk, and catch Latin it missed (single words,
    names, Latin inside template strings, Latin in comments that the UI shows).

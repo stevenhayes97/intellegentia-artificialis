@@ -112,14 +112,16 @@ written, and, for prayers, the Vulgate, and other Church texts, the Church's own
 text. That covers Latin shown in the UI, curated definitions and example
 sentences, mottos and prayers, Magister prompt examples, and the paradigms and
 principal parts the dictionary code generates. It also checks the Roman history
-the History page teaches (`apps/web/src/roman-history.ts`): every date, number,
+the History tab teaches (`apps/web/src/roman-history.ts` and
+`History.svelte`): every date, number,
 name, and statement about an office, against the ancient authors and standard
 references. Each item ends **Verified** (with
 the sources that show it), **Fixed**, or **Open**; nothing passes because it
 looks right.
 
 - **Started by:** you (`/cicero`), Claude on its own during a dev session once
-  it has written or changed Latin or history content, or as step 0b of `/ship-it`.
+  it has written or changed Latin or history content (a project hook reminds it
+  after every edit to a History tab file), or as step 0b of `/ship-it`.
 - **Changes:** fixes clear Latin errors (and the English that goes with them)
   and clear historical errors (a wrong date, number, or name; a legend stated as
   fact) in the changed or audited files. Never commits, never edits the database
@@ -189,6 +191,8 @@ bundled dictionary, and reports the items it could not verify.
 ### Files
 
 - `cicero/SKILL.md`: the instructions Claude follows.
+- `.claude/hooks/history-cicero.mjs` (set in `.claude/settings.json`): the
+  hook that reminds Claude to run Cicero after it edits a History tab file.
 - `cicero/cicero.ts`: the helper (`npx tsx .claude/skills/cicero/cicero.ts
   scope|words|entry|pages|web|history`). You can run it yourself: `words "Bene
   fēcistī"` checks words against the dictionary, `entry saucio` prints a Lewis
