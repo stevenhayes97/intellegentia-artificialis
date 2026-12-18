@@ -633,7 +633,7 @@ const POLITICAL: RankCategory = {
       {
         latin: "patricius",
         english: "Patrician",
-        about: "A personal honor revived by Constantine, outranked only by the consuls.",
+        about: "A personal honor revived by Constantine; with the consulship, the highest dignity a subject could receive.",
       },
       {
         latin: "vir illūstris",
