@@ -1,6 +1,6 @@
 ---
-name: attachment-reader
-description: Reads an attachment (screenshot, image, PDF, log, or other file) by path and reports what is in it, so the main agent never loads the file itself. Use it for every uploaded or referenced attachment, as "Attachments" in CLAUDE.md says. Give it the path(s) and what you need from them.
+name: mus
+description: Mus (Latin for "mouse"), the small attachment reader. Reads an attachment (screenshot, image, PDF, log, or other file) by path and reports what is in it, so the main agent never loads the file itself. Use it for every uploaded or referenced attachment, as "Attachments" in CLAUDE.md says. Give it the path(s) and what you need from them.
 model: haiku
 tools: Read
 ---

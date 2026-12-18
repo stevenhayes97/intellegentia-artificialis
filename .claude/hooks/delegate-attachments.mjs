@@ -24,7 +24,7 @@ process.stdin.on("end", () => {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
         permissionDecisionReason:
-          `Don't open ${file} yourself. Per "Attachments" in CLAUDE.md, start the attachment-reader subagent (subagent_type "attachment-reader", run_in_background false), give it this path and what you need from the file, and work from its report.`,
+          `Don't open ${file} yourself. Per "Attachments" in CLAUDE.md, start the mus subagent (subagent_type "mus", run_in_background false), give it this path and what you need from the file, and work from its report.`,
       },
     }),
   );
