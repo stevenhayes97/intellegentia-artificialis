@@ -313,7 +313,7 @@ const MILITARY: RankCategory = {
       {
         latin: "comes reī mīlitāris",
         english: "Count for military affairs",
-        about: "General commanding a regional field army, such as the Count of the Saxon Shore in Britain.",
+        about: "General commanding a regional field army, such as the Count of the Britains.",
       },
       {
         latin: "dux",
@@ -491,7 +491,7 @@ const POLITICAL: RankCategory = {
       {
         latin: "pater patriae",
         english: "Father of the fatherland",
-        about: "An honorary title the Senate gave Augustus in 2 BC, and later many other emperors.",
+        about: "An honorary title the Senate, the equestrians, and the people gave Augustus in 2 BC, and later many other emperors.",
       },
       {
         latin: "cōnsul",
