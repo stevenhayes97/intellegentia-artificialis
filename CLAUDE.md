@@ -37,6 +37,19 @@ Project skills live in `.claude/skills/`; full list and rules in `AGENTS.md` ("D
 - You may run `node .claude/skills/ace-scan/scan.mjs` on its own as a check while working; it changes nothing.
 - When you add, rename, or remove a skill, follow "Adding a skill" in `.claude/skills/README.md` (it has a template): update the README, the "Developer skills" section of `AGENTS.md`, and this section only if the general rules here don't cover it, all in the same PR. `apps/api/src/skills-docs.test.ts` fails when they are out of step.
 
+## Attachments: read them with a Haiku subagent
+
+This section is for the main agent only. If you are the `mus` subagent (or any other subagent), open the files you were given yourself: you are the reader this rule delegates to.
+
+To save main-model usage, don't open an uploaded attachment yourself (a screenshot, image, PDF, log, or any other file). Instead, start the `mus` subagent (`.claude/agents/mus.md`: Haiku, Read only, so it costs far less to start than a general-purpose agent) with `run_in_background: false`, give it the file's path and what you need from it, and work from its report.
+
+- Ask for a report you can act on: transcribe any visible text, error messages, and code exactly; describe the UI state, layout, and anything that looks wrong; for a long file, summarize it and quote the parts that bear on the task. Ask it to say plainly what it could not read or is unsure of.
+- Send one subagent for all the attachments in a message, not one each.
+- If the report is unclear or leaves out something the task depends on, ask it a follow-up with `SendMessage`. If that still falls short, tell me what is missing; don't try to get around the hook.
+- A `PreToolUse` hook (`.claude/hooks/delegate-attachments.mjs`, wired in `.claude/settings.json`) enforces this for images and PDFs: it blocks the main agent from opening them with Read and lets subagents through.
+- This only helps for attachments that arrive as files on disk. An image placed inline in my message is already in your context: use it directly; a subagent would only add cost.
+- Don't use it for files you would read anyway as part of the code work (source files, test output you produced).
+
 ## Sweeney (maintenance subagent)
 
 Run the `sweeney` agent (`.claude/agents/sweeney.md`) in the background without asking first:
