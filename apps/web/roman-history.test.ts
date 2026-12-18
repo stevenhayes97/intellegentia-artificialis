@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { ERAS, RANK_CATEGORIES } from "./src/roman-history.ts";
+import { EMPERORS, ERAS, RANK_CATEGORIES, TOPICS, erasFor } from "./src/roman-history.ts";
 
 describe("roman history", () => {
   // Checks the sub-tabs in display order: the two topics, then the four eras each topic is split into.
@@ -55,6 +55,49 @@ describe("roman history", () => {
           assert.match(rank.about, /[.!?]$/, `${where}.about should end with a full stop`);
         }
       }
+    }
+  });
+
+  // Checks the Emperors topic: a third tab after the ranks, covering only the two imperial eras, from Augustus to
+  // Romulus Augustulus, each emperor once, in order of accession, with a reign and a one-sentence summary.
+  it("lists the emperors of the imperial eras", () => {
+    assert.deepEqual(
+      TOPICS.map((topic) => topic.id),
+      ["military", "political", "emperors"],
+    );
+    assert.deepEqual(
+      erasFor("emperors").map((era) => era.id),
+      ["early-empire", "late-empire"],
+    );
+    assert.deepEqual(erasFor("military"), ERAS);
+
+    const all = [...EMPERORS["early-empire"], ...EMPERORS["late-empire"]];
+    assert.equal(all[0].name, "Augustus");
+    assert.equal(all[0].reign, "27 BC to AD 14");
+    assert.equal(all.at(-1)?.name, "Romulus Augustulus");
+    assert.equal(EMPERORS["late-empire"][0].name, "Diocletian");
+
+    const seen = new Set<string>();
+    let lastStart = -27;
+    for (const emperor of all) {
+      assert.ok(!seen.has(emperor.name), `duplicate ${emperor.name}`);
+      seen.add(emperor.name);
+      for (const field of ["name", "reign", "about"] as const) {
+        const value = emperor[field];
+        assert.ok(value.length > 0 && value === value.trim(), `${emperor.name}.${field} is empty or padded`);
+        assert.ok(!value.includes("—"), `${emperor.name}.${field} has an em dash`);
+      }
+      assert.match(
+        emperor.reign,
+        /^(27 BC to AD 14|\d{2,3}( to \d{2,3})?(, (East|West))?)$/,
+        `${emperor.name} reign`,
+      );
+      assert.match(emperor.about, /^[^.!?]+([.!?][^ ][^.!?]*)*[.!?]$/, `${emperor.name} should be one sentence`);
+      const start = emperor.name === "Augustus" ? -27 : Number(emperor.reign.match(/^\d+/)?.[0]);
+      assert.ok(start >= lastStart, `${emperor.name} is out of order`);
+      lastStart = start;
+      // After 395 the empire had two courts, so each reign says which half.
+      assert.equal(/, (East|West)$/.test(emperor.reign), start >= 395, `${emperor.name} East or West`);
     }
   });
 });
