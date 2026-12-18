@@ -22,7 +22,7 @@ skill is added, renamed, or removed without updating this file and
 | Command | What it does | Started by | What it can change |
 | --- | --- | --- | --- |
 | [`/ace-scan`](#ace-scan) | Security scan for ways an attacker could run code | You only | Working tree (simple security fixes); never commits |
-| [`/cicero`](#cicero) | Check that changed Latin is accurate classical (and, where relevant, ecclesiastical) Latin | You or Claude | Working tree (clear Latin errors in changed files); never commits |
+| [`/cicero`](#cicero) | Check that changed Latin is accurate classical (and, where relevant, ecclesiastical) Latin, and that Roman history content is accurate | You or Claude | Working tree (clear Latin and history errors in changed or audited files); never commits |
 | [`/ship-it`](#ship-it) | Commit, open a PR, wait for CI, merge when green | You only | Commits, pushes, opens and merges a PR to `main` |
 | [`/combine-dependabot`](#combine-dependabot) | Fold the open Dependabot PRs into one, check it, ship it | You only | A new branch and PR (via `/ship-it`); never the Dependabot PRs |
 
@@ -105,21 +105,28 @@ Dependencies are always checked in full, even when you pass paths.
 
 ## `/cicero`
 
-**Latin accuracy check, on changed files only.** Makes sure every piece of Latin
+**Latin and Roman history accuracy check, on changed files** (or whole files
+with `--audit`). Makes sure every piece of Latin
 a change adds or alters is right: real classical Latin a Roman author could have
 written, and, for prayers, the Vulgate, and other Church texts, the Church's own
 text. That covers Latin shown in the UI, curated definitions and example
 sentences, mottos and prayers, Magister prompt examples, and the paradigms and
-principal parts the dictionary code generates. Each item ends **Verified** (with
+principal parts the dictionary code generates. It also checks the Roman history
+the History page teaches (`apps/web/src/roman-history.ts`): every date, number,
+name, and statement about an office, against the ancient authors and standard
+references. Each item ends **Verified** (with
 the sources that show it), **Fixed**, or **Open**; nothing passes because it
 looks right.
 
 - **Started by:** you (`/cicero`), Claude on its own during a dev session once
-  it has written or changed Latin, or as step 0b of `/ship-it`.
+  it has written or changed Latin or history content, or as step 0b of `/ship-it`.
 - **Changes:** fixes clear Latin errors (and the English that goes with them)
-  in the changed files. Never commits, never edits the database by hand.
+  and clear historical errors (a wrong date, number, or name; a legend stated as
+  fact) in the changed or audited files. Never commits, never edits the database
+  by hand.
 - **Asks first:** about judgment calls (more than one right answer, classical
-  against ecclesiastical, a quotation it cannot find, a bug in generator code).
+  against ecclesiastical, a quotation it cannot find, a bug in generator code,
+  historians who disagree, a description that needs rewriting).
   When Claude started it mid-session, it lists them instead, and `/ship-it`
   asks before merging.
 
@@ -130,6 +137,8 @@ looks right.
 /cicero --report-only                  check and report, change nothing
 /cicero apps/api/src/phrases.ts        only these changed files
 /cicero --base origin/some-branch      compare with another branch
+/cicero --audit apps/web/src/roman-history.ts
+                                       audit every line of a file, changed or not
 ```
 
 ### What it does
@@ -138,30 +147,40 @@ looks right.
    (committed, staged, unstaged, untracked) with their added lines, and marks
    lines that look like Latin. If dictionary code or the database changed,
    `cicero.ts pages` rebuilds every word page from `main` and from your
-   working tree and lists every value learners would see differently.
+   working tree and lists every value learners would see differently. With
+   `--audit`, `cicero.ts scope --audit <paths>` lists every line of the files
+   named instead, and `cicero.ts history` lists the History page as a numbered
+   checklist of eras and ranks.
 2. **Checks every item:** the form exists, the parse and agreement fit, the
    word means what the English says in classical usage and is attested in
    classical authors, the Latin reads naturally (no English calques),
    ecclesiastical texts match the Church's text without being "classicized",
    quotations match their source and citation, macrons sit only on long
    vowels, and the English is faithful. It never flags missing macrons or
-   i/j and u/v.
+   i/j and u/v. For history, every claim: dates, numbers, names, what an
+   office did and in which era, English titles, legends hedged as tradition,
+   and etymologies.
 3. **Uses scholarly sources:** the bundled Lewis & Short (the Perseus
    digitization), Gaffiot, Allen & Greenough, The Latin Library, the
    Clementine and Nova Vulgata, and the Vatican's Latin prayers, plus
-   Wiktionary as corroboration only. An item is Verified only when the
+   Wiktionary as corroboration only. For history: the ancient authors in Latin
+   (The Latin Library) and in English (LacusCurtius), Smith's *Dictionary of
+   Greek and Roman Antiquities* (on LacusCurtius), and Livius.org. A historical
+   claim is Verified by the ancient passage or by two references that agree. An item is Verified only when the
    dictionary and an independent source agree; a source it cannot reach leaves
    the item Open, never Verified.
 4. **Fixes clear errors** (a source shows what is wrong and what is right) and
    asks about judgment calls, then reruns the checks and the tests.
 5. **Reports** a table of every item with its verdict and sources, any source it
-   could not reach, and `Latin: verified` or `Latin: open items`.
+   could not reach, and `Latin: verified` or `Latin: open items` (and the same
+   for history when it was in scope).
 
 ### Network access
 
 The web sources need these hosts allowed in a cloud environment:
 `gaffiot.fr`, `dcc.dickinson.edu`, `www.thelatinlibrary.com`,
-`www.biblegateway.com`, `www.vatican.va`, `en.wiktionary.org` (and optionally
+`www.biblegateway.com`, `www.vatican.va`, `en.wiktionary.org`, and for history
+`penelope.uchicago.edu` (LacusCurtius) and `www.livius.org` (and optionally
 `www.perseus.tufts.edu`, `archives.nd.edu`, `www.zeno.org`,
 `ducange.enc.sorbonne.fr`, `latin.packhum.org`, `logeion.uchicago.edu`, which
 often refuse automated requests). Without them it still checks against the
@@ -171,9 +190,10 @@ bundled dictionary, and reports the items it could not verify.
 
 - `cicero/SKILL.md`: the instructions Claude follows.
 - `cicero/cicero.ts`: the helper (`npx tsx .claude/skills/cicero/cicero.ts
-  scope|words|entry|pages|web`). You can run it yourself: `words "Bene
+  scope|words|entry|pages|web|history`). You can run it yourself: `words "Bene
   fēcistī"` checks words against the dictionary, `entry saucio` prints a Lewis
-  & Short article, `web gaffiot saucio` reads Gaffiot. It never edits the repo,
+  & Short article, `web gaffiot saucio` reads Gaffiot, `web smith Dictator`
+  reads Smith's article, `history` prints the History page checklist. It never edits the repo,
   and `web` only reads the fixed list of sources above.
 
 ---
