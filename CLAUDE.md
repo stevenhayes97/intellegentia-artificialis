@@ -43,7 +43,8 @@ To save main-model usage, don't open an uploaded attachment yourself (a screensh
 
 - Ask for a report you can act on: transcribe any visible text, error messages, and code exactly; describe the UI state, layout, and anything that looks wrong; for a long file, summarize it and quote the parts that bear on the task. Ask it to say plainly what it could not read or is unsure of.
 - Send one subagent for all the attachments in a message, not one each.
-- If the report is unclear or leaves out something the task depends on, ask it a follow-up with `SendMessage`. Open the file yourself only if that still falls short, and say so.
+- If the report is unclear or leaves out something the task depends on, ask it a follow-up with `SendMessage`. If that still falls short, tell me what is missing; don't try to get around the hook.
+- A `PreToolUse` hook (`.claude/hooks/delegate-attachments.mjs`, wired in `.claude/settings.json`) enforces this for images and PDFs: it blocks the main agent from opening them with Read and lets subagents through.
 - This only helps for attachments that arrive as files on disk. An image placed inline in my message is already in your context: use it directly; a subagent would only add cost.
 - Don't use it for files you would read anyway as part of the code work (source files, test output you produced).
 
