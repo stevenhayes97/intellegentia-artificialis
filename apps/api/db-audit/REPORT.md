@@ -9,13 +9,13 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | Severity | Check | Count |
 | --- | --- | --- |
 | P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 8,414 / 18,619 (45.2%) |
-| P1 | Adjective rows (any `adj…` label) with declension = NULL | 355 / 10,521 (3.4%) |
-| P1 | Rows with part_of_speech = NULL | 2,923 / 51,601 (5.7%) |
+| P1 | Adjective rows (any `adj…` label) with declension = NULL | 355 / 10,523 (3.4%) |
+| P1 | Rows with part_of_speech = NULL | 2,917 / 51,601 (5.7%) |
 | P1 | Verbs stored as nouns (principal parts in title_genitive, a gender assigned) | 0 |
 | P1 | Nouns with declension = NULL | 279 / 25,512 (1.1%) |
-| P1 | Curated nouns missing gender, genitive or declension | 0 / 4,772 (0.0%) |
+| P1 | Curated nouns missing gender, genitive or declension | 0 / 4,781 (0.0%) |
 | P1 | Nouns with a fourth- or fifth-declension genitive but no declension | 0 / 25,512 (0.0%) |
-| P1 | Entries whose curated ranks have a gap | 0 / 12,086 (0.0%) |
+| P1 | Entries whose curated ranks have a gap | 0 / 12,115 (0.0%) |
 | P1 | Headers cut at a bracket, with the rest filed as sense 1 | 11 / 51,601 (0.0%) |
 | P1 | Entries whose only senses are cross-reference stubs (`Fin.`, `Fin. B.`, `Adv.`) | 607 / 51,601 (1.2%) |
 | P1 | Verb rows whose header has no readable conjugation digit | 2,739 / 7,470 (36.7%) |
@@ -28,7 +28,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P2 | Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`) | 646 / 25,512 (2.5%) |
 | P2 | Entries with no senses at all (definition only in main_notes) | 6,708 / 51,601 (13.0%) |
 | P2 | Embedded headwords with no entry of their own | 0 / 101,658 (0.0%) |
-| P2 | Curated entries with part_of_speech = NULL | 1 / 12,086 (0.0%) |
+| P2 | Curated entries with part_of_speech = NULL | 1 / 12,115 (0.0%) |
 | P2 | Curated sentences with a word the form recognizer rejects | 5 / 8,389 (0.1%) |
 | P2 | Curated sentences that do not seem to use their own headword | 2 / 8,389 (0.0%) |
 | P2 | Em dashes in curated definitions or sentences | 0 |
@@ -48,9 +48,9 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Fragmentary alternate orthographies (`-on`, `fēn-`) | 1,591 / 6,053 (26.3%) |
 | P3 | curated_skips rows that conflict with curated content | 0 / 131 (0.0%) |
 | P3 | Curated sentences for entries without curated definitions | 0 / 8,389 (0.0%) |
-| P3 | curated_tags coverage | 97 / 12,086 (0.8%) |
+| P3 | curated_tags coverage | 97 / 12,115 (0.8%) |
 | P3 | Duplicate English definitions within one entry | 0 |
-| P3 | Rows whose columns differ from raw_json | 21,085 / 51,601 (40.9%) |
+| P3 | Rows whose columns differ from raw_json | 21,092 / 51,601 (40.9%) |
 | P3 | raw_json uses the misspelt key `alternative_genative` | 1,737 / 51,601 (3.4%) |
 | P3 | Entries without a pronunciation | 21 / 51,345 (0.0%) |
 | P3 | Pronunciations built from the bare entry key (no vowel quantities) | 32 / 51,324 (0.1%) |
@@ -65,7 +65,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | name | type | rows |
 | --- | --- | --- |
 | curated_definition_examples | table | 3,924 |
-| curated_definitions | table | 32,322 |
+| curated_definitions | table | 32,397 |
 | curated_plural_senses | table | 35 |
 | curated_sentences | table | 8,389 |
 | curated_skips | table | 131 |
@@ -77,7 +77,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | pronunciations | table | 51,324 |
 | senses | table | 101,658 |
 | verb_headers | table | 21 |
-| learner_entries | view | 12,086 |
+| learner_entries | view | 12,115 |
 
 **P3 · entry_extra is empty:** 1
 
@@ -90,13 +90,13 @@ The importer filled `title_orthography`, `title_genitive`, `declension`, and `ge
 
 | family | rows | has orthography | has genitive | has declension | has gender |
 | --- | --- | --- | --- | --- | --- |
-| noun | 25,512 | 25,512 (100.0%) | 25,391 (99.5%) | 25,233 (98.9%) | 24,319 (95.3%) |
-| adjective | 10,521 | 10,166 (96.6%) | 10,166 (96.6%) | 10,166 (96.6%) | 0 (0.0%) |
+| noun | 25,512 | 25,512 (100.0%) | 25,391 (99.5%) | 25,233 (98.9%) | 24,322 (95.3%) |
+| adjective | 10,523 | 10,166 (96.6%) | 10,166 (96.6%) | 10,168 (96.6%) | 0 (0.0%) |
 | verb | 7,470 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| (none) | 3,139 | 1 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| adverb | 2,614 | 5 (0.2%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| (none) | 3,133 | 1 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| adverb | 2,616 | 5 (0.2%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | participle (P. a.) | 2,012 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| other | 333 | 33 (9.9%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| other | 335 | 33 (9.9%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 
 **P1 · Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty):** 8,414 of 18,619 (45.2%)
 
@@ -105,7 +105,7 @@ The importer filled these only for nouns; `db-fixes/0004` fills adjectives. Code
 
 ## 3. Adjectives: missing declension class
 
-**P1 · Adjective rows (any `adj…` label) with declension = NULL:** 355 of 10,521 (3.4%)
+**P1 · Adjective rows (any `adj…` label) with declension = NULL:** 355 of 10,523 (3.4%)
 
 `db-fixes/0004` fills these from the header in `main_notes`. Shapes of the headers still unfilled:
 
@@ -171,7 +171,7 @@ The converter appended every label it found anywhere in the article, so values s
 | adj.adv.adv. | 17 |
 | adj.adj.adv. | 16 |
 
-**P1 · Rows with part_of_speech = NULL:** 2,923 of 51,601 (5.7%)
+**P1 · Rows with part_of_speech = NULL:** 2,917 of 51,601 (5.7%)
 
 Excludes 216 false readings and other spurious headwords (not words), which are counted below and left unlabelled on purpose.
 
@@ -189,7 +189,7 @@ Headwords that are not Latin words: false readings (`acclamito, āre, a false re
 
 | header shape | rows | curated | examples |
 | --- | --- | --- | --- |
-| unrecognised | 2,908 | 1 | abambulantes: ăbambŭlantes: abscedentes, P… · abante: ăbanteab-ante, l… |
+| unrecognised | 2,902 | 1 | abambulantes: ăbambŭlantes: abscedentes, P… · abante: ăbanteab-ante, l… |
 | verb | 14 | 0 | Burrus2: Burrus, an old form for Pyrr… · decotes: decotes, togae detri… |
 | adj-3 | 1 | 0 | quojas: quōjas or quōjātis, e, i. q.… |
 
@@ -233,7 +233,7 @@ What the stored genitive says those NULL rows should be:
 | Greek genitive (-os/-es/-us) | 6 | Cambūnii, Montes · fĭber, extremus · Īō, Iūs · Māia, like ejjus, pejju… |
 | 1 (-ae) | 1 | Stoechădĕs, insulae |
 
-**P1 · Curated nouns missing gender, genitive or declension:** 0 of 4,772 (0.0%)
+**P1 · Curated nouns missing gender, genitive or declension:** 0 of 4,781 (0.0%)
 
 Curated learner nouns (a rank-1 curated definition) with no gender, no genitive, no headword, or no declension when the genitive is not `indecl.`. These are the words students see, so a gap here means a missing or wrong table on a word page. Fix with a hand-read TSV, as in `db-fixes/0025-curated-noun-fields.tsv`.
 
@@ -358,7 +358,7 @@ Expected for true homographs. Listed so homographs whose labels look identical c
 
 **P2 · Entries with no senses at all (definition only in main_notes):** 6,708 of 51,601 (13.0%)
 
-67 of these have curated definitions, so curation has skipped every one of them. Their raw_json `senses` list is empty too: the source had no sense list, not a failed import.
+83 of these have curated definitions, so curation has skipped every one of them. Their raw_json `senses` list is empty too: the source had no sense list, not a failed import.
 
 **P3 · Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`):** 48,734 of 101,658 (47.9%)
 
@@ -419,33 +419,33 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 
 | rank | n |
 | --- | --- |
-| 1 | 12086 |
-| 2 | 9800 |
-| 3 | 5465 |
-| 4 | 2410 |
-| 5 | 1242 |
+| 1 | 12115 |
+| 2 | 9828 |
+| 3 | 5478 |
+| 4 | 2414 |
+| 5 | 1243 |
 | 6 | 660 |
 | 7 | 344 |
 | 8 | 177 |
 | 9 | 97 |
 | 10 | 41 |
 
-**P1 · Entries whose curated ranks have a gap:** 0 of 12,086 (0.0%)
+**P1 · Entries whose curated ranks have a gap:** 0 of 12,115 (0.0%)
 
-Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 9,800 rows against 5,465 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
+Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 9,828 rows against 5,478 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
 
 _none_
 
-**P2 · Curated entries with part_of_speech = NULL:** 1 of 12,086 (0.0%)
+**P2 · Curated entries with part_of_speech = NULL:** 1 of 12,115 (0.0%)
 
 Learners see these words (they have curated glosses), but the UI cannot say what kind of word they are.
 
 | part_of_speech | curated_entries |
 | --- | --- |
-| noun | 4772 |
-| verb | 3152 |
-| adjective | 1995 |
-| adverb | 530 |
+| noun | 4781 |
+| verb | 3153 |
+| adjective | 1999 |
+| adverb | 535 |
 | adj.adv. | 427 |
 | v. a.P. a. | 285 |
 | adj.Subst. | 73 |
@@ -457,7 +457,7 @@ Learners see these words (they have curated glosses), but the UI cannot say what
 
 **P3 · Curated sentences for entries without curated definitions:** 0 of 8,389 (0.0%)
 
-**P3 · curated_tags coverage:** 97 of 12,086 (0.8%)
+**P3 · curated_tags coverage:** 97 of 12,115 (0.8%)
 
 Tags: animal 15, catholic 6, religion 14, roman 41, sea 8, war 13. Tagging has barely started.
 
@@ -491,7 +491,7 @@ The UI never shows an em dash (CLAUDE.md); use a comma, colon or parentheses.
 
 ## 10. raw_json drift and import quirks
 
-**P3 · Rows whose columns differ from raw_json:** 21,085 of 51,601 (40.9%)
+**P3 · Rows whose columns differ from raw_json:** 21,092 of 51,601 (40.9%)
 
 Expected for rows repaired by `db-fixes/` (raw_json is kept as the import record). Any later re-import from raw_json would undo those repairs.
 
@@ -509,7 +509,7 @@ Harmless inside the database, but any script that re-reads raw_json must use the
 
 | entry_type | n | unlabeled |
 | --- | --- | --- |
-| main | 40028 | 2090 |
+| main | 40028 | 2084 |
 | greek | 4891 | 73 |
 | hapax | 4478 | 31 |
 | gloss | 1838 | 732 |
@@ -590,7 +590,7 @@ Left behind when a header fix moved the header into its own columns and only bra
 
 **P1 · Verb rows whose header has no readable conjugation digit:** 2,739 of 7,470 (36.7%)
 
-526 are curated. `parseVerbHeader()` needs `<lemma>, <parts>, <1-4>` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (`ab-brĕvĭo, āre`), the digit is missing, or the header was cut (see the split-header check above). A verb with a curated clause in `verb_headers` is read from that clause.
+527 are curated. `parseVerbHeader()` needs `<lemma>, <parts>, <1-4>` (parentheses are skipped), so these get no conjugation table: Lewis & Short gives the infinitive instead of a digit (`ab-brĕvĭo, āre`), the digit is missing, or the header was cut (see the split-header check above). A verb with a curated clause in `verb_headers` is read from that clause.
 
 | entry_key | label | header |
 | --- | --- | --- |

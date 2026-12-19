@@ -1,0 +1,95 @@
+# Curated learner glosses for common words that had none (fix 0056).
+# Columns: entry_key, rank, definition. Ranks start at 1 with no gaps; rank 1 (and
+# any short rank right after it) is the headline gloss search results show.
+#
+# A check of the Dickinson College Commentaries Latin Core Vocabulary (the ~1,000
+# most frequent words) against curated_definitions found these core words with no
+# curated gloss: mostly entries that Lewis & Short print only as a pointer ("ac,
+# v. atque", "nec, v. neque", "vos, v. tu", "fio, v. facio") or as a participle
+# inside its verb (aptus under apo, sanctus under sancio). The conjunction cum
+# (Cum2, a 76,000-character article) had none either, nor did Roma, Italia and
+# Sicilia, though Graecia, Gallia and Athenae do. cuniculus (rabbit), illac and
+# the adverb salve were found in a scan of long uncurated articles.
+#
+# Each gloss is read from the article the entry points to (atque, neque, tu, sive,
+# paucus, paulus, plerusque, ceterus, magnus, superus, volucer, apo, cieo, diverto,
+# exter, sancio, praesum, facio, sum, arvus, illic) or from the entry's own article.
+# Only the entries' own rows are added; the target articles are not touched. The
+# DCC list was used only to choose which words to check: no gloss is
+# copied from it.
+entry_key	rank	definition
+ac2	1	and
+ac2	2	and also, and moreover; the shorter form of atque, used before consonants
+ac2	3	after words of likeness or difference, as or than: simul ac, as soon as
+nec1	1	and not, nor
+nec1	2	nec ... nec, neither ... nor; the shorter form of neque
+nec1	3	not even (= ne ... quidem), in Livy and later writers
+vos	1	you (plural)
+vos	2	the plural of tu: genitive vestrum or vestri, dative and ablative vobis
+Cum2	1	when
+Cum2	2	of time, when, while, whenever; cum primum, as soon as
+Cum2	3	since, because (with the subjunctive): praesertim cum, especially since
+Cum2	4	although, while, whereas (with the subjunctive)
+Cum2	5	cum ... tum, both ... and especially, not only ... but also
+fio	1	become
+fio	2	be made, be done; the passive of facio
+fio	3	happen, take place: fit ut, it happens that
+factum	1	deed
+factum	2	act, exploit, achievement; what has been done
+antequam	1	before
+antequam	2	a conjunction, often written ante quam, with the indicative or subjunctive
+ceterum	1	for the rest, besides
+ceterum	2	but, however, still
+seu	1	or if
+seu	2	seu ... seu, whether ... or; the shorter form of sive
+paulo	1	by a little, a little
+paulo	2	somewhat, with comparatives: paulo post, a little later; paulo ante, a little before
+plerumque	1	generally, usually
+plerumque	2	for the most part, mostly, often
+pauci	1	few, a few
+pauci	2	the few, the select few (opposed to the many); pauca, a few words
+major	1	greater, larger
+major	2	older, elder (often with natu); the comparative of magnus
+major	3	majores, ancestors, forefathers
+superi	1	the gods above
+superi	2	those above, the living on earth (opposed to the dead below)
+volucris	1	bird
+volucris	2	flying creature, winged insect
+aptus	1	fit, suitable
+aptus	2	fastened, attached, joined
+aptus	3	adapted, appropriate, with ad or the dative
+citus	1	swift, quick
+citus	2	in the poets often for the adverb cito, quickly
+diversus	1	different
+diversus	2	turned different ways, opposite, contrary
+diversus	3	apart, separate, in different directions
+diversus	4	hostile, of opposing views
+extremus	1	last, farthest
+extremus	2	outermost, at the end or edge: in extremis finibus, on the farthest borders
+extremus	3	utmost, highest, or lowest in degree: ad extremum, at last
+sanctus	1	sacred, inviolable
+sanctus	2	holy, venerable, august
+sanctus	3	morally pure, upright, innocent
+sanctus	4	in Church Latin, as a noun, a saint
+praesens	1	present
+praesens	2	in person, at hand; of time, present: in praesenti, for the present
+praesens	3	immediate, prompt; of help or remedies, effective
+praesens	4	of a god, present to help, propitious
+praeceptum	1	rule, precept
+praeceptum	2	command, order, instruction
+praeceptum	3	teaching, maxim
+arvum	1	field
+arvum	2	ploughed land, arable land
+arvum	3	in the plural, in the poets, fields, plains, countryside
+cuniculus	1	rabbit
+cuniculus	2	underground passage, burrow
+cuniculus	3	in war, a mine dug under a wall; figuratively, secret devices
+illac	1	that way, there
+illac	2	on that side: hac ... illac, this way ... that way
+salve1	1	well, in good health
+salve1	2	in good condition, in colloquial Latin: satin salve? is all well?
+Roma	1	Rome
+Roma	2	the adjective Romanus, Roman; Romani, the Romans
+Italia	1	Italy
+Italia	2	the people of Italy
+Sicilia	1	Sicily
