@@ -4,7 +4,7 @@ See [`AGENTS.md`](AGENTS.md) for project instructions.
 
 ## UI text rules
 
-- No em dashes (—) anywhere in the UI. This covers labels, buttons, headings, placeholders, tooltips, error messages, and any other user-facing copy. Use a normal hyphen (-), a comma, a colon, parentheses, or a separate sentence, whichever reads best in context.
+- Where you might reach for an em dash in user-facing copy (labels, buttons, headings, placeholders, tooltips, error messages), use a normal hyphen (-), a comma, a colon, parentheses, or a separate sentence, whichever reads best in context. The `guard-edits.mjs` hook (see "Enforced by hooks") refuses any edit that adds an em dash to `apps/web/src/`, `apps/web/public/`, `apps/web/index.html`, or `apps/api/src/` (test files excepted).
 
 ## Mission
 
@@ -12,7 +12,7 @@ This is a free, non-profit, educational tool for anyone who wants to study, lear
 
 ## No third parties, no tracking
 
-Never add analytics, trackers, third-party scripts, fonts, images, or any other request to another host, and never widen the CSP to allow one. Self-host instead, or ask me first. Full rule in `AGENTS.md` ("Privacy: no third parties, no tracking").
+The browser loads and contacts only this site: self-host fonts, scripts, and images, and keep both CSPs same-origin. If something seems to need another host, ask me first. The `guard-edits.mjs` hook refuses edits to the web client or either CSP that add a request to another host or an analytics or tracking SDK; `apps/web/server.test.mjs` is the backstop. Full rule in `AGENTS.md` ("Privacy: no third parties, no tracking").
 
 ## How to approach a feature request
 
@@ -31,7 +31,7 @@ This approach worked well (the vocabulary ladder, PR #423). Follow it for simila
 
 Project skills live in `.claude/skills/`; full list and rules in `AGENTS.md` ("Developer skills"), human guide in `.claude/skills/README.md`.
 
-- Any skill with `disable-model-invocation: true` in its front matter is user-only (today, every skill in `.claude/skills/` except `/cicero`). Invoke it with the Skill tool only when I type the command; never start one yourself, suggest it as a next step at most. Subagents (Sweeney included) must not run them.
+- Any skill with `disable-model-invocation: true` in its front matter is user-only (today, every skill in `.claude/skills/` except `/cicero`). It runs when I type its command; otherwise suggest it as a next step at most. The `user-only-skills.mjs` hook refuses the Skill tool for one unless my latest message typed its command, and always from a subagent (Sweeney included).
 - `/cicero` (Latin and Roman history accuracy) is the exception: run it yourself once you have written or changed Latin (UI text, curated definitions or sentences, mottos, prayers, prompt examples, or dictionary code that generates forms) or Roman history content (the History tab: `apps/web/src/roman-history.ts`, `History.svelte`; a hook in `.claude/settings.json` reminds you after each edit there), before telling me the work is done. It checks changed files only (`--audit <paths>` checks whole files); when you start it, it fixes clear errors and lists judgment calls for me instead of asking.
 - When a skill runs, follow its `SKILL.md` without stopping to confirm, except where it says to ask or stop. A skill that runs another (`/combine-dependabot` runs `/ship-it`, which runs `/ace-scan` and `/cicero`) reads that skill's `SKILL.md` and follows it inline. The authorization ends with that run.
 - You may run `node .claude/skills/ace-scan/scan.mjs` on its own as a check while working; it changes nothing.
@@ -49,6 +49,14 @@ To save main-model usage, don't open an uploaded attachment yourself (a screensh
 - A `PreToolUse` hook (`.claude/hooks/delegate-attachments.mjs`, wired in `.claude/settings.json`) enforces this for images and PDFs: it blocks the main agent from opening them with Read and lets subagents through.
 - This only helps for attachments that arrive as files on disk. An image placed inline in my message is already in your context: use it directly; a subagent would only add cost.
 - Don't use it for files you would read anyway as part of the code work (source files, test output you produced).
+
+## Enforced by hooks
+
+These `PreToolUse` hooks in `.claude/settings.json` turn rules above into hard denials. When one refuses a call, follow its reason; don't reword the call to get past it.
+
+- `.claude/hooks/guard-edits.mjs` (Edit, Write, MultiEdit): refuses an edit that adds an em dash to UI source, or a third-party request, tracking SDK, or wider CSP to the web client. Text already in a file never blocks an edit.
+- `.claude/hooks/user-only-skills.mjs` (Skill): refuses a user-only skill unless my latest message typed its command, and always from a subagent.
+- `.claude/hooks/delegate-attachments.mjs` (Read): refuses images and PDFs to the main agent (see "Attachments").
 
 ## Sweeney (maintenance subagent)
 
