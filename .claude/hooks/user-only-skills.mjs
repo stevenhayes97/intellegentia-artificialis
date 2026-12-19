@@ -32,8 +32,9 @@ function latestUserText(transcriptPath) {
     const content = entry.message?.content;
     if (typeof content === "string") return content;
     if (!Array.isArray(content) || content.some((b) => b?.type === "tool_result")) continue;
-    const text = content.filter((b) => b?.type === "text").map((b) => b.text).join("\n");
-    if (text) return text;
+    // A typed message with no text (only an image or file) is still the latest message: stop
+    // here rather than reading an older one that may have typed the command.
+    return content.filter((b) => b?.type === "text").map((b) => b.text).join("\n");
   }
   return "";
 }
