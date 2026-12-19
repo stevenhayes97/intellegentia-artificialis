@@ -21,9 +21,10 @@ entry_key	rank	definition
 ac2	1	and
 ac2	2	and also, and moreover; the shorter form of atque, used before consonants
 ac2	3	after words of likeness or difference, as or than: simul ac, as soon as
-nec1	1	and not, nor
-nec1	2	nec ... nec, neither ... nor; the shorter form of neque
-nec1	3	not even (= ne ... quidem), in Livy and later writers
+nec1	1	and not
+nec1	2	nor
+nec1	3	nec ... nec, neither ... nor; the shorter form of neque
+nec1	4	not even (= ne ... quidem), in Livy and later writers
 vos	1	you (plural)
 vos	2	the plural of tu: genitive vestrum or vestri, dative and ablative vobis
 Cum2	1	when
@@ -38,56 +39,68 @@ factum	1	deed
 factum	2	act, exploit, achievement; what has been done
 antequam	1	before
 antequam	2	a conjunction, often written ante quam, with the indicative or subjunctive
-ceterum	1	for the rest, besides
-ceterum	2	but, however, still
+ceterum	1	besides
+ceterum	2	however
+ceterum	3	for the rest, in other respects; often simply but or still
 seu	1	or if
 seu	2	seu ... seu, whether ... or; the shorter form of sive
-paulo	1	by a little, a little
-paulo	2	somewhat, with comparatives: paulo post, a little later; paulo ante, a little before
-plerumque	1	generally, usually
-plerumque	2	for the most part, mostly, often
-pauci	1	few, a few
-pauci	2	the few, the select few (opposed to the many); pauca, a few words
-major	1	greater, larger
-major	2	older, elder (often with natu); the comparative of magnus
-major	3	majores, ancestors, forefathers
+paulo	1	a little
+paulo	2	by a little, somewhat, with comparatives: paulo post, a little later; paulo ante, a little before
+plerumque	1	generally
+plerumque	2	usually
+plerumque	3	for the most part, mostly, often
+pauci	1	few
+pauci	2	a few
+pauci	3	the few, the select few (opposed to the many); pauca, a few words
+major	1	greater
+major	2	larger
+major	3	older, elder (often with natu); the comparative of magnus
+major	4	majores, ancestors, forefathers
 superi	1	the gods above
 superi	2	those above, the living on earth (opposed to the dead below)
 volucris	1	bird
 volucris	2	flying creature, winged insect
-aptus	1	fit, suitable
-aptus	2	fastened, attached, joined
-aptus	3	adapted, appropriate, with ad or the dative
-citus	1	swift, quick
-citus	2	in the poets often for the adverb cito, quickly
+aptus	1	fit
+aptus	2	suitable
+aptus	3	fastened, attached, joined
+aptus	4	adapted, appropriate, with ad or the dative
+citus	1	swift
+citus	2	quick
+citus	3	in the poets often for the adverb cito, quickly
 diversus	1	different
 diversus	2	turned different ways, opposite, contrary
 diversus	3	apart, separate, in different directions
 diversus	4	hostile, of opposing views
-extremus	1	last, farthest
-extremus	2	outermost, at the end or edge: in extremis finibus, on the farthest borders
-extremus	3	utmost, highest, or lowest in degree: ad extremum, at last
-sanctus	1	sacred, inviolable
-sanctus	2	holy, venerable, august
-sanctus	3	morally pure, upright, innocent
-sanctus	4	in Church Latin, as a noun, a saint
+extremus	1	last
+extremus	2	farthest
+extremus	3	outermost, at the end or edge: in extremis finibus, on the farthest borders
+extremus	4	utmost, highest, or lowest in degree: ad extremum, at last
+sanctus	1	sacred
+sanctus	2	holy
+sanctus	3	inviolable, made sacred and so protected from harm
+sanctus	4	venerable, august, divine
+sanctus	5	morally pure, upright, innocent
+sanctus	6	in Church Latin, as a noun, a saint
 praesens	1	present
 praesens	2	in person, at hand; of time, present: in praesenti, for the present
 praesens	3	immediate, prompt; of help or remedies, effective
 praesens	4	of a god, present to help, propitious
-praeceptum	1	rule, precept
-praeceptum	2	command, order, instruction
-praeceptum	3	teaching, maxim
+praeceptum	1	rule
+praeceptum	2	precept
+praeceptum	3	command, order, instruction
+praeceptum	4	teaching, maxim
 arvum	1	field
 arvum	2	ploughed land, arable land
 arvum	3	in the plural, in the poets, fields, plains, countryside
 cuniculus	1	rabbit
 cuniculus	2	underground passage, burrow
 cuniculus	3	in war, a mine dug under a wall; figuratively, secret devices
-illac	1	that way, there
-illac	2	on that side: hac ... illac, this way ... that way
-salve1	1	well, in good health
-salve1	2	in good condition, in colloquial Latin: satin salve? is all well?
+illac	1	that way
+illac	2	there
+illac	3	on that side: hac ... illac, this way ... that way
+salve1	1	well
+salve1	2	in good health
+salve1	3	in good condition, in colloquial Latin: satin salve? is all well?
 Roma	1	Rome
 Roma	2	the adjective Romanus, Roman; Romani, the Romans
 Italia	1	Italy

@@ -1,0 +1,122 @@
+# Curated learner glosses for the proper names a learner meets most (fix 0057).
+# Columns: entry_key, rank, definition. Ranks start at 1 with no gaps.
+#
+# Same shape as the names already curated (Athenae: "Athens" / "the chief city of
+# Attica, plural in form"; Gallia: "Gaul" / "the land of the Gauls"):
+#   - rank 1 is the English name alone, short and with no comma, so it is the
+#     headline gloss search shows (primaryGlossParts) and an English search for
+#     the name finds it. A second short name may follow at rank 2 where the
+#     Latin has two common senses (Europa, Europe; Asia, Asia Minor).
+#   - the next rank says in one line who or what it is, read from the entry's
+#     Lewis & Short article; a common transferred sense (Bacchus, wine; Ceres,
+#     grain; Lares, home) comes last.
+#   - legends are hedged ("in legend"), as the History tab does.
+#
+# The names: Rome's hills, river and region (Roma, Italia and Sicilia are in fix
+# 0056); the gods the curated pantheon was missing; the founding legend; the
+# best-known Romans; the lands and peoples of Caesar and Livy; the three fixed
+# days of the calendar; and the names on the Prayers page, glossed in their
+# Church sense from the Vulgate (Matt. 1:16, Jude 1:9). Jesus is left out: its
+# forms (Jesus, Jesu, Jesum) fit no declension, so a curated entry would show a
+# wrong table.
+entry_key	rank	definition
+Capitolium	1	the Capitol
+Capitolium	2	the temple of Jupiter at Rome, on the summit of the Capitoline hill
+Palatium	1	the Palatine
+Palatium	2	the Palatine hill, the first of the seven hills of Rome to be built on
+Palatium	3	by transfer, a palace
+Tiberis	1	the Tiber
+Tiberis	2	the river of Rome
+Latium	1	Latium
+Latium	2	the country of Italy in which Rome was situated, the land of the Latins
+Etruria	1	Etruria
+Etruria	2	a country of central Italy, the land of the Etruscans
+Campania	1	Campania
+Campania	2	a fertile region of Italy south of Latium, whose chief city was Capua
+Asia	1	Asia
+Asia	2	Asia Minor
+Asia	3	the Roman province of Asia, in western Asia Minor; in a wider sense, the whole continent
+Europa	1	Europa
+Europa	2	Europe
+Europa	3	in myth, the daughter of Agenor, carried off to Crete by Jupiter in the form of a bull; the continent is named after her
+Aegyptus1	1	Egypt
+Creta1	1	Crete
+Creta1	2	the island in the Mediterranean, south of Greece
+Sparta	1	Sparta
+Sparta	2	the capital of Laconia, also called Lacedaemon
+Corinthus	1	Corinth
+Corinthus	2	a celebrated commercial city of Greece on the Isthmus, destroyed by Mummius
+Galli1	1	the Gauls
+Galli1	2	the Gallic nation, in Gaul and in northern Italy
+Germani	1	the Germans
+Germani	2	the peoples between the Rhine, the Danube and the sea, eastern neighbours of the Gauls
+Britanni	1	the Britons
+Britanni	2	the inhabitants of Britain
+Hispani	1	the Spaniards
+Persae	1	the Persians
+Poeni	1	the Carthaginians
+Poeni	2	the Phoenicians, that is the Carthaginians, who descended from them
+Sabini	1	the Sabines
+Sabini	2	an ancient people of Italy next to the Latins, part of whom, in tradition, joined the Romans under Romulus
+Romulus1	1	Romulus
+Romulus1	2	in legend, the founder and first king of Rome, worshipped after his death as Quirinus
+Remus2	1	Remus
+Remus2	2	in legend, the twin brother of Romulus
+Aeneas	1	Aeneas
+Aeneas	2	in legend, the Trojan son of Venus and Anchises, hero of Virgil's Aeneid and ancestor of the Romans
+Caesar	1	Caesar
+Caesar	2	a cognomen in the gens Julia, above all Gaius Julius Caesar, killed in 44 BC
+Caesar	3	after him, a name and title of every emperor
+Augustus2	1	Augustus
+Augustus2	2	the name the senate gave Octavian in 27 BC, and after him every emperor's title
+Cicero	1	Cicero
+Cicero	2	a cognomen in the gens Tullia, above all the orator Marcus Tullius Cicero (106-43 BC)
+Hannibal	1	Hannibal
+Hannibal	2	a Punic name, above all Hannibal son of Hamilcar, the Carthaginian general of the Second Punic War
+Volcanus	1	Vulcan
+Volcanus	2	the fire god, son of Jupiter and Juno
+Volcanus	3	in poetry, fire
+Vulcanus	1	Vulcan
+Vulcanus	2	another spelling of Volcanus, the fire god
+Ceres	1	Ceres
+Ceres	2	the goddess of agriculture and grain, daughter of Saturn and Ops, mother of Proserpina
+Ceres	3	by metonymy, grain, bread, food
+Vesta	1	Vesta
+Vesta	2	the goddess of the household, daughter of Saturn, in whose temple the Vestal virgins kept the sacred fire burning
+Vesta	3	in poetry, her temple; fire
+Bacchus1	1	Bacchus
+Bacchus1	2	the god of wine, son of Jupiter and Semele, also called Liber
+Bacchus1	3	by metonymy, wine
+Saturnus	1	Saturn
+Saturnus	2	in myth, the most ancient king of Latium, later honoured as the god of agriculture
+Janus	1	Janus
+Janus	2	an old Italian god with a face in front and behind, to whom the month of January was sacred
+Janus	3	his temple; an arched passage
+Pluto	1	Pluto
+Pluto	2	the king of the underworld, husband of Proserpina and brother of Jupiter and Neptune
+Proserpina	1	Proserpina
+Proserpina	2	Proserpine, daughter of Ceres and Jupiter, carried off by Pluto to the underworld
+Lares1	1	household gods
+Lares1	2	the Lares, guardian gods of a house or a place, whose images stood by the hearth
+Lares1	3	by metonymy, usually in the singular lar, a hearth, home
+Penates	1	household gods
+Penates	2	the Penates, guardian gods of the household and of the state, often with di
+Penates	3	by metonymy, a home, hearth
+Manes	1	spirits of the dead
+Manes	2	the deified souls of the dead, the gods of the underworld; also one person's ghost
+Manes	3	in poetry, the underworld
+Kalendae	1	Calends
+Kalendae	2	the first day of the month
+Kalendae	3	by extension, a month
+Nonae	1	Nones
+Nonae	2	the fifth day of the month, the seventh in March, May, July and October; the ninth day before the Ides
+Idus	1	Ides
+Idus	2	the fifteenth day of March, May, July and October, the thirteenth of the other months
+Christus	1	Christ
+Christus	2	the Anointed One, a title from the Greek; in Tacitus and Pliny, and very often in Church Latin
+Maria1	1	Mary
+Maria1	2	a woman's name; in Church Latin, above all the Virgin Mary, mother of Jesus
+Joseph	1	Joseph
+Joseph	2	the son of the patriarch Jacob; in the Gospels, the husband of Mary
+Michael	1	Michael
+Michael	2	the archangel, in the Vulgate (Daniel, Jude)
