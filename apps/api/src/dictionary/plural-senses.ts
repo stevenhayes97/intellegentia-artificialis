@@ -78,9 +78,8 @@ export function loadPluralSenses(
       return {
         plural: formatLatin(row.plural, letterform),
         meaning: row.meaning,
-        example: segments && english
-          ? { latin: segments.map((segment) => segment.text).join(""), english, segments }
-          : null,
+        example:
+          segments && english ? { latin: segments.map((segment) => segment.text).join(""), english, segments } : null,
       };
     }),
     note: blankToNull(first.note),

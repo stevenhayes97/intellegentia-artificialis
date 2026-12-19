@@ -81,10 +81,17 @@ describe("tutor project bundled with the API", () => {
     };
     assert.equal(magisterRequest("generate", "x", env).model, "claude-opus-5-5");
     assert.equal(magisterRequest("grade", "x", env).model, "claude-sonnet-5-5");
-    const onlyGenerate = { MAGISTER_MODEL: "claude-haiku-5-5", MAGISTER_GENERATE_MODEL: "claude-opus-5-5", MAGISTER_GRADE_MODEL: "" };
+    const onlyGenerate = {
+      MAGISTER_MODEL: "claude-haiku-5-5",
+      MAGISTER_GENERATE_MODEL: "claude-opus-5-5",
+      MAGISTER_GRADE_MODEL: "",
+    };
     assert.equal(magisterRequest("generate", "x", onlyGenerate).model, "claude-opus-5-5");
     assert.equal(magisterRequest("grade", "x", onlyGenerate).model, "claude-haiku-5-5");
-    assert.equal(magisterRequest("grade", "x", { MAGISTER_GENERATE_MODEL: "claude-opus-5-5" }).model, "claude-sonnet-5-5");
+    assert.equal(
+      magisterRequest("grade", "x", { MAGISTER_GENERATE_MODEL: "claude-opus-5-5" }).model,
+      "claude-sonnet-5-5",
+    );
   });
 
   // Checks that the generate and grade output schemas leave out keywords structured outputs do not support (minimum, maxItems, $schema and similar), forbid extra properties, and require verdict for grades.
@@ -118,11 +125,7 @@ describe("tutor project bundled with the API", () => {
     const schemaDir = join(repoRoot, "agent/schemas");
     if (!existsSync(schemaDir)) return;
     for (const name of readdirSync(schemaDir)) {
-      assert.equal(
-        read(join(tutorRoot, "agent/schemas", name)),
-        read(join(schemaDir, name)),
-        name,
-      );
+      assert.equal(read(join(tutorRoot, "agent/schemas", name)), read(join(schemaDir, name)), name);
     }
   });
 });

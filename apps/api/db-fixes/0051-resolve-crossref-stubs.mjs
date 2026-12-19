@@ -65,7 +65,12 @@ function fold(text) {
 const word = (text) => fold(text).replaceAll("\u0000", "");
 
 const db = new DatabaseSync(databaseFile);
-const entries = new Map(db.prepare(`SELECT entry_key, part_of_speech, main_notes FROM entries`).all().map((e) => [e.entry_key, e]));
+const entries = new Map(
+  db
+    .prepare(`SELECT entry_key, part_of_speech, main_notes FROM entries`)
+    .all()
+    .map((e) => [e.entry_key, e]),
+);
 const sensesByEntry = new Map();
 for (const s of db.prepare(`SELECT * FROM senses ORDER BY entry_key, sort_key`).all()) {
   if (!sensesByEntry.has(s.entry_key)) sensesByEntry.set(s.entry_key, []);
@@ -94,10 +99,12 @@ function targetKeys(target) {
   return keys;
 }
 
-const ADV_BEFORE = /(?:^|[.\u2014;:)]|\s)(?:hence,?\s*)?\*?\s*adv\.?\s*[:,]?\s*(?:\([^)]{0,40}\)\s*[:,]?\s*)?\*?\s*$|(?:^|[.\u2014;:)])\s*hence,?\s*\*?\s*$/;
+const ADV_BEFORE =
+  /(?:^|[.\u2014;:)]|\s)(?:hence,?\s*)?\*?\s*adv\.?\s*[:,]?\s*(?:\([^)]{0,40}\)\s*[:,]?\s*)?\*?\s*$|(?:^|[.\u2014;:)])\s*hence,?\s*\*?\s*$/;
 const ADV_AFTER = /^[^.;]{0,50}?\badv\b/;
 // What may stand in front of a headword that opens its own sense.
-const FORM_START = /^(?:(?:in a\s+)?(?:old|class|usu|usual|anteclass|post-class|late|collat|archaic|contr)\.?\s*)?forms?\s*[:,]?\s*$/;
+const FORM_START =
+  /^(?:(?:in a\s+)?(?:old|class|usu|usual|anteclass|post-class|late|collat|archaic|contr)\.?\s*)?forms?\s*[:,]?\s*$/;
 const SENSE_START = /^(?:\*\s*)?(?:adv\.?\s*[:,]?\s*)?(?:\((?:acc\. to|in)[^)]{0,30}\)\s*)?(?:\*\s*)?$/;
 // "Old form asperĭter:" is a note about spelling, not the adverb's paragraph.
 const VARIANT = /\bforms?\s*$/;
@@ -123,14 +130,25 @@ function findParagraphs(headwords, rows) {
         const formStart = FORM_START.test(before);
         if (VARIANT.test(before.slice(-25)) && !formStart) continue;
         // "Old form asperĭter, roughly, harshly: ..." is the entry's own paragraph, but only when a gloss comes before the first colon.
-        if (formStart && !/[\p{L}]{3,}/u.test(text.slice(i + m[0].length).split(":")[0].replace(/\([^)]*\)/g, ""))) continue;
+        if (
+          formStart &&
+          !/[\p{L}]{3,}/u.test(
+            text
+              .slice(i + m[0].length)
+              .split(":")[0]
+              .replace(/\([^)]*\)/g, ""),
+          )
+        )
+          continue;
         // "Adv.: cau-tē." alone: the meanings follow as the next senses, each opening "(Acc. to ...)".
         if (!GLOSS.test(text.slice(i + m[0].length))) {
-          if (/^[\s.*,;)]*$/.test(after) && ADV_BEFORE.test(before.slice(-40))) hits.push({ senseId: row.sense_id, mode: "bare", start: i, row });
+          if (/^[\s.*,;)]*$/.test(after) && ADV_BEFORE.test(before.slice(-40)))
+            hits.push({ senseId: row.sense_id, mode: "bare", start: i, row });
           continue;
         }
         if (SENSE_START.test(before) || formStart) hits.push({ senseId: row.sense_id, mode: "sense", start: i, row });
-        else if (ADV_BEFORE.test(before.slice(-40)) || ADV_AFTER.test(after)) hits.push({ senseId: row.sense_id, mode: "tail", start: i, row });
+        else if (ADV_BEFORE.test(before.slice(-40)) || ADV_AFTER.test(after))
+          hits.push({ senseId: row.sense_id, mode: "tail", start: i, row });
       }
     }
   }
@@ -192,19 +210,33 @@ for (const [key, rows] of sensesByEntry) {
   const headwords = new Set([word(key.replace(/\d+$/, ""))]);
   const first = /^([\p{L}-]+)/u.exec(entry.main_notes ?? "");
   // The marked headword ("Gallĭce"), not a stray "v" from "v. patrocinor".
-  if (first && word(first[1]).length >= 3 && word(first[1]).slice(0, 3) === word(key).slice(0, 3)) headwords.add(word(first[1]));
-  const hits = targets.flatMap((t) => findParagraphs([...headwords], sensesByEntry.get(t) ?? []).map((h) => ({ ...h, target: t })));
+  if (first && word(first[1]).length >= 3 && word(first[1]).slice(0, 3) === word(key).slice(0, 3))
+    headwords.add(word(first[1]));
+  const hits = targets.flatMap((t) =>
+    findParagraphs([...headwords], sensesByEntry.get(t) ?? []).map((h) => ({ ...h, target: t })),
+  );
   // The same sense can match twice (key and note spelling); keep one hit per sense.
   const seen = new Set();
   let unique = hits.filter((h) => (seen.has(h.senseId) ? false : seen.add(h.senseId)));
   // A sense taken with its sub-senses already covers matches inside those sub-senses.
-  unique = unique.filter((h) => !unique.some((o) => o !== h && o.mode === "sense" && o.target === h.target && h.row.sort_key.startsWith(`${o.row.sort_key}.`)));
+  unique = unique.filter(
+    (h) =>
+      !unique.some(
+        (o) =>
+          o !== h && o.mode === "sense" && o.target === h.target && h.row.sort_key.startsWith(`${o.row.sort_key}.`),
+      ),
+  );
   if (!unique.length) {
     buckets.noParagraph.push({ key, note: entry.main_notes, stub: stubText, targets });
     continue;
   }
   if (unique.length > 1) {
-    buckets.ambiguous.push({ key, note: entry.main_notes, stub: stubText, hits: unique.map((h) => `${h.target} ${h.row.path}`) });
+    buckets.ambiguous.push({
+      key,
+      note: entry.main_notes,
+      stub: stubText,
+      hits: unique.map((h) => `${h.target} ${h.row.path}`),
+    });
     continue;
   }
   const hit = unique[0];
@@ -212,7 +244,9 @@ for (const [key, rows] of sensesByEntry) {
   let items; // [{ text, depth }] relative; first is the root
   if (hit.mode === "sense") {
     const base = hit.row.depth;
-    const subtree = rowsOfTarget.filter((r) => r.sort_key === hit.row.sort_key || r.sort_key.startsWith(`${hit.row.sort_key}.`));
+    const subtree = rowsOfTarget.filter(
+      (r) => r.sort_key === hit.row.sort_key || r.sort_key.startsWith(`${hit.row.sort_key}.`),
+    );
     // Stop at a sub-sense that opens another word of its own ("Ignaviter, lazily"): it is a related adverb, not part of this one.
     const OTHER_WORD = /^([A-Z\u0100-\u017f][\p{L}\u0300-\u036f-]{3,})(?:\s*\([^)]{0,30}\))?,/u;
     const LABELS = new Set(["Trop", "Lit", "Transf", "Esp", "Absol", "Comp", "Sup", "Hence", "Also", "Once", "Only"]);
@@ -237,19 +271,33 @@ for (const [key, rows] of sensesByEntry) {
       buckets.noParagraph.push({ key, note: entry.main_notes, stub: stubText, targets });
       continue;
     }
-    const marker = /(?:hence,?\s*)?\*?\s*adv\.?\s*[:,]?\s*(?:\([^)]{0,40}\)\s*[:,]?\s*)?\*?\s*$/i.exec(hit.row.sense_text.slice(0, hit.start));
-    items = [{ text: hit.row.sense_text.slice(marker ? marker.index : hit.start).replace(/^[\s*]+|[\s*]+$/g, ""), depth: 0 }, ...followers.map((f) => ({ text: f.row.sense_text, depth: f.depth }))];
+    const marker = /(?:hence,?\s*)?\*?\s*adv\.?\s*[:,]?\s*(?:\([^)]{0,40}\)\s*[:,]?\s*)?\*?\s*$/i.exec(
+      hit.row.sense_text.slice(0, hit.start),
+    );
+    items = [
+      { text: hit.row.sense_text.slice(marker ? marker.index : hit.start).replace(/^[\s*]+|[\s*]+$/g, ""), depth: 0 },
+      ...followers.map((f) => ({ text: f.row.sense_text, depth: f.depth })),
+    ];
   } else {
     items = [{ text: trimTail(hit.row.sense_text.slice(hit.start).replace(/^[\s*]+/, "")), depth: 0 }];
   }
-  items = items.map((i) => ({ ...i, text: unglue(i.text.trim()).replace(/\s*[\u2014*]+\s*$/, "") })).filter((i, n) => n === 0 || i.text);
+  items = items
+    .map((i) => ({ ...i, text: unglue(i.text.trim()).replace(/\s*[\u2014*]+\s*$/, "") }))
+    .filter((i, n) => n === 0 || i.text);
   if (!items[0].text || (hit.mode !== "bare" && (items[0].text.length < 25 || !hasGloss(items[0].text)))) {
     buckets.noParagraph.push({ key, note: entry.main_notes, stub: stubText, targets });
     continue;
   }
   const [slip, fixed] = HEADWORD_FIXES[key] ?? [];
   if (slip) items[0].text = items[0].text.replace(slip, fixed);
-  const plan = { key, source: `${hit.target} ${hit.row.path} (${hit.mode})`, stub: stubText, items, keepId: rows[0].sense_id, dropIds: rows.slice(1).map((r) => r.sense_id) };
+  const plan = {
+    key,
+    source: `${hit.target} ${hit.row.path} (${hit.mode})`,
+    stub: stubText,
+    items,
+    keepId: rows[0].sense_id,
+    dropIds: rows.slice(1).map((r) => r.sense_id),
+  };
   plans.push(plan);
   buckets.fixed.push(plan);
 }
@@ -257,7 +305,9 @@ for (const [key, rows] of sensesByEntry) {
 // ---- write -----------------------------------------------------------------
 if (apply) {
   const setText = db.prepare(`UPDATE senses SET sense_text = ? WHERE sense_id = ?`);
-  const setPlace = db.prepare(`UPDATE senses SET parent_sense_id = ?, ordinal = ?, depth = ?, path = ?, sort_key = ? WHERE sense_id = ?`);
+  const setPlace = db.prepare(
+    `UPDATE senses SET parent_sense_id = ?, ordinal = ?, depth = ?, path = ?, sort_key = ? WHERE sense_id = ?`,
+  );
   const remove = db.prepare(`DELETE FROM senses WHERE sense_id = ?`);
   const insert = db.prepare(
     `INSERT INTO senses (entry_key, parent_sense_id, ordinal, depth, path, sort_key, sense_text) VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -295,7 +345,9 @@ const clip = (s, n) => (s.length > n ? `${s.slice(0, n)}...` : s);
 const verb = apply ? "" : "would ";
 const kindOf = (item) => {
   const pos = entries.get(item.key)?.part_of_speech ?? "";
-  return [/adv/i.test(pos) ? "adverb" : "other", /fin\.\s*[A-Za-z]\.?$/i.test(item.stub) ? "lettered" : "plain"].join("/");
+  return [/adv/i.test(pos) ? "adverb" : "other", /fin\.\s*[A-Za-z]\.?$/i.test(item.stub) ? "lettered" : "plain"].join(
+    "/",
+  );
 };
 console.log("by kind (part of speech / stub letter):");
 for (const [name, list] of Object.entries(buckets)) {
@@ -303,13 +355,21 @@ for (const [name, list] of Object.entries(buckets)) {
   for (const item of list) counts[kindOf(item)] = (counts[kindOf(item)] ?? 0) + 1;
   console.log(`  ${name.padEnd(14)} ${JSON.stringify(counts)}`);
 }
-console.log(`${verb}resolve ${buckets.fixed.length} of ${Object.values(buckets).reduce((a, b) => a + b.length, 0)} stub-only entries`);
+console.log(
+  `${verb}resolve ${buckets.fixed.length} of ${Object.values(buckets).reduce((a, b) => a + b.length, 0)} stub-only entries`,
+);
 for (const [name, list] of Object.entries(buckets)) {
   console.log(`  ${name}: ${list.length}`);
   const show = listBucket === name ? list : list.slice(0, samples);
   for (const item of show) {
-    if (name === "fixed") console.log(`    ${item.key}  <- ${item.source}: ${clip(item.items[0].text, +opt("--width", 110))}${item.items.length > 1 ? `  (+${item.items.length - 1} sub-senses)` : ""}`);
-    else console.log(`    ${item.key}  [${clip(item.note ?? "", 40)}] ${item.stub}${item.hits ? `  hits: ${item.hits.join(", ")}` : ""}${item.targets ? `  targets: ${item.targets.join(",")}` : ""}`);
+    if (name === "fixed")
+      console.log(
+        `    ${item.key}  <- ${item.source}: ${clip(item.items[0].text, +opt("--width", 110))}${item.items.length > 1 ? `  (+${item.items.length - 1} sub-senses)` : ""}`,
+      );
+    else
+      console.log(
+        `    ${item.key}  [${clip(item.note ?? "", 40)}] ${item.stub}${item.hits ? `  hits: ${item.hits.join(", ")}` : ""}${item.targets ? `  targets: ${item.targets.join(",")}` : ""}`,
+      );
   }
 }
 if (opt("--show", null)) {

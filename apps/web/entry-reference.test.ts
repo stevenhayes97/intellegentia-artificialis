@@ -48,8 +48,14 @@ describe("referenceHref", () => {
   // Checks that a resolved target links to its word page and an unresolved one to a search.
   // When several homographs match (acer1, acer2), the search lists them all.
   it("links the word page or a search", () => {
-    assert.equal(referenceHref({ relation: "see", target: "abicio", targetKey: "abicio", detail: null }), "#word/abicio");
-    assert.equal(referenceHref({ relation: "see_end", target: "ācer", targetKey: null, detail: null }), "#search/%C4%81cer");
+    assert.equal(
+      referenceHref({ relation: "see", target: "abicio", targetKey: "abicio", detail: null }),
+      "#word/abicio",
+    );
+    assert.equal(
+      referenceHref({ relation: "see_end", target: "ācer", targetKey: null, detail: null }),
+      "#search/%C4%81cer",
+    );
     assert.equal(referenceHref({ relation: "see", target: "ambi-", targetKey: null, detail: null }), "#search/ambi");
   });
 
@@ -62,8 +68,14 @@ describe("referenceHref", () => {
 describe("reference wording", () => {
   // Checks the tags and lead words students see, and that the UI text has no em dashes.
   it("labels false readings and cross-references", () => {
-    assert.equal(referenceTag({ relation: "spurious", target: null, targetKey: null, detail: null }).label, "false reading");
-    assert.equal(referenceTag({ relation: "see", target: "a", targetKey: null, detail: null }).label, "cross-reference");
+    assert.equal(
+      referenceTag({ relation: "spurious", target: null, targetKey: null, detail: null }).label,
+      "false reading",
+    );
+    assert.equal(
+      referenceTag({ relation: "see", target: "a", targetKey: null, detail: null }).label,
+      "cross-reference",
+    );
     assert.equal(referenceLead({ relation: "same_as", target: "a", targetKey: null, detail: null }), "Same as");
     assert.equal(referenceLead({ relation: "see_end", target: "a", targetKey: null, detail: null }), "See");
     for (const relation of ["spurious", "see", "same_as", "see_end"] as const) {
@@ -86,7 +98,10 @@ describe("reference wording", () => {
 
   // Checks that a named section is shown after the target.
   it("names the section", () => {
-    assert.match(referenceNote({ relation: "see", target: "accipio", targetKey: "accipio", detail: "II. E." }).after, /\(section II\. E\) for it\./);
+    assert.match(
+      referenceNote({ relation: "see", target: "accipio", targetKey: "accipio", detail: "II. E." }).after,
+      /\(section II\. E\) for it\./,
+    );
   });
 
   // Checks that Lewis & Short's place abbreviations read as words, not "section init": gladium is
@@ -118,13 +133,21 @@ describe("reference wording", () => {
     assert.equal(onlyPlaceSenses(see, [{ text: "Init.", children: [leaf("A sword.")] }]), false);
     assert.equal(onlyPlaceSenses(see, []), false);
     assert.equal(onlyPlaceSenses(null, [leaf("Init.")]), false);
-    assert.equal(onlyPlaceSenses({ relation: "spurious", target: null, targetKey: null, detail: null }, [leaf("Init.")]), false);
+    assert.equal(
+      onlyPlaceSenses({ relation: "spurious", target: null, targetKey: null, detail: null }, [leaf("Init.")]),
+      false,
+    );
   });
 
   // Checks that a false reading shows Lewis & Short's own line, and only points to the entry
   // below when there is one and no line to show.
   it("shows the false reading's source", () => {
-    const acclamito = { relation: "spurious" as const, target: null, targetKey: null, detail: "acclāmĭto, āre, a false read. for occlamitat." };
+    const acclamito = {
+      relation: "spurious" as const,
+      target: null,
+      targetKey: null,
+      detail: "acclāmĭto, āre, a false read. for occlamitat.",
+    };
     assert.equal(spuriousSource(acclamito), acclamito.detail);
     assert.doesNotMatch(referenceNote(acclamito, { hasSenses: false }).before, /below/);
     assert.match(referenceNote({ ...acclamito, detail: null }, { hasSenses: true }).before, /entry below/);

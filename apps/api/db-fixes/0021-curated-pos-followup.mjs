@@ -132,8 +132,17 @@ for (const p of pending) {
     adjectives += 1;
   } else if (p.kind === "noun") {
     changed += Number(
-      setNounHead.run(p.orthography, p.genitive, p.gender, p.declension, p.key, p.orthography, p.genitive, p.gender, p.declension)
-        .changes,
+      setNounHead.run(
+        p.orthography,
+        p.genitive,
+        p.gender,
+        p.declension,
+        p.key,
+        p.orthography,
+        p.genitive,
+        p.gender,
+        p.declension,
+      ).changes,
     );
   }
 }
@@ -143,9 +152,13 @@ console.log(`updated ${changed} rows in ${databaseFile}`);
 
 if (adjectives > 0 || pending.some((p) => p.kind === "numeral" || p.kind === "noun")) {
   const fix0004 = fileURLToPath(new URL("./0004-adjective-headers.mjs", import.meta.url));
-  const r4 = spawnSync(process.execPath, ["--no-warnings", fix0004, "--apply", "--db", databaseFile], { stdio: "inherit" });
+  const r4 = spawnSync(process.execPath, ["--no-warnings", fix0004, "--apply", "--db", databaseFile], {
+    stdio: "inherit",
+  });
   if (r4.status !== 0) process.exit(r4.status ?? 1);
   const fix0014 = fileURLToPath(new URL("./0014-pronunciations.mjs", import.meta.url));
-  const r14 = spawnSync(process.execPath, ["--no-warnings", fix0014, "--apply", "--db", databaseFile], { stdio: "inherit" });
+  const r14 = spawnSync(process.execPath, ["--no-warnings", fix0014, "--apply", "--db", databaseFile], {
+    stdio: "inherit",
+  });
   if (r14.status !== 0) process.exit(r14.status ?? 1);
 }

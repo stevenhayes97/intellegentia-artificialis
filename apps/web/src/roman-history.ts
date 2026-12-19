@@ -81,7 +81,8 @@ const MILITARY: RankCategory = {
       {
         latin: "tribūnus mīlitum",
         english: "Military tribune",
-        about: "Officers sent, three by each of the three early tribes, to lead the tribes' contingents of foot soldiers.",
+        about:
+          "Officers sent, three by each of the three early tribes, to lead the tribes' contingents of foot soldiers.",
       },
       {
         latin: "centuriō",
@@ -109,7 +110,8 @@ const MILITARY: RankCategory = {
       {
         latin: "prōcōnsul",
         english: "Proconsul",
-        about: "A commander whose consular power was extended past his year of office, usually to fight a war or hold a province.",
+        about:
+          "A commander whose consular power was extended past his year of office, usually to fight a war or hold a province.",
       },
       {
         latin: "praetor",
@@ -129,7 +131,8 @@ const MILITARY: RankCategory = {
       {
         latin: "tribūnus mīlitum",
         english: "Military tribune",
-        about: "One of six senior officers in each legion, often young men starting a public career; many were elected by the people.",
+        about:
+          "One of six senior officers in each legion, often young men starting a public career; many were elected by the people.",
       },
       {
         latin: "praefectus sociōrum",
@@ -196,7 +199,8 @@ const MILITARY: RankCategory = {
       {
         latin: "tribūnus lāticlāvius",
         english: "Broad-stripe tribune",
-        about: "A young man of a senatorial family, second in command of the legion, named for the broad purple stripe on his tunic.",
+        about:
+          "A young man of a senatorial family, second in command of the legion, named for the broad purple stripe on his tunic.",
       },
       {
         latin: "praefectus castrōrum",
@@ -206,17 +210,20 @@ const MILITARY: RankCategory = {
       {
         latin: "tribūnus angusticlāvius",
         english: "Narrow-stripe tribune",
-        about: "One of five officers of the equestrian order on the legion's staff, named for the narrow stripe on his tunic.",
+        about:
+          "One of five officers of the equestrian order on the legion's staff, named for the narrow stripe on his tunic.",
       },
       {
         latin: "prīmus pīlus",
         english: "Chief centurion",
-        about: "Senior centurion of the legion, leading the first century of the first cohort; the post could raise him to the equestrian order.",
+        about:
+          "Senior centurion of the legion, leading the first century of the first cohort; the post could raise him to the equestrian order.",
       },
       {
         latin: "centuriō",
         english: "Centurion",
-        about: "Commanded a century of about eighty men; a legion had about sixty, ranked in strict order of seniority.",
+        about:
+          "Commanded a century of about eighty men; a legion had about sixty, ranked in strict order of seniority.",
       },
       {
         latin: "optiō",
@@ -251,7 +258,8 @@ const MILITARY: RankCategory = {
       {
         latin: "beneficiārius",
         english: "Staff soldier",
-        about: "A soldier given a post on an officer's staff as a favor (beneficium), often doing police and road duties.",
+        about:
+          "A soldier given a post on an officer's staff as a favor (beneficium), often doing police and road duties.",
       },
       {
         latin: "immūnis",
@@ -298,12 +306,14 @@ const MILITARY: RankCategory = {
       {
         latin: "magister mīlitum",
         english: "Master of soldiers",
-        about: "The highest military rank, commanding a field army; by the fifth century these generals often held the real power.",
+        about:
+          "The highest military rank, commanding a field army; by the fifth century these generals often held the real power.",
       },
       {
         latin: "magister peditum",
         english: "Master of the infantry",
-        about: "One of the two supreme commands Constantine created when he took military command away from the praetorian prefects.",
+        about:
+          "One of the two supreme commands Constantine created when he took military command away from the praetorian prefects.",
       },
       {
         latin: "magister equitum",
@@ -338,7 +348,8 @@ const MILITARY: RankCategory = {
       {
         latin: "prīmicērius",
         english: "Senior officer",
-        about: "The highest grade below the tribune; the name means first on the wax tablet (cera) that held the regiment's roll.",
+        about:
+          "The highest grade below the tribune; the name means first on the wax tablet (cera) that held the regiment's roll.",
       },
       {
         latin: "ducēnārius",
@@ -377,7 +388,8 @@ const POLITICAL: RankCategory = {
       {
         latin: "rēx",
         english: "King",
-        about: "Chosen for life, not by birth: named by an interrex, voted in by the people, and approved by the Senate.",
+        about:
+          "Chosen for life, not by birth: named by an interrex, voted in by the people, and approved by the Senate.",
       },
       {
         latin: "interrēx",
@@ -414,27 +426,32 @@ const POLITICAL: RankCategory = {
       {
         latin: "quaestor",
         english: "Quaestor",
-        about: "The first rung of the ladder of offices (cursus honorum), in charge of the treasury and public accounts.",
+        about:
+          "The first rung of the ladder of offices (cursus honorum), in charge of the treasury and public accounts.",
       },
       {
         latin: "cēnsor",
         english: "Censor",
-        about: "Two elected about every five years to count the citizens, assess their property, and revise the roll of the Senate.",
+        about:
+          "Two elected about every five years to count the citizens, assess their property, and revise the roll of the Senate.",
       },
       {
         latin: "tribūnus plēbis",
         english: "Tribune of the plebs",
-        about: "Ten officers who protected the plebeians; their persons were sacred and they could veto any magistrate.",
+        about:
+          "Ten officers who protected the plebeians; their persons were sacred and they could veto any magistrate.",
       },
       {
         latin: "dictātor",
         english: "Dictator",
-        about: "A single ruler named by a consul in a crisis, whose orders could not be appealed, for at most six months.",
+        about:
+          "A single ruler named by a consul in a crisis, whose orders could not be appealed, for at most six months.",
       },
       {
         latin: "interrēx",
         english: "Interregent",
-        about: "Still chosen, five days at a time, when both consuls had died or left office before new ones were elected.",
+        about:
+          "Still chosen, five days at a time, when both consuls had died or left office before new ones were elected.",
       },
       {
         latin: "prīnceps senātūs",
@@ -444,7 +461,8 @@ const POLITICAL: RankCategory = {
       {
         latin: "senātor",
         english: "Senator",
-        about: "Member of the Senate, mostly former magistrates, which advised the magistrates and managed money and foreign affairs.",
+        about:
+          "Member of the Senate, mostly former magistrates, which advised the magistrates and managed money and foreign affairs.",
       },
       {
         latin: "prōpraetor",
@@ -476,7 +494,8 @@ const POLITICAL: RankCategory = {
       {
         latin: "prīnceps",
         english: "First citizen",
-        about: "Augustus's own modest title for his position; historians call the system of rule he founded the Principate.",
+        about:
+          "Augustus's own modest title for his position; historians call the system of rule he founded the Principate.",
       },
       {
         latin: "Augustus",
@@ -491,7 +510,8 @@ const POLITICAL: RankCategory = {
       {
         latin: "pater patriae",
         english: "Father of the fatherland",
-        about: "An honorary title the Senate, the equestrians, and the people gave Augustus in 2 BC, and later many other emperors.",
+        about:
+          "An honorary title the Senate, the equestrians, and the people gave Augustus in 2 BC, and later many other emperors.",
       },
       {
         latin: "cōnsul",
@@ -516,7 +536,8 @@ const POLITICAL: RankCategory = {
       {
         latin: "quaestor",
         english: "Quaestor",
-        about: "Entry office to the Senate; some served as the emperor's own quaestors, reading his letters to the Senate.",
+        about:
+          "Entry office to the Senate; some served as the emperor's own quaestors, reading his letters to the Senate.",
       },
       {
         latin: "tribūnus plēbis",
@@ -583,7 +604,8 @@ const POLITICAL: RankCategory = {
       {
         latin: "praefectus praetōriō",
         english: "Praetorian prefect",
-        about: "No longer a soldier: the chief civil official of one of the great prefectures, in charge of taxes and justice.",
+        about:
+          "No longer a soldier: the chief civil official of one of the great prefectures, in charge of taxes and justice.",
       },
       {
         latin: "vicārius",
@@ -633,12 +655,14 @@ const POLITICAL: RankCategory = {
       {
         latin: "patricius",
         english: "Patrician",
-        about: "A personal honor revived by Constantine; with the consulship, the highest dignity a subject could receive.",
+        about:
+          "A personal honor revived by Constantine; with the consulship, the highest dignity a subject could receive.",
       },
       {
         latin: "vir illūstris",
         english: "Illustrious man",
-        about: "The highest grade of rank, held by the praetorian prefects, the masters of soldiers, and the other great ministers.",
+        about:
+          "The highest grade of rank, held by the praetorian prefects, the masters of soldiers, and the other great ministers.",
       },
       {
         latin: "vir spectābilis",
@@ -682,27 +706,32 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Augustus",
       reign: "27 BC to AD 14",
-      about: "Ended the civil wars and founded the Principate, ruling for over forty years behind the forms of the Republic.",
+      about:
+        "Ended the civil wars and founded the Principate, ruling for over forty years behind the forms of the Republic.",
     },
     {
       name: "Tiberius",
       reign: "14 to 37",
-      about: "An able general who grew suspicious and withdrew to Capri, leaving Rome to the prefect Sejanus and to treason trials.",
+      about:
+        "An able general who grew suspicious and withdrew to Capri, leaving Rome to the prefect Sejanus and to treason trials.",
     },
     {
       name: "Caligula",
       reign: "37 to 41",
-      about: "Began his reign popular but turned capricious and cruel, and was murdered by officers of his own Praetorian Guard.",
+      about:
+        "Began his reign popular but turned capricious and cruel, and was murdered by officers of his own Praetorian Guard.",
     },
     {
       name: "Claudius",
       reign: "41 to 54",
-      about: "Made emperor by the Praetorian Guard, he added Britain to the empire and relied on freedmen as his ministers.",
+      about:
+        "Made emperor by the Praetorian Guard, he added Britain to the empire and relied on freedmen as his ministers.",
     },
     {
       name: "Nero",
       reign: "54 to 68",
-      about: "Remembered for the Great Fire of 64 and his punishment of the Christians for it, he took his own life when the army and Senate turned against him.",
+      about:
+        "Remembered for the Great Fire of 64 and his punishment of the Christians for it, he took his own life when the army and Senate turned against him.",
     },
     {
       name: "Galba",
@@ -722,12 +751,14 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Vespasian",
       reign: "69 to 79",
-      about: "Founder of the Flavian dynasty, he restored order and the treasury after the civil war and began the Colosseum.",
+      about:
+        "Founder of the Flavian dynasty, he restored order and the treasury after the civil war and began the Colosseum.",
     },
     {
       name: "Titus",
       reign: "79 to 81",
-      about: "The general who took Jerusalem in 70; as emperor he faced the eruption of Vesuvius and opened the Colosseum.",
+      about:
+        "The general who took Jerusalem in 70; as emperor he faced the eruption of Vesuvius and opened the Colosseum.",
     },
     {
       name: "Domitian",
@@ -737,82 +768,98 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Nerva",
       reign: "96 to 98",
-      about: "An elderly senator chosen after Domitian's murder, who adopted Trajan and so began the line of adopted emperors.",
+      about:
+        "An elderly senator chosen after Domitian's murder, who adopted Trajan and so began the line of adopted emperors.",
     },
     {
       name: "Trajan",
       reign: "98 to 117",
-      about: "Conquered Dacia and, for a time, Mesopotamia, bringing the empire to its greatest extent; the Senate called him optimus princeps.",
+      about:
+        "Conquered Dacia and, for a time, Mesopotamia, bringing the empire to its greatest extent; the Senate called him optimus princeps.",
     },
     {
       name: "Hadrian",
       reign: "117 to 138",
-      about: "Gave up Trajan's eastern conquests, toured nearly every province, and built the wall across northern Britain.",
+      about:
+        "Gave up Trajan's eastern conquests, toured nearly every province, and built the wall across northern Britain.",
     },
     {
       name: "Antoninus Pius",
       reign: "138 to 161",
-      about: "Ruled through a long, peaceful reign without leaving Italy, and pushed the frontier in Britain north to a new wall.",
+      about:
+        "Ruled through a long, peaceful reign without leaving Italy, and pushed the frontier in Britain north to a new wall.",
     },
     {
       name: "Marcus Aurelius",
       reign: "161 to 180",
-      about: "The philosopher emperor, author of the Meditations, who spent much of his reign at war on the Danube while plague swept the empire.",
+      about:
+        "The philosopher emperor, author of the Meditations, who spent much of his reign at war on the Danube while plague swept the empire.",
     },
     {
       name: "Lucius Verus",
       reign: "161 to 169",
-      about: "Co-emperor with Marcus Aurelius, the first time Rome had two emperors at once, and nominal leader of the war against Parthia.",
+      about:
+        "Co-emperor with Marcus Aurelius, the first time Rome had two emperors at once, and nominal leader of the war against Parthia.",
     },
     {
       name: "Commodus",
       reign: "180 to 192",
-      about: "Son of Marcus Aurelius, he left government to favorites, fought in the arena as a gladiator, and was strangled in a palace plot.",
+      about:
+        "Son of Marcus Aurelius, he left government to favorites, fought in the arena as a gladiator, and was strangled in a palace plot.",
     },
     {
       name: "Pertinax",
       reign: "193",
-      about: "A respected general who tried to restore discipline and was killed by the Praetorian Guard after less than three months.",
+      about:
+        "A respected general who tried to restore discipline and was killed by the Praetorian Guard after less than three months.",
     },
     {
       name: "Didius Julianus",
       reign: "193",
-      about: "Bought the throne when the Praetorian Guard sold it to the highest bidder, and was killed about two months later.",
+      about:
+        "Bought the throne when the Praetorian Guard sold it to the highest bidder, and was killed about two months later.",
     },
     {
       name: "Septimius Severus",
       reign: "193 to 211",
-      about: "Won the civil wars that followed, founded the Severan dynasty, favored the army, and died at York on campaign in Britain.",
+      about:
+        "Won the civil wars that followed, founded the Severan dynasty, favored the army, and died at York on campaign in Britain.",
     },
     {
       name: "Geta",
       reign: "209 to 211",
-      about: "Co-emperor with his father and his brother Caracalla, who had him murdered less than a year after their father's death.",
+      about:
+        "Co-emperor with his father and his brother Caracalla, who had him murdered less than a year after their father's death.",
     },
     {
       name: "Caracalla",
       reign: "211 to 217",
-      about: "Had his brother Geta murdered, gave Roman citizenship to nearly every free person in the empire, and was killed by his own officers.",
+      about:
+        "Had his brother Geta murdered, gave Roman citizenship to nearly every free person in the empire, and was killed by his own officers.",
     },
     {
       name: "Macrinus",
       reign: "217 to 218",
-      about: "The praetorian prefect behind Caracalla's murder, the first emperor who was not a senator, overthrown within a year.",
+      about:
+        "The praetorian prefect behind Caracalla's murder, the first emperor who was not a senator, overthrown within a year.",
     },
     {
       name: "Elagabalus",
       reign: "218 to 222",
-      about: "A teenage priest of the Syrian sun god Elagabal, whose religious innovations scandalized Rome until the Praetorians killed him.",
+      about:
+        "A teenage priest of the Syrian sun god Elagabal, whose religious innovations scandalized Rome until the Praetorians killed him.",
     },
     {
       name: "Severus Alexander",
       reign: "222 to 235",
-      about: "Guided by his mother Julia Mamaea, he was killed by his own troops on the Rhine, which opened fifty years of crisis.",
+      about:
+        "Guided by his mother Julia Mamaea, he was killed by his own troops on the Rhine, which opened fifty years of crisis.",
     },
     {
       name: "Maximinus Thrax",
       reign: "235 to 238",
-      about: "A soldier risen from the ranks who never came to Rome as emperor, killed by his own men while besieging Aquileia.",
+      about:
+        "A soldier risen from the ranks who never came to Rome as emperor, killed by his own men while besieging Aquileia.",
     },
     {
       name: "Gordian I and Gordian II",
@@ -822,7 +869,8 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Pupienus and Balbinus",
       reign: "238",
-      about: "Two senators chosen by the Senate to rule jointly, murdered by the Praetorian Guard after about three months.",
+      about:
+        "Two senators chosen by the Senate to rule jointly, murdered by the Praetorian Guard after about three months.",
     },
     {
       name: "Gordian III",
@@ -832,12 +880,14 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Philip the Arab",
       reign: "244 to 249",
-      about: "Made peace with Persia, celebrated Rome's thousandth birthday in 248, and was killed fighting the usurper Decius.",
+      about:
+        "Made peace with Persia, celebrated Rome's thousandth birthday in 248, and was killed fighting the usurper Decius.",
     },
     {
       name: "Decius",
       reign: "249 to 251",
-      about: "Ordered every inhabitant of the empire to sacrifice to the gods, and was the first emperor killed in battle against a foreign enemy, the Goths.",
+      about:
+        "Ordered every inhabitant of the empire to sacrifice to the gods, and was the first emperor killed in battle against a foreign enemy, the Goths.",
     },
     {
       name: "Trebonianus Gallus",
@@ -852,12 +902,14 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Valerian",
       reign: "253 to 260",
-      about: "Persecuted the Christians and was captured by the Persian king Shapur I, the only emperor to die a prisoner of a foreign enemy.",
+      about:
+        "Persecuted the Christians and was captured by the Persian king Shapur I, the only emperor to die a prisoner of a foreign enemy.",
     },
     {
       name: "Gallienus",
       reign: "253 to 268",
-      about: "Co-emperor with his father Valerian and then alone, he watched Gaul and the East break away while he rebuilt the army around mobile cavalry.",
+      about:
+        "Co-emperor with his father Valerian and then alone, he watched Gaul and the East break away while he rebuilt the army around mobile cavalry.",
     },
     {
       name: "Claudius II Gothicus",
@@ -872,7 +924,8 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Aurelian",
       reign: "270 to 275",
-      about: "Reunited the empire by defeating Zenobia of Palmyra and the Gallic Empire, walled the city of Rome, and was murdered by his officers.",
+      about:
+        "Reunited the empire by defeating Zenobia of Palmyra and the Gallic Empire, walled the city of Rome, and was murdered by his officers.",
     },
     {
       name: "Tacitus",
@@ -882,12 +935,14 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Florian",
       reign: "276",
-      about: "Half-brother of Tacitus, killed by his own troops after less than three months when Probus challenged him.",
+      about:
+        "Half-brother of Tacitus, killed by his own troops after less than three months when Probus challenged him.",
     },
     {
       name: "Probus",
       reign: "276 to 282",
-      about: "Drove invaders back across the Rhine and the Danube, put his soldiers to work planting vineyards, and was killed by them.",
+      about:
+        "Drove invaders back across the Rhine and the Danube, put his soldiers to work planting vineyards, and was killed by them.",
     },
     {
       name: "Carus",
@@ -897,7 +952,8 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Numerian",
       reign: "283 to 284",
-      about: "Son of Carus, found dead in his closed litter on the march home from Persia, which led the army to choose Diocletian.",
+      about:
+        "Son of Carus, found dead in his closed litter on the march home from Persia, which led the army to choose Diocletian.",
     },
     {
       name: "Carinus",
@@ -909,12 +965,14 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Diocletian",
       reign: "284 to 305",
-      about: "Ended the crisis by sharing power in the Tetrarchy and reforming the provinces, army, and taxes, launched the Great Persecution, and retired of his own will.",
+      about:
+        "Ended the crisis by sharing power in the Tetrarchy and reforming the provinces, army, and taxes, launched the Great Persecution, and retired of his own will.",
     },
     {
       name: "Maximian",
       reign: "286 to 305",
-      about: "Diocletian's fellow Augustus in the West, who retired with him and later tried, and failed, to take power again.",
+      about:
+        "Diocletian's fellow Augustus in the West, who retired with him and later tried, and failed, to take power again.",
     },
     {
       name: "Constantius I",
@@ -924,17 +982,20 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Galerius",
       reign: "305 to 311",
-      about: "Diocletian's successor in the East and the driving force of the Great Persecution, which he ended with an edict of toleration as he lay dying.",
+      about:
+        "Diocletian's successor in the East and the driving force of the Great Persecution, which he ended with an edict of toleration as he lay dying.",
     },
     {
       name: "Severus II",
       reign: "306 to 307",
-      about: "Made Augustus of the West by Galerius, he was abandoned by his army in Italy and put to death by Maxentius.",
+      about:
+        "Made Augustus of the West by Galerius, he was abandoned by his army in Italy and put to death by Maxentius.",
     },
     {
       name: "Constantine I",
       reign: "306 to 337",
-      about: "The first Christian emperor, who won at the Milvian Bridge in 312, called the Council of Nicaea, and founded Constantinople.",
+      about:
+        "The first Christian emperor, who won at the Milvian Bridge in 312, called the Council of Nicaea, and founded Constantinople.",
     },
     {
       name: "Maxentius",
@@ -944,7 +1005,8 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Licinius",
       reign: "308 to 324",
-      about: "Agreed with Constantine in 313 to tolerate Christians, ruled the East, and lost it to Constantine in 324.",
+      about:
+        "Agreed with Constantine in 313 to tolerate Christians, ruled the East, and lost it to Constantine in 324.",
     },
     {
       name: "Maximinus Daia",
@@ -954,12 +1016,14 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Constantine II",
       reign: "337 to 340",
-      about: "Eldest son of Constantine, who ruled Gaul, Spain, and Britain, and was killed invading his brother Constans' lands in Italy.",
+      about:
+        "Eldest son of Constantine, who ruled Gaul, Spain, and Britain, and was killed invading his brother Constans' lands in Italy.",
     },
     {
       name: "Constantius II",
       reign: "337 to 361",
-      about: "Ruled the East and, from 353, the whole empire, favored the Arian bishops, and died marching against his cousin Julian.",
+      about:
+        "Ruled the East and, from 353, the whole empire, favored the Arian bishops, and died marching against his cousin Julian.",
     },
     {
       name: "Constans",
@@ -969,27 +1033,32 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Julian",
       reign: "361 to 363",
-      about: "Called the Apostate, he tried to restore the worship of the old gods and was killed on campaign in Persia.",
+      about:
+        "Called the Apostate, he tried to restore the worship of the old gods and was killed on campaign in Persia.",
     },
     {
       name: "Jovian",
       reign: "363 to 364",
-      about: "Chosen by the army in Persia, he gave up eastern lands to bring it home safely and died after eight months.",
+      about:
+        "Chosen by the army in Persia, he gave up eastern lands to bring it home safely and died after eight months.",
     },
     {
       name: "Valentinian I",
       reign: "364 to 375",
-      about: "A hard soldier who defended the Rhine and the Danube for the West, and died of a stroke while shouting at envoys of the Quadi.",
+      about:
+        "A hard soldier who defended the Rhine and the Danube for the West, and died of a stroke while shouting at envoys of the Quadi.",
     },
     {
       name: "Valens",
       reign: "364 to 378",
-      about: "Valentinian's brother in the East, who let the Goths cross the Danube in 376 and died fighting them at Adrianople.",
+      about:
+        "Valentinian's brother in the East, who let the Goths cross the Danube in 376 and died fighting them at Adrianople.",
     },
     {
       name: "Gratian",
       reign: "367 to 383",
-      about: "Son of Valentinian, who removed the Altar of Victory from the Senate house and was killed during the revolt of Magnus Maximus.",
+      about:
+        "Son of Valentinian, who removed the Altar of Victory from the Senate house and was killed during the revolt of Magnus Maximus.",
     },
     {
       name: "Valentinian II",
@@ -999,7 +1068,8 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Theodosius I",
       reign: "379 to 395",
-      about: "Made Nicene Christianity the religion of the state, banned pagan sacrifice, and was the last emperor to rule the whole empire.",
+      about:
+        "Made Nicene Christianity the religion of the state, banned pagan sacrifice, and was the last emperor to rule the whole empire.",
     },
     {
       name: "Arcadius",
@@ -1009,17 +1079,20 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Honorius",
       reign: "395 to 423, West",
-      about: "Younger son of Theodosius, who ruled from Ravenna while the Visigoths sacked Rome in 410 and Britain was given up.",
+      about:
+        "Younger son of Theodosius, who ruled from Ravenna while the Visigoths sacked Rome in 410 and Britain was given up.",
     },
     {
       name: "Theodosius II",
       reign: "408 to 450, East",
-      about: "Reigned for over forty years, in which Constantinople got its great land walls and the laws were collected in the Theodosian Code.",
+      about:
+        "Reigned for over forty years, in which Constantinople got its great land walls and the laws were collected in the Theodosian Code.",
     },
     {
       name: "Valentinian III",
       reign: "425 to 455, West",
-      about: "Ruled while his general Aetius held real power and the Vandals took Africa; he murdered Aetius and was murdered by Aetius' men.",
+      about:
+        "Ruled while his general Aetius held real power and the Vandals took Africa; he murdered Aetius and was murdered by Aetius' men.",
     },
     {
       name: "Marcian",
@@ -1029,7 +1102,8 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Petronius Maximus",
       reign: "455, West",
-      about: "Seized the throne after Valentinian's murder and was killed by a Roman mob as the Vandals arrived to sack the city.",
+      about:
+        "Seized the throne after Valentinian's murder and was killed by a Roman mob as the Vandals arrived to sack the city.",
     },
     {
       name: "Avitus",
@@ -1039,12 +1113,14 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Leo I",
       reign: "457 to 474, East",
-      about: "Sent a vast fleet against the Vandals in 468 that ended in disaster, and broke the power of his general Aspar by having him killed.",
+      about:
+        "Sent a vast fleet against the Vandals in 468 that ended in disaster, and broke the power of his general Aspar by having him killed.",
     },
     {
       name: "Majorian",
       reign: "457 to 461, West",
-      about: "The last vigorous emperor of the West, who lost his fleet to the Vandals and was deposed and put to death by Ricimer.",
+      about:
+        "The last vigorous emperor of the West, who lost his fleet to the Vandals and was deposed and put to death by Ricimer.",
     },
     {
       name: "Libius Severus",
@@ -1054,7 +1130,8 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Anthemius",
       reign: "467 to 472, West",
-      about: "An Eastern noble sent by Leo I to rule the West, killed when Ricimer took Rome in a civil war between them.",
+      about:
+        "An Eastern noble sent by Leo I to rule the West, killed when Ricimer took Rome in a civil war between them.",
     },
     {
       name: "Olybrius",
@@ -1064,7 +1141,8 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Glycerius",
       reign: "473 to 474, West",
-      about: "A commander of the guard set on the throne by the Burgundian Gundobad, deposed by Julius Nepos and made a bishop.",
+      about:
+        "A commander of the guard set on the throne by the Burgundian Gundobad, deposed by Julius Nepos and made a bishop.",
     },
     {
       name: "Leo II",
@@ -1074,17 +1152,20 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Zeno",
       reign: "474 to 491, East",
-      about: "An Isaurian general who survived a usurpation and received the Western regalia from Odoacer when the line in the West ended.",
+      about:
+        "An Isaurian general who survived a usurpation and received the Western regalia from Odoacer when the line in the West ended.",
     },
     {
       name: "Julius Nepos",
       reign: "474 to 475, West",
-      about: "Driven from Italy by his general Orestes, he kept the title in Dalmatia and was still recognized by the East until his murder in 480.",
+      about:
+        "Driven from Italy by his general Orestes, he kept the title in Dalmatia and was still recognized by the East until his murder in 480.",
     },
     {
       name: "Romulus Augustulus",
       reign: "475 to 476, West",
-      about: "A boy set on the throne by his father Orestes, deposed by Odoacer in 476, the traditional end of the Roman Empire in the West.",
+      about:
+        "A boy set on the throne by his father Orestes, deposed by Odoacer in 476, the traditional end of the Roman Empire in the West.",
     },
   ],
 };

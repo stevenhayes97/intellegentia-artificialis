@@ -168,15 +168,7 @@ const CARPO_FORMS = [
 ] as const;
 
 /** Standalone Latin words ending in -que that are not the enclitic “and”. */
-const NON_ENCLITIC_QUE = new Set([
-  "atque",
-  "itaque",
-  "namque",
-  "neque",
-  "ubique",
-  "undique",
-  "usque",
-]);
+const NON_ENCLITIC_QUE = new Set(["atque", "itaque", "namque", "neque", "ubique", "undique", "usque"]);
 
 /** Enclitic -que on a noun/adjective (e.g. puellaque), not compound pronouns/adverbs. */
 export function isEncliticQueToken(token: string): boolean {
@@ -264,10 +256,8 @@ function genderPairSet(options: {
       `English “${gloss}” does not say whether the person is a man or a woman, and nothing in the sentence says so: ` +
       `accept ${pair} (any case and number) at full credit under strict or lenient grading. ` +
       `Do not mark one wrong because the reference used the other, but still check that adjectives and participles agree with the gender the student chose.`,
-    acknowledgment:
-      `English “${gloss}” does not show gender, so ${pair} are both correct here; the reference used only one.`,
-    successFeedback:
-      `Correct. The English does not say whether the ${gloss} is a man or a woman, so ${pair} are both right; the reference is only one valid wording.`,
+    acknowledgment: `English “${gloss}” does not show gender, so ${pair} are both correct here; the reference used only one.`,
+    successFeedback: `Correct. The English does not say whether the ${gloss} is a man or a woman, so ${pair} are both right; the reference is only one valid wording.`,
     latin: [masculine, feminine],
     english: options.english,
   };
@@ -316,9 +306,8 @@ export const LEXICAL_SETS: readonly LexicalSet[] = [
     id: "sing-cano-canto",
     ackKey: "cano",
     graderHint:
-      'This item involves “sing”: accept both cano and canto (e.g. In horto cano and In horto canto for “I sing in the garden”). Do not mark one wrong because the reference used the other.',
-    acknowledgment:
-      "Both cano and canto are acceptable for “sing.” In horto cano and In horto canto both work.",
+      "This item involves “sing”: accept both cano and canto (e.g. In horto cano and In horto canto for “I sing in the garden”). Do not mark one wrong because the reference used the other.",
+    acknowledgment: "Both cano and canto are acceptable for “sing.” In horto cano and In horto canto both work.",
     successFeedback:
       "Meaning and grammar are sound. Both cano and canto are correct for “I sing”; the reference is only one valid wording.",
     latin: [
@@ -343,7 +332,7 @@ export const LEXICAL_SETS: readonly LexicalSet[] = [
     id: "temporal-then",
     ackKey: "deinde",
     graderHint:
-      'English “then” / “next” often maps to deinde, tum, or postea. Accept any of these when the sequence or time sense fits. Do not mark one wrong because the reference used another.',
+      "English “then” / “next” often maps to deinde, tum, or postea. Accept any of these when the sequence or time sense fits. Do not mark one wrong because the reference used another.",
     acknowledgment:
       "deinde, tum, and postea are all common for English “then” or “next” when the sense fits; the reference used only one.",
     successFeedback:
@@ -360,7 +349,7 @@ export const LEXICAL_SETS: readonly LexicalSet[] = [
     ackKey: "et",
     literalEquivalent: true,
     graderHint:
-      'For English “and” coordinating nouns or adjectives, accept et (Mater et pater) or enclitic -que (Mater paterque). Do not mark one wrong because the reference used the other when both are grammatical.',
+      "For English “and” coordinating nouns or adjectives, accept et (Mater et pater) or enclitic -que (Mater paterque). Do not mark one wrong because the reference used the other when both are grammatical.",
     acknowledgment:
       "Both et and enclitic -que are standard for “and.” Mater et pater and Mater paterque are equally valid when the endings are right.",
     successFeedback:
@@ -387,10 +376,7 @@ const STRICT_EN_LA_NOTE =
   "Strict grading expects the reference Latin wording. A near-synonym keeps the sense but is not a full match.";
 
 export function normalizeOrthography(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase();
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
 export function tokenize(text: string): string[] {
@@ -433,8 +419,7 @@ export function detectLexicalHits(input: GradeFlexInput): LexicalHit[] {
   const studentTokens = tokenize(input.studentTranslation);
   const referenceTokens = tokenize(input.referenceTranslation ?? "");
   const hits: LexicalHit[] = [];
-  const englishSourceGendered =
-    input.direction === "en-la" && hasEnglishGenderCue(sourceTokens);
+  const englishSourceGendered = input.direction === "en-la" && hasEnglishGenderCue(sourceTokens);
   for (const set of LEXICAL_SETS) {
     // The English names the person's gender, so only one Latin form fits:
     // leave the call to the grader.
@@ -462,10 +447,8 @@ export function detectLexicalHits(input: GradeFlexInput): LexicalHit[] {
 
     const studentFits =
       input.direction === "en-la"
-        ? latinLemmasInStudent.length > 0 &&
-          (englishInSource.length > 0 || latinInSource.length > 0)
-        : englishInStudent.length > 0 &&
-          (latinInSource.length > 0 || latinLemmasInReference.length > 0);
+        ? latinLemmasInStudent.length > 0 && (englishInSource.length > 0 || latinInSource.length > 0)
+        : englishInStudent.length > 0 && (latinInSource.length > 0 || latinLemmasInReference.length > 0);
 
     const alternativeToReference =
       input.direction === "en-la"
@@ -484,8 +467,7 @@ export function detectLexicalHits(input: GradeFlexInput): LexicalHit[] {
       input.direction === "la-en" &&
       englishInStudent.length > 0 &&
       (latinInSource.length > 0 || latinLemmasInReference.length > 0) &&
-      (englishInReference.length === 0 ||
-        englishInStudent.some((word) => !englishInReference.includes(word)));
+      (englishInReference.length === 0 || englishInStudent.some((word) => !englishInReference.includes(word)));
 
     hits.push({
       set,
@@ -548,20 +530,13 @@ function verdictFromScore(score: number): GradeLike["verdict"] {
   return "incorrect";
 }
 
-function errorTargetsSet(
-  error: GradeLike["errors"][number],
-  set: LexicalSet,
-): boolean {
-  const haystack = normalizeOrthography(
-    `${error.span} ${error.issue} ${error.fix}`,
-  );
+function errorTargetsSet(error: GradeLike["errors"][number], set: LexicalSet): boolean {
+  const haystack = normalizeOrthography(`${error.span} ${error.issue} ${error.fix}`);
   // A real mistake on the gendered noun (wrong case, an adjective that does
   // not agree) stays; only the masculine-vs-feminine choice is forgiven.
   if (
     set.genderPair &&
-    /\bagree|\bagreement\b|\bcase\b|\bdeclension\b|\bending\b|\btense\b/.test(
-      normalizeOrthography(error.issue),
-    )
+    /\bagree|\bagreement\b|\bcase\b|\bdeclension\b|\bending\b|\btense\b/.test(normalizeOrthography(error.issue))
   ) {
     return false;
   }
@@ -593,10 +568,7 @@ function alreadyNotes(notes: string[], ackKey: string): boolean {
   return notes.some((note) => normalizeOrthography(note).includes(ackKey));
 }
 
-function literalMiss(
-  hit: LexicalHit,
-  direction: Direction,
-): { span: string; issue: string; fix: string } {
+function literalMiss(hit: LexicalHit, direction: Direction): { span: string; issue: string; fix: string } {
   if (direction === "en-la") {
     const span =
       hit.latinLemmasInStudent.find((lemma) => !hit.latinLemmasInReference.includes(lemma)) ??
@@ -693,11 +665,7 @@ function applyLiteralStandard<T extends GradeLike>(grade: T, input: GradeFlexInp
   };
 }
 
-function reconcileEquivalentHits<T extends GradeLike>(
-  grade: T,
-  hits: LexicalHit[],
-  input: GradeFlexInput,
-): T {
+function reconcileEquivalentHits<T extends GradeLike>(grade: T, hits: LexicalHit[], input: GradeFlexInput): T {
   if (grade.verdict === "needs_attempt" || hits.length === 0) {
     return grade;
   }
@@ -763,10 +731,7 @@ function reconcileEquivalentHits<T extends GradeLike>(
  * Literal grading does the opposite for those same pairs: a different word
  * is close, not a full mark.
  */
-export function applyLexicalFlexibility<T extends GradeLike>(
-  grade: T,
-  input: GradeFlexInput,
-): T {
+export function applyLexicalFlexibility<T extends GradeLike>(grade: T, input: GradeFlexInput): T {
   if (isLiteral(input)) {
     const structuralHits = detectLexicalHits(input).filter(
       (hit) => hit.set.literalEquivalent && hit.studentFits && hit.alternativeToReference,

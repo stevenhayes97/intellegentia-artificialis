@@ -149,10 +149,7 @@ function stubGenerateJob(done: object = sentenceBody, hooks: Pick<TutorJobStub, 
   stubTutorJob({ endpoint: "/api/generate", jobId: ASYNC_GENERATE_JOB_ID, done, ...hooks });
 }
 
-function stubGradeJob(
-  done: object | null = gradeBody,
-  hooks: Pick<TutorJobStub, "onPost" | "onPoll"> = {},
-): void {
+function stubGradeJob(done: object | null = gradeBody, hooks: Pick<TutorJobStub, "onPost" | "onPoll"> = {}): void {
   stubTutorJob({ endpoint: "/api/grade", jobId: ASYNC_GRADE_JOB_ID, done, ...hooks });
 }
 

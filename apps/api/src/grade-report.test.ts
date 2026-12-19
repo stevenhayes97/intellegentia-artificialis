@@ -77,7 +77,14 @@ describe("grade-report", () => {
           direction: "en-la",
           sourceText: "Hi",
           studentTranslation: "   ",
-          grade: { score: 0, verdict: "incorrect", feedback: "", correctedTranslation: "", nuanceNotes: [], errors: [] },
+          grade: {
+            score: 0,
+            verdict: "incorrect",
+            feedback: "",
+            correctedTranslation: "",
+            nuanceNotes: [],
+            errors: [],
+          },
         }),
       (err: unknown) => {
         assert.ok(err instanceof Error);

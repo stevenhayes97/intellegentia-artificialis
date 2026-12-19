@@ -465,7 +465,8 @@ const ADJECTIVES: GrammarSection = {
       entries: [
         {
           name: "First and second",
-          explain: "Masculine and neuter decline like the second declension, feminine like the first: bonus, bona, bonum.",
+          explain:
+            "Masculine and neuter decline like the second declension, feminine like the first: bonus, bona, bonum.",
           latin: "Servus bonus et ancilla bona labōrant.",
           english: "The good slave and the good maid work.",
         },

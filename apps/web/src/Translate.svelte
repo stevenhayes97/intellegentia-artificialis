@@ -1,12 +1,6 @@
 <script lang="ts">
   import inscription from "./assets/pantheon-latin-inscription.jpg";
-  import {
-    ApiError,
-    TRANSLATE_DAILY_LIMIT,
-    TRANSLATE_TEXT_LIMIT,
-    translateToLatin,
-    type TranslateResult,
-  } from "./api";
+  import { ApiError, TRANSLATE_DAILY_LIMIT, TRANSLATE_TEXT_LIMIT, translateToLatin, type TranslateResult } from "./api";
 
   let text = $state("");
   let loading = $state(false);
@@ -25,7 +19,8 @@
       result = await translateToLatin(text);
     } catch (err) {
       result = null;
-      error = err instanceof ApiError ? err.message : "The translator is temporarily unavailable. Try again in a moment.";
+      error =
+        err instanceof ApiError ? err.message : "The translator is temporarily unavailable. Try again in a moment.";
     } finally {
       loading = false;
     }
@@ -50,8 +45,8 @@
     <p class="where">Pantheon, Rome</p>
     <h1>Translate</h1>
     <p class="lede">
-      Turn a short passage into Classical Latin. You can translate up to {TRANSLATE_DAILY_LIMIT} texts every 24 hours,
-      each up to {TRANSLATE_TEXT_LIMIT} characters.
+      Turn a short passage into Classical Latin. You can translate up to {TRANSLATE_DAILY_LIMIT} texts every 24 hours, each
+      up to {TRANSLATE_TEXT_LIMIT} characters.
     </p>
 
     <form onsubmit={submit}>
@@ -63,8 +58,7 @@
         rows="5"
         placeholder="The girl walks in the garden."
         aria-describedby="translate-count"
-        disabled={loading}
-      ></textarea>
+        disabled={loading}></textarea>
       <div class="row">
         <p class="count" id="translate-count" aria-live="polite">{used} / {TRANSLATE_TEXT_LIMIT} characters</p>
         <button type="submit" disabled={!canSubmit}>{loading ? "Translating..." : "Translate into Latin"}</button>

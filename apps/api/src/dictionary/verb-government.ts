@@ -75,8 +75,18 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   impero: {
     patterns: [
-      ["dative", "the person commanded", "Imperator [dat:militibus] imperat.", "The general gives orders to the soldiers."],
-      ["accusative", "the thing demanded", "[acc:Obsides] [dat:civitatibus] imperat.", "He demands hostages from the states."],
+      [
+        "dative",
+        "the person commanded",
+        "Imperator [dat:militibus] imperat.",
+        "The general gives orders to the soldiers.",
+      ],
+      [
+        "accusative",
+        "the thing demanded",
+        "[acc:Obsides] [dat:civitatibus] imperat.",
+        "He demands hostages from the states.",
+      ],
     ],
     note: "The order itself usually follows as ut / ne with the subjunctive. Compare {jubeo}, which takes an accusative and infinitive.",
   },
@@ -89,7 +99,9 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     note: "Said of a woman (literally “to veil oneself for” the groom). Of a man, Latin says uxorem ducere.",
   },
   parco: {
-    patterns: [["dative", "the person or thing spared", "Victor [dat:captivis] pepercit.", "The victor spared the prisoners."]],
+    patterns: [
+      ["dative", "the person or thing spared", "Victor [dat:captivis] pepercit.", "The victor spared the prisoners."],
+    ],
     note: dativeNote("spare"),
   },
   pareo: {
@@ -99,12 +111,19 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   persuadeo: {
     patterns: [
       ["dative", "the person persuaded", "[dat:Amico] persuasi ut maneret.", "I persuaded my friend to stay."],
-      ["accusative", "the thing urged (a neuter pronoun)", "[acc:Hoc] [dat:tibi] persuadeo.", "I convince you of this."],
+      [
+        "accusative",
+        "the thing urged (a neuter pronoun)",
+        "[acc:Hoc] [dat:tibi] persuadeo.",
+        "I convince you of this.",
+      ],
     ],
     note: `${dativeNote("persuade")} “Persuade to do” takes ut / ne with the subjunctive; “convince that” takes an accusative and infinitive.`,
   },
   placeo: {
-    patterns: [["dative", "the person pleased", "Haec fabula [dat:mihi] placet.", "This story pleases me (I like this story)."]],
+    patterns: [
+      ["dative", "the person pleased", "Haec fabula [dat:mihi] placet.", "This story pleases me (I like this story)."],
+    ],
     note: "The thing liked is the subject and the person who likes it goes in the dative. Impersonal placet means “it seems good” or “it is decided.”",
   },
   servio: {
@@ -112,7 +131,9 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     note: dativeNote("serve"),
   },
   studeo: {
-    patterns: [["dative", "the thing pursued or studied", "Puer [dat:litteris] studet.", "The boy is devoted to literature."]],
+    patterns: [
+      ["dative", "the thing pursued or studied", "Puer [dat:litteris] studet.", "The boy is devoted to literature."],
+    ],
     note: "Literally “be eager for,” so the object of zeal is dative. An infinitive or neuter pronoun can also follow.",
   },
   faveo: {
@@ -161,7 +182,9 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     ],
   },
   diffido: {
-    patterns: [["dative", "the person or thing distrusted", "[dat:Copiis suis] diffidebat.", "He distrusted his own forces."]],
+    patterns: [
+      ["dative", "the person or thing distrusted", "[dat:Copiis suis] diffidebat.", "He distrusted his own forces."],
+    ],
   },
   obsequor: {
     patterns: [["dative", "the person complied with", "[dat:Patri] obsequitur.", "He complies with his father."]],
@@ -175,11 +198,20 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     note: "Impersonal: literally “it is permitted to you,” followed by an infinitive.",
   },
   oboedio: {
-    patterns: [["dative", "the person or rule obeyed", "Liberi [dat:parentibus] oboediunt.", "Children obey their parents."]],
+    patterns: [
+      ["dative", "the person or rule obeyed", "Liberi [dat:parentibus] oboediunt.", "Children obey their parents."],
+    ],
     note: dativeNote("obey"),
   },
   obsisto: {
-    patterns: [["dative", "the person or thing resisted", "[dat:Hostibus] fortiter obstiterunt.", "They resisted the enemy bravely."]],
+    patterns: [
+      [
+        "dative",
+        "the person or thing resisted",
+        "[dat:Hostibus] fortiter obstiterunt.",
+        "They resisted the enemy bravely.",
+      ],
+    ],
     note: dativeNote("resist"),
   },
   occurro: {
@@ -187,7 +219,14 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     note: "Literally “run toward,” so the person met is dative.",
   },
   appropinquo: {
-    patterns: [["dative", "the place or person approached", "Hostes [dat:urbi] appropinquant.", "The enemy are approaching the city."]],
+    patterns: [
+      [
+        "dative",
+        "the place or person approached",
+        "Hostes [dat:urbi] appropinquant.",
+        "The enemy are approaching the city.",
+      ],
+    ],
     note: "Ad with the accusative is also found.",
   },
 
@@ -196,23 +235,34 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     patterns: [["dative", "the person or thing harmed", "Ira [dat:tibi] oberit.", "Anger will harm you."]],
   },
   prosum1: {
-    patterns: [["dative", "the person or thing benefited", "Exercitatio [dat:corpori] prodest.", "Exercise benefits the body."]],
+    patterns: [
+      ["dative", "the person or thing benefited", "Exercitatio [dat:corpori] prodest.", "Exercise benefits the body."],
+    ],
   },
   adsum: {
     patterns: [["dative", "the person supported", "[dat:Amicis] adsum.", "I stand by my friends."]],
   },
   desum: {
-    patterns: [["dative", "the person or thing failed", "Numquam [dat:amicis] deero.", "I will never fail my friends."]],
+    patterns: [
+      ["dative", "the person or thing failed", "Numquam [dat:amicis] deero.", "I will never fail my friends."],
+    ],
   },
   praesum: {
-    patterns: [["dative", "what one is in charge of", "Caesar [dat:exercitui] praeerat.", "Caesar was in command of the army."]],
+    patterns: [
+      ["dative", "what one is in charge of", "Caesar [dat:exercitui] praeerat.", "Caesar was in command of the army."],
+    ],
   },
   obsto: {
     patterns: [["dative", "the person or thing blocked", "Saxum [dat:viae] obstat.", "A rock blocks the road."]],
   },
   praeficio: {
     patterns: [
-      ["accusative", "the person put in charge", "Caesar [acc:Labienum] [dat:castris] praefecit.", "Caesar put Labienus in charge of the camp."],
+      [
+        "accusative",
+        "the person put in charge",
+        "Caesar [acc:Labienum] [dat:castris] praefecit.",
+        "Caesar put Labienus in charge of the camp.",
+      ],
       ["dative", "what they are put in charge of"],
     ],
   },
@@ -232,7 +282,12 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   trado: {
     patterns: [
-      ["accusative", "the thing handed over", "[acc:Epistulam] [dat:nuntio] tradidit.", "He handed the letter to the messenger."],
+      [
+        "accusative",
+        "the thing handed over",
+        "[acc:Epistulam] [dat:nuntio] tradidit.",
+        "He handed the letter to the messenger.",
+      ],
       ["dative", "the person it is handed to"],
     ],
   },
@@ -251,7 +306,12 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   potior1: {
     patterns: [
-      ["ablative", "the thing taken possession of", "Hostes [abl:castris] potiti sunt.", "The enemy took possession of the camp."],
+      [
+        "ablative",
+        "the thing taken possession of",
+        "Hostes [abl:castris] potiti sunt.",
+        "The enemy took possession of the camp.",
+      ],
       ["genitive", "especially in rerum potiri", "[gen:Rerum] potitus est.", "He gained supreme power."],
     ],
   },
@@ -259,7 +319,9 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     patterns: [["ablative", "the food eaten", "[abl:Lacte et carne] vescuntur.", "They live on milk and meat."]],
   },
   careo: {
-    patterns: [["ablative", "the thing lacked (separation)", "Hic vir [abl:amicis] caret.", "This man has no friends."]],
+    patterns: [
+      ["ablative", "the thing lacked (separation)", "Hic vir [abl:amicis] caret.", "This man has no friends."],
+    ],
     note: "No preposition: the ablative of separation alone.",
   },
   egeo: {
@@ -270,13 +332,23 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   libero: {
     patterns: [
-      ["accusative", "the person or thing freed", "[acc:Patriam] [abl:metu] liberavit.", "He freed his country from fear."],
+      [
+        "accusative",
+        "the person or thing freed",
+        "[acc:Patriam] [abl:metu] liberavit.",
+        "He freed his country from fear.",
+      ],
       ["ablative", "what they are freed from (ab is also used)"],
     ],
   },
   privo: {
     patterns: [
-      ["accusative", "the person deprived", "Hostes [acc:nos] [abl:cibo] privaverunt.", "The enemy deprived us of food."],
+      [
+        "accusative",
+        "the person deprived",
+        "Hostes [acc:nos] [abl:cibo] privaverunt.",
+        "The enemy deprived us of food.",
+      ],
       ["ablative", "what they are deprived of"],
     ],
   },
@@ -301,7 +373,12 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   reminiscor: {
     patterns: [
-      [["genitive", "accusative"], "the thing recalled", "[gen:Veteris amicitiae] reminiscor.", "I recall our old friendship."],
+      [
+        ["genitive", "accusative"],
+        "the thing recalled",
+        "[gen:Veteris amicitiae] reminiscor.",
+        "I recall our old friendship.",
+      ],
     ],
   },
   misereor: {
@@ -316,7 +393,12 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   paeniteo: {
     patterns: [
-      ["accusative", "the person who regrets (impersonal paenitet)", "[acc:Me] paenitet [gen:stultitiae meae].", "I regret my foolishness."],
+      [
+        "accusative",
+        "the person who regrets (impersonal paenitet)",
+        "[acc:Me] paenitet [gen:stultitiae meae].",
+        "I regret my foolishness.",
+      ],
       ["genitive", "what is regretted"],
     ],
     note: "Usually impersonal paenitet: the person feeling is accusative and the cause is genitive.",
@@ -345,14 +427,24 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   damno: {
     patterns: [
-      ["accusative", "the person condemned", "Judices [acc:eum] [gen:furti] damnaverunt.", "The judges convicted him of theft."],
+      [
+        "accusative",
+        "the person condemned",
+        "Judices [acc:eum] [gen:furti] damnaverunt.",
+        "The judges convicted him of theft.",
+      ],
       ["genitive", "the charge"],
       ["ablative", "the penalty (e.g. capite, to death)"],
     ],
   },
   condemno: {
     patterns: [
-      ["accusative", "the person condemned", "Judices [acc:eum] [gen:furti] condemnaverunt.", "The judges convicted him of theft."],
+      [
+        "accusative",
+        "the person condemned",
+        "Judices [acc:eum] [gen:furti] condemnaverunt.",
+        "The judges convicted him of theft.",
+      ],
       ["genitive", "the charge"],
     ],
   },
@@ -360,7 +452,12 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   // Double accusatives
   doceo: {
     patterns: [
-      ["accusative", "the person taught", "Magister [acc:pueros] [acc:litteras] docet.", "The teacher teaches the boys their letters."],
+      [
+        "accusative",
+        "the person taught",
+        "Magister [acc:pueros] [acc:litteras] docet.",
+        "The teacher teaches the boys their letters.",
+      ],
       ["accusative", "the thing taught"],
     ],
     note: "Takes two accusatives: one for the person and one for the subject taught.",
@@ -391,7 +488,14 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
 
   // Common accusative verbs that learners expect to take the dative
   jubeo: {
-    patterns: [["accusative", "the person ordered", "Dux [acc:milites] pugnare jubet.", "The leader orders the soldiers to fight."]],
+    patterns: [
+      [
+        "accusative",
+        "the person ordered",
+        "Dux [acc:milites] pugnare jubet.",
+        "The leader orders the soldiers to fight.",
+      ],
+    ],
     note: "Takes an accusative and infinitive. Compare impero, which takes the dative and ut / ne.",
   },
   juvo: {
@@ -405,7 +509,12 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   video: {
     patterns: [
       ["accusative", "the person or thing seen", "[acc:Puellam] video.", "I see the girl."],
-      ["dative", "with passive videor: the person to whom it seems", "[dat:Mihi] videtur.", "It seems to me (I think)."],
+      [
+        "dative",
+        "with passive videor: the person to whom it seems",
+        "[dat:Mihi] videtur.",
+        "It seems to me (I think).",
+      ],
     ],
     note: "Active video takes an ordinary accusative. Passive videor (“seem”) takes a dative of the person.",
   },
@@ -424,7 +533,12 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   // Linking verb
   sum1: {
     patterns: [
-      ["nominative", "a predicate noun or adjective (same case as the subject)", "Marcus est [nom:agricola].", "Marcus is a farmer."],
+      [
+        "nominative",
+        "a predicate noun or adjective (same case as the subject)",
+        "Marcus est [nom:agricola].",
+        "Marcus is a farmer.",
+      ],
       ["dative", "the possessor (dative of possession)", "[dat:Mihi] est liber.", "I have a book."],
     ],
     note: "Sum is a linking verb and takes no direct object.",
@@ -436,12 +550,19 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     note: "Latin can also show possession with {sum} and the dative: Mihi est canis, “I have a dog.”",
   },
   amo: {
-    patterns: [["accusative", "the person or thing loved", "Mater [acc:filiam] amat.", "The mother loves her daughter."]],
+    patterns: [
+      ["accusative", "the person or thing loved", "Mater [acc:filiam] amat.", "The mother loves her daughter."],
+    ],
   },
   voco: {
     patterns: [
       ["accusative", "the person called", "Pater [acc:filium] vocat.", "The father calls his son."],
-      ["accusative", "with two accusatives: what someone is called", "Romani [acc:Romulum] [acc:patrem] vocabant.", "The Romans called Romulus father."],
+      [
+        "accusative",
+        "with two accusatives: what someone is called",
+        "Romani [acc:Romulum] [acc:patrem] vocabant.",
+        "The Romans called Romulus father.",
+      ],
     ],
     note: "Called to a place: ad or in with the accusative, as in Te ad cenam voco, “I invite you to dinner.”",
   },
@@ -451,7 +572,12 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   facio: {
     patterns: [
       ["accusative", "the thing made or done", "Faber [acc:mensam] facit.", "The craftsman makes a table."],
-      ["accusative", "with two accusatives: what someone is made", "Populus [acc:Ciceronem] [acc:consulem] fecit.", "The people made Cicero consul."],
+      [
+        "accusative",
+        "with two accusatives: what someone is made",
+        "Populus [acc:Ciceronem] [acc:consulem] fecit.",
+        "The people made Cicero consul.",
+      ],
     ],
     note: "In the passive ({fio}) both nouns are nominative: Cicero consul factus est, “Cicero was made consul.”",
   },
@@ -477,7 +603,9 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     patterns: [["accusative", "the thing held", "Puer [acc:pilam] tenet.", "The boy is holding a ball."]],
   },
   terreo: {
-    patterns: [["accusative", "the person frightened", "Leo [acc:pastorem] terret.", "The lion frightens the shepherd."]],
+    patterns: [
+      ["accusative", "the person frightened", "Leo [acc:pastorem] terret.", "The lion frightens the shepherd."],
+    ],
   },
   timeo: {
     patterns: [
@@ -494,7 +622,9 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     note: "Some forms have short alternatives that look like sum: est for edit, “he eats.”",
   },
   custodio: {
-    patterns: [["accusative", "the person or thing guarded", "Canis [acc:villam] custodit.", "The dog guards the farmhouse."]],
+    patterns: [
+      ["accusative", "the person or thing guarded", "Canis [acc:villam] custodit.", "The dog guards the farmhouse."],
+    ],
   },
   lego2: {
     patterns: [["accusative", "the thing read", "[acc:Epistulam] lego.", "I am reading a letter."]],
@@ -529,7 +659,12 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   narro: {
     patterns: [
-      ["accusative", "the story told", "Avia [acc:fabulam] [dat:liberis] narrat.", "Grandmother tells the children a story."],
+      [
+        "accusative",
+        "the story told",
+        "Avia [acc:fabulam] [dat:liberis] narrat.",
+        "Grandmother tells the children a story.",
+      ],
       ["dative", "the person told"],
     ],
   },
@@ -550,7 +685,12 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   vendo: {
     patterns: [
-      ["accusative", "the thing sold", "[acc:Equum] [dat:amico] [abl:magno] vendidit.", "He sold the horse to his friend at a high price."],
+      [
+        "accusative",
+        "the thing sold",
+        "[acc:Equum] [dat:amico] [abl:magno] vendidit.",
+        "He sold the horse to his friend at a high price.",
+      ],
       ["dative", "the buyer"],
       ["ablative", "the price (ablative of price)"],
     ],
@@ -566,7 +706,9 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     patterns: [["accusative", "the thing found", "[acc:Anulum] in via inveni.", "I found a ring in the street."]],
   },
   accipio: {
-    patterns: [["accusative", "the thing received", "[acc:Epistulam] a patre accepi.", "I received a letter from my father."]],
+    patterns: [
+      ["accusative", "the thing received", "[acc:Epistulam] a patre accepi.", "I received a letter from my father."],
+    ],
     note: "The giver is ab with the ablative.",
   },
   volo1: {
@@ -578,16 +720,35 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     note: "Often used without an object: Puella ridet, “The girl laughs.”",
   },
   duco: {
-    patterns: [["accusative", "the person or thing led", "Pastor [acc:oves] ad flumen ducit.", "The shepherd leads the sheep to the river."]],
+    patterns: [
+      [
+        "accusative",
+        "the person or thing led",
+        "Pastor [acc:oves] ad flumen ducit.",
+        "The shepherd leads the sheep to the river.",
+      ],
+    ],
     note: "Uxorem ducere, “to marry” (said of a man), literally “to lead home a wife.” Compare {nubo}, said of a woman.",
   },
   peto: {
-    patterns: [["accusative", "the thing sought, or the place or person headed for or attacked", "[acc:Pacem] a Romanis petunt.", "They seek peace from the Romans."]],
+    patterns: [
+      [
+        "accusative",
+        "the thing sought, or the place or person headed for or attacked",
+        "[acc:Pacem] a Romanis petunt.",
+        "They seek peace from the Romans.",
+      ],
+    ],
     note: "The person asked is ab with the ablative. With a town it means “head for”: Romam petit, “He makes for Rome.”",
   },
   fero: {
     patterns: [
-      ["accusative", "the thing carried or brought", "Servus [acc:cibum] [dat:domino] fert.", "The slave brings his master food."],
+      [
+        "accusative",
+        "the thing carried or brought",
+        "Servus [acc:cibum] [dat:domino] fert.",
+        "The slave brings his master food.",
+      ],
       ["dative", "the person it is brought to"],
     ],
   },
@@ -595,39 +756,80 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     patterns: [["accusative", "the thing moved", "Ventus [acc:folia] movet.", "The wind moves the leaves."]],
   },
   mitto: {
-    patterns: [["accusative", "the person or thing sent", "Rex [acc:nuntium] ad urbem mittit.", "The king sends a messenger to the city."]],
+    patterns: [
+      [
+        "accusative",
+        "the person or thing sent",
+        "Rex [acc:nuntium] ad urbem mittit.",
+        "The king sends a messenger to the city.",
+      ],
+    ],
     note: `${MOTION_TO}.`,
   },
   relinquo: {
     patterns: [["accusative", "the person or thing left", "[acc:Patriam] reliquit.", "He left his homeland."]],
   },
   servo: {
-    patterns: [["accusative", "the person or thing saved or kept", "Miles [acc:amicum] servavit.", "The soldier saved his friend."]],
+    patterns: [
+      [
+        "accusative",
+        "the person or thing saved or kept",
+        "Miles [acc:amicum] servavit.",
+        "The soldier saved his friend.",
+      ],
+    ],
     note: "What someone is saved from is ex or ab with the ablative.",
   },
   mergo: {
     patterns: [["accusative", "the thing sunk or dipped", "Tempestas [acc:navem] mersit.", "The storm sank the ship."]],
   },
   jacto: {
-    patterns: [["accusative", "the thing thrown", "Pueri [acc:lapides] in aquam jactant.", "The boys throw stones into the water."]],
+    patterns: [
+      [
+        "accusative",
+        "the thing thrown",
+        "Pueri [acc:lapides] in aquam jactant.",
+        "The boys throw stones into the water.",
+      ],
+    ],
     note: "{Se jactare}, “to boast,” is literally “to toss oneself about.”",
   },
   capto: {
-    patterns: [["accusative", "the thing one tries to catch", "Feles [acc:murem] captat.", "The cat is trying to catch the mouse."]],
+    patterns: [
+      [
+        "accusative",
+        "the thing one tries to catch",
+        "Feles [acc:murem] captat.",
+        "The cat is trying to catch the mouse.",
+      ],
+    ],
   },
   doleo: {
-    patterns: [["accusative", "what one grieves over", "[acc:Mortem] amici doleo.", "I grieve over my friend’s death."]],
+    patterns: [
+      ["accusative", "what one grieves over", "[acc:Mortem] amici doleo.", "I grieve over my friend’s death."],
+    ],
     note: "The cause can also be ablative, or quod or the accusative and infinitive. Of pain, the part that hurts is the subject: Caput dolet, “My head aches.”",
   },
   curo: {
-    patterns: [["accusative", "the person or thing cared for", "Medicus [acc:aegrum] curat.", "The doctor takes care of the sick man."]],
+    patterns: [
+      [
+        "accusative",
+        "the person or thing cared for",
+        "Medicus [acc:aegrum] curat.",
+        "The doctor takes care of the sick man.",
+      ],
+    ],
     note: "With a gerundive it means “have something done”: Pontem faciendum curavit, “He had a bridge built.”",
   },
   sano: {
-    patterns: [["accusative", "the person or thing healed", "Medicus [acc:puerum] sanavit.", "The doctor healed the boy."]],
+    patterns: [
+      ["accusative", "the person or thing healed", "Medicus [acc:puerum] sanavit.", "The doctor healed the boy."],
+    ],
   },
   lavo: {
-    patterns: [["accusative", "the person or thing washed", "Mater [acc:infantem] lavat.", "The mother washes the baby."]],
+    patterns: [
+      ["accusative", "the person or thing washed", "Mater [acc:infantem] lavat.", "The mother washes the baby."],
+    ],
     note: "Passive lavor (and lavo alone) can mean “bathe.”",
   },
   ludo: {
@@ -639,27 +841,52 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     note: "What they are invited to: ad or in with the accusative.",
   },
   celebro: {
-    patterns: [["accusative", "the occasion celebrated", "[acc:Diem natalem] celebramus.", "We celebrate the birthday."]],
+    patterns: [
+      ["accusative", "the occasion celebrated", "[acc:Diem natalem] celebramus.", "We celebrate the birthday."],
+    ],
   },
   gaudeo: {
-    patterns: [["ablative", "the cause of joy (ablative of cause)", "[abl:Victoria] gaudent.", "They rejoice in the victory."]],
+    patterns: [
+      ["ablative", "the cause of joy (ablative of cause)", "[abl:Victoria] gaudent.", "They rejoice in the victory."],
+    ],
     note: "Also with quod or the accusative and infinitive: Gaudeo te venisse, “I am glad you have come.” Semi-deponent: perfect gavisus sum.",
   },
   colo1: {
-    patterns: [["accusative", "the land tilled or the god worshipped", "Agricola [acc:agros] colit.", "The farmer tills the fields."]],
+    patterns: [
+      [
+        "accusative",
+        "the land tilled or the god worshipped",
+        "Agricola [acc:agros] colit.",
+        "The farmer tills the fields.",
+      ],
+    ],
     note: "Also “worship” or “honour”: deos colere, “to worship the gods.”",
   },
   sacrifico: {
     patterns: [
-      ["dative", "the god sacrificed to", "Romani [dat:Jovi] [acc:taurum] sacrificant.", "The Romans sacrifice a bull to Jupiter."],
+      [
+        "dative",
+        "the god sacrificed to",
+        "Romani [dat:Jovi] [acc:taurum] sacrificant.",
+        "The Romans sacrifice a bull to Jupiter.",
+      ],
       [["accusative", "ablative"], "the victim offered"],
     ],
   },
   adoro: {
-    patterns: [["accusative", "the god worshipped or the person begged", "[acc:Deos] adorant.", "They worship the gods."]],
+    patterns: [
+      ["accusative", "the god worshipped or the person begged", "[acc:Deos] adorant.", "They worship the gods."],
+    ],
   },
   placo: {
-    patterns: [["accusative", "the person or god appeased", "[acc:Deos] sacrificiis placant.", "They appease the gods with sacrifices."]],
+    patterns: [
+      [
+        "accusative",
+        "the person or god appeased",
+        "[acc:Deos] sacrificiis placant.",
+        "They appease the gods with sacrifices.",
+      ],
+    ],
   },
   capio1: {
     patterns: [["accusative", "the thing taken", "Milites [acc:urbem] ceperunt.", "The soldiers took the city."]],
@@ -669,23 +896,43 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     note: "Unlike English “flee from,” fugio can take a direct object. Without one, where from is ab, ex, or de with the ablative.",
   },
   vulnero: {
-    patterns: [["accusative", "the person wounded", "Sagitta [acc:militem] vulneravit.", "An arrow wounded the soldier."]],
+    patterns: [
+      ["accusative", "the person wounded", "Sagitta [acc:militem] vulneravit.", "An arrow wounded the soldier."],
+    ],
   },
   vinco: {
     patterns: [["accusative", "the enemy defeated", "Caesar [acc:Gallos] vicit.", "Caesar defeated the Gauls."]],
   },
   oppugno1: {
-    patterns: [["accusative", "the place attacked", "Hostes [acc:castra] oppugnant.", "The enemy are attacking the camp."]],
+    patterns: [
+      ["accusative", "the place attacked", "Hostes [acc:castra] oppugnant.", "The enemy are attacking the camp."],
+    ],
   },
   defendo: {
-    patterns: [["accusative", "the person or place defended", "Milites [acc:urbem] ab hostibus defendunt.", "The soldiers defend the city from the enemy."]],
+    patterns: [
+      [
+        "accusative",
+        "the person or place defended",
+        "Milites [acc:urbem] ab hostibus defendunt.",
+        "The soldiers defend the city from the enemy.",
+      ],
+    ],
     note: "What it is defended against: ab with the ablative, or contra with the accusative.",
   },
   interficio: {
-    patterns: [["accusative", "the person killed", "Latrones [acc:mercatorem] interfecerunt.", "The robbers killed the merchant."]],
+    patterns: [
+      [
+        "accusative",
+        "the person killed",
+        "Latrones [acc:mercatorem] interfecerunt.",
+        "The robbers killed the merchant.",
+      ],
+    ],
   },
   munio1: {
-    patterns: [["accusative", "the place fortified", "Milites [acc:castra] muniunt.", "The soldiers fortify the camp."]],
+    patterns: [
+      ["accusative", "the place fortified", "Milites [acc:castra] muniunt.", "The soldiers fortify the camp."],
+    ],
   },
   occupo: {
     patterns: [["accusative", "the place seized", "Hostes [acc:collem] occupaverunt.", "The enemy seized the hill."]],
@@ -695,7 +942,9 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     note: "With an infinitive it means “decide to”: Constituit discedere, “He decided to leave.”",
   },
   cognosco: {
-    patterns: [["accusative", "the thing or person learned about", "[acc:Veritatem] cognovit.", "He learned the truth."]],
+    patterns: [
+      ["accusative", "the thing or person learned about", "[acc:Veritatem] cognovit.", "He learned the truth."],
+    ],
     note: "The perfect cognovi means “I know” (literally “I have learned”).",
   },
   aedifico: {
@@ -708,28 +957,44 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     patterns: [["accusative", "the thing painted", "Pictor [acc:murum] pingit.", "The painter paints the wall."]],
   },
   exstinguo: {
-    patterns: [["accusative", "the fire or light put out", "Servi [acc:ignem] exstinguunt.", "The slaves put out the fire."]],
+    patterns: [
+      ["accusative", "the fire or light put out", "Servi [acc:ignem] exstinguunt.", "The slaves put out the fire."],
+    ],
   },
   consumo: {
-    patterns: [["accusative", "the thing used up", "Ignis [acc:villam] consumpsit.", "The fire destroyed the farmhouse."]],
+    patterns: [
+      ["accusative", "the thing used up", "Ignis [acc:villam] consumpsit.", "The fire destroyed the farmhouse."],
+    ],
   },
   plaudo: {
     patterns: [["dative", "the person applauded", "Populus [dat:histrioni] plaudit.", "The people applaud the actor."]],
     note: dativeNote("applaud"),
   },
   eligo: {
-    patterns: [["accusative", "the person or thing chosen", "Milites [acc:ducem] eligunt.", "The soldiers choose a leader."]],
+    patterns: [
+      ["accusative", "the person or thing chosen", "Milites [acc:ducem] eligunt.", "The soldiers choose a leader."],
+    ],
   },
   judico: {
     patterns: [
-      ["accusative", "the person or matter judged", "Senatus [acc:Antonium] [acc:hostem] judicavit.", "The Senate declared Antony a public enemy."],
+      [
+        "accusative",
+        "the person or matter judged",
+        "Senatus [acc:Antonium] [acc:hostem] judicavit.",
+        "The Senate declared Antony a public enemy.",
+      ],
       ["accusative", "with two accusatives: what someone is declared to be"],
     ],
     note: "“Judge that…” takes the accusative and infinitive.",
   },
   absolvo: {
     patterns: [
-      ["accusative", "the person acquitted", "Judices [acc:eum] [gen:proditionis] absolverunt.", "The judges acquitted him of treason."],
+      [
+        "accusative",
+        "the person acquitted",
+        "Judices [acc:eum] [gen:proditionis] absolverunt.",
+        "The judges acquitted him of treason.",
+      ],
       ["genitive", "the charge"],
     ],
     note: "The opposite of {damno} and {condemno}, with the same cases.",
@@ -744,7 +1009,14 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     patterns: [["accusative", "the things gathered", "Pueri [acc:ligna] colligunt.", "The boys gather firewood."]],
   },
   premo: {
-    patterns: [["accusative", "the person or thing pressed", "Hostes [acc:nostros] premebant.", "The enemy were pressing our men hard."]],
+    patterns: [
+      [
+        "accusative",
+        "the person or thing pressed",
+        "Hostes [acc:nostros] premebant.",
+        "The enemy were pressing our men hard.",
+      ],
+    ],
   },
   effugio: {
     patterns: [["accusative", "the person or thing escaped", "[acc:Mortem] effugit.", "He escaped death."]],
@@ -753,29 +1025,52 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     patterns: [["accusative", "the person deceived", "Vulpes [acc:corvum] decepit.", "The fox tricked the crow."]],
   },
   condo: {
-    patterns: [["accusative", "the city founded or the thing stored away", "Romulus [acc:Romam] condidit.", "Romulus founded Rome."]],
+    patterns: [
+      [
+        "accusative",
+        "the city founded or the thing stored away",
+        "Romulus [acc:Romam] condidit.",
+        "Romulus founded Rome.",
+      ],
+    ],
   },
   deleo: {
-    patterns: [["accusative", "the thing destroyed", "Romani [acc:Carthaginem] deleverunt.", "The Romans destroyed Carthage."]],
+    patterns: [
+      ["accusative", "the thing destroyed", "Romani [acc:Carthaginem] deleverunt.", "The Romans destroyed Carthage."],
+    ],
   },
   subigo: {
-    patterns: [["accusative", "the people conquered", "Romani [acc:gentes] subegerunt.", "The Romans conquered the peoples."]],
+    patterns: [
+      ["accusative", "the people conquered", "Romani [acc:gentes] subegerunt.", "The Romans conquered the peoples."],
+    ],
   },
   expello: {
     patterns: [
-      ["accusative", "the person driven out", "[acc:Regem] [abl:patria] expulerunt.", "They drove the king from his homeland."],
+      [
+        "accusative",
+        "the person driven out",
+        "[acc:Regem] [abl:patria] expulerunt.",
+        "They drove the king from his homeland.",
+      ],
       ["ablative", "the place driven from (ex or ab is also used)"],
     ],
   },
   polliceor: {
     patterns: [
-      ["accusative", "the thing promised", "[acc:Auxilium] [dat:sociis] pollicetur.", "He promises help to the allies."],
+      [
+        "accusative",
+        "the thing promised",
+        "[acc:Auxilium] [dat:sociis] pollicetur.",
+        "He promises help to the allies.",
+      ],
       ["dative", "the person promised"],
     ],
     note: "A promise to do something is usually the accusative and future infinitive: Pollicetur se venturum esse, “He promises that he will come.”",
   },
   cogito: {
-    patterns: [["accusative", "the thing thought about or planned", "[acc:Fugam] cogitat.", "He is thinking of flight."]],
+    patterns: [
+      ["accusative", "the thing thought about or planned", "[acc:Fugam] cogitat.", "He is thinking of flight."],
+    ],
     note: "“Think about” is often de with the ablative: De patria cogito.",
   },
   intellego: {
@@ -791,14 +1086,24 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   arbitror: {
     patterns: [
-      ["accusative", "the person or thing judged", "[acc:Eum] [acc:virum bonum] arbitror.", "I consider him a good man."],
+      [
+        "accusative",
+        "the person or thing judged",
+        "[acc:Eum] [acc:virum bonum] arbitror.",
+        "I consider him a good man.",
+      ],
       ["accusative", "with two accusatives: what they are judged to be"],
     ],
     note: "“Think that…” takes the accusative and infinitive.",
   },
   existimo: {
     patterns: [
-      ["accusative", "the person or thing judged", "[acc:Eum] [acc:hominem honestum] existimo.", "I consider him an honourable man."],
+      [
+        "accusative",
+        "the person or thing judged",
+        "[acc:Eum] [acc:hominem honestum] existimo.",
+        "I consider him an honourable man.",
+      ],
       ["accusative", "with two accusatives: what they are judged to be"],
     ],
     note: "“Think that…” takes the accusative and infinitive.",
@@ -807,7 +1112,14 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     patterns: [["accusative", "the slave freed", "Dominus [acc:servum] manumisit.", "The master freed the slave."]],
   },
   lugeo: {
-    patterns: [["accusative", "the person or thing mourned", "[acc:Mortem] patris lugebat.", "He was mourning his father’s death."]],
+    patterns: [
+      [
+        "accusative",
+        "the person or thing mourned",
+        "[acc:Mortem] patris lugebat.",
+        "He was mourning his father’s death.",
+      ],
+    ],
   },
   debeo: {
     patterns: [
@@ -817,7 +1129,14 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     note: "With an infinitive it means “ought”: Debes laborare, “You ought to work.”",
   },
   ulciscor: {
-    patterns: [["accusative", "the wrong avenged, or the person punished", "[acc:Mortem] patris ulciscitur.", "He avenges his father’s death."]],
+    patterns: [
+      [
+        "accusative",
+        "the wrong avenged, or the person punished",
+        "[acc:Mortem] patris ulciscitur.",
+        "He avenges his father’s death.",
+      ],
+    ],
     note: "The accusative can be the person or wrong avenged (ulcisci patrem, “avenge one’s father”) or the person punished (ulcisci hostes, “take vengeance on the enemy”); context decides.",
   },
   solvo: {
@@ -829,32 +1148,51 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   onero: {
     patterns: [
-      ["accusative", "the person or thing loaded", "Mercator [acc:asinum] [abl:saccis] onerat.", "The merchant loads the donkey with sacks."],
+      [
+        "accusative",
+        "the person or thing loaded",
+        "Mercator [acc:asinum] [abl:saccis] onerat.",
+        "The merchant loads the donkey with sacks.",
+      ],
       ["ablative", "what it is loaded with"],
     ],
   },
   exonero: {
-    patterns: [["accusative", "the thing unloaded or relieved", "Nautae [acc:navem] exonerant.", "The sailors unload the ship."]],
+    patterns: [
+      ["accusative", "the thing unloaded or relieved", "Nautae [acc:navem] exonerant.", "The sailors unload the ship."],
+    ],
   },
   mutuor: {
-    patterns: [["accusative", "the thing borrowed", "[acc:Pecuniam] ab amico mutuatus est.", "He borrowed money from a friend."]],
+    patterns: [
+      ["accusative", "the thing borrowed", "[acc:Pecuniam] ab amico mutuatus est.", "He borrowed money from a friend."],
+    ],
     note: "The lender is ab with the ablative.",
   },
   occido1: {
-    patterns: [["accusative", "the person killed", "Latro [acc:viatorem] occidit.", "The robber killed the traveller."]],
+    patterns: [
+      ["accusative", "the person killed", "Latro [acc:viatorem] occidit.", "The robber killed the traveller."],
+    ],
   },
   tremo: {
-    patterns: [["accusative", "what one trembles at", "[acc:Iram] regis tremunt.", "They tremble at the king’s anger."]],
+    patterns: [
+      ["accusative", "what one trembles at", "[acc:Iram] regis tremunt.", "They tremble at the king’s anger."],
+    ],
     note: "Often used without an object: Tremit, “He trembles.”",
   },
   effundo: {
-    patterns: [["accusative", "the thing poured out", "[acc:Vinum] in terram effudit.", "He poured the wine out on the ground."]],
+    patterns: [
+      ["accusative", "the thing poured out", "[acc:Vinum] in terram effudit.", "He poured the wine out on the ground."],
+    ],
   },
   obruo: {
-    patterns: [["accusative", "the person or thing buried or overwhelmed", "Nix [acc:viam] obruit.", "Snow buried the road."]],
+    patterns: [
+      ["accusative", "the person or thing buried or overwhelmed", "Nix [acc:viam] obruit.", "Snow buried the road."],
+    ],
   },
   fleo: {
-    patterns: [["accusative", "the person or thing wept for", "[acc:Amicum mortuum] flet.", "She weeps for her dead friend."]],
+    patterns: [
+      ["accusative", "the person or thing wept for", "[acc:Amicum mortuum] flet.", "She weeps for her dead friend."],
+    ],
     note: "Often used without an object: Infans flet, “The baby is crying.”",
   },
   gemo: {
@@ -872,11 +1210,20 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
 
   // Vocabulary-ladder verbs that take an ablative in one common sense
   laboro: {
-    patterns: [["ablative", "in the sense “suffer from”: the illness or trouble", "[abl:Morbo] laborat.", "He is suffering from an illness."]],
+    patterns: [
+      [
+        "ablative",
+        "in the sense “suffer from”: the illness or trouble",
+        "[abl:Morbo] laborat.",
+        "He is suffering from an illness.",
+      ],
+    ],
     note: "Usually takes no direct object: Laboro, “I work.” In the sense “suffer from,” ex with the ablative is also used.",
   },
   valeo: {
-    patterns: [["ablative", "what one is strong in", "Galli [abl:equitatu] valent.", "The Gauls are strong in cavalry."]],
+    patterns: [
+      ["ablative", "what one is strong in", "Galli [abl:equitatu] valent.", "The Gauls are strong in cavalry."],
+    ],
     note: "Otherwise takes no direct object. Vale, “goodbye,” is literally “be well.”",
   },
 
@@ -884,7 +1231,9 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   ambulo: intransitive(`${MOTION_TO} (Ad forum ambulo); where: in with the ablative (In horto ambulat).`),
   sedeo: intransitive("Where: in with the ablative (In sella sedet, “He sits on a chair”)."),
   dormio: intransitive(),
-  habito: intransitive("Where: in with the ablative (In urbe habito), or the locative for towns (Romae habito, “I live in Rome”)."),
+  habito: intransitive(
+    "Where: in with the ablative (In urbe habito), or the locative for towns (Romae habito, “I live in Rome”).",
+  ),
   sto: intransitive("Where: in with the ablative (In ponte stat, “He stands on the bridge”)."),
   curro: intransitive(`${MOTION_TO} (Ad portam currit, “He runs to the gate”).`),
   jaceo: intransitive("Where: in with the ablative ({In lecto jacet}, “He lies in bed”)."),
@@ -893,20 +1242,32 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   nato: intransitive(),
   luceo: intransitive(),
   fluo: intransitive(),
-  eo1: intransitive(`${MOTION_TO} (In forum eo); ${TOWN_TO} (Romam eo, “I go to Rome”). Where from: ab, ex, or de with the ablative.`),
+  eo1: intransitive(
+    `${MOTION_TO} (In forum eo); ${TOWN_TO} (Romam eo, “I go to Rome”). Where from: ab, ex, or de with the ablative.`,
+  ),
   venio: intransitive(`${MOTION_TO} (Ad villam venit); ${TOWN_TO} (Romam venit, “He comes to Rome”).`),
   redeo: intransitive(`${MOTION_TO}; home is domum, with no preposition (Domum redeo, “I go back home”).`),
-  discedo: intransitive("Where from: ab, ex, or de with the ablative (Ex urbe discessit); for towns, the ablative alone (Roma discessit, “He left Rome”)."),
+  discedo: intransitive(
+    "Where from: ab, ex, or de with the ablative (Ex urbe discessit); for towns, the ablative alone (Roma discessit, “He left Rome”).",
+  ),
   maneo: intransitive("Where: in with the ablative, or domi, “at home” (Domi maneo, “I stay at home”)."),
   cado: intransitive(),
   surgo: intransitive(),
   salto: intransitive(),
-  ceno: intransitive("At someone’s house: apud with the accusative (Apud amicum cenat, “He dines at his friend’s house”)."),
+  ceno: intransitive(
+    "At someone’s house: apud with the accusative (Apud amicum cenat, “He dines at his friend’s house”).",
+  ),
   ardeo: intransitive("The cause of the feeling is ablative: Amore ardet, “He is burning with love.”"),
-  pugno: intransitive("The enemy is cum with the ablative (Cum Gallis pugnant, “They fight with the Gauls”), or contra or adversus with the accusative."),
+  pugno: intransitive(
+    "The enemy is cum with the ablative (Cum Gallis pugnant, “They fight with the Gauls”), or contra or adversus with the accusative.",
+  ),
   cresco: intransitive(),
-  regno: intransitive("Where: in with the ablative. To rule a people, use {rego} with the accusative or impero with the dative."),
-  disputo: intransitive("The topic is usually de with the ablative (De philosophia disputant, “They debate about philosophy”)."),
+  regno: intransitive(
+    "Where: in with the ablative. To rule a people, use {rego} with the accusative or impero with the dative.",
+  ),
+  disputo: intransitive(
+    "The topic is usually de with the ablative (De philosophia disputant, “They debate about philosophy”).",
+  ),
   orior: intransitive("Sol oritur, “the sun rises.” Origin: ab or ex with the ablative."),
   suspiro: intransitive(),
 };
@@ -1072,7 +1433,6 @@ export function lewisShortVerbGovernment(senseTexts: Array<string | null>): Verb
     source: "lewis_short" as const,
     patterns,
     examples: [],
-    note:
-      "Read automatically from the constructions Lewis & Short names for this verb. Each one may belong to only one meaning of the verb, so check the entry below for its examples and sense.",
+    note: "Read automatically from the constructions Lewis & Short names for this verb. Each one may belong to only one meaning of the verb, so check the entry below for its examples and sense.",
   };
 }

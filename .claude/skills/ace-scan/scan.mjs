@@ -35,7 +35,8 @@ const add = (f) => findings.push({ ...f, allowlisted: allow.get(f.id) ?? null })
 // ---------------------------------------------------------------- code scan
 
 const CODE_EXT = /\.(m?[jt]s|c[jt]s|svelte|html|sh|ya?ml|json)$/;
-const SKIP = /(^|\/)(node_modules|dist|build|\.svelte-kit|coverage)\/|package-lock\.json$|\.db$|db-audit\/metrics\.json$|^\.claude\/skills\/ace-scan\//;
+const SKIP =
+  /(^|\/)(node_modules|dist|build|\.svelte-kit|coverage)\/|package-lock\.json$|\.db$|db-audit\/metrics\.json$|^\.claude\/skills\/ace-scan\//;
 
 const RULES = [
   // Dynamic evaluation
@@ -48,16 +49,28 @@ const RULES = [
   { rule: "worker", re: /\bnew\s+(Worker|SharedWorker)\s*\(/ },
   // Processes and shells
   // Bare calls only (imported from child_process); `regex.exec()` and `db.exec()` are not processes.
-  { rule: "child-process", re: /['"](node:)?child_process['"]|(?<![.\w$])(exec|execSync|spawn|spawnSync|execFile|execFileSync|fork)\s*\(|\b(child_process|cp|childProcess)\.\w+\s*\(/ },
+  {
+    rule: "child-process",
+    re: /['"](node:)?child_process['"]|(?<![.\w$])(exec|execSync|spawn|spawnSync|execFile|execFileSync|fork)\s*\(|\b(child_process|cp|childProcess)\.\w+\s*\(/,
+  },
   { rule: "shell-true", re: /\bshell\s*:\s*(true|['"])/ },
   { rule: "pipe-to-shell", re: /(curl|wget)\b[^|\n]*\|\s*(ba|z)?sh\b/ },
   // Browser-side code injection (XSS runs attacker JS in users' browsers)
   { rule: "svelte-html", re: /\{@html\s/ },
-  { rule: "dom-html-sink", re: /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write(ln)?\s*\(|\bsrcdoc\s*=/ },
+  {
+    rule: "dom-html-sink",
+    re: /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write(ln)?\s*\(|\bsrcdoc\s*=/,
+  },
   { rule: "js-url", re: /['"`]javascript:/i },
   // Unsafe deserialization / templating
-  { rule: "deserialize", re: /\b(unserialize|deserialize|yaml\.load|jsyaml\.load|node-serialize|serialize-javascript)\b/ },
-  { rule: "template-compile", re: /\b(_\.template|lodash\.template|Handlebars\.compile|ejs\.render|pug\.compile|new\s+Template)\s*\(/ },
+  {
+    rule: "deserialize",
+    re: /\b(unserialize|deserialize|yaml\.load|jsyaml\.load|node-serialize|serialize-javascript)\b/,
+  },
+  {
+    rule: "template-compile",
+    re: /\b(_\.template|lodash\.template|Handlebars\.compile|ejs\.render|pug\.compile|new\s+Template)\s*\(/,
+  },
   // Prototype pollution (can escalate to RCE through gadgets)
   { rule: "proto-key", re: /\[\s*['"]__proto__['"]\s*\]|\bconstructor\s*\]\s*\[\s*['"]prototype/ },
   // CI: untrusted event data interpolated into scripts or prompts
@@ -69,15 +82,23 @@ const RULES = [
     unless: /^\s*(-\s*)?([A-Z][A-Z0-9_]*|group|ref)\s*:\s*[\w.-]*\$\{\{/,
   },
   { rule: "gha-dangerous-trigger", re: /^\s*(pull_request_target|workflow_run)\s*:/, only: /^\.github\/workflows\// },
-  { rule: "gha-unpinned-action", re: /^\s*-?\s*uses:\s*(?!\.\/|actions\/|github\/)[^@\s]+@(?![0-9a-f]{40}\b)/, only: /^\.github\/workflows\// },
+  {
+    rule: "gha-unpinned-action",
+    re: /^\s*-?\s*uses:\s*(?!\.\/|actions\/|github\/)[^@\s]+@(?![0-9a-f]{40}\b)/,
+    only: /^\.github\/workflows\//,
+  },
 ];
 
 function trackedFiles() {
-  const out = execFileSync("git", ["ls-files", "-co", "--exclude-standard", ...(scopes.length ? ["--", ...scopes] : [])], {
-    cwd: root,
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  const out = execFileSync(
+    "git",
+    ["ls-files", "-co", "--exclude-standard", ...(scopes.length ? ["--", ...scopes] : [])],
+    {
+      cwd: root,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  );
   return out.split("\n").filter((f) => f && CODE_EXT.test(f) && !SKIP.test(f) && existsSync(join(root, f)));
 }
 
@@ -112,14 +133,26 @@ if (existsSync(lockPath)) {
     const name = pkg.name ?? key.slice(key.lastIndexOf("node_modules/") + 13);
     const at = `package-lock.json ${key}@${pkg.version ?? "?"}`;
     if (pkg.hasInstallScript) {
-      add({ id: `install-script:${name}`, kind: "dep", rule: "install-script", where: at, snippet: "runs a lifecycle script (preinstall/install/postinstall) on npm install" });
+      add({
+        id: `install-script:${name}`,
+        kind: "dep",
+        rule: "install-script",
+        where: at,
+        snippet: "runs a lifecycle script (preinstall/install/postinstall) on npm install",
+      });
     }
     if (pkg.link) continue;
     if (pkg.resolved && !pkg.resolved.startsWith(REGISTRY)) {
       add({ id: `non-registry:${name}`, kind: "dep", rule: "non-registry-source", where: at, snippet: pkg.resolved });
     }
     if (!pkg.integrity) {
-      add({ id: `no-integrity:${name}`, kind: "dep", rule: "missing-integrity", where: at, snippet: "no integrity hash in lockfile" });
+      add({
+        id: `no-integrity:${name}`,
+        kind: "dep",
+        rule: "missing-integrity",
+        where: at,
+        snippet: "no integrity hash in lockfile",
+      });
     }
   }
 }
@@ -136,24 +169,48 @@ for (const m of manifests) {
     for (const [dep, spec] of Object.entries(pj[field] ?? {})) {
       if (typeof spec !== "string") continue;
       if (RISKY_SPEC.test(spec)) {
-        add({ id: `risky-spec:${m}:${dep}`, kind: "dep", rule: "risky-specifier", where: `${m} ${field}.${dep}`, snippet: spec });
+        add({
+          id: `risky-spec:${m}:${dep}`,
+          kind: "dep",
+          rule: "risky-specifier",
+          where: `${m} ${field}.${dep}`,
+          snippet: spec,
+        });
       }
       if (spec.startsWith("npm:")) {
-        add({ id: `alias:${m}:${dep}`, kind: "dep", rule: "package-alias", where: `${m} ${field}.${dep}`, snippet: spec });
+        add({
+          id: `alias:${m}:${dep}`,
+          kind: "dep",
+          rule: "package-alias",
+          where: `${m} ${field}.${dep}`,
+          snippet: spec,
+        });
       }
     }
   }
   const walk = (obj, path) => {
     for (const [k, v] of Object.entries(obj ?? {})) {
       if (typeof v === "string" && (v.startsWith("npm:") || RISKY_SPEC.test(v))) {
-        add({ id: `override:${m}:${path}${k}`, kind: "dep", rule: "override-redirect", where: `${m} overrides.${path}${k}`, snippet: v });
+        add({
+          id: `override:${m}:${path}${k}`,
+          kind: "dep",
+          rule: "override-redirect",
+          where: `${m} overrides.${path}${k}`,
+          snippet: v,
+        });
       } else if (v && typeof v === "object") walk(v, `${path}${k}.`);
     }
   };
   walk(pj.overrides, "");
   for (const s of ["preinstall", "install", "postinstall", "prepare", "prepublish", "prepack"]) {
     if (pj.scripts?.[s]) {
-      add({ id: `own-lifecycle:${m}:${s}`, kind: "dep", rule: "own-lifecycle-script", where: `${m} scripts.${s}`, snippet: pj.scripts[s] });
+      add({
+        id: `own-lifecycle:${m}:${s}`,
+        kind: "dep",
+        rule: "own-lifecycle-script",
+        where: `${m} scripts.${s}`,
+        snippet: pj.scripts[s],
+      });
     }
   }
 }

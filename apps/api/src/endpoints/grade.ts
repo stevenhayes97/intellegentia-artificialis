@@ -1,12 +1,6 @@
 import type { RequestHandler } from "express";
 import { magisterLog, magisterTimed } from "../magister-log.ts";
-import {
-  assertGradeInputText,
-  gradeTranslation,
-  readGrading,
-  type Difficulty,
-  type Direction,
-} from "../magister.ts";
+import { assertGradeInputText, gradeTranslation, readGrading, type Difficulty, type Direction } from "../magister.ts";
 import { tutorAsyncRequested } from "../tutor-async.ts";
 import { createTutorJob } from "../tutor-jobs.ts";
 import { DIFFICULTIES, DIRECTIONS, sendError } from "../validate.ts";
@@ -15,9 +9,7 @@ export const grade: RequestHandler = async (req, res) => {
   const direction = req.body?.direction as Direction;
   const sourceText = String(req.body?.sourceText ?? "").trim();
   const studentTranslation = String(req.body?.studentTranslation ?? "");
-  const referenceTranslation = req.body?.referenceTranslation
-    ? String(req.body.referenceTranslation)
-    : undefined;
+  const referenceTranslation = req.body?.referenceTranslation ? String(req.body.referenceTranslation) : undefined;
   const difficulty = req.body?.difficulty as Difficulty | undefined;
 
   if (!DIRECTIONS.has(direction) || !sourceText) {
@@ -97,8 +89,7 @@ export const grade: RequestHandler = async (req, res) => {
   } catch (err) {
     magisterLog("http.grade.failed", {
       message: err instanceof Error ? err.message : String(err),
-      status:
-        err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : 500,
+      status: err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : 500,
     });
     sendError(res, err);
   }

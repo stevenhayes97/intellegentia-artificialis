@@ -3,14 +3,7 @@ import { formatRomanNumeral } from "./roman.ts";
 /** Flashcard form and card data. The deck itself is drawn by the API (`GET /api/flashcards`). */
 
 export type FlashcardPart =
-  | "noun"
-  | "verb"
-  | "adjective"
-  | "adverb"
-  | "pronoun"
-  | "preposition"
-  | "conjunction"
-  | "numeral";
+  "noun" | "verb" | "adjective" | "adverb" | "pronoun" | "preposition" | "conjunction" | "numeral";
 
 export const FLASHCARD_PARTS: readonly { value: FlashcardPart; label: string }[] = [
   { value: "noun", label: "Nouns" },
@@ -98,7 +91,11 @@ export function flashcardQuery(settings: FlashcardSettings): string {
 
 /** Why the form cannot be sent yet, or null when it can. */
 export function flashcardSettingsProblem(settings: FlashcardSettings): string | null {
-  if (!Number.isInteger(settings.count) || settings.count < FLASHCARD_MIN_COUNT || settings.count > FLASHCARD_MAX_COUNT) {
+  if (
+    !Number.isInteger(settings.count) ||
+    settings.count < FLASHCARD_MIN_COUNT ||
+    settings.count > FLASHCARD_MAX_COUNT
+  ) {
     return `Choose a length from ${FLASHCARD_MIN_COUNT} to ${FLASHCARD_MAX_COUNT} cards.`;
   }
   if (settings.parts.length === 0) return "Choose at least one part of speech.";

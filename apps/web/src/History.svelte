@@ -14,7 +14,9 @@
   const eras = $derived(erasFor(category.id));
   const era = $derived(eras.find((item) => item.id === eraId) ?? eras[0]);
   const ranks = $derived(RANK_CATEGORIES.find((item) => item.id === category.id)?.ranks[era.id] ?? []);
-  const emperors = $derived(category.id === "emperors" && era.id in EMPERORS ? EMPERORS[era.id as keyof typeof EMPERORS] : []);
+  const emperors = $derived(
+    category.id === "emperors" && era.id in EMPERORS ? EMPERORS[era.id as keyof typeof EMPERORS] : [],
+  );
 
   // On wider screens the card fits the window and only the list of ranks scrolls; fades at its top and bottom
   // edges show when there is more to see. On phones the page scrolls as usual and the scroller never overflows.
@@ -106,7 +108,9 @@
   <article class="card">
     <p class="where">Augustus, Altes Museum, Berlin</p>
     <h1>Roman history</h1>
-    <p class="lede">The ranks and offices of Rome, era by era, with their Latin titles, and the emperors who ruled it.</p>
+    <p class="lede">
+      The ranks and offices of Rome, era by era, with their Latin titles, and the emperors who ruled it.
+    </p>
 
     <div class="controls" bind:this={controls}>
       <div class="tablist topics" role="tablist" aria-label="Topics" tabindex="-1" onkeydown={onCategoryKeydown}>
@@ -203,16 +207,17 @@
 
             <p class="credit">
               Photograph: Bust of Augustus, Altes Museum, Berlin,
-              <a href="https://commons.wikimedia.org/wiki/File:Marble_Bust_of_Emperor_Augustus,_27_BC-14_AD_(28657882661).jpg"
-                >Gary Todd</a
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Marble_Bust_of_Emperor_Augustus,_27_BC-14_AD_(28657882661).jpg"
               >
+                Gary Todd
+              </a>
               (CC0 1.0).
             </p>
           </div>
         </div>
       </div>
     </div>
-
   </article>
 </main>
 

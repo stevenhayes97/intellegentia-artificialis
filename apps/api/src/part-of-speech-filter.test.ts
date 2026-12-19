@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  parsePartOfSpeechFilters,
-  partOfSpeechFilterGroup,
-} from "./dictionary/part-of-speech.ts";
+import { parsePartOfSpeechFilters, partOfSpeechFilterGroup } from "./dictionary/part-of-speech.ts";
 import { searchForms, suggestWithForms } from "./dictionary/search.ts";
 
 describe("parsePartOfSpeechFilters", () => {
@@ -53,7 +50,6 @@ describe("English search with a part-of-speech filter", () => {
     assert.equal(verbs[0]?.key, "amo");
     assert.ok(verbs.every((m) => m.partOfSpeech === "verb"));
   });
-
 });
 
 describe("Latin search with a part-of-speech filter", () => {
@@ -80,8 +76,6 @@ describe("Latin search with a part-of-speech filter", () => {
       partsOfSpeech: new Set(["adjective"]),
     }).matches;
     assert.ok(adjectives.length > 0);
-    assert.ok(
-      adjectives.every((m) => m.partOfSpeech === "adjective" || m.partOfSpeech === "participial adjective"),
-    );
+    assert.ok(adjectives.every((m) => m.partOfSpeech === "adjective" || m.partOfSpeech === "participial adjective"));
   });
 });

@@ -1,9 +1,4 @@
-export type Verdict =
-  | "correct"
-  | "mostly_correct"
-  | "partial"
-  | "incorrect"
-  | "needs_attempt";
+export type Verdict = "correct" | "mostly_correct" | "partial" | "incorrect" | "needs_attempt";
 
 export type Motto = {
   latin: string;
@@ -51,9 +46,15 @@ export const MOTTOS: Record<Verdict, readonly Motto[]> = {
   ],
   incorrect: [
     // Ovid, Amores 3.11.7.
-    { latin: "Perfer et obdūrā: dolor hic tibi prōderit ōlim", english: "Bear it and endure: one day this pain will help you" },
+    {
+      latin: "Perfer et obdūrā: dolor hic tibi prōderit ōlim",
+      english: "Bear it and endure: one day this pain will help you",
+    },
     // Vergil, Aeneid 6.95.
-    { latin: "Tū nē cēde malīs, sed contrā audentior ītō", english: "Do not yield to setbacks, but go against them more boldly" },
+    {
+      latin: "Tū nē cēde malīs, sed contrā audentior ītō",
+      english: "Do not yield to setbacks, but go against them more boldly",
+    },
     // Matthew 9:5 (Vulgate).
     { latin: "Surge et ambulā", english: "Get up and walk" },
     // Luke 5:10 (Vulgate).
@@ -84,10 +85,7 @@ export const PERFECT_MOTTOS: readonly Motto[] = [
   { latin: "Palmam tulistī!", english: "You have carried off the palm!" },
 ];
 
-export function pickMotto(
-  options: readonly Motto[],
-  random: () => number = Math.random,
-): Motto | null {
+export function pickMotto(options: readonly Motto[], random: () => number = Math.random): Motto | null {
   if (!options.length) {
     return null;
   }

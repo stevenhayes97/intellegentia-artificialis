@@ -122,7 +122,14 @@ function units(word) {
           continue;
         }
       }
-      out.push({ V: l.c, len: l.mark, plain: plain(l), diph: null, hyphen: l.hyphen, text: disp(l.c + (l.mark === "L" ? LONG : "")) });
+      out.push({
+        V: l.c,
+        len: l.mark,
+        plain: plain(l),
+        diph: null,
+        hyphen: l.hyphen,
+        text: disp(l.c + (l.mark === "L" ? LONG : "")),
+      });
       continue;
     }
     const push = (C, text, hyphen = l.hyphen) => out.push({ C, text, hyphen });
@@ -346,7 +353,12 @@ function render(word) {
     const s = onsetSimple + vowelSimple + codaSimple;
     simple.push(syls.length > 1 && i === stress ? s.toUpperCase() : s);
 
-    display.push([...syl.onset, v, ...syl.coda].map((u) => u.text).join("").normalize("NFC"));
+    display.push(
+      [...syl.onset, v, ...syl.coda]
+        .map((u) => u.text)
+        .join("")
+        .normalize("NFC"),
+    );
   }
 
   // Join IPA syllables with dots, but the stress mark replaces the dot.
@@ -363,7 +375,10 @@ function render(word) {
 
 /** Pronounce a (possibly multi-word) marked headword. */
 export function pronounce(text) {
-  const words = text.trim().split(/\s+/).filter((w) => letters(w).length);
+  const words = text
+    .trim()
+    .split(/\s+/)
+    .filter((w) => letters(w).length);
   const parts = words.map(render);
   if (!parts.length || parts.some((p) => !p)) return null;
   const headword = words
@@ -447,7 +462,16 @@ if (dbFlag !== -1 && !args[dbFlag + 1]) {
 const databaseFile = dbFlag === -1 ? fileURLToPath(new URL("../lewis_short.db", import.meta.url)) : args[dbFlag + 1];
 const db = new DatabaseSync(databaseFile, { readOnly: !apply });
 
-const COLUMNS = ["headword", "syllables", "syllable_count", "stress_syllable", "academic", "simplified", "stress_certain", "source"];
+const COLUMNS = [
+  "headword",
+  "syllables",
+  "syllable_count",
+  "stress_syllable",
+  "academic",
+  "simplified",
+  "stress_certain",
+  "source",
+];
 const SCHEMA = `CREATE TABLE IF NOT EXISTS pronunciations (
             entry_key TEXT NOT NULL PRIMARY KEY REFERENCES entries (entry_key),
             headword TEXT NOT NULL,
@@ -460,13 +484,19 @@ const SCHEMA = `CREATE TABLE IF NOT EXISTS pronunciations (
             source TEXT NOT NULL CHECK (source IN ('title_orthography', 'main_notes', 'entry_key'))
         )`;
 
-const hasTable = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pronunciations'").get());
+const hasTable = Boolean(
+  db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pronunciations'").get(),
+);
 const existing = new Map();
 if (hasTable) for (const row of db.prepare("SELECT * FROM pronunciations").all()) existing.set(row.entry_key, row);
 
 const desired = new Map();
 let unpronounceable = 0;
-for (const row of db.prepare("SELECT entry_key, title_orthography, main_notes FROM entries WHERE entry_type IS NOT 'spur' ORDER BY entry_key").all()) {
+for (const row of db
+  .prepare(
+    "SELECT entry_key, title_orthography, main_notes FROM entries WHERE entry_type IS NOT 'spur' ORDER BY entry_key",
+  )
+  .all()) {
   const hw = headwordFor(row);
   const p = hw && pronounce(hw.text);
   if (!p) {
@@ -488,15 +518,21 @@ for (const [key, row] of desired) {
 for (const key of existing.keys()) if (!desired.has(key)) deletes.push(key);
 
 if (verbose) {
-  for (const r of [...inserts, ...updates].slice(0, 200)) console.log(`${r.entry_key}\t${r.syllables}\t${r.academic}\t${r.simplified}${r.stress_certain ? "" : "\t(stress inferred)"}`);
+  for (const r of [...inserts, ...updates].slice(0, 200))
+    console.log(
+      `${r.entry_key}\t${r.syllables}\t${r.academic}\t${r.simplified}${r.stress_certain ? "" : "\t(stress inferred)"}`,
+    );
 }
 const bySource = {};
 for (const r of desired.values()) bySource[r.source] = (bySource[r.source] ?? 0) + 1;
 console.log(
-  `0014: ${desired.size} pronunciation(s) (${Object.entries(bySource).map(([k, v]) => `${k} ${v}`).join(", ")}); ` +
-    `${unpronounceable} entr${unpronounceable === 1 ? "y" : "ies"} without a usable headword.`,
+  `0014: ${desired.size} pronunciation(s) (${Object.entries(bySource)
+    .map(([k, v]) => `${k} ${v}`)
+    .join(", ")}); ` + `${unpronounceable} entr${unpronounceable === 1 ? "y" : "ies"} without a usable headword.`,
 );
-console.log(`0014: ${hasTable ? "" : "create table; "}${inserts.length} insert(s), ${updates.length} update(s), ${deletes.length} delete(s).`);
+console.log(
+  `0014: ${hasTable ? "" : "create table; "}${inserts.length} insert(s), ${updates.length} update(s), ${deletes.length} delete(s).`,
+);
 
 if (apply && (!hasTable || inserts.length || updates.length || deletes.length)) {
   db.exec("BEGIN");

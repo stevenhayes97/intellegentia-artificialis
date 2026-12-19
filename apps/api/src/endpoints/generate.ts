@@ -62,9 +62,7 @@ export const generate: RequestHandler = async (req, res) => {
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);
           const status =
-            err && typeof err === "object" && "status" in err
-              ? Number((err as { status: unknown }).status)
-              : 500;
+            err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : 500;
           logSentenceGenerateError("http.generate.failed", message, {
             details: { httpStatus: status },
           });
@@ -84,46 +82,41 @@ export const generate: RequestHandler = async (req, res) => {
     return;
   }
 
-  await runWithSentenceGenerateLog(
-    { requestId, theme: input.theme },
-    async () => {
-      logSentenceGenerateInfo("http.generate.start", {
-        prompt: generatePrompt(input),
-        details: {
+  await runWithSentenceGenerateLog({ requestId, theme: input.theme }, async () => {
+    logSentenceGenerateInfo("http.generate.start", {
+      prompt: generatePrompt(input),
+      details: {
+        direction: input.direction,
+        difficulty: input.difficulty,
+        count: input.count ?? 1,
+      },
+    });
+
+    try {
+      const sentences = await magisterTimed(
+        "http.generate",
+        {
           direction: input.direction,
           difficulty: input.difficulty,
           count: input.count ?? 1,
         },
+        () => generateSentences(input),
+      );
+      logSentenceGenerateInfo("http.generate.ok", {
+        details: { sentenceCount: sentences.length, httpStatus: 200 },
       });
-
-      try {
-        const sentences = await magisterTimed(
-          "http.generate",
-          {
-            direction: input.direction,
-            difficulty: input.difficulty,
-            count: input.count ?? 1,
-          },
-          () => generateSentences(input),
-        );
-        logSentenceGenerateInfo("http.generate.ok", {
-          details: { sentenceCount: sentences.length, httpStatus: 200 },
-        });
-        magisterLog("http.generate.response", { sentenceCount: sentences.length });
-        res.json({ ok: true, workflow: "generate", sentences });
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        const status =
-          err && typeof err === "object" && "status" in err
-            ? Number((err as { status: unknown }).status)
-            : 500;
-        logSentenceGenerateError("http.generate.failed", message, {
-          details: { httpStatus: status },
-        });
-        tutorTrace("http.generate.failed", { message, status, requestId });
-        magisterLog("http.generate.failed", { message, status });
-        sendError(res, err);
-      }
-    },
-  );
+      magisterLog("http.generate.response", { sentenceCount: sentences.length });
+      res.json({ ok: true, workflow: "generate", sentences });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const status =
+        err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : 500;
+      logSentenceGenerateError("http.generate.failed", message, {
+        details: { httpStatus: status },
+      });
+      tutorTrace("http.generate.failed", { message, status, requestId });
+      magisterLog("http.generate.failed", { message, status });
+      sendError(res, err);
+    }
+  });
 };

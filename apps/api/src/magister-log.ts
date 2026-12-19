@@ -25,7 +25,10 @@ export function readAgentErrorResponseMaxChars(env: NodeJS.ProcessEnv = process.
 }
 
 /** Full agent text for error logs (truncated only when over MAGISTER_ERROR_RESPONSE_MAX_CHARS). */
-export function formatAgentResponseForLog(text: string | undefined, env: NodeJS.ProcessEnv = process.env): {
+export function formatAgentResponseForLog(
+  text: string | undefined,
+  env: NodeJS.ProcessEnv = process.env,
+): {
   agentResponse: string;
   agentResponseChars: number;
 } {
@@ -69,11 +72,7 @@ export function magisterLog(event: string, fields: MagisterLogFields = {}): void
   console.error(JSON.stringify(payload));
 }
 
-export async function magisterTimed<T>(
-  event: string,
-  fields: MagisterLogFields,
-  run: () => Promise<T>,
-): Promise<T> {
+export async function magisterTimed<T>(event: string, fields: MagisterLogFields, run: () => Promise<T>): Promise<T> {
   const started = Date.now();
   magisterLog(`${event}.start`, fields);
   try {

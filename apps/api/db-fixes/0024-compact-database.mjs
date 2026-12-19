@@ -30,8 +30,7 @@ const THRESHOLD = 0.005;
 const apply = process.argv.includes("--apply");
 // --db <path> targets a copy instead (run-all.mjs uses it).
 const dbArg = process.argv.indexOf("--db");
-const databaseFile =
-  dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
+const databaseFile = dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
 
 const pages = (db) => Number(Object.values(db.prepare("PRAGMA page_count").get())[0]);
 

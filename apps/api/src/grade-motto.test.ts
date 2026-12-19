@@ -13,8 +13,7 @@ function assertMottoForVerdict(
   score: number,
 ) {
   assert.ok(motto, "expected a motto");
-  const allowed =
-    verdict === "correct" && score === 10 ? PERFECT_MOTTOS : MOTTOS[verdict];
+  const allowed = verdict === "correct" && score === 10 ? PERFECT_MOTTOS : MOTTOS[verdict];
   assert.ok(
     allowed.some((entry) => entry.latin === motto.latin && entry.english === motto.english),
     `unexpected motto ${motto.latin}`,

@@ -1,21 +1,11 @@
 import { entryReference } from "./entry-reference.ts";
 import { readFileSync } from "node:fs";
 import { dictionaryDb } from "./db.ts";
-import {
-  DEFAULT_LATIN_LETTERFORM,
-  displayHeadword,
-  foldLatin,
-  lemmaFromKey,
-  type LatinLetterform,
-} from "./latin.ts";
+import { DEFAULT_LATIN_LETTERFORM, displayHeadword, foldLatin, lemmaFromKey, type LatinLetterform } from "./latin.ts";
 import { entriesWithForm } from "./form-index.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
-import {
-  partOfSpeechFilterGroups,
-  partOfSpeechLabel,
-  type PartOfSpeechFilter,
-} from "./part-of-speech.ts";
+import { partOfSpeechFilterGroups, partOfSpeechLabel, type PartOfSpeechFilter } from "./part-of-speech.ts";
 import { classifyPart } from "./paradigm.ts";
 import { properNameKind } from "./proper-name.ts";
 import { SUGGESTION_LIMIT, type WordSuggestion } from "./suggest.ts";
@@ -140,10 +130,7 @@ export function englishQueryVariants(raw: string): string[] {
 }
 
 function foldEnglish(value: string): string {
-  return value
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase();
+  return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
 function leadingSense(definition: string): string {
@@ -360,10 +347,7 @@ function glossRowKey(row: GlossCandidateRow): string {
   return `${row.entry_key}\0${row.def_rank}`;
 }
 
-function mergeGlossCandidates(
-  into: Map<string, GlossCandidateRow>,
-  rows: GlossCandidateRow[],
-): void {
+function mergeGlossCandidates(into: Map<string, GlossCandidateRow>, rows: GlossCandidateRow[]): void {
   for (const row of rows) into.set(glossRowKey(row), row);
 }
 
@@ -660,11 +644,13 @@ export function searchEnglishGlosses(
     }
   }
 
-  const ranked = [...bestByKey.entries()].filter(([, item]) => item.score.tier <= maxTier).sort((left, right) => {
-    const byScore = compareGlossScores(left[1].score, right[1].score);
-    if (byScore !== 0) return byScore;
-    return compareKeys(left[0], right[0]);
-  });
+  const ranked = [...bestByKey.entries()]
+    .filter(([, item]) => item.score.tier <= maxTier)
+    .sort((left, right) => {
+      const byScore = compareGlossScores(left[1].score, right[1].score);
+      if (byScore !== 0) return byScore;
+      return compareKeys(left[0], right[0]);
+    });
 
   const scored = ranked.slice(0, limit);
   const matches = applyPrimaryGlosses(scored.map(([, item]) => toMatch(item.row, letterform)));

@@ -77,7 +77,10 @@ describe("developer skills (.claude/skills)", () => {
       assert.ok(existsSync(join(repoRoot, s.path)), `${s.path} is missing (every folder in .claude/skills needs one)`);
       assert.equal(s.frontMatter.name, s.name, `${s.path}: front matter "name" must be "${s.name}"`);
       assert.match(s.name, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${s.path}: name must be lowercase words joined by hyphens`);
-      assert.ok((s.frontMatter.description ?? "").length >= 20, `${s.path}: needs a description saying what it does and when`);
+      assert.ok(
+        (s.frontMatter.description ?? "").length >= 20,
+        `${s.path}: needs a description saying what it does and when`,
+      );
     });
   }
 
@@ -85,7 +88,8 @@ describe("developer skills (.claude/skills)", () => {
   it("only uses true or false for disable-model-invocation", () => {
     for (const s of skills) {
       const value = s.frontMatter["disable-model-invocation"];
-      if (value !== undefined) assert.match(value, /^(true|false)$/, `${s.path}: disable-model-invocation is "${value}"`);
+      if (value !== undefined)
+        assert.match(value, /^(true|false)$/, `${s.path}: disable-model-invocation is "${value}"`);
     }
   });
 });
@@ -102,25 +106,39 @@ describe("skills README (.claude/skills/README.md)", () => {
       for (const part of ["**Started by:**", "**Changes:**", "### How to use it", "### What it does", "### Files"]) {
         assert.ok(section.includes(part), `README section for /${s.name} is missing "${part}"`);
       }
-      assert.ok(section.includes(`${s.name}/SKILL.md`), `README section for /${s.name} should list ${s.name}/SKILL.md under Files`);
+      assert.ok(
+        section.includes(`${s.name}/SKILL.md`),
+        `README section for /${s.name} should list ${s.name}/SKILL.md under Files`,
+      );
     });
 
     // Checks that the README tells people the truth about who can start the skill.
     it(`says who can start /${s.name}`, () => {
       const userOnly = s.frontMatter["disable-model-invocation"] === "true";
       const startedBy = /\*\*Started by:\*\*([^\n]*)/.exec(readmeSection(readme, s.name) ?? "")?.[1] ?? "";
-      assert.equal(/you only/i.test(startedBy), userOnly, `/${s.name}: "Started by" should ${userOnly ? "" : "not "}say "you only"`);
+      assert.equal(
+        /you only/i.test(startedBy),
+        userOnly,
+        `/${s.name}: "Started by" should ${userOnly ? "" : "not "}say "you only"`,
+      );
       const row = readme.split("\n").find((line) => line.startsWith(`| [\`/${s.name}\`]`)) ?? "";
-      assert.equal(/\| You only \|/.test(row), userOnly, `/${s.name}: index row should ${userOnly ? "" : "not "}say "You only"`);
+      assert.equal(
+        /\| You only \|/.test(row),
+        userOnly,
+        `/${s.name}: index row should ${userOnly ? "" : "not "}say "You only"`,
+      );
     });
   }
 
   // Checks that the README has no section, index row, or path for a skill that no longer exists.
   it("names no removed skills", () => {
     const names = new Set(skills.map((s) => s.name));
-    for (const m of readme.matchAll(/^## `\/([a-z0-9-]+)`$/gm)) assert.ok(names.has(m[1]), `README section for unknown skill /${m[1]}`);
-    for (const m of readme.matchAll(/^\| \[`\/([a-z0-9-]+)`\]/gm)) assert.ok(names.has(m[1]), `README index row for unknown skill /${m[1]}`);
-    for (const m of readme.matchAll(SKILL_PATH)) assert.ok(existsSync(join(repoRoot, m[0])), `README names ${m[0]}, which does not exist`);
+    for (const m of readme.matchAll(/^## `\/([a-z0-9-]+)`$/gm))
+      assert.ok(names.has(m[1]), `README section for unknown skill /${m[1]}`);
+    for (const m of readme.matchAll(/^\| \[`\/([a-z0-9-]+)`\]/gm))
+      assert.ok(names.has(m[1]), `README index row for unknown skill /${m[1]}`);
+    for (const m of readme.matchAll(SKILL_PATH))
+      assert.ok(existsSync(join(repoRoot, m[0])), `README names ${m[0]}, which does not exist`);
   });
 });
 

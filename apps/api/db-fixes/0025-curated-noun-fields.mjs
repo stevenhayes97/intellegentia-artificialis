@@ -75,7 +75,12 @@ const RELABEL = [
     notes: "sŭper-grĕdĭor, gressus, 3 (act. collat. form supergrĕdĕre, Plin. 27, 12, 68, § 110), v. dep. a. and n.",
   },
   { key: "is", target: "pronoun", header: "is, ĕa, id", orthography: "is" },
-  { key: "quivis", target: "pronoun", orthography: "quī-vīs", notes: "quī-vīs, quaevis, quodvis (abl. quīvis, Ter. Ad. 2, 3, 1), and" },
+  {
+    key: "quivis",
+    target: "pronoun",
+    orthography: "quī-vīs",
+    notes: "quī-vīs, quaevis, quodvis (abl. quīvis, Ter. Ad. 2, 3, 1), and",
+  },
   { key: "niger1", target: "adjective", header: "nĭger, gra, grum" },
   { key: "decolor", target: "adjective", header: "dē-cŏlor, ōris" },
   { key: "discolor", target: "adjective", header: "dis-cŏlor, ōris" },

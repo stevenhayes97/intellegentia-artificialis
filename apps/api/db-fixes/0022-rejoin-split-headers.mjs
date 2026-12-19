@@ -55,8 +55,7 @@ const apply = process.argv.includes("--apply");
 const verbose = process.argv.includes("--verbose");
 // --db <path> targets a copy instead (run-all.mjs uses it).
 const dbArg = process.argv.indexOf("--db");
-const databaseFile =
-  dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
+const databaseFile = dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
 const db = new DatabaseSync(databaseFile, { readOnly: !apply });
 
 const fold = (text) => (text ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -103,7 +102,26 @@ const LABELS = [
   /^P\.\s*a\./u,
 ];
 // Adjective endings and noun genitive endings, compared without length marks.
-const ENDINGS = new Set(["e", "a", "um", "ae", "i", "ii", "is", "ra", "rum", "era", "erum", "cris", "cre", "bris", "bre", "tris", "tre", "ius"]);
+const ENDINGS = new Set([
+  "e",
+  "a",
+  "um",
+  "ae",
+  "i",
+  "ii",
+  "is",
+  "ra",
+  "rum",
+  "era",
+  "erum",
+  "cris",
+  "cre",
+  "bris",
+  "bre",
+  "tris",
+  "tre",
+  "ius",
+]);
 // A verb's perfect or supine as Lewis & Short abbreviates it ("āvi", "ātum", "xi", "ctum").
 const PRINCIPAL = /^[a-z]{0,6}(?:avi|ivi|evi|ui|si|xi|atum|itum|tum|sum|xum|ctum|atus|itus|tus|sus)$/;
 
@@ -185,7 +203,8 @@ function lowerFirst(text, entryKey) {
 }
 
 const rows = db
-  .prepare(`
+  .prepare(
+    `
     SELECT e.entry_key, e.part_of_speech, e.main_notes,
            s.sense_id, s.sense_text, s.path,
            (SELECT COUNT(*) FROM senses c WHERE c.parent_sense_id = s.sense_id) AS children,
@@ -196,7 +215,8 @@ const rows = db
      AND s.sort_key = (SELECT MIN(x.sort_key) FROM senses x WHERE x.entry_key = e.entry_key AND x.parent_sense_id IS NULL)
     WHERE e.main_notes LIKE '%(%' OR e.main_notes LIKE '%[%'
     ORDER BY e.entry_key
-  `)
+  `,
+  )
   .all();
 
 const repairs = [];
@@ -217,7 +237,10 @@ for (const row of rows) {
   const rest = sense.slice(close + 1);
   const tail = headerTail(rest, isVerb);
   const moved = sense.slice(0, close + 1) + rest.slice(0, tail);
-  const remainder = rest.slice(tail).replace(/^[\s,;:.]+/, "").trim();
+  const remainder = rest
+    .slice(tail)
+    .replace(/^[\s,;:.]+/, "")
+    .trim();
   const joiner = /[([]$/.test(notes) || /^[),.;:]/.test(moved) ? "" : " ";
   const mainNotes = `${notes.trimEnd()}${joiner}${lowerFirst(moved, row.entry_key)}`.replace(/\s+$/, "");
   let action = "keep";
@@ -241,7 +264,13 @@ for (const r of repairs) {
 }
 
 console.log(`entries whose header continues in sense 1: ${repairs.length}`);
-console.log(`  by label:      ${Object.entries(byLabel).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([l, n]) => `${l} ${n}`).join(" · ")}`);
+console.log(
+  `  by label:      ${Object.entries(byLabel)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([l, n]) => `${l} ${n}`)
+    .join(" · ")}`,
+);
 console.log(`  sense 1 kept with the rest of its text: ${byAction.keep ?? 0}`);
 console.log(`  sense 1 deleted (only header text, later senses renumbered): ${byAction.delete ?? 0}`);
 console.log(`left alone: sense 1 is only header text but has sub-senses or is the only sense: ${headerOnly}`);
@@ -258,7 +287,8 @@ for (const key of ["duco", "voco", "habeo", "amo", "mirabilis", "niger1", "vir",
 
 if (verbose) {
   console.log("\n--- repairs");
-  for (const r of repairs) console.log(`${r.entry_key} | ${r.action} | ${r.mainNotes.slice(-90)} ‖ ${r.remainder.slice(0, 60)}`);
+  for (const r of repairs)
+    console.log(`${r.entry_key} | ${r.action} | ${r.mainNotes.slice(-90)} ‖ ${r.remainder.slice(0, 60)}`);
 }
 
 if (!apply) {
@@ -269,7 +299,9 @@ if (!apply) {
 const setNotes = db.prepare(`UPDATE entries SET main_notes = ? WHERE entry_key = ? AND main_notes = ?`);
 const setSense = db.prepare(`UPDATE senses SET sense_text = ? WHERE sense_id = ?`);
 const removeSense = db.prepare(`DELETE FROM senses WHERE sense_id = ?`);
-const laterSenses = db.prepare(`SELECT sense_id, ordinal, path, sort_key, parent_sense_id FROM senses WHERE entry_key = ?`);
+const laterSenses = db.prepare(
+  `SELECT sense_id, ordinal, path, sort_key, parent_sense_id FROM senses WHERE entry_key = ?`,
+);
 const renumber = db.prepare(`UPDATE senses SET ordinal = ?, path = ?, sort_key = ? WHERE sense_id = ?`);
 
 db.exec("BEGIN");
@@ -304,20 +336,31 @@ const ADJECTIVE_HEADER =
 const relabels = db
   .prepare(`SELECT entry_key, part_of_speech, main_notes FROM entries WHERE part_of_speech LIKE '%.%'`)
   .all()
-  .filter((r) => !/adj|P\. a\.|^v\. |verb|noun|part/i.test(r.part_of_speech) && ADJECTIVE_HEADER.test(r.main_notes ?? ""));
-const relabel = db.prepare(`UPDATE entries SET part_of_speech = 'adjective' WHERE entry_key = ? AND part_of_speech = ?`);
+  .filter(
+    (r) => !/adj|P\. a\.|^v\. |verb|noun|part/i.test(r.part_of_speech) && ADJECTIVE_HEADER.test(r.main_notes ?? ""),
+  );
+const relabel = db.prepare(
+  `UPDATE entries SET part_of_speech = 'adjective' WHERE entry_key = ? AND part_of_speech = ?`,
+);
 for (const r of relabels) relabel.run(r.entry_key, r.part_of_speech);
 db.exec("COMMIT");
 db.close();
 console.log(`\nUpdated ${changed} entries; deleted ${deleted} header-only senses.`);
-console.log(`relabelled as adjectives: ${relabels.map((r) => `${r.entry_key} (${r.part_of_speech})`).join(", ") || "none"}`);
+console.log(
+  `relabelled as adjectives: ${relabels.map((r) => `${r.entry_key} (${r.part_of_speech})`).join(", ") || "none"}`,
+);
 
 // Headers that are whole again can now be read by the earlier header fixes:
 // adjectives such as mīrābĭlis get their endings (0004), noun headers and
 // unlabelled rows get their fields and labels (0002, 0007), and new genitives
 // their declension (0008). run-all.mjs runs those before this fix, so they are
 // re-run here, in their usual order, to reach the final state in one pass.
-for (const name of ["0002-noun-headers.mjs", "0004-adjective-headers.mjs", "0007-unlabelled-part-of-speech.mjs", "0008-noun-declensions.mjs"]) {
+for (const name of [
+  "0002-noun-headers.mjs",
+  "0004-adjective-headers.mjs",
+  "0007-unlabelled-part-of-speech.mjs",
+  "0008-noun-declensions.mjs",
+]) {
   const result = spawnSync(
     process.execPath,
     ["--no-warnings", fileURLToPath(new URL(`./${name}`, import.meta.url)), "--apply", "--db", databaseFile],

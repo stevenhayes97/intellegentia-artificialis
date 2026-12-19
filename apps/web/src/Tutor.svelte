@@ -56,7 +56,8 @@
   };
 
   const DIFFICULTY_HINT: Record<Difficulty, string> = {
-    beginner: "Short clauses in the present tense with basic cases, and first relative clauses with qui. Core words for family, home, the farm, school, the market, and the weather.",
+    beginner:
+      "Short clauses in the present tense with basic cases, and first relative clauses with qui. Core words for family, home, the farm, school, the market, and the weather.",
     elementary:
       "Builds on beginner: the imperfect and perfect, the genitive, more prepositions, and two clauses joined by et or sed. Adds words for travel, the sea, the body, feasts, the gods, and wild animals.",
     intermediate:
@@ -167,9 +168,7 @@
   let gradingInProgress = $derived(busy && batch !== null);
   let pendingDirection = $derived<Direction>(sourceLanguage === "en" ? "en-la" : "la-en");
   let languageHint = $derived(
-    sourceLanguage === "en"
-      ? "You translate this sentence into Latin."
-      : "You translate this sentence into English.",
+    sourceLanguage === "en" ? "You translate this sentence into Latin." : "You translate this sentence into English.",
   );
 
   function tone(verdict: Verdict): string {
@@ -192,8 +191,7 @@
   }
 
   let lookupCanClear = $derived(
-    !lookupBusy &&
-      (lookupQuery.trim().length > 0 || lookupResult !== null || lookupError.length > 0),
+    !lookupBusy && (lookupQuery.trim().length > 0 || lookupResult !== null || lookupError.length > 0),
   );
 
   async function clearWordLookup(): Promise<void> {
@@ -242,9 +240,7 @@
     if (!lookupResult) return;
     lookupPickKey = match.key;
     const cached =
-      lookupResult.word?.key === match.key && lookupResult.word.definitions.length > 0
-        ? lookupResult.word
-        : null;
+      lookupResult.word?.key === match.key && lookupResult.word.definitions.length > 0 ? lookupResult.word : null;
     lookupResult = {
       ...lookupResult,
       word: cached ?? {
@@ -439,479 +435,491 @@
       alt="Marble statue of Athena Giustiniani in the Vatican Museums: helmet, spear, aegis, and a snake at her feet."
     />
     <figcaption>
-      Athena Giustiniani, Vatican Museums.
-      Photograph:
-      <a href="https://commons.wikimedia.org/wiki/File:Athena_Giustiniani_-_Braccio_Nuovo,_Museo_Chiaramonti_-_Vatican_Museums_-_DSC00910.jpg">Daderot</a>
+      Athena Giustiniani, Vatican Museums. Photograph:
+      <a
+        href="https://commons.wikimedia.org/wiki/File:Athena_Giustiniani_-_Braccio_Nuovo,_Museo_Chiaramonti_-_Vatican_Museums_-_DSC00910.jpg"
+      >
+        Daderot
+      </a>
       (CC0).
     </figcaption>
   </figure>
 
   <div class="sheet">
-  <h1>Sentences</h1>
-  <p class="lede">Translate a sentence. Classical Latin; macrons are optional.</p>
+    <h1>Sentences</h1>
+    <p class="lede">Translate a sentence. Classical Latin; macrons are optional.</p>
 
-  <form class="menu" aria-label="Sentence options" novalidate onsubmit={requestSentence}>
-    <fieldset disabled={busy}>
-      <legend>Language</legend>
-      <div class="radios">
-        <label>
-          <input type="radio" name="sentence-language" value="en" bind:group={sourceLanguage} />
-          English
-        </label>
-        <label>
-          <input type="radio" name="sentence-language" value="la" bind:group={sourceLanguage} />
-          Latin
-        </label>
-      </div>
-      <p class="hint">{languageHint}</p>
-    </fieldset>
+    <form class="menu" aria-label="Sentence options" novalidate onsubmit={requestSentence}>
+      <fieldset disabled={busy}>
+        <legend>Language</legend>
+        <div class="radios">
+          <label>
+            <input type="radio" name="sentence-language" value="en" bind:group={sourceLanguage} />
+            English
+          </label>
+          <label>
+            <input type="radio" name="sentence-language" value="la" bind:group={sourceLanguage} />
+            Latin
+          </label>
+        </div>
+        <p class="hint">{languageHint}</p>
+      </fieldset>
 
-    <fieldset disabled={busy}>
-      <legend>Difficulty</legend>
-      <div class="radios">
-        <label>
-          <input type="radio" name="sentence-difficulty" value="beginner" bind:group={difficulty} />
-          Beginner
-        </label>
-        <label>
-          <input type="radio" name="sentence-difficulty" value="elementary" bind:group={difficulty} />
-          Elementary
-        </label>
-        <label>
-          <input type="radio" name="sentence-difficulty" value="intermediate" bind:group={difficulty} />
-          Intermediate
-        </label>
-        <label>
-          <input type="radio" name="sentence-difficulty" value="advanced" bind:group={difficulty} />
-          Advanced
-        </label>
-        <label>
-          <input type="radio" name="sentence-difficulty" value="expert" bind:group={difficulty} />
-          Expert
-        </label>
-      </div>
-      <p class="hint" id="difficulty-hint">{DIFFICULTY_HINT[difficulty]}</p>
-    </fieldset>
+      <fieldset disabled={busy}>
+        <legend>Difficulty</legend>
+        <div class="radios">
+          <label>
+            <input type="radio" name="sentence-difficulty" value="beginner" bind:group={difficulty} />
+            Beginner
+          </label>
+          <label>
+            <input type="radio" name="sentence-difficulty" value="elementary" bind:group={difficulty} />
+            Elementary
+          </label>
+          <label>
+            <input type="radio" name="sentence-difficulty" value="intermediate" bind:group={difficulty} />
+            Intermediate
+          </label>
+          <label>
+            <input type="radio" name="sentence-difficulty" value="advanced" bind:group={difficulty} />
+            Advanced
+          </label>
+          <label>
+            <input type="radio" name="sentence-difficulty" value="expert" bind:group={difficulty} />
+            Expert
+          </label>
+        </div>
+        <p class="hint" id="difficulty-hint">{DIFFICULTY_HINT[difficulty]}</p>
+      </fieldset>
 
-    <fieldset disabled={busy}>
-      <legend>Grading</legend>
-      <div class="radios">
-        <label>
-          <input type="radio" name="grading" value="loose" bind:group={grading} />
-          Lenient
-        </label>
-        <label>
-          <input type="radio" name="grading" value="literal" bind:group={grading} />
-          Strict
-        </label>
-      </div>
-      <p class="hint" id="grading-hint">{GRADING_HINT[grading]}</p>
-    </fieldset>
+      <fieldset disabled={busy}>
+        <legend>Grading</legend>
+        <div class="radios">
+          <label>
+            <input type="radio" name="grading" value="loose" bind:group={grading} />
+            Lenient
+          </label>
+          <label>
+            <input type="radio" name="grading" value="literal" bind:group={grading} />
+            Strict
+          </label>
+        </div>
+        <p class="hint" id="grading-hint">{GRADING_HINT[grading]}</p>
+      </fieldset>
 
-    <div class="field">
-      <label for="theme">Theme</label>
-      <input
-        id="theme"
-        name="theme"
-        type="text"
-        bind:value={theme}
-        disabled={busy}
-        maxlength="160"
-        autocomplete="off"
-        placeholder="daily life in the forum"
-        aria-describedby="theme-hint"
-      />
-      <p class="hint" id="theme-hint">Optional. When you add a theme, every sentence will follow it - leave blank and Magister chooses the subject.</p>
-    </div>
-
-    <div class="field">
-      <label for="count">How many</label>
-      <select
-        id="count"
-        class="count numeral"
-        name="count"
-        bind:value={sentenceCount}
-        disabled={busy}
-        aria-describedby="count-hint"
-      >
-        {#each SENTENCE_COUNT_OPTIONS as option (option)}
-          <option value={option}>{formatRomanNumeral(option)}</option>
-        {/each}
-      </select>
-      <p class="hint" id="count-hint">
-        <span class="numeral">{formatRomanRange(1, 5) ?? "I to V"}</span>. They form one connected passage to translate.
-      </p>
-    </div>
-
-    <details class="more">
-      <summary>Vocabulary, grammar, and notes</summary>
       <div class="field">
-        <label for="vocabulary">Vocabulary</label>
+        <label for="theme">Theme</label>
         <input
-          id="vocabulary"
-          name="vocabulary"
+          id="theme"
+          name="theme"
           type="text"
-          bind:value={vocabulary}
+          bind:value={theme}
           disabled={busy}
-          maxlength="240"
+          maxlength="160"
           autocomplete="off"
-          placeholder="puella, hortus, ambulo"
-          aria-describedby="vocabulary-hint"
+          placeholder="daily life in the forum"
+          aria-describedby="theme-hint"
         />
-        <p class="hint" id="vocabulary-hint">
-          Optional. Blank uses common Wheelock, Cambridge, and Ecce Romani words.
+        <p class="hint" id="theme-hint">
+          Optional. When you add a theme, every sentence will follow it - leave blank and Magister chooses the subject.
         </p>
       </div>
-      <div class="field">
-        <label for="parts-of-speech">Parts of speech</label>
-        <input
-          id="parts-of-speech"
-          name="partsOfSpeech"
-          type="text"
-          bind:value={partsOfSpeech}
-          disabled={busy}
-          autocomplete="off"
-          placeholder="noun, verb"
-          aria-describedby="parts-hint"
-        />
-        <p class="hint" id="parts-hint">Optional. Separate labels with commas.</p>
-      </div>
-      <div class="field">
-        <label for="constructions">Constructions</label>
-        <input
-          id="constructions"
-          name="constructions"
-          type="text"
-          bind:value={constructions}
-          disabled={busy}
-          autocomplete="off"
-          placeholder="purpose clause, ablative absolute"
-          aria-describedby="constructions-hint"
-        />
-        <p class="hint" id="constructions-hint">Optional. Separate labels with commas.</p>
-      </div>
-      <div class="field">
-        <label for="tenses">Tenses</label>
-        <input
-          id="tenses"
-          name="tenses"
-          type="text"
-          bind:value={tenses}
-          disabled={busy}
-          autocomplete="off"
-          placeholder="present, imperfect"
-          aria-describedby="tenses-hint"
-        />
-        <p class="hint" id="tenses-hint">Optional. Separate labels with commas.</p>
-      </div>
-      <div class="field">
-        <label for="notes">Notes</label>
-        <textarea
-          id="notes"
-          name="notes"
-          bind:value={notes}
-          disabled={busy}
-          rows="3"
-          maxlength="600"
-          placeholder="Keep the sentences short."
-        ></textarea>
-      </div>
-    </details>
 
-    <div class="actions">
-      <button type="submit" disabled={busy}>
-        {sentenceCount !== null && sentenceCount > 1 ? "New sentences" : "New sentence"}
-      </button>
-    </div>
-  </form>
-
-  <p class="status" class:error={error.length > 0} aria-live="polite">{error || status}</p>
-
-  {#if generatingSentence}
-    <article class="sentence sentence-loading" bind:this={practiceEl} aria-busy="true" aria-live="polite">
-      <p class="kicker">
-        {DIRECTION_LABEL[pendingDirection]} · {DIFFICULTY_LABEL[difficulty]} · {GRADING_LABEL[grading]}
-      </p>
-      <div class="sentence-loading-body">
-        <div class="sentence-progress" role="progressbar" aria-label="Generating sentence"></div>
-        <p class="sentence-loading-text">
-          {sentenceCount !== null && sentenceCount > 1 ? "Composing sentences…" : "Composing your sentence…"}
-        </p>
-      </div>
-    </article>
-  {:else if batch}
-    {@const item = batch.items[0]}
-    {#if item}
-    <article class="sentence" bind:this={practiceEl} aria-busy={gradingInProgress}>
-      <p class="kicker">
-        {DIRECTION_LABEL[batch.direction]} · {DIFFICULTY_LABEL[batch.difficulty]} · {GRADING_LABEL[grading]}
-      </p>
-      {#if item.sentence.theme}
-        <p class="theme">{item.sentence.theme}</p>
-      {/if}
-      <p class="source">{item.sentence.sourceText}</p>
-    </article>
-
-    {#if item.sentence.hints.length > 0}
-      <details>
-        <summary>Hints</summary>
-        <ul>
-          {#each item.sentence.hints as hint, hintIndex (hintIndex)}
-            <li>{hint}</li>
+      <div class="field">
+        <label for="count">How many</label>
+        <select
+          id="count"
+          class="count numeral"
+          name="count"
+          bind:value={sentenceCount}
+          disabled={busy}
+          aria-describedby="count-hint"
+        >
+          {#each SENTENCE_COUNT_OPTIONS as option (option)}
+            <option value={option}>{formatRomanNumeral(option)}</option>
           {/each}
-        </ul>
-      </details>
-    {/if}
-
-    {#snippet lookupWordCard(word: CuratedLookupWord)}
-      {@const metaParts = wordMetaParts(word)}
-      <div class="word-lookup-result">
-        <p class="word-lookup-head">
-          <a lang="la" href={`#word/${encodeURIComponent(word.key)}`} target="_blank" rel="noopener">{word.headword}</a>
+        </select>
+        <p class="hint" id="count-hint">
+          <span class="numeral">{formatRomanRange(1, 5) ?? "I to V"}</span>. They form one connected passage to
+          translate.
         </p>
-        {#if word.principal}
-          <PrincipalLine
-            principal={word.principal}
-            highlight={word.principalHighlight}
-            conjugationRoman={word.conjugation != null ? formatConjugationRoman(word.conjugation) : null}
+      </div>
+
+      <details class="more">
+        <summary>Vocabulary, grammar, and notes</summary>
+        <div class="field">
+          <label for="vocabulary">Vocabulary</label>
+          <input
+            id="vocabulary"
+            name="vocabulary"
+            type="text"
+            bind:value={vocabulary}
+            disabled={busy}
+            maxlength="240"
+            autocomplete="off"
+            placeholder="puella, hortus, ambulo"
+            aria-describedby="vocabulary-hint"
           />
-        {/if}
-        {#if metaParts.length > 0}
-          <p class="word-lookup-meta">
-            {#each metaParts as part, index (part.label)}{#if index > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span class="numeral">{part.numeral}</span>{/if}{/each}
+          <p class="hint" id="vocabulary-hint">
+            Optional. Blank uses common Wheelock, Cambridge, and Ecce Romani words.
           </p>
-        {/if}
-        <ul>
-          {#each word.definitions as def (def.rank)}
-            <li>{def.text}</li>
-          {/each}
-        </ul>
-      </div>
-    {/snippet}
+        </div>
+        <div class="field">
+          <label for="parts-of-speech">Parts of speech</label>
+          <input
+            id="parts-of-speech"
+            name="partsOfSpeech"
+            type="text"
+            bind:value={partsOfSpeech}
+            disabled={busy}
+            autocomplete="off"
+            placeholder="noun, verb"
+            aria-describedby="parts-hint"
+          />
+          <p class="hint" id="parts-hint">Optional. Separate labels with commas.</p>
+        </div>
+        <div class="field">
+          <label for="constructions">Constructions</label>
+          <input
+            id="constructions"
+            name="constructions"
+            type="text"
+            bind:value={constructions}
+            disabled={busy}
+            autocomplete="off"
+            placeholder="purpose clause, ablative absolute"
+            aria-describedby="constructions-hint"
+          />
+          <p class="hint" id="constructions-hint">Optional. Separate labels with commas.</p>
+        </div>
+        <div class="field">
+          <label for="tenses">Tenses</label>
+          <input
+            id="tenses"
+            name="tenses"
+            type="text"
+            bind:value={tenses}
+            disabled={busy}
+            autocomplete="off"
+            placeholder="present, imperfect"
+            aria-describedby="tenses-hint"
+          />
+          <p class="hint" id="tenses-hint">Optional. Separate labels with commas.</p>
+        </div>
+        <div class="field">
+          <label for="notes">Notes</label>
+          <textarea
+            id="notes"
+            name="notes"
+            bind:value={notes}
+            disabled={busy}
+            rows="3"
+            maxlength="600"
+            placeholder="Keep the sentences short."></textarea>
+        </div>
+      </details>
 
-    <section class="word-lookup" aria-label="Word lookup">
-      <div class="word-lookup-top">
-        <h2 class="word-lookup-title">Word lookup</h2>
-        {#if lookupCanClear}
-          <button
-            type="button"
-            class="secondary word-lookup-clear"
-            onclick={() => void clearWordLookup()}
-            aria-label="Clear word lookup and hide results"
-          >
-            Clear lookup
-          </button>
-        {/if}
+      <div class="actions">
+        <button type="submit" disabled={busy}>
+          {sentenceCount !== null && sentenceCount > 1 ? "New sentences" : "New sentence"}
+        </button>
       </div>
-      <form class="word-lookup-form" onsubmit={submitWordLookup}>
-        <label class="visually-hidden" for="word-lookup">Latin or English word</label>
-        <input
-          id="word-lookup"
-          type="text"
-          bind:value={lookupQuery}
-          disabled={lookupBusy}
-          maxlength="80"
+    </form>
+
+    <p class="status" class:error={error.length > 0} aria-live="polite">{error || status}</p>
+
+    {#if generatingSentence}
+      <article class="sentence sentence-loading" bind:this={practiceEl} aria-busy="true" aria-live="polite">
+        <p class="kicker">
+          {DIRECTION_LABEL[pendingDirection]} · {DIFFICULTY_LABEL[difficulty]} · {GRADING_LABEL[grading]}
+        </p>
+        <div class="sentence-loading-body">
+          <div class="sentence-progress" role="progressbar" aria-label="Generating sentence"></div>
+          <p class="sentence-loading-text">
+            {sentenceCount !== null && sentenceCount > 1 ? "Composing sentences…" : "Composing your sentence…"}
+          </p>
+        </div>
+      </article>
+    {:else if batch}
+      {@const item = batch.items[0]}
+      {#if item}
+        <article class="sentence" bind:this={practiceEl} aria-busy={gradingInProgress}>
+          <p class="kicker">
+            {DIRECTION_LABEL[batch.direction]} · {DIFFICULTY_LABEL[batch.difficulty]} · {GRADING_LABEL[grading]}
+          </p>
+          {#if item.sentence.theme}
+            <p class="theme">{item.sentence.theme}</p>
+          {/if}
+          <p class="source">{item.sentence.sourceText}</p>
+        </article>
+
+        {#if item.sentence.hints.length > 0}
+          <details>
+            <summary>Hints</summary>
+            <ul>
+              {#each item.sentence.hints as hint, hintIndex (hintIndex)}
+                <li>{hint}</li>
+              {/each}
+            </ul>
+          </details>
+        {/if}
+
+        {#snippet lookupWordCard(word: CuratedLookupWord)}
+          {@const metaParts = wordMetaParts(word)}
+          <div class="word-lookup-result">
+            <p class="word-lookup-head">
+              <a lang="la" href={`#word/${encodeURIComponent(word.key)}`} target="_blank" rel="noopener">
+                {word.headword}
+              </a>
+            </p>
+            {#if word.principal}
+              <PrincipalLine
+                principal={word.principal}
+                highlight={word.principalHighlight}
+                conjugationRoman={word.conjugation != null ? formatConjugationRoman(word.conjugation) : null}
+              />
+            {/if}
+            {#if metaParts.length > 0}
+              <p class="word-lookup-meta">
+                {#each metaParts as part, index (part.label)}{#if index > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span
+                      class="numeral"
+                    >
+                      {part.numeral}
+                    </span>{/if}{/each}
+              </p>
+            {/if}
+            <ul>
+              {#each word.definitions as def (def.rank)}
+                <li>{def.text}</li>
+              {/each}
+            </ul>
+          </div>
+        {/snippet}
+
+        <section class="word-lookup" aria-label="Word lookup">
+          <div class="word-lookup-top">
+            <h2 class="word-lookup-title">Word lookup</h2>
+            {#if lookupCanClear}
+              <button
+                type="button"
+                class="secondary word-lookup-clear"
+                onclick={() => void clearWordLookup()}
+                aria-label="Clear word lookup and hide results"
+              >
+                Clear lookup
+              </button>
+            {/if}
+          </div>
+          <form class="word-lookup-form" onsubmit={submitWordLookup}>
+            <label class="visually-hidden" for="word-lookup">Latin or English word</label>
+            <input
+              id="word-lookup"
+              type="text"
+              bind:value={lookupQuery}
+              disabled={lookupBusy}
+              maxlength="80"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck={false}
+              writingsuggestions={false}
+              lang={item.sentence.sourceLanguage === "la" ? "la" : "en"}
+              placeholder={item.sentence.sourceLanguage === "la"
+                ? "Type a word from the sentence"
+                : "Type an English word from the sentence"}
+            />
+            <button type="submit" class="secondary" disabled={lookupBusy || lookupQuery.trim().length === 0}>
+              {lookupBusy ? "Looking…" : "Look up"}
+            </button>
+          </form>
+          {#if lookupError}
+            <p class="word-lookup-note error">{lookupError}</p>
+          {:else if lookupResult?.stopword}
+            <p class="word-lookup-note">
+              Latin has no separate word for that. It is shown by a word ending (case) or left out.
+            </p>
+          {:else if lookupResult && showLookupChoices(lookupResult)}
+            <p class="word-lookup-note">Several Latin words match. Choose the one you need.</p>
+            <div class="word-lookup-choices">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Latin</th>
+                    <th scope="col">Definition</th>
+                    <th scope="col">Part of speech</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each lookupResult.matches as match (match.key)}
+                    <tr class:selected={lookupPickKey === match.key}>
+                      <td>
+                        <button
+                          type="button"
+                          class="word-lookup-pick"
+                          lang="la"
+                          disabled={lookupBusy}
+                          onclick={() => selectLookupMatch(match)}
+                        >
+                          {match.headword}
+                        </button>
+                      </td>
+                      <td>{match.gloss ?? "-"}</td>
+                      <td>{formatSpeechType(match)}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            </div>
+            {#if lookupResult.word && lookupResult.word.definitions.length > 0}
+              {@render lookupWordCard(lookupResult.word)}
+            {/if}
+          {:else if lookupResult?.word}
+            {@render lookupWordCard(lookupResult.word)}
+          {:else if lookupResult && lookupQuery.trim().length > 0 && !lookupBusy}
+            <p class="word-lookup-note">No custom definition for that word.</p>
+          {/if}
+        </section>
+
+        {#if !item.submitted}
+          <p class="fortune" lang="la">Bonam Fortunam!</p>
+        {/if}
+        <label for="translation">Your translation</label>
+        <textarea
+          id="translation"
+          bind:this={translationEl}
+          value={item.translation}
+          oninput={(event) => {
+            const current = batch?.items[0];
+            if (current) current.translation = event.currentTarget.value;
+          }}
+          disabled={busy}
+          rows={sentenceCount !== null && sentenceCount > 2 ? 8 : 5}
+          lang={item.sentence.targetLanguage === "la" ? "la" : "en"}
+          spellcheck={item.sentence.targetLanguage === "en"}
+          autocorrect={item.sentence.targetLanguage === "en" ? "on" : "off"}
+          writingsuggestions={item.sentence.targetLanguage === "en"}
           autocomplete="off"
           autocapitalize="off"
-          autocorrect="off"
-          spellcheck={false}
-          writingsuggestions={false}
-          lang={item.sentence.sourceLanguage === "la" ? "la" : "en"}
-          placeholder={item.sentence.sourceLanguage === "la"
-            ? "Type a word from the sentence"
-            : "Type an English word from the sentence"}
-        />
-        <button type="submit" class="secondary" disabled={lookupBusy || lookupQuery.trim().length === 0}>
-          {lookupBusy ? "Looking…" : "Look up"}
-        </button>
-      </form>
-      {#if lookupError}
-        <p class="word-lookup-note error">{lookupError}</p>
-      {:else if lookupResult?.stopword}
-        <p class="word-lookup-note">Latin has no separate word for that. It is shown by a word ending (case) or left out.</p>
-      {:else if lookupResult && showLookupChoices(lookupResult)}
-        <p class="word-lookup-note">Several Latin words match. Choose the one you need.</p>
-        <div class="word-lookup-choices">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Latin</th>
-                <th scope="col">Definition</th>
-                <th scope="col">Part of speech</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each lookupResult.matches as match (match.key)}
-                <tr class:selected={lookupPickKey === match.key}>
-                  <td>
-                    <button
-                      type="button"
-                      class="word-lookup-pick"
-                      lang="la"
-                      disabled={lookupBusy}
-                      onclick={() => selectLookupMatch(match)}
-                    >
-                      {match.headword}
-                    </button>
-                  </td>
-                  <td>{match.gloss ?? "-"}</td>
-                  <td>{formatSpeechType(match)}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
-        {#if lookupResult.word && lookupResult.word.definitions.length > 0}
-          {@render lookupWordCard(lookupResult.word)}
-        {/if}
-      {:else if lookupResult?.word}
-        {@render lookupWordCard(lookupResult.word)}
-      {:else if lookupResult && lookupQuery.trim().length > 0 && !lookupBusy}
-        <p class="word-lookup-note">No custom definition for that word.</p>
-      {/if}
-    </section>
+          placeholder={item.sentence.targetLanguage === "la"
+            ? "Write the Latin here. Macrons are optional."
+            : "Write the English here."}></textarea>
 
-    {#if !item.submitted}
-      <p class="fortune" lang="la">Bonam Fortunam!</p>
-    {/if}
-    <label for="translation">Your translation</label>
-    <textarea
-      id="translation"
-      bind:this={translationEl}
-      value={item.translation}
-      oninput={(event) => {
-        const current = batch?.items[0];
-        if (current) current.translation = event.currentTarget.value;
-      }}
-      disabled={busy}
-      rows={sentenceCount !== null && sentenceCount > 2 ? 8 : 5}
-      lang={item.sentence.targetLanguage === "la" ? "la" : "en"}
-      spellcheck={item.sentence.targetLanguage === "en"}
-      autocorrect={item.sentence.targetLanguage === "en" ? "on" : "off"}
-      writingsuggestions={item.sentence.targetLanguage === "en"}
-      autocomplete="off"
-      autocapitalize="off"
-      placeholder={item.sentence.targetLanguage === "la"
-        ? "Write the Latin here. Macrons are optional."
-        : "Write the English here."}
-    ></textarea>
-
-    <div class="actions">
-      <button class="secondary" type="button" onclick={submitGrade} disabled={!canGrade}>
-        {gradingInProgress ? "Grading…" : "Grade"}
-      </button>
-      {#if gradingInProgress && gradeCancelSecondsLeft > 0}
-        <button
-          class="secondary"
-          type="button"
-          onclick={() => void cancelGrade()}
-          aria-label={`Cancel grading and edit your translation (${gradeCancelSecondsLeft} seconds left)`}
-        >
-          Cancel · {gradeCancelSecondsLeft}s
-        </button>
-      {/if}
-    </div>
-
-    {#if gradingInProgress}
-      <div class="grade-loading" aria-live="polite">
-        <div class="sentence-loading-body">
-          <div class="sentence-progress" role="progressbar" aria-label="Grading translation"></div>
-          <p class="sentence-loading-text">Grading in progress…</p>
-        </div>
-      </div>
-    {:else if item.grade}
-    <section class="result" aria-live="polite">
-      {#if item.grade.motto}
-        <h2 class="motto">{item.grade.motto.latin}</h2>
-        <p class="gloss">{item.grade.motto.english}</p>
-      {:else if item.grade.verdict === "needs_attempt"}
-        <h2>Try first</h2>
-      {:else}
-        <h2>Result</h2>
-      {/if}
-
-      {#if item.grade.verdict === "needs_attempt"}
-        <p class="nudge">{item.grade.feedback}</p>
-      {:else}
-        <p class="score {tone(item.grade.verdict)}">
-          {item.grade.score} / 10 · {VERDICT_LABEL[item.grade.verdict]}
-        </p>
-        <p>{item.grade.feedback}</p>
-        {#if item.grade.correctedTranslation}
-          <p><strong>Answer:</strong> {item.grade.correctedTranslation}</p>
-        {/if}
-        {#if item.grade.errors.length > 0}
-          <p><strong>Issues</strong></p>
-          <ul>
-            {#each item.grade.errors as issue, issueIndex (issueIndex)}
-              <li>
-                {#if issue.span}
-                  <strong>{issue.span}</strong>:
-                {/if}
-                {issue.issue}{#if issue.fix.trim()} → {issue.fix}{/if}
-              </li>
-            {/each}
-          </ul>
-        {/if}
-        {#if item.grade.nuanceNotes.length > 0}
-          <p><strong>Notes</strong></p>
-          <ul>
-            {#each item.grade.nuanceNotes as note, noteIndex (noteIndex)}
-              <li>{note}</li>
-            {/each}
-          </ul>
-        {/if}
-
-        <div class="grade-report">
-          <h3>Disagree with this grade?</h3>
-          <p class="grade-report-lede">
-            Send your attempt, the answer key, and the tutor’s feedback to the repo as a
-            <code>tutor-grading</code> issue (separate from dictionary data or app bugs).
-          </p>
-          <p class="grade-report-lede grade-report-public">
-            The issue is public on GitHub: anyone can read your translation and comment. Leave out
-            your name and other personal details.
-          </p>
-          <label for="report-comment">Optional comment</label>
-          <textarea
-            id="report-comment"
-            bind:value={reportComment}
-            rows={3}
-            disabled={reportBusy}
-            placeholder="Why should this grade or answer key be reconsidered?"
-          ></textarea>
-          <div class="grade-report-actions">
+        <div class="actions">
+          <button class="secondary" type="button" onclick={submitGrade} disabled={!canGrade}>
+            {gradingInProgress ? "Grading…" : "Grade"}
+          </button>
+          {#if gradingInProgress && gradeCancelSecondsLeft > 0}
             <button
-              type="button"
               class="secondary"
-              disabled={reportBusy}
-              onclick={() => void submitGradeReport("dispute")}
-            >
-              {reportBusy ? "Sending…" : "Dispute grade"}
-            </button>
-            <button
               type="button"
-              class="secondary"
-              disabled={reportBusy}
-              onclick={() => void submitGradeReport("report")}
+              onclick={() => void cancelGrade()}
+              aria-label={`Cancel grading and edit your translation (${gradeCancelSecondsLeft} seconds left)`}
             >
-              {reportBusy ? "Sending…" : "Report grading issue"}
+              Cancel · {gradeCancelSecondsLeft}s
             </button>
-          </div>
-          {#if reportNotice}
-            <p class="grade-report-notice" aria-live="polite">
-              {reportNotice}
-              {#if reportIssueUrl}
-                <a href={reportIssueUrl} target="_blank" rel="noopener noreferrer">View issue</a>
-              {/if}
-            </p>
           {/if}
         </div>
+
+        {#if gradingInProgress}
+          <div class="grade-loading" aria-live="polite">
+            <div class="sentence-loading-body">
+              <div class="sentence-progress" role="progressbar" aria-label="Grading translation"></div>
+              <p class="sentence-loading-text">Grading in progress…</p>
+            </div>
+          </div>
+        {:else if item.grade}
+          <section class="result" aria-live="polite">
+            {#if item.grade.motto}
+              <h2 class="motto">{item.grade.motto.latin}</h2>
+              <p class="gloss">{item.grade.motto.english}</p>
+            {:else if item.grade.verdict === "needs_attempt"}
+              <h2>Try first</h2>
+            {:else}
+              <h2>Result</h2>
+            {/if}
+
+            {#if item.grade.verdict === "needs_attempt"}
+              <p class="nudge">{item.grade.feedback}</p>
+            {:else}
+              <p class="score {tone(item.grade.verdict)}">
+                {item.grade.score} / 10 · {VERDICT_LABEL[item.grade.verdict]}
+              </p>
+              <p>{item.grade.feedback}</p>
+              {#if item.grade.correctedTranslation}
+                <p><strong>Answer:</strong> {item.grade.correctedTranslation}</p>
+              {/if}
+              {#if item.grade.errors.length > 0}
+                <p><strong>Issues</strong></p>
+                <ul>
+                  {#each item.grade.errors as issue, issueIndex (issueIndex)}
+                    <li>
+                      {#if issue.span}
+                        <strong>{issue.span}</strong>:
+                      {/if}
+                      {issue.issue}{#if issue.fix.trim()}
+                        → {issue.fix}{/if}
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
+              {#if item.grade.nuanceNotes.length > 0}
+                <p><strong>Notes</strong></p>
+                <ul>
+                  {#each item.grade.nuanceNotes as note, noteIndex (noteIndex)}
+                    <li>{note}</li>
+                  {/each}
+                </ul>
+              {/if}
+
+              <div class="grade-report">
+                <h3>Disagree with this grade?</h3>
+                <p class="grade-report-lede">
+                  Send your attempt, the answer key, and the tutor’s feedback to the repo as a
+                  <code>tutor-grading</code> issue (separate from dictionary data or app bugs).
+                </p>
+                <p class="grade-report-lede grade-report-public">
+                  The issue is public on GitHub: anyone can read your translation and comment. Leave out your name and
+                  other personal details.
+                </p>
+                <label for="report-comment">Optional comment</label>
+                <textarea
+                  id="report-comment"
+                  bind:value={reportComment}
+                  rows={3}
+                  disabled={reportBusy}
+                  placeholder="Why should this grade or answer key be reconsidered?"></textarea>
+                <div class="grade-report-actions">
+                  <button
+                    type="button"
+                    class="secondary"
+                    disabled={reportBusy}
+                    onclick={() => void submitGradeReport("dispute")}
+                  >
+                    {reportBusy ? "Sending…" : "Dispute grade"}
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary"
+                    disabled={reportBusy}
+                    onclick={() => void submitGradeReport("report")}
+                  >
+                    {reportBusy ? "Sending…" : "Report grading issue"}
+                  </button>
+                </div>
+                {#if reportNotice}
+                  <p class="grade-report-notice" aria-live="polite">
+                    {reportNotice}
+                    {#if reportIssueUrl}
+                      <a href={reportIssueUrl} target="_blank" rel="noopener noreferrer">View issue</a>
+                    {/if}
+                  </p>
+                {/if}
+              </div>
+            {/if}
+          </section>
+        {/if}
       {/if}
-    </section>
     {/if}
-  {/if}
-  {/if}
   </div>
 </main>
 

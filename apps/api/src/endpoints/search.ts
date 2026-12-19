@@ -12,8 +12,7 @@ export const search: RequestHandler = (req, res) => {
     searchForms(typeof query === "string" ? query : "", {
       letterform: latinLetterform(req),
       mode,
-      partsOfSpeech:
-        mode === "english" || mode === "latin" ? parsePartOfSpeechFilters(req.query.pos) : undefined,
+      partsOfSpeech: mode === "english" || mode === "latin" ? parsePartOfSpeechFilters(req.query.pos) : undefined,
     }),
   );
 };

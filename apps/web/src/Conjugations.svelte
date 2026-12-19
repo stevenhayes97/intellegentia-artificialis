@@ -149,7 +149,11 @@
 
     <p class="credit">
       Photograph: Bust of Marcus Aurelius, Louvre,
-      <a href="https://commons.wikimedia.org/wiki/File:Marble_Bust_of_Marcus_Aurelius_(Roman_Emperor_161-180_AD)_(28273837396).jpg">Gary Todd</a>
+      <a
+        href="https://commons.wikimedia.org/wiki/File:Marble_Bust_of_Marcus_Aurelius_(Roman_Emperor_161-180_AD)_(28273837396).jpg"
+      >
+        Gary Todd
+      </a>
       (CC0).
     </p>
   </article>

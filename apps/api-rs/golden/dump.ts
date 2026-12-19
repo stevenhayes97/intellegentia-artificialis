@@ -45,10 +45,47 @@ const out = (record: unknown) => process.stdout.write(`${JSON.stringify(record)}
 
 /** Typed-query edge cases: marks, J, case, padding, hyphens, invisible characters. */
 const EDGE = [
-  "", "   ", "amō", "Amo", "AMICUS", " rosa ", "jacio", "iacio", "Iulius", "Julius", "cōn-sisto",
-  "pu\u00ADer", "\uFEFFdomus", "rēx", "aequor", "æquor", "cœlum", "sum", "possum", "eo", "fero",
-  "volo", "nolo", "malo", "fio", "ego", "qui", "hic", "bini", "ducenti", "Roma", "Athenae",
-  "Carthago", "domus", "vas", "loquor", "utor", "123", "a1", "x", "ăb-ŏlesco",
+  "",
+  "   ",
+  "amō",
+  "Amo",
+  "AMICUS",
+  " rosa ",
+  "jacio",
+  "iacio",
+  "Iulius",
+  "Julius",
+  "cōn-sisto",
+  "pu\u00ADer",
+  "\uFEFFdomus",
+  "rēx",
+  "aequor",
+  "æquor",
+  "cœlum",
+  "sum",
+  "possum",
+  "eo",
+  "fero",
+  "volo",
+  "nolo",
+  "malo",
+  "fio",
+  "ego",
+  "qui",
+  "hic",
+  "bini",
+  "ducenti",
+  "Roma",
+  "Athenae",
+  "Carthago",
+  "domus",
+  "vas",
+  "loquor",
+  "utor",
+  "123",
+  "a1",
+  "x",
+  "ăb-ŏlesco",
 ];
 const KINDS = ["noun", "verb"] as const;
 for (const q of first && wanted("paradigm") ? EDGE : []) {
@@ -72,12 +109,38 @@ lemmas.forEach((q, index) => {
 
 /** Raw `/api/words/:key` values: padding, case, I/J, marks, hyphens, invisible characters, misses. */
 const WORD_EDGE = [
-  "", "   ", " amo ", "AMO", "Amo", "amō", "iacio", "jacio", "Iulius", "IULIUS", "roma", "ROMA", "cōn-sisto",
-  "\uFEFFdomus", "pu\u00ADer", "aequor", "æquor", "malus", "magnus", "bonus", "sum", "do", "pareo", "minor",
-  "nonexistent", "a1", "123", "x",
+  "",
+  "   ",
+  " amo ",
+  "AMO",
+  "Amo",
+  "amō",
+  "iacio",
+  "jacio",
+  "Iulius",
+  "IULIUS",
+  "roma",
+  "ROMA",
+  "cōn-sisto",
+  "\uFEFFdomus",
+  "pu\u00ADer",
+  "aequor",
+  "æquor",
+  "malus",
+  "magnus",
+  "bonus",
+  "sum",
+  "do",
+  "pareo",
+  "minor",
+  "nonexistent",
+  "a1",
+  "123",
+  "x",
 ];
 for (const key of first && wanted("word") ? WORD_EDGE : []) {
-  for (const letterform of ["i", "j"] as LatinLetterform[]) out({ t: "word", key, letterform, r: loadWord(key, letterform) });
+  for (const letterform of ["i", "j"] as LatinLetterform[])
+    out({ t: "word", key, letterform, r: loadWord(key, letterform) });
 }
 
 // Every entry key as stored (the word page links by key). Every tenth also in letterform J.
@@ -89,7 +152,13 @@ keys.forEach((key, index) => {
 
 /** `/api/words` and `/api/search` as their endpoints call them (mode parsed, pos read only in english and latin modes). */
 type WordList = "suggest" | "search";
-const wordList = (list: WordList, q: string, mode: string | undefined, pos: string[] | undefined, letterform: LatinLetterform) => {
+const wordList = (
+  list: WordList,
+  q: string,
+  mode: string | undefined,
+  pos: string[] | undefined,
+  letterform: LatinLetterform,
+) => {
   const parsed = parseSearchMode(mode);
   const options = {
     letterform,
@@ -98,20 +167,95 @@ const wordList = (list: WordList, q: string, mode: string | undefined, pos: stri
   };
   return list === "suggest" ? suggestWithForms(q, options) : searchForms(q, options);
 };
-const listRecord = (list: WordList, q: string, mode: string | undefined, pos: string[] | undefined, letterform: LatinLetterform) =>
-  out({ t: "list", list, q, mode, pos, letterform, r: wordList(list, q, mode, pos, letterform) });
+const listRecord = (
+  list: WordList,
+  q: string,
+  mode: string | undefined,
+  pos: string[] | undefined,
+  letterform: LatinLetterform,
+) => out({ t: "list", list, q, mode, pos, letterform, r: wordList(list, q, mode, pos, letterform) });
 
 /** Typed text: padding, case, marks, I/J, LIKE and GLOB wildcards, stopwords, stems, phrases, scripts. */
 const LIST_EDGE = [
-  "", "   ", "a", "am", "amo", "amō", " AMO ", "Iulius", "julius", "æquor", "\uFEFFrosa", "pu\u00ADer", "cōn-sisto",
-  "%", "_", "a%", "a_o", "\\", "am*", "a?o", "[a]", "1", "a1", "rege", "vide", "dic", "fer", "es", "regis", "vidit",
-  "cepit", "agricolam", "the", " The ", "to", "running", "carried", "glasses", "girls", "young girl", "  YOUNG   girl ",
-  "to love", "love", "lov", "war", "wars", "warred", "warring", "go", "goes", "ἀγάπη", "😀", "naïve", "café", "x y z",
-  "Proserpine", "proserpine", "the Rhine", "Mercury", "Trojans", "nymph", "Poet", "put to death",
-  "Rome", "rome", "Tiber", "Syracuse", "Thessaly", "Mount Etna",
+  "",
+  "   ",
+  "a",
+  "am",
+  "amo",
+  "amō",
+  " AMO ",
+  "Iulius",
+  "julius",
+  "æquor",
+  "\uFEFFrosa",
+  "pu\u00ADer",
+  "cōn-sisto",
+  "%",
+  "_",
+  "a%",
+  "a_o",
+  "\\",
+  "am*",
+  "a?o",
+  "[a]",
+  "1",
+  "a1",
+  "rege",
+  "vide",
+  "dic",
+  "fer",
+  "es",
+  "regis",
+  "vidit",
+  "cepit",
+  "agricolam",
+  "the",
+  " The ",
+  "to",
+  "running",
+  "carried",
+  "glasses",
+  "girls",
+  "young girl",
+  "  YOUNG   girl ",
+  "to love",
+  "love",
+  "lov",
+  "war",
+  "wars",
+  "warred",
+  "warring",
+  "go",
+  "goes",
+  "ἀγάπη",
+  "😀",
+  "naïve",
+  "café",
+  "x y z",
+  "Proserpine",
+  "proserpine",
+  "the Rhine",
+  "Mercury",
+  "Trojans",
+  "nymph",
+  "Poet",
+  "put to death",
+  "Rome",
+  "rome",
+  "Tiber",
+  "Syracuse",
+  "Thessaly",
+  "Mount Etna",
 ];
 const LIST_MODES = [undefined, "dictionary", "latin", "english", "both", " ENGLISH ", "bogus"];
-const LIST_POS: Array<string[] | undefined> = [undefined, ["noun"], ["verb", "adjective"], ["other"], ["adverb,preposition", "bogus"], ["bogus"]];
+const LIST_POS: Array<string[] | undefined> = [
+  undefined,
+  ["noun"],
+  ["verb", "adjective"],
+  ["other"],
+  ["adverb,preposition", "bogus"],
+  ["bogus"],
+];
 for (const q of first && wanted("list") ? LIST_EDGE : []) {
   for (const list of ["suggest", "search"] as WordList[]) {
     for (const mode of LIST_MODES) {
@@ -127,11 +271,14 @@ for (const q of first && wanted("list") ? LIST_EDGE : []) {
 // English (definition words, sentence-translation words, two-word definition openings) in the
 // default and english modes. Every seventh carries a part-of-speech filter, every tenth uses J.
 const distinct = (values: Iterable<string>) => [...new Set(values)].filter(Boolean).sort();
-const every = <T,>(values: T[], step: number) => values.filter((_, index) => index % step === 0);
-const sentences = db.prepare("SELECT latin, english FROM curated_sentences").all() as Array<{ latin: string; english: string }>;
-const definitions = (db.prepare("SELECT definition FROM curated_definitions").all() as Array<{ definition: string }>).map(
-  (row) => row.definition,
-);
+const every = <T>(values: T[], step: number) => values.filter((_, index) => index % step === 0);
+const sentences = db.prepare("SELECT latin, english FROM curated_sentences").all() as Array<{
+  latin: string;
+  english: string;
+}>;
+const definitions = (
+  db.prepare("SELECT definition FROM curated_definitions").all() as Array<{ definition: string }>
+).map((row) => row.definition);
 const allLemmas = distinct(keys.map(lemmaFromKey));
 const latinQueries = distinct([
   ...every(allLemmas, 25),
@@ -158,7 +305,12 @@ corpus.forEach(([q, modes], index) => {
 });
 
 /** `/api/lookup` as its endpoint calls it: mode parsed, context trimmed (blank is none). */
-const lookupRecord = (q: string, mode: string | undefined, context: string | undefined, letterform: LatinLetterform) => {
+const lookupRecord = (
+  q: string,
+  mode: string | undefined,
+  context: string | undefined,
+  letterform: LatinLetterform,
+) => {
   const trimmed = context?.trim();
   const r = lookupCurated(q, { letterform, mode: parseSearchMode(mode), contextLatin: trimmed || undefined });
   out({ t: "lookup", q, mode, context, letterform, r });
@@ -183,24 +335,63 @@ sentences.forEach((sentence, index) => {
     lookupRecord(word, "english", sentence.latin, letterform);
     if (lookupIndex++ % 2 === 0) lookupRecord(word, undefined, sentence.latin, letterform);
   }
-  for (const word of new Set(sentence.latin.match(/\p{L}+/gu) ?? [])) lookupRecord(word, undefined, sentence.latin, letterform);
+  for (const word of new Set(sentence.latin.match(/\p{L}+/gu) ?? []))
+    lookupRecord(word, undefined, sentence.latin, letterform);
 });
 
 // The generate check's form recognizer: every word of every sense (Latin citations with their
 // marks, and English), every alternate title, every headword, and made-up forms built on each
 // headword, which test the stems and endings without a real word to lean on.
 if (wanted("recognize")) {
-  const senseWords = (db.prepare("SELECT sense_text FROM senses WHERE sense_text IS NOT NULL").all() as Array<{ sense_text: string }>)
-    .flatMap((row) => row.sense_text.match(/[\p{L}\p{M}-]+/gu) ?? []);
+  const senseWords = (
+    db.prepare("SELECT sense_text FROM senses WHERE sense_text IS NOT NULL").all() as Array<{ sense_text: string }>
+  ).flatMap((row) => row.sense_text.match(/[\p{L}\p{M}-]+/gu) ?? []);
   const titles = (db.prepare("SELECT form_text FROM entry_forms").all() as Array<{ form_text: string | null }>).map(
     (row) => row.form_text ?? "",
   );
-  const MADE_UP = ["", "a", "ae", "am", "is", "ibus", "orum", "em", "es", "um", "ius", "issimus", "avit", "erunt", "isse", "ntur", "ret"];
+  const MADE_UP = [
+    "",
+    "a",
+    "ae",
+    "am",
+    "is",
+    "ibus",
+    "orum",
+    "em",
+    "es",
+    "um",
+    "ius",
+    "issimus",
+    "avit",
+    "erunt",
+    "isse",
+    "ntur",
+    "ret",
+  ];
   const madeUp = allLemmas.flatMap((lemma, index) => {
     const stem = lemma.replace(/(?:us|um|a|o|or|is|es|er)$/, "");
     return MADE_UP.filter((_, at) => (index + at) % 4 === 0).map((ending) => stem + ending);
   });
-  const EDGE_WORDS = ["", "a", "e", "i", "o", "u", "h", "ha", "x", "-", "a-b", "Rōma", "AMĀVIT", "æquor", "\uFEFFrosa", "pu\u00ADer", "jacio", "ἀγάπη"];
+  const EDGE_WORDS = [
+    "",
+    "a",
+    "e",
+    "i",
+    "o",
+    "u",
+    "h",
+    "ha",
+    "x",
+    "-",
+    "a-b",
+    "Rōma",
+    "AMĀVIT",
+    "æquor",
+    "\uFEFFrosa",
+    "pu\u00ADer",
+    "jacio",
+    "ἀγάπη",
+  ];
   distinct([...EDGE_WORDS, ...senseWords, ...titles, ...allLemmas, ...madeUp]).forEach((w, index) => {
     if (index % shards === shard && after === undefined) out({ t: "recognize", w, r: isRecognizedLatinForm(w) });
   });
@@ -217,16 +408,18 @@ for (let day = 0; day < (shard === 0 && wanted("daily") ? 730 : 0); day += 1) {
   const at = start + day * 86_400_000;
   out({ t: "daily", at, letterform: "i", r: wordOfTheDay(new Date(at)) });
 }
-for (const iso of shard !== 0 || !wanted("daily") ? [] : [
-  "2026-03-08T07:59:59Z",
-  "2026-03-08T08:00:00Z",
-  "2026-11-01T05:59:59Z",
-  "2026-11-01T06:00:00Z",
-  "2026-12-04T05:59:59Z",
-  "2026-12-04T06:00:00Z",
-  "1970-01-01T00:00:00Z",
-  "2099-12-31T23:59:59Z",
-]) {
+for (const iso of shard !== 0 || !wanted("daily")
+  ? []
+  : [
+      "2026-03-08T07:59:59Z",
+      "2026-03-08T08:00:00Z",
+      "2026-11-01T05:59:59Z",
+      "2026-11-01T06:00:00Z",
+      "2026-12-04T05:59:59Z",
+      "2026-12-04T06:00:00Z",
+      "1970-01-01T00:00:00Z",
+      "2099-12-31T23:59:59Z",
+    ]) {
   const at = Date.parse(iso);
   out({ t: "daily", at, letterform: "j", r: wordOfTheDay(new Date(at), "j") });
 }

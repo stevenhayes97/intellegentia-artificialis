@@ -13,10 +13,7 @@ export function getSentenceGenerateLogContext(): SentenceGenerateLogContext | un
   return logContext.getStore();
 }
 
-export function runWithSentenceGenerateLog<T>(
-  context: SentenceGenerateLogContext,
-  run: () => Promise<T>,
-): Promise<T> {
+export function runWithSentenceGenerateLog<T>(context: SentenceGenerateLogContext, run: () => Promise<T>): Promise<T> {
   return logContext.run(context, run);
 }
 
@@ -46,13 +43,17 @@ export async function insertSentenceGenerateInfoLog(row: InfoInsert): Promise<vo
     await db.query(
       `INSERT INTO sentence_generate_info_log (request_id, tutor_session_id, event, prompt, theme, details)
        VALUES ($1, $2, $3, $4, $5, $6)`,
-      [row.requestId, row.tutorSessionId ?? null, row.event, row.prompt ?? null, row.theme ?? null, row.details ?? null],
+      [
+        row.requestId,
+        row.tutorSessionId ?? null,
+        row.event,
+        row.prompt ?? null,
+        row.theme ?? null,
+        row.details ?? null,
+      ],
     );
   } catch (err) {
-    console.error(
-      "failed to insert sentence_generate_info_log row:",
-      err instanceof Error ? err.message : err,
-    );
+    console.error("failed to insert sentence_generate_info_log row:", err instanceof Error ? err.message : err);
   }
 }
 
@@ -74,10 +75,7 @@ export async function insertSentenceGenerateErrorLog(row: ErrorInsert): Promise<
       ],
     );
   } catch (err) {
-    console.error(
-      "failed to insert sentence_generate_error_log row:",
-      err instanceof Error ? err.message : err,
-    );
+    console.error("failed to insert sentence_generate_error_log row:", err instanceof Error ? err.message : err);
   }
 }
 

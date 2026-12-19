@@ -105,7 +105,9 @@ export function runSenseRepairs({ dataFile, databaseFile, apply }) {
 
     for (const { entry_key: key, column, old, new: next } of data.entryFields ?? []) {
       if (!/^[a-z_]+$/.test(column)) throw new Error(`bad column ${column}`);
-      const result = db.prepare(`UPDATE entries SET ${column} = ? WHERE entry_key = ? AND ${column} = ?`).run(next, key, old);
+      const result = db
+        .prepare(`UPDATE entries SET ${column} = ? WHERE entry_key = ? AND ${column} = ?`)
+        .run(next, key, old);
       counts.fields += Number(result.changes);
     }
 

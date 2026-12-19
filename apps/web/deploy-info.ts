@@ -17,7 +17,10 @@ function pick(value: string | undefined): string | null {
   return trimmed || null;
 }
 
-export async function readDeployInfo(distDir: string, env: NodeJS.ProcessEnv = process.env): Promise<DeployInfoPayload> {
+export async function readDeployInfo(
+  distDir: string,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<DeployInfoPayload> {
   let buildMeta: { builtAt?: string } | null = null;
   try {
     const raw = await readFile(join(distDir, "build-meta.json"), "utf8");

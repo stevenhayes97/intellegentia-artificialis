@@ -16,11 +16,7 @@
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { navigateIfSingleSearchMatch, submitDictionarySearch } from "./search-route";
   import { markSearchReturn } from "./search-return";
-  import {
-    loadSearchOptions,
-    type PartOfSpeechFilter,
-    type SearchLanguage,
-  } from "./search-language";
+  import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
   import { formatSpeechType } from "./speech-type";
   import { referenceHref, referenceLead, referenceTag, showReferenceTag } from "./entry-reference";
 
@@ -121,7 +117,9 @@
                       lang="la"
                       href="#word/{encodeURIComponent(match.key)}"
                       onclick={() => markSearchReturn(trimmed)}
-                    >{match.headword}</a>
+                    >
+                      {match.headword}
+                    </a>
                     {#if match.properNameKind === "proper_noun"}
                       <abbr class="proper-mark" title="Proper noun">pn</abbr>
                     {:else if match.properNameKind === "proper_adjective"}
@@ -133,7 +131,9 @@
                         class="reference-mark"
                         class:spurious={match.reference.relation === "spurious"}
                         title={tag.title}
-                      >{tag.label}</span>
+                      >
+                        {tag.label}
+                      </span>
                     {/if}
                     <span class="pos-stacked">{formatSpeechType(match)}</span>
                   </td>

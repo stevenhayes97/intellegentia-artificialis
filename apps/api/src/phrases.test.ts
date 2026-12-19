@@ -6,18 +6,27 @@ describe("mottoForGrade", () => {
   // Checks that mostly_correct and partial grades pick from the close-but-not-quite mottos, using the random source to choose.
   // These mottos encourage a student who nearly got it, and they must match the verdict.
   it("returns a close-but-not-quite motto for mostly_correct and partial", () => {
-    assert.deepEqual(mottoForGrade({ verdict: "mostly_correct", score: 8 }, () => 0), {
-      latin: "Nīl dēspērandum",
-      english: "Never despair",
-    });
-    assert.deepEqual(mottoForGrade({ verdict: "mostly_correct", score: 8 }, () => 0.3), {
-      latin: "Ad astra per aspera",
-      english: "To the stars through hardship",
-    });
-    assert.deepEqual(mottoForGrade({ verdict: "partial", score: 5 }, () => 0), {
-      latin: "Nīl dēspērandum",
-      english: "Never despair",
-    });
+    assert.deepEqual(
+      mottoForGrade({ verdict: "mostly_correct", score: 8 }, () => 0),
+      {
+        latin: "Nīl dēspērandum",
+        english: "Never despair",
+      },
+    );
+    assert.deepEqual(
+      mottoForGrade({ verdict: "mostly_correct", score: 8 }, () => 0.3),
+      {
+        latin: "Ad astra per aspera",
+        english: "To the stars through hardship",
+      },
+    );
+    assert.deepEqual(
+      mottoForGrade({ verdict: "partial", score: 5 }, () => 0),
+      {
+        latin: "Nīl dēspērandum",
+        english: "Never despair",
+      },
+    );
   });
 
   // Checks the list of perfect-score mottos and that a correct grade of 10 picks from them.
@@ -37,8 +46,14 @@ describe("mottoForGrade", () => {
         "Palmam tulistī!",
       ],
     );
-    assert.deepEqual(mottoForGrade({ verdict: "correct", score: 10 }, () => 0), PERFECT_MOTTOS[0]);
-    assert.deepEqual(mottoForGrade({ verdict: "correct", score: 10 }, () => 0.99), PERFECT_MOTTOS[PERFECT_MOTTOS.length - 1]);
+    assert.deepEqual(
+      mottoForGrade({ verdict: "correct", score: 10 }, () => 0),
+      PERFECT_MOTTOS[0],
+    );
+    assert.deepEqual(
+      mottoForGrade({ verdict: "correct", score: 10 }, () => 0.99),
+      PERFECT_MOTTOS[PERFECT_MOTTOS.length - 1],
+    );
   });
 
   // Checks that a correct grade of 9 gets a near-perfect motto, never a perfect-score one.
@@ -54,8 +69,14 @@ describe("mottoForGrade", () => {
   // Checks that wrong answers and non-attempts each get a motto from their own list.
   // A low score gets a line about persevering and a non-attempt a nudge to begin, so the line fits how the student did.
   it("gives incorrect and needs_attempt grades their own mottos", () => {
-    assert.deepEqual(mottoForGrade({ verdict: "incorrect", score: 2 }, () => 0), MOTTOS.incorrect[0]);
-    assert.deepEqual(mottoForGrade({ verdict: "needs_attempt", score: 0 }, () => 0), MOTTOS.needs_attempt[0]);
+    assert.deepEqual(
+      mottoForGrade({ verdict: "incorrect", score: 2 }, () => 0),
+      MOTTOS.incorrect[0],
+    );
+    assert.deepEqual(
+      mottoForGrade({ verdict: "needs_attempt", score: 0 }, () => 0),
+      MOTTOS.needs_attempt[0],
+    );
   });
 });
 
@@ -101,8 +122,14 @@ describe("pickMotto", () => {
       { latin: "Nīl dēspērandum", english: "Never despair" },
       { latin: "Mox", english: "Soon" },
     ];
-    assert.deepEqual(pickMotto(options, () => 0), options[0]);
-    assert.deepEqual(pickMotto(options, () => 0.99), options[1]);
+    assert.deepEqual(
+      pickMotto(options, () => 0),
+      options[0],
+    );
+    assert.deepEqual(
+      pickMotto(options, () => 0.99),
+      options[1],
+    );
   });
 
   // Checks that pickMotto returns null for an empty list.

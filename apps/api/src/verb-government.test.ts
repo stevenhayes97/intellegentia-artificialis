@@ -30,7 +30,10 @@ describe("verb case government", () => {
         assert.equal(government.examples.length, 0, key);
         continue;
       }
-      assert.ok(government.patterns.every((pattern) => pattern.role.trim()), key);
+      assert.ok(
+        government.patterns.every((pattern) => pattern.role.trim()),
+        key,
+      );
       assert.ok(government.examples.length > 0, key);
       const cases = new Set(government.patterns.flatMap((pattern) => pattern.cases));
       for (const example of government.examples) {
@@ -133,7 +136,10 @@ describe("verb case government", () => {
     assert.deepEqual(loadWord("respondeo")?.government?.patterns[0]?.cases, ["dative"]);
     assert.deepEqual(loadWord("plaudo")?.government?.patterns[0]?.cases, ["dative"]);
     assert.deepEqual(loadWord("ludo")?.government?.patterns[0]?.cases, ["ablative"]);
-    assert.deepEqual(loadWord("emo")?.government?.patterns.map((pattern) => pattern.cases[0]), ["accusative", "ablative"]);
+    assert.deepEqual(
+      loadWord("emo")?.government?.patterns.map((pattern) => pattern.cases[0]),
+      ["accusative", "ablative"],
+    );
   });
 
   // Checks that an intransitive ladder verb shows no case pattern but a note on what follows it, instead of the Lewis & Short fallback.

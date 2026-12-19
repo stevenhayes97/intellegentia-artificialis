@@ -31,11 +31,13 @@ export type CuratedLookupResult = {
   stopword: boolean;
   matches: WordSuggestion[];
   /** Curated glosses plus the word page's principal parts and grammar, shown under the headword. */
-  word: ({
-    key: string;
-    headword: string;
-    definitions: Array<{ rank: number; text: string }>;
-  } & WordGrammar) | null;
+  word:
+    | ({
+        key: string;
+        headword: string;
+        definitions: Array<{ rank: number; text: string }>;
+      } & WordGrammar)
+    | null;
 };
 
 const NO_GRAMMAR: WordGrammar = {
@@ -77,11 +79,7 @@ const entryHeadword = dictionaryDb.prepare(`
   WHERE entry_key = ?
 `);
 
-function wordFromKey(
-  key: string,
-  matches: WordSuggestion[],
-  letterform: LatinLetterform,
-): CuratedLookupResult["word"] {
+function wordFromKey(key: string, matches: WordSuggestion[], letterform: LatinLetterform): CuratedLookupResult["word"] {
   const rows = curatedByKey.all(key) as Array<{ rank: number; definition: string }>;
   if (rows.length === 0) return null;
 
@@ -101,10 +99,7 @@ function wordFromKey(
 }
 
 /** Resolve a query to curated learner glosses only (no Lewis & Short). */
-export function lookupCurated(
-  rawQuery: string,
-  options: CuratedLookupOptions = {},
-): CuratedLookupResult {
+export function lookupCurated(rawQuery: string, options: CuratedLookupOptions = {}): CuratedLookupResult {
   const letterform = options.letterform ?? DEFAULT_LATIN_LETTERFORM;
   const trimmed = rawQuery.trim();
   if (!trimmed) {

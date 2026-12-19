@@ -8,11 +8,7 @@ import {
   normalizeSearch,
   type LatinLetterform,
 } from "./latin.ts";
-import {
-  classifyPart,
-  type ParadigmTable,
-  type WordClass,
-} from "./paradigm.ts";
+import { classifyPart, type ParadigmTable, type WordClass } from "./paradigm.ts";
 import { pluraleTantum, thirdDeclensionStem, vocativeInI } from "./noun-stems.ts";
 import { loadWord } from "./word.ts";
 
@@ -81,8 +77,9 @@ export function lookupParadigm(
     .sort((left, right) => {
       const score = rank(right.row, right.table, prefer) - rank(left.row, left.table, prefer);
       if (score !== 0) return score;
-      return left.row.entry_key.length - right.row.entry_key.length
-        || left.row.entry_key.localeCompare(right.row.entry_key);
+      return (
+        left.row.entry_key.length - right.row.entry_key.length || left.row.entry_key.localeCompare(right.row.entry_key)
+      );
     });
 
   const best = ranked[0];
@@ -158,7 +155,10 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
 
   if (declension === 1 && nom.endsWith("a") && gen.endsWith("ae")) {
     const stem = nom.slice(0, -1);
-    return decline(stemEndings(stem, ["a", "ae", "ae", "am", "ā", "a"]), stemEndings(stem, ["ae", "arum", "is", "as", "is", "ae"]));
+    return decline(
+      stemEndings(stem, ["a", "ae", "ae", "am", "ā", "a"]),
+      stemEndings(stem, ["ae", "arum", "is", "as", "is", "ae"]),
+    );
   }
   if (declension === 2 && nom.endsWith("us") && gen.endsWith("i")) {
     const stem = nom.slice(0, -2);
@@ -168,7 +168,10 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
   }
   if (declension === 2 && nom.endsWith("um") && gen.endsWith("i")) {
     const stem = nom.slice(0, -2);
-    return decline(stemEndings(stem, ["um", "i", "o", "um", "o", "um"]), stemEndings(stem, ["a", "orum", "is", "a", "is", "a"]));
+    return decline(
+      stemEndings(stem, ["um", "i", "o", "um", "o", "um"]),
+      stemEndings(stem, ["a", "orum", "is", "a", "is", "a"]),
+    );
   }
   if (declension === 2 && (nom.endsWith("er") || nom.endsWith("ir")) && gen.endsWith("i")) {
     const stem = gen.slice(0, -1);
@@ -246,19 +249,35 @@ function greekNoun(nominative: string, ending: string, declension: number | null
   const sameAs = (suffix: string, length: number) => nom.length > length && nom.endsWith(suffix);
   if (declension === 1 && gen === "es" && sameAs("e", 1)) {
     const stem = nom.slice(0, -1);
-    return decline(stemEndings(stem, ["e", "es", "ae", "en", "e", "e"]), stemEndings(stem, GREEK_FIRST_PLURAL), GREEK_NOTES.firstE);
+    return decline(
+      stemEndings(stem, ["e", "es", "ae", "en", "e", "e"]),
+      stemEndings(stem, GREEK_FIRST_PLURAL),
+      GREEK_NOTES.firstE,
+    );
   }
   if (declension === 1 && gen === "ae" && sameAs("es", 2)) {
     const stem = nom.slice(0, -2);
-    return decline(stemEndings(stem, ["es", "ae", "ae", "en", "e", "e"]), stemEndings(stem, GREEK_FIRST_PLURAL), GREEK_NOTES.firstEs);
+    return decline(
+      stemEndings(stem, ["es", "ae", "ae", "en", "e", "e"]),
+      stemEndings(stem, GREEK_FIRST_PLURAL),
+      GREEK_NOTES.firstEs,
+    );
   }
   if (declension === 1 && gen === "ae" && sameAs("as", 2)) {
     const stem = nom.slice(0, -2);
-    return decline(stemEndings(stem, ["as", "ae", "ae", "an", "a", "a"]), stemEndings(stem, GREEK_FIRST_PLURAL), GREEK_NOTES.firstAs);
+    return decline(
+      stemEndings(stem, ["as", "ae", "ae", "an", "a", "a"]),
+      stemEndings(stem, GREEK_FIRST_PLURAL),
+      GREEK_NOTES.firstAs,
+    );
   }
   if (declension === 2 && (gen === "i" || gen === "ii") && sameAs("os", 2)) {
     const stem = nom.slice(0, -2);
-    return decline(stemEndings(stem, ["os", "i", "o", "on", "o", "e"]), stemEndings(stem, GREEK_SECOND_PLURAL), GREEK_NOTES.secondOs);
+    return decline(
+      stemEndings(stem, ["os", "i", "o", "on", "o", "e"]),
+      stemEndings(stem, GREEK_SECOND_PLURAL),
+      GREEK_NOTES.secondOs,
+    );
   }
   if (declension === 2 && (gen === "i" || gen === "ii") && sameAs("on", 2)) {
     const stem = nom.slice(0, -2);
@@ -272,10 +291,14 @@ function greekNoun(nominative: string, ending: string, declension: number | null
 }
 
 const GREEK_NOTES = {
-  firstE: "A Greek noun of the first declension: the singular ends in -ē, -ēs, -ae, -ēn, -ē. Latin texts often Latinize it (accusative -am, ablative -ā).",
-  firstEs: "A Greek masculine of the first declension: nominative -ēs, accusative -ēn, ablative and vocative -ē. Latin texts often Latinize it (accusative -am, ablative and vocative -ā).",
-  firstAs: "A Greek masculine of the first declension: nominative -ās, accusative -ān, ablative and vocative -ā. Latin texts often Latinize the accusative to -am.",
-  secondOs: "A Greek noun of the second declension: it differs from the Latin -us nouns in the nominative -os, the accusative -on (also written -um) and the vocative -e.",
+  firstE:
+    "A Greek noun of the first declension: the singular ends in -ē, -ēs, -ae, -ēn, -ē. Latin texts often Latinize it (accusative -am, ablative -ā).",
+  firstEs:
+    "A Greek masculine of the first declension: nominative -ēs, accusative -ēn, ablative and vocative -ē. Latin texts often Latinize it (accusative -am, ablative and vocative -ā).",
+  firstAs:
+    "A Greek masculine of the first declension: nominative -ās, accusative -ān, ablative and vocative -ā. Latin texts often Latinize the accusative to -am.",
+  secondOs:
+    "A Greek noun of the second declension: it differs from the Latin -us nouns in the nominative -os, the accusative -on (also written -um) and the vocative -e.",
   secondOn: "A Greek neuter of the second declension: nominative and accusative -on (also written -um in Latin texts).",
 } as const;
 

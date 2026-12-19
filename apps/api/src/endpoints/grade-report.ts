@@ -1,5 +1,10 @@
 import type { RequestHandler } from "express";
-import { createGradeReportIssue, readGradeReportBody, readGradeReportRepo, readGradeReportToken } from "../grade-report.ts";
+import {
+  createGradeReportIssue,
+  readGradeReportBody,
+  readGradeReportRepo,
+  readGradeReportToken,
+} from "../grade-report.ts";
 import { tutorTrace } from "../magister-log.ts";
 import { sendError } from "../validate.ts";
 

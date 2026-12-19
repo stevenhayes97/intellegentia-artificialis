@@ -81,7 +81,10 @@ export function dictionaryProxy(upstream: URL, timeoutMs = readDictionaryTimeout
       const value = upstreamRes.headers.get(name);
       if (value === null) continue;
       // Same header Express's res.json() sends; JSON is UTF-8 either way.
-      res.setHeader(name, name === "content-type" && value === "application/json" ? "application/json; charset=utf-8" : value);
+      res.setHeader(
+        name,
+        name === "content-type" && value === "application/json" ? "application/json; charset=utf-8" : value,
+      );
     }
     res.send(body);
   };

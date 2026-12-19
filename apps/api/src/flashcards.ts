@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dictionaryDb } from "./dictionary/db.ts";
-import { DEFAULT_LATIN_LETTERFORM, formatLatin, ijKeyVariants, normalizeSearch, type LatinLetterform } from "./dictionary/latin.ts";
+import {
+  DEFAULT_LATIN_LETTERFORM,
+  formatLatin,
+  ijKeyVariants,
+  normalizeSearch,
+  type LatinLetterform,
+} from "./dictionary/latin.ts";
 import { partOfSpeechFilterGroup, type PartOfSpeechFilter } from "./dictionary/part-of-speech.ts";
 import type { PartOfSpeech } from "./dictionary/part-of-speech.ts";
 import { loadWord, type WordDetail } from "./dictionary/word.ts";
@@ -265,11 +271,13 @@ function englishFront(gloss: string, part: FlashcardPart): string {
   return `to ${text}`;
 }
 
-export type CardBuild =
-  | { ok: true; card: Flashcard }
-  | { ok: false; word: string; reason: string; skipped?: boolean };
+export type CardBuild = { ok: true; card: Flashcard } | { ok: false; word: string; reason: string; skipped?: boolean };
 
-export function buildCard(word: string, unit: number, letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM): CardBuild {
+export function buildCard(
+  word: string,
+  unit: number,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): CardBuild {
   const resolved = resolveLadderWord(word);
   if (!resolved.ok) {
     if (resolved.skipped) return { ok: false, word, reason: resolved.reason, skipped: true };
@@ -303,10 +311,10 @@ export function buildCard(word: string, unit: number, letterform: LatinLetterfor
   const speech = override.speech
     ? override.speech
     : detail.word.properNameKind
-    ? `proper ${part}`
-    : listed && partOfSpeechFilterGroup(listed) === part
-      ? listed
-      : part;
+      ? `proper ${part}`
+      : listed && partOfSpeechFilterGroup(listed) === part
+        ? listed
+        : part;
 
   return {
     ok: true,
@@ -478,7 +486,10 @@ export function parseFlashcardQuery(query: Record<string, unknown>): ParsedFlash
     theme = { kind: "all" };
   } else if (rawTheme.startsWith("level:") && LADDER_LEVELS.includes(rawTheme.slice(6) as Difficulty)) {
     theme = { kind: "level", level: rawTheme.slice(6) as Difficulty };
-  } else if (/^unit:\d+$/.test(rawTheme) && VOCABULARY_UNITS.some((unit) => unit.number === Number(rawTheme.slice(5)))) {
+  } else if (
+    /^unit:\d+$/.test(rawTheme) &&
+    VOCABULARY_UNITS.some((unit) => unit.number === Number(rawTheme.slice(5)))
+  ) {
     theme = { kind: "unit", unit: Number(rawTheme.slice(5)) };
   } else {
     return { ok: false, message: "theme must be all, level:<level>, or unit:<number>." };
@@ -492,18 +503,14 @@ export function parseFlashcardQuery(query: Record<string, unknown>): ParsedFlash
     request: {
       count,
       theme,
-      parts: new Set(
-        parts === null ? FLASHCARD_PARTS : FLASHCARD_PARTS.filter((part) => parts.includes(part)),
-      ),
+      parts: new Set(parts === null ? FLASHCARD_PARTS : FLASHCARD_PARTS.filter((part) => parts.includes(part))),
       declensions: new Set(
         declensions === null ? [1, 2] : FLASHCARD_DECLENSIONS.filter((value) => declensions.includes(String(value))),
       ),
       conjugations: new Set(
         conjugations === null
           ? FLASHCARD_CONJUGATIONS
-          : FLASHCARD_CONJUGATIONS.filter((value) =>
-              conjugations.includes(value === 0 ? "irregular" : String(value)),
-            ),
+          : FLASHCARD_CONJUGATIONS.filter((value) => conjugations.includes(value === 0 ? "irregular" : String(value))),
       ),
     },
   };

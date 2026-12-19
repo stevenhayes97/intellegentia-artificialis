@@ -14,9 +14,7 @@
   let chosen = $state<string | null>(null);
   let tabs: HTMLButtonElement[] = [];
 
-  let selected = $derived(
-    chosen !== null && labels.includes(chosen) ? chosen : (labels[0] ?? ""),
-  );
+  let selected = $derived(chosen !== null && labels.includes(chosen) ? chosen : (labels[0] ?? ""));
   let selectedIndex = $derived(Math.max(0, labels.indexOf(selected)));
 
   function tabId(index: number) {

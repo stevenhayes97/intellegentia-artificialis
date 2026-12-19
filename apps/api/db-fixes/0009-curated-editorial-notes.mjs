@@ -39,8 +39,7 @@ const apply = args.includes("--apply");
 const verbose = args.includes("--verbose");
 const dbFlag = args.indexOf("--db");
 if (dbFlag !== -1 && !args[dbFlag + 1]) fail("--db needs a path");
-const databaseFile =
-  dbFlag === -1 ? fileURLToPath(new URL("../lewis_short.db", import.meta.url)) : args[dbFlag + 1];
+const databaseFile = dbFlag === -1 ? fileURLToPath(new URL("../lewis_short.db", import.meta.url)) : args[dbFlag + 1];
 const tsvFile = fileURLToPath(new URL("./0009-curated-editorial-notes.tsv", import.meta.url));
 
 function fail(message) {
@@ -48,7 +47,9 @@ function fail(message) {
   process.exit(1);
 }
 
-const lines = readFileSync(tsvFile, "utf8").split("\n").filter((line) => line !== "");
+const lines = readFileSync(tsvFile, "utf8")
+  .split("\n")
+  .filter((line) => line !== "");
 if (lines.shift() !== "entry_key\trank\told\tnew") fail("TSV header must be entry_key<TAB>rank<TAB>old<TAB>new");
 const rows = lines.map((line, i) => {
   const [key, rank, old, replacement, ...extra] = line.split("\t");

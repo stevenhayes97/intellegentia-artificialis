@@ -7,13 +7,7 @@ import { formatParadigmTable, markParadigmTable, type ParadigmMarkInput } from "
 import { paradigmTableFromEntry } from "./paradigm-lookup.ts";
 import { withLocative } from "./locative.ts";
 import { pronounParadigm } from "./pronouns.ts";
-import {
-  conjugationTable,
-  declensionTable,
-  parseVerbHeader,
-  tableClass,
-  type ParadigmTable,
-} from "./paradigm.ts";
+import { conjugationTable, declensionTable, parseVerbHeader, tableClass, type ParadigmTable } from "./paradigm.ts";
 
 /** Precomposed long vowels or a vowel with combining macron (NFD). */
 export const LATIN_MACRON_PATTERN = /(?:[āēīōūȳĀĒĪŌŪȲ]|[aeiouyAEIOUY]\u0304)/u;
@@ -137,7 +131,15 @@ export function unmarkedParadigmTableFromEntry(entry: DictionaryEntryRow): Parad
   const input = paradigmMarkInputFromEntry(entry);
   // Irregular verbs ship hand-marked tables that skip generation and marking.
   if (irregularVerb(entry.entry_key, { isVerb: input.className === "verb" })) return null;
-  if (pronounParadigm({ key: entry.entry_key, orthography: entry.title_orthography, genitive: entry.title_genitive, mainNotes: entry.main_notes })) return null;
+  if (
+    pronounParadigm({
+      key: entry.entry_key,
+      orthography: entry.title_orthography,
+      genitive: entry.title_genitive,
+      mainNotes: entry.main_notes,
+    })
+  )
+    return null;
   if (input.className === "noun" && irregularNounTable(entry.entry_key)) return null;
   if (input.className === "verb") {
     return conjugationTable(parseVerbHeader(entry.main_notes, entry.entry_key));

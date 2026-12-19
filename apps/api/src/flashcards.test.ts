@@ -60,10 +60,12 @@ describe("flashcard data", () => {
       assert.ok(entryExists.get(key), `entries: ${key} is not a dictionary entry`);
     }
     for (const word of Object.keys(FLASHCARD_DATA.skip)) assert.ok(words.has(word), `skip: ${word}`);
-    const used = new Set(ladderWords.flatMap(({ word }) => {
-      const resolved = resolveLadderWord(word);
-      return resolved.ok ? [resolved.key] : [];
-    }));
+    const used = new Set(
+      ladderWords.flatMap(({ word }) => {
+        const resolved = resolveLadderWord(word);
+        return resolved.ok ? [resolved.key] : [];
+      }),
+    );
     for (const key of [...Object.keys(FLASHCARD_DATA.glosses), ...Object.keys(FLASHCARD_DATA.cards)]) {
       assert.ok(used.has(key), `${key} is not the entry of any ladder word`);
     }
@@ -91,7 +93,10 @@ describe("flashcard data", () => {
       const label = `${item.key} (${item.part})`;
       assert.ok(item.english.trim(), label);
       assert.ok(item.forms.length > 0 && item.forms.every((form) => form.trim()), label);
-      assert.ok(item.forms.every((form) => !/[̀-ͯāēīōūăĕĭŏŭ]/.test(form)), `${label}: marked vowels`);
+      assert.ok(
+        item.forms.every((form) => !/[̀-ͯāēīōūăĕĭŏŭ]/.test(form)),
+        `${label}: marked vowels`,
+      );
       assert.ok(item.pronunciation, `${label}: pronunciation`);
       if (item.part === "noun") {
         assert.equal(item.forms.length, 2, `${label}: nominative and genitive`);
@@ -111,7 +116,13 @@ describe("flashcard data", () => {
   // nominative / genitive, declension, gender, pronunciation for nouns, and the same idea for verbs and adjectives.
   it("shows the expected forms for each kind of word", () => {
     assert.deepEqual(
-      (({ english, forms, declension, gender, pronunciation }) => ({ english, forms, declension, gender, pronunciation }))(card("puella")),
+      (({ english, forms, declension, gender, pronunciation }) => ({
+        english,
+        forms,
+        declension,
+        gender,
+        pronunciation,
+      }))(card("puella")),
       { english: "girl", forms: ["puella", "puellae"], declension: 1, gender: "feminine", pronunciation: "pu-EHL-lah" },
     );
     assert.deepEqual(card("amo").forms, ["amo", "amare", "amavi", "amatum"]);
@@ -232,7 +243,9 @@ describe("flashcard filters", () => {
 
   // Checks that a deck asking for more than the filters allow returns every match and says how many there are.
   it("returns every match when the filters allow fewer cards than asked", () => {
-    const deck = drawFlashcards(request({ count: 100, theme: { kind: "unit", unit: 1 }, parts: new Set(["conjunction"]) }));
+    const deck = drawFlashcards(
+      request({ count: 100, theme: { kind: "unit", unit: 1 }, parts: new Set(["conjunction"]) }),
+    );
     assert.equal(deck.cards.length, deck.available);
     assert.ok(deck.available > 0 && deck.available < 100);
   });

@@ -106,13 +106,19 @@ for (const [key, fields] of Object.entries(NOUN_FIELDS)) {
 }
 db.close();
 
-console.log(`${apply ? "added" : "would add"} curated definitions for ${glossKeys.length} entries${glossKeys.length ? `: ${glossKeys.join(", ")}` : ""}`);
+console.log(
+  `${apply ? "added" : "would add"} curated definitions for ${glossKeys.length} entries${glossKeys.length ? `: ${glossKeys.join(", ")}` : ""}`,
+);
 console.log(`${apply ? "changed" : "would change"} ${fieldChanges.length} noun fields`);
 for (const change of fieldChanges) console.log(`  ${change}`);
 
 if (apply && fieldChanges.length > 0) {
-  const result = spawnSync(process.execPath, ["--no-warnings", resolve(here, "0014-pronunciations.mjs"), "--apply", "--db", databaseFile], {
-    stdio: "inherit",
-  });
+  const result = spawnSync(
+    process.execPath,
+    ["--no-warnings", resolve(here, "0014-pronunciations.mjs"), "--apply", "--db", databaseFile],
+    {
+      stdio: "inherit",
+    },
+  );
   if (result.status !== 0) process.exit(result.status ?? 1);
 }

@@ -144,9 +144,7 @@ if (suggest) {
     const tokens = slug.split("-").filter(Boolean);
     for (const [lemma, { entryKey, def }] of byLemma) {
       if (map.byLemma?.[lemma] || map.byEntryKey?.[foldLatin(entryKey)]) continue;
-      const hit = tokens.some(
-        (t) => def.includes(t) || def.split(/[^a-z]+/).includes(t),
-      );
+      const hit = tokens.some((t) => def.includes(t) || def.split(/[^a-z]+/).includes(t));
       if (hit) {
         console.log(`  "${lemma}": "${slug}",  // ${entryKey}: ${def}`);
         break;
@@ -156,16 +154,11 @@ if (suggest) {
 
   console.log("");
   console.log("Suggested byLemma additions (rank-1 gloss vs slugKeywords):");
-  const keywordSlugs = Object.entries(map.slugKeywords ?? {}).sort(([a], [b]) =>
-    a.localeCompare(b),
-  );
+  const keywordSlugs = Object.entries(map.slugKeywords ?? {}).sort(([a], [b]) => a.localeCompare(b));
   for (const [slug, keywords] of keywordSlugs) {
     for (const [lemma, { entryKey, def }] of byLemma) {
       if (map.byLemma?.[lemma] || map.byEntryKey?.[foldLatin(entryKey)]) continue;
-      const score = Math.max(
-        ...keywords.map((kw) => glossKeywordHit(def, kw)),
-        0,
-      );
+      const score = Math.max(...keywords.map((kw) => glossKeywordHit(def, kw)), 0);
       if (score > 0) {
         console.log(`  "${lemma}": "${slug}",  // ${entryKey}: ${def}`);
       }

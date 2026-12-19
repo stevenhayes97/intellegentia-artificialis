@@ -4,11 +4,7 @@
   import { searchWords, suggestWords, type WordMatch } from "./api";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { submitDictionarySearch } from "./search-route";
-  import {
-    loadSearchOptions,
-    type PartOfSpeechFilter,
-    type SearchLanguage,
-  } from "./search-language";
+  import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
 
   let query = $state("");

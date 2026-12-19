@@ -170,10 +170,12 @@ let verbHeaders: ReadonlyMap<string, string> | null = null;
  */
 function curatedVerbHeader(key: string): string | undefined {
   verbHeaders ??= new Map(
-    (dictionaryDb.prepare("SELECT entry_key, principal_parts FROM verb_headers").all() as Array<{
-      entry_key: string;
-      principal_parts: string;
-    }>).map((row) => [row.entry_key, row.principal_parts]),
+    (
+      dictionaryDb.prepare("SELECT entry_key, principal_parts FROM verb_headers").all() as Array<{
+        entry_key: string;
+        principal_parts: string;
+      }>
+    ).map((row) => [row.entry_key, row.principal_parts]),
   );
   return verbHeaders.get(key);
 }
@@ -208,7 +210,8 @@ export function parseVerbHeader(notes: string | null, key: string): VerbHeader |
     // parts may end with the infinitive and no digit (`do, dedi, datum, dare`).
     const pastParentheses = parseVerbHeaderPastParentheses(trimmed, lemma);
     if (pastParentheses) return pastParentheses;
-    const found = infinitiveConjugation(head, lemma) ?? deponentInfinitive(head, lemma) ?? inferredConjugation(head, lemma);
+    const found =
+      infinitiveConjugation(head, lemma) ?? deponentInfinitive(head, lemma) ?? inferredConjugation(head, lemma);
     if (!found) return null;
     ({ conjugation, looseEnd } = found);
   }
@@ -367,7 +370,9 @@ function parseVerbHeaderPastParentheses(trimmed: string, lemma: string): VerbHea
   const compact = kept.map((i) => loose[i]).join("");
 
   const part = String.raw`[^,.;:()\[\]]{1,30}`;
-  const match = new RegExp(String.raw`^${escapeRegExp(lemma)}\s*(?:,${part}){0,4}?,\s*([1-4])(?=\s*(?:[,;]|$))`).exec(compact);
+  const match = new RegExp(String.raw`^${escapeRegExp(lemma)}\s*(?:,${part}){0,4}?,\s*([1-4])(?=\s*(?:[,;]|$))`).exec(
+    compact,
+  );
   if (!match || !conjugationFitsLemma(lemma, Number(match[1]))) return null;
 
   const digitLoose = kept[match[0].length - 1];
@@ -384,7 +389,10 @@ function parseVerbHeaderPastParentheses(trimmed: string, lemma: string): VerbHea
     from = spanEnd;
   }
   clause += trimmed.slice(from, origin + 1);
-  clause = clause.replace(/\s+,/g, ",").replace(/\s{2,}/g, " ").trim();
+  clause = clause
+    .replace(/\s+,/g, ",")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 
   const first = compact.slice(0, compact.indexOf(","));
   return {
@@ -520,11 +528,7 @@ export function declensionTable(entry: {
   return null;
 }
 
-export function adjectivePrincipalClause(
-  notes: string | null,
-  key: string,
-  declension: number | null,
-): string | null {
+export function adjectivePrincipalClause(notes: string | null, key: string, declension: number | null): string | null {
   const header = parseAdjectiveHeader(notes, key);
   if (header) return header.clause;
   const resolved = resolveAdjectivePattern(notes, key, declension);
@@ -602,11 +606,23 @@ function thirdDeclensionAdjectiveTable(entry: {
 
   const iStemPlural = (neuterNominative: string) => ({
     masculine: [`${stem}es`, `${stem}ium`, `${stem}ibus`, `${stem}es`, `${stem}ibus`, `${stem}es`],
-    neuter: [`${neuterNominative}`, `${stem}ium`, `${stem}ibus`, `${neuterNominative}`, `${stem}ibus`, `${neuterNominative}`],
+    neuter: [
+      `${neuterNominative}`,
+      `${stem}ium`,
+      `${stem}ibus`,
+      `${neuterNominative}`,
+      `${stem}ibus`,
+      `${neuterNominative}`,
+    ],
   });
 
   // acer, acris, acre / celer, celeris, celere: three endings, the feminine is the genitive's nominative.
-  if (pieces.length > 1 && pieces[1] && /^[a-z]*e$/.test(foldLatin(pieces[1])) && /(?:er|ris)$/.test(nominative + genitive)) {
+  if (
+    pieces.length > 1 &&
+    pieces[1] &&
+    /^[a-z]*e$/.test(foldLatin(pieces[1])) &&
+    /(?:er|ris)$/.test(nominative + genitive)
+  ) {
     const feminine = genitive;
     const neuter = `${stem}e`;
     const singular = (nom: string, acc: string) => [nom, genitive, `${stem}i`, acc, `${stem}i`, nom];
@@ -635,8 +651,7 @@ function thirdDeclensionAdjectiveTable(entry: {
   }
 
   const iStem =
-    I_STEM_ADJECTIVES.has(nominative) ||
-    (!CONSONANT_STEM_ADJECTIVES.has(nominative) && /(?:ns|x)$/.test(nominative));
+    I_STEM_ADJECTIVES.has(nominative) || (!CONSONANT_STEM_ADJECTIVES.has(nominative) && /(?:ns|x)$/.test(nominative));
   if (iStem) {
     const plural = iStemPlural(`${stem}ia`);
     const masculine = [nominative, genitive, `${stem}i`, `${stem}em`, `${stem}i`, nominative];
@@ -677,8 +692,7 @@ export function resolveAdjectivePattern(
   const trimmed = notes?.trim() ?? "";
   const lemma = lemmaFromKey(key);
   if (!lemma) return null;
-  const masculine =
-    masculineFromNotes(trimmed, lemma) ?? masculineFromOrthography(orthography, lemma);
+  const masculine = masculineFromNotes(trimmed, lemma) ?? masculineFromOrthography(orthography, lemma);
   if (!masculine) return null;
 
   const word = foldLatin(masculine);
@@ -724,7 +738,16 @@ function masculineFromOrthography(orthography: string | null, lemma: string): st
  * (ūnīus, ūnī; nullīus, nullī). Keyed by entry, since tōtus "whole" (totus1)
  * folds to the same spelling as the regular tŏtus "so many" (totus2).
  */
-export const PRONOMINAL_ADJECTIVES = new Set(["unus", "nullus", "nonnullus", "ullus", "solus1", "totus1", "alter", "neuter"]);
+export const PRONOMINAL_ADJECTIVES = new Set([
+  "unus",
+  "nullus",
+  "nonnullus",
+  "ullus",
+  "solus1",
+  "totus1",
+  "alter",
+  "neuter",
+]);
 
 function aumAdjectiveTable(masculine: string, key = "", keepE?: boolean): ParadigmTable | null {
   // Compound-division hyphens (prae-dĭtus, non-nullus) are not part of the forms.
@@ -876,7 +899,8 @@ export function conjugationTable(header: VerbHeader | null): ParadigmTable | nul
   if (!principal.perfect && !principal.supine) {
     // audeo, ausus; gaudeo, gāvīsus: only a participle is listed, so the perfect is deponent in form.
     const participial = principalStems(header, pattern, stem, true);
-    if (participial.supine && !participial.supineFutureOnly) return conjugate(lemma, stem, pattern, participial, "semi");
+    if (participial.supine && !participial.supineFutureOnly)
+      return conjugate(lemma, stem, pattern, participial, "semi");
   }
   return conjugate(lemma, stem, pattern, principal, header.intransitive ? "intransitive" : "transitive");
 }
@@ -1043,9 +1067,7 @@ function conjugate(
   const participlePassive = supine && !principal.supineFutureOnly ? supine : null;
   const withPerfect = (suffixes: readonly string[]) => (perfect ? endings(perfect, suffixes) : null);
   const compound = (auxiliary: readonly string[]) =>
-    participlePassive
-      ? auxiliary.map((form, index) => `${participlePassive}${index < 3 ? "us" : "i"} ${form}`)
-      : null;
+    participlePassive ? auxiliary.map((form, index) => `${participlePassive}${index < 3 ? "us" : "i"} ${form}`) : null;
 
   const deponent = voice === "deponent";
   const semi = voice === "semi";
@@ -1196,7 +1218,10 @@ function conjugate(
     if (perfect) forms.push({ label: "Perfect infinitive", value: `${perfect}isse` });
   }
   if ((passive || deponent || semi) && participlePassive) {
-    forms.push({ label: "Perfect " + (passive ? "passive " : "") + "infinitive", value: `${participlePassive}us esse` });
+    forms.push({
+      label: "Perfect " + (passive ? "passive " : "") + "infinitive",
+      value: `${participlePassive}us esse`,
+    });
   }
   if (future) forms.push({ label: "Future infinitive", value: `${future}us esse` });
   forms.push({
@@ -1261,22 +1286,25 @@ export function principalStems(
 
   for (const raw of pieces.slice(1)) {
     if (/^[1-4]$/.test(raw)) break;
-    const listed = raw.replace(/\s+sum$/, "").split(/\s+(?:or|and)\s+/)[0]?.trim() ?? "";
+    const listed =
+      raw
+        .replace(/\s+sum$/, "")
+        .split(/\s+(?:or|and)\s+/)[0]
+        ?.trim() ?? "";
     if (!/^[a-z]+$/.test(listed)) continue;
     if (participial && /i$/.test(listed)) continue;
     const part = participial && listed.endsWith("us") ? `${listed.slice(0, -2)}um` : listed;
     // rē-ĭcĭo, reiēci: the part already carries the prefix.
     const whole = prefix && part.startsWith(prefix) && part.length > prefix.length + 2;
-    const join = (piece: string) => (whole ? piece.slice(prefix.length) : joinPrincipalPart(simplex, simplexStem, piece, pattern));
+    const join = (piece: string) =>
+      whole ? piece.slice(prefix.length) : joinPrincipalPart(simplex, simplexStem, piece, pattern);
     if (!result.perfect && part.endsWith("i") && !part.endsWith("re")) {
       const joined = join(part);
       if (joined) result.perfect = prefix + joined.slice(0, -1);
     } else if (!result.supine && /(?:um|urus)$/.test(part)) {
       // con-cŭpisco, cŭpīvi, ītum: an inchoative's supine sits on the perfect stem, not on -sc-.
       const inchoative = /sc$/.test(simplexStem) && /^[aei]t/.test(part) && result.perfect?.endsWith(`${part[0]}v`);
-      const joined = inchoative
-        ? result.perfect!.slice(prefix.length, -2) + part
-        : join(part);
+      const joined = inchoative ? result.perfect!.slice(prefix.length, -2) + part : join(part);
       if (!joined) continue;
       result.supineFutureOnly = joined.endsWith("urus");
       result.supine = prefix + joined.slice(0, joined.endsWith("urus") ? -4 : -2);
@@ -1296,7 +1324,9 @@ const SUFFIX_VOWELS: Readonly<Record<VerbPattern, RegExp>> = {
 
 /** Prefixes an unhyphenated compound may carry before a full principal part (suspĭcĭo, spexi). */
 const PREFIXES = new Set(
-  "a ab abs ad ante circum co col com con cor de di dis e ex in im il ir inter intro manu ob of op per prae praeter pro prod re red se su sub suc suf sup sus super trans tra".split(" "),
+  "a ab abs ad ante circum co col com con cor de di dis e ex in im il ir inter intro manu ob of op per prae praeter pro prod re red se su sub suc suf sup sus super trans tra".split(
+    " ",
+  ),
 );
 
 /** Consonants and an ending only, never a whole word: xi, nsi, ctum, sum. */
@@ -1385,7 +1415,10 @@ const NOUN_CANDIDATES: ReadonlyArray<{
   { lemma: (stem) => `${stem}a`, suffixes: ["arum", "ae", "am", "as", "is", "a"] },
   { lemma: (stem) => `${stem}us`, suffixes: ["orum", "os", "um", "us", "is", "o", "i", "e"] },
   { lemma: (stem) => `${stem}um`, suffixes: ["orum", "um", "is", "a", "o", "i"] },
-  { lemma: (stem) => (stem.endsWith("er") || stem.endsWith("ir") ? stem : null), suffixes: ["orum", "os", "um", "is", "o", "i"] },
+  {
+    lemma: (stem) => (stem.endsWith("er") || stem.endsWith("ir") ? stem : null),
+    suffixes: ["orum", "os", "um", "is", "o", "i"],
+  },
   // magistr-os -> magister, agr-os -> ager: the e drops out of the oblique stem.
   {
     lemma: (stem) => (stem.length > 2 && /[^ei]r$/.test(stem) ? `${stem.slice(0, -1)}er` : null),
@@ -1428,9 +1461,7 @@ export function tableContains(table: ParadigmTable | null, form: string): boolea
   );
 }
 
-function flatEndings(
-  forms: readonly [readonly string[], readonly string[], readonly string[]],
-): string[] {
+function flatEndings(forms: readonly [readonly string[], readonly string[], readonly string[]]): string[] {
   return [...new Set(forms.flat())];
 }
 
@@ -1439,10 +1470,7 @@ function flatEndings(
  * "aspernor (wrongly ads-), atus, 1") so the principal parts after it are read.
  * Spaces keep every index the same for `indexAt`; `span` is the blanked range.
  */
-function maskLemmaParenthesis(
-  loose: string,
-  lemma: string,
-): { loose: string; span: [number, number] | null } {
+function maskLemmaParenthesis(loose: string, lemma: string): { loose: string; span: [number, number] | null } {
   const paren = /^\s*\((?:[^()]|\([^()]*\))*\)/.exec(loose.slice(lemma.length));
   if (!paren) return { loose, span: null };
   const end = lemma.length + paren[0].length;
@@ -1452,13 +1480,16 @@ function maskLemmaParenthesis(
   };
 }
 
-function loosen(input: string, maxLoose: number): {
+function loosen(
+  input: string,
+  maxLoose: number,
+): {
   loose: string;
   indexAt: (looseIndex: number) => number | null;
 } {
   let loose = "";
   const origins: number[] = [];
-  for (let index = 0; index < input.length && loose.length < maxLoose; ) {
+  for (let index = 0; index < input.length && loose.length < maxLoose;) {
     const character = String.fromCodePoint(input.codePointAt(index)!);
     const base = foldLatin(character).replace(/-/g, "");
     for (const unit of base) {

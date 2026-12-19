@@ -70,13 +70,10 @@ if (dbFlag >= 0 && !args[dbFlag + 1]) {
   process.exit(1);
 }
 const databaseFile =
-  dbFlag >= 0
-    ? resolve(args[dbFlag + 1])
-    : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
+  dbFlag >= 0 ? resolve(args[dbFlag + 1]) : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
 const db = new DatabaseSync(databaseFile, { readOnly: !apply });
 
-const fold = (text) =>
-  (text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+const fold = (text) => (text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
 // Same selection as the audit's "verbs stored as nouns" check.
 const VERB_HEADER = /, [1-4]$|, [1-4] /;
@@ -115,7 +112,7 @@ function fromGenitive(orthography, genitive) {
   if (!f) return { reason: "no genitive" };
   if (f.startsWith("indecl")) return { reason: "indeclinable" };
   if (genitive.trim().startsWith("like ") || /^like\b/.test(primaryGenitive(genitive))) {
-    return { reason: "cross-reference (\"like …\")" };
+    return { reason: 'cross-reference ("like …")' };
   }
   for (const rule of RULES) {
     if (rule.test(f, o)) return { decl: rule.decl, rule: rule.id };
@@ -143,7 +140,7 @@ function decide(row) {
     return { ...base, action: "verb", rule: "verb principal parts" };
   }
   if (genitive && ADJECTIVE_GENITIVE.test(genitive)) {
-    return { ...base, action: "adjective", rule: "\"a, um\" (adjective)", decl: 1 };
+    return { ...base, action: "adjective", rule: '"a, um" (adjective)', decl: 1 };
   }
   if (genitive) {
     const got = fromGenitive(orth, genitive);
@@ -162,12 +159,14 @@ function decide(row) {
 }
 
 const rows = db
-  .prepare(`
+  .prepare(
+    `
     SELECT entry_key, title_orthography, title_genitive, main_notes
     FROM entries
     WHERE part_of_speech = 'noun' AND declension IS NULL
     ORDER BY entry_key
-  `)
+  `,
+  )
   .all();
 
 const decisions = rows.map(decide);
@@ -271,4 +270,6 @@ for (const d of declined) {
   );
 }
 db.exec("COMMIT");
-console.log(`\nUpdated ${changed} entries (${verbs.length} verbs, ${adjectives.length} adjectives, ${declined.length} declensions).`);
+console.log(
+  `\nUpdated ${changed} entries (${verbs.length} verbs, ${adjectives.length} adjectives, ${declined.length} declensions).`,
+);

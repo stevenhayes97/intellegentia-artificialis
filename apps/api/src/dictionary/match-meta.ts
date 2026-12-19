@@ -23,8 +23,6 @@ export function paradigmNumbers(row: {
   }
 
   const declension =
-    className === "noun" || className === "adjective" || isAdverb(row.part_of_speech)
-      ? asInt(row.declension)
-      : null;
+    className === "noun" || className === "adjective" || isAdverb(row.part_of_speech) ? asInt(row.declension) : null;
   return { declension, conjugation: null };
 }

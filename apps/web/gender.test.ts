@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  genderDisplayLabel,
-  genderMetaLabel,
-  generalAgreementGender,
-  isCommonGender,
-} from "./src/gender.ts";
+import { genderDisplayLabel, genderMetaLabel, generalAgreementGender, isCommonGender } from "./src/gender.ts";
 
 describe("gender display", () => {
   // Checks that the many dictionary codes for common gender (Comm, Com, Comm.m.f, F.comm) are all shown as common.

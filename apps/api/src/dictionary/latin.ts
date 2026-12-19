@@ -37,12 +37,16 @@ export function displayLatin(value: string): string {
 
 /** `amicus2` and `sum1` share a lemma with the unsuffixed headword. */
 export function lemmaFromKey(key: string): string {
-  return foldLatin(key).replace(/[0-9]+$/, "").replace(/-/g, "");
+  return foldLatin(key)
+    .replace(/[0-9]+$/, "")
+    .replace(/-/g, "");
 }
 
 /** Letters and digits only, so a typed query can prefix-match an entry key. */
 export function normalizeSearch(raw: string): string {
-  return foldLatin(raw.trim()).replace(/-/g, "").replace(/[^a-z0-9]+/g, "");
+  return foldLatin(raw.trim())
+    .replace(/-/g, "")
+    .replace(/[^a-z0-9]+/g, "");
 }
 
 /**

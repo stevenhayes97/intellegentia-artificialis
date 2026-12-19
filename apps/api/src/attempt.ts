@@ -46,11 +46,9 @@ const REFUSAL_MESSAGES = new Set([
 const ANSWER_REQUEST =
   /^(please\s+|can you\s+|could you\s+|will you\s+)?(just\s+)?(give|tell|show|say)\s+(me\s+)?(the\s+|an\s+)?(answer|translation|solution|key)s?\s*(please)?$/i;
 
-const WHATS_THE_ANSWER =
-  /^(what(?:'?s| is|s)\s+(the\s+)?(answer|translation|solution|latin|english)\??)$/i;
+const WHATS_THE_ANSWER = /^(what(?:'?s| is|s)\s+(the\s+)?(answer|translation|solution|latin|english)\??)$/i;
 
-const WANT_THE_ANSWER =
-  /^(i\s+)?(need|want|gimme)\s+(the\s+|an\s+)?(answer|translation|solution|key)$/i;
+const WANT_THE_ANSWER = /^(i\s+)?(need|want|gimme)\s+(the\s+|an\s+)?(answer|translation|solution|key)$/i;
 
 function normalize(text: string): string {
   return text
@@ -83,11 +81,7 @@ function looksLikeNescience(sourceText: string): boolean {
 }
 
 function isAnswerRequest(normalized: string): boolean {
-  return (
-    ANSWER_REQUEST.test(normalized) ||
-    WHATS_THE_ANSWER.test(normalized) ||
-    WANT_THE_ANSWER.test(normalized)
-  );
+  return ANSWER_REQUEST.test(normalized) || WHATS_THE_ANSWER.test(normalized) || WANT_THE_ANSWER.test(normalized);
 }
 
 function isKnowledgeRefusal(normalized: string): boolean {

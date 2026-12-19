@@ -17,11 +17,7 @@
         "difficulty": "beginner",
         "theme": "daily life on the farm",
         "sourceText": "The farmer walks in the field.",
-        "hints": [
-          "agricola - nominative subject",
-          "in + ablative for location",
-          "ambulare - present indicative"
-        ],
+        "hints": ["agricola - nominative subject", "in + ablative for location", "ambulare - present indicative"],
         "referenceTranslation": "Agricola in agro ambulat."
       }
     ]

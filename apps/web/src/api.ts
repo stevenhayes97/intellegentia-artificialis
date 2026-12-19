@@ -139,13 +139,7 @@ const DECLENSION_NAMES = new Set<Declension>(["I", "II", "III", "IV", "V"]);
 function withLatinLetterform(path: string): string {
   return `${path}${path.includes("?") ? "&" : "?"}letterform=i`;
 }
-const VERDICTS = new Set<Verdict>([
-  "correct",
-  "mostly_correct",
-  "partial",
-  "incorrect",
-  "needs_attempt",
-]);
+const VERDICTS = new Set<Verdict>(["correct", "mostly_correct", "partial", "incorrect", "needs_attempt"]);
 
 export class ApiError extends Error {
   /** HTTP status of the failed response, when there was one. */
@@ -197,8 +191,7 @@ export function clientFetchFailureDetail(path: string, cause: unknown): string {
 export function reportClientFetchFailure(path: string, cause: unknown): void {
   const detail = clientFetchFailureDetail(path, cause);
   try {
-    const pageOrigin =
-      typeof window.location?.origin === "string" ? window.location.origin.replace(/\/+$/, "") : "";
+    const pageOrigin = typeof window.location?.origin === "string" ? window.location.origin.replace(/\/+$/, "") : "";
     if (!pageOrigin) {
       console.error("[tutor] fetch failed", detail);
       return;
@@ -249,12 +242,7 @@ function userFacingHttpError(data: unknown, status: number, generic: string): st
 }
 
 async function getJson(path: string): Promise<unknown> {
-  return requestJson(
-    path,
-    { method: "GET" },
-    GENERIC_DICTIONARY_UNAVAILABLE,
-    GENERIC_DICTIONARY_UNAVAILABLE,
-  );
+  return requestJson(path, { method: "GET" }, GENERIC_DICTIONARY_UNAVAILABLE, GENERIC_DICTIONARY_UNAVAILABLE);
 }
 
 function tutorJobStatus(data: unknown): string {
@@ -270,11 +258,7 @@ export class TutorRequestCancelled extends Error {
   }
 }
 
-async function waitForTutorJob(
-  jobId: string,
-  invalidMessage: string,
-  signal?: AbortSignal,
-): Promise<unknown> {
+async function waitForTutorJob(jobId: string, invalidMessage: string, signal?: AbortSignal): Promise<unknown> {
   const started = Date.now();
 
   return new Promise((resolve, reject) => {
@@ -490,11 +474,7 @@ function requireCount(count: number | null | undefined): number {
   return count;
 }
 
-function optionalText(
-  value: string | undefined,
-  max: number,
-  lengthMessage: string,
-): string | undefined {
+function optionalText(value: string | undefined, max: number, lengthMessage: string): string | undefined {
   if (value === undefined) return undefined;
   const text = value.trim();
   if (!text) return undefined;
@@ -730,7 +710,8 @@ function translateErrorMessage(data: unknown, status: number): string {
   if (status === 429 && !(isRecord(data) && isRecord(data.error) && data.error.code === "translate_limit")) {
     const code = isRecord(data) && isRecord(data.error) ? data.error.code : undefined;
     if (code === "tutor_busy") return "The translator has reached its hourly limit for everyone. Try again later.";
-    if (code === "tutor_daily_limit") return "The translator has reached its daily limit for everyone. Try again later.";
+    if (code === "tutor_daily_limit")
+      return "The translator has reached its daily limit for everyone. Try again later.";
     return `You can translate ${TRANSLATE_DAILY_LIMIT} texts every 24 hours. Try again later.`;
   }
   if (isRecord(data) && isRecord(data.error) && typeof data.error.message === "string" && data.error.message.trim()) {
@@ -813,8 +794,7 @@ export async function fileGradeReport(payload: GradeReportPayload): Promise<Grad
   }
 
   if (response.status === 503 && data.ok === false && isRecord(data.error) && data.error.code === "not_configured") {
-    const message =
-      typeof data.error.message === "string" ? data.error.message : "Grade reporting is not configured.";
+    const message = typeof data.error.message === "string" ? data.error.message : "Grade reporting is not configured.";
     return { ok: false, code: "not_configured", message };
   }
 
@@ -828,9 +808,7 @@ export async function fileGradeReport(payload: GradeReportPayload): Promise<Grad
 
   if (!response.ok || data.ok !== true) {
     const message =
-      isRecord(data.error) && typeof data.error.message === "string"
-        ? data.error.message
-        : GENERIC_TUTOR_UNAVAILABLE;
+      isRecord(data.error) && typeof data.error.message === "string" ? data.error.message : GENERIC_TUTOR_UNAVAILABLE;
     return { ok: false, code: "failed", message };
   }
 
@@ -988,9 +966,7 @@ const WORD_CLASSES = new Set<WordClass>(["noun", "verb", "adjective", "other"]);
 const PROPER_NAME_KINDS = new Set<ProperNameKind>(["proper_noun", "proper_adjective"]);
 
 function readProperNameKind(value: unknown): ProperNameKind | null {
-  return typeof value === "string" && PROPER_NAME_KINDS.has(value as ProperNameKind)
-    ? (value as ProperNameKind)
-    : null;
+  return typeof value === "string" && PROPER_NAME_KINDS.has(value as ProperNameKind) ? (value as ProperNameKind) : null;
 }
 
 export type SearchLanguage = import("./search-language.ts").SearchLanguage;
@@ -1104,10 +1080,7 @@ function readCuratedLookup(data: unknown): CuratedLookup {
 }
 
 /** Lightweight dictionary lookup: curated glosses only, when the form matches. */
-export async function lookupCuratedWord(
-  query: string,
-  options: CuratedLookupOptions = {},
-): Promise<CuratedLookup> {
+export async function lookupCuratedWord(query: string, options: CuratedLookupOptions = {}): Promise<CuratedLookup> {
   const trimmed = query.trim();
   if (!trimmed) {
     return { query: "", stopword: false, matches: [], word: null };
@@ -1161,9 +1134,7 @@ export type ParadigmHit = {
 };
 
 export async function fetchParadigm(query: string, kind: "noun" | "verb"): Promise<ParadigmHit> {
-  const data = await getJson(
-    withLatinLetterform(`/api/paradigm?q=${encodeURIComponent(query)}&kind=${kind}`),
-  );
+  const data = await getJson(withLatinLetterform(`/api/paradigm?q=${encodeURIComponent(query)}&kind=${kind}`));
   const hit = readParadigm(data);
   if (!hit) throw new ApiError(GENERIC_DICTIONARY_UNAVAILABLE);
   return hit;
@@ -1192,18 +1163,20 @@ function readMatch(value: unknown): WordMatch[] {
   if (!isRecord(value)) return [];
   if (typeof value.key !== "string" || typeof value.headword !== "string") return [];
   if (typeof value.class !== "string" || !WORD_CLASSES.has(value.class as WordClass)) return [];
-  return [{
-    key: value.key,
-    headword: value.headword,
-    partOfSpeech: typeof value.partOfSpeech === "string" ? value.partOfSpeech : null,
-    class: value.class as WordClass,
-    gloss: typeof value.gloss === "string" ? value.gloss : null,
-    gender: typeof value.gender === "string" ? value.gender : null,
-    declension: typeof value.declension === "number" ? value.declension : null,
-    conjugation: typeof value.conjugation === "number" ? value.conjugation : null,
-    properNameKind: readProperNameKind(value.properNameKind),
-    reference: readEntryReference(value.reference),
-  }];
+  return [
+    {
+      key: value.key,
+      headword: value.headword,
+      partOfSpeech: typeof value.partOfSpeech === "string" ? value.partOfSpeech : null,
+      class: value.class as WordClass,
+      gloss: typeof value.gloss === "string" ? value.gloss : null,
+      gender: typeof value.gender === "string" ? value.gender : null,
+      declension: typeof value.declension === "number" ? value.declension : null,
+      conjugation: typeof value.conjugation === "number" ? value.conjugation : null,
+      properNameKind: readProperNameKind(value.properNameKind),
+      reference: readEntryReference(value.reference),
+    },
+  ];
 }
 
 function readPrincipalHighlight(value: unknown): NounPrincipalHighlight | null {
@@ -1292,11 +1265,13 @@ export function readGovernment(value: unknown): VerbGovernment | null {
       typeof item.usage === "string" && GOVERNMENT_USAGES.has(item.usage as GovernmentUsage)
         ? (item.usage as GovernmentUsage)
         : null;
-    return [{
-      cases,
-      role: typeof item.role === "string" ? item.role : "",
-      usage,
-    }];
+    return [
+      {
+        cases,
+        role: typeof item.role === "string" ? item.role : "",
+        usage,
+      },
+    ];
   });
   const note = typeof value.note === "string" && value.note.trim() ? value.note : null;
   // A curated intransitive verb has no case pattern, only a note on what follows it instead.

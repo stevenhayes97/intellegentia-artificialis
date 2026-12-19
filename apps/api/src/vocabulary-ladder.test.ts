@@ -20,7 +20,10 @@ describe("vocabulary ladder", () => {
       [6, 6, 3, 3, 6],
     );
     const order = VOCABULARY_UNITS.map((unit) => LADDER_LEVELS.indexOf(unit.level));
-    assert.deepEqual(order, [...order].sort((a, b) => a - b));
+    assert.deepEqual(
+      order,
+      [...order].sort((a, b) => a - b),
+    );
     assert.deepEqual(
       VOCABULARY_UNITS.map((unit) => unit.number),
       VOCABULARY_UNITS.map((_, index) => index + 1),

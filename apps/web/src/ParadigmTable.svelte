@@ -46,7 +46,9 @@
       {/if}
       <tr>
         {#each table.columns as column, index (index)}
-          <th scope="col" class:sticky-col={wide && index === 0} class:group-start={groupStarts.has(index)}>{column}</th>
+          <th scope="col" class:sticky-col={wide && index === 0} class:group-start={groupStarts.has(index)}>
+            {column}
+          </th>
         {/each}
       </tr>
     </thead>

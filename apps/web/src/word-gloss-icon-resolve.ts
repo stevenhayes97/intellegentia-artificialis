@@ -71,10 +71,7 @@ export function glossKeywordMatchScore(gloss: string, keyword: string): number {
   return 0;
 }
 
-function slugFromGlossKeywords(
-  gloss: string | null | undefined,
-  availableSlugs: ReadonlySet<string>,
-): string | null {
+function slugFromGlossKeywords(gloss: string | null | undefined, availableSlugs: ReadonlySet<string>): string | null {
   const entries = map.slugKeywords;
   if (!gloss?.trim() || !entries) return null;
 

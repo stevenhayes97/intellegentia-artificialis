@@ -1,11 +1,5 @@
 import { dictionaryDb } from "./db.ts";
-import {
-  DEFAULT_LATIN_LETTERFORM,
-  formatLatin,
-  foldLatin,
-  lemmaFromKey,
-  type LatinLetterform,
-} from "./latin.ts";
+import { DEFAULT_LATIN_LETTERFORM, formatLatin, foldLatin, lemmaFromKey, type LatinLetterform } from "./latin.ts";
 import { nounPrincipalHighlight } from "./noun-principal.ts";
 import { properNameKind } from "./proper-name.ts";
 
@@ -28,19 +22,7 @@ const CHICAGO = "America/Chicago";
 const DAY_MS = 86_400_000;
 
 // Genitive plurals are not a singular principal part.
-const PLURAL_ENDINGS = new Set([
-  "arum",
-  "orum",
-  "um",
-  "ium",
-  "erum",
-  "uum",
-  "ibus",
-  "ebus",
-  "ubus",
-  "abus",
-  "obus",
-]);
+const PLURAL_ENDINGS = new Set(["arum", "orum", "um", "ium", "erum", "uum", "ibus", "ebus", "ubus", "abus", "obus"]);
 
 // Endings a dictionary prints after the comma, rather than the whole genitive.
 const BARE_ENDINGS = new Set(["ae", "i", "ii", "ei", "e", "a", "us", "is", "es", "os", "um"]);
@@ -202,7 +184,9 @@ export function expandGenitive(nominative: string, genitive: string): string | n
     // Only a nominative that ends in a vowel or in -er, -ir, -ur loses its tail to a repeated start
     // (lūmināre, āris; Ŏpĭter, ĭtĕris). sătĭas, ātis and sŏror, ōris keep the whole stem.
     result =
-      joined != null && stem != null && /([aeiouy]|[eiu]r)$/.test(nomFold) ? dropRepeatedStart(joined, stem, gen) : joined;
+      joined != null && stem != null && /([aeiouy]|[eiu]r)$/.test(nomFold)
+        ? dropRepeatedStart(joined, stem, gen)
+        : joined;
   } else {
     // A tail that starts with a consonant restarts the nominative where it matches best:
     // compēs, pĕdis → com-pĕdis; consors, sortis → con-sortis; intermūnus, nĕris → intermū-nĕris.
@@ -266,10 +250,7 @@ export function rotationHash(key: string): number {
   return hash >>> 0;
 }
 
-export function wordOfTheDay(
-  instant: Date,
-  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
-): DailyNoun {
+export function wordOfTheDay(instant: Date, letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM): DailyNoun {
   const nouns = dailyRotation();
   if (nouns.length === 0) {
     throw new Error("The dictionary has no noun for the word of the day.");

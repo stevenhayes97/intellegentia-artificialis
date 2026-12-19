@@ -3,10 +3,7 @@ import type { WordClass } from "./paradigm.ts";
 /** Lewis & Short capitalizes headwords for names and gentilics (`Roma`, `Achaeus2`). */
 export type ProperNameKind = "proper_noun" | "proper_adjective";
 
-export function properNameKind(
-  entryKey: string,
-  wordClass: WordClass,
-): ProperNameKind | null {
+export function properNameKind(entryKey: string, wordClass: WordClass): ProperNameKind | null {
   const stem = entryKey.replace(/[0-9]+$/, "");
   const first = [...stem][0];
   if (!first || !/\p{Lu}/u.test(first)) return null;

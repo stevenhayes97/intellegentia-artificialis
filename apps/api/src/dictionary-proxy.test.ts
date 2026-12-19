@@ -42,8 +42,14 @@ describe("dictionaryApiUrl", () => {
   // Checks that a bare host such as a Railway internal address gets http:// added, while an explicit scheme is kept.
   // Railway internal addresses are given without a scheme, and the proxy cannot fetch a URL without one.
   it("adds http:// to a bare host and keeps an explicit scheme", () => {
-    assert.equal(dictionaryApiUrl({ DICTIONARY_API_URL: "api-rs.railway.internal:8080" })?.href, "http://api-rs.railway.internal:8080/");
-    assert.equal(dictionaryApiUrl({ DICTIONARY_API_URL: "https://dict.example.com/" })?.href, "https://dict.example.com/");
+    assert.equal(
+      dictionaryApiUrl({ DICTIONARY_API_URL: "api-rs.railway.internal:8080" })?.href,
+      "http://api-rs.railway.internal:8080/",
+    );
+    assert.equal(
+      dictionaryApiUrl({ DICTIONARY_API_URL: "https://dict.example.com/" })?.href,
+      "https://dict.example.com/",
+    );
   });
 
   // Checks that DICTIONARY_API_TIMEOUT_MS is read from the environment and falls back to 10 seconds when missing or invalid.

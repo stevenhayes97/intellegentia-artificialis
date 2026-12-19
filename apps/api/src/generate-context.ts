@@ -173,9 +173,7 @@ export type LatinValidationIssue = {
 };
 
 /** Latin text the student must produce or read for this item. */
-export function latinSurface(
-  sentence: GeneratedSentence,
-): { field: LatinValidationIssue["field"]; text: string } {
+export function latinSurface(sentence: GeneratedSentence): { field: LatinValidationIssue["field"]; text: string } {
   if (sentence.sourceLanguage === "la") {
     return { field: "sourceText", text: sentence.sourceText };
   }

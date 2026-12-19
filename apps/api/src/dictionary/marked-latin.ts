@@ -44,10 +44,7 @@ export function markParadigmTable(table: ParadigmTable, input: ParadigmMarkInput
  * "…a". Unmarked generated tables reused the same spelling for both; mark the
  * ablative when the singular cells are still identical strings.
  */
-function fixFirstDeclensionConfusableSingles(
-  table: ParadigmTable,
-  input: ParadigmMarkInput,
-): ParadigmTable {
+function fixFirstDeclensionConfusableSingles(table: ParadigmTable, input: ParadigmMarkInput): ParadigmTable {
   if (input.className !== "noun") return table;
   if (input.declension !== 1) return table;
   if ((input.gender?.trim()[0] ?? "").toUpperCase() === "N") return table;
@@ -88,7 +85,10 @@ function markConjugation(table: ParadigmTable, input: ParadigmMarkInput): Paradi
   const header = input.mainNotes && input.key ? parseVerbHeader(input.mainNotes, input.key) : null;
   if (!header) return table;
 
-  const pieces = header.clause.split(",").map((piece) => piece.trim()).filter(Boolean);
+  const pieces = header.clause
+    .split(",")
+    .map((piece) => piece.trim())
+    .filter(Boolean);
   const lemma = pieces.slice(0, 1);
   const perfect: string[] = [];
   const participle: string[] = [];
@@ -113,7 +113,10 @@ function markConjugation(table: ParadigmTable, input: ParadigmMarkInput): Paradi
   });
   // Anchor each part on its own first-person form (amavi, amatus sum), the form it spells out.
   const sampleFor = (kind: string) =>
-    columns.find((column) => column.kind === kind)?.cells.find(Boolean)?.split(" ")[0] ?? "";
+    columns
+      .find((column) => column.kind === kind)
+      ?.cells.find(Boolean)
+      ?.split(" ")[0] ?? "";
   const referencesFor = (kind: string, parts: string[]) =>
     // An anchored part already carries the lemma's marks on the stem it shares (dīxi from dīco),
     // so the lemma itself is only a fallback: its ē must not reach accessi from accēdo.
@@ -126,7 +129,10 @@ function markConjugation(table: ParadigmTable, input: ParadigmMarkInput): Paradi
   const marked = columns.map(({ cells, kind }) => markCellList(cells, references[kind]));
   return {
     ...table,
-    rows: table.rows.map((row, index) => ({ ...row, cells: row.cells.map((_, column) => marked[column]?.[index] ?? "") })),
+    rows: table.rows.map((row, index) => ({
+      ...row,
+      cells: row.cells.map((_, column) => marked[column]?.[index] ?? ""),
+    })),
     ...(table.imperative
       ? {
           imperative: {
@@ -255,10 +261,7 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
     // fīlius, fīlī; Vergilius, Vergilī: the stem's i becomes long ī.
     const iStem = vocativeInI(nominative) ? dropMarkedSuffix(nominative, "ius") : null;
     if (iStem) singular[5] = `${iStem}ī`;
-    return twoColumn(
-      singular,
-      joinWithoutMerge(stem, ["ī", "ōrum", "īs", "ōs", "īs", "ī"]),
-    );
+    return twoColumn(singular, joinWithoutMerge(stem, ["ī", "ōrum", "īs", "ōs", "īs", "ī"]));
   }
 
   if (declension === 2 && gender === "N" && nomFold.endsWith("um") && genFold.endsWith("i")) {
@@ -270,7 +273,12 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
     );
   }
 
-  if (declension === 2 && gender === "M" && (nomFold.endsWith("er") || nomFold.endsWith("ir")) && genFold.endsWith("i")) {
+  if (
+    declension === 2 &&
+    gender === "M" &&
+    (nomFold.endsWith("er") || nomFold.endsWith("ir")) &&
+    genFold.endsWith("i")
+  ) {
     const stem = dropMarkedSuffix(genitive, "i");
     if (!stem) return null;
     const [genSg, datSg, accSg, ablSg] = joinWithoutMerge(stem, ["ī", "ō", "um", "ō"]);
@@ -343,10 +351,7 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
       "ibus",
       "ūs",
     ]);
-    return twoColumn(
-      [nominative, genSg, datSg, accSg, ablSg, nominative],
-      [nomPl, genPl, datPl, accPl, ablPl, vocPl],
-    );
+    return twoColumn([nominative, genSg, datSg, accSg, ablSg, nominative], [nomPl, genPl, datPl, accPl, ablPl, vocPl]);
   }
 
   if (declension === 5 && nomFold.endsWith("es") && genFold.endsWith("ei")) {
@@ -356,10 +361,7 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
     const vowelStem = /[aeiouy]$/.test(foldLatin(stem));
     const [nomSg, genSg, accSg, ablSg] = joinWithoutMerge(stem, ["ēs", vowelStem ? "ēī" : "eī", "em", "ē"]);
     const [genPl, datPl, ablPl] = joinWithoutMerge(stem, ["ērum", "ēbus", "ēbus"]);
-    return twoColumn(
-      [nomSg, genSg, genSg, accSg, ablSg, nomSg],
-      [nomSg, genPl, datPl, nomSg, ablPl, nomSg],
-    );
+    return twoColumn([nomSg, genSg, genSg, accSg, ablSg, nomSg], [nomSg, genPl, datPl, nomSg, ablPl, nomSg]);
   }
 
   return null;
@@ -494,9 +496,7 @@ function applyPattern(table: ParadigmTable, pattern: DeclensionPattern): Paradig
       ...table,
       rows: table.rows.map((row, rowIndex) => ({
         ...row,
-        cells: row.cells.map((cell, columnIndex) =>
-          normalizeDisplay(pattern.columns[columnIndex]?.[rowIndex] ?? cell),
-        ),
+        cells: row.cells.map((cell, columnIndex) => normalizeDisplay(pattern.columns[columnIndex]?.[rowIndex] ?? cell)),
       })),
     };
   }
@@ -594,12 +594,7 @@ function lettersWithMarks(word: string): MarkedLetter[] {
   return out;
 }
 
-function copyMarks(
-  letters: MarkedLetter[],
-  offset: number,
-  target: (VowelMark | undefined)[],
-  length: number,
-): void {
+function copyMarks(letters: MarkedLetter[], offset: number, target: (VowelMark | undefined)[], length: number): void {
   for (let index = 0; index < length && index < letters.length; index += 1) {
     const mark = letters[index]?.mark;
     if (mark === "long") target[offset + index] = "long";

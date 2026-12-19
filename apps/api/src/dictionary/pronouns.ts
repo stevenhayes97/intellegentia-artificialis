@@ -30,15 +30,7 @@ function table(columns: string[], cells: readonly Six[], note?: string): Paradig
 const GENDER_COLUMNS = ["Case", "M. sg.", "F. sg.", "N. sg.", "M. pl.", "F. pl.", "N. pl."];
 
 /** Three genders, singular and plural. Each argument lists Nominative … Vocative. */
-function threeGenders(
-  mSg: Six,
-  fSg: Six,
-  nSg: Six,
-  mPl: Six,
-  fPl: Six,
-  nPl: Six,
-  note?: string,
-): ParadigmTable {
+function threeGenders(mSg: Six, fSg: Six, nSg: Six, mPl: Six, fPl: Six, nPl: Six, note?: string): ParadigmTable {
   return table(GENDER_COLUMNS, [mSg, fSg, nSg, mPl, fPl, nPl], note);
 }
 
@@ -140,11 +132,19 @@ function ipse(): ParadigmTable {
 }
 
 function ille(): ParadigmTable {
-  return illeLike("ill", "illud", "Ille points to what is distant (“that”). The genitive in -īus and the dative in -ī are the same in every gender. Pronouns have no vocative.");
+  return illeLike(
+    "ill",
+    "illud",
+    "Ille points to what is distant (“that”). The genitive in -īus and the dative in -ī are the same in every gender. Pronouns have no vocative.",
+  );
 }
 
 function iste(): ParadigmTable {
-  return illeLike("ist", "istud", "Iste points to what is near the person addressed, often with contempt (“that of yours”). Pronouns have no vocative.");
+  return illeLike(
+    "ist",
+    "istud",
+    "Iste points to what is near the person addressed, often with contempt (“that of yours”). Pronouns have no vocative.",
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -195,7 +195,10 @@ function relativeCompound(options: CompoundOptions, note?: string): ParadigmTabl
 }
 
 function qui(): ParadigmTable {
-  return relativeCompound({}, "The relative pronoun agrees with its antecedent in gender and number and takes its case from its own clause. Pronouns have no vocative.");
+  return relativeCompound(
+    {},
+    "The relative pronoun agrees with its antecedent in gender and number and takes its case from its own clause. Pronouns have no vocative.",
+  );
 }
 
 function quis(): ParadigmTable {
@@ -224,7 +227,13 @@ function aliquis(): ParadigmTable {
 
 function aliqui(): ParadigmTable {
   return relativeCompound(
-    { prefix: "ali", masculineNominative: "aliquī", feminineNominative: "aliqua", neuterNominative: "aliquod", neuterPluralNominative: "aliqua" },
+    {
+      prefix: "ali",
+      masculineNominative: "aliquī",
+      feminineNominative: "aliqua",
+      neuterNominative: "aliquod",
+      neuterPluralNominative: "aliqua",
+    },
     "The adjective “some”: ali- + the forms of quī, with aliqua in the feminine singular and neuter plural.",
   );
 }
@@ -264,13 +273,7 @@ function nemo(): ParadigmTable {
 // Pronominal adjectives: alius, uter, uterque
 
 /** -īus in the genitive and -ī in the dative of every gender: alius, uter. */
-function pronominalAdjective(
-  masculine: Six,
-  feminine: Six,
-  neuter: Six,
-  stem: string,
-  note: string,
-): ParadigmTable {
+function pronominalAdjective(masculine: Six, feminine: Six, neuter: Six, stem: string, note: string): ParadigmTable {
   const plural = (suffixes: readonly string[]) => suffixes.map((suffix) => (suffix === NONE ? NONE : stem + suffix));
   return threeGenders(
     masculine,
@@ -316,7 +319,8 @@ function uterque(): ParadigmTable {
 // ---------------------------------------------------------------------------
 // Numerals
 
-const NUMERAL_NOTE = "Only the numbers ūnus, duo, trēs and the hundreds (ducentī … nōngentī) are declined; quattuor to centum do not change.";
+const NUMERAL_NOTE =
+  "Only the numbers ūnus, duo, trēs and the hundreds (ducentī … nōngentī) are declined; quattuor to centum do not change.";
 
 function duo(): ParadigmTable {
   return table(
@@ -368,12 +372,21 @@ function mille(): ParadigmTable {
  * Plural-only adjectives in -ī, -ae, -a: the distributive numerals (bīnī, ae, a) and the
  * like (singulī, ae, a), declined like bonus. The headword gives the stem with its marks.
  */
-function pluralOnlyAdjective(headword: string, key: string, genitive: string | null, hasHeaderEnding: boolean): ParadigmTable | null {
+function pluralOnlyAdjective(
+  headword: string,
+  key: string,
+  genitive: string | null,
+  hasHeaderEnding: boolean,
+): ParadigmTable | null {
   const lemma = foldLatin(key).replace(/[0-9]+$/, "");
   const word = headword.replace(/-/g, "").trim();
   if (foldLatin(word) !== lemma || !lemma.endsWith("i") || lemma.length < 4) return null;
   if (!hasHeaderEnding && foldLatin(genitive ?? "").replace(/\s+/g, "") !== "ae,a") return null;
-  const stem = word.normalize("NFD").replace(/\u0306/g, "").normalize("NFC").slice(0, -1);
+  const stem = word
+    .normalize("NFD")
+    .replace(/\u0306/g, "")
+    .normalize("NFC")
+    .slice(0, -1);
   const forms = (suffixes: readonly string[]) => suffixes.map((suffix) => stem + suffix);
   return table(
     ["Case", "M. pl.", "F. pl.", "N. pl."],
@@ -392,58 +405,95 @@ function pluralOnlyAdjective(headword: string, key: string, genitive: string | n
 
 // ---------------------------------------------------------------------------
 
-const BY_KEY: Readonly<Record<string, { partOfSpeech: PronounParadigm["partOfSpeech"]; build: () => ParadigmTable }>> = {
-  ego: { partOfSpeech: "pronoun", build: egoNos },
-  nos: { partOfSpeech: "pronoun", build: egoNos },
-  tu: { partOfSpeech: "pronoun", build: tuVos },
-  vos: { partOfSpeech: "pronoun", build: tuVos },
-  sui: { partOfSpeech: "pronoun", build: sui },
-  se1: { partOfSpeech: "pronoun", build: sui },
-  is: { partOfSpeech: "pronoun", build: is },
-  idem: { partOfSpeech: "pronoun", build: idem },
-  hic1: { partOfSpeech: "pronoun", build: hic },
-  ille: { partOfSpeech: "pronoun", build: ille },
-  iste: { partOfSpeech: "pronoun", build: iste },
-  ipse: { partOfSpeech: "pronoun", build: ipse },
-  qui1: { partOfSpeech: "pronoun", build: qui },
-  quis1: { partOfSpeech: "pronoun", build: quis },
-  aliquis: { partOfSpeech: "pronoun", build: aliquis },
-  aliqui: { partOfSpeech: "pronoun", build: aliqui },
-  quidam: { partOfSpeech: "pronoun", build: quidam },
-  quisque: { partOfSpeech: "pronoun", build: quisque },
-  quilibet: {
-    partOfSpeech: "pronoun",
-    build: () => suffixedQui("libet", "quilibet", "quodlibet, quidlibet", "Quilibet, “any you please”: the relative forms + -libet. The neuter is quodlibet as an adjective and quidlibet as a pronoun."),
-  },
-  quivis: {
-    partOfSpeech: "pronoun",
-    build: () => suffixedQui("vīs", "quīvīs", "quodvīs, quidvīs", "Quivis, “any you wish”: the relative forms + -vīs. The neuter is quodvīs as an adjective and quidvīs as a pronoun."),
-  },
-  quicumque: {
-    partOfSpeech: "pronoun",
-    build: () => suffixedQui("cumque", "quīcumque", "quodcumque", "Quicumque, “whoever”: the relative forms + -cumque (also written -cunque)."),
-  },
-  quinam: {
-    partOfSpeech: "pronoun",
-    build: () => suffixedQui("nam", "quīnam", "quodnam", "Quinam, “which, pray?”: the relative forms + -nam, an emphatic interrogative adjective."),
-  },
-  quisnam: {
-    partOfSpeech: "pronoun",
-    build: () => suffixedQui("nam", "quisnam", "quidnam", "Quisnam, “who, pray?”: the relative forms + -nam, an emphatic interrogative pronoun."),
-  },
-  quispiam: {
-    partOfSpeech: "pronoun",
-    build: () => suffixedQui("piam", "quispiam", "quodpiam, quidpiam", "Quispiam, “someone”: the relative forms + -piam. The neuter is quodpiam as an adjective and quidpiam as a pronoun."),
-  },
-  nemo: { partOfSpeech: "pronoun", build: nemo },
-  alius2: { partOfSpeech: "pronoun", build: alius },
-  uter3: { partOfSpeech: "pronoun", build: uter },
-  uterque: { partOfSpeech: "pronoun", build: uterque },
-  duo: { partOfSpeech: "numeral", build: duo },
-  tres: { partOfSpeech: "numeral", build: tres },
-  ambo: { partOfSpeech: "numeral", build: ambo },
-  mille: { partOfSpeech: "numeral", build: mille },
-};
+const BY_KEY: Readonly<Record<string, { partOfSpeech: PronounParadigm["partOfSpeech"]; build: () => ParadigmTable }>> =
+  {
+    ego: { partOfSpeech: "pronoun", build: egoNos },
+    nos: { partOfSpeech: "pronoun", build: egoNos },
+    tu: { partOfSpeech: "pronoun", build: tuVos },
+    vos: { partOfSpeech: "pronoun", build: tuVos },
+    sui: { partOfSpeech: "pronoun", build: sui },
+    se1: { partOfSpeech: "pronoun", build: sui },
+    is: { partOfSpeech: "pronoun", build: is },
+    idem: { partOfSpeech: "pronoun", build: idem },
+    hic1: { partOfSpeech: "pronoun", build: hic },
+    ille: { partOfSpeech: "pronoun", build: ille },
+    iste: { partOfSpeech: "pronoun", build: iste },
+    ipse: { partOfSpeech: "pronoun", build: ipse },
+    qui1: { partOfSpeech: "pronoun", build: qui },
+    quis1: { partOfSpeech: "pronoun", build: quis },
+    aliquis: { partOfSpeech: "pronoun", build: aliquis },
+    aliqui: { partOfSpeech: "pronoun", build: aliqui },
+    quidam: { partOfSpeech: "pronoun", build: quidam },
+    quisque: { partOfSpeech: "pronoun", build: quisque },
+    quilibet: {
+      partOfSpeech: "pronoun",
+      build: () =>
+        suffixedQui(
+          "libet",
+          "quilibet",
+          "quodlibet, quidlibet",
+          "Quilibet, “any you please”: the relative forms + -libet. The neuter is quodlibet as an adjective and quidlibet as a pronoun.",
+        ),
+    },
+    quivis: {
+      partOfSpeech: "pronoun",
+      build: () =>
+        suffixedQui(
+          "vīs",
+          "quīvīs",
+          "quodvīs, quidvīs",
+          "Quivis, “any you wish”: the relative forms + -vīs. The neuter is quodvīs as an adjective and quidvīs as a pronoun.",
+        ),
+    },
+    quicumque: {
+      partOfSpeech: "pronoun",
+      build: () =>
+        suffixedQui(
+          "cumque",
+          "quīcumque",
+          "quodcumque",
+          "Quicumque, “whoever”: the relative forms + -cumque (also written -cunque).",
+        ),
+    },
+    quinam: {
+      partOfSpeech: "pronoun",
+      build: () =>
+        suffixedQui(
+          "nam",
+          "quīnam",
+          "quodnam",
+          "Quinam, “which, pray?”: the relative forms + -nam, an emphatic interrogative adjective.",
+        ),
+    },
+    quisnam: {
+      partOfSpeech: "pronoun",
+      build: () =>
+        suffixedQui(
+          "nam",
+          "quisnam",
+          "quidnam",
+          "Quisnam, “who, pray?”: the relative forms + -nam, an emphatic interrogative pronoun.",
+        ),
+    },
+    quispiam: {
+      partOfSpeech: "pronoun",
+      build: () =>
+        suffixedQui(
+          "piam",
+          "quispiam",
+          "quodpiam, quidpiam",
+          "Quispiam, “someone”: the relative forms + -piam. The neuter is quodpiam as an adjective and quidpiam as a pronoun.",
+        ),
+    },
+    nemo: { partOfSpeech: "pronoun", build: nemo },
+    alius2: { partOfSpeech: "pronoun", build: alius },
+    uter3: { partOfSpeech: "pronoun", build: uter },
+    uterque: { partOfSpeech: "pronoun", build: uterque },
+    duo: { partOfSpeech: "numeral", build: duo },
+    tres: { partOfSpeech: "numeral", build: tres },
+    ambo: { partOfSpeech: "numeral", build: ambo },
+    mille: { partOfSpeech: "numeral", build: mille },
+  };
 
 /**
  * Paradigm of a pronoun, pronominal adjective or declinable numeral, or null for any

@@ -30,7 +30,8 @@ export function readEntryReference(value: unknown): EntryReference | null {
   return {
     relation,
     target: relation === "spurious" ? null : target,
-    targetKey: relation !== "spurious" && typeof value.targetKey === "string" && value.targetKey ? value.targetKey : null,
+    targetKey:
+      relation !== "spurious" && typeof value.targetKey === "string" && value.targetKey ? value.targetKey : null,
     detail: typeof value.detail === "string" && value.detail.trim() ? value.detail.trim() : null,
   };
 }
@@ -136,10 +137,19 @@ export function referenceNote(reference: EntryReference, page: ReferencePage = {
         after: "",
       };
     case "see":
-      return { before: "This entry has no definition of its own. Lewis & Short points to ", after: `${section} for it.` };
+      return {
+        before: "This entry has no definition of its own. Lewis & Short points to ",
+        after: `${section} for it.`,
+      };
     case "same_as":
-      return { before: "Lewis & Short gives this word the same meaning as ", after: `${section}. See that entry for the definition.` };
+      return {
+        before: "Lewis & Short gives this word the same meaning as ",
+        after: `${section}. See that entry for the definition.`,
+      };
     case "see_end":
-      return { before: "Lewis & Short gives the meaning of this word near the end of the entry for ", after: `${section}.` };
+      return {
+        before: "Lewis & Short gives the meaning of this word near the end of the entry for ",
+        after: `${section}.`,
+      };
   }
 }

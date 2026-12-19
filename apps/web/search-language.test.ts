@@ -54,8 +54,16 @@ describe("part-of-speech filter", () => {
     assert.equal(partsOfSpeechParam("both", ["noun"]), undefined);
     assert.equal(
       partsOfSpeechParam("english", [
-        "noun", "verb", "adjective", "adverb", "pronoun",
-        "preposition", "conjunction", "interjection", "numeral", "other",
+        "noun",
+        "verb",
+        "adjective",
+        "adverb",
+        "pronoun",
+        "preposition",
+        "conjunction",
+        "interjection",
+        "numeral",
+        "other",
       ]),
       undefined,
     );
@@ -130,8 +138,14 @@ describe("advanced search options", () => {
   // Checks that options are compared by their effect on the search (a filter does not matter when searching both), and that defaults are recognized.
   // The UI uses this to decide whether to show a reset button or rerun a search.
   it("compares options by their effect on the search", () => {
-    assert.equal(sameSearchOptions({ language: "both", partsOfSpeech: ["noun"] }, { language: "both", partsOfSpeech: [] }), true);
-    assert.equal(sameSearchOptions({ language: "latin", partsOfSpeech: ["noun"] }, { language: "latin", partsOfSpeech: [] }), false);
+    assert.equal(
+      sameSearchOptions({ language: "both", partsOfSpeech: ["noun"] }, { language: "both", partsOfSpeech: [] }),
+      true,
+    );
+    assert.equal(
+      sameSearchOptions({ language: "latin", partsOfSpeech: ["noun"] }, { language: "latin", partsOfSpeech: [] }),
+      false,
+    );
     assert.equal(isDefaultSearchOptions({ language: "both", partsOfSpeech: [] }), true);
     assert.equal(isDefaultSearchOptions({ language: "english", partsOfSpeech: [] }), false);
   });

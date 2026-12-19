@@ -135,12 +135,10 @@ describe("dictionary word API", () => {
       "Pluperfect",
       "Future perfect",
     ]);
-    assert.deepEqual(body.table?.groups?.map((group) => group.label), [
-      "Indicative active",
-      "Indicative passive",
-      "Subjunctive active",
-      "Subjunctive passive",
-    ]);
+    assert.deepEqual(
+      body.table?.groups?.map((group) => group.label),
+      ["Indicative active", "Indicative passive", "Subjunctive active", "Subjunctive passive"],
+    );
     assert.equal(body.table?.rows[0]?.cells[3], "audīvi");
     assert.equal(body.table?.rows[0]?.cells[0], "audio");
     assert.equal(body.table?.rows[1]?.cells[0], "audis");
@@ -271,10 +269,7 @@ describe("dictionary word API", () => {
     assert.equal(body.word.declension, 2);
     assert.equal(body.word.gender, "M");
     assert.equal(body.table?.kind, "declension");
-    assert.deepEqual(body.table?.rows.find((row) => row.label === "Nominative")?.cells, [
-      "sagittārius",
-      "sagittāriī",
-    ]);
+    assert.deepEqual(body.table?.rows.find((row) => row.label === "Nominative")?.cells, ["sagittārius", "sagittāriī"]);
   });
 
   // Checks that substantives Lewis & Short files under adjective headers (nuntius, philosophus, accola) are returned as nouns.
@@ -296,8 +291,7 @@ describe("dictionary word API", () => {
   // Checks that noun tables are built for entries whose headers used to block them (plaustrum, os, pinus, domus, sacramentum), including both genitive plurals of domus.
   // Each had a malformed or unusual header, and each is a word students meet.
   it("builds noun tables the converter's header text used to block", () => {
-    const genitive = (key: string) =>
-      (loadWord(key)!).table?.rows.find((row) => row.label === "Genitive")?.cells;
+    const genitive = (key: string) => loadWord(key)!.table?.rows.find((row) => row.label === "Genitive")?.cells;
     // plaustrum had "ae, F.n"; os had a genitive the expander could not join; pinus lists "ūs and i".
     assert.deepEqual(genitive("plaustrum"), ["plaustrī", "plaustrōrum"]);
     assert.deepEqual(genitive("os1"), ["ōris", "ōrum"]);
@@ -318,7 +312,8 @@ describe("dictionary word API", () => {
     ] as const) {
       const body = loadWord(key)!;
       assert.equal(body.table?.kind, "conjugation", key);
-      if (perfect) assert.ok(body.table?.rows[0]?.cells.includes(perfect), `${key}: ${body.table?.rows[0]?.cells.join(" ")}`);
+      if (perfect)
+        assert.ok(body.table?.rows[0]?.cells.includes(perfect), `${key}: ${body.table?.rows[0]?.cells.join(" ")}`);
     }
     assert.ok(loadWord("cibo")?.lewisShort[0]?.text.startsWith("cibus, to give food"));
   });
@@ -377,7 +372,11 @@ describe("dictionary word API", () => {
     assert.equal(body.matches.length, SUGGESTION_LIMIT);
     const keys = body.matches.map((match) => match.key);
     assert.deepEqual(keys, [...keys].sort(compareKeys));
-    assert.ok(body.matches.every((match) => match.key.toLowerCase().startsWith("a") || match.gloss?.toLowerCase().startsWith("a")));
+    assert.ok(
+      body.matches.every(
+        (match) => match.key.toLowerCase().startsWith("a") || match.gloss?.toLowerCase().startsWith("a"),
+      ),
+    );
   });
 
   // Checks that a suggestion query with breves is folded and puella comes first, with its headword and gloss.
@@ -446,7 +445,10 @@ describe("dictionary word API", () => {
       ["viros", "vir"],
     ] as const) {
       const body = await getSearch(base, form);
-      assert.ok(body.matches.some((match) => match.key === key), `${form} should reach ${key}`);
+      assert.ok(
+        body.matches.some((match) => match.key === key),
+        `${form} should reach ${key}`,
+      );
     }
   });
 
@@ -601,11 +603,17 @@ describe("dictionary word API", () => {
       ["sequimini", "sequor"],
     ]) {
       assert.equal(suggestWithForms(form).matches[0]?.key, key, `${form} suggests ${key} first`);
-      assert.ok(searchForms(form).matches.some((match) => match.key === key), `${form} → ${key}`);
+      assert.ok(
+        searchForms(form).matches.some((match) => match.key === key),
+        `${form} → ${key}`,
+      );
     }
     // ama is also a headword (a cross-reference to hama), which keeps first place.
     const ama = suggestWithForms("ama");
-    assert.deepEqual(ama.matches.slice(0, 2).map((match) => match.key), ["ama", "amo"]);
+    assert.deepEqual(
+      ama.matches.slice(0, 2).map((match) => match.key),
+      ["ama", "amo"],
+    );
   });
 
   // Checks that a table form (rege as the ablative of rex) ranks ahead of another word's imperative with the same spelling, while the imperative is still listed.
@@ -633,7 +641,10 @@ describe("dictionary word API", () => {
       ["huius", "hic1"],
     ]) {
       const body = await getSearch(base, form);
-      assert.ok(body.matches.some((match) => match.key === key), `${form} → ${key}`);
+      assert.ok(
+        body.matches.some((match) => match.key === key),
+        `${form} → ${key}`,
+      );
     }
   });
 
@@ -756,10 +767,16 @@ describe("dictionary word API", () => {
   it("shows what castrum, ager, and balneum mean in the plural", async () => {
     const castrum = await getWord(base, "castrum");
     assert.equal(castrum.plural?.singular, "a fort, any fortified place");
-    assert.deepEqual(castrum.plural?.forms.map((form) => [form.plural, form.meaning]), [["castra", "a military camp"]]);
+    assert.deepEqual(
+      castrum.plural?.forms.map((form) => [form.plural, form.meaning]),
+      [["castra", "a military camp"]],
+    );
     const example = castrum.plural?.forms[0]?.example;
     assert.equal(example?.latin, "Milites castra posuerunt.");
-    assert.deepEqual(example?.segments.filter((segment) => segment.marked).map((segment) => segment.text), ["castra"]);
+    assert.deepEqual(
+      example?.segments.filter((segment) => segment.marked).map((segment) => segment.text),
+      ["castra"],
+    );
     assert.ok(castrum.plural?.note?.includes("bina castra"));
 
     const ager = await getWord(base, "ager");
@@ -775,7 +792,10 @@ describe("dictionary word API", () => {
   // Locus has two plurals with different meanings, and normal words should not show an empty section.
   it("lists both plurals of locus and none for ordinary nouns", async () => {
     const locus = await getWord(base, "locus");
-    assert.deepEqual(locus.plural?.forms.map((form) => form.plural), ["loca", "loci"]);
+    assert.deepEqual(
+      locus.plural?.forms.map((form) => form.plural),
+      ["loca", "loci"],
+    );
     assert.equal((await getWord(base, "puella")).plural, null);
     assert.equal((await getWord(base, "amo")).plural, null);
   });
@@ -851,14 +871,23 @@ function findSense(nodes: SenseNode[], text: string): SenseNode | undefined {
 describe("repaired dictionary entries (db-fixes 0032, 0033)", () => {
   const cells = (key: string, label: string, count = 3) => {
     const table = loadWord(key)?.table;
-    return table?.rows.find((row) => row.label === label)?.cells.slice(0, count).join(" ").normalize("NFD").replace(/[̀-ͯ]/g, "");
+    return table?.rows
+      .find((row) => row.label === label)
+      ?.cells.slice(0, count)
+      .join(" ")
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "");
   };
-  const forms = (key: string) => loadWord(key)?.table?.forms?.map((form) => form.value.normalize("NFD").replace(/[̀-ͯ]/g, ""));
+  const forms = (key: string) =>
+    loadWord(key)?.table?.forms?.map((form) => form.value.normalize("NFD").replace(/[̀-ͯ]/g, ""));
 
   // Checks the nouns whose declension, gender or genitive came in wrong from the import (via as third declension "vium", lux as masculine, proconsul "proconsis").
   // The word page, search and flashcards all read these fields, so a wrong value teaches the wrong form everywhere.
   it("gives via, lux and proconsul their real declension, gender and genitive", () => {
-    assert.deepEqual([loadWord("via")?.word.declension, loadWord("via")?.word.gender, cells("via", "Genitive", 1)], [1, "F", "viae"]);
+    assert.deepEqual(
+      [loadWord("via")?.word.declension, loadWord("via")?.word.gender, cells("via", "Genitive", 1)],
+      [1, "F", "viae"],
+    );
     assert.equal(loadWord("lux")?.word.gender, "F");
     assert.equal(cells("proconsul", "Genitive", 1), "proconsulis");
   });
@@ -888,7 +917,8 @@ describe("repaired dictionary entries (db-fixes 0032, 0033)", () => {
   // Checks the verbs whose future participle stands on the present stem, not on the perfect participle.
   // orior showed orturus (Lewis & Short: oriturus); first-conjugation glorior must keep gloriaturus.
   it("builds oriturus, nasciturus, fruiturus and ruiturus on the present stem", () => {
-    const future = (key: string) => loadWord(key)?.table?.forms?.find((form) => form.label === "Future participle")?.value;
+    const future = (key: string) =>
+      loadWord(key)?.table?.forms?.find((form) => form.label === "Future participle")?.value;
     assert.equal(future("orior"), "oriturus, -a, -um");
     assert.equal(future("adorior"), "adoriturus, -a, -um");
     assert.equal(future("nascor"), "nasciturus, -a, -um");
@@ -1062,8 +1092,16 @@ describe("part of speech inferred from stubs and senses (db-fix 0050)", () => {
   it("labels variant stubs, adverb senses and Roman names", () => {
     const row = (key: string) =>
       dictionaryDb
-        .prepare(`SELECT part_of_speech, title_orthography, title_genitive, declension, gender FROM entries WHERE entry_key = ?`)
-        .get(key) as { part_of_speech: string | null; title_orthography: string | null; title_genitive: string | null; declension: number | null; gender: string | null };
+        .prepare(
+          `SELECT part_of_speech, title_orthography, title_genitive, declension, gender FROM entries WHERE entry_key = ?`,
+        )
+        .get(key) as {
+        part_of_speech: string | null;
+        title_orthography: string | null;
+        title_genitive: string | null;
+        declension: number | null;
+        gender: string | null;
+      };
     assert.equal(row("rheda").part_of_speech, "noun");
     assert.equal(row("rheda").title_genitive, "ae");
     assert.equal(row("rheda").declension, 1);
@@ -1110,13 +1148,19 @@ describe("adverbs that were cross-reference stubs (db-fix 0051)", () => {
         senses.every((sense) => !/^(?:P\. a\. )?fin\.(?: [A-Za-z]\.?)?$/i.test(sense.text.trim())),
         `${key} still shows a Fin. stub`,
       );
-      assert.ok(senses.some((sense) => expected.test(sense.text)), `${key} lacks ${expected}`);
+      assert.ok(
+        senses.some((sense) => expected.test(sense.text)),
+        `${key} lacks ${expected}`,
+      );
     }
   });
 
   // Checks that sub-senses were renumbered the way the import numbers them (1, 1.1, 1.2).
   it("numbers copied sub-senses under the entry's own first sense", () => {
     const senses = flatten(loadWord("fortiter")?.lewisShort ?? []);
-    assert.deepEqual(senses.map((sense) => sense.path), ["1", "1.1", "1.2"]);
+    assert.deepEqual(
+      senses.map((sense) => sense.path),
+      ["1", "1.1", "1.2"],
+    );
   });
 });

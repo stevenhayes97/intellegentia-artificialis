@@ -48,12 +48,7 @@ export function nounPrincipalHighlight(
     stem = dropMarkedSuffix(nom, "us");
   } else if (decl === 2 && g === "N" && nomFold.endsWith("um") && genFold.endsWith("i")) {
     stem = dropMarkedSuffix(nom, "um");
-  } else if (
-    decl === 2 &&
-    g === "M" &&
-    (nomFold.endsWith("er") || nomFold.endsWith("ir")) &&
-    genFold.endsWith("i")
-  ) {
+  } else if (decl === 2 && g === "M" && (nomFold.endsWith("er") || nomFold.endsWith("ir")) && genFold.endsWith("i")) {
     stem = dropMarkedSuffix(fullGen, "i");
   } else if (decl === 3 && genFold.endsWith("is") && genFold.length > 2) {
     stem = dropMarkedSuffix(fullGen, "is");
@@ -89,11 +84,8 @@ export function formatNounPrincipal(
   letterform: LatinLetterform,
 ): { principal: string; highlight: NounPrincipalHighlight | null } {
   const highlight = nounPrincipalHighlight(nominative, genitiveField, declension, gender);
-  const expanded =
-    expandGenitive(nominative.trim().replace(/-/g, ""), genitiveField.trim()) ?? genitiveField.trim();
-  const genitiveDisplay = highlight
-    ? highlight.genitiveStem + highlight.genitiveEnding
-    : expanded;
+  const expanded = expandGenitive(nominative.trim().replace(/-/g, ""), genitiveField.trim()) ?? genitiveField.trim();
+  const genitiveDisplay = highlight ? highlight.genitiveStem + highlight.genitiveEnding : expanded;
   const principalRaw = `${nominative.trim().replace(/-/g, "")}, ${genitiveDisplay}`;
   return {
     principal: formatLatin(principalRaw, letterform),

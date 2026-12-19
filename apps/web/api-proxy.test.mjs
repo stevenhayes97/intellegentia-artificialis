@@ -195,7 +195,10 @@ describe("web /api proxy", () => {
 });
 
 describe("clientIp", () => {
-  const req = (xff, remoteAddress = "10.0.0.2") => ({ headers: xff === undefined ? {} : { "x-forwarded-for": xff }, socket: { remoteAddress } });
+  const req = (xff, remoteAddress = "10.0.0.2") => ({
+    headers: xff === undefined ? {} : { "x-forwarded-for": xff },
+    socket: { remoteAddress },
+  });
 
   // Checks that the client IP is the entry appended by the one trusted proxy.
   // Railway's edge appends the real client IP last, so that is the only entry that can be trusted.

@@ -117,7 +117,8 @@ function headerTail(rest) {
 const LEAD = /^(Perf\.\s+n?or\s+sup\.|Perf\.|Sup\.)/;
 
 const rows = db
-  .prepare(`
+  .prepare(
+    `
     SELECT e.entry_key, e.part_of_speech, e.main_notes,
            s.sense_id, s.sense_text,
            (SELECT COUNT(*) FROM senses c WHERE c.parent_sense_id = s.sense_id) AS children,
@@ -129,7 +130,8 @@ const rows = db
     WHERE (e.main_notes LIKE '%, no' OR e.main_notes LIKE '% no')
       AND (s.sense_text LIKE 'Perf.%' OR s.sense_text LIKE 'Sup.%')
     ORDER BY e.entry_key
-  `)
+  `,
+  )
   .all();
 
 const repairs = [];
@@ -143,7 +145,10 @@ for (const row of rows) {
   const rest = sense.slice(lead[0].length);
   const tail = headerTail(rest);
   const moved = (lead[0].toLowerCase() + rest.slice(0, tail)).replace(/[\s,]+$/, "");
-  const remainder = rest.slice(tail).replace(/^[\s,;:.]+/, "").trim();
+  const remainder = rest
+    .slice(tail)
+    .replace(/^[\s,;:.]+/, "")
+    .trim();
   let action = "keep";
   if (!remainder) {
     if (row.children > 0 || row.top_level < 2) {
@@ -159,11 +164,14 @@ const withDigit = repairs.filter((r) => /,\s*[1-4](?=[\s,;:.]|$)/.test(r.mainNot
 console.log(`verb headers cut at "no perf." / "no sup.": ${repairs.length}`);
 console.log(`  header now carries a conjugation digit: ${withDigit}`);
 console.log(`  sense 1 kept with the rest of its text: ${repairs.filter((r) => r.action === "keep").length}`);
-console.log(`  sense 1 deleted (only header text, later senses renumbered): ${repairs.filter((r) => r.action === "delete").length}`);
+console.log(
+  `  sense 1 deleted (only header text, later senses renumbered): ${repairs.filter((r) => r.action === "delete").length}`,
+);
 console.log(`left alone: sense 1 is only header text but has sub-senses or is the only sense: ${headerOnly}`);
 for (const key of ["cibo", "clango", "absisto", "accido2", "attollo", "larvo"]) {
   const r = repairs.find((x) => x.entry_key === key);
-  if (r) console.log(`  ${key.padEnd(10)} ${r.mainNotes.slice(-60)}  ‖  ${r.remainder.slice(0, 50) || `(${r.action})`}`);
+  if (r)
+    console.log(`  ${key.padEnd(10)} ${r.mainNotes.slice(-60)}  ‖  ${r.remainder.slice(0, 50) || `(${r.action})`}`);
 }
 if (verbose) {
   console.log("\n--- repairs");
@@ -178,7 +186,9 @@ if (!apply) {
 const setNotes = db.prepare(`UPDATE entries SET main_notes = ? WHERE entry_key = ? AND main_notes = ?`);
 const setSense = db.prepare(`UPDATE senses SET sense_text = ? WHERE sense_id = ?`);
 const removeSense = db.prepare(`DELETE FROM senses WHERE sense_id = ?`);
-const laterSenses = db.prepare(`SELECT sense_id, ordinal, path, sort_key, parent_sense_id FROM senses WHERE entry_key = ?`);
+const laterSenses = db.prepare(
+  `SELECT sense_id, ordinal, path, sort_key, parent_sense_id FROM senses WHERE entry_key = ?`,
+);
 const renumber = db.prepare(`UPDATE senses SET ordinal = ?, path = ?, sort_key = ? WHERE sense_id = ?`);
 
 db.exec("BEGIN");

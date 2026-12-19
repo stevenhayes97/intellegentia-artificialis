@@ -75,7 +75,8 @@
     try {
       const deck = await fetchFlashcards($state.snapshot(settings));
       if (deck.cards.length === 0) {
-        error = "No words match these settings. Tick more declensions, conjugations, or parts of speech, or pick another theme.";
+        error =
+          "No words match these settings. Tick more declensions, conjugations, or parts of speech, or pick another theme.";
         return;
       }
       cards = deck.cards;
@@ -117,7 +118,11 @@
   function onKeydown(event: KeyboardEvent) {
     if (!deckOpen || event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target;
-    if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement) {
+    if (
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLSelectElement ||
+      target instanceof HTMLTextAreaElement
+    ) {
       return;
     }
     if (event.key === "ArrowRight") {
@@ -280,8 +285,10 @@
             <span class="latin" lang="la">{flashcardLatin(current)}</span>
             <span class="grammar">
               {#each flashcardGrammar(current) as part, partIndex (part.label)}{#if partIndex > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span
-                    class="numeral">{part.numeral}</span
-                  >{/if}{/each}
+                    class="numeral"
+                  >
+                    {part.numeral}
+                  </span>{/if}{/each}
             </span>
             {#if current.pronunciation}
               <span class="pronunciation">{current.pronunciation}</span>
@@ -299,12 +306,16 @@
       <p class="keys">Arrow keys move between cards; Space or Enter flips.</p>
 
       {#if flipped}
-        <p class="entry"><a href={`#word/${encodeURIComponent(current.key)}`}>Dictionary entry for {current.forms[0]}</a></p>
+        <p class="entry">
+          <a href={`#word/${encodeURIComponent(current.key)}`}>Dictionary entry for {current.forms[0]}</a>
+        </p>
       {/if}
 
       <div class="deck-actions">
         <button type="button" onclick={shuffle}>Shuffle</button>
-        <button type="button" onclick={() => makeDeck()} disabled={loading}>{loading ? "Drawing..." : "New cards"}</button>
+        <button type="button" onclick={() => makeDeck()} disabled={loading}>
+          {loading ? "Drawing..." : "New cards"}
+        </button>
         <button type="button" onclick={changeSettings}>Change settings</button>
       </div>
       {#if error}
@@ -314,7 +325,11 @@
 
     <p class="credit">
       Photograph: Roman Forum, through the Arch of Septimius Severus,
-      <a href="https://commons.wikimedia.org/wiki/File:Forum_Romanum_through_Arch_of_Septimius_Severus_Forum_Romanum_Rome.jpg">Jebulon</a>
+      <a
+        href="https://commons.wikimedia.org/wiki/File:Forum_Romanum_through_Arch_of_Septimius_Severus_Forum_Romanum_Rome.jpg"
+      >
+        Jebulon
+      </a>
       (CC0).
     </p>
   </article>

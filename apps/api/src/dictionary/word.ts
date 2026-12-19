@@ -26,11 +26,7 @@ import {
   type ParadigmTable,
   type WordClass,
 } from "./paradigm.ts";
-import {
-  curatedVerbGovernment,
-  lewisShortVerbGovernment,
-  type VerbGovernment,
-} from "./verb-government.ts";
+import { curatedVerbGovernment, lewisShortVerbGovernment, type VerbGovernment } from "./verb-government.ts";
 import { formatNounPrincipal, type NounPrincipalHighlight } from "./noun-principal.ts";
 import { loadPluralSenses, type PluralSenses } from "./plural-senses.ts";
 import { entryReference, type EntryReference } from "./entry-reference.ts";
@@ -268,8 +264,7 @@ function wordSummary(
             : className === "noun" && curated
               ? tablePrincipal(curated)
               : null;
-  const principal =
-    nounPrincipal?.principal ?? (principalRaw ? formatLatin(principalRaw, letterform) : null);
+  const principal = nounPrincipal?.principal ?? (principalRaw ? formatLatin(principalRaw, letterform) : null);
 
   return {
     key: entry.entry_key,
@@ -298,15 +293,14 @@ export function loadWordSummary(
 ): WordDetail["word"] | null {
   const entry = findEntry(rawKey.trim());
   if (!entry) return null;
-  const gloss = (definitionsByKey.all(entry.entry_key) as Array<{ rank: number; definition: string }>)
-    .find((item) => item.rank === 1)?.definition ?? null;
+  const gloss =
+    (definitionsByKey.all(entry.entry_key) as Array<{ rank: number; definition: string }>).find(
+      (item) => item.rank === 1,
+    )?.definition ?? null;
   return wordSummary(entry, entryParadigm(entry), gloss, letterform);
 }
 
-export function loadWord(
-  rawKey: string,
-  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
-): WordDetail | null {
+export function loadWord(rawKey: string, letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM): WordDetail | null {
   const entry = findEntry(rawKey.trim());
   if (!entry) return null;
 
@@ -358,9 +352,7 @@ export function loadWord(
         .filter((example) => example.rank === item.rank)
         .map((example) => ({ latin: formatLatin(example.latin, letterform), english: example.english })),
     })),
-    customSentence: sentence
-      ? { latin: formatLatin(sentence.latin, letterform), english: sentence.english }
-      : null,
+    customSentence: sentence ? { latin: formatLatin(sentence.latin, letterform), english: sentence.english } : null,
     lewisShort: senseTree(senseRows),
     reference: entryReference(entry.entry_key, letterform),
   };
@@ -479,4 +471,3 @@ function blankToNull(value: string | null): string | null {
 function asInt(value: number | null): number | null {
   return typeof value === "number" && Number.isInteger(value) ? value : null;
 }
-

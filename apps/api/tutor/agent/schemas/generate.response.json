@@ -2,10 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://intellegentia-artificialis.local/schemas/generate.response.json",
   "title": "GenerateResponse",
-  "oneOf": [
-    { "$ref": "#/$defs/success" },
-    { "$ref": "error.response.json" }
-  ],
+  "oneOf": [{ "$ref": "#/$defs/success" }, { "$ref": "error.response.json" }],
   "$defs": {
     "success": {
       "type": "object",
