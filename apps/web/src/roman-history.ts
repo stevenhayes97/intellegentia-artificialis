@@ -826,16 +826,16 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
         "Won the civil wars that followed, founded the Severan dynasty, favored the army, and died at York on campaign in Britain.",
     },
     {
+      name: "Caracalla",
+      reign: "198 to 217",
+      about:
+        "Had his brother Geta murdered, gave Roman citizenship to nearly every free person in the empire, and was killed by his own officers.",
+    },
+    {
       name: "Geta",
       reign: "209 to 211",
       about:
         "Co-emperor with his father and his brother Caracalla, who had him murdered less than a year after their father's death.",
-    },
-    {
-      name: "Caracalla",
-      reign: "211 to 217",
-      about:
-        "Had his brother Geta murdered, gave Roman citizenship to nearly every free person in the empire, and was killed by his own officers.",
     },
     {
       name: "Macrinus",
