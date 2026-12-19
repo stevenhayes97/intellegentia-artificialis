@@ -8,9 +8,12 @@ Run the same checks as CI from the repository root:
 
 ```
 npm install
+npm run lint
 npm test
 npm run check -w web
 ```
+
+`npm run lint` checks formatting with Prettier (settings in `.prettierrc.json`, skipped paths in `.prettierignore`). Run `npm run format` to fix it.
 
 If you change `apps/api-rs`, also run these in that folder:
 
