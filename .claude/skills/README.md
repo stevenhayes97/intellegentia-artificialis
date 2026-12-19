@@ -8,7 +8,8 @@ Claude Code session opened on this repo, for example `/ship-it`.
 
 A skill is **user-only** when its `SKILL.md` front matter has
 `disable-model-invocation: true`. Claude will never start a user-only skill by
-itself; it only runs when you type the command. Every skill here is user-only
+itself; it only runs when you type the command (in Claude Code the project hook
+`.claude/hooks/user-only-skills.mjs` refuses it otherwise). Every skill here is user-only
 except `/cicero`, which Claude also runs on its own after it writes Latin, so
 mistakes are caught while the work is fresh.
 
