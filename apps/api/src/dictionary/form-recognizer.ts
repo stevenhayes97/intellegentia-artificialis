@@ -190,10 +190,7 @@ const EO = [
 ];
 
 /** Forms of fero that the third conjugation does not produce. */
-const FERO = [
-  ...["fers", "fert", "fertis", "ferris", "fertur", "fer", "ferte", "ferre", "ferri"],
-  ...tense("ferre"),
-];
+const FERO = [...["fers", "fert", "fertis", "ferris", "fertur", "fer", "ferte", "ferre", "ferri"], ...tense("ferre")];
 
 const FIO = [
   ...["fio", "fis", "fit", "fimus", "fitis", "fiunt", "fieri"],
@@ -317,9 +314,7 @@ const PREVERBS = [
 function matchesCompoundVerb(index: Index, word: string): boolean {
   return PREVERBS.some(
     (preverb) =>
-      word.startsWith(preverb) &&
-      word.length >= preverb.length + 5 &&
-      matches(index, word.slice(preverb.length), VERB),
+      word.startsWith(preverb) && word.length >= preverb.length + 5 && matches(index, word.slice(preverb.length), VERB),
   );
 }
 
@@ -467,7 +462,11 @@ function addClosedClass(index: Index): void {
   for (const form of FERO) index.forms.add(form);
   for (const form of FIO) index.forms.add(form);
 
-  for (const [stem, subjunctive] of [["vol", "vel"], ["nol", "nol"], ["mal", "mal"]]) {
+  for (const [stem, subjunctive] of [
+    ["vol", "vel"],
+    ["nol", "nol"],
+    ["mal", "mal"],
+  ]) {
     addStem(index, stem, V3);
     addStem(index, `${stem}u`, VP);
     for (const form of withEndings(`${subjunctive}i`, ACTIVE)) index.forms.add(form);
@@ -594,13 +593,9 @@ function crossReference(notes: string | null): string | null {
  * Entries with a title field omit the headword and open with the comma.
  * Stops at the first part that is not a short word, where the prose begins.
  */
-function readHeader(
-  notes: string | null,
-  lemma: string,
-  continuation?: string,
-): { names: string[]; parts: string[] } {
+function readHeader(notes: string | null, lemma: string, continuation?: string): { names: string[]; parts: string[] } {
   let text = notes ?? "";
-  for (let previous = ""; previous !== text; ) {
+  for (let previous = ""; previous !== text;) {
     previous = text;
     text = text.replace(/\([^()]*\)|\[[^[\]]*\]/g, " ");
   }
@@ -660,7 +655,9 @@ function hasPrincipalParts(lemma: string, header: readonly string[]): boolean {
   return header
     .flatMap(alternatives)
     .map(fold)
-    .some((part) => part.length > 2 && (deponent ? /(?:[ai]tus|sus|[aei]ri)$/.test(part) : /(?:i|[aei]re)$/.test(part)));
+    .some(
+      (part) => part.length > 2 && (deponent ? /(?:[ai]tus|sus|[aei]ri)$/.test(part) : /(?:i|[aei]re)$/.test(part)),
+    );
 }
 
 function addVerb(index: Index, lemma: string, header: readonly string[]): void {

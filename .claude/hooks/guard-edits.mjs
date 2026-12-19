@@ -11,8 +11,7 @@ import { relative, resolve } from "node:path";
 const TEST_FILE = /(\.test\.[cm]?[jt]s|\.spec\.[cm]?[jt]s)$/;
 
 // Files whose text reaches the visitor's screen: the web app, and the API's own messages.
-const UI_FILES = (path) =>
-  !TEST_FILE.test(path) && /^apps\/(web\/(src\/|public\/|index\.html$)|api\/src\/)/.test(path);
+const UI_FILES = (path) => !TEST_FILE.test(path) && /^apps\/(web\/(src\/|public\/|index\.html$)|api\/src\/)/.test(path);
 
 // Files the visitor's browser loads, plus the two Content-Security-Policy definitions.
 const CLIENT_FILES = (path) =>
@@ -57,7 +56,10 @@ const RULES = [
     covers: CLIENT_FILES,
     find: (text) => [...LOADS_FROM_ANOTHER_HOST, CSP_WIDENED].flatMap((re) => text.match(re) ?? []),
     reason: (path, found) =>
-      `Third-party request refused in ${path} (${found.slice(0, 3).map((s) => JSON.stringify(s.trim())).join(", ")}): ` +
+      `Third-party request refused in ${path} (${found
+        .slice(0, 3)
+        .map((s) => JSON.stringify(s.trim()))
+        .join(", ")}): ` +
       'the browser may load and contact only this site (CLAUDE.md "No third parties, no tracking", AGENTS.md ' +
       '"Privacy"). Bundle or self-host the asset instead, keep the CSP same-origin, and add no analytics or ' +
       "trackers. If this truly needs another host, stop and ask the user; do not reword the edit to get past this hook.",
@@ -77,7 +79,9 @@ function changes(input, absPath) {
   }
   if (input.tool_name === "Write") return [[file ?? "", t.content ?? ""]];
   const edits =
-    input.tool_name === "MultiEdit" ? (t.edits ?? []) : [{ old_string: t.old_string, new_string: t.new_string, replace_all: t.replace_all }];
+    input.tool_name === "MultiEdit"
+      ? (t.edits ?? [])
+      : [{ old_string: t.old_string, new_string: t.new_string, replace_all: t.replace_all }];
   const snippets = edits.map((e) => [e.old_string ?? "", e.new_string ?? ""]);
   if (file === null) return snippets;
   let after = file;

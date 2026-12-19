@@ -70,6 +70,9 @@ describe("grade report global limiter", () => {
   it("reads GRADE_REPORT_GLOBAL_DAILY_LIMIT, ignoring values that are not positive integers", () => {
     assert.equal(readGradeReportGlobalDailyLimit({}), DEFAULT_GRADE_REPORT_GLOBAL_DAILY_LIMIT);
     assert.equal(readGradeReportGlobalDailyLimit({ GRADE_REPORT_GLOBAL_DAILY_LIMIT: "5" }), 5);
-    assert.equal(readGradeReportGlobalDailyLimit({ GRADE_REPORT_GLOBAL_DAILY_LIMIT: "0" }), DEFAULT_GRADE_REPORT_GLOBAL_DAILY_LIMIT);
+    assert.equal(
+      readGradeReportGlobalDailyLimit({ GRADE_REPORT_GLOBAL_DAILY_LIMIT: "0" }),
+      DEFAULT_GRADE_REPORT_GLOBAL_DAILY_LIMIT,
+    );
   });
 });

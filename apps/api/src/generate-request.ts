@@ -16,9 +16,7 @@ const LIST_LABELS = {
 
 type ListField = keyof typeof LIST_LABELS;
 
-export function parseGenerateBody(
-  body: unknown,
-): { ok: true; value: GenerateInput } | { ok: false; message: string } {
+export function parseGenerateBody(body: unknown): { ok: true; value: GenerateInput } | { ok: false; message: string } {
   if (body === null || typeof body !== "object") {
     return { ok: false, message: "direction must be en-la or la-en." };
   }
@@ -104,10 +102,7 @@ function readText(
   return { ok: true, value: text };
 }
 
-function readList(
-  value: unknown,
-  field: ListField,
-): { ok: true; value?: string[] } | { ok: false; message: string } {
+function readList(value: unknown, field: ListField): { ok: true; value?: string[] } | { ok: false; message: string } {
   if (value === undefined) return { ok: true };
   const label = LIST_LABELS[field];
   if (!Array.isArray(value)) return { ok: false, message: `${label} must be a list of short labels.` };

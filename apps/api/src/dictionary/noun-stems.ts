@@ -57,11 +57,7 @@ const PURE_I_STEMS = new Set([
   "turris",
 ]);
 
-export function thirdDeclensionStem(
-  nominative: string,
-  genitive: string,
-  gender: string | null,
-): ThirdDeclensionStem {
+export function thirdDeclensionStem(nominative: string, genitive: string, gender: string | null): ThirdDeclensionStem {
   const nom = foldLatin(nominative.replace(/-/g, ""));
   const gen = foldLatin(genitive);
   if (!gen.endsWith("is") || gen.length <= 2) return "consonant";

@@ -174,7 +174,9 @@ const SUM_SPEC: SumSpec = {
 };
 
 /** Compounds written prefix + sum; every form is the simple verb with the prefix in front. */
-const SUM_COMPOUNDS: Readonly<Record<string, { prefix: string; beforeE?: string; perfect: string; participle?: [string, string] }>> = {
+const SUM_COMPOUNDS: Readonly<
+  Record<string, { prefix: string; beforeE?: string; perfect: string; participle?: [string, string] }>
+> = {
   absum: { prefix: "ab", perfect: "āfu", participle: ["absēns", "absentis"] },
   adsum: { prefix: "ad", perfect: "adfu" },
   desum: { prefix: "dē", perfect: "dēfu" },

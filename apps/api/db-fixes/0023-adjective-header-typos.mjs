@@ -40,8 +40,7 @@ const apply = process.argv.includes("--apply");
 const verbose = process.argv.includes("--verbose");
 // --db <path> targets a copy instead (run-all.mjs uses it).
 const dbArg = process.argv.indexOf("--db");
-const databaseFile =
-  dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
+const databaseFile = dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
 const db = new DatabaseSync(databaseFile, { readOnly: !apply });
 
 const L = String.raw`[\p{L}\p{M}]`;
@@ -52,16 +51,26 @@ const ADJECTIVE_HEADER = new RegExp(
 );
 
 const RULES = [
-  ["spaced hyphen", (h) => h.replace(new RegExp(String.raw`^((?:${L}+\s*-\s*)+)(?=${L})`, "u"), (m) => m.replace(/\s+/g, ""))],
+  [
+    "spaced hyphen",
+    (h) => h.replace(new RegExp(String.raw`^((?:${L}+\s*-\s*)+)(?=${L})`, "u"), (m) => m.replace(/\s+/g, "")),
+  ],
   ["stray slash", (h) => h.replace(new RegExp(String.raw`^(${L}+)/(${L}+)`, "u"), "$1$2")],
-  ["full stop for comma", (h) => h.replace(new RegExp(String.raw`^(${L}[\p{L}\p{M}\-]*)\.\s+a,\s*um\b`, "u"), "$1, a, um")],
-  ["lemma glued to a", (h) => h.replace(new RegExp(String.raw`^(${L}[\p{L}\p{M}\-]*[uŭū]s)a,\s*um\b`, "u"), "$1, a, um")],
+  [
+    "full stop for comma",
+    (h) => h.replace(new RegExp(String.raw`^(${L}[\p{L}\p{M}\-]*)\.\s+a,\s*um\b`, "u"), "$1, a, um"),
+  ],
+  [
+    "lemma glued to a",
+    (h) => h.replace(new RegExp(String.raw`^(${L}[\p{L}\p{M}\-]*[uŭū]s)a,\s*um\b`, "u"), "$1, a, um"),
+  ],
   ["missing comma", (h) => h.replace(/,\s*a\s+um(?=[\s,;:.(\[]|$)/u, ", a, um")],
   ["ending glued on", (h) => h.replace(new RegExp(String.raw`,\s*a,\s*um(?=[\p{L}\d])`, "u"), ", a, um ")],
 ];
 
 const rows = db
-  .prepare(`
+  .prepare(
+    `
     SELECT entry_key, part_of_speech, main_notes
     FROM entries
     WHERE (title_orthography IS NULL OR trim(title_orthography) = '')
@@ -69,7 +78,8 @@ const rows = db
       AND part_of_speech IS NOT NULL
       AND lower(part_of_speech) LIKE '%adj%'
     ORDER BY entry_key
-  `)
+  `,
+  )
   .all();
 
 const fold = (text) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -113,14 +123,17 @@ for (const row of rows) {
 console.log(`adjective rows 0004 has not filled:  ${rows.length}`);
 console.log(`  headers repaired:                  ${repairs.length}`);
 for (const [name, n] of Object.entries(byRule).sort((a, b) => b[1] - a[1])) console.log(`    ${name.padEnd(30)} ${n}`);
-console.log(`  left alone (key made from the prefix only): ${keyMismatch.length}${keyMismatch.length ? ` (${keyMismatch.join(", ")})` : ""}`);
+console.log(
+  `  left alone (key made from the prefix only): ${keyMismatch.length}${keyMismatch.length ? ` (${keyMismatch.join(", ")})` : ""}`,
+);
 for (const key of ["certus", "honestus", "generosus", "alienus", "medicus1", "incitus1", "musicus", "augu/rius"]) {
   const r = repairs.find((x) => x.key === key);
   console.log(`  ${key.padEnd(10)} ${r ? `${r.after.slice(0, 40)}  (${r.applied.join(", ")})` : "not changed"}`);
 }
 if (verbose) {
   console.log("\n--- repairs");
-  for (const r of repairs) console.log(`${r.key} | ${r.applied.join(", ")} | ${r.before.slice(0, 50)} → ${r.after.slice(0, 50)}`);
+  for (const r of repairs)
+    console.log(`${r.key} | ${r.applied.join(", ")} | ${r.before.slice(0, 50)} → ${r.after.slice(0, 50)}`);
 }
 
 if (!apply) {
@@ -138,7 +151,13 @@ console.log(`\nUpdated ${changed} headers.`);
 
 const result = spawnSync(
   process.execPath,
-  ["--no-warnings", fileURLToPath(new URL("./0004-adjective-headers.mjs", import.meta.url)), "--apply", "--db", databaseFile],
+  [
+    "--no-warnings",
+    fileURLToPath(new URL("./0004-adjective-headers.mjs", import.meta.url)),
+    "--apply",
+    "--db",
+    databaseFile,
+  ],
   { encoding: "utf8" },
 );
 if (result.status !== 0) {

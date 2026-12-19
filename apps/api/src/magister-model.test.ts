@@ -124,10 +124,7 @@ describe("Magister retries", () => {
       calls += 1;
       return reply(invented);
     };
-    await assert.rejects(
-      generateSentences({ direction: "en-la", difficulty: "beginner", count: 1 }),
-      /dictionary/,
-    );
+    await assert.rejects(generateSentences({ direction: "en-la", difficulty: "beginner", count: 1 }), /dictionary/);
     assert.equal(calls, 1);
   });
 
@@ -186,4 +183,3 @@ describe("Magister retries", () => {
     assert.equal(log.unit, `${featured[1]} ${featured[2]}`);
   });
 });
-

@@ -23,7 +23,10 @@ export function pronunciationSourceLabel(source: PronunciationGuide["source"]): 
 
 /** Split syllables on middle dots; multi-word strings keep spaces between words. */
 export function syllableParts(syllables: string): string[][] {
-  return syllables.trim().split(/\s+/).map((word) => word.split("·").filter(Boolean));
+  return syllables
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.split("·").filter(Boolean));
 }
 
 export function stressSyllableLabel(stress: number | null, count: number): string | null {
@@ -106,8 +109,7 @@ export function cadenceSteps(guide: PronunciationGuide): CadenceStep[] {
   const texts = words.flat();
   const chunks = ipaSyllableChunks(guide.ipa);
   const aligned = chunks.length === texts.length;
-  const stressIndex =
-    guide.stressSyllable != null && guide.stressSyllable >= 1 ? guide.stressSyllable - 1 : null;
+  const stressIndex = guide.stressSyllable != null && guide.stressSyllable >= 1 ? guide.stressSyllable - 1 : null;
 
   const wordFinal = new Set<number>();
   let offset = 0;

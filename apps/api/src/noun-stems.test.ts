@@ -50,7 +50,12 @@ describe("thirdDeclensionStem", () => {
   // Checks that the textbook exceptions canis, iuvenis, vates and parens are treated as consonant stems.
   // These nouns look like i-stems but take -um in the genitive plural, and textbooks teach them as exceptions.
   it("honours the textbook -um exceptions", () => {
-    for (const [nom, gen] of [["canis", "canis"], ["iuvenis", "iuvenis"], ["vātēs", "vātis"], ["parens", "parentis"]]) {
+    for (const [nom, gen] of [
+      ["canis", "canis"],
+      ["iuvenis", "iuvenis"],
+      ["vātēs", "vātis"],
+      ["parens", "parentis"],
+    ]) {
       assert.equal(thirdDeclensionStem(nom, gen, "M"), "consonant", nom);
     }
   });

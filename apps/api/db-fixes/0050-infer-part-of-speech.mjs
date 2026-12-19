@@ -152,7 +152,10 @@ function printedHeadword(word) {
 }
 
 function restOfHeader(notes, headMatchLength) {
-  return notes.slice(headMatchLength).replace(/^[\s,;:.]+/, "").trim();
+  return notes
+    .slice(headMatchLength)
+    .replace(/^[\s,;:.]+/, "")
+    .trim();
 }
 
 // ---------------------------------------------------------------------------
@@ -331,13 +334,18 @@ console.log(`labelled by this fix:       ${decisions.size}`);
 console.log(`left NULL:                  ${unlabelled.length - decisions.size}`);
 for (const [rule, keys] of byRule) {
   const labels = {};
-  for (const k of keys) labels[decisions.get(k).fields.part_of_speech] = (labels[decisions.get(k).fields.part_of_speech] ?? 0) + 1;
+  for (const k of keys)
+    labels[decisions.get(k).fields.part_of_speech] = (labels[decisions.get(k).fields.part_of_speech] ?? 0) + 1;
   console.log(`\n${rule}: ${keys.length}  ${JSON.stringify(labels)}`);
-  const shown = verbose ? keys : keys.filter((_, i) => i % Math.max(1, Math.floor(keys.length / 12)) === 0).slice(0, 12);
+  const shown = verbose
+    ? keys
+    : keys.filter((_, i) => i % Math.max(1, Math.floor(keys.length / 12)) === 0).slice(0, 12);
   for (const k of shown) {
     const row = rows.find((r) => r.entry_key === k);
     const f = decisions.get(k).fields;
-    const extra = [f.title_genitive, f.declension != null ? `d${f.declension}` : null, f.gender].filter(Boolean).join(" ");
+    const extra = [f.title_genitive, f.declension != null ? `d${f.declension}` : null, f.gender]
+      .filter(Boolean)
+      .join(" ");
     console.log(`  ${k} | ${clip(row.main_notes ?? "", 50)} -> ${f.part_of_speech}${extra ? ` (${extra})` : ""}`);
   }
 }

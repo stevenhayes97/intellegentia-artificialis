@@ -6,8 +6,7 @@ import { foldLatin } from "./latin.ts";
  * the dictionary (headers, definitions and citations), so an adjective is only shown a degree
  * table when its degree is attested. Built once, on first use.
  */
-const DEGREE_TOKEN =
-  /[a-z]+(?:ior|iorem|iore|iores|ioris|iori|iorum|ioribus|iora|ius|(?:issim|rim|lim)[a-z]{1,4})\b/g;
+const DEGREE_TOKEN = /[a-z]+(?:ior|iorem|iore|iores|ioris|iori|iorum|ioribus|iora|ius|(?:issim|rim|lim)[a-z]{1,4})\b/g;
 
 let tokens: Set<string> | null = null;
 

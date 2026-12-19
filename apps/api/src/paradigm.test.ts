@@ -67,7 +67,15 @@ describe("declensionTable for adjectives", () => {
 
 describe("-er adjectives", () => {
   const table = (key: string, mainNotes: string) =>
-    declensionTable({ className: "adjective", declension: 1, gender: null, orthography: null, genitive: null, mainNotes, key });
+    declensionTable({
+      className: "adjective",
+      declension: 1,
+      gender: null,
+      orthography: null,
+      genitive: null,
+      mainNotes,
+      key,
+    });
   const nominative = (t: ReturnType<typeof table>) => t?.rows.find((r) => r.label === "Nominative")?.cells;
   const genitive = (t: ReturnType<typeof table>) => t?.rows.find((r) => r.label === "Genitive")?.cells;
 
@@ -95,8 +103,12 @@ describe("-er adjectives", () => {
 });
 
 describe("adjectiveDegreeTables", () => {
-  const degrees = (key: string, mainNotes: string, declension: number | null = null, isAttested?: (f: string) => boolean) =>
-    adjectiveDegreeTables({ declension, orthography: null, mainNotes, key }, { isAttested });
+  const degrees = (
+    key: string,
+    mainNotes: string,
+    declension: number | null = null,
+    isAttested?: (f: string) => boolean,
+  ) => adjectiveDegreeTables({ declension, orthography: null, mainNotes, key }, { isAttested });
   const row = (t: { rows: Array<{ label: string; cells: string[] }> } | null | undefined, label: string) =>
     t?.rows.find((r) => r.label === label)?.cells;
 
@@ -104,10 +116,24 @@ describe("adjectiveDegreeTables", () => {
   // Degree tables are shown on the word page, and their long vowels are part of what students learn.
   it("declines a regular a, um comparative and superlative with long vowels", () => {
     const d = degrees("bellus", "bellus, a, um, adj.");
-    assert.deepEqual(row(d?.comparative, "Nominative"), ["bellior", "bellior", "bellius", "belliōrēs", "belliōrēs", "belliōra"]);
+    assert.deepEqual(row(d?.comparative, "Nominative"), [
+      "bellior",
+      "bellior",
+      "bellius",
+      "belliōrēs",
+      "belliōrēs",
+      "belliōra",
+    ]);
     assert.deepEqual(row(d?.comparative, "Genitive")?.slice(0, 3), ["belliōris", "belliōris", "belliōris"]);
     assert.deepEqual(row(d?.comparative, "Ablative")?.slice(0, 3), ["belliōre", "belliōre", "belliōre"]);
-    assert.deepEqual(row(d?.superlative, "Nominative"), ["bellissimus", "bellissima", "bellissimum", "bellissimī", "bellissimae", "bellissima"]);
+    assert.deepEqual(row(d?.superlative, "Nominative"), [
+      "bellissimus",
+      "bellissima",
+      "bellissimum",
+      "bellissimī",
+      "bellissimae",
+      "bellissima",
+    ]);
     assert.equal(row(d?.superlative, "Ablative")?.[1], "bellissimā");
   });
 
@@ -149,7 +175,10 @@ describe("adjectiveDegreeTables", () => {
     const onlySuperlative = degrees("novus", "novus, a, um", 1, (f) => f.startsWith("novissim"));
     assert.equal(onlySuperlative?.comparative, null);
     assert.equal(row(onlySuperlative?.superlative, "Nominative")?.[0], "novissimus");
-    assert.equal(degrees("aureus", "aureus, a, um", 1, () => false), null);
+    assert.equal(
+      degrees("aureus", "aureus, a, um", 1, () => false),
+      null,
+    );
   });
 });
 
@@ -308,7 +337,10 @@ describe("parseVerbHeader with the infinitive instead of a digit", () => {
     // Cells run: indicative active (6 tenses), indicative passive (6), subjunctive active (4), passive (4).
     assert.equal(table.columns.length, 21);
     const cell = (person: number, column: number) => table.rows[person]?.cells[column];
-    assert.deepEqual(table.rows.map((row) => row.cells[0]), ["do", "das", "dat", "damus", "datis", "dant"]);
+    assert.deepEqual(
+      table.rows.map((row) => row.cells[0]),
+      ["do", "das", "dat", "damus", "datis", "dant"],
+    );
     assert.equal(cell(0, 1), "dabam");
     assert.equal(cell(0, 2), "dabo");
     assert.equal(cell(0, 3), "dedi");
@@ -389,7 +421,11 @@ describe("conjugationTable for the full regular paradigm", () => {
     const imperative = (notes: string, key: string) => {
       const { table } = verb(notes, key);
       assert.deepEqual(table.imperative?.columns, ["Tense", "you (sg.)", "you (pl.)"], key);
-      assert.equal(table.forms?.some((item) => item.label === "Imperative"), false, key);
+      assert.equal(
+        table.forms?.some((item) => item.label === "Imperative"),
+        false,
+        key,
+      );
       return table.imperative?.rows.find((row) => row.label === "Present")?.cells;
     };
     assert.deepEqual(imperative("ămo, āvi, ātum, 1", "amo"), ["amā", "amāte"]);
@@ -453,7 +489,10 @@ describe("conjugationTable for the full regular paradigm", () => {
   // A full passive table for fugio would teach forms that are not used.
   it("drops the passive for verbs Lewis & Short labels intransitive and says why", () => {
     const { table } = verb("fŭgĭo, fūgi, fŭgĭtum, 3, v. n.", "fugio");
-    assert.deepEqual(table.groups?.map((group) => group.label), ["Indicative active", "Subjunctive active"]);
+    assert.deepEqual(
+      table.groups?.map((group) => group.label),
+      ["Indicative active", "Subjunctive active"],
+    );
     assert.match(table.note ?? "", /^Intransitive verbs use the passive only impersonally/);
   });
 });

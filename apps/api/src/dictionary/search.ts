@@ -10,21 +10,11 @@ import {
 } from "./latin.ts";
 import { classifyPart } from "./paradigm.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
-import {
-  englishPhrase,
-  GLOSS_TIER_BOUNDARY_RANK1,
-  GLOSS_TIER_LEADING,
-  searchEnglishGlosses,
-} from "./english-gloss.ts";
+import { englishPhrase, GLOSS_TIER_BOUNDARY_RANK1, GLOSS_TIER_LEADING, searchEnglishGlosses } from "./english-gloss.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import { matchesPartsOfSpeech, partOfSpeechLabel, type PartOfSpeechFilter } from "./part-of-speech.ts";
 import { properNameKind } from "./proper-name.ts";
-import {
-  SUGGESTION_LIMIT,
-  suggestWords,
-  type SuggestionList,
-  type WordSuggestion,
-} from "./suggest.ts";
+import { SUGGESTION_LIMIT, suggestWords, type SuggestionList, type WordSuggestion } from "./suggest.ts";
 import { entriesWithForm, entriesWithImperative } from "./form-index.ts";
 
 export type SearchMode = "dictionary" | "english" | "latin";
@@ -91,8 +81,7 @@ export function findInflectedFormMatches(
   const add = (row: EntryRow, imperative = false) => {
     if (found.has(row.entry_key)) return;
     const headword =
-      lemmaFromKey(row.entry_key) === form ||
-      normalizeSearch(row.title_orthography?.trim() ?? "") === form;
+      lemmaFromKey(row.entry_key) === form || normalizeSearch(row.title_orthography?.trim() ?? "") === form;
     const glossed = Boolean(row.gloss?.trim());
     const rank = headword
       ? HEADWORD_RANK
@@ -139,9 +128,7 @@ export function suggestWithForms(
   letterformOrOptions: LatinLetterform | SearchFormsOptions = DEFAULT_LATIN_LETTERFORM,
 ): SuggestionList {
   const options: SearchFormsOptions =
-    typeof letterformOrOptions === "string"
-      ? { letterform: letterformOrOptions }
-      : letterformOrOptions;
+    typeof letterformOrOptions === "string" ? { letterform: letterformOrOptions } : letterformOrOptions;
   const letterform = options.letterform ?? DEFAULT_LATIN_LETTERFORM;
   const mode = options.mode ?? "dictionary";
   if (mode === "english") {
@@ -153,10 +140,7 @@ export function suggestWithForms(
   if (!prefix.query) return prefix;
   const seen = new Set<string>();
   const matches: WordSuggestion[] = [];
-  for (const match of [
-    ...findInflectedFormMatches(prefix.query, letterform, partsOfSpeech),
-    ...prefix.matches,
-  ]) {
+  for (const match of [...findInflectedFormMatches(prefix.query, letterform, partsOfSpeech), ...prefix.matches]) {
     if (seen.has(match.key)) continue;
     seen.add(match.key);
     matches.push(match);
@@ -170,9 +154,7 @@ export function searchForms(
   legacyLetterform?: LatinLetterform,
 ): SuggestionList {
   const options: SearchFormsOptions =
-    typeof letterformOrOptions === "string"
-      ? { letterform: letterformOrOptions }
-      : letterformOrOptions;
+    typeof letterformOrOptions === "string" ? { letterform: letterformOrOptions } : letterformOrOptions;
   const letterform = options.letterform ?? legacyLetterform ?? DEFAULT_LATIN_LETTERFORM;
   const mode = options.mode ?? "dictionary";
 
@@ -207,9 +189,7 @@ export function searchForms(
         })
       : null;
   const preferEnglish =
-    english?.bestTier !== null &&
-    english?.bestTier !== undefined &&
-    english.bestTier <= GLOSS_TIER_LEADING;
+    english?.bestTier !== null && english?.bestTier !== undefined && english.bestTier <= GLOSS_TIER_LEADING;
 
   const found = new Map<string, RankedMatch>();
   for (const match of formMatches) {

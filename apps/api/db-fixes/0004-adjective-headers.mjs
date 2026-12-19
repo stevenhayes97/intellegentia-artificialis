@@ -39,8 +39,7 @@ const apply = process.argv.includes("--apply");
 const verbose = process.argv.includes("--verbose");
 // --db <path> targets a copy instead (run-all.mjs uses it).
 const dbArg = process.argv.indexOf("--db");
-const databaseFile =
-  dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
+const databaseFile = dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
 const db = new DatabaseSync(databaseFile, { readOnly: !apply });
 
 // "_" shows up inside some headwords where the source had a length mark
@@ -88,7 +87,8 @@ function clean(ending) {
 }
 
 const rows = db
-  .prepare(`
+  .prepare(
+    `
     SELECT entry_key, part_of_speech, main_notes
     FROM entries
     WHERE (title_orthography IS NULL OR trim(title_orthography) = '')
@@ -96,7 +96,8 @@ const rows = db
       AND part_of_speech IS NOT NULL
       AND lower(part_of_speech) LIKE '%adj%'
     ORDER BY entry_key
-  `)
+  `,
+  )
   .all();
 
 const repairs = [];
@@ -167,26 +168,48 @@ for (const r of repairs) {
   const shape = r.declension === 3 && !r.endings.includes(",") && r.endings !== "e" ? "(genitive)" : fold(r.endings);
   byEndings[shape] = (byEndings[shape] ?? 0) + 1;
 }
-const topEndings = Object.entries(byEndings).sort((a, b) => b[1] - a[1]).slice(0, 12);
+const topEndings = Object.entries(byEndings)
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 12);
 
 console.log(`adjective rows without a headword:  ${rows.length}`);
 console.log(`  repairable:                       ${repairs.length}`);
 console.log(`    declension:                     ${JSON.stringify(byDeclension)}`);
-console.log(`    relabelled to 'adjective':      ${relabelled.length} (${[...new Set(relabelled.map((r) => r.previous))].join(", ")})`);
+console.log(
+  `    relabelled to 'adjective':      ${relabelled.length} (${[...new Set(relabelled.map((r) => r.previous))].join(", ")})`,
+);
 console.log(`    most common endings:            ${topEndings.map(([e, n]) => `${e} ${n}`).join(" · ")}`);
 console.log(`  left as they are:                 ${skipped.length}`);
 
-for (const key of ["bonus", "magnus1", "acer2", "brevis", "felix1", "ingens", "miser", "sacer", "pulcher1", "omnis", "fortis"]) {
+for (const key of [
+  "bonus",
+  "magnus1",
+  "acer2",
+  "brevis",
+  "felix1",
+  "ingens",
+  "miser",
+  "sacer",
+  "pulcher1",
+  "omnis",
+  "fortis",
+]) {
   const r = repairs.find((x) => x.key === key);
   const s = skipped.find((x) => x.row.entry_key === key);
-  console.log(`  ${key.padEnd(10)} ${r ? `${r.orthography}, ${r.endings} → ${r.declension}` : `skipped (${s?.reason ?? "already filled"})`}`);
+  console.log(
+    `  ${key.padEnd(10)} ${r ? `${r.orthography}, ${r.endings} → ${r.declension}` : `skipped (${s?.reason ?? "already filled"})`}`,
+  );
 }
 
 if (verbose) {
   console.log("\n--- repairs");
-  for (const r of repairs) console.log(`${r.key} | ${r.orthography} | ${r.endings} | ${r.declension} | ${r.previous} → ${r.partOfSpeech} | ${r.mainNotes.slice(0, 40)}`);
+  for (const r of repairs)
+    console.log(
+      `${r.key} | ${r.orthography} | ${r.endings} | ${r.declension} | ${r.previous} → ${r.partOfSpeech} | ${r.mainNotes.slice(0, 40)}`,
+    );
   console.log("\n--- left as they are");
-  for (const { row, reason } of skipped) console.log(`${row.entry_key} | ${reason} | ${(row.main_notes ?? "").slice(0, 90)}`);
+  for (const { row, reason } of skipped)
+    console.log(`${row.entry_key} | ${reason} | ${(row.main_notes ?? "").slice(0, 90)}`);
 }
 
 if (!apply) {

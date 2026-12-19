@@ -70,15 +70,11 @@ describe("formatSpeechType", () => {
   // Gender and declension are the two facts a learner needs to decline a noun.
   it("adds declension in Roman numerals for nouns", () => {
     assert.equal(
-      formatSpeechType(
-        match({ key: "puella", headword: "puella", class: "noun", gender: "F", declension: 1 }),
-      ),
+      formatSpeechType(match({ key: "puella", headword: "puella", class: "noun", gender: "F", declension: 1 })),
       "noun · feminine (I)",
     );
     assert.equal(
-      formatSpeechType(
-        match({ key: "corpus", headword: "corpus", class: "noun", gender: "N", declension: 3 }),
-      ),
+      formatSpeechType(match({ key: "corpus", headword: "corpus", class: "noun", gender: "N", declension: 3 })),
       "noun · neuter (III)",
     );
   });
@@ -109,9 +105,7 @@ describe("formatSpeechType", () => {
   // The conjugation tells a learner which endings the verb uses.
   it("adds conjugation in Roman numerals for verbs", () => {
     assert.equal(
-      formatSpeechType(
-        match({ key: "audio", headword: "audio", class: "verb", conjugation: 4, declension: null }),
-      ),
+      formatSpeechType(match({ key: "audio", headword: "audio", class: "verb", conjugation: 4, declension: null })),
       "verb (IV)",
     );
   });
@@ -145,10 +139,7 @@ describe("formatSpeechType", () => {
   // Showing the specific part of speech is more helpful than a generic label.
   it("shows the part of speech for words outside noun, verb and adjective", () => {
     for (const label of ["conjunction", "preposition", "pronoun", "participial adjective", "prefix"]) {
-      assert.equal(
-        formatSpeechType(match({ key: "x", headword: "x", class: "other", partOfSpeech: label })),
-        label,
-      );
+      assert.equal(formatSpeechType(match({ key: "x", headword: "x", class: "other", partOfSpeech: label })), label);
     }
   });
 
@@ -180,7 +171,9 @@ describe("wordMetaParts", () => {
   // The word page and the Sentences word lookup both show it, so they must agree.
   it("lists part of speech, gender and declension for a noun", () => {
     assert.deepEqual(
-      wordMetaParts(match({ key: "rex1", headword: "rex", class: "noun", partOfSpeech: "noun", gender: "M", declension: 3 })),
+      wordMetaParts(
+        match({ key: "rex1", headword: "rex", class: "noun", partOfSpeech: "noun", gender: "M", declension: 3 }),
+      ),
       [{ label: "noun" }, { label: "masculine" }, { label: "declension", numeral: "III" }],
     );
   });

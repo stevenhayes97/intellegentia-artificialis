@@ -69,8 +69,7 @@ export function readGradeReportSnapshot(raw: unknown): GradeReportSnapshot {
   }
   const verdict = typeof value.verdict === "string" ? value.verdict.trim() : "";
   const feedback = typeof value.feedback === "string" ? value.feedback : "";
-  const correctedTranslation =
-    typeof value.correctedTranslation === "string" ? value.correctedTranslation : "";
+  const correctedTranslation = typeof value.correctedTranslation === "string" ? value.correctedTranslation : "";
   const nuanceNotes = Array.isArray(value.nuanceNotes)
     ? value.nuanceNotes.filter((n): n is string => typeof n === "string")
     : [];
@@ -140,9 +139,7 @@ export function readGradeReportBody(body: unknown): GradeReportInput {
   const sentenceId =
     typeof raw.sentenceId === "string" && raw.sentenceId.trim() ? raw.sentenceId.trim().slice(0, 120) : undefined;
   const comment =
-    typeof raw.comment === "string" && raw.comment.trim()
-      ? truncateField(raw.comment, MAX_COMMENT)
-      : undefined;
+    typeof raw.comment === "string" && raw.comment.trim() ? truncateField(raw.comment, MAX_COMMENT) : undefined;
 
   // Disputes become GitHub issues that a Claude workflow reads. Reject text that tries to
   // instruct that agent, and grade snapshots the tutor could never have produced.

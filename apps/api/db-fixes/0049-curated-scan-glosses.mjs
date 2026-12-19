@@ -120,6 +120,8 @@ try {
 db.close();
 
 const verb = apply ? "" : "would ";
-console.log(`${verb}add curated definitions for ${glossKeys.length} entries${glossKeys.length ? `: ${glossKeys.join(", ")}` : ""}`);
+console.log(
+  `${verb}add curated definitions for ${glossKeys.length} entries${glossKeys.length ? `: ${glossKeys.join(", ")}` : ""}`,
+);
 console.log(`${verb}set ${fieldChanges.length} entry fields`);
 for (const change of fieldChanges) console.log(`  ${change}`);

@@ -79,7 +79,9 @@ db.exec(`
 `);
 
 const definitionOf = db.prepare(`SELECT definition FROM curated_definitions WHERE entry_key = ? AND rank = ?`);
-const exampleCount = db.prepare(`SELECT COUNT(*) AS n FROM curated_definition_examples WHERE entry_key = ? AND rank = ?`);
+const exampleCount = db.prepare(
+  `SELECT COUNT(*) AS n FROM curated_definition_examples WHERE entry_key = ? AND rank = ?`,
+);
 const updateDefinition = db.prepare(`UPDATE curated_definitions SET definition = ? WHERE entry_key = ? AND rank = ?`);
 const deleteExamples = db.prepare(`DELETE FROM curated_definition_examples WHERE entry_key = ? AND rank = ?`);
 const insertExample = db.prepare(
@@ -98,7 +100,10 @@ for (const [id, split] of splits) {
   }
   const done = row.definition === split.gloss;
   // A gloss that was reworded after this fix first ran: the examples are already stored.
-  const reworded = !done && exampleCount.get(split.key, split.rank).n === split.examples.length && !split.examples.some((e) => row.definition.includes(e.latin));
+  const reworded =
+    !done &&
+    exampleCount.get(split.key, split.rank).n === split.examples.length &&
+    !split.examples.some((e) => row.definition.includes(e.latin));
   if (done && exampleCount.get(split.key, split.rank).n === split.examples.length) continue;
   if (reworded) {
     rewritten++;
@@ -122,10 +127,14 @@ for (const [id, split] of splits) {
 if (problems.length) {
   if (apply) db.exec("ROLLBACK");
   db.close();
-  console.error(`0055: ${problems.length} definition(s) changed since the file was written:\n  ${problems.join("\n  ")}`);
+  console.error(
+    `0055: ${problems.length} definition(s) changed since the file was written:\n  ${problems.join("\n  ")}`,
+  );
   process.exit(1);
 }
 if (apply) db.exec("COMMIT");
 db.close();
 
-console.log(`${apply ? "rewrote" : "would rewrite"} ${rewritten} curated definitions, ${apply ? "stored" : "would store"} ${examples} examples`);
+console.log(
+  `${apply ? "rewrote" : "would rewrite"} ${rewritten} curated definitions, ${apply ? "stored" : "would store"} ${examples} examples`,
+);

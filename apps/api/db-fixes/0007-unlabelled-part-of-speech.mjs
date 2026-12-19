@@ -74,7 +74,18 @@ if (!existsSync(databaseFile)) {
 }
 const db = new DatabaseSync(databaseFile, { readOnly: !apply });
 
-const LABELS = new Set(["noun", "verb", "adjective", "participle", "adverb", "preposition", "conjunction", "interjection", "pronoun", "numeral"]);
+const LABELS = new Set([
+  "noun",
+  "verb",
+  "adjective",
+  "participle",
+  "adverb",
+  "preposition",
+  "conjunction",
+  "interjection",
+  "pronoun",
+  "numeral",
+]);
 
 // ---------------------------------------------------------------------------
 // Shared pieces (copied from 0002 and 0004; nothing is imported from them).
@@ -92,10 +103,14 @@ const NOUN_HEADER = new RegExp(
   "u",
 );
 // "Achilla, ae, v. Achilles", "abagio, ōnis, the supposed ...": genitive, no gender.
-const NOUN_GENITIVE_ONLY = new RegExp(String.raw`^${LEMMA_SRC}[,.]\s*(${GENITIVE})${PAREN}${ALTERNATE}(?=[,;.]|\s+v\.|\s+\(|\s*$)`, "u");
+const NOUN_GENITIVE_ONLY = new RegExp(
+  String.raw`^${LEMMA_SRC}[,.]\s*(${GENITIVE})${PAREN}${ALTERNATE}(?=[,;.]|\s+v\.|\s+\(|\s*$)`,
+  "u",
+);
 // What a genitive looks like once accents are gone; anything else after the
 // lemma ("persona comica", "dicebant pro") is running text, not a header.
-const GENITIVE_SHAPE = /^(?:indecl\.|(?:[a-z]{0,9}(?:is|os|ys|ae|ei|us|um|on|es)|i|ii|ius)(?:\s+(?:or|and)\s+[a-z]{1,9})?)$/;
+const GENITIVE_SHAPE =
+  /^(?:indecl\.|(?:[a-z]{0,9}(?:is|os|ys|ae|ei|us|um|on|es)|i|ii|ius)(?:\s+(?:or|and)\s+[a-z]{1,9})?)$/;
 
 const ENDING = String.raw`-?[\p{Ll}\p{M}_]+`;
 const AFTER = String.raw`(?=[\s,;:.\[(=]|$)`;
@@ -112,7 +127,10 @@ function foldKeepCase(text) {
   return text.normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 function stripParens(text) {
-  return text.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, "").replace(/\s+/g, " ").trim();
+  return text
+    .replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 function trailing(rest) {
   return rest
@@ -172,7 +190,8 @@ function parseAdjectiveHeader(notes) {
   if (second) {
     const e2 = clean(second[1]);
     const declension = adjectiveDeclension(head[1], [e1, e2]);
-    if (declension != null) return { orthography: head[1], endings: `${e1}, ${e2}`, declension, used: used + second[0].length };
+    if (declension != null)
+      return { orthography: head[1], endings: `${e1}, ${e2}`, declension, used: used + second[0].length };
   }
   if (GENDER_NEXT.test(notes.slice(used))) return { reason: "noun header" };
   const declension = adjectiveDeclension(head[1], [e1]);
@@ -189,13 +208,15 @@ function afterLemma(notes) {
   return m ? { lemma: m[1], rest: notes.slice(m[0].length) } : { lemma: null, rest: notes };
 }
 
-const FALSE_READING = /\bfalse(?:ly)?\s+(?:read|assumed|form)|\bMSS?\.\s+read|\b(?:erroneous|wrong|incorrect)\s+reading/i;
+const FALSE_READING =
+  /\bfalse(?:ly)?\s+(?:read|assumed|form)|\bMSS?\.\s+read|\b(?:erroneous|wrong|incorrect)\s+reading/i;
 const PARTICIPLE = /^,\s*(?:[a-z\- ]+(?:,\s*[a-z\- ]+){0,2},\s*)?(?:Part|P\. a)\./;
 // "āvi, ātum, 1", "ātus, 1", "ere, 3", "pĕrītus and pertus, 4", "1"
 const VERB_DIGIT = /^,\s*(?:(?:[a-z\- ]{1,40}|irr\.|anom\.|def\.),\s*){0,4}[1-4](?![\p{L}\d])/u;
 const VERB_INFINITIVE = /^,\s*(?:are|ere|ire|ari|eri|iri)(?=[,.;\s)]|$)/;
 // Irregular verbs: "sŭb-infĕro, tŭli, ferre", "ob-sum, fŭi, esse".
-const VERB_IRREGULAR = /^,\s*(?:[a-z\- ]{1,30},\s*){0,3}(?:ferre|esse|velle|nolle|malle|posse|ire|fieri|dare|stare)(?=[,.;\s)]|$)/;
+const VERB_IRREGULAR =
+  /^,\s*(?:[a-z\- ]{1,30},\s*){0,3}(?:ferre|esse|velle|nolle|malle|posse|ire|fieri|dare|stare)(?=[,.;\s)]|$)/;
 // Roman gentile names: "Aebūtĭus, a" (first sense "Name of a Roman gens").
 const GENS_HEADER = /^,\s*a\s*$/;
 const ADVERB = /^[,\s]*(?:[a-z\- ]{0,20},\s*)?adv\./i;
@@ -232,7 +253,8 @@ function classify(row) {
   // "V. dep. a., ..."); glossary and foreign rows are not trusted that way.
   if (row.entry_type !== "gloss" && row.entry_type !== "foreign") {
     const bySense = labelFromSense(row.first_sense);
-    if (bySense && !strictXref) return { label: bySense, source: "sense", fill: senseFill(bySense, notes), xref: false };
+    if (bySense && !strictXref)
+      return { label: bySense, source: "sense", fill: senseFill(bySense, notes), xref: false };
   }
   if (result.reason) return result;
 
@@ -251,7 +273,10 @@ const GLUED_ADJECTIVE = new RegExp(String.raw`^(${LEMMA_SRC},\s*a,\s*um)(?=\p{L}
 // "Temp. adv.", "Praep. c. abl.", "V. dep. [gradior], ...", "Card. num.".
 const SENSE_LABELS = [
   [/^(?:Adj\b|adj\b)/, "adjective"],
-  [/^(?:V\.?\s*(?:a|n|dep|freq|inch|incho|impers|defect|def|pass|desid|intens)\b|v\.\s*(?:a|n|dep)\b|Perf\.|Impers\.|Part\. perf)/, "verb"],
+  [
+    /^(?:V\.?\s*(?:a|n|dep|freq|inch|incho|impers|defect|def|pass|desid|intens)\b|v\.\s*(?:a|n|dep)\b|Perf\.|Impers\.|Part\. perf)/,
+    "verb",
+  ],
   [/^(?:(?:Temp|Loc|Interrog|Demonstr|Relat|Correl|Comp|Sup|Affirm|Negat)\.\s*)?[Aa]dv\b/, "adverb"],
   [/^Prae?p\b/, "preposition"],
   [/^(?:Interrog\.\s*)?(?:Conj|Cong)\b/, "conjunction"],
@@ -269,7 +294,13 @@ function senseFill(label, notes) {
   if (label !== "adjective") return null;
   const adj = parseAdjectiveHeader(notes);
   if (!adj.orthography) return null;
-  return { kind: "adjective", orthography: adj.orthography, genitive: adj.endings, declension: adj.declension, mainNotes: adjectiveTrailing(notes.slice(adj.used)) };
+  return {
+    kind: "adjective",
+    orthography: adj.orthography,
+    genitive: adj.endings,
+    declension: adj.declension,
+    mainNotes: adjectiveTrailing(notes.slice(adj.used)),
+  };
 }
 
 /**
@@ -321,7 +352,8 @@ function classifyHeader(row, notes, folded, rest) {
   if (adj.orthography) {
     const lemmaFold = fold(adj.orthography);
     const single = adj.single === true;
-    const oneEndingAdjective = single && adj.declension === 3 && /ns$/.test(lemmaFold) && /ntis$/.test(fold(adj.endings));
+    const oneEndingAdjective =
+      single && adj.declension === 3 && /ns$/.test(lemmaFold) && /ntis$/.test(fold(adj.endings));
     const twoEnding = !single;
     const eEnding = single && fold(adj.endings) === "e";
     if (twoEnding || eEnding || oneEndingAdjective) {
@@ -391,7 +423,14 @@ function classifyHeader(row, notes, folded, rest) {
       return {
         label,
         xref: XREF.test(after),
-        fill: { kind: "noun", orthography: g[1], genitive, gender: null, declension: nounDeclension(g[1], genitive), mainNotes: trailing(after) },
+        fill: {
+          kind: "noun",
+          orthography: g[1],
+          genitive,
+          gender: null,
+          declension: nounDeclension(g[1], genitive),
+          mainNotes: trailing(after),
+        },
       };
     }
     if (label === "adjective") return { label, xref: XREF.test(after), fill: senseFill(label, notes) };
@@ -402,7 +441,11 @@ function classifyHeader(row, notes, folded, rest) {
   if (GENS_HEADER.test(cleanRest(lower)) && /^Name of\b/.test((row.first_sense ?? "").trim())) {
     const m = LEMMA.exec(notes);
     const declension = /ius$/.test(fold(m[1])) ? 2 : null;
-    return { label: "noun", xref: false, fill: { kind: "noun", orthography: m[1], genitive: null, gender: null, declension, mainNotes: "" } };
+    return {
+      label: "noun",
+      xref: false,
+      fill: { kind: "noun", orthography: m[1], genitive: null, gender: null, declension, mainNotes: "" },
+    };
   }
 
   // 6. explicit marker right after the lemma
@@ -449,17 +492,22 @@ if (existsSync(tsvFile)) {
 // ---------------------------------------------------------------------------
 
 const rows = db
-  .prepare(`
+  .prepare(
+    `
     SELECT e.entry_key, e.entry_type, e.main_notes,
            (SELECT s.sense_text FROM senses s WHERE s.entry_key = e.entry_key ORDER BY s.sort_key LIMIT 1) AS first_sense,
            (SELECT group_concat(t, ' ') FROM (SELECT s.sense_text AS t FROM senses s WHERE s.entry_key = e.entry_key ORDER BY s.sort_key LIMIT 3)) AS lead_senses
     FROM entries e
     WHERE e.part_of_speech IS NULL
     ORDER BY e.entry_key
-  `)
+  `,
+  )
   .all();
 const curated = new Set(
-  db.prepare(`SELECT DISTINCT entry_key FROM curated_definitions`).all().map((r) => r.entry_key),
+  db
+    .prepare(`SELECT DISTINCT entry_key FROM curated_definitions`)
+    .all()
+    .map((r) => r.entry_key),
 );
 
 const decisions = [];
@@ -482,18 +530,38 @@ function handFill(row, label, notes) {
     const whole = NOUN_HEADER.exec(notes);
     if (whole) {
       const genitive = stripParens(whole[2]);
-      return { kind: "noun", orthography: whole[1], genitive, gender: genderCode(whole[3]), declension: nounDeclension(whole[1], genitive), mainNotes: trailing(notes.slice(whole[0].length)) };
+      return {
+        kind: "noun",
+        orthography: whole[1],
+        genitive,
+        gender: genderCode(whole[3]),
+        declension: nounDeclension(whole[1], genitive),
+        mainNotes: trailing(notes.slice(whole[0].length)),
+      };
     }
     const g = NOUN_GENITIVE_ONLY.exec(notes);
     if (g) {
       const genitive = stripParens(g[2]);
-      return { kind: "noun", orthography: g[1], genitive, gender: null, declension: nounDeclension(g[1], genitive), mainNotes: trailing(notes.slice(g[0].length)) };
+      return {
+        kind: "noun",
+        orthography: g[1],
+        genitive,
+        gender: null,
+        declension: nounDeclension(g[1], genitive),
+        mainNotes: trailing(notes.slice(g[0].length)),
+      };
     }
   }
   if (label === "adjective") {
     const adj = parseAdjectiveHeader(notes);
     if (adj.orthography) {
-      return { kind: "adjective", orthography: adj.orthography, genitive: adj.endings, declension: adj.declension, mainNotes: adjectiveTrailing(notes.slice(adj.used)) };
+      return {
+        kind: "adjective",
+        orthography: adj.orthography,
+        genitive: adj.endings,
+        declension: adj.declension,
+        mainNotes: adjectiveTrailing(notes.slice(adj.used)),
+      };
     }
   }
   void folded;
@@ -510,14 +578,22 @@ const count = (items, key) => {
 };
 const labelled = decisions.filter((d) => d.label);
 const left = decisions.filter((d) => !d.label);
-const examples = (list, n = 4) => list.slice(0, n).map((d) => `${d.row.entry_key} (${clip(d.row.main_notes, 34)})`).join(" · ");
+const examples = (list, n = 4) =>
+  list
+    .slice(0, n)
+    .map((d) => `${d.row.entry_key} (${clip(d.row.main_notes, 34)})`)
+    .join(" · ");
 function clip(text, n) {
   const t = (text ?? "").replace(/\s+/g, " ").trim();
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
 }
 
-console.log(`part_of_speech = NULL rows:          ${rows.length} (${rows.filter((r) => curated.has(r.entry_key)).length} curated)`);
-console.log(`  labelled:                          ${labelled.length} (${labelled.filter((d) => curated.has(d.row.entry_key)).length} curated; ${labelled.filter((d) => d.source === "tsv").length} from the .tsv)`);
+console.log(
+  `part_of_speech = NULL rows:          ${rows.length} (${rows.filter((r) => curated.has(r.entry_key)).length} curated)`,
+);
+console.log(
+  `  labelled:                          ${labelled.length} (${labelled.filter((d) => curated.has(d.row.entry_key)).length} curated; ${labelled.filter((d) => d.source === "tsv").length} from the .tsv)`,
+);
 const byLabel = count(labelled, (d) => d.label);
 for (const [label, n] of Object.entries(byLabel)) {
   const list = labelled.filter((d) => d.label === label);
@@ -525,24 +601,33 @@ for (const [label, n] of Object.entries(byLabel)) {
 }
 const viaXref = labelled.filter((d) => d.xref).length;
 console.log(`    of which header + "v. X" cross-reference: ${viaXref}`);
-console.log(`  left NULL:                         ${left.length} (${left.filter((d) => curated.has(d.row.entry_key)).length} curated)`);
+console.log(
+  `  left NULL:                         ${left.length} (${left.filter((d) => curated.has(d.row.entry_key)).length} curated)`,
+);
 for (const [reason, n] of Object.entries(count(left, (d) => d.reason))) {
   const list = left.filter((d) => d.reason === reason);
   console.log(`    ${reason.padEnd(52)} ${String(n).padStart(5)}   e.g. ${examples(list, 3)}`);
 }
 const nouns = labelled.filter((d) => d.fill?.kind === "noun");
 const adjs = labelled.filter((d) => d.fill?.kind === "adjective");
-console.log(`  nouns with header parsed:          ${nouns.length} of ${byLabel.noun ?? 0} (gender ${JSON.stringify(count(nouns, (d) => d.fill.gender ?? "none"))}; declension ${JSON.stringify(count(nouns, (d) => d.fill.declension ?? "null"))})`);
-console.log(`  adjectives with header parsed:     ${adjs.length} of ${byLabel.adjective ?? 0} (declension ${JSON.stringify(count(adjs, (d) => d.fill.declension))})`);
+console.log(
+  `  nouns with header parsed:          ${nouns.length} of ${byLabel.noun ?? 0} (gender ${JSON.stringify(count(nouns, (d) => d.fill.gender ?? "none"))}; declension ${JSON.stringify(count(nouns, (d) => d.fill.declension ?? "null"))})`,
+);
+console.log(
+  `  adjectives with header parsed:     ${adjs.length} of ${byLabel.adjective ?? 0} (declension ${JSON.stringify(count(adjs, (d) => d.fill.declension))})`,
+);
 
 if (verbose) {
   console.log("\n--- labelled");
   for (const d of labelled) {
     const f = d.fill;
-    console.log(`${d.row.entry_key} | ${d.label} | ${d.source}${d.xref ? " xref" : ""} | ${f ? `${f.orthography} / ${f.genitive} / ${f.gender ?? "-"} / ${f.declension ?? "-"}` : "label only"} | ${clip(d.row.main_notes, 70)}`);
+    console.log(
+      `${d.row.entry_key} | ${d.label} | ${d.source}${d.xref ? " xref" : ""} | ${f ? `${f.orthography} / ${f.genitive} / ${f.gender ?? "-"} / ${f.declension ?? "-"}` : "label only"} | ${clip(d.row.main_notes, 70)}`,
+    );
   }
   console.log("\n--- left NULL");
-  for (const d of left) console.log(`${d.row.entry_key} | ${d.reason} | ${d.row.entry_type} | ${clip(d.row.main_notes, 80)}`);
+  for (const d of left)
+    console.log(`${d.row.entry_key} | ${d.reason} | ${d.row.entry_type} | ${clip(d.row.main_notes, 80)}`);
 }
 
 if (!apply) {
@@ -567,8 +652,10 @@ let changed = 0;
 for (const d of labelled) {
   const f = d.fill;
   const key = d.row.entry_key;
-  if (f?.kind === "noun") changed += Number(setNoun.run(f.orthography, f.genitive, f.gender, f.declension, f.mainNotes, key).changes);
-  else if (f?.kind === "adjective") changed += Number(setAdjective.run(f.orthography, f.genitive, f.declension, f.mainNotes, key).changes);
+  if (f?.kind === "noun")
+    changed += Number(setNoun.run(f.orthography, f.genitive, f.gender, f.declension, f.mainNotes, key).changes);
+  else if (f?.kind === "adjective")
+    changed += Number(setAdjective.run(f.orthography, f.genitive, f.declension, f.mainNotes, key).changes);
   else changed += Number(setLabel.run(d.label, key).changes);
 }
 db.exec("COMMIT");

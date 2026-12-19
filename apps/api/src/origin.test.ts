@@ -12,7 +12,10 @@ describe("publicOrigin", () => {
   // Checks that a bare Railway public domain becomes an https origin.
   // Railway gives the domain without a scheme, and the deployed site is only served over https.
   it("treats a Railway public domain as https", () => {
-    assert.equal(publicOrigin("web-production.up.railway.app", "http://localhost:5173"), "https://web-production.up.railway.app");
+    assert.equal(
+      publicOrigin("web-production.up.railway.app", "http://localhost:5173"),
+      "https://web-production.up.railway.app",
+    );
   });
 
   // Checks that a bare localhost host becomes an http origin.

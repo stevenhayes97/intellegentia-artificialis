@@ -24,8 +24,7 @@ process.stdin.on("end", () => {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
-        permissionDecisionReason:
-          `Don't open ${file} yourself. Per "Attachments" in CLAUDE.md, start the mus subagent (subagent_type "mus", run_in_background false), give it this path and what you need from the file, and work from its report.`,
+        permissionDecisionReason: `Don't open ${file} yourself. Per "Attachments" in CLAUDE.md, start the mus subagent (subagent_type "mus", run_in_background false), give it this path and what you need from the file, and work from its report.`,
       },
     }),
   );

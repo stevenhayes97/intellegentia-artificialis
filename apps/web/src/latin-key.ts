@@ -12,7 +12,9 @@ export function foldLatin(value: string): string {
 
 /** `amicus2` shares a lemma with the unsuffixed headword. */
 export function lemmaFromKey(key: string): string {
-  return foldLatin(key).replace(/[0-9]+$/, "").replace(/-/g, "");
+  return foldLatin(key)
+    .replace(/[0-9]+$/, "")
+    .replace(/-/g, "");
 }
 
 /**

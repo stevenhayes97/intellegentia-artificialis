@@ -5,13 +5,7 @@ import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import {
-  apiUrlFrom,
-  createWebServer,
-  HEADERS_TIMEOUT_MS,
-  REQUEST_TIMEOUT_MS,
-  SECURITY_HEADERS,
-} from "./server.mjs";
+import { apiUrlFrom, createWebServer, HEADERS_TIMEOUT_MS, REQUEST_TIMEOUT_MS, SECURITY_HEADERS } from "./server.mjs";
 
 describe("apiUrlFrom", () => {
   // Checks that the API URL defaults to the local API when unset or blank.
@@ -102,10 +96,7 @@ describe("web server", () => {
   // Checks that /deploy-info reports the environment, build time and commit link, uncached.
   // This is how we confirm which version is live after a deploy.
   it("GET /deploy-info", async () => {
-    await writeFile(
-      join(distDir, "build-meta.json"),
-      JSON.stringify({ builtAt: "2026-03-20T12:00:00.000Z" }) + "\n",
-    );
+    await writeFile(join(distDir, "build-meta.json"), JSON.stringify({ builtAt: "2026-03-20T12:00:00.000Z" }) + "\n");
     const prev = {
       RAILWAY_ENVIRONMENT_NAME: process.env.RAILWAY_ENVIRONMENT_NAME,
       RAILWAY_GIT_COMMIT_SHA: process.env.RAILWAY_GIT_COMMIT_SHA,

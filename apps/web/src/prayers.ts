@@ -11,14 +11,8 @@ export const PRAYERS: readonly Prayer[] = [
     id: "signum-crucis",
     latinTitle: "Signum Crucis",
     englishTitle: "Sign of the Cross",
-    latinText: [
-      "In nomine Patris, et Filii, et Spiritus Sancti.",
-      "Amen.",
-    ].join("\n"),
-    englishText: [
-      "In the name of the Father, and of the Son, and of the Holy Spirit.",
-      "Amen.",
-    ].join("\n"),
+    latinText: ["In nomine Patris, et Filii, et Spiritus Sancti.", "Amen."].join("\n"),
+    englishText: ["In the name of the Father, and of the Son, and of the Holy Spirit.", "Amen."].join("\n"),
   },
   {
     id: "pater-noster",

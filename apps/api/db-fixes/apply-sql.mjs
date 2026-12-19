@@ -16,8 +16,7 @@ if (!file) {
   process.exit(2);
 }
 const dbArg = process.argv.indexOf("--db");
-const databaseFile =
-  dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
+const databaseFile = dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
 
 const db = new DatabaseSync(databaseFile);
 const before = db.prepare("SELECT total_changes() AS n").get().n;

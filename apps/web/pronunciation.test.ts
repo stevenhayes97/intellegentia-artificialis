@@ -113,10 +113,7 @@ describe("pronunciation helpers", () => {
   it("holds diphthongs long, as the respelling does", () => {
     // Acerrae: ah-KEHR-rye; Aeculanum: eye-ku-LAH-num.
     assert.equal(shape(guideOf({ syllables: "A·cer·rae", stressSyllable: 2, ipa: "[aˈkɛr.rae̯]" })), "s *s L");
-    assert.equal(
-      shape(guideOf({ syllables: "Ae·cu·lā·num", stressSyllable: 3, ipa: "[ae̯.kʊˈlaː.nʊ̃ː]" })),
-      "L s *L s",
-    );
+    assert.equal(shape(guideOf({ syllables: "Ae·cu·lā·num", stressSyllable: 3, ipa: "[ae̯.kʊˈlaː.nʊ̃ː]" })), "L s *L s");
   });
 
   // Checks that a vowel before final -m stays short (the nasal mark in IPA is not length), a vowel before ns is long, and a marked long vowel before -m stays long.

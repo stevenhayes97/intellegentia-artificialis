@@ -32,8 +32,7 @@ const apply = process.argv.includes("--apply");
 const verbose = process.argv.includes("--verbose");
 // --db <path> targets a copy instead (run-all.mjs uses it).
 const dbArg = process.argv.indexOf("--db");
-const databaseFile =
-  dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
+const databaseFile = dbArg > 0 ? process.argv[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
 const db = new DatabaseSync(databaseFile, { readOnly: !apply });
 
 const WORD = String.raw`[\p{L}\p{M}][\p{L}\p{M}\-‡_]*`;
@@ -52,10 +51,7 @@ const ALTERNATE = String.raw`(?:,\s*(?:and|or)\s+-?${WORD}${PAREN},\s*${GENITIVE
 const GENDER = String.raw`((?:m|f|n|comm|c)\.(?:\s*(?:\((?:m|f|n)\.\)|(?:and|or)\s+(?:m|f|n)\.))?)`;
 const AFTER = String.raw`(?=[\s,;:.\[(=]|$)`;
 
-const HEADER = new RegExp(
-  String.raw`^${LEMMA}[,.]\s*(${GENITIVE})${PAREN}${ALTERNATE}(?:[,.]\s*|\s+)${GENDER}`,
-  "u",
-);
+const HEADER = new RegExp(String.raw`^${LEMMA}[,.]\s*(${GENITIVE})${PAREN}${ALTERNATE}(?:[,.]\s*|\s+)${GENDER}`, "u");
 const SPLIT_HEADER = new RegExp(String.raw`^${LEMMA},\s*(${GENITIVE})\s*\(`, "u");
 const SPLIT_SENSE = new RegExp(String.raw`^((?:[^()]|\([^()]*\))*\))[,.]?\s*${GENDER}`, "u");
 const ADJECTIVE = new RegExp(
@@ -64,14 +60,16 @@ const ADJECTIVE = new RegExp(
 );
 
 const rows = db
-  .prepare(`
+  .prepare(
+    `
     SELECT e.entry_key, e.part_of_speech, e.main_notes,
            (SELECT s.sense_text FROM senses s WHERE s.entry_key = e.entry_key ORDER BY s.sort_key LIMIT 1) AS first_sense
     FROM entries e
     WHERE (e.title_orthography IS NULL OR trim(e.title_orthography) = '')
       AND (e.part_of_speech IS NULL OR e.part_of_speech <> 'noun')
     ORDER BY e.entry_key
-  `)
+  `,
+  )
   .all();
 
 const repairs = [];
@@ -137,7 +135,10 @@ function familyOf(partOfSpeech) {
 }
 
 function stripParens(text) {
-  return text.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, "").replace(/\s+/g, " ").trim();
+  return text
+    .replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function genderCode(marker) {
@@ -163,7 +164,10 @@ function declensionFor(orthography, genitive) {
 }
 
 function fold(text) {
-  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 }
 
 function trailing(rest) {
@@ -188,7 +192,9 @@ console.log(`  recognised adjective headers:            ${adjectives}`);
 console.log(`  nouns, header in main_notes:             ${repairs.filter((r) => r.layout === "header").length}`);
 console.log(`  nouns, header split across first sense:  ${repairs.filter((r) => r.layout === "split").length}`);
 console.log(`  unmatched but a gender marker appears:   ${unmatchedWithGender.length}`);
-console.log(`  other (left as they are):                ${rows.length - adjectives - repairs.length - unmatchedWithGender.length}`);
+console.log(
+  `  other (left as they are):                ${rows.length - adjectives - repairs.length - unmatchedWithGender.length}`,
+);
 
 const byGender = {};
 const byDeclension = {};
@@ -205,7 +211,9 @@ console.log("  previous part of speech:", byPrevious);
 if (verbose) {
   console.log("\n--- repairs");
   for (const r of repairs) {
-    console.log(`${r.key} | ${r.orthography} | ${r.genitive} | ${r.gender} | ${r.declension ?? "-"} | ${r.layout} | ${r.mainNotes.slice(0, 50)}`);
+    console.log(
+      `${r.key} | ${r.orthography} | ${r.genitive} | ${r.gender} | ${r.declension ?? "-"} | ${r.layout} | ${r.mainNotes.slice(0, 50)}`,
+    );
   }
   console.log("\n--- unmatched with a gender marker");
   for (const row of unmatchedWithGender) console.log(`${row.entry_key} || ${(row.main_notes ?? "").slice(0, 100)}`);

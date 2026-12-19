@@ -196,7 +196,8 @@ for (const row of db.prepare("SELECT entry_key, title_orthography, main_notes FR
   let orthography = row.title_orthography;
   let notes = row.main_notes;
   if (orthography?.includes("_")) orthography = orthography.replace(/_/g, "");
-  if (orthography && / -(?=[\p{L}\p{M}])/u.test(orthography)) orthography = orthography.replace(/ -(?=[\p{L}\p{M}])/gu, "-");
+  if (orthography && / -(?=[\p{L}\p{M}])/u.test(orthography))
+    orthography = orthography.replace(/ -(?=[\p{L}\p{M}])/gu, "-");
   notes = cleanNotes(notes);
   if (orthography !== row.title_orthography || notes !== row.main_notes) {
     mechanical.push({ key: row.entry_key, orthography, notes, before: row });
@@ -229,7 +230,8 @@ const setMechanical = db.prepare(`UPDATE entries SET title_orthography = ?, main
 db.exec("BEGIN");
 let changed = 0;
 for (const p of pending) {
-  if (p.kind === "noun") changed += Number(setNoun.run(p.orthography, p.genitive, p.gender, p.declension, p.key).changes);
+  if (p.kind === "noun")
+    changed += Number(setNoun.run(p.orthography, p.genitive, p.gender, p.declension, p.key).changes);
   else if (p.kind === "relabel") changed += Number(relabel.run(p.target, p.mainNotes, p.key).changes);
   else if (p.kind === "header") changed += Number(setNotes.run(p.mainNotes, p.key).changes);
   else changed += Number(setAdjective.run(p.orthography, p.genitive, p.declension, p.key).changes);

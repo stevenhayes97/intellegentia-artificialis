@@ -101,15 +101,73 @@ const REFERENCE = new RegExp(
   "u",
 );
 // What may stand after the target: a citation ("Plaut. Capt. 2, 3", "Vulg. 2 Macc. 6, 12", "Eccl.").
-const CITATION = /^(?:(?:acc\. to|ap\.|in|id\.)\s+)?[A-Z][a-z]{1,10}\.?(?:\s+[A-Za-z]{1,10}\.?)*(?:[\s\d,.;§()]|Müll\.|ib\.|fin\.|init\.|al\.|Rib\.|P\.|Jan\.|[A-Z][a-z]{0,8}\.)*$/u;
+const CITATION =
+  /^(?:(?:acc\. to|ap\.|in|id\.)\s+)?[A-Z][a-z]{1,10}\.?(?:\s+[A-Za-z]{1,10}\.?)*(?:[\s\d,.;§()]|Müll\.|ib\.|fin\.|init\.|al\.|Rib\.|P\.|Jan\.|[A-Z][a-z]{0,8}\.)*$/u;
 // What may stand before the reference: the headword with its endings, variants and labels.
 // Any word of plain English (three or more ASCII letters that is not a Latin label) disqualifies.
 const LABELS = new Set([
-  "adv", "adj", "comp", "sup", "subst", "dep", "inch", "act", "pass", "neutr", "plur", "sing", "indecl",
-  "and", "or", "also", "id", "eccl", "lat", "gen", "abl", "acc", "dat", "nom", "voc", "fem", "masc",
-  "praep", "prep", "conj", "interj", "num", "card", "ord", "distr", "dim", "freq", "desid", "part", "perf",
-  "fut", "inf", "imp", "pres", "sup", "rel", "pron", "demonstr", "interrog", "poss", "late", "post", "class",
-  "ante", "old", "form", "forms", "written", "orth", "erron", "contr", "init",
+  "adv",
+  "adj",
+  "comp",
+  "sup",
+  "subst",
+  "dep",
+  "inch",
+  "act",
+  "pass",
+  "neutr",
+  "plur",
+  "sing",
+  "indecl",
+  "and",
+  "or",
+  "also",
+  "id",
+  "eccl",
+  "lat",
+  "gen",
+  "abl",
+  "acc",
+  "dat",
+  "nom",
+  "voc",
+  "fem",
+  "masc",
+  "praep",
+  "prep",
+  "conj",
+  "interj",
+  "num",
+  "card",
+  "ord",
+  "distr",
+  "dim",
+  "freq",
+  "desid",
+  "part",
+  "perf",
+  "fut",
+  "inf",
+  "imp",
+  "pres",
+  "sup",
+  "rel",
+  "pron",
+  "demonstr",
+  "interrog",
+  "poss",
+  "late",
+  "post",
+  "class",
+  "ante",
+  "old",
+  "form",
+  "forms",
+  "written",
+  "orth",
+  "erron",
+  "contr",
+  "init",
 ]);
 
 function headerOnly(text, key) {
@@ -171,7 +229,10 @@ function pointer(entry, entrySenses) {
   if (tail && !CITATION.test(tail)) return null;
   if (fold(word) === fold(entry.entry_key.replace(/\d+$/, "")) && !number) return null;
   if (fold(word).length < 2) return null;
-  const section = sections.replace(/^[\s,]+/, "").replace(/\s+/g, " ").trim();
+  const section = sections
+    .replace(/^[\s,]+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
   // A lone "Init." / "Med." sense is the pointer's own place, cut off into a sense ("v. gladius
   // init."). The meaning is in the target's article like any "v." pointer, so the entry is a 'see'
   // (or 'same_as') and the stub, lowercased as printed, joins the section as its detail:
@@ -266,7 +327,10 @@ if (verbose) {
       shuffled
         .filter(([, r]) => r.relation === relation)
         .slice(0, 25)
-        .map(([k, r]) => `${k} -> ${r.target ?? ""} [${r.target_key ?? "-"}] ${r.detail ?? ""} | ${(byKey.get(k).main_notes ?? "").slice(0, 90)}`),
+        .map(
+          ([k, r]) =>
+            `${k} -> ${r.target ?? ""} [${r.target_key ?? "-"}] ${r.detail ?? ""} | ${(byKey.get(k).main_notes ?? "").slice(0, 90)}`,
+        ),
     );
   }
   show(
@@ -274,7 +338,10 @@ if (verbose) {
     rejected
       .sort(() => Math.random() - 0.5)
       .slice(0, 40)
-      .map((e) => `${e.entry_key} | ${(e.main_notes ?? "").slice(0, 110)} | ${(senses.get(e.entry_key) ?? []).join(" / ").slice(0, 30)}`),
+      .map(
+        (e) =>
+          `${e.entry_key} | ${(e.main_notes ?? "").slice(0, 110)} | ${(senses.get(e.entry_key) ?? []).join(" / ").slice(0, 30)}`,
+      ),
   );
 }
 

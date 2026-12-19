@@ -40,8 +40,17 @@ const dbArg = args.indexOf("--db");
 const file = dbArg >= 0 ? args[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
 const db = new DatabaseSync(file);
 
-const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, "");
-const sortKey = (path) => path.split(".").map((n) => String(n).padStart(2, "0")).join(".");
+const fold = (s) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
+const sortKey = (path) =>
+  path
+    .split(".")
+    .map((n) => String(n).padStart(2, "0"))
+    .join(".");
 const log = [];
 const MARKERS = { adv: "adverb", prep: "preposition", conj: "conjunction", interj: "interjection" };
 const OPENING = /^([A-ZĀĒĪŌŪ][a-zāēīōūăĕĭŏŭȳ-]+)\s*(\([^)]{0,80}\))?\s*,\s*(adv|prep|conj|interj)\./;
@@ -71,7 +80,12 @@ function splitHic() {
   const advv = by("6");
   const hac = by("6.1");
   const hicAdv = by("6.1.1");
-  if (!advv || advv.sense_text !== "Advv." || !hac?.sense_text.startsWith("Hāc,") || !hicAdv?.sense_text.startsWith("Hīc (")) {
+  if (
+    !advv ||
+    advv.sense_text !== "Advv." ||
+    !hac?.sense_text.startsWith("Hāc,") ||
+    !hicAdv?.sense_text.startsWith("Hīc (")
+  ) {
     throw new Error("hic: the Advv. block is not where this fix expects it; aborting");
   }
   const moved = new Map(); // old path -> { path, parent: old path | null }
@@ -112,15 +126,26 @@ function splitHic() {
   );
   for (const [oldPath, { path, parent }] of moved) {
     const segments = path.split(".");
-    update.run(parent ? idOf(parent) : null, Number(segments.at(-1)), segments.length - 1, path, sortKey(path), idOf(oldPath));
+    update.run(
+      parent ? idOf(parent) : null,
+      Number(segments.at(-1)),
+      segments.length - 1,
+      path,
+      sortKey(path),
+      idOf(oldPath),
+    );
   }
   db.prepare("DELETE FROM senses WHERE sense_id = ?").run(advv.sense_id);
 
   // Curated definitions: ranks 4 (time) and 5 (adverbial hic) are the adverb.
-  const defs = db.prepare("SELECT rank, definition, review_note FROM curated_definitions WHERE entry_key = 'hic' ORDER BY rank").all();
+  const defs = db
+    .prepare("SELECT rank, definition, review_note FROM curated_definitions WHERE entry_key = 'hic' ORDER BY rank")
+    .all();
   const rank4 = defs.find((d) => d.rank === 4);
   const rank5 = defs.find((d) => d.rank === 5);
-  const insertDef = db.prepare("INSERT INTO curated_definitions (entry_key, rank, definition, review_note) VALUES ('hic2', ?, ?, ?)");
+  const insertDef = db.prepare(
+    "INSERT INTO curated_definitions (entry_key, rank, definition, review_note) VALUES ('hic2', ?, ?, ?)",
+  );
   if (rank5?.definition.startsWith("adverbial hic")) {
     insertDef.run(1, "here, in this place", rank5.review_note);
     insertDef.run(2, "hac, this way, on this side", rank5.review_note);
@@ -142,7 +167,15 @@ function splitHic() {
      FROM entries WHERE entry_key = 'hic'`,
   ).run();
   db.prepare("DELETE FROM pronunciations WHERE entry_key = 'hic'").run();
-  for (const table of ["senses", "entry_forms", "entry_extra", "curated_definitions", "curated_sentences", "curated_skips", "curated_tags"]) {
+  for (const table of [
+    "senses",
+    "entry_forms",
+    "entry_extra",
+    "curated_definitions",
+    "curated_sentences",
+    "curated_skips",
+    "curated_tags",
+  ]) {
     db.prepare(`UPDATE ${table} SET entry_key = 'hic1' WHERE entry_key = 'hic'`).run();
   }
   db.prepare("DELETE FROM entries WHERE entry_key = 'hic'").run();
@@ -202,7 +235,15 @@ function copyEmbeddedHeadwords() {
       const parent = s.parent_sense_id != null ? (newId.get(s.parent_sense_id) ?? null) : null;
       // The source glues some citations to the quotation ("…alunt,Plaut."); do not copy that into a new entry.
       const text = s.sense_text?.replace(/(\p{Ll}[,:;])(?=[A-Z][a-z]{1,5}\.)/gu, "$1 ");
-      const { lastInsertRowid } = insert.run(word, parent, Number(segments.at(-1)), segments.length - 1, path, sortKey(path), text);
+      const { lastInsertRowid } = insert.run(
+        word,
+        parent,
+        Number(segments.at(-1)),
+        segments.length - 1,
+        path,
+        sortKey(path),
+        text,
+      );
       newId.set(s.sense_id, Number(lastInsertRowid));
     }
   }

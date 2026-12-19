@@ -413,567 +413,143 @@
     "victor1": "laurel-wreath"
   },
   "slugKeywords": {
-    "legionary": [
-      "soldier",
-      "infantry",
-      "infantryman",
-      "legionary",
-      "foot soldier",
-      "legionary soldier"
-    ],
-    "centurion": [
-      "centurion"
-    ],
-    "caesar-bust": [
-      "caesar",
-      "julius caesar"
-    ],
-    "lightning-bolt": [
-      "lightning",
-      "thunderbolt",
-      "thunder",
-      "bolt"
-    ],
-    "dog": [
-      "dog",
-      "hound",
-      "puppy"
-    ],
-    "cow": [
-      "cow",
-      "ox",
-      "cattle",
-      "heifer"
-    ],
-    "horse": [
-      "horse",
-      "mare",
-      "stallion",
-      "pony",
-      "steed"
-    ],
-    "wine": [
-      "wine",
-      "grape",
-      "vineyard",
-      "goblet"
-    ],
-    "cloud": [
-      "cloud",
-      "mist",
-      "fog"
-    ],
-    "sun": [
-      "sun",
-      "sunny",
-      "sunlight"
-    ],
-    "moon": [
-      "moon",
-      "lunar",
-      "crescent moon"
-    ],
-    "owl": [
-      "owl"
-    ],
-    "raven": [
-      "raven",
-      "crow"
-    ],
-    "flower": [
-      "flower",
-      "blossom",
-      "bloom"
-    ],
-    "chariot": [
-      "chariot"
-    ],
-    "cross": [
-      "cross",
-      "crucifix"
-    ],
-    "arrow": [
-      "arrow"
-    ],
-    "bow": [
-      "bow",
-      "archery"
-    ],
-    "roman-priest": [
-      "roman priest",
-      "pontifex",
-      "augur",
-      "haruspex",
-      "flamen",
-      "vestal"
-    ],
-    "cathedral": [
-      "cathedral",
-      "basilica",
-      "duomo",
-      "church"
-    ],
-    "temple": [
-      "temple",
-      "shrine",
-      "sanctuary"
-    ],
-    "arena": [
-      "arena",
-      "amphitheater",
-      "amphitheatre",
-      "colosseum"
-    ],
-    "forum": [
-      "forum",
-      "marketplace",
-      "agora"
-    ],
-    "curia": [
-      "senate",
-      "curia",
-      "senator"
-    ],
-    "ship": [
-      "galley",
-      "warship",
-      "trireme"
-    ],
-    "boat": [
-      "boat",
-      "sailboat",
-      "sailing boat"
-    ],
-    "cart": [
-      "cart",
-      "wagon",
-      "wain",
-      "plaustrum"
-    ],
-    "lion": [
-      "lion"
-    ],
-    "wolf": [
-      "wolf",
-      "lupine"
-    ],
-    "priest": [
-      "catholic priest",
-      "biretta",
-      "cassock"
-    ],
-    "bishop": [
-      "bishop",
-      "mitre",
-      "crosier"
-    ],
-    "pope": [
-      "pope",
-      "pontiff",
-      "papacy"
-    ],
-    "wave": [
-      "wave",
-      "surf",
-      "breaker"
-    ],
-    "star": [
-      "star",
-      "constellation"
-    ],
-    "pilum": [
-      "pilum",
-      "javelin"
-    ],
-    "hasta": [
-      "hasta",
-      "spear",
-      "lance"
-    ],
-    "scutum": [
-      "scutum",
-      "shield"
-    ],
-    "spatha": [
-      "spatha",
-      "long sword"
-    ],
-    "gladius": [
-      "gladius",
-      "sword"
-    ],
-    "aquila": [
-      "eagle standard",
-      "legionary eagle",
-      "eagle"
-    ],
-    "tree": [
-      "tree"
-    ],
-    "water": [
-      "water"
-    ],
-    "fire": [
-      "fire",
-      "flame",
-      "blaze"
-    ],
-    "river": [
-      "river",
-      "stream"
-    ],
-    "forest": [
-      "grove"
-    ],
-    "island": [
-      "island",
-      "isle"
-    ],
-    "snow": [
-      "snow",
-      "snowflake"
-    ],
-    "rain": [
-      "rain",
-      "rainstorm"
-    ],
-    "wind": [
-      "breeze",
-      "gale",
-      "north wind",
-      "south wind",
-      "east wind",
-      "west wind"
-    ],
-    "leaf": [
-      "leaf",
-      "foliage"
-    ],
-    "rose": [
-      "rose"
-    ],
-    "stone": [
-      "stone",
-      "rock",
-      "boulder",
-      "pebble"
-    ],
-    "bird": [
-      "bird",
-      "fowl"
-    ],
-    "fish": [
-      "fish"
-    ],
-    "snake": [
-      "snake",
-      "serpent",
-      "viper",
-      "adder"
-    ],
-    "bee": [
-      "bee"
-    ],
-    "cat": [
-      "cat"
-    ],
-    "sheep": [
-      "sheep",
-      "lamb",
-      "ewe"
-    ],
-    "pig": [
-      "pig",
-      "swine"
-    ],
-    "goat": [
-      "goat"
-    ],
-    "stag": [
-      "deer"
-    ],
-    "hare": [
-      "hare",
-      "rabbit"
-    ],
-    "rooster": [
-      "rooster",
-      "hen",
-      "chicken"
-    ],
-    "dove": [
-      "dove",
-      "pigeon"
-    ],
-    "parrot": [
-      "parrot"
-    ],
-    "mouse": [
-      "mouse",
-      "mice"
-    ],
-    "dolphin": [
-      "dolphin"
-    ],
-    "tortoise": [
-      "tortoise"
-    ],
-    "fox": [
-      "fox"
-    ],
-    "frog": [
-      "frog",
-      "toad"
-    ],
-    "house": [
-      "house"
-    ],
-    "door": [
-      "door",
-      "doorway"
-    ],
-    "gate": [
-      "gate",
-      "gateway"
-    ],
-    "wall": [
-      "rampart"
-    ],
-    "road": [
-      "road"
-    ],
-    "city": [
-      "city",
-      "town"
-    ],
-    "bridge": [
-      "bridge"
-    ],
-    "tower": [
-      "tower",
-      "turret"
-    ],
-    "column": [
-      "pillar"
-    ],
-    "altar": [
-      "altar"
-    ],
-    "book": [
-      "book",
-      "volume"
-    ],
-    "scroll": [
-      "scroll"
-    ],
-    "letter": [
-      "epistle"
-    ],
-    "table": [
-      "table"
-    ],
-    "chair": [
-      "chair",
-      "stool"
-    ],
-    "bed": [
-      "bed",
-      "couch"
-    ],
-    "lamp": [
-      "lamp",
-      "lantern"
-    ],
-    "key": [
-      "key"
-    ],
-    "crown": [
-      "crown",
-      "diadem"
-    ],
-    "laurel-wreath": [
-      "laurel",
-      "wreath",
-      "garland",
-      "victory",
-      "triumph"
-    ],
-    "helmet": [
-      "helmet"
-    ],
-    "cuirass": [
-      "cuirass",
-      "coat of mail"
-    ],
-    "toga": [
-      "toga"
-    ],
-    "sandal": [
-      "shoe"
-    ],
-    "coin": [
-      "money",
-      "denarius",
-      "sesterce",
-      "sestertius"
-    ],
-    "trumpet": [
-      "trumpet",
-      "trumpeter"
-    ],
-    "cup": [
-      "cup",
-      "chalice"
-    ],
-    "amphora": [
-      "amphora",
-      "jar",
-      "jug"
-    ],
-    "knife": [
-      "knife"
-    ],
-    "axe": [
-      "axe",
-      "hatchet"
-    ],
-    "dagger": [
-      "dagger"
-    ],
-    "ladder": [
-      "ladder",
-      "staircase"
-    ],
-    "wheel": [
-      "wheel"
-    ],
-    "oar": [
-      "oar",
-      "rower"
-    ],
-    "anchor": [
-      "anchor"
-    ],
-    "mirror": [
-      "mirror"
-    ],
-    "feather": [
-      "feather",
-      "plume",
-      "quill"
-    ],
-    "wax-tablet": [
-      "tablet",
-      "writing tablet"
-    ],
-    "standard": [
-      "banner",
-      "flag"
-    ],
-    "bread": [
-      "loaf"
-    ],
-    "cheese": [
-      "cheese"
-    ],
-    "egg": [
-      "egg"
-    ],
-    "apple": [
-      "apple"
-    ],
-    "torch": [
-      "torch",
-      "firebrand"
-    ],
-    "hourglass": [
-      "hour",
-      "hourglass"
-    ],
-    "skull": [
-      "skull",
-      "death"
-    ],
-    "scales": [
-      "balance"
-    ],
-    "pileus": [
-      "felt cap",
-      "liberty cap",
-      "liberty"
-    ],
-    "crossed-swords": [
-      "war",
-      "battle"
-    ],
-    "mask": [
-      "mask"
-    ],
-    "eye": [
-      "eye"
-    ],
-    "foot": [
-      "foot",
-      "feet"
-    ],
-    "tooth": [
-      "tooth",
-      "teeth"
-    ],
-    "bone": [
-      "bone"
-    ],
-    "spider": [
-      "spider"
-    ],
-    "scorpion": [
-      "scorpion"
-    ],
-    "butterfly": [
-      "butterfly"
-    ],
-    "octopus": [
-      "octopus"
-    ],
-    "donkey": [
-      "donkey"
-    ],
-    "candle": [
-      "candle",
-      "taper"
-    ],
-    "sceptre": [
-      "sceptre",
-      "scepter"
-    ],
-    "plough": [
-      "plough",
-      "plow",
-      "ploughshare"
-    ],
-    "basket": [
-      "basket",
-      "wicker basket"
-    ],
-    "nest": [
-      "nest"
-    ],
-    "theatre-masks": [
-      "theatre",
-      "theater",
-      "comedy",
-      "tragedy"
-    ],
-    "sailor": [
-      "sailor",
-      "seaman",
-      "mariner"
-    ],
-    "pirate": [
-      "pirate",
-      "corsair",
-      "sea-robber"
-    ]
+    "legionary": ["soldier", "infantry", "infantryman", "legionary", "foot soldier", "legionary soldier"],
+    "centurion": ["centurion"],
+    "caesar-bust": ["caesar", "julius caesar"],
+    "lightning-bolt": ["lightning", "thunderbolt", "thunder", "bolt"],
+    "dog": ["dog", "hound", "puppy"],
+    "cow": ["cow", "ox", "cattle", "heifer"],
+    "horse": ["horse", "mare", "stallion", "pony", "steed"],
+    "wine": ["wine", "grape", "vineyard", "goblet"],
+    "cloud": ["cloud", "mist", "fog"],
+    "sun": ["sun", "sunny", "sunlight"],
+    "moon": ["moon", "lunar", "crescent moon"],
+    "owl": ["owl"],
+    "raven": ["raven", "crow"],
+    "flower": ["flower", "blossom", "bloom"],
+    "chariot": ["chariot"],
+    "cross": ["cross", "crucifix"],
+    "arrow": ["arrow"],
+    "bow": ["bow", "archery"],
+    "roman-priest": ["roman priest", "pontifex", "augur", "haruspex", "flamen", "vestal"],
+    "cathedral": ["cathedral", "basilica", "duomo", "church"],
+    "temple": ["temple", "shrine", "sanctuary"],
+    "arena": ["arena", "amphitheater", "amphitheatre", "colosseum"],
+    "forum": ["forum", "marketplace", "agora"],
+    "curia": ["senate", "curia", "senator"],
+    "ship": ["galley", "warship", "trireme"],
+    "boat": ["boat", "sailboat", "sailing boat"],
+    "cart": ["cart", "wagon", "wain", "plaustrum"],
+    "lion": ["lion"],
+    "wolf": ["wolf", "lupine"],
+    "priest": ["catholic priest", "biretta", "cassock"],
+    "bishop": ["bishop", "mitre", "crosier"],
+    "pope": ["pope", "pontiff", "papacy"],
+    "wave": ["wave", "surf", "breaker"],
+    "star": ["star", "constellation"],
+    "pilum": ["pilum", "javelin"],
+    "hasta": ["hasta", "spear", "lance"],
+    "scutum": ["scutum", "shield"],
+    "spatha": ["spatha", "long sword"],
+    "gladius": ["gladius", "sword"],
+    "aquila": ["eagle standard", "legionary eagle", "eagle"],
+    "tree": ["tree"],
+    "water": ["water"],
+    "fire": ["fire", "flame", "blaze"],
+    "river": ["river", "stream"],
+    "forest": ["grove"],
+    "island": ["island", "isle"],
+    "snow": ["snow", "snowflake"],
+    "rain": ["rain", "rainstorm"],
+    "wind": ["breeze", "gale", "north wind", "south wind", "east wind", "west wind"],
+    "leaf": ["leaf", "foliage"],
+    "rose": ["rose"],
+    "stone": ["stone", "rock", "boulder", "pebble"],
+    "bird": ["bird", "fowl"],
+    "fish": ["fish"],
+    "snake": ["snake", "serpent", "viper", "adder"],
+    "bee": ["bee"],
+    "cat": ["cat"],
+    "sheep": ["sheep", "lamb", "ewe"],
+    "pig": ["pig", "swine"],
+    "goat": ["goat"],
+    "stag": ["deer"],
+    "hare": ["hare", "rabbit"],
+    "rooster": ["rooster", "hen", "chicken"],
+    "dove": ["dove", "pigeon"],
+    "parrot": ["parrot"],
+    "mouse": ["mouse", "mice"],
+    "dolphin": ["dolphin"],
+    "tortoise": ["tortoise"],
+    "fox": ["fox"],
+    "frog": ["frog", "toad"],
+    "house": ["house"],
+    "door": ["door", "doorway"],
+    "gate": ["gate", "gateway"],
+    "wall": ["rampart"],
+    "road": ["road"],
+    "city": ["city", "town"],
+    "bridge": ["bridge"],
+    "tower": ["tower", "turret"],
+    "column": ["pillar"],
+    "altar": ["altar"],
+    "book": ["book", "volume"],
+    "scroll": ["scroll"],
+    "letter": ["epistle"],
+    "table": ["table"],
+    "chair": ["chair", "stool"],
+    "bed": ["bed", "couch"],
+    "lamp": ["lamp", "lantern"],
+    "key": ["key"],
+    "crown": ["crown", "diadem"],
+    "laurel-wreath": ["laurel", "wreath", "garland", "victory", "triumph"],
+    "helmet": ["helmet"],
+    "cuirass": ["cuirass", "coat of mail"],
+    "toga": ["toga"],
+    "sandal": ["shoe"],
+    "coin": ["money", "denarius", "sesterce", "sestertius"],
+    "trumpet": ["trumpet", "trumpeter"],
+    "cup": ["cup", "chalice"],
+    "amphora": ["amphora", "jar", "jug"],
+    "knife": ["knife"],
+    "axe": ["axe", "hatchet"],
+    "dagger": ["dagger"],
+    "ladder": ["ladder", "staircase"],
+    "wheel": ["wheel"],
+    "oar": ["oar", "rower"],
+    "anchor": ["anchor"],
+    "mirror": ["mirror"],
+    "feather": ["feather", "plume", "quill"],
+    "wax-tablet": ["tablet", "writing tablet"],
+    "standard": ["banner", "flag"],
+    "bread": ["loaf"],
+    "cheese": ["cheese"],
+    "egg": ["egg"],
+    "apple": ["apple"],
+    "torch": ["torch", "firebrand"],
+    "hourglass": ["hour", "hourglass"],
+    "skull": ["skull", "death"],
+    "scales": ["balance"],
+    "pileus": ["felt cap", "liberty cap", "liberty"],
+    "crossed-swords": ["war", "battle"],
+    "mask": ["mask"],
+    "eye": ["eye"],
+    "foot": ["foot", "feet"],
+    "tooth": ["tooth", "teeth"],
+    "bone": ["bone"],
+    "spider": ["spider"],
+    "scorpion": ["scorpion"],
+    "butterfly": ["butterfly"],
+    "octopus": ["octopus"],
+    "donkey": ["donkey"],
+    "candle": ["candle", "taper"],
+    "sceptre": ["sceptre", "scepter"],
+    "plough": ["plough", "plow", "ploughshare"],
+    "basket": ["basket", "wicker basket"],
+    "nest": ["nest"],
+    "theatre-masks": ["theatre", "theater", "comedy", "tragedy"],
+    "sailor": ["sailor", "seaman", "mariner"],
+    "pirate": ["pirate", "corsair", "sea-robber"]
   },
   "noPrefixGlossTokens": [
     "balanced",

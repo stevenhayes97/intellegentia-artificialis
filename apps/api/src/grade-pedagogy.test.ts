@@ -152,8 +152,7 @@ describe("applyGradePedagogy - declension vs case", () => {
   // Checks that specific feedback from the model, such as an explanation of portus, is not rewritten.
   // The fixes are only for generic feedback, and good explanations from the model must reach the student unchanged.
   it("does not rewrite specific model feedback", () => {
-    const specific =
-      "Portus is fourth declension; the ablative after in is portu, not porto.";
+    const specific = "Portus is fourth declension; the ablative after in is portu, not porto.";
     const result = applyGradePedagogy(
       {
         score: 8,

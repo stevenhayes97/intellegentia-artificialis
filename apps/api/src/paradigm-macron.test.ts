@@ -55,10 +55,7 @@ describe("unit: generated declension and conjugation tables keep macrons", () =>
     },
     {
       key: "amo",
-      probe: (detail) => [
-        detail.table?.rows[0]?.cells[3] ?? "",
-        detail.table?.rows[0]?.cells[1] ?? "",
-      ],
+      probe: (detail) => [detail.table?.rows[0]?.cells[3] ?? "", detail.table?.rows[0]?.cells[1] ?? ""],
     },
     {
       key: "bellus",

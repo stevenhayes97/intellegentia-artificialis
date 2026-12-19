@@ -45,10 +45,7 @@ const WORKFLOW_MODEL_ENV: Record<MagisterWorkflow, string> = {
  * Claude model id for a workflow: `MAGISTER_GENERATE_MODEL` (sentence generation) or
  * `MAGISTER_GRADE_MODEL` (grading) when set, else `MAGISTER_MODEL`, else the default.
  */
-export function magisterModel(
-  workflow?: MagisterWorkflow,
-  env: NodeJS.ProcessEnv = process.env,
-): string {
+export function magisterModel(workflow?: MagisterWorkflow, env: NodeJS.ProcessEnv = process.env): string {
   const specific = workflow ? env[WORKFLOW_MODEL_ENV[workflow]]?.trim() : undefined;
   return specific || env.MAGISTER_MODEL?.trim() || DEFAULT_MAGISTER_MODEL;
 }
@@ -118,9 +115,9 @@ const schemaCache = new Map<MagisterWorkflow, Record<string, unknown>>();
 export function magisterOutputSchema(workflow: MagisterWorkflow): Record<string, unknown> {
   let schema = schemaCache.get(workflow);
   if (!schema) {
-    const file = JSON.parse(
-      readFileSync(join(tutorRoot, "agent/schemas", `${workflow}.response.json`), "utf8"),
-    ) as { $defs: Record<string, Record<string, unknown>> };
+    const file = JSON.parse(readFileSync(join(tutorRoot, "agent/schemas", `${workflow}.response.json`), "utf8")) as {
+      $defs: Record<string, Record<string, unknown>>;
+    };
     const { success, ...defs } = file.$defs;
     schema = stripUnsupported({ ...success, $defs: defs }) as Record<string, unknown>;
     schemaCache.set(workflow, schema);
@@ -210,7 +207,5 @@ export async function callMagisterModel(workflow: MagisterWorkflow, userMessage:
   if (message.stop_reason === "refusal") fail("The tutor declined this request.");
   if (message.stop_reason === "max_tokens") fail("The tutor reply was cut off.");
 
-  return message.content
-    .flatMap((block) => (block.type === "text" ? [block.text] : []))
-    .join("");
+  return message.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
 }

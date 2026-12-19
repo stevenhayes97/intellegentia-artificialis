@@ -34,7 +34,10 @@ function latestUserText(transcriptPath) {
     if (!Array.isArray(content) || content.some((b) => b?.type === "tool_result")) continue;
     // A typed message with no text (only an image or file) is still the latest message: stop
     // here rather than reading an older one that may have typed the command.
-    return content.filter((b) => b?.type === "text").map((b) => b.text).join("\n");
+    return content
+      .filter((b) => b?.type === "text")
+      .map((b) => b.text)
+      .join("\n");
   }
   return "";
 }
@@ -62,7 +65,9 @@ process.stdin.on("end", () => {
   if (!/^disable-model-invocation:\s*true\s*$/m.test(frontMatter)) return;
 
   if (input.agent_id) {
-    deny(`/${name} is a user-only skill (disable-model-invocation: true) and subagents must not run it. Report back to the main agent instead.`);
+    deny(
+      `/${name} is a user-only skill (disable-model-invocation: true) and subagents must not run it. Report back to the main agent instead.`,
+    );
     return;
   }
   let typed = "";

@@ -71,7 +71,10 @@ describe("genitive and declension", () => {
     const mismatched = nounPool().filter(
       (noun) => noun.genitiveStem != null && noun.genitiveStem + noun.genitiveEnding !== noun.genitive,
     );
-    assert.deepEqual(mismatched.map((noun) => noun.key), []);
+    assert.deepEqual(
+      mismatched.map((noun) => noun.key),
+      [],
+    );
     const missing = nounPool().filter((noun) => noun.genitiveStem == null);
     assert.ok(missing.length < 30, `${missing.length} nouns have no highlighted stem`);
   });
@@ -126,7 +129,17 @@ describe("noun pool", () => {
     assert.equal(isExcludedLemma("ithyphallus"), true);
 
     const nominatives = new Set(nounPool().map((noun) => foldLatin(noun.nominative)));
-    for (const lemma of ["cunnus", "mentula", "meretrix", "scortum", "lupanar", "cinaedus", "stuprum", "adulter", "ithyphallus"]) {
+    for (const lemma of [
+      "cunnus",
+      "mentula",
+      "meretrix",
+      "scortum",
+      "lupanar",
+      "cinaedus",
+      "stuprum",
+      "adulter",
+      "ithyphallus",
+    ]) {
       assert.equal(nominatives.has(lemma), false);
     }
     assert.ok(nounPool().length > 1000);
@@ -193,7 +206,8 @@ describe("noun pool", () => {
   // The word of the day teaches a common noun; db-fix 0042 gave the ladder's names curated glosses.
   it("leaves proper names out of the pool", () => {
     const nominatives = new Set(nounPool().map((noun) => foldLatin(noun.nominative)));
-    for (const lemma of ["troia", "apollo", "carthago", "gallia", "athenae"]) assert.equal(nominatives.has(lemma), false, lemma);
+    for (const lemma of ["troia", "apollo", "carthago", "gallia", "athenae"])
+      assert.equal(nominatives.has(lemma), false, lemma);
     assert.ok(nominatives.has("vacca"));
   });
 });

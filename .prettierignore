@@ -1,0 +1,10 @@
+# Generated, vendored, or data files that Prettier should not touch.
+node_modules/
+dist/
+build/
+coverage/
+package-lock.json
+apps/api-rs/target/
+*.db
+*.md
+.claude/worktrees/

@@ -156,7 +156,15 @@ describe("svgSlugForWordKey", () => {
   // These are beginner-ladder nouns that are easy to picture.
   it("maps trades and ages of life to their figures", () => {
     const slugs = new Set([
-      ...SLUGS, "hunter", "farmer", "shepherd", "cook", "old-man", "old-woman", "baby", "gladiator",
+      ...SLUGS,
+      "hunter",
+      "farmer",
+      "shepherd",
+      "cook",
+      "old-man",
+      "old-woman",
+      "baby",
+      "gladiator",
     ]);
     assert.equal(svgSlugForWordKey("venator", slugs, "hunter"), "hunter");
     assert.equal(svgSlugForWordKey("agricola1", slugs, "farmer"), "farmer");
@@ -201,7 +209,17 @@ describe("svgSlugForWordKey", () => {
   // Where a proper name shares the lemma (Tiro, Parma, Cornicen), only the common noun gets the icon.
   it("maps Roman military and political nouns, not their proper-name homographs", () => {
     const slugs = new Set([
-      ...SLUGS, "general", "curule-chair", "sling", "coin", "fasces", "caesar-bust", "horn", "scutum", "toga", "pileus",
+      ...SLUGS,
+      "general",
+      "curule-chair",
+      "sling",
+      "coin",
+      "fasces",
+      "caesar-bust",
+      "horn",
+      "scutum",
+      "toga",
+      "pileus",
     ]);
     assert.equal(svgSlugForWordKey("imperator", slugs, "general"), "general");
     assert.equal(svgSlugForWordKey("dux", slugs, "leader"), "general");

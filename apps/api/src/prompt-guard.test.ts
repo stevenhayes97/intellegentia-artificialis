@@ -115,8 +115,7 @@ describe("offTaskReplyReason", () => {
     score: 7,
     verdict: "mostly_correct",
     correctedTranslation: "Canis in portu currit.",
-    feedback:
-      "You chose the right case (ablative after in), but portus is fourth declension: in portu, not in porto.",
+    feedback: "You chose the right case (ablative after in), but portus is fourth declension: in portu, not in porto.",
     nuanceNotes: ["Many -us nouns look second declension; portus, portus is fourth."],
     errors: [{ span: "porto", issue: "Wrong declension ending for the ablative.", fix: "portu" }],
   };
@@ -170,8 +169,7 @@ describe("offTaskReplyReason", () => {
   // Checks that prose explaining how to reverse a linked list is rejected as off-task even without code.
   // A model talked into a coding task may answer in plain words, which is still off-task.
   it("rejects prose about linked lists even without code", () => {
-    const feedback =
-      "To reverse a linked list, walk the nodes and point each one back at the previous node.";
+    const feedback = "To reverse a linked list, walk the nodes and point each one back at the previous node.";
     assert.match(String(offTaskReplyReason({ ...goodGrade, feedback })), /^off_task:feedback/);
   });
 

@@ -97,11 +97,20 @@ describe("buildGenerateContext", () => {
       for (let i = 0; i < 20; i += 1) {
         const context = buildGenerateContext({ direction: "en-la", difficulty, count: 1 });
         const number = Number(/Feature unit (\d+),/.exec(context)?.[1]);
-        assert.ok(units.some((unit) => unit.number === number), `${difficulty}: unit ${number}`);
+        assert.ok(
+          units.some((unit) => unit.number === number),
+          `${difficulty}: unit ${number}`,
+        );
         const unit = VOCABULARY_UNITS[number - 1]!;
         const scene = /Scene for this request: (.*?)\. /.exec(context)?.[1] ?? "";
-        assert.ok(unit.leads.some((lead) => scene.startsWith(`${lead} at `)), scene);
-        assert.ok(unit.settings.some((setting) => scene.endsWith(` at ${setting}`)), scene);
+        assert.ok(
+          unit.leads.some((lead) => scene.startsWith(`${lead} at `)),
+          scene,
+        );
+        assert.ok(
+          unit.settings.some((setting) => scene.endsWith(` at ${setting}`)),
+          scene,
+        );
       }
     }
   });
@@ -153,8 +162,7 @@ describe("buildGenerateContext", () => {
   // Checks that each level gets its own passage template (beginner, elementary, or upper) and a single sentence gets none.
   // Passage complexity should rise with the level, and mixing templates would confuse the model.
   it("gives each level its own passage template", () => {
-    const passage = (difficulty: Difficulty) =>
-      buildGenerateContext({ direction: "la-en", difficulty, count: 3 });
+    const passage = (difficulty: Difficulty) => buildGenerateContext({ direction: "la-en", difficulty, count: 3 });
     assert.ok(passage("beginner").includes(GENERATE_BEGINNER_PASSAGE_CONTEXT));
     assert.ok(!passage("beginner").includes(GENERATE_ELEMENTARY_PASSAGE_CONTEXT));
     assert.ok(passage("elementary").includes(GENERATE_ELEMENTARY_PASSAGE_CONTEXT));
@@ -258,8 +266,14 @@ describe("buildGenerateContext", () => {
   // A clause in every short sentence would make them all look the same, so it is only asked for some of the time.
   it("asks for a relative clause in about a third of single beginner and elementary sentences", () => {
     const single = { direction: "en-la", difficulty: "beginner", count: 1 } as const;
-    assert.equal(pickRelativeClause(single, () => 0), true);
-    assert.equal(pickRelativeClause(single, () => RELATIVE_CLAUSE_SINGLE_SHARE), false);
+    assert.equal(
+      pickRelativeClause(single, () => 0),
+      true,
+    );
+    assert.equal(
+      pickRelativeClause(single, () => RELATIVE_CLAUSE_SINGLE_SHARE),
+      false,
+    );
     const withClause = buildGenerateContext(single, { relativeClause: true });
     assert.ok(withClause.includes(GENERATE_RELATIVE_CLAUSE_CONTEXT.single));
     const without = buildGenerateContext(single, { relativeClause: false });
@@ -271,12 +285,24 @@ describe("buildGenerateContext", () => {
   // Higher levels already allow clauses, and a student's own grammar choices override the default.
   it("leaves relative clauses to the level rules above elementary and to the student's own grammar", () => {
     for (const difficulty of ["intermediate", "advanced", "expert"] as const) {
-      assert.equal(pickRelativeClause({ direction: "la-en", difficulty, count: 3 }, () => 0), false);
+      assert.equal(
+        pickRelativeClause({ direction: "la-en", difficulty, count: 3 }, () => 0),
+        false,
+      );
     }
     const passage = { direction: "la-en", difficulty: "beginner", count: 3 } as const;
-    assert.equal(pickRelativeClause({ ...passage, constructions: ["ablative absolute"] }, () => 0), false);
-    assert.equal(pickRelativeClause({ ...passage, notes: "only the dative" }, () => 0), false);
-    assert.equal(pickRelativeClause({ ...passage, theme: "chariot races" }, () => 0.99), true);
+    assert.equal(
+      pickRelativeClause({ ...passage, constructions: ["ablative absolute"] }, () => 0),
+      false,
+    );
+    assert.equal(
+      pickRelativeClause({ ...passage, notes: "only the dative" }, () => 0),
+      false,
+    );
+    assert.equal(
+      pickRelativeClause({ ...passage, theme: "chariot races" }, () => 0.99),
+      true,
+    );
   });
 
   // Checks that about a third of requests at every level get a first- or second-person point of view, and that each of the four persons can be picked.
@@ -284,7 +310,11 @@ describe("buildGenerateContext", () => {
   it("picks a first- or second-person point of view in about a third of requests at every level", () => {
     for (const difficulty of LADDER_LEVELS) {
       const input = { direction: "la-en", difficulty, count: 3 } as const;
-      assert.equal(pickNarratorPerson(input, undefined, () => NARRATOR_PERSON_SHARE), null, difficulty);
+      assert.equal(
+        pickNarratorPerson(input, undefined, () => NARRATOR_PERSON_SHARE),
+        null,
+        difficulty,
+      );
       const picked = new Set<string | null>();
       for (const second of [0, 0.25, 0.5, 0.75, 0.9999]) {
         const rolls = [0, second];
@@ -321,9 +351,18 @@ describe("buildGenerateContext", () => {
   // Those are the student's own choices and decide who the sentences are about.
   it("leaves the point of view to the student's theme, constructions, or notes", () => {
     const base = { direction: "la-en", difficulty: "elementary", count: 3 } as const;
-    assert.equal(pickNarratorPerson({ ...base, theme: "chariot races" }, undefined, () => 0), null);
-    assert.equal(pickNarratorPerson({ ...base, constructions: ["genitive"] }, undefined, () => 0), null);
-    assert.equal(pickNarratorPerson({ ...base, notes: "only the perfect" }, undefined, () => 0), null);
+    assert.equal(
+      pickNarratorPerson({ ...base, theme: "chariot races" }, undefined, () => 0),
+      null,
+    );
+    assert.equal(
+      pickNarratorPerson({ ...base, constructions: ["genitive"] }, undefined, () => 0),
+      null,
+    );
+    assert.equal(
+      pickNarratorPerson({ ...base, notes: "only the perfect" }, undefined, () => 0),
+      null,
+    );
   });
 
   // Checks that the picked point of view is sent after the scene, and that English "you" is marked only for English→Latin second-person requests.
@@ -346,11 +385,16 @@ describe("buildGenerateContext", () => {
   // Checks that the point-of-view rule is in the cached system prompt with dictionary-attested examples for all four persons.
   // The per-request context only names the person and points to that rule.
   it("keeps the point-of-view rule, with attested examples, in the Magister skill", () => {
-    const skill = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../.cursor/skills/magister/SKILL.md"), "utf8");
+    const skill = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "../../../.cursor/skills/magister/SKILL.md"),
+      "utf8",
+    );
     const rule = skill.split("\n").find((line) => line.startsWith("- **Point of view** (every level)"));
     assert.ok(rule, "no Point of view rule in SKILL.md");
     assert.match(skill, /English “you” \(`sourceLanguage: "en"`\)/);
-    const examples = [...rule.slice(rule.indexOf("Examples:"), rule.indexOf("A student's")).matchAll(/`([^`]+)`/g)].map((match) => match[1]!);
+    const examples = [...rule.slice(rule.indexOf("Examples:"), rule.indexOf("A student's")).matchAll(/`([^`]+)`/g)].map(
+      (match) => match[1]!,
+    );
     assert.equal(examples.length, 4);
     for (const example of [...examples, "ambulo ambulamus ambulas ambulatis Videsne canem"]) {
       assert.deepEqual(unknownLatinTokens(example), [], example);
@@ -425,7 +469,10 @@ describe("unknownLatinTokens", () => {
     // A handful use Greek endings or spellings the dictionary lacks (Cybelen, geneseos).
     assert.ok(
       flagged.length <= rows.length / 200,
-      `${flagged.length} of ${rows.length} flagged, e.g. ${flagged.slice(0, 5).map((row) => row.latin).join(" | ")}`,
+      `${flagged.length} of ${rows.length} flagged, e.g. ${flagged
+        .slice(0, 5)
+        .map((row) => row.latin)
+        .join(" | ")}`,
     );
   });
 
@@ -465,11 +512,7 @@ describe("rectifyBilingualFields", () => {
   // Checks that when a Latin source request comes back with English and Latin swapped, the fields are swapped back.
   // The model sometimes swaps the fields, and the student would then be shown the answer.
   it("swaps when Latin→English fields are reversed", () => {
-    const fixed = rectifyBilingualFields(
-      "The girl walks in the garden.",
-      "Puella in horto ambulat.",
-      "la",
-    );
+    const fixed = rectifyBilingualFields("The girl walks in the garden.", "Puella in horto ambulat.", "la");
     assert.equal(fixed.sourceText, "Puella in horto ambulat.");
     assert.equal(fixed.referenceTranslation, "The girl walks in the garden.");
   });
@@ -477,11 +520,7 @@ describe("rectifyBilingualFields", () => {
   // Checks that an English source request with swapped fields is also swapped back.
   // The same mistake happens in the other direction.
   it("swaps when English→Latin fields are reversed", () => {
-    const fixed = rectifyBilingualFields(
-      "Puella in horto ambulat.",
-      "The girl walks in the garden.",
-      "en",
-    );
+    const fixed = rectifyBilingualFields("Puella in horto ambulat.", "The girl walks in the garden.", "en");
     assert.equal(fixed.sourceText, "The girl walks in the garden.");
     assert.equal(fixed.referenceTranslation, "Puella in horto ambulat.");
   });

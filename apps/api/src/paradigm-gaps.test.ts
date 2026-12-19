@@ -423,7 +423,9 @@ describe("deponent and semi-deponent verbs", () => {
   // A row the parser cannot read would silently take the verb's table away.
   it("keeps every verb_headers row readable", () => {
     const rows = dictionaryDb
-      .prepare("SELECT h.entry_key, h.principal_parts, e.entry_key AS entry FROM verb_headers h LEFT JOIN entries e USING (entry_key)")
+      .prepare(
+        "SELECT h.entry_key, h.principal_parts, e.entry_key AS entry FROM verb_headers h LEFT JOIN entries e USING (entry_key)",
+      )
       .all() as Array<{ entry_key: string; principal_parts: string; entry: string | null }>;
     assert.ok(rows.length >= 6);
     for (const row of rows) {
@@ -444,7 +446,18 @@ describe("deponent and semi-deponent verbs", () => {
   // Checks that common deponents in the dictionary (hortor, sequor, patior and others) all get conjugation tables.
   // This confirms the deponent rules reach the real entries, not just test headers.
   it("builds the table for deponents in the dictionary", () => {
-    for (const key of ["hortor", "sequor", "patior", "largior", "loquor", "nascor", "morior", "audeo", "gaudeo", "soleo"]) {
+    for (const key of [
+      "hortor",
+      "sequor",
+      "patior",
+      "largior",
+      "loquor",
+      "nascor",
+      "morior",
+      "audeo",
+      "gaudeo",
+      "soleo",
+    ]) {
       assert.equal(word(key).table?.kind, "conjugation", key);
     }
   });
@@ -599,7 +612,18 @@ describe("third-declension adjectives", () => {
   // Checks that real third-declension adjectives in the dictionary all get declension tables.
   // This confirms the new adjective rules reach real entries.
   it("builds tables for the adjectives in the dictionary", () => {
-    for (const key of ["felix1", "ferox", "ingens", "vetus", "pauper", "memor1", "dives", "acer2", "celer1", "anterior"]) {
+    for (const key of [
+      "felix1",
+      "ferox",
+      "ingens",
+      "vetus",
+      "pauper",
+      "memor1",
+      "dives",
+      "acer2",
+      "celer1",
+      "anterior",
+    ]) {
       const loaded = word(key);
       assert.equal(loaded.word.class, "adjective", key);
       assert.equal(loaded.table?.kind, "declension", key);
@@ -851,7 +875,11 @@ describe("every generated table is well formed", () => {
       }
       for (const item of table.forms ?? []) {
         assert.ok(item.label && item.value, `${where}: form ${item.label}`);
-        assert.doesNotMatch(item.value, /\bundefined\b|\bnull\b|\bNaN\b|\s{2,}/, `${where}: ${item.label} "${item.value}"`);
+        assert.doesNotMatch(
+          item.value,
+          /\bundefined\b|\bnull\b|\bNaN\b|\s{2,}/,
+          `${where}: ${item.label} "${item.value}"`,
+        );
       }
       assert.equal(table.kind, table.columns[0] === "Person" ? "conjugation" : "declension", `${where}: kind`);
     }

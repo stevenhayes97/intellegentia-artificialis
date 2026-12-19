@@ -71,7 +71,10 @@ const SPLIT_HEADER = new RegExp(String.raw`^${LEMMA},\s*(${GENITIVE})\s*\(`, "u"
 const SPLIT_SENSE = new RegExp(String.raw`^((?:[^()]|\([^()]*\))*\))[,.]?\s*${GENDER}`, "u");
 
 function stripParens(text) {
-  return text.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, "").replace(/\s+/g, " ").trim();
+  return text
+    .replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 function genderCode(marker) {
   const lower = marker.toLowerCase().replace(/\s+/g, " ");
@@ -80,7 +83,10 @@ function genderCode(marker) {
   return lower[0].toUpperCase();
 }
 function fold(text) {
-  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 }
 function declensionFor(orthography, genitive) {
   const lemma = fold(orthography);

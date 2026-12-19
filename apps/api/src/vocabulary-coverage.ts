@@ -187,8 +187,14 @@ export function ladderCoverageLog(
     aboveLevelCount: coverage.aboveLevel.length,
     offLadderCount: coverage.offLadder.length,
     unresolvedCount: coverage.unresolved.length,
-    aboveLevel: coverage.aboveLevel.slice(0, LOG_LIST_LIMIT).map((w) => `${w.word}=${w.lemma}@${w.unit}`).join(", "),
-    offLadder: coverage.offLadder.slice(0, LOG_LIST_LIMIT).map((w) => `${w.word}=${w.lemmas.join("|")}`).join(", "),
+    aboveLevel: coverage.aboveLevel
+      .slice(0, LOG_LIST_LIMIT)
+      .map((w) => `${w.word}=${w.lemma}@${w.unit}`)
+      .join(", "),
+    offLadder: coverage.offLadder
+      .slice(0, LOG_LIST_LIMIT)
+      .map((w) => `${w.word}=${w.lemmas.join("|")}`)
+      .join(", "),
     unresolved: coverage.unresolved.slice(0, LOG_LIST_LIMIT).join(", "),
   };
 }

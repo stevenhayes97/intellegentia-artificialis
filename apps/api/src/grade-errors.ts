@@ -89,10 +89,7 @@ export function suggestReplacementToken(
 }
 
 /** Replace vague model errors (empty fix, issue repeats span) with student-facing explanations. */
-export function polishGradeErrors(
-  errors: GradeErrorEntry[],
-  ctx: PolishGradeErrorsInput,
-): GradeErrorEntry[] {
+export function polishGradeErrors(errors: GradeErrorEntry[], ctx: PolishGradeErrorsInput): GradeErrorEntry[] {
   const student = ctx.studentTranslation?.trim() ?? "";
   const isSingleWordAttempt = student.length > 0 && !/\s/.test(student);
   const model = ctx.correctedTranslation.trim();
@@ -102,8 +99,7 @@ export function polishGradeErrors(
     const weakIssue = !issue.trim() || issueRepeatsSpan(issue, span);
     const weakFix = !fix.trim();
 
-    const replacement =
-      span && student && model ? suggestReplacementToken(span, student, model) : null;
+    const replacement = span && student && model ? suggestReplacementToken(span, student, model) : null;
 
     if (weakIssue) {
       const homograph = replacement ? wordChoiceHint(span, replacement) : null;

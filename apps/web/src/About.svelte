@@ -60,7 +60,11 @@
 
     <p class="credit">
       Photograph: Roman Forum, through the Arch of Septimius Severus,
-      <a href="https://commons.wikimedia.org/wiki/File:Forum_Romanum_through_Arch_of_Septimius_Severus_Forum_Romanum_Rome.jpg">Jebulon</a>
+      <a
+        href="https://commons.wikimedia.org/wiki/File:Forum_Romanum_through_Arch_of_Septimius_Severus_Forum_Romanum_Rome.jpg"
+      >
+        Jebulon
+      </a>
       (CC0).
     </p>
   </article>

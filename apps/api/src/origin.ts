@@ -13,7 +13,11 @@ export function publicOrigin(value: string | undefined, fallback: string): strin
 
 /** Comma-separated WEB_ORIGIN values for browser CORS (e.g. custom domain + Railway default). */
 export function allowedWebOrigins(value: string | undefined, fallback: string): string[] {
-  const parts = (value ?? "").split(",").map((part) => part.trim()).filter(Boolean);
-  const origins = parts.length > 0 ? parts.map((part) => normalizeOrigin(part)).filter(Boolean) : [publicOrigin(value, fallback)];
+  const parts = (value ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const origins =
+    parts.length > 0 ? parts.map((part) => normalizeOrigin(part)).filter(Boolean) : [publicOrigin(value, fallback)];
   return [...new Set(origins)];
 }

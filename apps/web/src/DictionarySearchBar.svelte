@@ -90,9 +90,7 @@
     const target = event.target;
     if (!(target instanceof HTMLInputElement) || target.type !== "checkbox") return;
     const value = target.value as PartOfSpeechFilter;
-    const next = target.checked
-      ? [...partsOfSpeech, value]
-      : partsOfSpeech.filter((item) => item !== value);
+    const next = target.checked ? [...partsOfSpeech, value] : partsOfSpeech.filter((item) => item !== value);
     applyOptions({ language, partsOfSpeech: next });
   }
 
@@ -117,7 +115,9 @@
   }
 </script>
 
-<label for={inputId} class:results-label={labelMargin === "results"} class:visually-hidden={compact}>Look up a word</label>
+<label for={inputId} class:results-label={labelMargin === "results"} class:visually-hidden={compact}>
+  Look up a word
+</label>
 <div class="search" class:compact>
   <div class="search-row">
     <input

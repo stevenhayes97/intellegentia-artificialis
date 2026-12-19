@@ -63,7 +63,10 @@ export function readTrustedProxyHops(env = process.env) {
 export function clientIp(req, trustedHops = readTrustedProxyHops()) {
   const header = req.headers["x-forwarded-for"];
   const raw = Array.isArray(header) ? header.join(",") : (header ?? "");
-  const forwarded = raw.split(",").map((part) => part.trim()).filter(Boolean);
+  const forwarded = raw
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
   // Nearest first: the socket peer, then each X-Forwarded-For entry from the right.
   const chain = [req.socket?.remoteAddress ?? "", ...forwarded.reverse()];
   return chain[Math.min(trustedHops, chain.length - 1)];

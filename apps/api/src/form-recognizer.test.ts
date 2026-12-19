@@ -64,7 +64,10 @@ describe("isRecognizedLatinForm", () => {
   // Checks that deponent verb forms (loquitur, locutus, sequuntur and others) are recognized.
   // Deponents use passive forms with active meaning, and a regular verb pattern would miss them.
   it("accepts deponent verbs", () => {
-    assert.deepEqual(rejected("loquitur locutus sequuntur secuti hortatur mortuus natus profecti ingressi patitur"), []);
+    assert.deepEqual(
+      rejected("loquitur locutus sequuntur secuti hortatur mortuus natus profecti ingressi patitur"),
+      [],
+    );
   });
 
   // Checks that principal parts written at the start of the first sense, after a parenthesis in the headword, are read (averto, trado and others).

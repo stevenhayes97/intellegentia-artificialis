@@ -32,10 +32,7 @@ function purgeExpiredJobs(): void {
   }
 }
 
-export function createTutorJob(
-  kind: TutorJobKind,
-  work: () => Promise<unknown>,
-): TutorJobRecord {
+export function createTutorJob(kind: TutorJobKind, work: () => Promise<unknown>): TutorJobRecord {
   purgeExpiredJobs();
   const job: TutorJobRecord = {
     id: randomUUID(),
@@ -60,9 +57,7 @@ export function createTutorJob(
       magisterLog("tutor_job.done", { jobId: job.id, kind });
     } catch (err) {
       const status =
-        err && typeof err === "object" && "status" in err
-          ? Number((err as { status: unknown }).status)
-          : 500;
+        err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : 500;
       const message = err instanceof Error ? err.message : "Unexpected error.";
       job.status = "failed";
       job.error = {

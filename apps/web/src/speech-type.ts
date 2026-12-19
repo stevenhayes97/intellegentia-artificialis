@@ -2,12 +2,7 @@ import type { ProperNameKind, WordClass, WordMatch } from "./api";
 import { genderDisplayLabel, genderMetaLabel } from "./gender.ts";
 import { formatRomanNumeral, normalizeRomanDisplay } from "./roman.ts";
 
-export {
-  formatRomanNumeral,
-  formatRomanOfTotal,
-  formatRomanRange,
-  normalizeRomanDisplay,
-} from "./roman.ts";
+export { formatRomanNumeral, formatRomanOfTotal, formatRomanRange, normalizeRomanDisplay } from "./roman.ts";
 
 /** Declension for word-detail and search labels (adjectives 1/2 → I/II). */
 export function formatDeclensionRoman(wordClass: WordClass, declension: number): string | null {
@@ -42,9 +37,7 @@ export function properNameSpeechLabel(kind: ProperNameKind): string {
 }
 
 /** Part of speech word, e.g. "noun", "adverb", "participial adjective"; null when unknown. */
-export function speechLabel(
-  word: Pick<WordMatch, "class" | "partOfSpeech" | "properNameKind">,
-): string | null {
+export function speechLabel(word: Pick<WordMatch, "class" | "partOfSpeech" | "properNameKind">): string | null {
   if (word.properNameKind) return properNameSpeechLabel(word.properNameKind);
   const label = word.partOfSpeech?.trim();
   if (label) return label;
@@ -56,12 +49,7 @@ function baseLabel(match: WordMatch): string {
 }
 
 function showsParadigmType(match: WordMatch, label: string): boolean {
-  return (
-    match.class === "noun" ||
-    match.class === "verb" ||
-    match.class === "adjective" ||
-    label === "adverb"
-  );
+  return match.class === "noun" || match.class === "verb" || match.class === "adjective" || label === "adverb";
 }
 
 /** Part of speech for search tables, with declension or conjugation in Roman numerals when known. */
@@ -69,10 +57,7 @@ export function formatSpeechType(match: WordMatch): string {
   const label = baseLabel(match);
   if (!showsParadigmType(match, label)) return label;
 
-  const gender =
-    match.class === "noun" && match.gender?.trim()
-      ? genderDisplayLabel(match.gender)
-      : null;
+  const gender = match.class === "noun" && match.gender?.trim() ? genderDisplayLabel(match.gender) : null;
 
   const number = match.class === "verb" ? match.conjugation : match.declension;
   const roman =

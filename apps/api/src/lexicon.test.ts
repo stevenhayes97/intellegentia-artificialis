@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  applyLexicalFlexibility,
-  buildGradeContext,
-  detectLexicalHits,
-  tokenize,
-  type GradeLike,
-} from "./lexicon.ts";
+import { applyLexicalFlexibility, buildGradeContext, detectLexicalHits, tokenize, type GradeLike } from "./lexicon.ts";
 
 function baseGrade(overrides: Partial<GradeLike> = {}): GradeLike {
   return {
@@ -108,7 +102,10 @@ describe("detectLexicalHits", () => {
       studentTranslation: "Puer usque ambulat.",
       referenceTranslation: "Puer ambulat.",
     });
-    assert.equal(hits.find((hit) => hit.set.id === "et-que"), undefined);
+    assert.equal(
+      hits.find((hit) => hit.set.id === "et-que"),
+      undefined,
+    );
   });
 
   // Checks that destroys is not accepted as a gloss for carpo.

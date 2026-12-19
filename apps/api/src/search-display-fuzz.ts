@@ -17,17 +17,9 @@ import { lemmaFromKey } from "./dictionary/latin.ts";
 import { searchForms } from "./dictionary/search.ts";
 import { loadWord } from "./dictionary/word.ts";
 import type { ParadigmTable } from "./dictionary/paradigm.ts";
-import {
-  formatConjugationRoman,
-  formatDeclensionRoman,
-  formatSpeechType,
-} from "../../web/src/speech-type.ts";
+import { formatConjugationRoman, formatDeclensionRoman, formatSpeechType } from "../../web/src/speech-type.ts";
 import { genderDisplayLabel, isCommonGender } from "../../web/src/gender.ts";
-import {
-  cadenceSteps,
-  pronunciationSourceLabel,
-  stressSyllableLabel,
-} from "../../web/src/pronunciation.ts";
+import { cadenceSteps, pronunciationSourceLabel, stressSyllableLabel } from "../../web/src/pronunciation.ts";
 import type { SenseNode, WordMatch, WordPage } from "../../web/src/api.ts";
 
 type QueryItem = { query: string; key: string };
@@ -101,9 +93,9 @@ function randomForm(table: ParadigmTable | null | undefined, random: () => numbe
 
 function generate(count: number, seed: number, outPath: string): void {
   const random = mulberry32(seed);
-  const keys = dictionaryDb
-    .prepare(`SELECT entry_key FROM entries ORDER BY RANDOM() LIMIT ?`)
-    .all(count) as Array<{ entry_key: string }>;
+  const keys = dictionaryDb.prepare(`SELECT entry_key FROM entries ORDER BY RANDOM() LIMIT ?`).all(count) as Array<{
+    entry_key: string;
+  }>;
 
   const items: QueryItem[] = [];
   for (const { entry_key } of keys) {
@@ -430,7 +422,7 @@ async function runChunk(
   const summary = {
     ok: failures.length === 0,
     mode,
-    apiBase: needsHttp ? apiBase ?? null : null,
+    apiBase: needsHttp ? (apiBase ?? null) : null,
     offset,
     limit: slice.length,
     searched,

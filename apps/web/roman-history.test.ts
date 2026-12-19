@@ -87,11 +87,7 @@ describe("roman history", () => {
         assert.ok(value.length > 0 && value === value.trim(), `${emperor.name}.${field} is empty or padded`);
         assert.ok(!value.includes("—"), `${emperor.name}.${field} has an em dash`);
       }
-      assert.match(
-        emperor.reign,
-        /^(27 BC to AD 14|\d{2,3}( to \d{2,3})?(, (East|West))?)$/,
-        `${emperor.name} reign`,
-      );
+      assert.match(emperor.reign, /^(27 BC to AD 14|\d{2,3}( to \d{2,3})?(, (East|West))?)$/, `${emperor.name} reign`);
       assert.match(emperor.about, /^[^.!?]+([.!?][^ ][^.!?]*)*[.!?]$/, `${emperor.name} should be one sentence`);
       const start = emperor.name === "Augustus" ? -27 : Number(emperor.reign.match(/^\d+/)?.[0]);
       assert.ok(start >= lastStart, `${emperor.name} is out of order`);

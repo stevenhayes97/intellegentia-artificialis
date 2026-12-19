@@ -18,7 +18,13 @@ export const LADDER_PATH = join(repoRoot, "apps/api/tutor/vocabulary-ladder.json
 /** The line in SKILL.md that the ladder's word lists replace in the built rule. */
 export const LADDER_MARKER = "<!-- vocabulary-ladder -->";
 
-const LEVEL_NAMES = { beginner: "Beginner", elementary: "Elementary", intermediate: "Intermediate", advanced: "Advanced", expert: "Expert" };
+const LEVEL_NAMES = {
+  beginner: "Beginner",
+  elementary: "Elementary",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+  expert: "Expert",
+};
 
 const HEADER = `---
 description: Magister generate/grade rules for the Latin tutor API.

@@ -105,18 +105,30 @@ type Kind = "skip" | "database" | "history" | "curated" | "generator" | "prompt"
 
 const KIND_RULES: Array<[Kind, RegExp]> = [
   // Generated copies and reports: their sources are checked instead.
-  ["skip", /(^|\/)package-lock\.json$|\.lock$|(^|\/)db-audit\/(REPORT\.md|metrics\.json)$|tutor\/\.cursor\/rules\/magister\.mdc$/],
+  [
+    "skip",
+    /(^|\/)package-lock\.json$|\.lock$|(^|\/)db-audit\/(REPORT\.md|metrics\.json)$|tutor\/\.cursor\/rules\/magister\.mdc$/,
+  ],
   ["skip", /\.(png|jpe?g|gif|webp|ico|svg|woff2?|ttf|otf|mp3|wav|ogg|pdf|zip|gz)$/i],
   ["skip", /^\.claude\/skills\/cicero\/cicero\.ts$/],
   ["database", /^apps\/api\/lewis_short\.db$/],
   // The History tab. Keep in step with HISTORY_FILES in .claude/hooks/history-cicero.mjs.
   ["history", /^apps\/web\/src\/(roman-history\.ts|History\.svelte)$/],
   ["curated", /^apps\/api\/db-fixes\//],
-  ["curated", /^apps\/api\/tutor\/vocabulary-ladder\.json$|^apps\/api\/src\/flashcard-entries\.json$|^apps\/api\/src\/dictionary\/english-function-words\.json$/],
-  ["curated", /^apps\/api\/src\/(phrases|grade-pedagogy|grade-errors)\.ts$|^apps\/web\/src\/(prayers|grammar|word-of-the-day|roman)\.ts$/],
+  [
+    "curated",
+    /^apps\/api\/tutor\/vocabulary-ladder\.json$|^apps\/api\/src\/flashcard-entries\.json$|^apps\/api\/src\/dictionary\/english-function-words\.json$/,
+  ],
+  [
+    "curated",
+    /^apps\/api\/src\/(phrases|grade-pedagogy|grade-errors)\.ts$|^apps\/web\/src\/(prayers|grammar|word-of-the-day|roman)\.ts$/,
+  ],
   ["test", /(\.|-)test\.(ts|mts|mjs|js)$|(^|\/)golden\//],
   ["generator", /^apps\/api\/src\/dictionary\/|^apps\/api-rs\/src\//],
-  ["prompt", /^\.cursor\/skills\/magister\/|^apps\/api\/tutor\/|^agent\/|^apps\/api\/src\/(magister|generate-context|translate|passage|vocabulary-ladder|vocabulary-coverage)\.ts$/],
+  [
+    "prompt",
+    /^\.cursor\/skills\/magister\/|^apps\/api\/tutor\/|^agent\/|^apps\/api\/src\/(magister|generate-context|translate|passage|vocabulary-ladder|vocabulary-coverage)\.ts$/,
+  ],
   ["ui", /^apps\/web\/(src|public)\/|^apps\/web\/index\.html$/],
   ["docs", /\.md$/],
 ];
@@ -132,7 +144,8 @@ const SHOW_ALL: ReadonlySet<Kind> = new Set(["curated", "history"]);
 const KIND_NOTE: Record<Kind, string> = {
   skip: "generated, binary, or the Cicero helper: not checked",
   database: "the dictionary database: run `pages` to see what learners will see differently",
-  history: "Roman history content: check every Latin title and its English, and every historical claim (`history` lists them)",
+  history:
+    "Roman history content: check every Latin title and its English, and every historical claim (`history` lists them)",
   curated: "curated learner content: check every Latin word and every English gloss",
   generator: "code that builds Latin (paradigms, principal parts, search): run `pages`",
   prompt: "Magister prompts and schemas: check the Latin examples they teach the model",
@@ -265,11 +278,13 @@ function isBinary(path: string): boolean {
 /** The files named for --audit, as repo-relative paths; every one must be a file inside the repo. */
 function auditFiles(): string[] {
   const paths = positional();
-  if (paths.length === 0) throw new Error("--audit needs the files to check, e.g. scope --audit apps/web/src/roman-history.ts");
+  if (paths.length === 0)
+    throw new Error("--audit needs the files to check, e.g. scope --audit apps/web/src/roman-history.ts");
   return paths.map((p) => {
     const abs = resolve(repoRoot, p);
     const rel = abs.slice(repoRoot.length + 1);
-    if (!abs.startsWith(`${repoRoot}/`) || !existsSync(abs) || !statSync(abs).isFile()) throw new Error(`not a file in the repo: ${p}`);
+    if (!abs.startsWith(`${repoRoot}/`) || !existsSync(abs) || !statSync(abs).isFile())
+      throw new Error(`not a file in the repo: ${p}`);
     return rel;
   });
 }
@@ -341,7 +356,7 @@ async function scope(): Promise<void> {
     console.log("- Roman history content: run `history` for a checklist of every era and rank, then check each claim");
   }
   console.log(
-    "\nThe \"L\" mark is a guess from the dictionary: read the whole hunk around it, and look for Latin" +
+    '\nThe "L" mark is a guess from the dictionary: read the whole hunk around it, and look for Latin' +
       " in unmarked lines too (single words, names, Latin in template strings).",
   );
   if (runPages.size > 0) {
@@ -412,7 +427,7 @@ async function words(): Promise<void> {
   }
   console.log(`\n${tokens.length} word(s), ${unknown} unknown.`);
   console.log(
-    "\"ok\" means the form exists, not that it is the right word or case here: confirm the parse and the sense" +
+    '"ok" means the form exists, not that it is the right word or case here: confirm the parse and the sense' +
       " you intend, and the macrons against Lewis & Short (the tables leave many long vowels unmarked).",
   );
 }
@@ -429,9 +444,9 @@ async function dump(): Promise<void> {
   const { DatabaseSync } = await import("node:sqlite");
   const dbUri = `${pathToFileURL(join(root, "apps/api/lewis_short.db")).href}?mode=ro&immutable=1`;
   const db = new DatabaseSync(dbUri, { readOnly: true });
-  const keys = (db.prepare("SELECT entry_key FROM entries ORDER BY entry_key").all() as Array<{ entry_key: string }>).map(
-    (row) => row.entry_key,
-  );
+  const keys = (
+    db.prepare("SELECT entry_key FROM entries ORDER BY entry_key").all() as Array<{ entry_key: string }>
+  ).map((row) => row.entry_key);
   const out = createWriteStream(outFile);
   for (const key of keys) {
     const line = `${key}\t${JSON.stringify(dictionary.loadWord(key))}\n`;
@@ -501,7 +516,16 @@ async function pages(): Promise<void> {
   try {
     const baseRoot = join(work, "base");
     const tar = join(work, "base.tar");
-    git("archive", "--format=tar", "-o", tar, "--prefix=base/", sha, "apps/api/src/dictionary", "apps/api/lewis_short.db");
+    git(
+      "archive",
+      "--format=tar",
+      "-o",
+      tar,
+      "--prefix=base/",
+      sha,
+      "apps/api/src/dictionary",
+      "apps/api/lewis_short.db",
+    );
     execFileSync("tar", ["-xf", tar, "-C", work]);
     rmSync(tar);
     console.log(`# Cicero pages: ${ref} (merge base ${sha.slice(0, 10)}) against the working tree\n`);
@@ -527,12 +551,21 @@ async function pages(): Promise<void> {
         const was = oldLeaves.get(path);
         const now = newLeaves.get(path);
         if (was === now) continue;
-        const field = path.replace(/\[\d+\]/g, "[]").split(".").slice(0, 2).join(".");
+        const field = path
+          .replace(/\[\d+\]/g, "[]")
+          .split(".")
+          .slice(0, 2)
+          .join(".");
         byField.set(field, (byField.get(field) ?? 0) + 1);
         const label = readablePath(path, now === undefined ? oldPage : newPage);
-        lines.push(`    ${label}: ${was === undefined ? "(none)" : JSON.stringify(was)} -> ${now === undefined ? "(none)" : JSON.stringify(now)}`);
+        lines.push(
+          `    ${label}: ${was === undefined ? "(none)" : JSON.stringify(was)} -> ${now === undefined ? "(none)" : JSON.stringify(now)}`,
+        );
       }
-      if (lines.length > 0) report.push(`## ${key}${before.has(key) ? "" : "  (new entry)"}\n${lines.slice(0, 60).join("\n")}${lines.length > 60 ? `\n    … ${lines.length - 60} more changes` : ""}`);
+      if (lines.length > 0)
+        report.push(
+          `## ${key}${before.has(key) ? "" : "  (new entry)"}\n${lines.slice(0, 60).join("\n")}${lines.length > 60 ? `\n    … ${lines.length - 60} more changes` : ""}`,
+        );
     }
 
     if (report.length === 0 && removed.length === 0) {
@@ -542,7 +575,8 @@ async function pages(): Promise<void> {
     console.log(`${changed.length} entries changed, ${added.length} added, ${removed.length} removed.\n`);
     console.log("Changed values by field:");
     for (const [field, n] of [...byField].sort((a, b) => b[1] - a[1])) console.log(`- ${field}: ${n}`);
-    if (removed.length > 0) console.log(`\nRemoved entries: ${removed.slice(0, 50).join(", ")}${removed.length > 50 ? " …" : ""}`);
+    if (removed.length > 0)
+      console.log(`\nRemoved entries: ${removed.slice(0, 50).join(", ")}${removed.length > 50 ? " …" : ""}`);
     console.log();
     console.log(report.slice(0, limit).join("\n\n"));
     if (report.length > limit) {
@@ -590,7 +624,8 @@ async function entry(): Promise<void> {
       if (page.customDefinition.length > 0) {
         console.log(`Curated glosses: ${page.customDefinition.map((d) => `${d.rank}. ${d.text}`).join(" | ")}`);
       }
-      if (page.customSentence) console.log(`Curated sentence: ${page.customSentence.latin} = ${page.customSentence.english}`);
+      if (page.customSentence)
+        console.log(`Curated sentence: ${page.customSentence.latin} = ${page.customSentence.english}`);
       const lines: string[] = [];
       const walk = (senses: Sense[], depth: number) => {
         for (const sense of senses) {
@@ -601,7 +636,11 @@ async function entry(): Promise<void> {
       walk(page.lewisShort, 0);
       const text = lines.join("\n");
       console.log("Lewis & Short:");
-      console.log(text.length > maxChars ? `${text.slice(0, maxChars)}\n… (${text.length - maxChars} more characters: --max-chars)` : text);
+      console.log(
+        text.length > maxChars
+          ? `${text.slice(0, maxChars)}\n… (${text.length - maxChars} more characters: --max-chars)`
+          : text,
+      );
       console.log();
     }
   }
@@ -637,7 +676,8 @@ const SOURCES: Record<string, Source> = {
     },
   },
   wiktionary: {
-    describe: "Wiktionary, Latin section only (macrons, conjugation class, inflection templates): word, e.g. saucio. Corroboration only, never the sole authority.",
+    describe:
+      "Wiktionary, Latin section only (macrons, conjugation class, inflection templates): word, e.g. saucio. Corroboration only, never the sole authority.",
     url: (q) => `https://en.wiktionary.org/w/index.php?title=${enc(q)}&action=raw`,
     extract: (body) => {
       const start = body.indexOf("==Latin==");
@@ -648,7 +688,8 @@ const SOURCES: Record<string, Source> = {
     },
   },
   ag: {
-    describe: "Allen & Greenough, New Latin Grammar (Dickinson College Commentaries): page slug, e.g. ablative-absolute; 'index' lists every page",
+    describe:
+      "Allen & Greenough, New Latin Grammar (Dickinson College Commentaries): page slug, e.g. ablative-absolute; 'index' lists every page",
     url: (q) => `https://dcc.dickinson.edu/grammar/latin/${sitePath(q)}`,
     extract: (body) => {
       const main = body.indexOf('id="main-content"');
@@ -658,7 +699,8 @@ const SOURCES: Record<string, Source> = {
     },
   },
   latinlibrary: {
-    describe: "The Latin Library, classical and later texts: path, e.g. horace/serm1.shtml ('index.html' for authors). Use --find.",
+    describe:
+      "The Latin Library, classical and later texts: path, e.g. horace/serm1.shtml ('index.html' for authors). Use --find.",
     url: (q) => `https://www.thelatinlibrary.com/${sitePath(q)}`,
     extract: (body) => htmlToText(body),
   },
@@ -736,12 +778,40 @@ function foldText(value: string): string {
 
 function htmlToText(body: string): string {
   const named: Record<string, string> = {
-    amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", aelig: "æ", AElig: "Æ", oelig: "œ", OElig: "Œ",
-    szlig: "ß", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", laquo: "«", raquo: "»", hellip: "…", ndash: "–",
-    mdash: "\u2014", middot: "·", dagger: "†", sect: "§", shy: "",
+    amp: "&",
+    lt: "<",
+    gt: ">",
+    quot: '"',
+    apos: "'",
+    nbsp: " ",
+    aelig: "æ",
+    AElig: "Æ",
+    oelig: "œ",
+    OElig: "Œ",
+    szlig: "ß",
+    lsquo: "‘",
+    rsquo: "’",
+    ldquo: "“",
+    rdquo: "”",
+    laquo: "«",
+    raquo: "»",
+    hellip: "…",
+    ndash: "–",
+    mdash: "\u2014",
+    middot: "·",
+    dagger: "†",
+    sect: "§",
+    shy: "",
   };
   const marks: Record<string, string> = {
-    acute: "\u0301", grave: "\u0300", circ: "\u0302", uml: "\u0308", tilde: "\u0303", macr: "\u0304", ring: "\u030A", cedil: "\u0327",
+    acute: "\u0301",
+    grave: "\u0300",
+    circ: "\u0302",
+    uml: "\u0308",
+    tilde: "\u0303",
+    macr: "\u0304",
+    ring: "\u030A",
+    cedil: "\u0327",
   };
   return body
     .replace(/<!--[\s\S]*?-->/g, " ")
@@ -775,7 +845,11 @@ function excerpts(text: string, needle: string, radius = 300, limit = 8): string
   const haystack = folded.join("");
   const target = foldText(needle);
   const out: string[] = [];
-  for (let at = haystack.indexOf(target); at >= 0 && out.length < limit; at = haystack.indexOf(target, at + target.length)) {
+  for (
+    let at = haystack.indexOf(target);
+    at >= 0 && out.length < limit;
+    at = haystack.indexOf(target, at + target.length)
+  ) {
     const from = Math.max(0, origin[at] - radius);
     const to = Math.min(text.length, origin[Math.min(origin.length - 1, at + target.length)] + radius);
     out.push(`…${text.slice(from, to).replace(/\s+/g, " ")}…`);
@@ -807,7 +881,8 @@ function fetchText(name: string, url: string): string {
   });
   const cut = out.lastIndexOf("\n");
   const status = Number(out.slice(cut + 1));
-  if (status !== 200) throw new Error(`${url} answered HTTP ${status}: try another source, and say this one was unavailable.`);
+  if (status !== 200)
+    throw new Error(`${url} answered HTTP ${status}: try another source, and say this one was unavailable.`);
   return out.slice(0, cut);
 }
 
@@ -829,7 +904,11 @@ async function web(): Promise<void> {
     const hits = excerpts(text, find);
     console.log(hits.length > 0 ? hits.join("\n\n") : `"${find}" does not occur on this page.`);
   } else {
-    console.log(text.length > maxChars ? `${text.slice(0, maxChars)}\n… (${text.length - maxChars} more characters: --find or --max-chars)` : text);
+    console.log(
+      text.length > maxChars
+        ? `${text.slice(0, maxChars)}\n… (${text.length - maxChars} more characters: --find or --max-chars)`
+        : text,
+    );
   }
 }
 
@@ -864,7 +943,9 @@ async function history(): Promise<void> {
   console.log("## Eras");
   for (const era of ERAS) {
     n += 1;
-    console.log(`${n}. ${path}:${lineOf(`id: ${JSON.stringify(era.id)}`)}  ${era.title} (${era.dates}): ${era.summary}`);
+    console.log(
+      `${n}. ${path}:${lineOf(`id: ${JSON.stringify(era.id)}`)}  ${era.title} (${era.dates}): ${era.summary}`,
+    );
   }
   for (const category of RANK_CATEGORIES) {
     cursor = 0;
@@ -874,7 +955,9 @@ async function history(): Promise<void> {
       console.log(`\n## ${category.title}: ${era.title} (${ranks.length})`);
       for (const rank of ranks) {
         n += 1;
-        console.log(`${n}. ${path}:${lineOf(`latin: ${JSON.stringify(rank.latin)}`)}  ${rank.latin} = ${rank.english}: ${rank.about}`);
+        console.log(
+          `${n}. ${path}:${lineOf(`latin: ${JSON.stringify(rank.latin)}`)}  ${rank.latin} = ${rank.english}: ${rank.about}`,
+        );
       }
     }
   }
@@ -886,7 +969,9 @@ async function history(): Promise<void> {
 const commands: Record<string, () => Promise<void>> = { scope, words, entry, pages, web, history, dump };
 const run = commands[command ?? ""];
 if (!run) {
-  console.log("Usage: npx tsx .claude/skills/cicero/cicero.ts scope|words|entry|pages|web|history [options] (see the comment at the top)");
+  console.log(
+    "Usage: npx tsx .claude/skills/cicero/cicero.ts scope|words|entry|pages|web|history [options] (see the comment at the top)",
+  );
   process.exit(command ? 1 : 0);
 }
 run().catch((error: unknown) => {

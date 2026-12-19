@@ -20,10 +20,7 @@ function verdictFromScore(score: number): GradeLike["verdict"] {
 }
 
 /** When the model sets verdict and score inconsistently, trust the score bands. */
-export function reconcileVerdictWithScore(
-  verdict: GradeLike["verdict"],
-  score: number,
-): GradeLike["verdict"] {
+export function reconcileVerdictWithScore(verdict: GradeLike["verdict"], score: number): GradeLike["verdict"] {
   if (verdict === "needs_attempt") return verdict;
   const fromScore = verdictFromScore(score);
   if (verdict === fromScore) return verdict;
@@ -108,10 +105,7 @@ function normalizeErrorSpan(span: string, lookalikes: DeclensionLookalike[]): De
   return lookalikes.find((hit) => foldLatin(hit.span) === fold) ?? null;
 }
 
-function patchDeclensionErrors(
-  errors: GradeLike["errors"],
-  lookalikes: DeclensionLookalike[],
-): GradeLike["errors"] {
+function patchDeclensionErrors(errors: GradeLike["errors"], lookalikes: DeclensionLookalike[]): GradeLike["errors"] {
   if (lookalikes.length === 0) return errors;
   return errors.map((error) => {
     const hit = normalizeErrorSpan(error.span, lookalikes);
@@ -202,8 +196,7 @@ function notesMentionDifference(notes: readonly string[], diff: WordingDifferenc
   if (diff.student.length === 0) return notes.length > 0;
   // A note naming the lemma (magistra) covers inflected forms (magistram).
   const sameWord = (word: string, token: string) =>
-    word === token ||
-    (Math.min(word.length, token.length) >= 4 && (word.startsWith(token) || token.startsWith(word)));
+    word === token || (Math.min(word.length, token.length) >= 4 && (word.startsWith(token) || token.startsWith(word)));
   return notes.some((note) => {
     const tokens = tokenize(note);
     return diff.student.some((word) => tokens.some((token) => sameWord(word, token)));

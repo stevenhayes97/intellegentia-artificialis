@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  formatRomanNumeral,
-  formatRomanOfTotal,
-  formatRomanRange,
-  normalizeRomanDisplay,
-} from "./src/roman.ts";
+import { formatRomanNumeral, formatRomanOfTotal, formatRomanRange, normalizeRomanDisplay } from "./src/roman.ts";
 
 describe("formatRomanNumeral", () => {
   // Checks that common values used in the UI are written correctly as Roman numerals, including subtractive forms like XL.

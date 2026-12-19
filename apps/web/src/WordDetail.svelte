@@ -1,13 +1,6 @@
 <script lang="ts">
   import forum from "./assets/forum-romanum-columns.jpg";
-  import {
-    ApiError,
-    fetchWord,
-    type GovernedCase,
-    type GovernmentUsage,
-    type SenseNode,
-    type WordPage,
-  } from "./api";
+  import { ApiError, fetchWord, type GovernedCase, type GovernmentUsage, type SenseNode, type WordPage } from "./api";
   import { formatConjugationRoman, wordMetaParts } from "./speech-type";
   import PrincipalLine from "./PrincipalLine.svelte";
   import ParadigmTable from "./ParadigmTable.svelte";
@@ -68,20 +61,14 @@
   // Usage examples sit in their own section so the definitions above stay plain English meanings.
   const illustrated = $derived(rankedDefinitions.filter((item) => item.examples.length > 0));
   const conjugationRoman = $derived(
-    page && page.word.conjugation != null
-      ? formatConjugationRoman(page.word.conjugation)
-      : null,
+    page && page.word.conjugation != null ? formatConjugationRoman(page.word.conjugation) : null,
   );
   const metaParts = $derived(page ? wordMetaParts(page.word) : []);
   const glossIcon = $derived(page ? wordGlossIconHtml(wordKey, page.word.gloss) : null);
-  const prepositionSpelling = $derived(
-    page ? prepositionSpellingGuide(page.word.key) : null,
-  );
+  const prepositionSpelling = $derived(page ? prepositionSpellingGuide(page.word.key) : null);
   const government = $derived(page?.government ?? null);
   const plural = $derived(page?.plural ?? null);
-  const pluralExamples = $derived(
-    plural?.forms.flatMap((form) => (form.example ? [form.example] : [])) ?? [],
-  );
+  const pluralExamples = $derived(plural?.forms.flatMap((form) => (form.example ? [form.example] : [])) ?? []);
 
   const USAGE_LABELS: Record<GovernmentUsage, string> = {
     common: "usual",
@@ -153,21 +140,23 @@
       <p class="note">{error}</p>
       {#if notFound}
         <p class="note">
-          <a href={`#search/${encodeURIComponent(wordKey)}`}>Search the dictionary for <span lang="la">{wordKey}</span></a>
+          <a href={`#search/${encodeURIComponent(wordKey)}`}>
+            Search the dictionary for <span lang="la">{wordKey}</span>
+          </a>
         </p>
       {/if}
     {:else if page}
       <h1 lang="la">{page.word.headword}</h1>
       {#if page.word.principal}
-        <PrincipalLine
-          principal={page.word.principal}
-          highlight={page.word.principalHighlight}
-          conjugationRoman={conjugationRoman}
-        />
+        <PrincipalLine principal={page.word.principal} highlight={page.word.principalHighlight} {conjugationRoman} />
       {/if}
       {#if metaParts.length > 0}
         <p class="meta">
-          {#each metaParts as part, index (part.label)}{#if index > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span class="numeral">{part.numeral}</span>{/if}{/each}
+          {#each metaParts as part, index (part.label)}{#if index > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span
+                class="numeral"
+              >
+                {part.numeral}
+              </span>{/if}{/each}
         </p>
       {/if}
 
@@ -180,10 +169,18 @@
         {@const href = referenceHref(reference)}
         {@const source = spuriousSource(reference)}
         <p class="reference-note" class:spurious={reference.relation === "spurious"} role="note">
-          <span class="reference-note-label">{page.customDefinition.length > 0 && reference.relation !== "spurious" ? "Lewis & Short" : referenceTag(reference).label}</span>
-          {note.before}{#if reference.target}{#if href}<a lang="la" {href}>{reference.target}</a>{:else}<span lang="la">{reference.target}</span>{/if}{/if}{note.after}
+          <span class="reference-note-label">
+            {page.customDefinition.length > 0 && reference.relation !== "spurious"
+              ? "Lewis & Short"
+              : referenceTag(reference).label}
+          </span>
+          {note.before}{#if reference.target}{#if href}<a lang="la" {href}>{reference.target}</a>{:else}<span lang="la">
+                {reference.target}
+              </span>{/if}{/if}{note.after}
           {#if source}
-            <span class="reference-source"><span class="reference-source-label">Lewis &amp; Short:</span> <span lang="la">{source}</span></span>
+            <span class="reference-source">
+              <span class="reference-source-label">Lewis &amp; Short:</span> <span lang="la">{source}</span>
+            </span>
           {/if}
         </p>
       {/if}
@@ -243,8 +240,8 @@
               <dd>
                 <PronunciationCadence {guide} />
                 <p class="cadence-note">
-                  Bold and a tall bar mark the stressed syllable. A wavy underline and a wide bar mark a long
-                  vowel, held about twice as long as a short one. Tap to step through the rhythm.
+                  Bold and a tall bar mark the stressed syllable. A wavy underline and a wide bar mark a long vowel,
+                  held about twice as long as a short one. Tap to step through the rhythm.
                 </p>
               </dd>
             </div>
@@ -269,14 +266,12 @@
           </dl>
           {#if !guide.stressCertain}
             <p class="stress-note">
-              The penult’s vowel length is not marked in Lewis &amp; Short; the accent shown assumes a
-              short penult.
+              The penult’s vowel length is not marked in Lewis &amp; Short; the accent shown assumes a short penult.
             </p>
           {/if}
           {#if guide.source === "entry_key"}
             <p class="stress-note">
-              Vowel quantities were not available for this entry; pronunciation follows the dictionary
-              key only.
+              Vowel quantities were not available for this entry; pronunciation follows the dictionary key only.
             </p>
           {/if}
         </section>
@@ -356,7 +351,13 @@
             <ol class="case-examples">
               {#each pluralExamples as example, index (index)}
                 <li>
-                  <p class="case-example-latin" lang="la">{#each example.segments as segment, segmentIndex (segmentIndex)}{#if segment.marked}<span class="plural-word">{segment.text}</span>{:else}{segment.text}{/if}{/each}</p>
+                  <p class="case-example-latin" lang="la">
+                    {#each example.segments as segment, segmentIndex (segmentIndex)}{#if segment.marked}<span
+                          class="plural-word"
+                        >
+                          {segment.text}
+                        </span>{:else}{segment.text}{/if}{/each}
+                  </p>
                   <p class="case-example-english">{example.english}</p>
                 </li>
               {/each}
@@ -380,7 +381,9 @@
             {/if}
             {#each government.patterns as pattern, index (index)}
               <p class="construction-row">
-                <span class="construction-verb" lang="la" aria-hidden={index > 0}>{index === 0 ? page.word.headword : ""}</span>
+                <span class="construction-verb" lang="la" aria-hidden={index > 0}>
+                  {index === 0 ? page.word.headword : ""}
+                </span>
                 <span class="construction-case">
                   <span class="construction-plus" aria-hidden="true">+</span>
                   {#each pattern.cases as governed, caseIndex (governed)}
@@ -390,7 +393,9 @@
                 </span>
                 {#if pattern.role || pattern.usage}
                   <span class="construction-role">
-                    {pattern.role}{#if pattern.usage}{#if pattern.role}{" "}{/if}<span class="case-usage">({USAGE_LABELS[pattern.usage]})</span>{/if}
+                    {pattern.role}{#if pattern.usage}{#if pattern.role}{" "}{/if}<span class="case-usage">
+                        ({USAGE_LABELS[pattern.usage]})
+                      </span>{/if}
                   </span>
                 {/if}
               </p>
@@ -401,7 +406,19 @@
             <ol class="case-examples">
               {#each government.examples as example, index (index)}
                 <li>
-                  <p class="case-example-latin" lang="la">{#each example.segments as segment, segmentIndex (segmentIndex)}{#if segment.case}<span class="governed" title={segment.case}><span class="governed-word">{segment.text}</span><span class="governed-label" aria-label={segment.case}>{CASE_ABBREVIATIONS[segment.case]}</span></span>{:else}{segment.text}{/if}{/each}</p>
+                  <p class="case-example-latin" lang="la">
+                    {#each example.segments as segment, segmentIndex (segmentIndex)}{#if segment.case}<span
+                          class="governed"
+                          title={segment.case}
+                        >
+                          <span class="governed-word">{segment.text}</span><span
+                            class="governed-label"
+                            aria-label={segment.case}
+                          >
+                            {CASE_ABBREVIATIONS[segment.case]}
+                          </span>
+                        </span>{:else}{segment.text}{/if}{/each}
+                  </p>
                   <p class="case-example-english">{example.english}</p>
                 </li>
               {/each}
@@ -431,7 +448,11 @@
 
     <p class="credit">
       Photograph: Roman Forum, through the Arch of Septimius Severus,
-      <a href="https://commons.wikimedia.org/wiki/File:Forum_Romanum_through_Arch_of_Septimius_Severus_Forum_Romanum_Rome.jpg">Jebulon</a>
+      <a
+        href="https://commons.wikimedia.org/wiki/File:Forum_Romanum_through_Arch_of_Septimius_Severus_Forum_Romanum_Rome.jpg"
+      >
+        Jebulon
+      </a>
       (CC0).
     </p>
   </article>

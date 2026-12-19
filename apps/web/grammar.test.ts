@@ -16,7 +16,15 @@ describe("grammar", () => {
     const verbs = GRAMMAR_SECTIONS.find((section) => section.id === "verbs");
     assert.ok(verbs);
     const names = verbs.groups.flatMap((group) => group.entries.map((entry) => entry.name));
-    for (const name of ["Pluperfect", "Future perfect", "Passive", "Deponent", "Imperative", "Gerundive", "Ablative absolute"]) {
+    for (const name of [
+      "Pluperfect",
+      "Future perfect",
+      "Passive",
+      "Deponent",
+      "Imperative",
+      "Gerundive",
+      "Ablative absolute",
+    ]) {
       assert.ok(names.includes(name), name);
     }
   });
@@ -31,7 +39,17 @@ describe("grammar", () => {
       ["cases", "declensions", "gender", "case-uses", "place-time"],
     );
     const names = nouns.groups.flatMap((group) => group.entries.map((entry) => entry.name));
-    for (const name of ["Nominative", "Genitive", "Dative", "Accusative", "Ablative", "Vocative", "Locative", "Fifth", "Neuter"]) {
+    for (const name of [
+      "Nominative",
+      "Genitive",
+      "Dative",
+      "Accusative",
+      "Ablative",
+      "Vocative",
+      "Locative",
+      "Fifth",
+      "Neuter",
+    ]) {
       assert.ok(names.includes(name), name);
     }
   });
@@ -48,7 +66,14 @@ describe("grammar", () => {
       ["declensions", "agreement", "comparison"],
     );
     const names = adjectives.groups.flatMap((group) => group.entries.map((entry) => entry.name));
-    for (const name of ["First and second", "Third, two endings", "Third, one ending", "Comparative", "Superlative", "Irregular"]) {
+    for (const name of [
+      "First and second",
+      "Third, two endings",
+      "Third, one ending",
+      "Comparative",
+      "Superlative",
+      "Irregular",
+    ]) {
       assert.ok(names.includes(name), name);
     }
   });

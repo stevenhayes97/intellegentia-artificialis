@@ -17,11 +17,7 @@
   import { ApiError, fetchDailyNoun, searchWords, suggestWords, type WordMatch } from "./api";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { submitDictionarySearch } from "./search-route";
-  import {
-    loadSearchOptions,
-    type PartOfSpeechFilter,
-    type SearchLanguage,
-  } from "./search-language";
+  import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
   import { formatDeclensionLabel } from "./speech-type";
   import { DECLENSIONS, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
@@ -97,11 +93,14 @@
 
     const arm = (now: Date) => {
       const wait = nextChicagoMidnight(now).getTime() - now.getTime();
-      timer = window.setTimeout(() => {
-        const next = new Date();
-        void load();
-        arm(next);
-      }, Math.max(wait, 1_000));
+      timer = window.setTimeout(
+        () => {
+          const next = new Date();
+          void load();
+          arm(next);
+        },
+        Math.max(wait, 1_000),
+      );
     };
 
     void load();
@@ -133,7 +132,12 @@
       <h2>Word of the day</h2>
       {#if noun}
         <p class="line">
-          <span lang="la">{noun.nominative}, {noun.genitive}</span><span class="declension numeral" aria-label={DECLENSIONS[noun.declension]}>{" · "}{formatDeclensionLabel(noun.declension)}</span>
+          <span lang="la">{noun.nominative}, {noun.genitive}</span><span
+            class="declension numeral"
+            aria-label={DECLENSIONS[noun.declension]}
+          >
+            {" · "}{formatDeclensionLabel(noun.declension)}
+          </span>
         </p>
         <p class="gloss">{noun.definition}</p>
         {#if noun.key}

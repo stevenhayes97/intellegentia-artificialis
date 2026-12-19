@@ -54,16 +54,61 @@ describe("isEnglishStopword", () => {
 
 /** The words the old flat stopword list refused to search. */
 const FORMER_STOPWORDS = [
-  "a", "an", "and", "as", "at", "be", "but", "by", "for", "from", "he", "her", "him", "his", "i", "if",
-  "in", "into", "is", "it", "its", "me", "my", "no", "not", "of", "on", "or", "she", "so", "than", "that",
-  "the", "their", "them", "then", "there", "they", "this", "to", "too", "us", "was", "we", "were", "what",
-  "when", "who", "with", "you", "your",
+  "a",
+  "an",
+  "and",
+  "as",
+  "at",
+  "be",
+  "but",
+  "by",
+  "for",
+  "from",
+  "he",
+  "her",
+  "him",
+  "his",
+  "i",
+  "if",
+  "in",
+  "into",
+  "is",
+  "it",
+  "its",
+  "me",
+  "my",
+  "no",
+  "not",
+  "of",
+  "on",
+  "or",
+  "she",
+  "so",
+  "than",
+  "that",
+  "the",
+  "their",
+  "them",
+  "then",
+  "there",
+  "they",
+  "this",
+  "to",
+  "too",
+  "us",
+  "was",
+  "we",
+  "were",
+  "what",
+  "when",
+  "who",
+  "with",
+  "you",
+  "your",
 ];
 
 describe("english-function-words.json", () => {
-  const glossed = dictionaryDb.prepare(
-    "SELECT COUNT(*) AS n FROM curated_definitions WHERE entry_key = ?",
-  );
+  const glossed = dictionaryDb.prepare("SELECT COUNT(*) AS n FROM curated_definitions WHERE entry_key = ?");
 
   // Checks that every word the old stopword list refused is in the file.
   // Dropping one would make it search thousands of definitions again.
@@ -256,7 +301,9 @@ describe("searchEnglishGlosses", () => {
       command: "jubeo",
     };
     for (const [query, key] of Object.entries(nearTop)) {
-      const keys = searchEnglishGlosses(query).matches.slice(0, 4).map((match) => match.key);
+      const keys = searchEnglishGlosses(query)
+        .matches.slice(0, 4)
+        .map((match) => match.key);
       assert.ok(keys.includes(key), `${query}: ${keys.join(", ")}`);
     }
   });
@@ -312,7 +359,10 @@ describe("Lewis & Short senses as a last resort", () => {
   it("leaves out names whose sense only mentions the phrase", () => {
     const found = keys("put to death");
     assert.ok(found.includes("neco"));
-    assert.ok(found.every((key) => !/^[A-Z]/.test(key)), found.join(", "));
+    assert.ok(
+      found.every((key) => !/^[A-Z]/.test(key)),
+      found.join(", "),
+    );
   });
 
   // Checks that an English name finds the Latin names whose sense opens with it, the nearest spelling first, in either case.
@@ -347,7 +397,9 @@ describe("Lewis & Short senses as a last resort", () => {
   // Otherwise Jupiter would list his children, nymph every nymph, and poet every sense that opens "Poet.".
   it("reads the names a sense opens with", () => {
     assert.deepEqual(senseNames("Proserpine, daughter of Ceres and Jupiter"), [{ name: "proserpine", kind: false }]);
-    assert.deepEqual(senseNames("The Rhine, the river which divided Gaul from Germany"), [{ name: "rhine", kind: false }]);
+    assert.deepEqual(senseNames("The Rhine, the river which divided Gaul from Germany"), [
+      { name: "rhine", kind: false },
+    ]);
     assert.deepEqual(senseNames("The city of Rome, founded in the second year"), [{ name: "rome", kind: true }]);
     assert.deepEqual(senseNames("The river Tiber, now Tevere"), [{ name: "tiber", kind: true }]);
     assert.deepEqual(senseNames("The city of Syracuse in Sicily"), [{ name: "syracuse", kind: true }]);

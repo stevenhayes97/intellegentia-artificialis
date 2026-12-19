@@ -4,7 +4,12 @@
  * Example: GRADE_REPORT_GITHUB_TOKEN=ghp_... node scripts/ensure-tutor-grading-label.mjs
  */
 
-import { ensureGradeReportLabel, GRADE_REPORT_LABEL, readGradeReportRepo, readGradeReportToken } from "../apps/api/src/grade-report.ts";
+import {
+  ensureGradeReportLabel,
+  GRADE_REPORT_LABEL,
+  readGradeReportRepo,
+  readGradeReportToken,
+} from "../apps/api/src/grade-report.ts";
 
 const token = readGradeReportToken();
 if (!token) {

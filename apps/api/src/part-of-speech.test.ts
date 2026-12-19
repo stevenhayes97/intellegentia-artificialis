@@ -9,8 +9,7 @@ const entryByKey = dictionaryDb.prepare(
 
 function labelOf(key: string) {
   const row = entryByKey.get(key) as
-    | { entry_key: string; part_of_speech: string | null; main_notes: string | null }
-    | undefined;
+    { entry_key: string; part_of_speech: string | null; main_notes: string | null } | undefined;
   assert.ok(row, `missing entry ${key}`);
   return partOfSpeechLabel(row);
 }

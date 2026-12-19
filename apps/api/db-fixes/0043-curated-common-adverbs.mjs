@@ -84,7 +84,8 @@ for (const [key, fields] of Object.entries(ENTRY_FIELDS)) {
 }
 db.close();
 
-console.log(`${apply ? "added" : "would add"} curated definitions for ${glossKeys.length} entries${glossKeys.length ? `: ${glossKeys.join(", ")}` : ""}`);
+console.log(
+  `${apply ? "added" : "would add"} curated definitions for ${glossKeys.length} entries${glossKeys.length ? `: ${glossKeys.join(", ")}` : ""}`,
+);
 console.log(`${apply ? "changed" : "would change"} ${fieldChanges.length} entry fields`);
 for (const change of fieldChanges) console.log(`  ${change}`);
-

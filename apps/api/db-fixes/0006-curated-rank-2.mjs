@@ -38,8 +38,7 @@ const apply = args.includes("--apply");
 const verbose = args.includes("--verbose");
 const dbFlag = args.indexOf("--db");
 if (dbFlag !== -1 && !args[dbFlag + 1]) fail("--db needs a path");
-const databaseFile =
-  dbFlag === -1 ? fileURLToPath(new URL("../lewis_short.db", import.meta.url)) : args[dbFlag + 1];
+const databaseFile = dbFlag === -1 ? fileURLToPath(new URL("../lewis_short.db", import.meta.url)) : args[dbFlag + 1];
 const tsvFile = fileURLToPath(new URL("./0006-curated-rank-2.tsv", import.meta.url));
 
 function fail(message) {
@@ -49,7 +48,9 @@ function fail(message) {
 
 // --- read the decisions -----------------------------------------------------
 
-const lines = readFileSync(tsvFile, "utf8").split("\n").filter((line) => line.trim() !== "");
+const lines = readFileSync(tsvFile, "utf8")
+  .split("\n")
+  .filter((line) => line.trim() !== "");
 if (lines.shift() !== "entry_key\taction\tdefinition") fail("TSV header must be entry_key<TAB>action<TAB>definition");
 
 const decisions = new Map();
@@ -110,7 +111,9 @@ if (unknown.length) {
 }
 const undecided = [...gapKeys].filter((key) => !decisions.has(key));
 if (undecided.length) {
-  console.warn(`warning: ${undecided.length} gap entries have no TSV decision and are left alone: ${undecided.slice(0, 10).join(", ")}`);
+  console.warn(
+    `warning: ${undecided.length} gap entries have no TSV decision and are left alone: ${undecided.slice(0, 10).join(", ")}`,
+  );
 }
 
 const adds = todo.filter((t) => t.action === "ADD");
@@ -127,9 +130,7 @@ console.log(`  already repaired:           ${alreadyDone.length}`);
 function show(entry) {
   const ranks = ranksOf.all(entry.key).map((r) => `${r.rank}: ${r.definition.slice(0, 40)}`);
   const result =
-    entry.action === "ADD"
-      ? `ADD rank 2 = "${entry.definition}"`
-      : `SHIFT ${ranks.length} ranks to 1..${ranks.length}`;
+    entry.action === "ADD" ? `ADD rank 2 = "${entry.definition}"` : `SHIFT ${ranks.length} ranks to 1..${ranks.length}`;
   return `${entry.key.padEnd(14)} ${result}\n${" ".repeat(15)}now: ${ranks.slice(0, 3).join(" | ")}`;
 }
 
@@ -148,7 +149,9 @@ if (!apply) {
 
 // --- write ------------------------------------------------------------------
 
-const insertRank2 = db.prepare("INSERT INTO curated_definitions (entry_key, rank, definition, review_note) VALUES (?, 2, ?, NULL)");
+const insertRank2 = db.prepare(
+  "INSERT INTO curated_definitions (entry_key, rank, definition, review_note) VALUES (?, 2, ?, NULL)",
+);
 const moveRank = db.prepare("UPDATE curated_definitions SET rank = ? WHERE entry_key = ? AND rank = ?");
 
 db.exec("BEGIN");
@@ -174,10 +177,16 @@ try {
     }
   }
   const left = Number(
-    db.prepare("SELECT COUNT(*) AS n FROM (SELECT 1 FROM curated_definitions GROUP BY entry_key HAVING MAX(rank) <> COUNT(*))").get().n,
+    db
+      .prepare(
+        "SELECT COUNT(*) AS n FROM (SELECT 1 FROM curated_definitions GROUP BY entry_key HAVING MAX(rank) <> COUNT(*))",
+      )
+      .get().n,
   );
   db.exec("COMMIT");
-  console.log(`\nInserted ${added} rank-2 rows, renumbered ${moved} rows across ${shifts.length} entries. Gap entries left: ${left}.`);
+  console.log(
+    `\nInserted ${added} rank-2 rows, renumbered ${moved} rows across ${shifts.length} entries. Gap entries left: ${left}.`,
+  );
 } catch (error) {
   db.exec("ROLLBACK");
   fail(`rolled back: ${error.message}`);

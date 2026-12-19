@@ -2,24 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://intellegentia-artificialis.local/schemas/grade.response.json",
   "title": "GradeResponse",
-  "oneOf": [
-    { "$ref": "#/$defs/success" },
-    { "$ref": "error.response.json" }
-  ],
+  "oneOf": [{ "$ref": "#/$defs/success" }, { "$ref": "error.response.json" }],
   "$defs": {
     "success": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "ok",
-        "workflow",
-        "score",
-        "verdict",
-        "correctedTranslation",
-        "feedback",
-        "nuanceNotes",
-        "errors"
-      ],
+      "required": ["ok", "workflow", "score", "verdict", "correctedTranslation", "feedback", "nuanceNotes", "errors"],
       "properties": {
         "ok": { "const": true },
         "workflow": { "const": "grade" },

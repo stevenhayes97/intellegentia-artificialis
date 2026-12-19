@@ -25,10 +25,7 @@ describe("hashForSingleSearchMatch", () => {
   // Checks that several matches give null.
   // The student has to choose between entries such as malus1 and malus2, so the app must not pick one for them.
   it("returns null when there are multiple matches", () => {
-    assert.equal(
-      hashForSingleSearchMatch([{ key: "malus1" }, { key: "malus2" }]),
-      null,
-    );
+    assert.equal(hashForSingleSearchMatch([{ key: "malus1" }, { key: "malus2" }]), null);
   });
 });
 

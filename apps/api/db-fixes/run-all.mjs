@@ -53,7 +53,9 @@ if (check) {
 // A fix whose first line is "// db-fix: derived" builds data from other tables
 // (e.g. 0014-pronunciations from headwords). It runs again after every other
 // fix, so a later fix that changes its inputs does not leave it stale.
-const derived = fixes.filter((n) => n.endsWith(".mjs") && /^\/\/ db-fix: derived\b/.test(readFileSync(join(here, n), "utf8")));
+const derived = fixes.filter(
+  (n) => n.endsWith(".mjs") && /^\/\/ db-fix: derived\b/.test(readFileSync(join(here, n), "utf8")),
+);
 
 const changed = [];
 try {
@@ -79,7 +81,9 @@ console.log(`run-all: ${changed.length} fix(es) changed ${target}: ${changed.map
 
 function runFix(name, label) {
   const before = digest(database);
-  const script = name.endsWith(".sql") ? [join(here, "apply-sql.mjs"), join(here, name)] : [join(here, name), "--apply"];
+  const script = name.endsWith(".sql")
+    ? [join(here, "apply-sql.mjs"), join(here, name)]
+    : [join(here, name), "--apply"];
   const result = spawnSync(process.execPath, ["--no-warnings", ...script, "--db", database], { encoding: "utf8" });
   if (result.status !== 0) {
     console.error(`run-all: ${name} failed (exit ${result.status})\n${result.stdout}${result.stderr}`);
@@ -95,7 +99,9 @@ function runFix(name, label) {
 function digest(file) {
   const db = new DatabaseSync(file, { readOnly: true });
   const out = {};
-  const tables = db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name`).all();
+  const tables = db
+    .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name`)
+    .all();
   for (const { name } of tables) {
     const hash = createHash("sha256");
     const rows = db.prepare(`SELECT * FROM "${name}" ORDER BY rowid`).iterate();

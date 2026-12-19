@@ -1,11 +1,6 @@
 import { foldLatin } from "./latin.ts";
 import { dropMarkedSuffix } from "./marked-latin.ts";
-import {
-  PRONOMINAL_ADJECTIVES,
-  keepsE,
-  resolveAdjectivePattern,
-  type ParadigmTable,
-} from "./paradigm.ts";
+import { PRONOMINAL_ADJECTIVES, keepsE, resolveAdjectivePattern, type ParadigmTable } from "./paradigm.ts";
 
 export type AdjectiveDegrees = {
   /** null when the dictionary shows no comparative for this adjective. */
