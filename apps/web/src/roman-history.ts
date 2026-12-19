@@ -936,7 +936,7 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
       name: "Florian",
       reign: "276",
       about:
-        "Half-brother of Tacitus, killed by his own troops after less than three months when Probus challenged him.",
+        "Brother (or half-brother) of Tacitus, killed by his own troops after less than three months when Probus challenged him.",
     },
     {
       name: "Probus",
@@ -958,7 +958,8 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Carinus",
       reign: "283 to 285",
-      about: "Elder son of Carus, who ruled the West and was killed by his own officers in battle against Diocletian.",
+      about:
+        "Elder son of Carus, made emperor the same year as his brother (the exact dates are unknown); he ruled the West and was killed by his own officers in battle against Diocletian.",
     },
   ],
   "late-empire": [
