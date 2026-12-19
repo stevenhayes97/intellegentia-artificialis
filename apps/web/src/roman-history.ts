@@ -826,16 +826,16 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
         "Won the civil wars that followed, founded the Severan dynasty, favored the army, and died at York on campaign in Britain.",
     },
     {
+      name: "Caracalla",
+      reign: "198 to 217",
+      about:
+        "Had his brother Geta murdered, gave Roman citizenship to nearly every free person in the empire, and was killed by his own officers.",
+    },
+    {
       name: "Geta",
       reign: "209 to 211",
       about:
         "Co-emperor with his father and his brother Caracalla, who had him murdered less than a year after their father's death.",
-    },
-    {
-      name: "Caracalla",
-      reign: "211 to 217",
-      about:
-        "Had his brother Geta murdered, gave Roman citizenship to nearly every free person in the empire, and was killed by his own officers.",
     },
     {
       name: "Macrinus",
@@ -936,7 +936,7 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
       name: "Florian",
       reign: "276",
       about:
-        "Half-brother of Tacitus, killed by his own troops after less than three months when Probus challenged him.",
+        "Brother (or half-brother) of Tacitus, killed by his own troops after less than three months when Probus challenged him.",
     },
     {
       name: "Probus",
@@ -958,7 +958,8 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
     {
       name: "Carinus",
       reign: "283 to 285",
-      about: "Elder son of Carus, who ruled the West and was killed by his own officers in battle against Diocletian.",
+      about:
+        "Elder son of Carus, made emperor the same year as his brother (the exact dates are unknown); he ruled the West and was killed by his own officers in battle against Diocletian.",
     },
   ],
   "late-empire": [
