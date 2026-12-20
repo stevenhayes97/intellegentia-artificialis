@@ -196,7 +196,7 @@ describe("POST /api/translate", () => {
   // The other tests build a small app, so this confirms the route is actually reachable in production.
   it("is mounted on the app", async () => {
     mock.method(console, "error", () => {});
-    await withServer(createApp(), async (base) => {
+    await withServer(createApp({ humanCheck: false }), async (base) => {
       const res = await post(base, "203.0.113.7", { text: "" });
       assert.equal(res.status, 400);
       assert.equal(res.body.error?.code, "invalid_request");

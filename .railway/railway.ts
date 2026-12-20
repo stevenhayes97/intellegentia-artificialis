@@ -44,6 +44,11 @@ export default defineRailway(() => {
       TUTOR_GLOBAL_DAILY_LIMIT: preserve(),
       // Optional 24-hour ceiling on disputes filed from the app for all users (default 20).
       GRADE_REPORT_GLOBAL_DAILY_LIMIT: preserve(),
+      // Optional secret that signs ALTCHA proof-of-work challenges. Unset, each process makes
+      // its own at startup, which is fine for one replica; set it before running more.
+      ALTCHA_HMAC_SECRET: preserve(),
+      // Optional "off" to drop the same-origin and proof-of-work checks on the tutor routes.
+      HUMAN_CHECK: preserve(),
       // Private URL of the api-rs service (http://${{api-rs.RAILWAY_PRIVATE_DOMAIN}}:8080). Set in
       // the Railway dashboard once api-rs is healthy. Unset, Express answers the dictionary routes.
       DICTIONARY_API_URL: preserve(),

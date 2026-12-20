@@ -10,6 +10,14 @@ import {
   type FlashcardTheme,
 } from "./flashcards.ts";
 import type { GradeReportPayload } from "./grade-report.ts";
+import {
+  ALTCHA_CHALLENGE_PATH,
+  ALTCHA_HEADER,
+  HUMAN_CHECK_FAILED,
+  HumanCheckError,
+  takeHumanProof,
+  warmHumanProof,
+} from "./human-check.ts";
 import { mergePracticePassage } from "./passage.ts";
 import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
 import { partsOfSpeechParam } from "./search-language.ts";
@@ -330,17 +338,65 @@ async function waitForTutorJob(jobId: string, invalidMessage: string, signal?: A
   });
 }
 
+/** Solves the next tutor call's proof of work in the background; call when a tutor page opens. */
+export function prepareTutorProof(): void {
+  warmHumanProof(apiBase());
+}
+
+/** The X-Altcha header for one paid tutor call, or none when the API asks for no proof. */
+async function humanProofHeaders(fresh: boolean, offlineMessage: string): Promise<Record<string, string>> {
+  let proof: string | null;
+  try {
+    proof = await takeHumanProof(apiBase(), fresh);
+  } catch (err) {
+    reportClientFetchFailure(ALTCHA_CHALLENGE_PATH, err);
+    throw new ApiError(err instanceof HumanCheckError && err.status === 429 ? RATE_LIMIT_MESSAGE : offlineMessage);
+  }
+  return proof ? { [ALTCHA_HEADER]: proof } : {};
+}
+
+async function refusedProof(response: Response): Promise<boolean> {
+  if (response.status !== 403) return false;
+  try {
+    const data: unknown = await response.clone().json();
+    return isRecord(data) && isRecord(data.error) && data.error.code === HUMAN_CHECK_FAILED;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * POSTs to a paid tutor route (generate, grade, translate) with a proof of work. When the API
+ * refuses the proof (expired, or issued by another API replica), solves a fresh one and tries
+ * once more. Throws ApiError when no proof can be had, and fetch's own error when offline.
+ */
+async function postTutor(
+  path: string,
+  headers: Record<string, string>,
+  body: string,
+  offlineMessage: string,
+  signal?: AbortSignal,
+): Promise<Response> {
+  for (let fresh = false; ; fresh = true) {
+    const proof = await humanProofHeaders(fresh, offlineMessage);
+    if (signal?.aborted) throw new TutorRequestCancelled();
+    const response = await fetch(`${apiBase()}${path}`, {
+      method: "POST",
+      headers: { ...headers, ...proof },
+      body,
+      signal,
+    });
+    if (fresh || !(await refusedProof(response))) return response;
+  }
+}
+
 async function postJson(path: string, body: unknown, signal?: AbortSignal): Promise<unknown> {
   if (signal?.aborted) throw new TutorRequestCancelled();
   let response: Response;
   try {
-    response = await fetch(`${apiBase()}${path}`, {
-      method: "POST",
-      headers: tutorRequestHeaders(),
-      body: JSON.stringify(body),
-      signal,
-    });
+    response = await postTutor(path, tutorRequestHeaders(), JSON.stringify(body), GENERIC_TUTOR_OFFLINE, signal);
   } catch (err) {
+    if (err instanceof ApiError || err instanceof TutorRequestCancelled) throw err;
     if (signal?.aborted) throw new TutorRequestCancelled();
     reportClientFetchFailure(path, err);
     throw new ApiError(GENERIC_TUTOR_OFFLINE);
@@ -701,6 +757,7 @@ export const TRANSLATE_TEXT_LIMIT = 500;
 export const TRANSLATE_DAILY_LIMIT = 3;
 
 const TRANSLATE_UNAVAILABLE = "The translator is temporarily unavailable. Try again in a moment.";
+const TRANSLATE_OFFLINE = "Could not reach the translator.";
 
 export type TranslateResult = { latin: string; notes: string; remaining: number; limit: number };
 
@@ -731,14 +788,16 @@ export async function translateToLatin(text: string): Promise<TranslateResult> {
   const path = "/api/translate";
   let response: Response;
   try {
-    response = await fetch(`${apiBase()}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: trimmed }),
-    });
+    response = await postTutor(
+      path,
+      { "Content-Type": "application/json" },
+      JSON.stringify({ text: trimmed }),
+      TRANSLATE_OFFLINE,
+    );
   } catch (err) {
+    if (err instanceof ApiError) throw err;
     reportClientFetchFailure(path, err);
-    throw new ApiError("Could not reach the translator.");
+    throw new ApiError(TRANSLATE_OFFLINE);
   }
 
   let data: unknown = null;

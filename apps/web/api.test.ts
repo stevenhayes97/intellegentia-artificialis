@@ -21,6 +21,7 @@ import {
   WORD_NOT_FOUND_MESSAGE,
   translateToLatin,
 } from "./src/api.ts";
+import { HumanCheckError, setHumanProofSolver, type HumanProofSolver } from "./src/human-check.ts";
 
 // ---------------------------------------------------------------------------
 // Messages and fixtures
@@ -81,9 +82,16 @@ globalThis.window = testWindow();
 
 const originalFetch = globalThis.fetch;
 
+/** Node has no workers for the real solver; every proof is a numbered stand-in. */
+let proofsSolved = 0;
+const stubSolver: HumanProofSolver = async () => ({ payload: `proof-${++proofsSolved}`, expiresAtMs: 0 });
+setHumanProofSolver(stubSolver);
+
 afterEach(() => {
   globalThis.fetch = originalFetch;
   globalThis.window = testWindow();
+  proofsSolved = 0;
+  setHumanProofSolver(stubSolver);
 });
 
 type FetchHandler = (url: string, init?: RequestInit) => Response | Promise<Response>;
@@ -799,5 +807,100 @@ describe("fetchWord", () => {
   it("keeps the outage message for a 500", async () => {
     stubFetch(() => Response.json({ ok: false }, { status: 500 }));
     await rejectsWithApiError(fetchWord("civilis"), "The dictionary is temporarily unavailable.", 500);
+  });
+});
+
+describe("tutor proof of work", () => {
+  // Checks that generate, grade and translate each send a solved proof in the X-Altcha header.
+  // The API refuses these paid routes without one.
+  it("sends a proof with every paid tutor call", async () => {
+    const seen: Array<[string, string | null]> = [];
+    stubFetch((url, init) => {
+      const path = new URL(url).pathname;
+      seen.push([path, new Headers(init?.headers).get("x-altcha")]);
+      if (path === "/api/generate") return Response.json(sentenceBody);
+      if (path === "/api/grade") return Response.json(gradeBody);
+      return Response.json({ ok: true, latin: "Salve.", notes: "", limit: 3, remaining: 2 });
+    });
+    await generateSentences(GENERATE_REQUEST);
+    await gradeTranslation(GRADE_REQUEST);
+    await translateToLatin("Hello");
+    assert.deepEqual(
+      seen.map(([path]) => path),
+      ["/api/generate", "/api/grade", "/api/translate"],
+    );
+    for (const [path, proof] of seen) assert.match(proof ?? "", /^proof-\d+$/, path);
+    assert.equal(new Set(seen.map(([, proof]) => proof)).size, 3, "a new proof for each call");
+  });
+
+  // Checks that a refused proof is replaced by a fresh one and the call is tried once more.
+  // A proof can expire while a tab sits open, or come from another API replica; the student should not see an error for that.
+  it("retries once with a fresh proof when the API refuses one", async () => {
+    const proofs: Array<string | null> = [];
+    stubFetch((_url, init) => {
+      proofs.push(new Headers(init?.headers).get("x-altcha"));
+      if (proofs.length === 1) return apiError("human_check_failed", "Could not confirm.", 403);
+      return Response.json(sentenceBody);
+    });
+    const sentences = await generateSentences(GENERATE_REQUEST);
+    assert.equal(sentences.length, 1);
+    assert.equal(proofs.length, 2);
+    assert.notEqual(proofs[0], proofs[1]);
+  });
+
+  // Checks that a second refusal ends with an error instead of another retry.
+  // Retrying forever would hammer the API and leave the student waiting.
+  it("gives up after the second refusal", async () => {
+    let calls = 0;
+    stubFetch(() => {
+      calls += 1;
+      return apiError("human_check_failed", "Could not confirm.", 403);
+    });
+    await rejectsWithApiError(generateSentences(GENERATE_REQUEST), TUTOR_UNAVAILABLE_MESSAGE);
+    assert.equal(calls, 2);
+  });
+
+  // Checks that a throttled challenge request shows the cap message and never calls the tutor.
+  // The challenge route shares the per-IP request limit, so it can be the one that is throttled.
+  it("shows the cap message when the challenge is throttled", async () => {
+    setHumanProofSolver(async () => {
+      throw new HumanCheckError("challenge request answered 429", 429);
+    });
+    const paths: string[] = [];
+    stubFetch((url) => {
+      paths.push(new URL(url).pathname);
+      return new Response(null, { status: 204 });
+    });
+    await rejectsWithApiError(generateSentences(GENERATE_REQUEST), CAP_MESSAGE);
+    await assert.rejects(translateToLatin("Hello"), (err: Error) => err.message === CAP_MESSAGE);
+    // Only failure reports to this site, never the tutor routes.
+    assert.ok(
+      paths.every((path) => !path.startsWith("/api/")),
+      paths.join(", "),
+    );
+  });
+
+  // Checks that an unreachable challenge route shows the offline message for the tab in use.
+  // Without a proof the call cannot succeed, so it should fail the way an offline tutor does.
+  it("reports the tutor or translator offline when no challenge can be fetched", async () => {
+    setHumanProofSolver(async () => {
+      throw new HumanCheckError("network down");
+    });
+    stubFetch(() => new Response(null, { status: 204 }));
+    await rejectsWithApiError(generateSentences(GENERATE_REQUEST), "Could not reach the tutor.");
+    await assert.rejects(translateToLatin("Hello"), (err: Error) => err.message === "Could not reach the translator.");
+  });
+
+  // Checks that no X-Altcha header is sent when the API serves no challenges.
+  // With HUMAN_CHECK=off (local scripts and development) the API answers 404 there and needs no proof.
+  it("sends no proof when the API needs none", async () => {
+    setHumanProofSolver(async () => ({ payload: null, expiresAtMs: 0 }));
+    let proof: string | null = "unset";
+    stubFetch((_url, init) => {
+      proof = new Headers(init?.headers).get("x-altcha");
+      return Response.json(sentenceBody);
+    });
+    await generateSentences(GENERATE_REQUEST);
+    assert.equal(proof, null);
   });
 });

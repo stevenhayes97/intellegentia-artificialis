@@ -11,6 +11,14 @@ import { generateRouter } from "./routes/generate.ts";
 import { createGradeReportRouter } from "./routes/grade-report.ts";
 import { gradeRouter } from "./routes/grade.ts";
 import { healthRouter } from "./routes/health.ts";
+import {
+  ALTCHA_CHALLENGE_PATH,
+  createHumanCheck,
+  HUMAN_CHECK_PATHS,
+  humanCheckEnabled,
+  readAltchaSecret,
+  sameOriginOnly,
+} from "./human-check.ts";
 import { tutorJobRouter } from "./routes/tutor-job.ts";
 import { createTranslateRouter } from "./routes/translate.ts";
 import { redactResponses } from "./redact.ts";
@@ -18,7 +26,15 @@ import { securityHeaders } from "./security-headers.ts";
 import { tutorGlobalDailyLimiter, tutorGlobalLimiter } from "./tutor-budget.ts";
 import { wordRouter } from "./routes/word.ts";
 
-export function createApp() {
+export type AppOptions = {
+  /**
+   * Same-origin and ALTCHA proof-of-work checks on the paid tutor routes (see human-check.ts).
+   * Defaults to on unless HUMAN_CHECK=off; tests of other behavior turn it off.
+   */
+  humanCheck?: boolean;
+};
+
+export function createApp(options: AppOptions = {}) {
   const app = express();
 
   app.set("trust proxy", 1);
@@ -68,6 +84,12 @@ export function createApp() {
     next(err);
   });
   app.use(healthRouter);
+  if (options.humanCheck ?? humanCheckEnabled()) {
+    const humanCheck = createHumanCheck({ secret: readAltchaSecret() });
+    const sameOrigin = sameOriginOnly(webOrigins);
+    app.get(ALTCHA_CHALLENGE_PATH, sameOrigin, humanCheck.challenge);
+    app.post(HUMAN_CHECK_PATHS, sameOrigin, humanCheck.verify);
+  }
   if (process.env.DICTIONARY_FUZZ !== "1") {
     app.post(["/api/generate", "/api/grade", "/api/translate"], tutorGlobalDailyLimiter(), tutorGlobalLimiter());
   }

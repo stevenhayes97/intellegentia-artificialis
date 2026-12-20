@@ -6,6 +6,7 @@
     generateSentences,
     gradeTranslation,
     lookupCuratedWord,
+    prepareTutorProof,
     resumeTutorJobPolling,
     practiceRequest,
     TutorRequestCancelled,
@@ -154,6 +155,7 @@
   }
 
   onMount(() => {
+    prepareTutorProof();
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   });

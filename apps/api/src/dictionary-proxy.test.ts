@@ -24,7 +24,7 @@ function appWithUpstream(upstream: string | undefined) {
   if (upstream === undefined) delete process.env.DICTIONARY_API_URL;
   else process.env.DICTIONARY_API_URL = upstream;
   try {
-    return createApp();
+    return createApp({ humanCheck: false });
   } finally {
     if (saved === undefined) delete process.env.DICTIONARY_API_URL;
     else process.env.DICTIONARY_API_URL = saved;
