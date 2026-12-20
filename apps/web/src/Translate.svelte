@@ -1,6 +1,13 @@
 <script lang="ts">
   import inscription from "./assets/pantheon-latin-inscription.jpg";
-  import { ApiError, TRANSLATE_DAILY_LIMIT, TRANSLATE_TEXT_LIMIT, translateToLatin, type TranslateResult } from "./api";
+  import {
+    ApiError,
+    prepareTutorProof,
+    TRANSLATE_DAILY_LIMIT,
+    TRANSLATE_TEXT_LIMIT,
+    translateToLatin,
+    type TranslateResult,
+  } from "./api";
 
   let text = $state("");
   let loading = $state(false);
@@ -58,6 +65,7 @@
         rows="5"
         placeholder="The girl walks in the garden."
         aria-describedby="translate-count"
+        onfocus={prepareTutorProof}
         disabled={loading}></textarea>
       <div class="row">
         <p class="count" id="translate-count" aria-live="polite">{used} / {TRANSLATE_TEXT_LIMIT} characters</p>

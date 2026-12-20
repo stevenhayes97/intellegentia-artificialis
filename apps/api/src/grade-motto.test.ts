@@ -25,7 +25,7 @@ describe("POST /api/grade motto (stubbed Magister)", () => {
   let base: string;
 
   before(async () => {
-    server = createApp().listen(0, "127.0.0.1");
+    server = createApp({ humanCheck: false }).listen(0, "127.0.0.1");
     await once(server, "listening");
     const { port } = server.address() as AddressInfo;
     base = `http://127.0.0.1:${port}`;

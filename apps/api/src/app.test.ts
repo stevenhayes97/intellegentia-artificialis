@@ -19,7 +19,7 @@ describe("express app", () => {
       savedTokens.set(name, process.env[name]);
       delete process.env[name];
     }
-    server = createApp().listen(0, "127.0.0.1");
+    server = createApp({ humanCheck: false }).listen(0, "127.0.0.1");
     await once(server, "listening");
     const { port } = server.address() as AddressInfo;
     base = `http://127.0.0.1:${port}`;

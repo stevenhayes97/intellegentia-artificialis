@@ -5,8 +5,11 @@ import {
   loadGenerateUiContractFixture,
 } from "../../agent/fixtures/generate-ui-contract.ts";
 import { generateSentences, readGenerateApiResponse } from "./src/api.ts";
+import { setHumanProofSolver } from "./src/human-check.ts";
 
 globalThis.window = { API_URL: "http://tutor.test" };
+// Node has no workers for the real proof-of-work solver (api.test.ts covers the proof header).
+setHumanProofSolver(async () => ({ payload: "proof", expiresAtMs: 0 }));
 
 const fixture = loadGenerateUiContractFixture();
 const apiResponse = generateUiContractApiResponse(fixture);

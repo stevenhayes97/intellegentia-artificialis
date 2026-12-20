@@ -33,6 +33,9 @@ describe("web /api proxy", () => {
               workflow: "generate",
               received: JSON.parse(body),
               forwardedFor: req.headers["x-forwarded-for"] ?? null,
+              fetchSite: req.headers["sec-fetch-site"] ?? null,
+              origin: req.headers.origin ?? null,
+              altcha: req.headers["x-altcha"] ?? null,
             }),
           );
         });
@@ -96,6 +99,25 @@ describe("web /api proxy", () => {
     assert.equal(body.workflow, "generate");
     assert.equal(body.received.direction, "en-la");
     assert.ok(body.forwardedFor);
+  });
+
+  // Checks that the headers the API's human check reads reach it unchanged through the proxy.
+  // The API refuses tutor calls without Sec-Fetch-Site or Origin and the X-Altcha proof, so dropping any would break the tutor.
+  it("forwards the fetch metadata, Origin and proof-of-work headers", async () => {
+    const res = await fetch(`${webBase}/api/generate`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "same-origin",
+        Origin: "https://site.example",
+        "X-Altcha": "c29sdmVk",
+      },
+      body: JSON.stringify({ direction: "en-la" }),
+    });
+    const body = await res.json();
+    assert.equal(body.fetchSite, "same-origin");
+    assert.equal(body.origin, "https://site.example");
+    assert.equal(body.altcha, "c29sdmVk");
   });
 
   // Checks that a gzip-compressed grade response reaches the browser readable, without a gzip Content-Encoding header that no longer matches the body.
