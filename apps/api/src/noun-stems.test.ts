@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { pluraleTantum, thirdDeclensionStem, vocativeInI } from "./dictionary/noun-stems.ts";
+import { ablativeInI, pluraleTantum, thirdDeclensionStem, vocativeInI } from "./dictionary/noun-stems.ts";
 import { loadWord } from "./dictionary/word.ts";
 
 function column(key: string, index: number): string[] {
@@ -58,6 +58,21 @@ describe("thirdDeclensionStem", () => {
     ]) {
       assert.equal(thirdDeclensionStem(nom, gen, "M"), "consonant", nom);
     }
+  });
+});
+
+describe("ablativeInI", () => {
+  // Checks the adjectives used as nouns whose ablative is -ī (A&G § 76 a 2, and the ships and axe that classical authors write with -ī).
+  // aqualis and triremis became nouns in db-fixes/0058; their tables must keep aquālī and trirēmī, while nāvis keeps nāve.
+  it("gives aquālis and trirēmis an ablative in -ī and leaves nāvis in -e", () => {
+    assert.equal(ablativeInI("aquālis"), true);
+    assert.equal(ablativeInI("tribulis"), true);
+    assert.equal(ablativeInI("trirēmis"), true);
+    assert.equal(ablativeInI("bipennis"), true);
+    assert.equal(ablativeInI("nāvis"), false);
+    const ablative = (key: string) => loadWord(key)?.table?.rows.find((row) => row.label === "Ablative")?.cells;
+    assert.deepEqual(ablative("aqualis"), ["aquālī", "aquālibus"]);
+    assert.deepEqual(ablative("triremis"), ["trirēmī", "trirēmibus"]);
   });
 });
 

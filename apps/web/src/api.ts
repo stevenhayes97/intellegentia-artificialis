@@ -987,6 +987,13 @@ export type NounPrincipalHighlight = {
   genitiveEnding: string;
 };
 
+/** A word's other part of speech, for words Latin uses both ways (senex, vicinus). */
+export type SecondaryPartOfSpeech = "noun" | "adjective";
+
+function readSecondaryPartOfSpeech(value: unknown): SecondaryPartOfSpeech | null {
+  return value === "noun" || value === "adjective" ? value : null;
+}
+
 export type WordPage = {
   word: {
     key: string;
@@ -994,6 +1001,8 @@ export type WordPage = {
     principal: string | null;
     principalHighlight: NounPrincipalHighlight | null;
     partOfSpeech: string | null;
+    /** The word's other use (senex: noun, also adjective); null for most words. */
+    alsoPartOfSpeech: SecondaryPartOfSpeech | null;
     class: WordClass;
     gender: string | null;
     declension: number | null;
@@ -1073,6 +1082,8 @@ export type CuratedLookupWord = {
   principal: string | null;
   principalHighlight: NounPrincipalHighlight | null;
   partOfSpeech: string | null;
+  /** The word's other use (senex: noun, also adjective); null for most words. */
+  alsoPartOfSpeech: SecondaryPartOfSpeech | null;
   class: WordClass;
   gender: string | null;
   declension: number | null;
@@ -1113,6 +1124,7 @@ function readCuratedLookupWord(value: unknown): CuratedLookupWord | null {
     principal: typeof value.principal === "string" && value.principal.trim() ? value.principal : null,
     principalHighlight: readPrincipalHighlight(value.principalHighlight),
     partOfSpeech: typeof value.partOfSpeech === "string" ? value.partOfSpeech : null,
+    alsoPartOfSpeech: readSecondaryPartOfSpeech(value.alsoPartOfSpeech),
     class:
       typeof value.class === "string" && WORD_CLASSES.has(value.class as WordClass)
         ? (value.class as WordClass)
@@ -1256,6 +1268,7 @@ function readWordPage(value: unknown): WordPage | null {
       principal: typeof word.principal === "string" ? word.principal : null,
       principalHighlight: readPrincipalHighlight(word.principalHighlight),
       partOfSpeech: typeof word.partOfSpeech === "string" ? word.partOfSpeech : null,
+      alsoPartOfSpeech: readSecondaryPartOfSpeech(word.alsoPartOfSpeech),
       class: word.class as WordClass,
       gender: typeof word.gender === "string" ? word.gender : null,
       declension: typeof word.declension === "number" ? word.declension : null,

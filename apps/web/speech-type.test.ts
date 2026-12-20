@@ -178,6 +178,18 @@ describe("wordMetaParts", () => {
     );
   });
 
+  // Checks that a word Latin uses both ways names its other part of speech: senex is a noun, also an adjective.
+  // senex used to read "adjective" over the gloss "old man"; the line should show both uses, the main one first.
+  it("names the other part of speech of a word used both ways", () => {
+    assert.deepEqual(
+      wordMetaParts({
+        ...match({ key: "senex", headword: "senex", class: "noun", partOfSpeech: "noun", gender: "M", declension: 3 }),
+        alsoPartOfSpeech: "adjective",
+      }),
+      [{ label: "noun (also adjective)" }, { label: "masculine" }, { label: "declension", numeral: "III" }],
+    );
+  });
+
   // Checks that a verb shows its conjugation, not a declension or gender.
   it("lists the conjugation for a verb", () => {
     assert.deepEqual(

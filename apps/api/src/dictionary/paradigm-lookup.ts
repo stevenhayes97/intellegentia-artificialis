@@ -9,7 +9,7 @@ import {
   type LatinLetterform,
 } from "./latin.ts";
 import { classifyPart, type ParadigmTable, type WordClass } from "./paradigm.ts";
-import { pluraleTantum, thirdDeclensionStem, vocativeInI } from "./noun-stems.ts";
+import { ablativeInI, pluraleTantum, thirdDeclensionStem, vocativeInI } from "./noun-stems.ts";
 import { loadWord } from "./word.ts";
 
 export type ParadigmHit = {
@@ -196,7 +196,8 @@ function textbookNoun(row: EntryRow): ParadigmTable | null {
         [`${stem}a`, genPl, `${stem}ibus`, `${stem}a`, `${stem}ibus`, `${stem}a`],
       );
     }
-    const [accusative, ablative] = kind === "pure" ? [`${stem}im`, `${stem}i`] : [`${stem}em`, `${stem}e`];
+    const [accusative, ablative] =
+      kind === "pure" ? [`${stem}im`, `${stem}i`] : [`${stem}em`, ablativeInI(nominative) ? `${stem}i` : `${stem}e`];
     return decline(
       [nom, gen, `${stem}i`, accusative, ablative, nom],
       [`${stem}es`, genPl, `${stem}ibus`, `${stem}es`, `${stem}ibus`, `${stem}es`],

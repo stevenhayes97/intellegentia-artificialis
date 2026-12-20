@@ -20,6 +20,7 @@ use super::paradigm::{
 };
 use super::paradigm_lookup::paradigm_table_from_entry;
 use super::part_of_speech::part_of_speech_label;
+use super::secondary_part_of_speech::secondary_part_of_speech;
 use super::plural_senses::{PluralSenses, load_plural_senses};
 use super::pronouns::{PronounPart, pronoun_paradigm};
 use super::proper_name::{ProperNameKind, proper_name_kind};
@@ -56,6 +57,8 @@ pub struct WordSummary {
     /// Genitive principal part split for display (noun stem bold, case ending plain).
     pub principal_highlight: Option<NounPrincipalHighlight>,
     pub part_of_speech: Option<&'static str>,
+    /// The word's other use, for words Latin uses both ways (senex: noun, also adjective).
+    pub also_part_of_speech: Option<&'static str>,
     pub class: WordClass,
     pub gender: Option<String>,
     pub declension: Option<i64>,
@@ -333,6 +336,11 @@ fn word_summary(entry: &EntryRow, paradigm: &EntryParadigm, gloss: Option<String
         principal,
         principal_highlight,
         part_of_speech,
+        also_part_of_speech: if irregular.is_some() || pronoun_part.is_some() {
+            None
+        } else {
+            secondary_part_of_speech(key)
+        },
         class: class_name,
         gender,
         declension: entry.declension,

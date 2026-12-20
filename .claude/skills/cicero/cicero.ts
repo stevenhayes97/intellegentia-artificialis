@@ -664,14 +664,35 @@ const sitePath = (query: string): string => {
 /** A LacusCurtius path: a plain site path that may also hold "*", which the site uses in its file names (Livy/1*.html). */
 const lacusPath = (query: string): string => sitePath(query.replace(/\*/g, "_STAR_")).replace(/_STAR_/g, "*");
 
+/**
+ * Plain text from a Gaffiot article as the site stores it: a template literal of TeX-like
+ * markup (\\entree{cōnsaucĭō,} \\des{āvī, ātum, āre,} ... \\cl{quote} \\aut{Cic.} \\refch{2, 24,}).
+ * Sense numbers (\\pp{2}) become "2°" and \\F (see also) an arrow; other commands keep their text.
+ */
+function gaffiotText(literal: string): string {
+  return literal
+    .replace(/\\([\\`$])/g, "$1")
+    .replace(/\\pp\{(\d+)\}/g, " $1° ")
+    .replace(/\\F\b/g, "→")
+    .replace(/\\[A-Za-z]+\{/g, "")
+    .replace(/\\[A-Za-z]+/g, "")
+    .replace(/[{}]/g, "")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+}
+
 const SOURCES: Record<string, Source> = {
   gaffiot: {
-    describe: "Gaffiot, Dictionnaire latin-français (gaffiot.fr, 2016 edition): headword, e.g. saucio",
-    url: () => "https://gaffiot.fr/gaffiot.js",
+    describe:
+      "Gaffiot, Dictionnaire latin-français (gaffiot.fr, 2016 edition): headword, e.g. saucio; homographs come numbered (1 juvenis, 2 juvenis)",
+    url: () => "https://gaffiot.fr/",
     extract: (body, query) => {
-      const word = foldText(query).replace(/[^a-z ]/g, "");
-      const pattern = new RegExp(`^"(?:\\d+ )?${word}":\\{\\s*"article":"((?:[^"\\\\]|\\\\.)*)"`, "gm");
-      const found = [...body.matchAll(pattern)].map((m) => m[0].split(":")[0] + "\n" + JSON.parse(`"${m[1]}"`));
+      const word = foldText(query)
+        .replace(/^\d+\s+/, "")
+        .replace(/[^a-z ]/g, "");
+      // The site's app bundle holds every article as  key:{article:`...`}  or  "2 key":{article:`...`}.
+      const pattern = new RegExp(`[{,]"?((?:\\d+ )?${word})"?:\\{article:\`((?:[^\`\\\\]|\\\\.)*)\``, "gi");
+      const found = [...body.matchAll(pattern)].map((m) => `${m[1]}\n${gaffiotText(m[2])}`);
       return found.length > 0 ? found.join("\n\n") : `No Gaffiot article with the headword "${query}".`;
     },
   },
@@ -857,17 +878,38 @@ function excerpts(text: string, needle: string, radius = 300, limit = 8): string
   return out;
 }
 
-/** Fetches with curl, so the session's HTTPS proxy applies. Gaffiot's 20 MB file is cached for a day. */
+/**
+ * Fetches with curl, so the session's HTTPS proxy applies. Gaffiot ships its dictionary inside
+ * its app bundle (about 20 MB, named by a content hash in the front page): it is found from the
+ * front page and cached for a day.
+ */
 function fetchText(name: string, url: string): string {
   const agent = "latin-reference-check/1.0";
   if (name === "gaffiot") {
-    const cache = join(tmpdir(), "cicero-gaffiot.js");
+    const cache = join(tmpdir(), "cicero-gaffiot-bundle.js");
     const fresh = existsSync(cache) && Date.now() - statSync(cache).mtimeMs < 24 * 3600 * 1000;
     if (!fresh) {
+      const page = execFileSync("curl", ["-sS", "-L", "--fail", "--max-time", "40", "-A", agent, url], {
+        encoding: "utf8",
+      });
+      const bundle = /src="\.?\/?(assets\/index-[A-Za-z0-9_-]+\.js)"/.exec(page)?.[1];
+      if (!bundle)
+        throw new Error(`${url} names no assets/index-*.js bundle: the site changed; say Gaffiot was unavailable.`);
       // Download beside the cache and rename, so a failed or cut-off download never passes for a fresh cache.
       const partial = `${cache}.${process.pid}.part`;
       try {
-        execFileSync("curl", ["-sS", "-L", "--fail", "--max-time", "120", "-A", agent, "-o", partial, url]);
+        execFileSync("curl", [
+          "-sS",
+          "-L",
+          "--fail",
+          "--max-time",
+          "180",
+          "-A",
+          agent,
+          "-o",
+          partial,
+          new URL(bundle, url).href,
+        ]);
         renameSync(partial, cache);
       } finally {
         rmSync(partial, { force: true });

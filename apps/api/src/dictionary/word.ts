@@ -16,6 +16,7 @@ import { isAttestedDegreeForm } from "./degree-attestation.ts";
 import { displayMarkedParadigmTable, formatParadigmTable } from "./marked-latin.ts";
 import { paradigmTableFromEntry } from "./paradigm-lookup.ts";
 import { partOfSpeechLabel } from "./part-of-speech.ts";
+import { secondaryPartOfSpeech, type SecondaryPartOfSpeech } from "./secondary-part-of-speech.ts";
 import { properNameKind, type ProperNameKind } from "./proper-name.ts";
 import {
   conjugationTable,
@@ -57,6 +58,8 @@ export type WordDetail = {
     /** Genitive principal part split for display (noun stem bold, case ending plain). */
     principalHighlight: NounPrincipalHighlight | null;
     partOfSpeech: string | null;
+    /** The word's other use, for words Latin uses both ways (senex: noun, also adjective). */
+    alsoPartOfSpeech: SecondaryPartOfSpeech | null;
     class: WordClass;
     gender: string | null;
     declension: number | null;
@@ -274,6 +277,7 @@ function wordSummary(
     partOfSpeech: irregular
       ? "verb"
       : (pronoun?.partOfSpeech ?? (className === "verb" ? "verb" : partOfSpeechLabel(entry))),
+    alsoPartOfSpeech: irregular || pronoun ? null : secondaryPartOfSpeech(entry.entry_key),
     class: className,
     gender: blankToNull(entry.gender),
     declension: asInt(entry.declension),

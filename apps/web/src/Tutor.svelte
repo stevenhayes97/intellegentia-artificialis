@@ -252,6 +252,7 @@
         principal: null,
         principalHighlight: null,
         partOfSpeech: match.partOfSpeech,
+        alsoPartOfSpeech: null,
         class: match.class,
         gender: match.gender,
         declension: match.declension,

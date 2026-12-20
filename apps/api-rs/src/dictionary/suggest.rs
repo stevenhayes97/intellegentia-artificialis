@@ -12,6 +12,7 @@ use super::latin::{Letterform, display_headword, ij_key_variants, normalize_sear
 use super::match_meta::paradigm_numbers;
 use super::paradigm::{WordClass, classify_part};
 use super::part_of_speech::{PartOfSpeechFilter, matches_parts_of_speech, part_of_speech_label};
+use super::secondary_part_of_speech::secondary_part_of_speech;
 use super::entry_reference::{EntryReference, entry_reference};
 use super::proper_name::{ProperNameKind, proper_name_kind};
 use crate::js;
@@ -153,7 +154,7 @@ pub fn suggest_words(
     let kept: Vec<WordSuggestion> = rows
         .iter()
         .map(|row| row.to_match(letterform))
-        .filter(|m| matches_parts_of_speech(m.part_of_speech, parts_of_speech))
+        .filter(|m| matches_parts_of_speech(m.part_of_speech, parts_of_speech, secondary_part_of_speech(&m.key)))
         .take(SUGGESTION_LIMIT)
         .collect();
     SuggestionList::new(query, apply_primary_glosses(kept))

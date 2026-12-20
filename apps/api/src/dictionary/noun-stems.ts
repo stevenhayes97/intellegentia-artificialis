@@ -57,6 +57,34 @@ const PURE_I_STEMS = new Set([
   "turris",
 ]);
 
+/**
+ * Adjectives used as nouns whose ablative singular is -ī, though the accusative keeps
+ * -em: aquālis, aquālem, aquālī. A&G § 76 a 2 gives the ones that always take it (aequālis
+ * to tribūlis). Of those that take it "sometimes" (§ 76 b 2), the ships and the axe are
+ * listed too, because the classical passages Lewis & Short cites all have -ī (in
+ * quadrirēmī, in quinquerēmī, Cic. Verr.; dūrā bipennī, Verg. A. 2, 479). The rest
+ * (affīnis, nāvālis...) keep -e here.
+ */
+const ABLATIVE_IN_I = new Set([
+  "aequalis",
+  "annalis",
+  "aqualis",
+  "bipennis",
+  "consularis",
+  "gentilis",
+  "molaris",
+  "primipilaris",
+  "quadriremis",
+  "quinqueremis",
+  "triremis",
+  "tribulis",
+]);
+
+/** Whether a mixed-stem noun has its ablative singular in -ī only (aquālī, not aquāle). */
+export function ablativeInI(nominative: string): boolean {
+  return ABLATIVE_IN_I.has(foldLatin(nominative.replace(/-/g, "")));
+}
+
 export function thirdDeclensionStem(nominative: string, genitive: string, gender: string | null): ThirdDeclensionStem {
   const nom = foldLatin(nominative.replace(/-/g, ""));
   const gen = foldLatin(genitive);

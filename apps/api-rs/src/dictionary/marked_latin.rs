@@ -7,7 +7,7 @@ use unicode_normalization::UnicodeNormalization;
 
 use super::daily::{base_starts, expand_genitive};
 use super::latin::{Letterform, fold_latin, format_latin};
-use super::noun_stems::{ThirdDeclensionStem, plurale_tantum, third_declension_stem, vocative_in_i};
+use super::noun_stems::{ThirdDeclensionStem, ablative_in_i, plurale_tantum, third_declension_stem, vocative_in_i};
 use super::paradigm::{
     AdjectivePattern, ParadigmTable, TableKind, WordClass, is_pronominal, keeps_e, parse_adjective_header,
     parse_verb_header, resolve_adjective_pattern,
@@ -380,7 +380,12 @@ fn build_marked_declension_pattern(input: &ParadigmMarkInput) -> Option<Declensi
             );
         }
         let dative = join_without_merge(&stem, &["ī"]).remove(0);
-        let s = join_without_merge(&stem, if kind == ThirdDeclensionStem::Pure { &["im", "ī"] } else { &["em", "e"] });
+        let endings: [&str; 2] = if kind == ThirdDeclensionStem::Pure {
+            ["im", "ī"]
+        } else {
+            ["em", if ablative_in_i(&nominative) { "ī" } else { "e" }]
+        };
+        let s = join_without_merge(&stem, &endings);
         return two_column(
             vec![nominative.clone(), genitive.clone(), dative, s[0].clone(), s[1].clone(), nominative],
             join_without_merge(&stem, &["ēs", gen_pl, "ibus", "ēs", "ibus", "ēs"]),

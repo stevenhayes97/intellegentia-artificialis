@@ -9,6 +9,7 @@ import {
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import { matchesPartsOfSpeech, partOfSpeechLabel, type PartOfSpeechFilter } from "./part-of-speech.ts";
+import { secondaryPartOfSpeech } from "./secondary-part-of-speech.ts";
 import { classifyPart, type WordClass } from "./paradigm.ts";
 import { properNameKind, type ProperNameKind } from "./proper-name.ts";
 import { entryReference, type EntryReference } from "./entry-reference.ts";
@@ -101,7 +102,9 @@ export function suggestWords(
     };
   });
   const kept = matches
-    .filter((match) => matchesPartsOfSpeech(match.partOfSpeech, options.partsOfSpeech))
+    .filter((match) =>
+      matchesPartsOfSpeech(match.partOfSpeech, options.partsOfSpeech, secondaryPartOfSpeech(match.key)),
+    )
     .slice(0, SUGGESTION_LIMIT);
   return { ok: true, query, matches: applyPrimaryGlosses(kept) };
 }

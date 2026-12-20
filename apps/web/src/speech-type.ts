@@ -77,14 +77,21 @@ export type WordMetaPart = { label: string; numeral?: string };
 
 /**
  * The line under a headword: part of speech, gender, then declension or conjugation in Roman
- * numerals ("noun · masculine · declension III"). Shared by the word page and the Sentences lookup.
+ * numerals ("noun · masculine · declension III"; "noun (also adjective) · masculine · declension III"
+ * for senex). Shared by the word page and the Sentences lookup.
  */
 export function wordMetaParts(
-  word: Pick<WordMatch, "key" | "class" | "partOfSpeech" | "properNameKind" | "gender" | "declension" | "conjugation">,
+  word: Pick<
+    WordMatch,
+    "key" | "class" | "partOfSpeech" | "properNameKind" | "gender" | "declension" | "conjugation"
+  > & {
+    alsoPartOfSpeech?: string | null;
+  },
 ): WordMetaPart[] {
   const parts: WordMetaPart[] = [];
   const speech = speechLabel(word);
-  if (speech) parts.push({ label: speech });
+  // Words Latin uses both ways: "noun (also adjective)" for senex, "adjective (also noun)" for vicinus.
+  if (speech) parts.push({ label: word.alsoPartOfSpeech ? `${speech} (also ${word.alsoPartOfSpeech})` : speech });
   if (word.gender) parts.push({ label: genderMetaLabel(word.key, word.gender) });
   const declension = word.declension != null ? formatDeclensionRoman(word.class, word.declension) : null;
   if (declension) parts.push({ label: "declension", numeral: declension });

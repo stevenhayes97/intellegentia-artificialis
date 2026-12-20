@@ -12,6 +12,7 @@ use super::key_index;
 use super::gloss_loader::apply_primary_glosses;
 use super::latin::{Letterform, ij_key_variants, lemma_from_key, normalize_search};
 use super::part_of_speech::{PartOfSpeechFilter, matches_parts_of_speech};
+use super::secondary_part_of_speech::secondary_part_of_speech;
 use super::suggest::{MATCH_COLUMNS, MatchRow, SUGGESTION_LIMIT, SearchMode, SuggestionList, WordSuggestion, suggest_words};
 use crate::js;
 
@@ -155,7 +156,7 @@ pub fn find_inflected_form_matches(
             .sorted()
             .into_iter()
             .map(|(_, item)| item)
-            .filter(|item| matches_parts_of_speech(item.part_of_speech, parts_of_speech))
+            .filter(|item| matches_parts_of_speech(item.part_of_speech, parts_of_speech, secondary_part_of_speech(&item.key)))
             .take(SUGGESTION_LIMIT)
             .collect(),
     )

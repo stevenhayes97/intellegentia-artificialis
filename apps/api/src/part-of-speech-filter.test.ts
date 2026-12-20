@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { parsePartOfSpeechFilters, partOfSpeechFilterGroup } from "./dictionary/part-of-speech.ts";
 import { searchForms, suggestWithForms } from "./dictionary/search.ts";
+import { secondaryPartOfSpeech } from "./dictionary/secondary-part-of-speech.ts";
 
 describe("parsePartOfSpeechFilters", () => {
   // Checks that part-of-speech filters are read from comma-separated strings and repeated query values, case-insensitively.
@@ -42,7 +43,8 @@ describe("English search with a part-of-speech filter", () => {
 
     const nouns = searchForms("love", { mode: "english", partsOfSpeech: new Set(["noun"]) }).matches;
     assert.ok(nouns.length > 0);
-    assert.ok(nouns.every((m) => m.partOfSpeech === "noun"));
+    // Adjectives also used as nouns (aemulus, a rival in love) count as nouns too (db-fixes/0058).
+    assert.ok(nouns.every((m) => m.partOfSpeech === "noun" || secondaryPartOfSpeech(m.key) === "noun"));
     assert.ok(nouns.some((m) => m.key === "amor"));
     assert.ok(!nouns.some((m) => m.key === "amo"));
 
