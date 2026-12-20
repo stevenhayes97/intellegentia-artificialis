@@ -29,6 +29,7 @@ pub mod primary_glosses;
 pub mod pronouns;
 pub mod proper_name;
 pub mod search;
+pub mod secondary_part_of_speech;
 pub mod suggest;
 pub mod verb_government;
 pub mod word;

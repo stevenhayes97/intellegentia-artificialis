@@ -26,6 +26,22 @@ const PURE_I_STEMS: &[&str] = &[
     "tussis", "turris",
 ];
 
+/// Adjectives used as nouns whose ablative singular is -ī, though the accusative keeps
+/// -em: aquālis, aquālem, aquālī. A&G § 76 a 2 gives the ones that always take it (aequālis
+/// to tribūlis). Of those that take it "sometimes" (§ 76 b 2), the ships and the axe are
+/// listed too, because the classical passages Lewis & Short cites all have -ī (in
+/// quadrirēmī, in quinquerēmī, Cic. Verr.; dūrā bipennī, Verg. A. 2, 479). The rest
+/// (affīnis, nāvālis...) keep -e here.
+const ABLATIVE_IN_I: &[&str] = &[
+    "aequalis", "annalis", "aqualis", "bipennis", "consularis", "gentilis", "molaris", "primipilaris", "quadriremis",
+    "quinqueremis", "triremis", "tribulis",
+];
+
+/// Whether a mixed-stem noun has its ablative singular in -ī only (aquālī, not aquāle).
+pub fn ablative_in_i(nominative: &str) -> bool {
+    ABLATIVE_IN_I.contains(&fold_latin(&nominative.replace('-', "")).as_str())
+}
+
 static LONG_A_LR_IS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"ā[lr]is$").unwrap());
 static TWO_CONSONANTS_END: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[^aeiouy]{2}$").unwrap());
 static VOWEL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[aeiouy]").unwrap());

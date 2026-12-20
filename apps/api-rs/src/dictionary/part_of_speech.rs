@@ -6,6 +6,7 @@ use regex::Regex;
 use serde::Serialize;
 
 use super::paradigm::{WordClass, classify_part, parse_adjective_header};
+use super::secondary_part_of_speech::secondary_part_of_speech;
 use crate::js;
 
 /// Part of speech shown to learners. `WordClass` only separates the words that get
@@ -203,6 +204,13 @@ pub fn part_of_speech_filter_groups(
 ) -> Vec<PartOfSpeechFilter> {
     let primary = part_of_speech_filter_group(part_of_speech_label(entry_key, part_of_speech, main_notes));
     let mut groups = vec![primary];
+    // senex is a noun also used as an adjective (db-fixes/0058): the adjective filter finds it too.
+    if let Some(also) = secondary_part_of_speech(entry_key) {
+        let group = part_of_speech_filter_group(PartOfSpeech::parse(also));
+        if !groups.contains(&group) {
+            groups.push(group);
+        }
+    }
     if matches!(primary, PartOfSpeechFilter::Adverb | PartOfSpeechFilter::Preposition | PartOfSpeechFilter::Conjunction) {
         let raw = part_of_speech.unwrap_or("").to_lowercase();
         for (needle, group) in [
@@ -234,11 +242,20 @@ pub fn parse_part_of_speech_filters(raw: &[&str]) -> Option<Vec<PartOfSpeechFilt
 }
 
 /// True when no filter is set, or the match's part of speech is in one of the groups.
-pub fn matches_parts_of_speech(part_of_speech: Option<&str>, filters: Option<&[PartOfSpeechFilter]>) -> bool {
+/// True when no filter is set, or the match's part of speech (or its second one, `also`:
+/// senex is a noun also used as an adjective) is in one of the groups.
+pub fn matches_parts_of_speech(
+    part_of_speech: Option<&str>,
+    filters: Option<&[PartOfSpeechFilter]>,
+    also: Option<&str>,
+) -> bool {
     let Some(filters) = filters.filter(|f| !f.is_empty()) else {
         return true;
     };
-    filters.contains(&part_of_speech_filter_group(part_of_speech.and_then(PartOfSpeech::parse)))
+    if filters.contains(&part_of_speech_filter_group(part_of_speech.and_then(PartOfSpeech::parse))) {
+        return true;
+    }
+    also.is_some_and(|also| filters.contains(&part_of_speech_filter_group(PartOfSpeech::parse(also))))
 }
 
 #[cfg(test)]
@@ -276,8 +293,8 @@ mod tests {
             Some(vec![PartOfSpeechFilter::Noun, PartOfSpeechFilter::Verb])
         );
         assert_eq!(parse_part_of_speech_filters(&["bogus"]), None);
-        assert!(matches_parts_of_speech(Some("participle"), Some(&[PartOfSpeechFilter::Verb])));
-        assert!(matches_parts_of_speech(None, Some(&[PartOfSpeechFilter::Other])));
-        assert!(!matches_parts_of_speech(Some("noun"), Some(&[PartOfSpeechFilter::Verb])));
+        assert!(matches_parts_of_speech(Some("participle"), Some(&[PartOfSpeechFilter::Verb]), None));
+        assert!(matches_parts_of_speech(None, Some(&[PartOfSpeechFilter::Other]), None));
+        assert!(!matches_parts_of_speech(Some("noun"), Some(&[PartOfSpeechFilter::Verb]), None));
     }
 }

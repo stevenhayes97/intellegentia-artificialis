@@ -10,7 +10,7 @@ use super::daily::{derive_declension, expand_genitive};
 use super::db::with_db;
 use super::key_index;
 use super::latin::{Letterform, fold_latin, ij_key_variants, lemma_from_key, normalize_search};
-use super::noun_stems::{ThirdDeclensionStem, plurale_tantum, third_declension_stem, vocative_in_i};
+use super::noun_stems::{ThirdDeclensionStem, ablative_in_i, plurale_tantum, third_declension_stem, vocative_in_i};
 use super::paradigm::{CASES, ParadigmTable, WordClass, classify_part, decline, row};
 use super::word::{EntryRow, WordTable, load_word_table};
 use crate::js;
@@ -281,7 +281,7 @@ fn textbook_noun(row: &EntryRow) -> Option<ParadigmTable> {
             ));
         }
         let (accusative, ablative) =
-            if kind == ThirdDeclensionStem::Pure { (s(&stem, "im"), s(&stem, "i")) } else { (s(&stem, "em"), s(&stem, "e")) };
+            if kind == ThirdDeclensionStem::Pure { (s(&stem, "im"), s(&stem, "i")) } else { (s(&stem, "em"), s(&stem, if ablative_in_i(&nominative) { "i" } else { "e" })) };
         return Some(decline(
             vec![nom.clone(), genitive_form.clone(), s(&stem, "i"), accusative, ablative, nom.clone()],
             vec![s(&stem, "es"), gen_pl, s(&stem, "ibus"), s(&stem, "es"), s(&stem, "ibus"), s(&stem, "es")],
