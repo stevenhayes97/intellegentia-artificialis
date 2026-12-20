@@ -7,7 +7,7 @@
   import PronunciationCadence from "./PronunciationCadence.svelte";
   import { prepositionSpellingGuide } from "./preposition-spelling";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
-  import { wordGlossIconHtml } from "./word-gloss-icons";
+  import { loadWordGlossIconHtml } from "./word-gloss-icons";
   import { readSearchReturn, searchReturnHash } from "./search-return";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { searchWords } from "./api";
@@ -64,7 +64,18 @@
     page && page.word.conjugation != null ? formatConjugationRoman(page.word.conjugation) : null,
   );
   const metaParts = $derived(page ? wordMetaParts(page.word) : []);
-  const glossIcon = $derived(page ? wordGlossIconHtml(wordKey, page.word.gloss) : null);
+  let glossIcon = $state<string | null>(null);
+  $effect(() => {
+    glossIcon = null;
+    if (!page) return;
+    let current = true;
+    void loadWordGlossIconHtml(wordKey, page.word.gloss).then((svg) => {
+      if (current) glossIcon = svg;
+    });
+    return () => {
+      current = false;
+    };
+  });
   const prepositionSpelling = $derived(page ? prepositionSpellingGuide(page.word.key) : null);
   const government = $derived(page?.government ?? null);
   const plural = $derived(page?.plural ?? null);

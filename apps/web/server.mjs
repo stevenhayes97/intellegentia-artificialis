@@ -93,9 +93,47 @@ export function cacheControlFor(root, file) {
   return file.startsWith(join(root, "assets") + sep) ? "public, max-age=31536000, immutable" : "no-cache";
 }
 
-/** A weak validator from size and modification time, so a revalidating browser can get a 304. */
-function etagFor(info) {
-  return `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
+/** A weak validator from size and modification time (and encoding), so a revalidating browser can get a 304. */
+function etagFor(info, encoding) {
+  const suffix = encoding ? `-${encoding}` : "";
+  return `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}${suffix}"`;
+}
+
+/** Text types the build writes .br and .gz copies of (see precompressPlugin in vite.config.ts). */
+const COMPRESSIBLE = new Set([".js", ".css", ".html", ".svg", ".json", ".txt"]);
+const ENCODINGS = [
+  ["br", ".br"],
+  ["gzip", ".gz"],
+];
+
+/** Codings the client accepts, from Accept-Encoding; a q of 0 means refused. */
+export function acceptedEncodings(header) {
+  const accepted = new Set();
+  for (const part of (header ?? "").split(",")) {
+    const [rawName, ...params] = part.toLowerCase().split(";");
+    const name = rawName.trim();
+    if (!name) continue;
+    const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
+    if (q && !(Number(q.slice(2)) > 0)) continue;
+    accepted.add(name);
+  }
+  return accepted;
+}
+
+/** The precompressed copy to send instead of the file, if the build made one the client accepts. */
+async function compressedCopy(req, file) {
+  if (!COMPRESSIBLE.has(extname(file))) return null;
+  const accepted = acceptedEncodings(req.headers["accept-encoding"]);
+  for (const [encoding, suffix] of ENCODINGS) {
+    if (!accepted.has(encoding)) continue;
+    try {
+      const info = await stat(file + suffix);
+      if (info.isFile()) return { encoding, file: file + suffix, info };
+    } catch {
+      // No copy (small file, or a build without them): try the next coding, then the plain file.
+    }
+  }
+  return null;
 }
 
 function isNotModified(req, etag, info) {
@@ -105,18 +143,23 @@ function isNotModified(req, etag, info) {
   return !Number.isNaN(since) && Math.floor(info.mtimeMs / 1000) * 1000 <= since;
 }
 
-function sendFile(req, res, root, { file, info }) {
+async function sendFile(req, res, root, found) {
   const method = req.method;
-  const type = TYPES[extname(file)] ?? "application/octet-stream";
-  const etag = etagFor(info);
+  const type = TYPES[extname(found.file)] ?? "application/octet-stream";
+  const copy = await compressedCopy(req, found.file);
+  const { file, info } = copy ?? found;
+  const etag = etagFor(info, copy?.encoding);
   const headers = {
     "Content-Type": type,
-    "Cache-Control": cacheControlFor(root, file),
+    "Cache-Control": cacheControlFor(root, found.file),
     ETag: etag,
     "Last-Modified": info.mtime.toUTCString(),
   };
+  if (COMPRESSIBLE.has(extname(found.file))) headers.Vary = "Accept-Encoding";
+  if (copy) headers["Content-Encoding"] = copy.encoding;
   if (isNotModified(req, etag, info)) {
     delete headers["Content-Type"];
+    delete headers["Content-Encoding"];
     res.writeHead(304, headers);
     res.end();
     return;
@@ -220,7 +263,7 @@ export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTim
 
     const found = await resolveStatic(root, path);
     if (found) {
-      sendFile(req, res, root, found);
+      await sendFile(req, res, root, found);
       return;
     }
 
@@ -229,7 +272,7 @@ export function createWebServer({ distDir, apiUrl, proxyTimeoutMs = readProxyTim
       try {
         const info = await stat(index);
         if (info.isFile()) {
-          sendFile(req, res, root, { file: index, info });
+          await sendFile(req, res, root, { file: index, info });
           return;
         }
       } catch {

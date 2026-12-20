@@ -12,27 +12,40 @@ function prepareWordGlossIcon(svg: string): string {
     .replace(/width="24" height="24"/, 'width="56" height="56"');
 }
 
-const iconSources = import.meta.glob<string>("../future-assets/**/*.svg", {
+/**
+ * Each icon is its own small chunk, fetched only when a word page shows it, so the main bundle carries
+ * just the list of names (about 200 icons would otherwise add ~140 kB to every first visit).
+ */
+const iconLoaders = import.meta.glob<string>("../future-assets/**/*.svg", {
   query: "?raw",
   import: "default",
-  eager: true,
 });
 
-const ICONS_BY_SLUG: Record<string, string> = {};
-const ICON_SLUGS = new Set<string>();
-for (const [path, svg] of Object.entries(iconSources)) {
+const LOADERS_BY_SLUG = new Map<string, () => Promise<string>>();
+for (const [path, load] of Object.entries(iconLoaders)) {
   const match = /\/future-assets\/(.+)\.svg$/.exec(path);
-  if (!match || typeof svg !== "string") continue;
-  const slug = match[1];
-  ICON_SLUGS.add(slug);
-  ICONS_BY_SLUG[slug] = prepareWordGlossIcon(svg);
+  if (match) LOADERS_BY_SLUG.set(match[1], load);
 }
+const ICON_SLUGS: ReadonlySet<string> = new Set(LOADERS_BY_SLUG.keys());
+const loadedIcons = new Map<string, Promise<string | null>>();
 
 export { svgSlugForWordKey };
 
-/** Inline SVG markup for dictionary gloss decorations, if any. */
-export function wordGlossIconHtml(wordKey: string, gloss?: string | null): string | null {
+/** Inline SVG markup for dictionary gloss decorations, or null when the word has none (or it failed to load). */
+export function loadWordGlossIconHtml(wordKey: string, gloss?: string | null): Promise<string | null> {
   const slug = svgSlugForWordKey(wordKey, ICON_SLUGS, gloss);
-  if (!slug) return null;
-  return ICONS_BY_SLUG[slug] ?? null;
+  const load = slug ? LOADERS_BY_SLUG.get(slug) : undefined;
+  if (!slug || !load) return Promise.resolve(null);
+  let icon = loadedIcons.get(slug);
+  if (!icon) {
+    icon = load().then(
+      (svg) => (typeof svg === "string" ? prepareWordGlossIcon(svg) : null),
+      () => {
+        loadedIcons.delete(slug);
+        return null;
+      },
+    );
+    loadedIcons.set(slug, icon);
+  }
+  return icon;
 }

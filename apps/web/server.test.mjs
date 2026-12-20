@@ -5,7 +5,15 @@ import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { apiUrlFrom, createWebServer, HEADERS_TIMEOUT_MS, REQUEST_TIMEOUT_MS, SECURITY_HEADERS } from "./server.mjs";
+import {
+  acceptedEncodings,
+  apiUrlFrom,
+  createWebServer,
+  HEADERS_TIMEOUT_MS,
+  REQUEST_TIMEOUT_MS,
+  SECURITY_HEADERS,
+} from "./server.mjs";
+import { brotliCompressSync, brotliDecompressSync, gunzipSync, gzipSync } from "node:zlib";
 
 describe("apiUrlFrom", () => {
   // Checks that the API URL defaults to the local API when unset or blank.
@@ -290,5 +298,100 @@ describe("web server without a build", () => {
       await once(server, "close");
       await rm(distDir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("acceptedEncodings", () => {
+  // Checks that Accept-Encoding is read as a set of codings, with q=0 meaning refused.
+  // Sending brotli to a client that refused it would leave the page unreadable.
+  it("reads codings and drops refused ones", () => {
+    assert.deepEqual([...acceptedEncodings("gzip, deflate, br")], ["gzip", "deflate", "br"]);
+    assert.deepEqual([...acceptedEncodings("br;q=0, gzip;q=0.5")], ["gzip"]);
+    assert.deepEqual([...acceptedEncodings("BR ; q=1")], ["br"]);
+    assert.deepEqual([...acceptedEncodings(undefined)], []);
+  });
+});
+
+describe("web server precompressed files", () => {
+  let server;
+  let base;
+  let distDir;
+  const source = `console.log(${JSON.stringify("x".repeat(4000))});\n`;
+
+  before(async () => {
+    distDir = await mkdtemp(join(tmpdir(), "magister-web-gz-"));
+    await mkdir(join(distDir, "assets"));
+    await writeFile(join(distDir, "index.html"), "<!doctype html><title>Magister</title>");
+    await writeFile(join(distDir, "assets", "app.js"), source);
+    await writeFile(join(distDir, "assets", "app.js.br"), brotliCompressSync(source));
+    await writeFile(join(distDir, "assets", "app.js.gz"), gzipSync(source));
+    await writeFile(join(distDir, "assets", "only-plain.js"), source);
+
+    server = createWebServer({ distDir, apiUrl: "http://localhost:3000" });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    base = `http://127.0.0.1:${server.address().port}`;
+  });
+
+  after(async () => {
+    server.close();
+    await once(server, "close");
+    await rm(distDir, { recursive: true, force: true });
+  });
+
+  /** GET with exact headers; fetch would add its own Accept-Encoding and decode the body. */
+  function get(path, headers = {}) {
+    return new Promise((resolvePromise, reject) => {
+      const req = request(`${base}${path}`, { headers }, (res) => {
+        const chunks = [];
+        res.on("data", (chunk) => chunks.push(chunk));
+        res.on("end", () =>
+          resolvePromise({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }),
+        );
+      });
+      req.on("error", reject);
+      req.end();
+    });
+  }
+
+  // Checks that the brotli copy is sent when the browser accepts it, and gzip when only gzip is accepted.
+  // The bundle is several times smaller compressed, which matters most on slow phone connections.
+  it("sends the brotli or gzip copy the client accepts", async () => {
+    const br = await get("/assets/app.js", { "accept-encoding": "gzip, deflate, br" });
+    assert.equal(br.status, 200);
+    assert.equal(br.headers["content-encoding"], "br");
+    assert.equal(br.headers["content-type"], "text/javascript; charset=utf-8");
+    assert.equal(br.headers.vary, "Accept-Encoding");
+    assert.equal(br.headers["cache-control"], "public, max-age=31536000, immutable");
+    assert.equal(brotliDecompressSync(br.body).toString(), source);
+
+    const gz = await get("/assets/app.js", { "accept-encoding": "gzip, br;q=0" });
+    assert.equal(gz.headers["content-encoding"], "gzip");
+    assert.equal(gunzipSync(gz.body).toString(), source);
+  });
+
+  // Checks that the plain file is sent when no coding is accepted or the build made no copy.
+  // A client that cannot decode brotli or gzip must still get a readable file.
+  it("falls back to the plain file", async () => {
+    const plain = await get("/assets/app.js");
+    assert.equal(plain.headers["content-encoding"], undefined);
+    assert.equal(plain.headers.vary, "Accept-Encoding");
+    assert.equal(plain.body.toString(), source);
+
+    const noCopy = await get("/assets/only-plain.js", { "accept-encoding": "br" });
+    assert.equal(noCopy.headers["content-encoding"], undefined);
+    assert.equal(noCopy.body.toString(), source);
+  });
+
+  // Checks that each coding has its own ETag and a matching revalidation gets a 304.
+  // A shared ETag could let a cache answer a gzip-only client with brotli bytes.
+  it("gives each coding its own validator", async () => {
+    const br = await get("/assets/app.js", { "accept-encoding": "br" });
+    const plain = await get("/assets/app.js");
+    assert.notEqual(br.headers.etag, plain.headers.etag);
+
+    const again = await get("/assets/app.js", { "accept-encoding": "br", "if-none-match": br.headers.etag });
+    assert.equal(again.status, 304);
+    assert.equal(again.headers["content-encoding"], undefined);
   });
 });

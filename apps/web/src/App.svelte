@@ -1,18 +1,6 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-  import About from "./About.svelte";
-  import Conjugations from "./Conjugations.svelte";
-  import Declensions from "./Declensions.svelte";
-  import Dictionary from "./Dictionary.svelte";
-  import Flashcards from "./Flashcards.svelte";
-  import Grammar from "./Grammar.svelte";
-  import History from "./History.svelte";
+  import { onMount, untrack, type Component } from "svelte";
   import Home from "./Home.svelte";
-  import Prayers from "./Prayers.svelte";
-  import SearchResults from "./SearchResults.svelte";
-  import Translate from "./Translate.svelte";
-  import Tutor from "./Tutor.svelte";
-  import WordDetail from "./WordDetail.svelte";
   import { formatRomanNumeral } from "./roman";
   import { clearWorkingSearchOptions } from "./search-language";
   import { clearSearchReturn, consumeSearchReturnPending } from "./search-return";
@@ -78,6 +66,62 @@
     { hash: "history", label: "History", screens: ["history"] },
     { hash: "about", label: "About", screens: ["about"] },
   ];
+
+  /**
+   * Every page but Home is its own chunk, fetched the first time it is opened (or when its nav link
+   * is hovered or focused), so the first visit downloads only Home and the shell.
+   */
+  type PageModule = { default: Component<any> };
+  const PAGE_LOADERS: Record<Exclude<Screen, "home">, () => Promise<PageModule>> = {
+    dictionary: () => import("./Dictionary.svelte"),
+    declensions: () => import("./Declensions.svelte"),
+    conjugations: () => import("./Conjugations.svelte"),
+    grammar: () => import("./Grammar.svelte"),
+    sentences: () => import("./Tutor.svelte"),
+    flashcards: () => import("./Flashcards.svelte"),
+    translate: () => import("./Translate.svelte"),
+    prayers: () => import("./Prayers.svelte"),
+    history: () => import("./History.svelte"),
+    word: () => import("./WordDetail.svelte"),
+    search: () => import("./SearchResults.svelte"),
+    about: () => import("./About.svelte"),
+  };
+
+  /** Pages already fetched, so going back to one renders it at once. */
+  let loadedPages = $state<Partial<Record<Screen, Component<any>>>>({});
+  let pageLoadFailed = $state(false);
+  const RELOAD_KEY = "page-chunk-reload";
+
+  function preloadPage(target: Screen) {
+    if (target === "home" || loadedPages[target]) return;
+    PAGE_LOADERS[target]().then(
+      (module) => {
+        loadedPages[target] = module.default;
+        sessionStorage.removeItem(RELOAD_KEY);
+      },
+      () => {
+        // Usually a deploy replaced the chunk names this tab knows; a fresh copy of the page has the
+        // new ones. Reload once per tab session, so a real network failure cannot loop.
+        if (screen !== target) return;
+        if (!sessionStorage.getItem(RELOAD_KEY)) {
+          sessionStorage.setItem(RELOAD_KEY, "1");
+          location.reload();
+        } else {
+          pageLoadFailed = true;
+        }
+      },
+    );
+  }
+
+  $effect(() => {
+    const target = screen;
+    untrack(() => {
+      pageLoadFailed = false;
+      preloadPage(target);
+    });
+  });
+
+  const Page = $derived(screen === "home" ? undefined : loadedPages[screen]);
 
   /** Shown beside the column icon on narrow screens, where the links fold into the menu. */
   const currentSection = $derived(NAV_LINKS.find((link) => link.screens.includes(screen))?.label ?? "");
@@ -209,6 +253,8 @@
               href={`#${link.hash}`}
               aria-current={link.screens.includes(screen) ? "page" : undefined}
               onclick={() => (menuOpen = false)}
+              onpointerenter={() => preloadPage(link.screens[0])}
+              onfocus={() => preloadPage(link.screens[0])}
             >
               <span class="ordinal numeral" aria-hidden="true">{formatRomanNumeral(index + 1)}</span>
               {link.label}
@@ -219,36 +265,44 @@
     </nav>
   </header>
 
-  {#if screen === "sentences"}
-    <Tutor />
-  {:else if screen === "flashcards"}
-    <Flashcards />
-  {:else if screen === "translate"}
-    <Translate />
-  {:else if screen === "word"}
-    <WordDetail wordKey={searchQuery} />
-  {:else if screen === "declensions"}
-    <Declensions />
-  {:else if screen === "conjugations"}
-    <Conjugations />
-  {:else if screen === "grammar"}
-    <Grammar />
-  {:else if screen === "search"}
-    <SearchResults query={searchQuery} />
-  {:else if screen === "about"}
-    <About />
-  {:else if screen === "prayers"}
-    <Prayers />
-  {:else if screen === "history"}
-    <History />
-  {:else if screen === "dictionary"}
-    <Dictionary />
-  {:else}
+  {#if screen === "home"}
     <Home />
+  {:else if Page}
+    {#if screen === "word"}
+      <Page wordKey={searchQuery} />
+    {:else if screen === "search"}
+      <Page query={searchQuery} />
+    {:else}
+      <Page />
+    {/if}
+  {:else if pageLoadFailed}
+    <main class="load-failed">
+      <p role="alert">This page could not load. Check your connection, then try again.</p>
+      <button
+        type="button"
+        onclick={() => {
+          sessionStorage.removeItem(RELOAD_KEY);
+          location.reload();
+        }}
+      >
+        Try again
+      </button>
+    </main>
   {/if}
 </div>
 
 <style>
+  .load-failed {
+    max-width: 32rem;
+    margin: 4rem auto;
+    padding: 0 1.25rem;
+    text-align: center;
+  }
+
+  .load-failed button {
+    font: inherit;
+  }
+
   .shell {
     overflow-anchor: none;
   }
