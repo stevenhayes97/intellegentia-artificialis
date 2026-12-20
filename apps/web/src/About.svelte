@@ -39,15 +39,32 @@
       This application is built from the Lewis &amp; Short Latin dictionary (<em lang="la">A Latin Dictionary</em>).
     </p>
 
-    <section class="body">
+    <section class="body" aria-labelledby="about-dictionary">
+      <h2 id="about-dictionary">The dictionary</h2>
       <p>
         Lookups, glosses, and word entries come from that lexicon. Declension and conjugation tables are derived from
-        the dictionary’s headwords and principal parts where possible.
+        its headwords and principal parts where possible.
+      </p>
+    </section>
+
+    <section class="body" aria-labelledby="about-daily">
+      <h2 id="about-daily">Each day</h2>
+      <p>
+        The home page’s word of the day, saint of the day, and feast-day banners change at midnight US Central time
+        (Chicago), wherever you are.
       </p>
       <p>
-        For issues, feedback, or corrections, contact the developer,
-        <a href="mailto:stevenhayes97@gmail.com">Steven Hayes</a>
-        (<a href="mailto:stevenhayes97@gmail.com">stevenhayes97@gmail.com</a>).
+        The saint of the day follows the General Roman Calendar as kept in the United States: Epiphany falls on the
+        Sunday between January 2 and 8, the Ascension and Corpus Christi on Sundays (as in most US dioceses), and the US
+        proper saints are included.
+      </p>
+    </section>
+
+    <section class="body" aria-labelledby="about-contact">
+      <h2 id="about-contact">Contact</h2>
+      <p>
+        For issues, feedback, or corrections, write to the developer, Steven Hayes, at
+        <a href="mailto:stevenhayes97@gmail.com">stevenhayes97@gmail.com</a>.
       </p>
     </section>
 
@@ -139,6 +156,15 @@
 
   .body {
     margin-top: 1.35rem;
+  }
+
+  .body h2 {
+    margin: 0 0 0.45rem;
+    color: var(--muted);
+    font-family: var(--display);
+    font-size: 0.72rem;
+    font-weight: normal;
+    letter-spacing: 0.14em;
   }
 
   .body p {
