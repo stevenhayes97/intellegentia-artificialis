@@ -20,7 +20,8 @@
   import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
   import { formatDeclensionLabel } from "./speech-type";
-  import { DECLENSIONS, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
+  import { DECLENSIONS, chicagoDayIndex, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
+  import { KIND_HEADINGS, RANK_LABELS, celebrationOn, feastBannerOn } from "./liturgical-calendar";
 
   let query = $state("");
   const initialOptions = loadSearchOptions();
@@ -33,6 +34,10 @@
   let suggesting = $state(false);
   let suggestError = $state("");
   let requestId = 0;
+  let today = $state(chicagoDayIndex(new Date()));
+  const celebration = $derived(celebrationOn(today));
+  const banner = $derived(feastBannerOn(today));
+  let bannerPaused = $state(false);
   const pause = createKeystrokePause(SUGGEST_PAUSE_MS);
 
   function onSearch(event: SubmitEvent) {
@@ -96,6 +101,7 @@
       timer = window.setTimeout(
         () => {
           const next = new Date();
+          today = chicagoDayIndex(next);
           void load();
           arm(next);
         },
@@ -115,6 +121,29 @@
 </script>
 
 <main class="home">
+  {#if banner}
+    <aside
+      class="feast-banner {banner.color}"
+      aria-label={`Latin for ${celebration.english}`}
+      style:--ticker-duration={`${banner.phrases.length * 14}s`}
+    >
+      <div class="ticker" class:paused={bannerPaused}>
+        <ul class="run">
+          {#each banner.phrases as phrase (phrase.latin)}
+            <li><span lang="la">{phrase.latin}</span> <span class="translation">{phrase.english}</span></li>
+          {/each}
+        </ul>
+        <ul class="run copy" aria-hidden="true">
+          {#each banner.phrases as phrase (phrase.latin)}
+            <li><span lang="la">{phrase.latin}</span> <span class="translation">{phrase.english}</span></li>
+          {/each}
+        </ul>
+      </div>
+      <button type="button" class="ticker-toggle" onclick={() => (bannerPaused = !bannerPaused)}>
+        {bannerPaused ? "Play" : "Pause"}
+      </button>
+    </aside>
+  {/if}
   <figure class="banner">
     <img
       src={basilica}
@@ -198,6 +227,16 @@
       <footer>- S. Augustinus, <cite>Confessiones</cite> I.1</footer>
     </blockquote>
 
+    <section class="saint" aria-labelledby="saint-heading">
+      <h2 id="saint-heading">{KIND_HEADINGS[celebration.kind]}</h2>
+      <p class="line" lang="la">{celebration.latin}</p>
+      <p class="gloss">
+        {celebration.english}{#if RANK_LABELS[celebration.rank]}<span class="rank">
+            {" · "}{RANK_LABELS[celebration.rank]}
+          </span>{/if}
+      </p>
+    </section>
+
     <p class="credit">
       Photograph: St. Peter's Basilica,
       <a href="https://commons.wikimedia.org/wiki/File:Basilica_Sancti_Petri_blue_hour.jpg">Jebulon</a>
@@ -271,7 +310,8 @@
     text-align: center;
   }
 
-  .daily::before {
+  .daily::before,
+  .saint::before {
     content: "";
     display: block;
     width: 4rem;
@@ -346,6 +386,140 @@
   .empty {
     margin: 0;
     line-height: 1.45;
+  }
+
+  .saint {
+    margin: 1.75rem 0 0;
+    text-align: center;
+  }
+
+  .saint .line {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
+  }
+
+  .rank {
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+  }
+
+  .feast-banner {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    background: #efe2bf;
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+
+  .feast-banner.red {
+    background: var(--bad);
+    color: var(--card);
+  }
+
+  .ticker {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .run {
+    display: flex;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    animation: ticker var(--ticker-duration, 60s) linear infinite;
+  }
+
+  .ticker:hover .run,
+  .ticker:focus-within .run,
+  .ticker.paused .run {
+    animation-play-state: paused;
+  }
+
+  .run li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0 0.5rem 1.6rem;
+    white-space: nowrap;
+  }
+
+  .run li::after {
+    content: "";
+    width: 0.35rem;
+    height: 0.35rem;
+    margin-left: 1.15rem;
+    background: currentColor;
+    opacity: 0.55;
+    transform: rotate(45deg);
+  }
+
+  .run [lang="la"] {
+    font-family: var(--display);
+    letter-spacing: 0.03em;
+  }
+
+  .translation {
+    font-style: italic;
+    opacity: 0.8;
+  }
+
+  .ticker-toggle {
+    flex-shrink: 0;
+    align-self: stretch;
+    padding: 0 0.9rem;
+    border: 0;
+    border-left: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+  }
+
+  .ticker-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  @keyframes ticker {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .run {
+      flex-shrink: 1;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: none;
+    }
+
+    .run.copy,
+    .ticker-toggle {
+      display: none;
+    }
+
+    .run {
+      flex-direction: column;
+      padding: 0.4rem 1.25rem;
+      text-align: center;
+    }
+
+    .run li {
+      display: block;
+      padding: 0.15rem 0;
+      white-space: normal;
+    }
+
+    .run li::after {
+      display: none;
+    }
   }
 
   .augustine {
