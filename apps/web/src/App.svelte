@@ -92,19 +92,31 @@
   let pageLoadFailed = $state(false);
   const RELOAD_KEY = "page-chunk-reload";
 
+  /** sessionStorage can throw (storage disabled, some private modes); treat that as "not yet reloaded". */
+  function reloadFlag(action: "get" | "set" | "clear"): boolean {
+    try {
+      if (action === "get") return sessionStorage.getItem(RELOAD_KEY) !== null;
+      if (action === "set") sessionStorage.setItem(RELOAD_KEY, "1");
+      else sessionStorage.removeItem(RELOAD_KEY);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function preloadPage(target: Screen) {
     if (target === "home" || loadedPages[target]) return;
     PAGE_LOADERS[target]().then(
       (module) => {
         loadedPages[target] = module.default;
-        sessionStorage.removeItem(RELOAD_KEY);
+        reloadFlag("clear");
       },
       () => {
         // Usually a deploy replaced the chunk names this tab knows; a fresh copy of the page has the
         // new ones. Reload once per tab session, so a real network failure cannot loop.
         if (screen !== target) return;
-        if (!sessionStorage.getItem(RELOAD_KEY)) {
-          sessionStorage.setItem(RELOAD_KEY, "1");
+        // Without storage there is no way to remember the reload, so show the message instead of looping.
+        if (!reloadFlag("get") && reloadFlag("set")) {
           location.reload();
         } else {
           pageLoadFailed = true;
@@ -281,7 +293,7 @@
       <button
         type="button"
         onclick={() => {
-          sessionStorage.removeItem(RELOAD_KEY);
+          reloadFlag("clear");
           location.reload();
         }}
       >
