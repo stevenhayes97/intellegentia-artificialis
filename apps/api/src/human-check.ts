@@ -21,7 +21,7 @@ import { tutorTrace } from "./magister-log.ts";
  *    checked here, with the open-source altcha-lib.
  */
 
-/** Paid tutor routes that need both checks. */
+/** Paid tutor routes: they need both checks, and app.ts puts the shared tutor budgets on them too. */
 export const HUMAN_CHECK_PATHS = ["/api/generate", "/api/grade", "/api/translate"];
 export const ALTCHA_CHALLENGE_PATH = "/api/altcha/challenge";
 export const ALTCHA_HEADER = "x-altcha";
