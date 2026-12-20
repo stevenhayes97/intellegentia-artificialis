@@ -10,13 +10,20 @@
  * Choosing one celebration: the highest in the Table of Liturgical Days wins; ties keep the
  * calendar's order. Sundays and seasons do not hide a saint (the page shows whose day it is, not
  * which Mass is said), but an impeded solemnity moves the way the rubrics move it.
- * Universal calendar only: Epiphany on 6 January, Ascension and Corpus Christi on their Thursdays.
+ * Calendar of the United States: Epiphany on the Sunday from 2 to 8 January, Ascension and Corpus
+ * Christi on Sundays, and the US proper saints (USCCB). The US proper calendar is published in
+ * English; its Latin titles here follow the Missal's pattern.
+ *
+ * A date with no celebration shows its liturgical day instead ("Fourth Sunday of Advent").
  */
 
-export type Rank = "triduum" | "sunday" | "solemnity" | "commemoration" | "feast" | "memorial" | "optional";
+export type Rank = "triduum" | "sunday" | "solemnity" | "commemoration" | "feast" | "memorial" | "optional" | "weekday";
 
-/** `saint` includes Our Lady and the angels; `lord` is a feast of the Lord; `day` is a holy day that is neither. */
-export type CelebrationKind = "saint" | "lord" | "day";
+/**
+ * `saint` includes Our Lady and the angels; `lord` is a feast of the Lord; `day` is a holy day that is
+ * neither; `season` is a Sunday or weekday of the season, shown when the calendar keeps no celebration.
+ */
+export type CelebrationKind = "saint" | "lord" | "day" | "season";
 
 export type BannerId =
   | "christmas"
@@ -28,7 +35,15 @@ export type BannerId =
   | "ascension"
   | "pentecost"
   | "corpus-christi"
-  | "christ-the-king";
+  | "christ-the-king"
+  | "annunciation"
+  | "presentation"
+  | "baptism"
+  | "transfiguration"
+  | "exaltation"
+  | "trinity"
+  | "sacred-heart"
+  | "holy-family";
 
 export type Celebration = {
   latin: string;
@@ -38,20 +53,23 @@ export type Celebration = {
   banner?: BannerId;
 };
 
+/** Shown after the English title; empty where the title already says it ("Fourth Sunday of Advent"). */
 export const RANK_LABELS: Record<Rank, string> = {
   triduum: "Paschal Triduum",
-  sunday: "Sunday",
+  sunday: "",
   solemnity: "Solemnity",
   commemoration: "Commemoration",
   feast: "Feast",
   memorial: "Memorial",
   optional: "Optional memorial",
+  weekday: "",
 };
 
 export const KIND_HEADINGS: Record<CelebrationKind, string> = {
   saint: "Saint of the day",
   lord: "Feast of the day",
   day: "Holy day",
+  season: "Liturgical day",
 };
 
 type Entry = Celebration & { precedence?: number };
@@ -77,7 +95,9 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
     ),
   ],
   "01-03": [L("Sanctissimi Nominis Iesu", "The Most Holy Name of Jesus", "optional")],
-  "01-06": [L("In Epiphania Domini", "The Epiphany of the Lord", "solemnity", { precedence: 20, banner: "epiphany" })],
+  "01-04": [S("S. Elisabeth Annae Seton, religiosae", "Saint Elizabeth Ann Seton, religious", "memorial")],
+  "01-05": [S("S. Ioannis Nepomuceni Neumann, episcopi", "Saint John Neumann, bishop", "memorial")],
+  "01-06": [S("S. Andreae Bessette, religiosi", "Saint André Bessette, religious", "optional")],
   "01-07": [S("S. Raimundi de Penyafort, presbyteri", "Saint Raymond of Penyafort, priest", "optional")],
   "01-13": [
     S("S. Hilarii, episcopi et Ecclesiae doctoris", "Saint Hilary, bishop and doctor of the Church", "optional"),
@@ -88,7 +108,11 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
     S("S. Sebastiani, martyris", "Saint Sebastian, martyr", "optional"),
   ],
   "01-21": [S("S. Agnetis, virginis et martyris", "Saint Agnes, virgin and martyr", "memorial")],
-  "01-22": [S("S. Vincentii, diaconi et martyris", "Saint Vincent, deacon and martyr", "optional")],
+  // US: 22 January is the Day of Prayer for the Legal Protection of Unborn Children, so St Vincent moves to the 23rd.
+  "01-23": [
+    S("S. Vincentii, diaconi et martyris", "Saint Vincent, deacon and martyr", "optional"),
+    S("S. Mariannae Cope, virginis", "Saint Marianne Cope, virgin", "optional"),
+  ],
   "01-24": [
     S(
       "S. Francisci de Sales, episcopi et Ecclesiae doctoris",
@@ -108,7 +132,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   ],
   "01-31": [S("S. Ioannis Bosco, presbyteri", "Saint John Bosco, priest", "memorial")],
   // Februarius
-  "02-02": [L("In Praesentatione Domini", "The Presentation of the Lord", "feast")],
+  "02-02": [L("In Praesentatione Domini", "The Presentation of the Lord", "feast", { banner: "presentation" })],
   "02-03": [
     S("S. Blasii, episcopi et martyris", "Saint Blaise, bishop and martyr", "optional"),
     S("S. Ansgarii, episcopi", "Saint Ansgar, bishop", "optional"),
@@ -146,6 +170,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
     ),
   ],
   // Martius
+  "03-03": [S("S. Catharinae Drexel, virginis", "Saint Katharine Drexel, virgin", "optional")],
   "03-04": [S("S. Casimiri", "Saint Casimir", "optional")],
   "03-07": [S("Ss. Perpetuae et Felicitatis, martyrum", "Saints Perpetua and Felicity, martyrs", "memorial")],
   "03-08": [S("S. Ioannis a Deo, religiosi", "Saint John of God, religious", "optional")],
@@ -162,7 +187,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
     S("S. Ioseph, sponsi Beatae Mariae Virginis", "Saint Joseph, spouse of the Blessed Virgin Mary", "solemnity"),
   ],
   "03-23": [S("S. Turibii de Mogrovejo, episcopi", "Saint Turibius of Mogrovejo, bishop", "optional")],
-  "03-25": [L("In Annuntiatione Domini", "The Annunciation of the Lord", "solemnity")],
+  "03-25": [L("In Annuntiatione Domini", "The Annunciation of the Lord", "solemnity", { banner: "annunciation" })],
   // Aprilis
   "04-02": [S("S. Francisci de Paola, eremitae", "Saint Francis of Paola, hermit", "optional")],
   "04-04": [
@@ -206,6 +231,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   ],
   "05-03": [S("Ss. Philippi et Iacobi, apostolorum", "Saints Philip and James, apostles", "feast")],
   "05-10": [
+    S("S. Damiani de Veuster, presbyteri", "Saint Damien de Veuster, priest", "optional"),
     S(
       "S. Ioannis de Avila, presbyteri et Ecclesiae doctoris",
       "Saint John of Avila, priest and doctor of the Church",
@@ -218,6 +244,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   ],
   "05-13": [S("Beatae Mariae Virginis de Fatima", "Our Lady of Fatima", "optional")],
   "05-14": [S("S. Matthiae, apostoli", "Saint Matthias, apostle", "feast")],
+  "05-15": [S("S. Isidori agricolae", "Saint Isidore the Farmer", "optional")],
   "05-18": [S("S. Ioannis I, papae et martyris", "Saint John I, pope and martyr", "optional")],
   "05-20": [S("S. Bernardini Senensis, presbyteri", "Saint Bernardine of Siena, priest", "optional")],
   "05-21": [
@@ -280,6 +307,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   "06-29": [S("Ss. Petri et Pauli, apostolorum", "Saints Peter and Paul, apostles", "solemnity")],
   "06-30": [S("Ss. Protomartyrum sanctae Romanae Ecclesiae", "The First Martyrs of the Holy Roman Church", "optional")],
   // Iulius
+  "07-01": [S("S. Iuniperi Serra, presbyteri", "Saint Junípero Serra, priest", "optional")],
   "07-03": [S("S. Thomae, apostoli", "Saint Thomas, apostle", "feast")],
   "07-04": [S("S. Elisabeth Lusitaniae", "Saint Elizabeth of Portugal", "optional")],
   "07-05": [S("S. Antonii Mariae Zaccaria, presbyteri", "Saint Anthony Zaccaria, priest", "optional")],
@@ -293,7 +321,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   ],
   "07-11": [S("S. Benedicti, abbatis", "Saint Benedict, abbot", "memorial")],
   "07-13": [S("S. Henrici", "Saint Henry", "optional")],
-  "07-14": [S("S. Camilli de Lellis, presbyteri", "Saint Camillus de Lellis, priest", "optional")],
+  "07-14": [S("S. Catharinae Tekakwitha, virginis", "Saint Kateri Tekakwitha, virgin", "memorial")],
   "07-15": [
     S(
       "S. Bonaventurae, episcopi et Ecclesiae doctoris",
@@ -302,6 +330,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
     ),
   ],
   "07-16": [S("Beatae Mariae Virginis de Monte Carmelo", "Our Lady of Mount Carmel", "optional")],
+  "07-18": [S("S. Camilli de Lellis, presbyteri", "Saint Camillus de Lellis, priest", "optional")],
   "07-20": [S("S. Apollinaris, episcopi et martyris", "Saint Apollinaris, bishop and martyr", "optional")],
   "07-21": [
     S(
@@ -344,7 +373,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   ],
   "08-04": [S("S. Ioannis Mariae Vianney, presbyteri", "Saint John Vianney, priest", "memorial")],
   "08-05": [S("In dedicatione basilicae S. Mariae", "The Dedication of the Basilica of Saint Mary Major", "optional")],
-  "08-06": [L("In Transfiguratione Domini", "The Transfiguration of the Lord", "feast")],
+  "08-06": [L("In Transfiguratione Domini", "The Transfiguration of the Lord", "feast", { banner: "transfiguration" })],
   "08-07": [
     S("Ss. Xysti II, papae, et sociorum, martyrum", "Saints Sixtus II, pope, and companions, martyrs", "optional"),
     S("S. Caietani, presbyteri", "Saint Cajetan, priest", "optional"),
@@ -359,7 +388,6 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   ],
   "08-10": [S("S. Laurentii, diaconi et martyris", "Saint Lawrence, deacon and martyr", "feast")],
   "08-11": [S("S. Clarae, virginis", "Saint Clare, virgin", "memorial")],
-  "08-12": [S("S. Ioannae Franciscae de Chantal, religiosae", "Saint Jane Frances de Chantal, religious", "optional")],
   "08-13": [
     S(
       "Ss. Pontiani, papae, et Hippolyti, presbyteri, martyrum",
@@ -372,6 +400,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   ],
   "08-15": [S("In Assumptione Beatae Mariae Virginis", "The Assumption of the Blessed Virgin Mary", "solemnity")],
   "08-16": [S("S. Stephani Hungariae", "Saint Stephen of Hungary", "optional")],
+  "08-18": [S("S. Ioannae Franciscae de Chantal, religiosae", "Saint Jane Frances de Chantal, religious", "optional")],
   "08-19": [S("S. Ioannis Eudes, presbyteri", "Saint John Eudes, priest", "optional")],
   "08-20": [
     S("S. Bernardi, abbatis et Ecclesiae doctoris", "Saint Bernard, abbot and doctor of the Church", "memorial"),
@@ -398,7 +427,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
     ),
   ],
   "09-08": [S("In Nativitate Beatae Mariae Virginis", "The Nativity of the Blessed Virgin Mary", "feast")],
-  "09-09": [S("S. Petri Claver, presbyteri", "Saint Peter Claver, priest", "optional")],
+  "09-09": [S("S. Petri Claver, presbyteri", "Saint Peter Claver, priest", "memorial")],
   "09-12": [S("Sanctissimi Nominis Mariae", "The Most Holy Name of Mary", "optional")],
   "09-13": [
     S(
@@ -407,7 +436,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
       "memorial",
     ),
   ],
-  "09-14": [L("In Exaltatione Sanctae Crucis", "The Exaltation of the Holy Cross", "feast")],
+  "09-14": [L("In Exaltatione Sanctae Crucis", "The Exaltation of the Holy Cross", "feast", { banner: "exaltation" })],
   "09-15": [S("Beatae Mariae Virginis Perdolentis", "Our Lady of Sorrows", "memorial")],
   "09-16": [
     S(
@@ -465,7 +494,10 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   "10-02": [S("Ss. Angelorum Custodum", "The Holy Guardian Angels", "memorial")],
   "10-04": [S("S. Francisci Assisiensis", "Saint Francis of Assisi", "memorial")],
   "10-05": [S("S. Faustinae Kowalska, virginis", "Saint Faustina Kowalska, virgin", "optional")],
-  "10-06": [S("S. Brunonis, presbyteri", "Saint Bruno, priest", "optional")],
+  "10-06": [
+    S("S. Brunonis, presbyteri", "Saint Bruno, priest", "optional"),
+    S("S. Mariae Rosae Durocher, virginis", "Saint Marie-Rose Durocher, virgin", "optional"),
+  ],
   "10-07": [S("Beatae Mariae Virginis a Rosario", "Our Lady of the Rosary", "memorial")],
   "10-09": [
     S("Ss. Dionysii, episcopi, et sociorum, martyrum", "Saints Denis, bishop, and companions, martyrs", "optional"),
@@ -492,10 +524,10 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
     S(
       "Ss. Ioannis de Brébeuf et Isaac Jogues, presbyterorum, et sociorum, martyrum",
       "Saints John de Brébeuf and Isaac Jogues, priests, and companions, martyrs",
-      "optional",
+      "memorial",
     ),
-    S("S. Pauli a Cruce, presbyteri", "Saint Paul of the Cross, priest", "optional"),
   ],
+  "10-20": [S("S. Pauli a Cruce, presbyteri", "Saint Paul of the Cross, priest", "optional")],
   "10-22": [S("S. Ioannis Pauli II, papae", "Saint John Paul II, pope", "optional")],
   "10-23": [S("S. Ioannis de Capestrano, presbyteri", "Saint John of Capistrano, priest", "optional")],
   "10-24": [S("S. Antonii Mariae Claret, episcopi", "Saint Anthony Mary Claret, bishop", "optional")],
@@ -518,6 +550,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   ],
   "11-11": [S("S. Martini, episcopi Turonensis", "Saint Martin of Tours, bishop", "memorial")],
   "11-12": [S("S. Iosaphat, episcopi et martyris", "Saint Josaphat, bishop and martyr", "memorial")],
+  "11-13": [S("S. Franciscae Xaveriae Cabrini, virginis", "Saint Frances Xavier Cabrini, virgin", "memorial")],
   "11-15": [
     S(
       "S. Alberti Magni, episcopi et Ecclesiae doctoris",
@@ -536,12 +569,18 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
       "The Dedication of the Basilicas of Saints Peter and Paul, apostles",
       "optional",
     ),
+    S("S. Rosae Philippinae Duchesne, virginis", "Saint Rose Philippine Duchesne, virgin", "optional"),
   ],
   "11-21": [S("In Praesentatione Beatae Mariae Virginis", "The Presentation of the Blessed Virgin Mary", "memorial")],
   "11-22": [S("S. Caeciliae, virginis et martyris", "Saint Cecilia, virgin and martyr", "memorial")],
   "11-23": [
     S("S. Clementis I, papae et martyris", "Saint Clement I, pope and martyr", "optional"),
     S("S. Columbani, abbatis", "Saint Columban, abbot", "optional"),
+    S(
+      "B. Michaelis Augustini Pro, presbyteri et martyris",
+      "Blessed Miguel Agustín Pro, priest and martyr",
+      "optional",
+    ),
   ],
   "11-24": [
     S(
@@ -581,7 +620,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   "12-09": [S("S. Ioannis Didaci Cuauhtlatoatzin", "Saint Juan Diego Cuauhtlatoatzin", "optional")],
   "12-10": [S("Beatae Mariae Virginis de Loreto", "Our Lady of Loreto", "optional")],
   "12-11": [S("S. Damasi I, papae", "Saint Damasus I, pope", "optional")],
-  "12-12": [S("Beatae Mariae Virginis de Guadalupe", "Our Lady of Guadalupe", "optional")],
+  "12-12": [S("Beatae Mariae Virginis de Guadalupe", "Our Lady of Guadalupe", "feast")],
   "12-13": [S("S. Luciae, virginis et martyris", "Saint Lucy, virgin and martyr", "memorial")],
   "12-14": [
     S(
@@ -818,6 +857,156 @@ export const FEAST_BANNERS: Readonly<Record<BannerId, FeastBanner>> = {
       { latin: "Tu Rex gloriae, Christe.", english: "You, O Christ, are the King of glory." },
     ],
   },
+  annunciation: {
+    id: "annunciation",
+    color: "white",
+    phrases: [
+      { latin: "Ave, gratia plena, Dominus tecum.", english: "Hail, full of grace, the Lord is with you." },
+      {
+        latin: "Ecce ancilla Domini: fiat mihi secundum verbum tuum.",
+        english: "Behold the handmaid of the Lord: be it done to me according to your word.",
+      },
+      {
+        latin: "Spiritus Sanctus superveniet in te, et virtus Altissimi obumbrabit tibi.",
+        english: "The Holy Spirit will come upon you, and the power of the Most High will overshadow you.",
+      },
+      {
+        latin: "Ecce virgo concipiet, et pariet filium, et vocabitur nomen eius Emmanuel.",
+        english: "Behold, a virgin shall conceive and bear a son, and his name shall be called Emmanuel.",
+      },
+      { latin: "Et Verbum caro factum est.", english: "And the Word was made flesh." },
+    ],
+  },
+  presentation: {
+    id: "presentation",
+    color: "white",
+    phrases: [
+      {
+        latin: "Nunc dimittis servum tuum, Domine, secundum verbum tuum in pace.",
+        english: "Now, Lord, you let your servant go in peace, according to your word.",
+      },
+      { latin: "Quia viderunt oculi mei salutare tuum.", english: "For my eyes have seen your salvation." },
+      {
+        latin: "Lumen ad revelationem gentium, et gloriam plebis tuae Israel.",
+        english: "A light of revelation to the nations, and the glory of your people Israel.",
+      },
+      {
+        latin: "Suscepimus, Deus, misericordiam tuam in medio templi tui.",
+        english: "We have received your mercy, O God, in the midst of your temple.",
+      },
+    ],
+  },
+  baptism: {
+    id: "baptism",
+    color: "white",
+    phrases: [
+      {
+        latin: "Tu es Filius meus dilectus, in te complacui.",
+        english: "You are my beloved Son; in you I am well pleased.",
+      },
+      {
+        latin: "Ecce Agnus Dei, ecce qui tollit peccatum mundi.",
+        english: "Behold the Lamb of God, behold him who takes away the sin of the world.",
+      },
+      { latin: "Aperti sunt caeli.", english: "The heavens were opened." },
+      {
+        latin: "Ego baptizavi vos aqua, ille vero baptizabit vos Spiritu Sancto.",
+        english: "I have baptized you with water, but he will baptize you with the Holy Spirit.",
+      },
+    ],
+  },
+  transfiguration: {
+    id: "transfiguration",
+    color: "white",
+    phrases: [
+      {
+        latin: "Hic est Filius meus dilectus, in quo mihi bene complacui: ipsum audite.",
+        english: "This is my beloved Son, in whom I am well pleased: listen to him.",
+      },
+      { latin: "Domine, bonum est nos hic esse.", english: "Lord, it is good for us to be here." },
+      { latin: "Et resplenduit facies eius sicut sol.", english: "And his face shone like the sun." },
+      {
+        latin: "Vestimenta autem eius facta sunt alba sicut nix.",
+        english: "And his garments became white as snow.",
+      },
+    ],
+  },
+  exaltation: {
+    id: "exaltation",
+    color: "red",
+    phrases: [
+      { latin: "O Crux, ave, spes unica.", english: "Hail, O Cross, our only hope." },
+      {
+        latin: "Vexilla Regis prodeunt, fulget crucis mysterium.",
+        english: "The banners of the King go forth; the mystery of the cross shines out.",
+      },
+      {
+        latin: "Et ego, si exaltatus fuero a terra, omnia traham ad meipsum.",
+        english: "And I, if I be lifted up from the earth, will draw all things to myself.",
+      },
+      {
+        latin: "Nos autem gloriari oportet in cruce Domini nostri Iesu Christi.",
+        english: "But we must glory in the cross of our Lord Jesus Christ.",
+      },
+    ],
+  },
+  trinity: {
+    id: "trinity",
+    color: "white",
+    phrases: [
+      {
+        latin: "Benedicta sit sancta Trinitas atque indivisa Unitas.",
+        english: "Blessed be the Holy Trinity and the undivided Unity.",
+      },
+      {
+        latin: "Gloria Patri, et Filio, et Spiritui Sancto.",
+        english: "Glory be to the Father, and to the Son, and to the Holy Spirit.",
+      },
+      { latin: "Sanctus, Sanctus, Sanctus Dominus Deus Sabaoth.", english: "Holy, Holy, Holy Lord God of hosts." },
+      {
+        latin: "In nomine Patris, et Filii, et Spiritus Sancti.",
+        english: "In the name of the Father, and of the Son, and of the Holy Spirit.",
+      },
+    ],
+  },
+  "sacred-heart": {
+    id: "sacred-heart",
+    color: "white",
+    phrases: [
+      { latin: "Cor Iesu sacratissimum, miserere nobis.", english: "Most Sacred Heart of Jesus, have mercy on us." },
+      {
+        latin: "Discite a me, quia mitis sum, et humilis corde.",
+        english: "Learn from me, for I am meek and humble of heart.",
+      },
+      {
+        latin: "Venite ad me omnes qui laboratis et onerati estis, et ego reficiam vos.",
+        english: "Come to me, all you who labor and are burdened, and I will give you rest.",
+      },
+      {
+        latin: "Unus militum lancea latus eius aperuit.",
+        english: "One of the soldiers opened his side with a lance.",
+      },
+    ],
+  },
+  "holy-family": {
+    id: "holy-family",
+    color: "white",
+    phrases: [
+      {
+        latin: "Et descendit cum eis, et venit Nazareth, et erat subditus illis.",
+        english: "And he went down with them and came to Nazareth, and was subject to them.",
+      },
+      {
+        latin: "Et Iesus proficiebat sapientia, et aetate, et gratia apud Deum et homines.",
+        english: "And Jesus advanced in wisdom, and age, and grace with God and men.",
+      },
+      {
+        latin: "Surge, et accipe puerum et matrem eius.",
+        english: "Arise, and take the child and his mother.",
+      },
+      { latin: "Iesus, Maria, Ioseph.", english: "Jesus, Mary, Joseph." },
+    ],
+  },
 };
 
 const DAY_MS = 86_400_000;
@@ -856,6 +1045,155 @@ export function easterSunday(year: number): number {
   return dayIndexOf(year, month, day);
 }
 
+/**
+ * US: Epiphany on the Sunday from 2 to 8 January; the Baptism of the Lord on the Sunday after, or on
+ * the Monday after when Epiphany falls on 7 or 8 January.
+ */
+function christmasCycle(year: number): { epiphany: number; baptism: number } {
+  const jan2 = dayIndexOf(year, 1, 2);
+  const epiphany = jan2 + ((7 - weekday(jan2)) % 7);
+  const baptism = epiphany >= dayIndexOf(year, 1, 7) ? epiphany + 1 : epiphany + 7;
+  return { epiphany, baptism };
+}
+
+const WEEKDAYS_LATIN = ["Dominica", "Feria II", "Feria III", "Feria IV", "Feria V", "Feria VI", "Sabbatum"];
+const WEEKDAYS_ENGLISH = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const ORDINALS = [
+  "",
+  "First",
+  "Second",
+  "Third",
+  "Fourth",
+  "Fifth",
+  "Sixth",
+  "Seventh",
+  "Eighth",
+  "Ninth",
+  "Tenth",
+  "Eleventh",
+  "Twelfth",
+  "Thirteenth",
+  "Fourteenth",
+  "Fifteenth",
+  "Sixteenth",
+  "Seventeenth",
+  "Eighteenth",
+  "Nineteenth",
+];
+const TENS = ["", "", "Twenty", "Thirty"];
+
+function ordinal(n: number): string {
+  if (n < 20) return ORDINALS[n];
+  const tens = TENS[Math.floor(n / 10)];
+  const ones = n % 10;
+  return ones ? `${tens}-${ORDINALS[ones].toLowerCase()}` : `${tens.slice(0, -1)}ieth`;
+}
+
+function roman(n: number): string {
+  const table: [number, string][] = [
+    [10, "X"],
+    [9, "IX"],
+    [5, "V"],
+    [4, "IV"],
+    [1, "I"],
+  ];
+  let out = "";
+  for (const [value, letters] of table) {
+    while (n >= value) {
+      out += letters;
+      n -= value;
+    }
+  }
+  return out;
+}
+
+/**
+ * The Sunday or weekday of the liturgical season, in the Missal's terms: the fallback for a date
+ * the calendar keeps no celebration on. Days that always have one (Palm Sunday, the Triduum,
+ * Easter, Pentecost, Christmas) are not named here.
+ */
+export function seasonalDay(index: number): Celebration {
+  const { year, month, day } = civilDate(index);
+  const easter = easterSunday(year);
+  const nov27 = dayIndexOf(year, 11, 27);
+  const advent = nov27 + ((7 - weekday(nov27)) % 7);
+  const { epiphany, baptism } = christmasCycle(year);
+  const wd = weekday(index);
+  const dayLatin = WEEKDAYS_LATIN[wd];
+  const dayEnglish = WEEKDAYS_ENGLISH[wd];
+  const season = (latin: string, english: string): Celebration => ({
+    latin,
+    english,
+    rank: wd === 0 ? "sunday" : "weekday",
+    kind: "season",
+  });
+  /** "Dominica III Adventus" / "Third Sunday of Advent", or "Feria II hebdomadae III Adventus" / "Monday of the Third Week of Advent". */
+  const ofWeek = (week: number, latinSeason: string, englishSunday: string, englishWeek: string) =>
+    wd === 0
+      ? season(`Dominica ${roman(week)} ${latinSeason}`, `${ordinal(week)} Sunday ${englishSunday}`)
+      : season(
+          `${dayLatin} hebdomadae ${roman(week)} ${latinSeason}`,
+          `${dayEnglish} of the ${ordinal(week)} Week ${englishWeek}`,
+        );
+
+  // Christmas time: the octave, then the weekdays before and after Epiphany.
+  if (month === 12 && day >= 25) {
+    return season(
+      `Dies ${roman(day - 24)} infra octavam Nativitatis Domini`,
+      `${ordinal(day - 24)} Day within the Octave of the Nativity of the Lord`,
+    );
+  }
+  if (index < epiphany) return season("Feria temporis Nativitatis", `Christmas Weekday (${dayEnglish})`);
+  if (index < baptism) return season(`${dayLatin} post Epiphaniam`, `${dayEnglish} after Epiphany`);
+
+  // Advent: from 17 December the weekdays are named by the date.
+  if (index >= advent) {
+    if (wd !== 0 && day >= 17) {
+      return season(`Die ${day} decembris`, `Advent Weekday, December ${day}`);
+    }
+    return ofWeek(Math.floor((index - advent) / 7) + 1, "Adventus", "of Advent", "of Advent");
+  }
+
+  // Lent and Holy Week.
+  const ashWednesday = easter - 46;
+  if (index === ashWednesday) return season("Feria IV Cinerum", "Ash Wednesday");
+  if (index > ashWednesday && index < easter - 42) {
+    return season(`${dayLatin} post Cineres`, `${dayEnglish} after Ash Wednesday`);
+  }
+  if (index >= easter - 42 && index < easter - 7) {
+    return ofWeek(Math.floor((index - (easter - 42)) / 7) + 1, "Quadragesimae", "of Lent", "of Lent");
+  }
+  if (index >= easter - 7 && index < easter) {
+    return season(`${dayLatin} Hebdomadae Sanctae`, `${dayEnglish} of Holy Week`);
+  }
+
+  // Easter time.
+  if (index > easter && index < easter + 7) {
+    return season(`${dayLatin} infra octavam Paschae`, `${dayEnglish} within the Octave of Easter`);
+  }
+  if (index === easter + 7) {
+    return season("Dominica II Paschae seu de divina Misericordia", "Second Sunday of Easter (Divine Mercy Sunday)");
+  }
+  if (index > easter + 7 && index < easter + 49) {
+    return ofWeek(Math.floor((index - easter) / 7) + 1, "Paschae", "of Easter", "of Easter");
+  }
+
+  // Ordinary Time before Lent counts from the Baptism of the Lord; after Pentecost it counts back
+  // from Christ the King, the 34th Sunday.
+  if (index < ashWednesday) {
+    const sundayBeforeBaptism = baptism - weekday(baptism);
+    return ofWeek(
+      Math.floor((index - sundayBeforeBaptism) / 7) + 1,
+      "per annum",
+      "in Ordinary Time",
+      "in Ordinary Time",
+    );
+  }
+  const sunday = index - wd;
+  const christTheKing = advent - 7;
+  return ofWeek(34 - (christTheKing - sunday) / 7, "per annum", "in Ordinary Time", "in Ordinary Time");
+}
+
 /** Precedence in the Table of Liturgical Days: lower wins. */
 function precedence(entry: Entry): number {
   if (entry.precedence !== undefined) return entry.precedence;
@@ -874,6 +1212,8 @@ function precedence(entry: Entry): number {
       return 100;
     case "optional":
       return 120;
+    case "weekday":
+      return 200;
   }
 }
 
@@ -898,7 +1238,7 @@ function buildYear(year: number): YearPlan {
 
   // Movable Lord solemnities that displace a fixed solemnity to the day before (as in 2022, when
   // the Sacred Heart fell on 24 June and the Nativity of St John the Baptist moved to 23 June).
-  const movableSolemnities = new Set([easter + 39, easter + 49, easter + 56, easter + 60, easter + 68]);
+  const movableSolemnities = new Set([easter + 42, easter + 49, easter + 56, easter + 63, easter + 68]);
 
   /** Days no solemnity may be kept on: Sundays of Advent, Lent and Easter, Ash Wednesday, Holy Week, the Easter octave. */
   const impeded = (index: number): boolean => {
@@ -934,9 +1274,7 @@ function buildYear(year: number): YearPlan {
   const dec26 = dayIndexOf(year, 12, 26);
   const holyFamilySunday = dec26 + ((7 - weekday(dec26)) % 7);
   const holyFamily = holyFamilySunday <= dayIndexOf(year, 12, 31) ? holyFamilySunday : dayIndexOf(year, 12, 30);
-  // Baptism of the Lord: the Sunday after 6 January.
-  const jan6 = dayIndexOf(year, 1, 6);
-  const baptism = jan6 + (7 - weekday(jan6));
+  const { epiphany, baptism } = christmasCycle(year);
 
   const day = (latin: string, english: string, rank: Rank, extra: Partial<Entry> = {}): Entry => ({
     latin,
@@ -946,7 +1284,11 @@ function buildYear(year: number): YearPlan {
     ...extra,
   });
 
-  add(baptism, L("In Baptismate Domini", "The Baptism of the Lord", "feast"));
+  add(
+    epiphany,
+    L("In Epiphania Domini", "The Epiphany of the Lord", "solemnity", { precedence: 20, banner: "epiphany" }),
+  );
+  add(baptism, L("In Baptismate Domini", "The Baptism of the Lord", "feast", { banner: "baptism" }));
   add(
     easter - 7,
     day("Dominica in Palmis de Passione Domini", "Palm Sunday of the Passion of the Lord", "sunday", {
@@ -970,7 +1312,7 @@ function buildYear(year: number): YearPlan {
     }),
   );
   add(
-    easter + 39,
+    easter + 42,
     L("In Ascensione Domini", "The Ascension of the Lord", "solemnity", { precedence: 20, banner: "ascension" }),
   );
   add(easter + 49, L("Dominica Pentecostes", "Pentecost Sunday", "solemnity", { precedence: 20, banner: "pentecost" }));
@@ -978,14 +1320,17 @@ function buildYear(year: number): YearPlan {
     easter + 50,
     S("Beatae Mariae Virginis, Ecclesiae Matris", "The Blessed Virgin Mary, Mother of the Church", "memorial"),
   );
-  add(easter + 56, L("Sanctissimae Trinitatis", "The Most Holy Trinity", "solemnity"));
+  add(easter + 56, L("Sanctissimae Trinitatis", "The Most Holy Trinity", "solemnity", { banner: "trinity" }));
   add(
-    easter + 60,
+    easter + 63,
     L("Sanctissimi Corporis et Sanguinis Christi", "The Most Holy Body and Blood of Christ", "solemnity", {
       banner: "corpus-christi",
     }),
   );
-  add(easter + 68, L("Sacratissimi Cordis Iesu", "The Most Sacred Heart of Jesus", "solemnity"));
+  add(
+    easter + 68,
+    L("Sacratissimi Cordis Iesu", "The Most Sacred Heart of Jesus", "solemnity", { banner: "sacred-heart" }),
+  );
   add(
     easter + 69,
     S("Immaculati Cordis Beatae Mariae Virginis", "The Immaculate Heart of the Blessed Virgin Mary", "memorial"),
@@ -996,7 +1341,12 @@ function buildYear(year: number): YearPlan {
       banner: "christ-the-king",
     }),
   );
-  add(holyFamily, L("S. Familiae Iesu, Mariae et Ioseph", "The Holy Family of Jesus, Mary and Joseph", "feast"));
+  add(
+    holyFamily,
+    L("S. Familiae Iesu, Mariae et Ioseph", "The Holy Family of Jesus, Mary and Joseph", "feast", {
+      banner: "holy-family",
+    }),
+  );
 
   return plan;
 }
@@ -1011,12 +1361,12 @@ function planFor(year: number): YearPlan {
 }
 
 /**
- * The highest-ranking celebration on a civil date (day index as from `chicagoDayIndex`), or null
- * when the General Roman Calendar keeps no saint or feast that day.
+ * The highest-ranking celebration on a civil date (day index as from `chicagoDayIndex`); on a date
+ * the calendar keeps no saint or feast, the Sunday or weekday of the season.
  */
-export function celebrationOn(index: number): Celebration | null {
+export function celebrationOn(index: number): Celebration {
   const entries = planFor(civilDate(index).year).get(index);
-  if (!entries?.length) return null;
+  if (!entries?.length) return seasonalDay(index);
   let best = entries[0];
   for (const entry of entries) if (precedence(entry) < precedence(best)) best = entry;
   const { latin, english, rank, kind, banner } = best;

@@ -10,7 +10,7 @@ import {
 } from "./src/liturgical-calendar.ts";
 
 const on = (year: number, month: number, day: number) => celebrationOn(dayIndexOf(year, month, day));
-const english = (year: number, month: number, day: number) => on(year, month, day)?.english ?? null;
+const english = (year: number, month: number, day: number) => on(year, month, day).english;
 
 describe("easterSunday", () => {
   // Known Gregorian Easter dates, including the earliest (22 March) and latest (25 April) possible.
@@ -63,16 +63,15 @@ describe("celebrationOn", () => {
     assert.equal(english(2024, 6, 8), "The Immaculate Heart of the Blessed Virgin Mary");
     // The Sacred Heart (a solemnity) outranks any memorial.
     assert.equal(english(2026, 6, 12), "The Most Sacred Heart of Jesus");
-    assert.equal(on(2026, 12, 20), null);
   });
 
   it("places the movable days", () => {
     assert.equal(english(2026, 4, 5), "Easter Sunday of the Resurrection of the Lord");
     assert.equal(english(2026, 4, 3), "Good Friday of the Passion of the Lord");
-    assert.equal(english(2026, 5, 14), "The Ascension of the Lord");
+    assert.equal(english(2026, 5, 17), "The Ascension of the Lord");
     assert.equal(english(2026, 5, 24), "Pentecost Sunday");
     assert.equal(english(2026, 5, 25), "The Blessed Virgin Mary, Mother of the Church");
-    assert.equal(english(2026, 6, 4), "The Most Holy Body and Blood of Christ");
+    assert.equal(english(2026, 6, 7), "The Most Holy Body and Blood of Christ");
     assert.equal(english(2026, 11, 22), "Our Lord Jesus Christ, King of the Universe");
     assert.equal(english(2026, 1, 11), "The Baptism of the Lord");
     // 2022: Christmas on a Sunday, so no Sunday in the octave and the Holy Family is on 30 December.
@@ -82,7 +81,7 @@ describe("celebrationOn", () => {
   // Impeded solemnities move as the rubrics (and the Holy See's notices for these years) moved them.
   it("transfers impeded solemnities", () => {
     // 2024: Annunciation in Holy Week moves to the Monday after the Second Sunday of Easter.
-    assert.equal(english(2024, 3, 25), null);
+    assert.notEqual(english(2024, 3, 25), "The Annunciation of the Lord");
     assert.equal(english(2024, 4, 8), "The Annunciation of the Lord");
     // 2008: St Joseph in Holy Week moves to the Saturday before Palm Sunday.
     assert.equal(english(2008, 3, 15), "Saint Joseph, spouse of the Blessed Virgin Mary");
@@ -98,19 +97,73 @@ describe("celebrationOn", () => {
   });
 });
 
+describe("US calendar", () => {
+  // Epiphany on the Sunday from 2 to 8 January; Baptism the next day when Epiphany is on the 7th or 8th.
+  it("moves Epiphany, Ascension and Corpus Christi to Sundays", () => {
+    assert.equal(english(2026, 1, 4), "The Epiphany of the Lord");
+    assert.equal(english(2026, 1, 11), "The Baptism of the Lord");
+    assert.equal(english(2029, 1, 7), "The Epiphany of the Lord");
+    assert.equal(english(2029, 1, 8), "The Baptism of the Lord");
+    assert.equal(english(2026, 1, 6), "Saint André Bessette, religious");
+  });
+
+  it("keeps the US proper saints", () => {
+    assert.equal(english(2027, 1, 4), "Saint Elizabeth Ann Seton, religious");
+    assert.equal(english(2026, 7, 14), "Saint Kateri Tekakwitha, virgin");
+    assert.equal(english(2026, 12, 12), "Our Lady of Guadalupe");
+    assert.equal(on(2026, 12, 12).rank, "feast");
+    assert.equal(english(2026, 1, 23), "Saint Vincent, deacon and martyr");
+  });
+});
+
+describe("seasonal fallback", () => {
+  // A date with no saint or feast names its Sunday or weekday of the season, as the Missal does.
+  it("names the liturgical day when no celebration is kept", () => {
+    const day = (year: number, month: number, d: number) => {
+      const { latin, english: en, kind } = on(year, month, d);
+      assert.equal(kind, "season", `${year}-${month}-${d}`);
+      return `${latin} | ${en}`;
+    };
+    assert.equal(day(2026, 12, 20), "Dominica IV Adventus | Fourth Sunday of Advent");
+    assert.equal(day(2026, 12, 18), "Die 18 decembris | Advent Weekday, December 18");
+    assert.equal(
+      day(2026, 12, 30),
+      "Dies VI infra octavam Nativitatis Domini | Sixth Day within the Octave of the Nativity of the Lord",
+    );
+    assert.equal(day(2026, 1, 18), "Dominica II per annum | Second Sunday in Ordinary Time");
+    assert.equal(day(2026, 2, 4), "Feria IV hebdomadae IV per annum | Wednesday of the Fourth Week in Ordinary Time");
+    assert.equal(day(2026, 2, 18), "Feria IV Cinerum | Ash Wednesday");
+    assert.equal(day(2026, 4, 8), "Feria IV infra octavam Paschae | Wednesday within the Octave of Easter");
+    assert.equal(
+      day(2026, 4, 12),
+      "Dominica II Paschae seu de divina Misericordia | Second Sunday of Easter (Divine Mercy Sunday)",
+    );
+    assert.equal(day(2026, 7, 12), "Dominica XV per annum | Fifteenth Sunday in Ordinary Time");
+    assert.equal(day(2026, 11, 8), "Dominica XXXII per annum | Thirty-second Sunday in Ordinary Time");
+  });
+});
+
 describe("feastBannerOn", () => {
   it("shows a banner only on the great feasts of the Lord", () => {
     const banner = (year: number, month: number, day: number) =>
       feastBannerOn(dayIndexOf(year, month, day))?.id ?? null;
     assert.equal(banner(2026, 12, 25), "christmas");
-    assert.equal(banner(2027, 1, 6), "epiphany");
+    assert.equal(banner(2027, 1, 3), "epiphany");
     assert.equal(banner(2026, 3, 29), "palm-sunday");
     assert.equal(banner(2026, 4, 2), "holy-thursday");
     assert.equal(banner(2026, 4, 3), "good-friday");
     assert.equal(banner(2026, 4, 5), "easter");
-    assert.equal(banner(2026, 5, 14), "ascension");
+    assert.equal(banner(2026, 5, 17), "ascension");
     assert.equal(banner(2026, 5, 24), "pentecost");
-    assert.equal(banner(2026, 6, 4), "corpus-christi");
+    assert.equal(banner(2026, 6, 7), "corpus-christi");
+    assert.equal(banner(2026, 3, 25), "annunciation");
+    assert.equal(banner(2026, 2, 2), "presentation");
+    assert.equal(banner(2026, 1, 11), "baptism");
+    assert.equal(banner(2026, 8, 6), "transfiguration");
+    assert.equal(banner(2026, 9, 14), "exaltation");
+    assert.equal(banner(2026, 5, 31), "trinity");
+    assert.equal(banner(2026, 6, 12), "sacred-heart");
+    assert.equal(banner(2026, 12, 27), "holy-family");
     assert.equal(banner(2026, 11, 22), "christ-the-king");
     assert.equal(banner(2026, 12, 20), null);
     assert.equal(banner(2026, 1, 21), null);

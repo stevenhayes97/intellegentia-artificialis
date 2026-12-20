@@ -121,7 +121,7 @@
 </script>
 
 <main class="home">
-  {#if banner && celebration}
+  {#if banner}
     <aside
       class="feast-banner {banner.color}"
       aria-label={`Latin for ${celebration.english}`}
@@ -228,13 +228,13 @@
     </blockquote>
 
     <section class="saint" aria-labelledby="saint-heading">
-      <h2 id="saint-heading">{celebration ? KIND_HEADINGS[celebration.kind] : "Saint of the day"}</h2>
-      {#if celebration}
-        <p class="line" lang="la">{celebration.latin}</p>
-        <p class="gloss">{celebration.english}<span class="rank">{" · "}{RANK_LABELS[celebration.rank]}</span></p>
-      {:else}
-        <p class="gloss">No saint is celebrated on the General Roman Calendar today.</p>
-      {/if}
+      <h2 id="saint-heading">{KIND_HEADINGS[celebration.kind]}</h2>
+      <p class="line" lang="la">{celebration.latin}</p>
+      <p class="gloss">
+        {celebration.english}{#if RANK_LABELS[celebration.rank]}<span class="rank">
+            {" · "}{RANK_LABELS[celebration.rank]}
+          </span>{/if}
+      </p>
     </section>
 
     <p class="credit">
