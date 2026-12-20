@@ -13,6 +13,7 @@ import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { englishPhrase, GLOSS_TIER_BOUNDARY_RANK1, GLOSS_TIER_LEADING, searchEnglishGlosses } from "./english-gloss.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import { matchesPartsOfSpeech, partOfSpeechLabel, type PartOfSpeechFilter } from "./part-of-speech.ts";
+import { secondaryPartOfSpeech } from "./secondary-part-of-speech.ts";
 import { properNameKind } from "./proper-name.ts";
 import { SUGGESTION_LIMIT, suggestWords, type SuggestionList, type WordSuggestion } from "./suggest.ts";
 import { entriesWithForm, entriesWithImperative } from "./form-index.ts";
@@ -112,7 +113,9 @@ export function findInflectedFormMatches(
   }
   return applyPrimaryGlosses(
     [...found.values()]
-      .filter((item) => matchesPartsOfSpeech(item.match.partOfSpeech, partsOfSpeech))
+      .filter((item) =>
+        matchesPartsOfSpeech(item.match.partOfSpeech, partsOfSpeech, secondaryPartOfSpeech(item.match.key)),
+      )
       .sort((left, right) => left.rank - right.rank || compareKeys(left.match.key, right.match.key))
       .map((item) => item.match)
       .slice(0, SUGGESTION_LIMIT),

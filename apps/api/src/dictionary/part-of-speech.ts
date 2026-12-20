@@ -1,4 +1,5 @@
 import { classifyPart, parseAdjectiveHeader } from "./paradigm.ts";
+import { secondaryPartOfSpeech } from "./secondary-part-of-speech.ts";
 
 /**
  * Part of speech shown to learners. `WordClass` only separates the words that get
@@ -156,6 +157,9 @@ export function partOfSpeechFilterGroups(row: {
 }): Set<PartOfSpeechFilter> {
   const primary = partOfSpeechFilterGroup(partOfSpeechLabel(row));
   const groups = new Set<PartOfSpeechFilter>([primary]);
+  // senex is a noun also used as an adjective (db-fixes/0058): the adjective filter finds it too.
+  const also = secondaryPartOfSpeech(row.entry_key);
+  if (also) groups.add(also);
   if (primary === "adverb" || primary === "preposition" || primary === "conjunction") {
     const raw = row.part_of_speech ?? "";
     for (const [pattern, group] of FUNCTION_WORD_LABELS) if (pattern.test(raw)) groups.add(group);
@@ -163,11 +167,16 @@ export function partOfSpeechFilterGroups(row: {
   return groups;
 }
 
-/** True when no filter is set, or the match's part of speech is in one of the groups. */
+/**
+ * True when no filter is set, or the match's part of speech (or its second one, `also`:
+ * senex is a noun also used as an adjective) is in one of the groups.
+ */
 export function matchesPartsOfSpeech(
   partOfSpeech: string | null,
   filters: ReadonlySet<PartOfSpeechFilter> | undefined,
+  also: string | null = null,
 ): boolean {
   if (!filters || filters.size === 0) return true;
-  return filters.has(partOfSpeechFilterGroup(partOfSpeech as PartOfSpeech | null));
+  if (filters.has(partOfSpeechFilterGroup(partOfSpeech as PartOfSpeech | null))) return true;
+  return also != null && filters.has(partOfSpeechFilterGroup(also as PartOfSpeech));
 }

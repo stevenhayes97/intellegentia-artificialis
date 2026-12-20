@@ -1,5 +1,5 @@
 import { expandGenitive } from "./daily.ts";
-import { pluraleTantum, thirdDeclensionStem, vocativeInI } from "./noun-stems.ts";
+import { ablativeInI, pluraleTantum, thirdDeclensionStem, vocativeInI } from "./noun-stems.ts";
 import { foldLatin, formatLatin, type LatinLetterform } from "./latin.ts";
 import type { ParadigmTable, WordClass } from "./paradigm.ts";
 import {
@@ -314,7 +314,10 @@ function buildMarkedDeclensionPattern(input: ParadigmMarkInput): DeclensionPatte
       );
     }
     const [dative] = joinWithoutMerge(stem, ["ī"]);
-    const [accusative, ablative] = joinWithoutMerge(stem, kind === "pure" ? ["im", "ī"] : ["em", "e"]);
+    const [accusative, ablative] = joinWithoutMerge(
+      stem,
+      kind === "pure" ? ["im", "ī"] : ["em", ablativeInI(nominative) ? "ī" : "e"],
+    );
     return twoColumn(
       [nominative, genitive, dative, accusative, ablative, nominative],
       joinWithoutMerge(stem, ["ēs", genPl, "ibus", "ēs", "ibus", "ēs"]),

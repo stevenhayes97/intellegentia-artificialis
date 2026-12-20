@@ -1,0 +1,58 @@
+# Words used both as nouns and as adjectives (fix 0058).
+#
+# Lewis & Short files many words that Latin uses mostly as nouns under "adj.",
+# with the noun as a sub-sense ("senex ... old, aged; and subst., an old man").
+# The converter kept only that first label, so the word page called senex an
+# adjective and built a three-gender adjective table with forms that do not
+# occur (neuter senia, genitive plural senium, ablative seni for sene).
+#
+# Columns: entry_key, primary, also, title_orthography, title_genitive, gender,
+# declension.
+#   primary  noun: relabel the entry as a noun, with the noun headword fields
+#            given here (read from the "Subst.:" header in Lewis & Short).
+#            adjective: keep the dictionary's label (and its table).
+#   also     the other part of speech, shown on the word page as "also ...",
+#            and matched by the part-of-speech filter in English search.
+#            Empty when the curated glosses give no adjective sense
+#            (libertus, vilicus, socius, serpens), though Lewis & Short
+#            files the word as adj. or participle.
+# Noun rows: genitive is the ending as Lewis & Short prints it; gender is
+# M, F, N or Comm (common: either sex).
+#
+# Chosen when the first curated gloss is the noun (senex: old man; triremis:
+# trireme) or the flashcards already treat the word as a noun
+# (src/flashcard-entries.json "cards"). Adjective rows are common adjectives
+# whose curated glosses include the noun use of the same form.
+entry_key	primary	also	title_orthography	title_genitive	gender	declension
+senex	noun	adjective	sĕnex	sĕnis	M	3
+juvenis	noun	adjective	jŭvĕnis	is	Comm	3
+infans	noun	adjective	infans	fantis	Comm	3
+adulescens	noun	adjective	ădŭlescens	entis	Comm	3
+medicus1	noun	adjective	mĕdĭcus	i	M	2
+candidatus1	noun	adjective	candĭdātus	i	M	2
+libertus	noun		lībertus	i	M	2
+vilicus	noun		vīlĭcus	i	M	2
+socius	noun		sŏcĭus	i	M	2
+serpens	noun		serpens	entis	Comm	3
+triremis	noun	adjective	trĭrēmis	is	F	3
+quadriremis	noun	adjective	quādrĭrēmis	is	F	3
+quinqueremis	noun	adjective	quinquĕrēmis	is	F	3
+bipennis2	noun	adjective	bĭpennis	is	F	3
+denarius	noun	adjective	dēnārĭus	ii	M	2
+atomus	noun	adjective	ătŏmus	i	F	2
+armentarius	noun	adjective	armentārĭus	ii	M	2
+senarius	noun	adjective	sēnārĭus	ii	M	2
+panegyricus	noun	adjective	pănēgyrĭcus	i	M	2
+scrutarius	noun	adjective	scrūtārĭus	ii	M	2
+aqualis	noun	adjective	ăquālis	is	Comm	3
+vicinus	adjective	noun
+vigil	adjective	noun
+aeger	adjective	noun
+barbarus	adjective	noun
+aequalis	adjective	noun
+affinis	adjective	noun
+adversarius	adjective	noun
+aemulus	adjective	noun
+inimicus	adjective	noun
+sapiens	adjective	noun
+ales	adjective	noun

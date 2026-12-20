@@ -768,6 +768,7 @@ describe("lookupCuratedWord", () => {
       principal: "rex, rēgis",
       principalHighlight: { genitiveStem: "rēg", genitiveEnding: "is" },
       partOfSpeech: "noun",
+      alsoPartOfSpeech: null,
       class: "noun",
       gender: "M",
       declension: 3,

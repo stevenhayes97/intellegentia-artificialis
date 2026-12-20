@@ -18,6 +18,7 @@ type WordGrammar = Pick<
   | "principal"
   | "principalHighlight"
   | "partOfSpeech"
+  | "alsoPartOfSpeech"
   | "class"
   | "gender"
   | "declension"
@@ -44,6 +45,7 @@ const NO_GRAMMAR: WordGrammar = {
   principal: null,
   principalHighlight: null,
   partOfSpeech: null,
+  alsoPartOfSpeech: null,
   class: "other",
   gender: null,
   declension: null,
@@ -58,6 +60,7 @@ function wordGrammar(key: string, letterform: LatinLetterform): WordGrammar {
     principal: summary.principal,
     principalHighlight: summary.principalHighlight,
     partOfSpeech: summary.partOfSpeech,
+    alsoPartOfSpeech: summary.alsoPartOfSpeech,
     class: summary.class,
     gender: summary.gender,
     declension: summary.declension,

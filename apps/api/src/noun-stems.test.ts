@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { pluraleTantum, thirdDeclensionStem, vocativeInI } from "./dictionary/noun-stems.ts";
+import { ablativeInI, pluraleTantum, thirdDeclensionStem, vocativeInI } from "./dictionary/noun-stems.ts";
 import { loadWord } from "./dictionary/word.ts";
 
 function column(key: string, index: number): string[] {
@@ -58,6 +58,18 @@ describe("thirdDeclensionStem", () => {
     ]) {
       assert.equal(thirdDeclensionStem(nom, gen, "M"), "consonant", nom);
     }
+  });
+});
+
+describe("ablativeInI", () => {
+  // Checks the adjectives used as nouns whose ablative is always -ī (A&G § 76 a 2), against those where it is only sometimes -ī.
+  // aqualis (a ewer) became a noun in db-fixes/0058, and its table must keep aquālī, not aquāle; trirēmis keeps trirēme.
+  it("gives aquālis an ablative in -ī and leaves trirēmis in -e", () => {
+    assert.equal(ablativeInI("aquālis"), true);
+    assert.equal(ablativeInI("tribulis"), true);
+    assert.equal(ablativeInI("trirēmis"), false);
+    const ablative = loadWord("aqualis")?.table?.rows.find((row) => row.label === "Ablative")?.cells;
+    assert.deepEqual(ablative, ["aquālī", "aquālibus"]);
   });
 });
 
