@@ -91,7 +91,7 @@ export function createApp(options: AppOptions = {}) {
     app.post(HUMAN_CHECK_PATHS, sameOrigin, humanCheck.verify);
   }
   if (process.env.DICTIONARY_FUZZ !== "1") {
-    app.post(["/api/generate", "/api/grade", "/api/translate"], tutorGlobalDailyLimiter(), tutorGlobalLimiter());
+    app.post(HUMAN_CHECK_PATHS, tutorGlobalDailyLimiter(), tutorGlobalLimiter());
   }
   app.use("/api", generateRouter);
   app.use("/api", gradeRouter);
