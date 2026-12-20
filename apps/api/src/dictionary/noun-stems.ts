@@ -58,18 +58,25 @@ const PURE_I_STEMS = new Set([
 ]);
 
 /**
- * Adjectives used as nouns whose ablative singular is always -ī, though the
- * accusative keeps -em (A&G § 76 a 2): aquālis, aquālem, aquālī. Others in
- * § 76 b 2 (trirēmis, bipennis, affīnis) take -ī only sometimes and keep -e here.
+ * Adjectives used as nouns whose ablative singular is -ī, though the accusative keeps
+ * -em: aquālis, aquālem, aquālī. A&G § 76 a 2 gives the ones that always take it (aequālis
+ * to tribūlis). Of those that take it "sometimes" (§ 76 b 2), the ships and the axe are
+ * listed too, because the classical passages Lewis & Short cites all have -ī (in
+ * quadrirēmī, in quinquerēmī, Cic. Verr.; dūrā bipennī, Verg. A. 2, 479). The rest
+ * (affīnis, nāvālis...) keep -e here.
  */
 const ABLATIVE_IN_I = new Set([
   "aequalis",
   "annalis",
   "aqualis",
+  "bipennis",
   "consularis",
   "gentilis",
   "molaris",
   "primipilaris",
+  "quadriremis",
+  "quinqueremis",
+  "triremis",
   "tribulis",
 ]);
 
