@@ -21,7 +21,7 @@ export function joinPassageText(parts: string[]): string {
 const RETRACTION =
   "(?:[Nn]o|[Nn]ope|[Nn]on|[Ww]ait|[Ss]orry|[Oo]ops|[Cc]orrection|[Ss]cratch that|I mean|[Ll]et me (?:rephrase|restart|start again|try again|fix that|correct that))";
 const SELF_CORRECTION = new RegExp(
-  `(?:\\.{2,}|\\u2026|\\s[-\\u2013\\u2014]{1,2}|[-\\u2013\\u2014]{2}|\\u2014)\\s*${RETRACTION}(?:\\s*[:,;\\-\\u2013\\u2014]+\\s*${RETRACTION})*\\s*[:,;\\-\\u2013\\u2014]+\\s*(?=["'\\u201c\\u2018(]?\\p{Lu}|$)`,
+  `(?:(?<!\\.)\\.{2,}|\\u2026|\\s[-\\u2013\\u2014]{1,2}|[-\\u2013\\u2014]{2}|\\u2014)\\s*${RETRACTION}(?:\\s*[:,;\\-\\u2013\\u2014]+\\s*${RETRACTION})*\\s*[:,;\\-\\u2013\\u2014]+\\s*(?=["'\\u201c\\u2018(]?\\p{Lu}|$)`,
   "u",
 );
 
