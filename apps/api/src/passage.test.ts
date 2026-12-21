@@ -68,6 +68,14 @@ describe("mergeGeneratedPassage", () => {
 });
 
 describe("stripSelfCorrections", () => {
+  // Checks that a long run of dots with no marker returns quickly: the ellipsis match starts only at the first dot of a run.
+  it("stays linear on long runs of dots", () => {
+    const text = `${".".repeat(50_000)} no`;
+    const started = performance.now();
+    assert.equal(stripSelfCorrections(text), text);
+    assert.ok(performance.now() - started < 1000);
+  });
+
   // Checks that the draft and its "... no:" marker go, from the start of the abandoned sentence, and the restart stays.
   // Magister writes straight into the JSON, so a change of mind mid-sentence can leave the draft in the passage.
   it("cuts an abandoned sentence and keeps the restart", () => {
