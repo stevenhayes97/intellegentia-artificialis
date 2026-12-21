@@ -12752,14 +12752,14 @@
     {
       "entry_key": "billis",
       "source_file": "ls_B.json",
-      "entry_type": "main",
-      "part_of_speech": "noun",
+      "entry_type": "spur",
+      "part_of_speech": null,
       "title_orthography": "billis",
       "title_genitive": null,
       "declension": null,
       "gender": null,
       "greek_word": null,
-      "main_notes": "billis",
+      "main_notes": "",
       "senses": [[0, "Apud Afros appellatur semen humanum humi profusum, Paul. ex Fest. p. 34 Müll."]]
     },
     {
