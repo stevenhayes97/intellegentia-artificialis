@@ -26,6 +26,19 @@ updates:
         update-types:
           - version-update:semver-major
 
+  # The Rust dictionary service.
+  - package-ecosystem: cargo
+    directory: /apps/api-rs
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      cargo-low-risk:
+        update-types:
+          - patch
+          - minor
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

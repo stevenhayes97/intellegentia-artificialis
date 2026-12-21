@@ -19,7 +19,7 @@ use api_rs::dictionary::latin::{Letterform, letterform_from_query};
 use api_rs::dictionary::paradigm_lookup::{Prefer, lookup_paradigm};
 use api_rs::dictionary::word::load_word;
 use api_rs::server::{WordList, lookup_request, word_list};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::{Value, json};
 
 /// Lines a thread takes from the shared queue at a time. Record costs range from microseconds
@@ -60,7 +60,7 @@ fn recompute(record: &Value) -> Value {
         .unwrap(),
         Some("pool") => serde_json::to_value(noun_pool(letterform(record))).unwrap(),
         Some("daily") => {
-            let at = DateTime::<Utc>::from_timestamp_millis(record["at"].as_i64().unwrap()).unwrap();
+            let at = Timestamp::from_millisecond(record["at"].as_i64().unwrap()).unwrap();
             serde_json::to_value(word_of_the_day(at, letterform(record))).unwrap()
         }
         Some("recognize") => json!(is_recognized_latin_form(record["w"].as_str().unwrap_or(""))),

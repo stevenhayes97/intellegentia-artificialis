@@ -1,7 +1,9 @@
-# Fail pull requests (and main) when npm reports high or critical advisories.
+# Fail pull requests (and main) when npm reports high or critical advisories, or when
+# RustSec lists a vulnerability in a crate locked by apps/api-rs.
 # Dependabot opens dedicated security PRs; this gate ensures they are merged
 # before other work lands. Remaining low/moderate findings are reported but
-# do not fail the job (`--audit-level=high`).
+# do not fail the job (`--audit-level=high`). cargo audit has no such threshold: any
+# vulnerability fails, while unmaintained or unsound crates are only warnings.
 name: security-audit
 
 on:
@@ -25,3 +27,14 @@ jobs:
       - run: npm ci
       - name: High and critical vulnerabilities
         run: npm audit --audit-level=high
+
+  cargo-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: cargo-audit@0.23.0
+          fallback: none
+      - name: Known vulnerabilities in Rust crates
+        run: cargo audit --file apps/api-rs/Cargo.lock
