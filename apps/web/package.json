@@ -17,8 +17,8 @@
     "@fontsource/libre-caslon-text": "^5.3.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "altcha-lib": "^2.10.0",
-    "svelte": "^5.60.2",
-    "vite": "^8.4.2"
+    "svelte": "^5.61.1",
+    "vite": "^8.4.4"
   },
   "devDependencies": {
     "svelte-check": "^4.8.0"

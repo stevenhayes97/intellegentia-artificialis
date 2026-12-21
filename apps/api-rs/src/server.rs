@@ -147,7 +147,7 @@ async fn lookup(Query(query): Query<Vec<(String, String)>>) -> Response {
 
 async fn daily_noun(Query(query): Query<Vec<(String, String)>>) -> Response {
     let letterform = letterform(&query);
-    let noun = tokio::task::spawn_blocking(move || word_of_the_day(chrono::Utc::now(), letterform))
+    let noun = tokio::task::spawn_blocking(move || word_of_the_day(jiff::Timestamp::now(), letterform))
         .await
         .expect("word of the day");
     let mut body = serde_json::to_value(noun).expect("serialize noun");

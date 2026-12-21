@@ -2,7 +2,9 @@
 
 use std::sync::{LazyLock, OnceLock};
 
-use chrono::{DateTime, Datelike, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::date;
+use jiff::tz::TimeZone;
 use regex::Regex;
 use serde::Serialize;
 
@@ -272,7 +274,7 @@ pub fn rotation_hash(key: &str) -> u32 {
     hash
 }
 
-pub fn word_of_the_day(instant: DateTime<Utc>, letterform: Letterform) -> DailyNoun {
+pub fn word_of_the_day(instant: Timestamp, letterform: Letterform) -> DailyNoun {
     let nouns = daily_rotation();
     assert!(!nouns.is_empty(), "The dictionary has no noun for the word of the day.");
     let length = nouns.len() as i64;
@@ -316,12 +318,13 @@ fn declension_for(stored: Option<i64>, genitive: &str) -> Option<Declension> {
     stored.and_then(Declension::from_number).or_else(|| derive_declension(genitive))
 }
 
+static CHICAGO: LazyLock<TimeZone> =
+    LazyLock::new(|| TimeZone::get("America/Chicago").expect("bundled time zone data has America/Chicago"));
+
 /// Days since 1970-01-01 of the calendar date in Chicago at this instant.
-fn chicago_day_index(instant: DateTime<Utc>) -> i64 {
-    let local = instant.with_timezone(&chrono_tz::America::Chicago).date_naive();
-    let epoch = NaiveDate::from_ymd_opt(1970, 1, 1).unwrap();
-    let date = NaiveDate::from_ymd_opt(local.year(), local.month(), local.day()).unwrap();
-    (date - epoch).num_days()
+fn chicago_day_index(instant: Timestamp) -> i64 {
+    let local = CHICAGO.to_datetime(instant).date();
+    i64::from(date(1970, 1, 1).until(local).expect("date in range").get_days())
 }
 
 fn join_stem(stem: &str, ending: &str) -> String {
@@ -441,6 +444,18 @@ pub fn base_starts(value: &str) -> Vec<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Checks that the day turns over at midnight in Chicago, in winter (UTC-6) and in summer (UTC-5), and before 1970.
+    // The word of the day must change at the same moment as in the TypeScript service, whatever time zone data the server has.
+    #[test]
+    fn day_turns_over_at_midnight_in_chicago() {
+        let day = |instant: &str| chicago_day_index(instant.parse().unwrap());
+        assert_eq!(day("1970-01-01T06:00:00Z"), 0);
+        assert_eq!(day("1970-01-01T05:59:59Z"), -1);
+        assert_eq!(day("2026-01-15T06:00:00Z") - day("2026-01-15T05:59:59Z"), 1);
+        assert_eq!(day("2026-07-15T05:00:00Z") - day("2026-07-15T04:59:59Z"), 1);
+        assert_eq!(day("2026-07-15T05:00:00Z"), 20_649);
+    }
 
     // Checks that genitive endings are expanded into full forms (agri, puĕri, urbis, filii, rosae, cordis), that an ending that cannot be attached gives none, and that -ēi means fifth declension.
     // The word of the day card shows the full genitive and declension, and the Rust service must produce the same card.

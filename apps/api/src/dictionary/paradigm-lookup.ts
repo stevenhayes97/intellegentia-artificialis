@@ -10,6 +10,7 @@ import {
 } from "./latin.ts";
 import { classifyPart, type ParadigmTable, type WordClass } from "./paradigm.ts";
 import { ablativeInI, pluraleTantum, thirdDeclensionStem, vocativeInI } from "./noun-stems.ts";
+import { candidateRowids } from "./key-index.ts";
 import { loadWord } from "./word.ts";
 
 export type ParadigmHit = {
@@ -36,15 +37,28 @@ type EntryRow = {
   gloss: string | null;
 };
 
-const candidates = dictionaryDb.prepare(`
+const CANDIDATE_COLUMNS = `
   SELECT e.entry_key, e.title_orthography, e.title_genitive, e.declension, e.gender,
          e.part_of_speech,
          (SELECT definition FROM curated_definitions d
           WHERE d.entry_key = e.entry_key AND d.rank = 1) AS gloss
-  FROM entries e
+  FROM entries e`;
+const candidateByRowid = dictionaryDb.prepare(`${CANDIDATE_COLUMNS} WHERE e.rowid = ?`);
+const candidatesBySql = dictionaryDb.prepare(`${CANDIDATE_COLUMNS}
   WHERE lower(e.entry_key) = lower(?)
      OR lower(e.entry_key) GLOB lower(?) || '[0-9]*'
 `);
+
+/**
+ * Entries whose key is `variant` or `variant` plus a homograph number, case-insensitively (ASCII),
+ * in table order. The key index answers without scanning the table; a variant holding a GLOB
+ * metacharacter goes to SQLite, which reads it as a pattern.
+ */
+function candidates(variant: string): EntryRow[] {
+  const rowids = candidateRowids(variant);
+  if (!rowids) return candidatesBySql.all(variant, variant) as EntryRow[];
+  return rowids.flatMap((rowid) => (candidateByRowid.get(rowid) as EntryRow | undefined) ?? []);
+}
 
 const CASES = ["Nominative", "Genitive", "Dative", "Accusative", "Ablative", "Vocative"];
 
@@ -59,7 +73,7 @@ export function lookupParadigm(
 
   const seen = new Set<string>();
   const rows = ijKeyVariants(query)
-    .flatMap((variant) => candidates.all(variant, variant) as EntryRow[])
+    .flatMap((variant) => candidates(variant))
     .filter((row) => {
       if (seen.has(row.entry_key)) return false;
       seen.add(row.entry_key);
