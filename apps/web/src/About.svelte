@@ -79,7 +79,7 @@
 
     {#if updatedAt}
       <p class="updated">
-        <span class="updated-label">Last updated</span>
+        <span class="updated-label">Site last updated</span>
         <time datetime={updatedAt}>{formatUpdatedAt(updatedAt)}</time>
       </p>
     {/if}
