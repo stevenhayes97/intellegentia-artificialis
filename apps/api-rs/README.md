@@ -86,20 +86,24 @@ To roll back, delete `DICTIONARY_API_URL` on api (and from `railway.ts`) and red
 
 ## Checking it against the TypeScript API
 
-`golden/dump.ts` records what the TypeScript code returns for every headword in the dictionary (as a noun and as a verb, a tenth of them in both letterforms), the word page for every entry key (a tenth in both letterforms), suggestions and search for edge cases in every mode and part-of-speech filter and for Latin and English queries drawn from the dictionary, lookups of the words of the curated sentences with each sentence as context, lists of typed-query and raw-key edge cases, the whole word-of-the-day pool and two years of word-of-the-day dates, and whether the form recognizer accepts each word of every sense, every alternate title, every headword and made-up forms built on each headword (about 430,000 words). The `golden` binary recomputes each answer in Rust and prints any that differ:
+`golden/dump.ts` records what the TypeScript code returns for every headword in the dictionary (as a noun and as a verb, a tenth of them in both letterforms), the word page for every entry key (a tenth in both letterforms), suggestions and search for edge cases in every mode and part-of-speech filter and for Latin and English queries drawn from the dictionary, lookups of the words of the curated sentences with each sentence as context, lists of typed-query and raw-key edge cases, the whole word-of-the-day pool and two years of word-of-the-day dates, and whether the form recognizer accepts each word of every sense, every alternate title, every headword and made-up forms built on each headword (about 430,000 words). The `golden` binary recomputes each answer in Rust and prints any that differ.
+
+`golden/run.mjs` does both in one step: it runs the dump in one shard per core, caches the TypeScript answers, builds and runs the `golden` binary, and prints the first differences (all of them go to `target/golden-cache/diff.jsonl`). It exits with status 1 if any record differs.
 
 ```sh
-npm ci                                                         # from the repository root
-npx tsx apps/api-rs/golden/dump.ts > /tmp/ts.jsonl             # slow: about an hour (see --shard in dump.ts)
-cargo run --release --bin golden -- /tmp/ts.jsonl > /tmp/diff.jsonl
+npm ci                                       # from the repository root, once
+node apps/api-rs/golden/run.mjs              # quick: every edge case plus one item in 13 (6 minutes cold, 1.5 warm)
+node apps/api-rs/golden/run.mjs --full       # all 700,000 records (50 minutes cold, 10 warm)
+node apps/api-rs/golden/run.mjs --full --only=word,recognize   # some record types (20 seconds cold, 5 warm)
 ```
 
-It exits with status 1 if any line differs.
+Record types for `--only` are `paradigm`, `word`, `list` (`/api/words` and `/api/search`), `lookup`, `daily` (the pool and the dates) and `recognize`. `--sample=S` picks another sample size (no factor 2, 5 or 7, so the sample keeps the mix of letterforms, filters and modes); `--jobs=N` sets the number of shards; `--no-cache` keeps nothing.
 
-`--only=word` (or `paradigm`, `list`, `lookup`, `daily`, `recognize`, comma-separated) limits the dump to some record types. The word pages alone take about ten seconds across eight shards:
+The TypeScript answers are cached per record type under a hash of `golden/dump.ts`, every non-test file in `apps/api/src`, the database and the Node version ("cold" above means dumping afresh, "warm" reusing the cache; times are on 4 cores, where the TypeScript dump is most of a cold run). Porting work changes only the Rust code, so after the first run only the Rust half runs again; a change to the TypeScript API or the database dumps afresh. Use the quick run while iterating and `--full` once before merging a change that reaches beyond one record type.
+
+By hand, the two halves are:
 
 ```sh
-for k in 0 1 2 3 4 5 6 7; do npx tsx apps/api-rs/golden/dump.ts --only=word --shard=$k/8 > /tmp/word.$k.jsonl & done; wait
-cat /tmp/word.*.jsonl > /tmp/word.jsonl
-cargo run --release --bin golden -- /tmp/word.jsonl
+npx tsx apps/api-rs/golden/dump.ts --only=word --shard=0/1 > /tmp/word.jsonl   # see the options in dump.ts
+cargo run --release --bin golden -- /tmp/word.jsonl                             # several files allowed
 ```
