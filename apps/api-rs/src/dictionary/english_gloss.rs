@@ -12,6 +12,7 @@ use unicode_normalization::UnicodeNormalization;
 use super::db::with_db;
 use super::form_index::entries_with_form;
 use super::gloss_loader::apply_primary_glosses;
+use super::primary_glosses::primary_gloss_parts;
 use super::latin::{Letterform, fold_latin, lemma_from_key};
 use super::part_of_speech::{PartOfSpeechFilter, part_of_speech_filter_groups};
 use super::suggest::{MATCH_COLUMNS, MatchRow, SUGGESTION_LIMIT, WordSuggestion, escape_like};
@@ -30,6 +31,7 @@ static ENGLISH_FUNCTION_WORDS: LazyLock<HashMap<String, Vec<String>>> = LazyLock
 /// Lower is better.
 pub const GLOSS_TIER_EXACT: u8 = 0;
 pub const GLOSS_TIER_LEADING: u8 = 1;
+/// A word in rank 1, or a rank-2 gloss tied with rank 1 that is the query (see second_gloss_tied_with_first).
 pub const GLOSS_TIER_BOUNDARY_RANK1: u8 = 2;
 pub const GLOSS_TIER_BOUNDARY_LOWER: u8 = 3;
 pub const GLOSS_TIER_SUBSTRING: u8 = 4;
@@ -44,6 +46,10 @@ pub struct GlossMatchScore {
     pub definition_rank: i64,
     pub lemma_length: usize,
     pub in_context: bool,
+    /// The definition only mentions the query ("the platform where the emperor sat" for emperor):
+    /// neither it nor any of its comma or semicolon parts is the query, past a leading "a", "an",
+    /// "the" or "to" ("to wield"). Inside a tier, a gloss that is the query comes first.
+    pub passing_mention: bool,
 }
 
 /// Cap on substring candidates; high enough that common words like "over" are not cut off arbitrarily.
@@ -194,9 +200,27 @@ impl QueryVariants {
     }
 }
 
-pub fn score_english_definition(variants: &QueryVariants, definition_rank: i64, definition: &str) -> Option<GlossMatchScore> {
+/// Score one curated definition against the query. `tied_with_first` says whether a rank-2 gloss is
+/// tied with rank 1 (second_gloss_tied_with_first: "command, empire" for imperium). One that is the
+/// query ranks with rank 1's word matches, as "home" does in "house, home", and inside that tier a
+/// gloss part that is the query comes before one that only mentions it. So a sense tied for first
+/// (empire, kingdom, state) is found ahead of "granddaughter's husband" and the like, and a word whose
+/// rank 1 is or opens with the query still comes first.
+pub fn score_english_definition(
+    variants: &QueryVariants,
+    definition_rank: i64,
+    definition: &str,
+    tied_with_first: bool,
+) -> Option<GlossMatchScore> {
     let folded_def = fold_english(definition);
     let rank1 = definition_rank == 1;
+    let lead = leading_sense(definition);
+    let whole = variants.folded.contains(&folded_def)
+        || variants.folded.contains(&lead)
+        || gloss_segments(definition).any(|segment| {
+            let part = fold_english(segment);
+            variants.folded.contains(&part) || variants.folded.iter().any(|v| *v == ARTICLE.replace(&part, ""))
+        });
 
     // Every candidate differs only in tier, so the best is the lowest tier considered.
     let mut best: Option<u8> = None;
@@ -210,10 +234,11 @@ pub fn score_english_definition(variants: &QueryVariants, definition_rank: i64, 
         if variants.folded.contains(&folded_def) {
             consider(&mut best, GLOSS_TIER_EXACT);
         }
-        let lead = leading_sense(definition);
         if variants.folded.contains(&lead) {
             consider(&mut best, GLOSS_TIER_LEADING);
         }
+    } else if tied_with_first && definition_rank == 2 && whole {
+        consider(&mut best, GLOSS_TIER_BOUNDARY_RANK1);
     }
 
     let boundary_tier = if rank1 { GLOSS_TIER_BOUNDARY_RANK1 } else { GLOSS_TIER_BOUNDARY_LOWER };
@@ -236,15 +261,17 @@ pub fn score_english_definition(variants: &QueryVariants, definition_rank: i64, 
         }
     }
 
-    best.map(|tier| GlossMatchScore { tier, definition_rank, lemma_length: 0, in_context: false })
+    best.map(|tier| GlossMatchScore { tier, definition_rank, lemma_length: 0, in_context: false, passing_mention: !whole })
 }
+
+/// A leading article or infinitive "to" and the space after it (JavaScript's `\s`).
+static ARTICLE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^(?:a|an|the|to)[\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+")
+        .unwrap()
+});
 
 /// "A sword." → "sword", "To wield or handle a lance" → "wield or handle a lance".
 fn leading_lexicon_sense(head: &str) -> String {
-    static ARTICLE: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"^(?:a|an|the|to)[\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+")
-            .unwrap()
-    });
     static TRAILING: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"[.\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+$")
             .unwrap()
@@ -281,6 +308,7 @@ pub fn score_lexicon_sense(variants: &QueryVariants, raw_head: &str, depth: i64,
         definition_rank: if leading { 0 } else { 1000 } + if glossed { 0 } else { 100 } + depth,
         lemma_length: 0,
         in_context: false,
+        passing_mention: false,
     })
 }
 
@@ -360,6 +388,7 @@ pub fn score_name_sense(name: &str, kind: bool, entry_key: &str, depth: i64) -> 
         definition_rank: NAME_SENSE_RANK + if kind { NAME_KIND_RANK } else { 0 } + depth * 100 + (99 - shared),
         lemma_length: 0,
         in_context: false,
+        passing_mention: false,
     })
 }
 
@@ -374,6 +403,7 @@ pub fn compare_gloss_scores(left: &GlossMatchScore, right: &GlossMatchScore) -> 
     left.tier
         .cmp(&right.tier)
         .then_with(|| right.in_context.cmp(&left.in_context))
+        .then_with(|| left.passing_mention.cmp(&right.passing_mention))
         .then_with(|| left.definition_rank.cmp(&right.definition_rank))
         .then_with(|| left.lemma_length.cmp(&right.lemma_length))
 }
@@ -464,8 +494,32 @@ fn query_candidates(where_clause: &str, params: &[String]) -> Vec<GlossCandidate
     })
 }
 
-/// High-quality gloss hits first: exact rank-1 and leading-sense equals are not crowded out
-/// by arbitrary LIKE '%eat%' rows under LIMIT. One row per entry and rank, in first-seen order.
+/// Whether the entry's rank-2 gloss is tied with rank 1: both are short headline glosses
+/// (primary_gloss_parts), which the word page shows together ("command, empire" for imperium,
+/// "citizenship, state" for civitas). Only one gloss can hold rank 1, so the other half of a tie
+/// waits at rank 2. Read once for the whole dictionary.
+pub fn second_gloss_tied_with_first(entry_key: &str) -> bool {
+    static TIED: LazyLock<HashSet<String>> = LazyLock::new(|| {
+        let rows: Vec<(String, i64, String)> = with_db(|db| {
+            db.prepare("SELECT entry_key, rank, definition FROM curated_definitions WHERE rank <= 2 ORDER BY entry_key, rank")
+                .and_then(|mut s| s.query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?.collect())
+                .expect("tied gloss query")
+        });
+        let mut tied = HashSet::new();
+        for group in rows.chunk_by(|left, right| left.0 == right.0) {
+            let ranked: Vec<(i64, String)> = group.iter().map(|(_, rank, definition)| (*rank, definition.clone())).collect();
+            if primary_gloss_parts(&ranked).len() == 2 {
+                tied.insert(group[0].0.clone());
+            }
+        }
+        tied
+    });
+    TIED.contains(entry_key)
+}
+
+/// High-quality gloss hits first: exact and leading-sense equals (at any rank, so a rank-2 gloss
+/// tied with rank 1 is among them) are not crowded out by arbitrary LIKE '%eat%' rows under
+/// LIMIT. One row per entry and rank, in first-seen order.
 fn fetch_gloss_candidates(phrases: &[String]) -> Vec<GlossCandidateRow> {
     let mut folded: Vec<String> = Vec::new();
     for phrase in phrases {
@@ -489,11 +543,11 @@ fn fetch_gloss_candidates(phrases: &[String]) -> Vec<GlossCandidateRow> {
     };
 
     let placeholders = vec!["?"; folded.len()].join(", ");
-    merge(query_candidates(&format!("d.rank = 1 AND LOWER(TRIM(d.definition)) IN ({placeholders})"), &folded), &mut rows);
+    merge(query_candidates(&format!("LOWER(TRIM(d.definition)) IN ({placeholders})"), &folded), &mut rows);
     merge(
         query_candidates(
             &format!(
-                "d.rank = 1 AND LOWER(TRIM( \
+                "LOWER(TRIM( \
                    CASE \
                      WHEN INSTR(d.definition, ',') > 0 THEN SUBSTR(d.definition, 1, INSTR(d.definition, ',') - 1) \
                      WHEN INSTR(d.definition, ';') > 0 THEN SUBSTR(d.definition, 1, INSTR(d.definition, ';') - 1) \
@@ -698,7 +752,8 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
         }
     }
     for row in &rows {
-        if let Some(score) = score_english_definition(&compiled, row.def_rank, &row.definition) {
+        let tied = row.def_rank == 2 && second_gloss_tied_with_first(&row.entry.entry_key);
+        if let Some(score) = score_english_definition(&compiled, row.def_rank, &row.definition, tied) {
             keep(&mut best, &mut by_key, &context_lemmas, &row.entry, score);
         }
     }
@@ -784,12 +839,45 @@ mod tests {
     #[test]
     fn scores_tiers() {
         let variants = QueryVariants::new(&english_query_variants("girl"));
-        assert_eq!(score_english_definition(&variants, 1, "girl").unwrap().tier, GLOSS_TIER_EXACT);
-        assert_eq!(score_english_definition(&variants, 1, "girl, maiden").unwrap().tier, GLOSS_TIER_LEADING);
-        assert_eq!(score_english_definition(&variants, 1, "a young girl").unwrap().tier, GLOSS_TIER_BOUNDARY_RANK1);
-        assert_eq!(score_english_definition(&variants, 2, "a little girl").unwrap().tier, GLOSS_TIER_BOUNDARY_LOWER);
-        assert_eq!(score_english_definition(&variants, 2, "girlhood").unwrap().tier, GLOSS_TIER_SUBSTRING);
-        assert!(score_english_definition(&variants, 1, "boy").is_none());
+        assert_eq!(score_english_definition(&variants, 1, "girl", false).unwrap().tier, GLOSS_TIER_EXACT);
+        assert_eq!(score_english_definition(&variants, 1, "girl, maiden", false).unwrap().tier, GLOSS_TIER_LEADING);
+        assert_eq!(score_english_definition(&variants, 1, "a young girl", false).unwrap().tier, GLOSS_TIER_BOUNDARY_RANK1);
+        assert_eq!(score_english_definition(&variants, 2, "a little girl", false).unwrap().tier, GLOSS_TIER_BOUNDARY_LOWER);
+        assert_eq!(score_english_definition(&variants, 2, "girlhood", false).unwrap().tier, GLOSS_TIER_SUBSTRING);
+        assert!(score_english_definition(&variants, 1, "boy", false).is_none());
+    }
+
+    // Checks that a rank-2 gloss tied with rank 1 (imperium: command, empire) ranks with rank 1's word matches, ahead of a mention there and after a rank-1 gloss part that is the word ("kingdom, empire"), and that lower down a gloss that is the word beats one that only mentions it.
+    // A sense tied for first must not lose to any rank-1 gloss that merely contains the word, as in the TypeScript scoring.
+    #[test]
+    fn scores_headline_glosses_below_rank_one() {
+        let variants = QueryVariants::new(&english_query_variants("empire"));
+        let tied = score_english_definition(&variants, 2, "empire", true).unwrap();
+        assert_eq!(tied.tier, GLOSS_TIER_BOUNDARY_RANK1);
+        let first = score_english_definition(&variants, 1, "empire", false).unwrap();
+        assert_eq!(compare_gloss_scores(&first, &tied), Ordering::Less);
+        let paired = score_english_definition(&variants, 1, "kingdom, empire", false).unwrap();
+        assert_eq!(compare_gloss_scores(&paired, &tied), Ordering::Less);
+        let mention = score_english_definition(&variants, 1, "an emperor's empire", false).unwrap();
+        assert_eq!(compare_gloss_scores(&tied, &mention), Ordering::Less);
+        assert_eq!(score_english_definition(&variants, 4, "empire", true).unwrap().tier, GLOSS_TIER_BOUNDARY_LOWER);
+        assert_eq!(score_english_definition(&variants, 2, "empire", false).unwrap().tier, GLOSS_TIER_BOUNDARY_LOWER);
+        let whole = score_english_definition(&variants, 3, "empire", false).unwrap();
+        let mention = score_english_definition(&variants, 2, "the seat of the empire", false).unwrap();
+        assert_eq!(compare_gloss_scores(&whole, &mention), Ordering::Less);
+    }
+
+    // Checks that a sense tied for first, listed at rank 2, leads the English search for it.
+    // civitas lists citizenship first and state second; a search for state must find it first.
+    #[test]
+    fn tied_sense_leads_its_search() {
+        assert!(second_gloss_tied_with_first("imperium"));
+        assert!(!second_gloss_tied_with_first("domus"));
+        let first = |q: &str| search_english_glosses(q, &EnglishGlossSearch::default()).matches[0].key.clone();
+        assert_eq!(first("state"), "civitas");
+        assert_eq!(first("empire"), "imperium");
+        assert_eq!(first("heaven"), "caelum2");
+        assert_eq!(first("many"), "multus");
     }
 
     // Checks that wield finds tracto from its Lewis & Short sense, after every curated match, as in the TypeScript API.
