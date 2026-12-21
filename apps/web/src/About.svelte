@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import forum from "./assets/forum-romanum-columns.jpg";
+  import { CONTRIBUTING_URL } from "./project";
 
   /** When the production build ran; served by /deploy-info, absent in local dev. */
   let updatedAt = $state<string | null>(null);
@@ -65,6 +66,14 @@
       <p>
         For issues, feedback, or corrections, write to the developer, Steven Hayes, at
         <a href="mailto:stevenhayes97@gmail.com">stevenhayes97@gmail.com</a>.
+      </p>
+    </section>
+
+    <section class="body" aria-labelledby="about-contribute">
+      <h2 id="about-contribute">Contributing</h2>
+      <p>
+        If you would like to contribute, the project is open source. Start with the
+        <a href={CONTRIBUTING_URL}>contributing guide</a>.
       </p>
     </section>
 
