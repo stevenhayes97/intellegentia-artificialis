@@ -165,8 +165,10 @@ describe("svgSlugForWordKey", () => {
       "old-woman",
       "baby",
       "gladiator",
+      "medical-cross",
     ]);
     assert.equal(svgSlugForWordKey("venator", slugs, "hunter"), "hunter");
+    assert.equal(svgSlugForWordKey("medicus1", slugs, "doctor"), "medical-cross");
     assert.equal(svgSlugForWordKey("agricola1", slugs, "farmer"), "farmer");
     assert.equal(svgSlugForWordKey("Agricola2", slugs, null), null);
     assert.equal(svgSlugForWordKey("colonus", slugs, "farmer"), "farmer");
