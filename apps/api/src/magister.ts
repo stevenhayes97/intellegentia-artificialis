@@ -19,7 +19,7 @@ import {
   latinSurface,
   validateGeneratedSentences,
 } from "./generate-context.ts";
-import { fitPassageToCount, mergeGeneratedPassage, splitMultiSentenceItems } from "./passage.ts";
+import { fitPassageToCount, mergeGeneratedPassage, splitMultiSentenceItems, stripSelfCorrections } from "./passage.ts";
 import {
   formatAgentResponseForLog,
   magisterLog,
@@ -431,6 +431,16 @@ function normalizeSentence(
       referenceTranslation = referenceTranslation || latin;
     }
   }
+  const draftedSource = sourceText;
+  const draftedReference = referenceTranslation;
+  sourceText = stripSelfCorrections(sourceText);
+  referenceTranslation = stripSelfCorrections(referenceTranslation);
+  if (sourceText !== draftedSource || referenceTranslation !== draftedReference) {
+    tutorTrace("generate.self_correction_stripped", {
+      sourceText: draftedSource !== sourceText,
+      referenceTranslation: draftedReference !== referenceTranslation,
+    });
+  }
   if (!sourceText || !referenceTranslation) return null;
   ({ sourceText, referenceTranslation } = rectifyBilingualFields(sourceText, referenceTranslation, source));
 
@@ -440,6 +450,7 @@ function normalizeSentence(
   } else if (asString(rec.notes)) {
     hints = [asString(rec.notes)];
   }
+  hints = hints.map(stripSelfCorrections).filter((hint) => hint.length > 0);
 
   const id = asString(rec.id) || `sent_${Date.now()}`;
   const theme = asString(rec.theme);

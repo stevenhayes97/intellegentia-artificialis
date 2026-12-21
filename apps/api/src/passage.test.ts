@@ -6,6 +6,7 @@ import {
   mergeGeneratedPassage,
   splitMultiSentenceItems,
   splitSentenceText,
+  stripSelfCorrections,
 } from "./passage.ts";
 import type { Sentence } from "./magister.ts";
 
@@ -63,6 +64,50 @@ describe("mergeGeneratedPassage", () => {
     assert.deepEqual(merged[0]?.hints, ["nominative", "accusative"]);
     assert.equal(merged[0]?.theme, "forum");
     assert.equal(merged[0]?.id, "sent_1_passage");
+  });
+});
+
+describe("stripSelfCorrections", () => {
+  // Checks that the draft and its "... no:" marker go, from the start of the abandoned sentence, and the restart stays.
+  // Magister writes straight into the JSON, so a change of mind mid-sentence can leave the draft in the passage.
+  it("cuts an abandoned sentence and keeps the restart", () => {
+    assert.equal(
+      stripSelfCorrections(
+        "The farmer has a big bull. The bull, which is thirsty... no: The bull, which the farmer loves, stands at the well. Now he drinks water.",
+      ),
+      "The farmer has a big bull. The bull, which the farmer loves, stands at the well. Now he drinks water.",
+    );
+  });
+
+  // Checks the other marker shapes: em dash, chained words ("no, wait:"), "I mean", the Unicode ellipsis, and Latin "non".
+  it("handles dashes, chained retractions, and Latin", () => {
+    assert.equal(stripSelfCorrections("The dog\u2014no, wait: The dog sleeps."), "The dog sleeps.");
+    assert.equal(stripSelfCorrections("Marcus runs... no, wait: Marcus walks."), "Marcus walks.");
+    assert.equal(stripSelfCorrections("Iulia sees - I mean, Iulia hears the dog."), "Iulia hears the dog.");
+    assert.equal(
+      stripSelfCorrections("Puer currit. Canis qui\u2026 non: Canis quem puer amat dormit."),
+      "Puer currit. Canis quem puer amat dormit.",
+    );
+  });
+
+  // Checks that a retraction at the very end drops only the abandoned sentence.
+  it("drops a trailing abandoned draft", () => {
+    assert.equal(stripSelfCorrections("Marcus walks. The bull, which... no:"), "Marcus walks.");
+  });
+
+  // Checks that ordinary prose with an ellipsis, a dash, or a "No." answer is left exactly as written.
+  // The repair must never eat a real sentence, so every marker needs an ellipsis or dash, a retraction word, punctuation, and a capital after.
+  it("leaves ordinary prose alone", () => {
+    for (const text of [
+      "He waits... no one comes.",
+      "The bull - no, the cow - drinks water.",
+      "Is the bull thirsty... No. It is hungry.",
+      "Is it a wolf... no! It is a dog.",
+      "Marcus - non Iulia - ambulat.",
+      "The farmer has a big bull.",
+    ]) {
+      assert.equal(stripSelfCorrections(text), text);
+    }
   });
 });
 
