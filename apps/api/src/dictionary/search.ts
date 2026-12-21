@@ -8,6 +8,7 @@ import {
   normalizeSearch,
   type LatinLetterform,
 } from "./latin.ts";
+import { candidateRowids } from "./key-index.ts";
 import { classifyPart } from "./paradigm.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
 import { englishPhrase, GLOSS_TIER_BOUNDARY_RANK1, GLOSS_TIER_LEADING, searchEnglishGlosses } from "./english-gloss.ts";
@@ -29,14 +30,27 @@ export type SearchFormsOptions = {
   partsOfSpeech?: ReadonlySet<PartOfSpeechFilter>;
 };
 
-const byLemma = dictionaryDb.prepare(`
+const LEMMA_COLUMNS = `
   SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
          e.declension, e.gender, e.main_notes, g.definition AS gloss
   FROM entries e
-  LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
+  LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1`;
+const lemmaByRowid = dictionaryDb.prepare(`${LEMMA_COLUMNS} WHERE e.rowid = ?`);
+const lemmaBySql = dictionaryDb.prepare(`${LEMMA_COLUMNS}
   WHERE e.entry_key = ? COLLATE NOCASE
      OR lower(e.entry_key) GLOB ?
 `);
+
+/**
+ * `entry_key = v COLLATE NOCASE OR lower(entry_key) GLOB v || '[0-9]*'`. The key index answers it
+ * without a table scan when `v` has no ASCII capital (the GLOB side compares it unlowered) and no
+ * GLOB metacharacter; otherwise SQLite does.
+ */
+function byLemma(variant: string): EntryRow[] {
+  const rowids = /[A-Z]/.test(variant) ? null : candidateRowids(variant);
+  if (!rowids) return lemmaBySql.all(variant, `${variant}[0-9]*`) as EntryRow[];
+  return rowids.flatMap((rowid) => (lemmaByRowid.get(rowid) as EntryRow | undefined) ?? []);
+}
 
 type EntryRow = {
   entry_key: string;
@@ -109,7 +123,7 @@ export function findInflectedFormMatches(
   }
   // Headwords spelled like the query (including words with no generated table).
   for (const variant of ijKeyVariants(form)) {
-    for (const row of byLemma.all(variant, `${variant}[0-9]*`) as EntryRow[]) add(row);
+    for (const row of byLemma(variant)) add(row);
   }
   return applyPrimaryGlosses(
     [...found.values()]
