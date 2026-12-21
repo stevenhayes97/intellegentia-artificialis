@@ -1,13 +1,17 @@
 //! Compares the Rust port with the TypeScript API.
 //!
-//!   npx tsx apps/api-rs/golden/dump.ts > ts.jsonl      # TypeScript answers
-//!   cargo run --release --bin golden -- ts.jsonl       # recompute and diff
+//!   node apps/api-rs/golden/run.mjs                    # dump, cache and compare in one step
 //!
-//! Every line the two disagree on is printed as JSON (`ts` and `rs` side by side); the exit
-//! status is 1 when any line differs.
+//! or by hand:
+//!
+//!   npx tsx apps/api-rs/golden/dump.ts > ts.jsonl      # TypeScript answers
+//!   cargo run --release --bin golden -- ts.jsonl       # recompute and diff (several files allowed)
+//!
+//! Every line the two disagree on is printed as JSON (`ts` and `rs` side by side, with the file
+//! and line it came from); the exit status is 1 when any line differs.
 
 use std::io::{BufRead, BufReader, Write};
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use api_rs::dictionary::daily::{noun_pool, word_of_the_day};
 use api_rs::dictionary::form_recognizer::is_recognized_latin_form;
@@ -17,6 +21,11 @@ use api_rs::dictionary::word::load_word;
 use api_rs::server::{WordList, lookup_request, word_list};
 use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
+
+/// Lines a thread takes from the shared queue at a time. Record costs range from microseconds
+/// (recognize) to hundreds of milliseconds (English searches), and the dump groups them by type,
+/// so threads take small batches as they go rather than one fixed slice each.
+const BATCH: usize = 16;
 
 fn letterform(record: &Value) -> Letterform {
     letterform_from_query(record["letterform"].as_str())
@@ -59,39 +68,64 @@ fn recompute(record: &Value) -> Value {
     }
 }
 
+/// One dump line and where it came from.
+struct Line {
+    file: usize,
+    number: usize,
+    text: String,
+}
+
 fn main() {
-    let path = std::env::args().nth(1).expect("usage: golden <ts.jsonl>");
-    let file = std::fs::File::open(&path).expect("open dump");
-    let lines: Vec<String> = BufReader::new(file).lines().map(Result::unwrap).collect();
+    let paths: Vec<String> = std::env::args().skip(1).collect();
+    assert!(!paths.is_empty(), "usage: golden <ts.jsonl>...");
+    let mut lines: Vec<Line> = Vec::new();
+    for (file, path) in paths.iter().enumerate() {
+        let reader = BufReader::new(std::fs::File::open(path).unwrap_or_else(|err| panic!("open {path}: {err}")));
+        for (index, text) in reader.lines().enumerate() {
+            lines.push(Line { file, number: index + 1, text: text.unwrap() });
+        }
+    }
 
     // Differences are printed as soon as they are found, so an interrupted run keeps them.
     let out = std::sync::Mutex::new(std::io::stdout());
-    let done = std::sync::atomic::AtomicUsize::new(0);
-    let differ = std::sync::atomic::AtomicUsize::new(0);
+    let next = AtomicUsize::new(0);
+    let done = AtomicUsize::new(0);
+    let differ = AtomicUsize::new(0);
     let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
     let total = lines.len();
-    let chunk = total.div_ceil(threads).max(1);
     std::thread::scope(|scope| {
-        for (part, slice) in lines.chunks(chunk).enumerate() {
-            let (out, done, differ) = (&out, &done, &differ);
+        for _ in 0..threads {
+            let (lines, paths, out, next, done, differ) = (&lines, &paths, &out, &next, &done, &differ);
             scope.spawn(move || {
-                for (offset, line) in slice.iter().enumerate() {
-                    let record: Value = serde_json::from_str(line).expect("parse dump line");
-                    let ours = recompute(&record);
-                    if ours != record["r"] {
-                        differ.fetch_add(1, Ordering::Relaxed);
-                        let mut input = record.clone();
-                        if let Value::Object(map) = &mut input {
-                            map.remove("r");
-                        }
-                        let line = json!({ "line": part * chunk + offset + 1, "input": input, "ts": record["r"], "rs": ours });
-                        let mut out = out.lock().unwrap();
-                        writeln!(out, "{line}").unwrap();
-                        out.flush().unwrap();
+                loop {
+                    let start = next.fetch_add(BATCH, Ordering::Relaxed);
+                    if start >= total {
+                        break;
                     }
-                    let count = done.fetch_add(1, Ordering::Relaxed) + 1;
-                    if count % 5000 == 0 {
-                        eprintln!("{count} of {total} compared, {} differ", differ.load(Ordering::Relaxed));
+                    for line in &lines[start..(start + BATCH).min(total)] {
+                        let record: Value = serde_json::from_str(&line.text).expect("parse dump line");
+                        let ours = recompute(&record);
+                        if ours != record["r"] {
+                            differ.fetch_add(1, Ordering::Relaxed);
+                            let mut input = record.clone();
+                            if let Value::Object(map) = &mut input {
+                                map.remove("r");
+                            }
+                            let report = json!({
+                                "file": paths[line.file],
+                                "line": line.number,
+                                "input": input,
+                                "ts": record["r"],
+                                "rs": ours,
+                            });
+                            let mut out = out.lock().unwrap();
+                            writeln!(out, "{report}").unwrap();
+                            out.flush().unwrap();
+                        }
+                        let count = done.fetch_add(1, Ordering::Relaxed) + 1;
+                        if count % 20000 == 0 {
+                            eprintln!("{count} of {total} compared, {} differ", differ.load(Ordering::Relaxed));
+                        }
                     }
                 }
             });
@@ -99,6 +133,6 @@ fn main() {
     });
 
     let count = differ.load(Ordering::Relaxed);
-    eprintln!("{} lines compared, {count} differ", lines.len());
+    eprintln!("{total} lines compared, {count} differ");
     std::process::exit(if count == 0 { 0 } else { 1 });
 }

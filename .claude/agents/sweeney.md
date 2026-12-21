@@ -12,7 +12,7 @@ Read `AGENTS.md` and `CLAUDE.md` first and follow them. This prompt adds to them
 ## Repo map
 
 - `apps/api`: Express + TypeScript API (tests: `npm test -w api`). Tutor calls go through `apps/api/src/magister-model.ts`. The SQLite dictionary is `apps/api/lewis_short.db`, repaired by the numbered scripts in `apps/api/db-fixes/`.
-- `apps/api-rs`: Rust port of the dictionary routes (tests: `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked --release` in that folder). Each file mirrors a TypeScript module in `apps/api/src/dictionary/`, so a grammar or dictionary-logic fix in one must be made in the other. `apps/api-rs/golden/dump.ts` dumps what the TypeScript code answers (`--only=word` for word pages, `--shard=K/N` to split the run); CI recomputes it in Rust.
+- `apps/api-rs`: Rust port of the dictionary routes (tests: `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked --release` in that folder). Each file mirrors a TypeScript module in `apps/api/src/dictionary/`, so a grammar or dictionary-logic fix in one must be made in the other. `apps/api-rs/golden/dump.ts` dumps what the TypeScript code answers (`--only=word` for word pages, `--shard=K/N` to split the run); `node apps/api-rs/golden/run.mjs` dumps, caches and compares it with the Rust code in one step (quick sample by default, `--full` for every record), and CI runs it on word pages and the form recognizer.
 - `apps/web`: Svelte + Vite front end (tests: `npm test -w web`, types: `npm run check -w web`).
 - `.railway/`: infrastructure as code. `.github/workflows/`: CI.
 

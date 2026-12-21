@@ -4,11 +4,18 @@
  * so the Rust port can be compared with them. The Rust `golden` binary reads this file,
  * recomputes every answer and prints the lines that differ.
  *
+ * `golden/run.mjs` runs it in shards on every core, caches the output, and runs the comparison;
+ * use that. By hand:
+ *
  *   npx tsx apps/api-rs/golden/dump.ts > /tmp/ts.jsonl
  *
  * Options, for splitting the run across processes:
- *   --shard=K/N   only headwords whose index modulo N is K (edge cases, pool and dates go to shard 0)
- *   --after=LEMMA only headwords sorted after LEMMA, to resume an interrupted run
+ *   --shard=K/N   only the items whose index modulo N is K: headwords, keys, queries, sentences, words
+ *                 and edge cases alike (the pool, the dates and the recognizer's edge words go to shard 0)
+ *   --sample=S    only one item in S of each dictionary-wide list (headwords, keys, queries, sentences,
+ *                 words); edge cases, the pool and the dates are always kept. S has no factor 2, 5 or 7.
+ *                 A sample is a subset of the full run, and no record depends on the number of shards.
+ *   --after=LEMMA only headwords sorted after LEMMA, to resume an interrupted run (skips edge cases)
  *   --only=A,B    only these record types: paradigm, word, list (/api/words and /api/search), lookup, daily
  *                 (the pool and the dates), recognize (isRecognizedLatinForm)
  */
@@ -36,10 +43,21 @@ const keys = (db.prepare("SELECT entry_key FROM entries ORDER BY entry_key").all
 
 const option = (name: string) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 const [shard, shards] = (option("shard") ?? "0/1").split("/").map(Number);
+const sample = Number(option("sample") ?? "1");
+if (!Number.isInteger(shards) || shards < 1 || !Number.isInteger(shard) || shard < 0 || shard >= shards)
+  throw new Error("--shard must be K/N with 0 <= K < N");
+// Letterform J goes to every tenth item, filters to every seventh, the default lookup mode to every
+// other word: a sample sharing a factor with those (--sample=10 keeps only J) would skew the mix.
+if (!Number.isInteger(sample) || sample < 1 || [2, 5, 7].some((factor) => sample % factor === 0))
+  throw new Error("--sample must be a whole number with no factor 2, 5 or 7 (1, 3, 11, 13, ...)");
 const after = option("after");
 const first = shard === 0 && after === undefined;
 const only = option("only")?.split(",");
 const wanted = (type: string) => !only || only.includes(type);
+/** Item `index` of a dictionary-wide list is in this run: one in `sample`, split across the shards. */
+const mine = (index: number) => index % sample === 0 && Math.floor(index / sample) % shards === shard;
+/** Edge cases are few, but some fan out into every mode and filter, so they are split across the shards too. */
+const edgeCase = (index: number) => after === undefined && index % shards === shard;
 
 const out = (record: unknown) => process.stdout.write(`${JSON.stringify(record)}\n`);
 
@@ -88,19 +106,20 @@ const EDGE = [
   "ăb-ŏlesco",
 ];
 const KINDS = ["noun", "verb"] as const;
-for (const q of first && wanted("paradigm") ? EDGE : []) {
+EDGE.forEach((q, index) => {
+  if (!wanted("paradigm") || !edgeCase(index)) return;
   for (const kind of KINDS) {
     for (const letterform of ["i", "j"] as LatinLetterform[]) {
       out({ t: "paradigm", q, kind, letterform, r: lookupParadigm(q, kind, letterform) });
     }
   }
-}
+});
 
 // Every headword as a noun and as a verb. Letterform J only changes formatting, so every
 // tenth headword is enough to cover it.
 const lemmas = wanted("paradigm") ? [...new Set(keys.map(lemmaFromKey))].sort() : [];
 lemmas.forEach((q, index) => {
-  if (index % shards !== shard || (after !== undefined && q <= after)) return;
+  if (!mine(index) || (after !== undefined && q <= after)) return;
   for (const kind of KINDS) {
     const forms: LatinLetterform[] = index % 10 === 0 ? ["i", "j"] : ["i"];
     for (const letterform of forms) out({ t: "paradigm", q, kind, letterform, r: lookupParadigm(q, kind, letterform) });
@@ -138,14 +157,15 @@ const WORD_EDGE = [
   "123",
   "x",
 ];
-for (const key of first && wanted("word") ? WORD_EDGE : []) {
+WORD_EDGE.forEach((key, index) => {
+  if (!wanted("word") || !edgeCase(index)) return;
   for (const letterform of ["i", "j"] as LatinLetterform[])
     out({ t: "word", key, letterform, r: loadWord(key, letterform) });
-}
+});
 
 // Every entry key as stored (the word page links by key). Every tenth also in letterform J.
 keys.forEach((key, index) => {
-  if (!wanted("word") || index % shards !== shard || (after !== undefined && key <= after)) return;
+  if (!wanted("word") || !mine(index) || (after !== undefined && key <= after)) return;
   const forms: LatinLetterform[] = index % 10 === 0 ? ["i", "j"] : ["i"];
   for (const letterform of forms) out({ t: "word", key, letterform, r: loadWord(key, letterform) });
 });
@@ -256,7 +276,8 @@ const LIST_POS: Array<string[] | undefined> = [
   ["adverb,preposition", "bogus"],
   ["bogus"],
 ];
-for (const q of first && wanted("list") ? LIST_EDGE : []) {
+LIST_EDGE.forEach((q, index) => {
+  if (!wanted("list") || !edgeCase(index)) return;
   for (const list of ["suggest", "search"] as WordList[]) {
     for (const mode of LIST_MODES) {
       for (const pos of LIST_POS) listRecord(list, q, mode, pos, "i");
@@ -264,7 +285,7 @@ for (const q of first && wanted("list") ? LIST_EDGE : []) {
     listRecord(list, q, undefined, undefined, "j");
     listRecord(list, q, "english", undefined, "j");
   }
-}
+});
 
 // Queries from the dictionary itself, each through both endpoints: Latin (lemmas, their two- and
 // three-letter prefixes, words of the curated Latin sentences) in the default and latin modes,
@@ -296,7 +317,7 @@ const corpus: Array<[string, Array<string | undefined>]> = [
   ...englishQueries.map((q): [string, Array<string | undefined>] => [q, [undefined, "english"]]),
 ];
 corpus.forEach(([q, modes], index) => {
-  if (!wanted("list") || index % shards !== shard || after !== undefined) return;
+  if (!wanted("list") || !mine(index) || after !== undefined) return;
   const pos = index % 7 === 0 ? LIST_POS[1 + ((index / 7) % 4)] : undefined;
   const letterform: LatinLetterform = index % 10 === 0 ? "j" : "i";
   for (const list of ["suggest", "search"] as WordList[]) {
@@ -317,24 +338,25 @@ const lookupRecord = (
 };
 const LOOKUP_MODES = [undefined, "english", "latin", "dictionary"];
 const LOOKUP_CONTEXTS = [undefined, "", "   ", "Puella rosam amat.", "Milites duci parent; dux milites laudat."];
-for (const q of first && wanted("lookup") ? LIST_EDGE : []) {
+LIST_EDGE.forEach((q, index) => {
+  if (!wanted("lookup") || !edgeCase(index)) return;
   for (const mode of LOOKUP_MODES) {
     for (const context of LOOKUP_CONTEXTS) lookupRecord(q, mode, context, "i");
   }
   lookupRecord(q, "english", "Iulia Pompeio nupsit.", "j");
-}
+});
 
 // The tutor's lookups: each English word of a curated sentence's translation with that sentence's
 // Latin as context (english mode and default mode), and each of its Latin words (default mode).
-// Every third sentence; every tenth record of those uses J.
-let lookupIndex = 0;
+// Every third sentence; every tenth of those uses J. Every other English word (alternating from
+// sentence to sentence) is also looked up in the default mode.
 sentences.forEach((sentence, index) => {
-  if (!wanted("lookup") || index % 3 !== 0 || (index / 3) % shards !== shard || after !== undefined) return;
+  if (!wanted("lookup") || index % 3 !== 0 || !mine(index / 3) || after !== undefined) return;
   const letterform: LatinLetterform = (index / 3) % 10 === 0 ? "j" : "i";
-  for (const word of new Set(sentence.english.match(/[A-Za-z]+/g) ?? [])) {
+  [...new Set(sentence.english.match(/[A-Za-z]+/g) ?? [])].forEach((word, position) => {
     lookupRecord(word, "english", sentence.latin, letterform);
-    if (lookupIndex++ % 2 === 0) lookupRecord(word, undefined, sentence.latin, letterform);
-  }
+    if ((index / 3 + position) % 2 === 0) lookupRecord(word, undefined, sentence.latin, letterform);
+  });
   for (const word of new Set(sentence.latin.match(/\p{L}+/gu) ?? []))
     lookupRecord(word, undefined, sentence.latin, letterform);
 });
@@ -393,7 +415,7 @@ if (wanted("recognize")) {
     "ἀγάπη",
   ];
   distinct([...EDGE_WORDS, ...senseWords, ...titles, ...allLemmas, ...madeUp]).forEach((w, index) => {
-    if (index % shards === shard && after === undefined) out({ t: "recognize", w, r: isRecognizedLatinForm(w) });
+    if (mine(index) && after === undefined) out({ t: "recognize", w, r: isRecognizedLatinForm(w) });
   });
   if (first) for (const w of EDGE_WORDS) out({ t: "recognize", w, r: isRecognizedLatinForm(w) });
 }

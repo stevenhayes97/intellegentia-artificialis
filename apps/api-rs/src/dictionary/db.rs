@@ -11,7 +11,24 @@ pub fn database_path() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../api/lewis_short.db")))
 }
 
+/// Turns off SQLite's memory statistics, once, before the first connection initializes the
+/// library. With them on (the bundled build's default), every allocation takes one process-wide
+/// mutex, so threads that each query their own connection wait on one another: the golden check
+/// ran slower on four threads than on one.
+fn configure_sqlite() {
+    static CONFIGURE: std::sync::Once = std::sync::Once::new();
+    CONFIGURE.call_once(|| {
+        // SAFETY: called before any connection exists (every open goes through here first), and
+        // `Once` keeps other threads out until it returns. Past initialization it would only
+        // return SQLITE_MISUSE and change nothing.
+        unsafe {
+            rusqlite::ffi::sqlite3_config(rusqlite::ffi::SQLITE_CONFIG_MEMSTATUS, 0i32);
+        }
+    });
+}
+
 fn open() -> Connection {
+    configure_sqlite();
     let path = database_path();
     // immutable=1 reads the bundled file without creating -wal/-shm beside it.
     let uri = format!("file:{}?mode=ro&immutable=1", path.display());
