@@ -3,13 +3,16 @@ import { describe, it } from "node:test";
 import { dictionaryDb } from "./dictionary/db.ts";
 import {
   GLOSS_TIER_BOUNDARY_LOWER,
+  GLOSS_TIER_BOUNDARY_RANK1,
   GLOSS_TIER_EXACT,
   GLOSS_TIER_LEADING,
   GLOSS_TIER_LEXICON,
   GLOSS_TIER_SUBSTRING,
   ENGLISH_FUNCTION_WORDS,
+  compareGlossScores,
   englishFunctionWordKeys,
   englishQueryVariants,
+  secondGlossTiedWithFirst,
   isEnglishStopword,
   scoreEnglishDefinition,
   scoreLexiconSense,
@@ -165,6 +168,28 @@ describe("scoreEnglishDefinition", () => {
     assert.equal(score.tier, GLOSS_TIER_LEADING);
   });
 
+  // Checks that a rank-2 gloss tied with rank 1 (imperium: command, empire) ranks with rank 1's word matches: ahead of a
+  // mention there, after a rank-1 gloss part that is the word ("kingdom, empire"); and that lower down a gloss that is
+  // the word beats one that only mentions it.
+  // A sense tied for first must not lose to any rank-1 gloss that merely contains the word.
+  it("ranks a rank-2 gloss tied with rank 1 with rank 1's word matches, and a whole gloss ahead of a mention", () => {
+    const tied = scoreEnglishDefinition("empire", ["empire"], 2, "empire", true);
+    const first = scoreEnglishDefinition("empire", ["empire"], 1, "empire");
+    const paired = scoreEnglishDefinition("empire", ["empire"], 1, "kingdom, empire");
+    const rankOneMention = scoreEnglishDefinition("empire", ["empire"], 1, "an emperor's empire");
+    assert.ok(tied && first && paired && rankOneMention);
+    assert.equal(tied.tier, GLOSS_TIER_BOUNDARY_RANK1);
+    assert.ok(compareGlossScores(first, tied) < 0);
+    assert.ok(compareGlossScores(paired, tied) < 0);
+    assert.ok(compareGlossScores(tied, rankOneMention) < 0);
+    assert.equal(scoreEnglishDefinition("empire", ["empire"], 4, "empire", true)?.tier, GLOSS_TIER_BOUNDARY_LOWER);
+    assert.equal(scoreEnglishDefinition("empire", ["empire"], 2, "empire")?.tier, GLOSS_TIER_BOUNDARY_LOWER);
+    const whole = scoreEnglishDefinition("empire", ["empire"], 3, "empire", false);
+    const mention = scoreEnglishDefinition("empire", ["empire"], 2, "the seat of the empire", false);
+    assert.ok(whole && mention);
+    assert.ok(compareGlossScores(whole, mention) < 0);
+  });
+
   // Checks that a match inside another word is only scored in the substring tier when no whole-word match exists.
   // Substring matches are a last resort and must not outrank real word matches.
   it("falls back to substring only when no boundary match exists", () => {
@@ -175,6 +200,18 @@ describe("scoreEnglishDefinition", () => {
 });
 
 describe("searchEnglishGlosses", () => {
+  // Checks that a sense tied for first but listed at rank 2 leads the English search for it.
+  // civitas lists citizenship first and state second; before, a search for state did not show it in the top 15.
+  it("finds a sense tied for first as readily as rank 1", () => {
+    assert.ok(secondGlossTiedWithFirst("imperium"));
+    assert.ok(!secondGlossTiedWithFirst("domus"));
+    const first = (query: string) => searchEnglishGlosses(query).matches[0]?.key;
+    assert.equal(first("state"), "civitas");
+    assert.equal(first("empire"), "imperium");
+    assert.equal(first("heaven"), "caelum2");
+    assert.equal(first("many"), "multus");
+  });
+
   // Checks that a stopword search reports stopword true with no matches.
   // The UI uses this flag to explain why a word like the gives no results.
   it("returns stopword results without matches", () => {

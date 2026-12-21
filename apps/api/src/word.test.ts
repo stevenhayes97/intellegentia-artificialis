@@ -519,8 +519,9 @@ describe("dictionary word API", () => {
   it("keeps spaces in a multi-word English query", async () => {
     const body = await getSearch(base, "young girl");
     const keys = body.matches.map((match) => match.key);
-    // The curated matches first, then Lewis & Short senses that say "young girl" (virgo).
-    assert.deepEqual(keys.slice(0, 2), ["adulescentula", "juvenculus"]);
+    // The curated matches first (juvenculus has the gloss "young girl", adulescentula mentions "a very young girl"),
+    // then Lewis & Short senses that say "young girl" (virgo).
+    assert.deepEqual(keys.slice(0, 2), ["juvenculus", "adulescentula"]);
     assert.ok(keys.includes("virgo"), keys.join(", "));
   });
 

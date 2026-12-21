@@ -4,6 +4,7 @@ import { dictionaryDb } from "./db.ts";
 import { DEFAULT_LATIN_LETTERFORM, displayHeadword, foldLatin, lemmaFromKey, type LatinLetterform } from "./latin.ts";
 import { entriesWithForm } from "./form-index.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
+import { primaryGlossParts, type RankedDefinition } from "./primary-glosses.ts";
 import { paradigmNumbers } from "./match-meta.ts";
 import { partOfSpeechFilterGroups, partOfSpeechLabel, type PartOfSpeechFilter } from "./part-of-speech.ts";
 import { classifyPart } from "./paradigm.ts";
@@ -29,6 +30,7 @@ export const ENGLISH_FUNCTION_WORDS: ReadonlyMap<string, readonly string[]> = ne
 /** Lower is better. */
 export const GLOSS_TIER_EXACT = 0;
 export const GLOSS_TIER_LEADING = 1;
+/** A word in rank 1, or a rank-2 gloss tied with rank 1 that is the query (see secondGlossTiedWithFirst). */
 export const GLOSS_TIER_BOUNDARY_RANK1 = 2;
 export const GLOSS_TIER_BOUNDARY_LOWER = 3;
 export const GLOSS_TIER_SUBSTRING = 4;
@@ -44,6 +46,12 @@ export type GlossMatchScore = {
   definitionRank: number;
   lemmaLength: number;
   inContext: boolean;
+  /**
+   * The definition only mentions the query ("the platform where the emperor sat" for emperor):
+   * neither it nor any of its comma or semicolon parts is the query, past a leading "a", "an",
+   * "the" or "to" ("to wield"). Inside a tier, a gloss that is the query comes first.
+   */
+  passingMention: boolean;
 };
 
 type GlossCandidateRow = {
@@ -151,20 +159,41 @@ function phraseWordBoundaryRegex(phrase: string): RegExp {
   return new RegExp(`(?:^|[^\\p{L}])${spaced}(?:[^\\p{L}]|$)`, "iu");
 }
 
+/**
+ * Score one curated definition against the query. `tiedWithFirst` says whether a rank-2 gloss is
+ * tied with rank 1 (secondGlossTiedWithFirst: "command, empire" for imperium). One that is the query
+ * ranks with rank 1's word matches, as "home" does in "house, home", and inside that tier a gloss
+ * part that is the query comes before one that only mentions it. So a sense tied for first (empire,
+ * kingdom, state) is found ahead of "granddaughter's husband" and the like, and a word whose rank 1
+ * is or opens with the query still comes first.
+ */
 export function scoreEnglishDefinition(
   phrase: string,
   variants: readonly string[],
   definitionRank: number,
   definition: string,
+  tiedWithFirst = false,
 ): GlossMatchScore | null {
   const foldedDef = foldEnglish(definition);
   const variantSet = [...new Set(variants.map(foldEnglish))];
   const isMultiWord = variantSet.some((v) => v.includes(" "));
   const rank1 = definitionRank === 1;
+  const lead = leadingSense(definition);
+  const parts = glossSegments(definition).flatMap((segment) => {
+    const part = foldEnglish(segment);
+    return [part, part.replace(/^(?:a|an|the|to)\s+/, "")];
+  });
+  const whole = variantSet.some((variant) => foldedDef === variant || lead === variant || parts.includes(variant));
 
   let best: GlossMatchScore | null = null;
   const consider = (tier: number) => {
-    const candidate: GlossMatchScore = { tier, definitionRank, lemmaLength: 0, inContext: false };
+    const candidate: GlossMatchScore = {
+      tier,
+      definitionRank,
+      lemmaLength: 0,
+      inContext: false,
+      passingMention: !whole,
+    };
     if (!best || compareGlossScores(candidate, best) < 0) best = candidate;
   };
 
@@ -172,10 +201,11 @@ export function scoreEnglishDefinition(
     for (const variant of variantSet) {
       if (foldedDef === variant) consider(GLOSS_TIER_EXACT);
     }
-    const lead = leadingSense(definition);
     for (const variant of variantSet) {
       if (lead === variant) consider(GLOSS_TIER_LEADING);
     }
+  } else if (tiedWithFirst && definitionRank === 2 && whole) {
+    consider(GLOSS_TIER_BOUNDARY_RANK1);
   }
 
   if (!isMultiWord) {
@@ -244,6 +274,7 @@ export function scoreLexiconSense(
     definitionRank: (leading ? 0 : 1000) + (glossed ? 0 : 100) + depth,
     lemmaLength: 0,
     inContext: false,
+    passingMention: false,
   };
 }
 
@@ -313,12 +344,14 @@ export function scoreNameSense(name: string, kind: boolean, entryKey: string, de
     definitionRank: NAME_SENSE_RANK + (kind ? NAME_KIND_RANK : 0) + depth * 100 + (99 - shared),
     lemmaLength: 0,
     inContext: false,
+    passingMention: false,
   };
 }
 
 export function compareGlossScores(left: GlossMatchScore, right: GlossMatchScore): number {
   if (left.tier !== right.tier) return left.tier - right.tier;
   if (left.inContext !== right.inContext) return left.inContext ? -1 : 1;
+  if (left.passingMention !== right.passingMention) return left.passingMention ? 1 : -1;
   if (left.definitionRank !== right.definitionRank) return left.definitionRank - right.definitionRank;
   if (left.lemmaLength !== right.lemmaLength) return left.lemmaLength - right.lemmaLength;
   return 0;
@@ -351,9 +384,34 @@ function mergeGlossCandidates(into: Map<string, GlossCandidateRow>, rows: GlossC
   for (const row of rows) into.set(glossRowKey(row), row);
 }
 
+let tiedSecondGlosses: Set<string> | null = null;
+
 /**
- * High-quality gloss hits first: exact rank-1 and leading-sense equals are not crowded out
- * by arbitrary LIKE '%eat%' rows under LIMIT.
+ * Whether the entry's rank-2 gloss is tied with rank 1: both are short headline glosses
+ * (primaryGlossParts), which the word page shows together ("command, empire" for imperium,
+ * "citizenship, state" for civitas). Only one gloss can hold rank 1, so the other half of a tie
+ * waits at rank 2. Read once for the whole dictionary.
+ */
+export function secondGlossTiedWithFirst(entryKey: string): boolean {
+  if (!tiedSecondGlosses) {
+    const tied = new Set<string>();
+    const rows = dictionaryDb
+      .prepare("SELECT entry_key, rank, definition FROM curated_definitions WHERE rank <= 2 ORDER BY entry_key, rank")
+      .all() as Array<{ entry_key: string } & RankedDefinition>;
+    let start = 0;
+    for (let index = 1; index <= rows.length; index += 1) {
+      if (index < rows.length && rows[index]!.entry_key === rows[start]!.entry_key) continue;
+      if (primaryGlossParts(rows.slice(start, index)).length === 2) tied.add(rows[start]!.entry_key);
+      start = index;
+    }
+    tiedSecondGlosses = tied;
+  }
+  return tiedSecondGlosses.has(entryKey);
+}
+
+/**
+ * High-quality gloss hits first: exact and leading-sense equals (at any rank, so a rank-2 gloss
+ * tied with rank 1 is among them) are not crowded out by arbitrary LIKE '%eat%' rows under LIMIT.
  */
 function fetchGlossCandidates(phrases: readonly string[]): GlossCandidateRow[] {
   const folded = [...new Set(phrases.map((p) => foldEnglish(p)).filter(Boolean))];
@@ -367,7 +425,7 @@ function fetchGlossCandidates(phrases: readonly string[]): GlossCandidateRow[] {
     dictionaryDb
       .prepare(
         `${GLOSS_CANDIDATE_SELECT}
-         WHERE d.rank = 1 AND LOWER(TRIM(d.definition)) IN (${exactPlaceholders})`,
+         WHERE LOWER(TRIM(d.definition)) IN (${exactPlaceholders})`,
       )
       .all(...folded) as GlossCandidateRow[],
   );
@@ -378,7 +436,7 @@ function fetchGlossCandidates(phrases: readonly string[]): GlossCandidateRow[] {
     dictionaryDb
       .prepare(
         `${GLOSS_CANDIDATE_SELECT}
-         WHERE d.rank = 1 AND LOWER(TRIM(
+         WHERE LOWER(TRIM(
            CASE
              WHEN INSTR(d.definition, ',') > 0
                THEN SUBSTR(d.definition, 1, INSTR(d.definition, ',') - 1)
@@ -620,7 +678,8 @@ export function searchEnglishGlosses(
   };
 
   for (const row of rows) {
-    const score = scoreEnglishDefinition(phrase, variants, row.def_rank, row.definition);
+    const tied = row.def_rank === 2 && secondGlossTiedWithFirst(row.entry_key);
+    const score = scoreEnglishDefinition(phrase, variants, row.def_rank, row.definition, tied);
     if (score) keep(row, score);
   }
 
