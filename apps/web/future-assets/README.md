@@ -272,6 +272,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `crossed-swords.svg` | Crossed swords | bellum, proelium, pugna |
 | `mask.svg` | Theatre mask | persona |
 | `theatre-masks.svg` | Comedy and tragedy masks | comoedia, scaena, theatrum, tragoedia |
+| `medical-cross.svg` | Medical cross (Greek cross, the hospital sign) | medicus (`medicus1` only) |
 
 ## Conventions
 
