@@ -83,6 +83,10 @@ const gapKeys = new Set(
 const entryExists = db.prepare("SELECT 1 FROM entries WHERE entry_key = ?");
 const ranksOf = db.prepare("SELECT rank, definition FROM curated_definitions WHERE entry_key = ? ORDER BY rank");
 
+// Keys a later fix repaired; the decision was applied under the old key, so a
+// re-run checks the entry under its new one (0060: ferruumino -> ferrumino).
+const renamedLater = new Map([["ferruumino", "ferrumino"]]);
+
 const todo = [];
 const alreadyDone = [];
 const unknown = [];
@@ -92,7 +96,8 @@ for (const [key, decision] of decisions) {
     continue;
   }
   // Not a gap entry now: fine only if this TSV has already been applied to it.
-  const rows = ranksOf.all(key);
+  const renamed = renamedLater.get(key);
+  const rows = ranksOf.all(renamed && !entryExists.get(key) ? renamed : key);
   // A later fix may have split the word into numbered homographs (0015: hic ->
   // hic1 + hic2); the decision was applied before the split.
   if (rows.length === 0 && entryExists.get(`${key}1`)) {

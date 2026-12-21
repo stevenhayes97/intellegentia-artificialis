@@ -25,8 +25,11 @@
 //
 // A definition is rewritten only while it still holds every Latin example it is
 // meant to lose; one that already reads as the gloss is left alone, so a second run
-// changes nothing. Any other text means the curated definition was edited since
-// the file was written, and the fix stops so the row can be checked.
+// changes nothing. Once the examples are stored, a definition that holds none of
+// their Latin belongs to later fixes (0060 corrects coloro rank 3), and is left
+// alone even when it no longer reads as the gloss here. Any other text means the
+// curated definition was edited since the file was written, and the fix stops so
+// the row can be checked.
 //
 // Usage (from the repo root):
 //   node apps/api/db-fixes/0055-curated-definition-examples.mjs            # report only
@@ -99,17 +102,11 @@ for (const [id, split] of splits) {
     continue;
   }
   const done = row.definition === split.gloss;
-  // A gloss that was reworded after this fix first ran: the examples are already stored.
-  const reworded =
-    !done &&
-    exampleCount.get(split.key, split.rank).n === split.examples.length &&
-    !split.examples.some((e) => row.definition.includes(e.latin));
-  if (done && exampleCount.get(split.key, split.rank).n === split.examples.length) continue;
-  if (reworded) {
-    rewritten++;
-    if (apply) updateDefinition.run(split.gloss, split.key, split.rank);
-    continue;
-  }
+  const stored = exampleCount.get(split.key, split.rank).n === split.examples.length;
+  if (done && stored) continue;
+  // Reworded by a later fix after this one ran: the examples are already stored and
+  // the definition no longer carries them. Restoring the gloss here would undo it.
+  if (stored && !split.examples.some((e) => row.definition.includes(e.latin))) continue;
   if (!done) {
     const lost = split.examples.filter((e) => !row.definition.includes(e.latin));
     if (lost.length) {
