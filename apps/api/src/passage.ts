@@ -8,6 +8,45 @@ export function joinPassageText(parts: string[]): string {
     .join(" ");
 }
 
+/**
+ * Magister writes its reply straight into the JSON fields, so when it changes its mind
+ * mid-sentence it cannot take the words back and sometimes leaves the draft in the text:
+ * "The bull, which is thirsty... no: The bull, which the farmer loves, stands at the well."
+ * A marker is an ellipsis or dash (hyphen, en dash, em dash), then a retraction word (no, wait,
+ * sorry, I mean, Latin non), then a colon, comma, semicolon, or dash, then either the end of the
+ * text or a fresh capitalized start. Requiring all of these keeps ordinary prose untouched:
+ * "He waits... no one comes", "the bull - no, the cow", "Is he thirsty... No. He is hungry."
+ */
+// No `i` flag: it would let `\p{Lu}` below match lowercase too, so cases are spelled out.
+const RETRACTION =
+  "(?:[Nn]o|[Nn]ope|[Nn]on|[Ww]ait|[Ss]orry|[Oo]ops|[Cc]orrection|[Ss]cratch that|I mean|[Ll]et me (?:rephrase|restart|start again|try again|fix that|correct that))";
+const SELF_CORRECTION = new RegExp(
+  `(?:\\.{2,}|\\u2026|\\s[-\\u2013\\u2014]{1,2}|[-\\u2013\\u2014]{2}|\\u2014)\\s*${RETRACTION}(?:\\s*[:,;\\-\\u2013\\u2014]+\\s*${RETRACTION})*\\s*[:,;\\-\\u2013\\u2014]+\\s*(?=["'\\u201c\\u2018(]?\\p{Lu}|$)`,
+  "u",
+);
+
+/** End of a sentence before the abandoned draft (not an ellipsis): the draft starts after it. */
+const SENTENCE_END = /(?<!\.)[.!?]["'\u201d\u2019)\]]*\s+/g;
+
+/**
+ * Remove an abandoned draft and its retraction marker, keeping the restarted sentence:
+ * "A. B, which... no: B, which C." becomes "A. B, which C." Returns the text unchanged when
+ * there is no marker.
+ */
+export function stripSelfCorrections(text: string): string {
+  let out = text;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const match = SELF_CORRECTION.exec(out);
+    if (!match) break;
+    let draftStart = 0;
+    for (const end of out.slice(0, match.index).matchAll(SENTENCE_END)) {
+      draftStart = (end.index ?? 0) + end[0].length;
+    }
+    out = `${out.slice(0, draftStart)}${out.slice(match.index + match[0].length)}`;
+  }
+  return out === text ? text : out.replace(/\s{2,}/g, " ").trim();
+}
+
 /** Words that end in a period without ending the sentence ("Mr. Smith", "St. Paul"). */
 const ABBREVIATION = /(?:^|[\s(])(?:mr|mrs|ms|dr|st|mt|jr|sr|vs|etc|cf|e\.g|i\.e|[a-z])\.$/i;
 

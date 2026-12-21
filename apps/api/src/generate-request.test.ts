@@ -213,6 +213,36 @@ describe("generate prompt", () => {
     );
   });
 
+  // Checks that a draft Magister abandoned mid-sentence ("... no:") is cut out of the passage the student sees.
+  // A real beginner passage showed "The bull, which is thirsty... no: The bull, which the farmer loves, stands at the well."
+  it("removes a self-corrected draft from the generated passage", () => {
+    const sentences = readGeneratedSentences(
+      {
+        sentences: [
+          { sourceText: "The farmer has a big bull.", referenceTranslation: "Agricola taurum magnum habet." },
+          {
+            sourceText: "The bull, which is thirsty... no: The bull, which the farmer loves, stands at the well.",
+            referenceTranslation: "Taurus quem agricola amat ad puteum stat.",
+            hints: ["relative clause: quem refers back to taurus"],
+          },
+          {
+            sourceText: "Now he drinks water and the farmer watches him.",
+            referenceTranslation: "Nunc aquam bibit et agricola eum spectat.",
+          },
+        ],
+      },
+      { direction: "en-la", difficulty: "beginner", count: 3 },
+    );
+    assert.deepEqual(
+      sentences.map((s) => s.sourceText),
+      [
+        "The farmer has a big bull.",
+        "The bull, which the farmer loves, stands at the well.",
+        "Now he drinks water and the farmer watches him.",
+      ],
+    );
+  });
+
   // Checks that alternate field names from the model (sentence, targetText) are read as source and reference text.
   // The model sometimes uses other names than the schema asks for, and the sentence should not be lost for that.
   it("accepts common alternate field names on each sentence", () => {
