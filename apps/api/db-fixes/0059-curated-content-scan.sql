@@ -25,8 +25,6 @@
 --   cuppedia    "the cook's daintiness": cuppedia is a fondness for dainties
 --               (Cic. Tusc. 4, 26), not a cook's skill.
 --   divulgo     novitas means newness or novelty, never news.
---   ferruumino  The sentence copied a digitization slip in the headword; the
---               verb is ferrumino (L&S's own citations spell it so).
 --   fluor       molendinum is late Latin (Augustine), out of place here; mola.
 --   infitiae    The noun is found only in the accusative, in infitias ire
 --               (Nep. Epam. 10, 4; Liv. 10, 10, 8).
@@ -104,10 +102,6 @@ WHERE entry_key = 'cuppedia' AND latin = 'Cuppedia coci hospites allicit';
 UPDATE curated_sentences
 SET latin = 'Nuntium in omnibus vicis divulgo', english = 'I spread the news in all the villages'
 WHERE entry_key = 'divulgo' AND latin = 'Novitatem in omnibus vicis divulgo';
-
-UPDATE curated_sentences
-SET latin = 'Fistulam ferrumino'
-WHERE entry_key = 'ferruumino' AND latin = 'Fistulam ferruumino';
 
 UPDATE curated_sentences
 SET latin = 'Fluor aquae molam movet'
