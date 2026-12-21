@@ -29,7 +29,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P2 | Entries with no senses at all (definition only in main_notes) | 6,708 / 51,601 (13.0%) |
 | P2 | Embedded headwords with no entry of their own | 0 / 101,658 (0.0%) |
 | P2 | Curated entries with part_of_speech = NULL | 1 / 12,160 (0.0%) |
-| P2 | Curated sentences with a word the form recognizer rejects | 5 / 8,389 (0.1%) |
+| P2 | Curated sentences with a word the form recognizer rejects | 6 / 8,389 (0.1%) |
 | P2 | Curated sentences that do not seem to use their own headword | 2 / 8,389 (0.0%) |
 | P2 | Em dashes in curated definitions or sentences | 0 |
 | P2 | main_notes that are only punctuation (`(`, `), ,`) | 538 / 51,601 (1.0%) |
@@ -464,13 +464,14 @@ Tags: animal 15, catholic 6, religion 14, roman 41, sea 8, war 13. Tagging has b
 
 **P3 · Duplicate English definitions within one entry:** 0
 
-**P2 · Curated sentences with a word the form recognizer rejects:** 5 of 8,389 (0.1%)
+**P2 · Curated sentences with a word the form recognizer rejects:** 6 of 8,389 (0.1%)
 
 A wrong ending (`saucit` for first-conjugation `sauciat`) or a word that is not in the dictionary. Proper names and rare forms the recognizer does not know (`Atellana`, `Cybelen`, `Potin`) also land here; they are correct.
 
 | entry_key | latin | unrecognized |
 | --- | --- | --- |
 | dossennus1 | Dossennus in fabula Atellana futura praedicit | Atellana |
+| ferruumino | Fistulam ferrumino | ferrumino |
 | potin' | Potin ut taceas | Potin |
 | praeputium | Praeputium in libro Geneseos memoratur | Geneseos |
 | quindecimvir | Quindecimvir libros Sibyllinos servat | Sibyllinos |
