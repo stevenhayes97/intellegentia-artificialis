@@ -1,4 +1,4 @@
-import { defineRailway, github, preserve, project, service } from "railway/iac";
+import { defineRailway, github, postgres, preserve, project, service } from "railway/iac";
 
 const repo = "stevenhayes97/intellegentia-artificialis";
 
@@ -8,10 +8,17 @@ const repo = "stevenhayes97/intellegentia-artificialis";
 // RAILPACK_NODE_NPM_INSTALL makes each service run `npm ci` for its own workspace only: exact
 // locked versions, and the api image holds none of web's packages. "/" is set explicitly:
 // leaving rootDirectory out would not clear the old value on apply.
-const lockedRoot = { rootDirectory: "/" };
+//
+// checkSuites makes Railway wait for the GitHub checks on a commit before deploying it. Leaving it
+// out turns that off on apply.
+const lockedRoot = { rootDirectory: "/", checkSuites: true };
 const rootFiles = ["package.json", "package-lock.json"];
 
 export default defineRailway(() => {
+  // The production database. Every resource in the project must be listed here: one that is
+  // missing is DELETED, with its data, on the next `railway config apply`.
+  const db = postgres("Postgres");
+
   const api = service("api", {
     source: github(repo, lockedRoot),
     build: { watchPatterns: ["apps/api/**", ...rootFiles] },
@@ -36,6 +43,7 @@ export default defineRailway(() => {
       // Postgres connection string (the private ${{Postgres.DATABASE_URL}} reference). Set in the
       // Railway dashboard; preserve() keeps it, since a variable missing here is deleted on apply.
       DATABASE_URL: preserve(),
+      DATABASE_PRIVATE_URL: preserve(),
       GRADE_REPORT_GITHUB_TOKEN: preserve(),
       GRADE_REPORT_GITHUB_REPO: preserve(),
       // Optional hourly ceiling on paid tutor calls for all users (default 600).
@@ -59,13 +67,14 @@ export default defineRailway(() => {
   // the private network. The build context is the repository root because the image bundles
   // apps/api/lewis_short.db.
   const apiRs = service("api-rs", {
-    source: github(repo),
+    source: github(repo, { rootDirectory: "/" }),
     build: {
       builder: "DOCKERFILE",
-      dockerfilePath: "apps/api-rs/Dockerfile",
+      dockerfilePath: "/apps/api-rs/Dockerfile",
       watchPatterns: ["apps/api-rs/**", "apps/api/lewis_short.db"],
     },
     healthcheck: "/health",
+    deploy: { sleepApplication: true },
     env: {
       PORT: "8080",
       // Express already rate limits every request, so count each one once.
@@ -78,6 +87,7 @@ export default defineRailway(() => {
     build: { buildCommand: "npm run build -w web", watchPatterns: ["apps/web/**", ...rootFiles] },
     start: "npm start -w web",
     healthcheck: "/health",
+    deploy: { sleepApplication: true },
     env: {
       RAILPACK_NODE_VERSION: "22",
       RAILPACK_NODE_NPM_INSTALL: "npm ci -w web",
@@ -88,6 +98,6 @@ export default defineRailway(() => {
   });
 
   return project("intellegentia-artificialis", {
-    resources: [api, apiRs, web],
+    resources: [db, api, apiRs, web],
   });
 });
