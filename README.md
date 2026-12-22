@@ -8,7 +8,7 @@ The HTTP API and one-page UI are separate apps: [`apps/api`](apps/api) (Express)
 
 ## Railway
 
-[`.railway/railway.ts`](.railway/railway.ts) describes two services in one project:
+[`.railway/railway.ts`](.railway/railway.ts) describes the whole project: the two services below, the private Rust dictionary service `api-rs`, and the `Postgres` database.
 
 | Service | Install | Start | Health | Redeploys on |
 | --- | --- | --- | --- | --- |
@@ -59,7 +59,9 @@ The move from Cursor to Claude for the tutor is one commit, and `CURSOR_API_KEY`
 
 The api and web services can be rolled back separately. The old web app still works against the new API (it skips its warm-session call when the API no longer offers one), and the new web app works against the old API.
 
-`PORT` comes from Railway. Apply the file with `railway config plan` and then `railway config apply` when the CLI is linked to the project.
+`PORT` comes from Railway. When the CLI is linked to the project, preview the file with `railway config plan`, then apply it with `railway config apply`.
+
+**Read the plan before every apply.** Railway deletes any service, database, or variable that is on Railway but not in the file, including the data in a database. Stop if the plan lists anything to destroy that you did not mean to remove. When you add a resource or variable in the Railway dashboard, add it to the file too (`preserve()` keeps a variable's value out of the repository).
 
 ## Run the API and UI
 
