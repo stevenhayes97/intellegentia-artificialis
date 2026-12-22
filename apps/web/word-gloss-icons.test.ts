@@ -161,6 +161,16 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("furtivus", slugs, "stolen"), null);
   });
 
+  // Checks that latro2 (robber) shares the burglar, while latro1 (bark), the name Latro and latrocinium (robbery) get none.
+  // Three entries are spelled latro, and a burglar on the verb "bark" would mislead.
+  it("maps latro (robber) to the thief, not its namesakes", () => {
+    const slugs = new Set([...SLUGS, "thief"]);
+    assert.equal(svgSlugForWordKey("latro2", slugs, "robber"), "thief");
+    assert.equal(svgSlugForWordKey("latro1", slugs, "bark"), null);
+    assert.equal(svgSlugForWordKey("Latro3", slugs, null), null);
+    assert.equal(svgSlugForWordKey("latrocinium", slugs, "robbery"), null);
+  });
+
   // Checks that trades and ages of life get their own figures, but not the namesakes (Agricola the general, anus "ring").
   // These are beginner-ladder nouns that are easy to picture.
   it("maps trades and ages of life to their figures", () => {

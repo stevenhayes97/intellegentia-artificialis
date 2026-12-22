@@ -253,7 +253,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `woman.svg` | Woman with long hair | femina, mulier, uxor |
 | `sailor.svg` | Sailor in a white cap and square collar | nauta, navita |
 | `pirate.svg` | Pirate with a tricorn hat and eye patch | pirata |
-| `thief.svg` | Cartoon burglar: knitted cap, eye mask, striped jersey, sack of loot | fur |
+| `thief.svg` | Cartoon burglar: knitted cap, eye mask, striped jersey, sack of loot | fur, latro (`latro2` only) |
 | `hunter.svg` | Hunter: feathered cap, boar spear with a crossbar | venator |
 | `farmer.svg` | Farmer: broad straw hat, pitchfork | agricola, colonus |
 | `shepherd.svg` | Shepherd: headcloth, crook | opilio, pastor |
