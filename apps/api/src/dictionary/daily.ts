@@ -161,6 +161,8 @@ export function expandGenitive(nominative: string, genitive: string): string | n
   if (!BARE_ENDINGS.has(genFold) && genFold.startsWith(head) && genFold.length >= nomFold.length) {
     return gen;
   }
+  // A genitive written as a name is a whole word too (Juppiter, Jovis).
+  if (/^\p{Lu}\p{M}*\p{Ll}/u.test(gen)) return gen;
 
   let result: string | null = null;
   if ((genFold === "i" || genFold === "ii") && (nomFold.endsWith("er") || nomFold.endsWith("ir"))) {

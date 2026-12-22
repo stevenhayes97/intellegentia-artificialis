@@ -18,7 +18,7 @@ test("entries the import left without a definition have one", () => {
 });
 
 test("words cut out of a definition are back", () => {
-  assert.match(article("Lycurgus"), /Lў-curgīdes, ae/);
+  assert.match(article("Lycurgus"), /Ly̆-curgīdes, ae/);
   assert.doesNotMatch(article("Aristarchus"), /, , ,/);
 });
 

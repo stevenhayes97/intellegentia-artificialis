@@ -32,11 +32,30 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("fulmen", SLUGS), "lightning-bolt");
   });
 
-  // Checks that per-entry overrides win (aedes to cathedral, templum to temple).
-  // Some words need a more fitting icon than the general mapping would give.
+  // Checks that per-entry overrides win (aedes and templum to temple).
+  // A Roman aedes is a temple, never the Florentine cathedral drawn for the English word "church".
   it("prefers per-entry overrides", () => {
-    assert.equal(svgSlugForWordKey("aedes", SLUGS), "cathedral");
+    assert.equal(svgSlugForWordKey("aedes", SLUGS), "temple");
     assert.equal(svgSlugForWordKey("templum", SLUGS), "temple");
+  });
+
+  // Checks that a null override shows no icon, whatever the lemma or gloss would match.
+  // The surname Aquila is not the eagle standard, and transeo ("cross") is not a crucifix.
+  it("shows no icon where the map says null", () => {
+    const slugs = new Set([...SLUGS, "cross", "crossed-swords"]);
+    assert.equal(svgSlugForWordKey("Aquila2", slugs, "a Roman surname"), null);
+    assert.equal(svgSlugForWordKey("transeo", slugs, "cross"), null);
+    assert.equal(svgSlugForWordKey("transgredior", slugs, "cross over"), null);
+  });
+
+  // Checks that English words with two meanings do not bring in the wrong picture.
+  // A door bolt is not a thunderbolt, a taper is not always a candle, and the Carthaginians are not a cart.
+  it("does not match a gloss on an English namesake", () => {
+    const slugs = new Set([...SLUGS, "door", "candle", "cart", "roman-priest", "pope"]);
+    assert.equal(svgSlugForWordKey("sera", slugs, "bolt"), "door");
+    assert.equal(svgSlugForWordKey("fastigo", slugs, "taper"), null);
+    assert.equal(svgSlugForWordKey("Poeni", slugs, "the Carthaginians"), null);
+    assert.equal(svgSlugForWordKey("pontifex", slugs, "pontiff"), "roman-priest");
   });
 
   // Checks that gods (Apollo, Juno, Minerva) find their pantheon icons without an entry in the map.

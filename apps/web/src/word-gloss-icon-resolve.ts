@@ -4,8 +4,11 @@ import { foldLatin, iconLemmaFromKey, lemmaFromKey } from "./latin-key.ts";
 export type WordGlossIconMap = {
   /** English (or alternate) SVG basename for a Latin lemma (covers homographs). */
   byLemma?: Record<string, string>;
-  /** Per `entry_key` override when lemma mapping is not enough. */
-  byEntryKey?: Record<string, string>;
+  /**
+   * Per `entry_key` override when lemma mapping is not enough. `null` means no icon, for a namesake
+   * that another rule would catch (the surname Aquila, or transeo, "cross").
+   */
+  byEntryKey?: Record<string, string | null>;
   /**
    * English gloss tokens/phrases per SVG slug. Many dictionary rows can share one icon
    * when the rank-1 gloss matches loosely (e.g. soldier → legionary).
@@ -90,7 +93,7 @@ function slugFromGlossKeywords(gloss: string | null | undefined, availableSlugs:
 
 /**
  * SVG basename (no `.svg`) for a dictionary `entry_key`, or null if unmapped.
- * Resolution: explicit entry → lemma alias → gloss keywords → pantheon/{lemma} → root lemma slug → full key.
+ * Resolution: explicit entry (null: none) → lemma alias → gloss keywords → pantheon/{lemma} → root lemma slug → full key.
  */
 export function svgSlugForWordKey(
   wordKey: string,
@@ -103,6 +106,7 @@ export function svgSlugForWordKey(
 
   const candidates: string[] = [];
 
+  if (map.byEntryKey?.[folded] === null) return null;
   const fromEntry = map.byEntryKey?.[folded] ?? map.byEntryKey?.[iconLemma];
   if (fromEntry) candidates.push(fromEntry);
 

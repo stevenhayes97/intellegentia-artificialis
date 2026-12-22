@@ -162,9 +162,9 @@ fn curated(entry_key: &str) -> Option<(Vec<CuratedPattern>, Option<String>)> {
         ),
         "faveo" => (
             vec![
-                (&[Dative], "the person or cause favoured", Some(("Populus [dat:Caesari] favet.", "The people favour Caesar."))),
+                (&[Dative], "the person or cause favored", Some(("Populus [dat:Caesari] favet.", "The people favor Caesar."))),
             ],
-            Some(dative_note("favour")),
+            Some(dative_note("favor")),
         ),
         "indulgeo" => (
             vec![
@@ -585,7 +585,7 @@ fn curated(entry_key: &str) -> Option<(Vec<CuratedPattern>, Option<String>)> {
         "voco" => (
             vec![
                 (&[Accusative], "the person called", Some(("Pater [acc:filium] vocat.", "The father calls his son."))),
-                (&[Accusative], "with two accusatives: what someone is called", Some(("Romani [acc:Romulum] [acc:patrem] vocabant.", "The Romans called Romulus father."))),
+                (&[Accusative], "a second accusative: what someone is called", Some(("Romani [acc:Romulum] [acc:patrem] vocabant.", "The Romans called Romulus father."))),
             ],
             Some("Called to a place: ad or in with the accusative, as in Te ad cenam voco, “I invite you to dinner.”".to_string()),
         ),
@@ -598,7 +598,7 @@ fn curated(entry_key: &str) -> Option<(Vec<CuratedPattern>, Option<String>)> {
         "facio" => (
             vec![
                 (&[Accusative], "the thing made or done", Some(("Faber [acc:mensam] facit.", "The craftsman makes a table."))),
-                (&[Accusative], "with two accusatives: what someone is made", Some(("Populus [acc:Ciceronem] [acc:consulem] fecit.", "The people made Cicero consul."))),
+                (&[Accusative], "a second accusative: what someone is made", Some(("Populus [acc:Ciceronem] [acc:consulem] fecit.", "The people made Cicero consul."))),
             ],
             Some("In the passive ({fio}) both nouns are nominative: Cicero consul factus est, “Cicero was made consul.”".to_string()),
         ),
@@ -630,7 +630,7 @@ fn curated(entry_key: &str) -> Option<(Vec<CuratedPattern>, Option<String>)> {
             vec![
                 (&[Accusative], "the thing put", Some(("[acc:Librum] in mensa pono.", "I put the book on the table."))),
             ],
-            Some("Where something is put is in with the ablative (in mensa), not the accusative: Latin thinks of where it ends up, not where it goes.".to_string()),
+            Some("The place where something is put is in with the ablative (in mensa), not the accusative: Latin thinks of the spot where the thing rests, not the movement toward it.".to_string()),
         ),
         "teneo" => (
             vec![
@@ -896,7 +896,7 @@ fn curated(entry_key: &str) -> Option<(Vec<CuratedPattern>, Option<String>)> {
             vec![
                 (&[Accusative], "the land tilled or the god worshipped", Some(("Agricola [acc:agros] colit.", "The farmer tills the fields."))),
             ],
-            Some("Also “worship” or “honour”: deos colere, “to worship the gods.”".to_string()),
+            Some("Also “worship” or “honor”: deos colere, “to worship the gods.”".to_string()),
         ),
         "sacrifico" => (
             vec![
@@ -1028,7 +1028,7 @@ fn curated(entry_key: &str) -> Option<(Vec<CuratedPattern>, Option<String>)> {
         "judico" => (
             vec![
                 (&[Accusative], "the person or matter judged", Some(("Senatus [acc:Antonium] [acc:hostem] judicavit.", "The Senate declared Antony a public enemy."))),
-                (&[Accusative], "with two accusatives: what someone is declared to be", None),
+                (&[Accusative], "a second accusative: what someone is declared to be", None),
             ],
             Some("“Judge that…” takes the accusative and infinitive.".to_string()),
         ),
@@ -1122,21 +1122,21 @@ fn curated(entry_key: &str) -> Option<(Vec<CuratedPattern>, Option<String>)> {
         "puto" => (
             vec![
                 (&[Accusative], "the person or thing judged", Some(("[acc:Te] [acc:sapientem] puto.", "I consider you wise."))),
-                (&[Accusative], "with two accusatives: what they are judged to be", None),
+                (&[Accusative], "a second accusative: what they are judged to be", None),
             ],
             Some("“Think that…” takes the accusative and infinitive: Puto te errare, “I think you are wrong.”".to_string()),
         ),
         "arbitror" => (
             vec![
                 (&[Accusative], "the person or thing judged", Some(("[acc:Eum] [acc:virum bonum] arbitror.", "I consider him a good man."))),
-                (&[Accusative], "with two accusatives: what they are judged to be", None),
+                (&[Accusative], "a second accusative: what they are judged to be", None),
             ],
             Some("“Think that…” takes the accusative and infinitive.".to_string()),
         ),
         "existimo" => (
             vec![
-                (&[Accusative], "the person or thing judged", Some(("[acc:Eum] [acc:hominem honestum] existimo.", "I consider him an honourable man."))),
-                (&[Accusative], "with two accusatives: what they are judged to be", None),
+                (&[Accusative], "the person or thing judged", Some(("[acc:Eum] [acc:hominem honestum] existimo.", "I consider him an honorable man."))),
+                (&[Accusative], "a second accusative: what they are judged to be", None),
             ],
             Some("“Think that…” takes the accusative and infinitive.".to_string()),
         ),
@@ -1253,7 +1253,7 @@ fn curated(entry_key: &str) -> Option<(Vec<CuratedPattern>, Option<String>)> {
         ),
         "ambulo" => (
             vec![],
-            Some("Takes no direct object. Where to: ad or in with the accusative (Ad forum ambulo); where: in with the ablative (In horto ambulat).".to_string()),
+            Some("Usually takes no direct object. Where to: ad or in with the accusative (Ad forum ambulo); where: in with the ablative (In horto ambulat).".to_string()),
         ),
         "sedeo" => (
             vec![],
@@ -1285,7 +1285,7 @@ fn curated(entry_key: &str) -> Option<(Vec<CuratedPattern>, Option<String>)> {
         ),
         "navigo" => (
             vec![],
-            Some("Takes no direct object. Where to: ad or in with the accusative; for towns and small islands, the accusative alone, without a preposition (Athenas navigat, “He sails to Athens”).".to_string()),
+            Some("Usually takes no direct object, but can take the sea sailed over in the accusative (aequor navigare). Where to: ad or in with the accusative; for towns and small islands, the accusative alone, without a preposition (Athenas navigat, “He sails to Athens”).".to_string()),
         ),
         "nato" => (
             vec![],
@@ -1329,7 +1329,7 @@ fn curated(entry_key: &str) -> Option<(Vec<CuratedPattern>, Option<String>)> {
         ),
         "salto" => (
             vec![],
-            Some("Takes no direct object.".to_string()),
+            Some("Usually takes no direct object, but can take the role or story danced in the accusative (Cyclopa saltare, “to dance the Cyclops”).".to_string()),
         ),
         "ceno" => (
             vec![],
@@ -1337,7 +1337,7 @@ fn curated(entry_key: &str) -> Option<(Vec<CuratedPattern>, Option<String>)> {
         ),
         "ardeo" => (
             vec![],
-            Some("Takes no direct object. The cause of the feeling is ablative: Amore ardet, “He is burning with love.”".to_string()),
+            Some("Usually takes no direct object. The cause of the feeling is ablative: Amore ardet, “He is burning with love.” Poets can put the person loved in the accusative: Corydon ardebat Alexin, “Corydon burned for Alexis.”".to_string()),
         ),
         "pugno" => (
             vec![],
@@ -1361,7 +1361,7 @@ fn curated(entry_key: &str) -> Option<(Vec<CuratedPattern>, Option<String>)> {
         ),
         "suspiro" => (
             vec![],
-            Some("Takes no direct object.".to_string()),
+            Some("Usually takes no direct object. Poets can put the person or thing sighed for in the accusative.".to_string()),
         ),
         _ => return None,
     })

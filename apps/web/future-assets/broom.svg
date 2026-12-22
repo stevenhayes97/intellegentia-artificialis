@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Broom</title>
+  <!-- Handle -->
+  <path d="M20.5 2.5 11.5 12" />
+  <!-- Twigs -->
+  <path d="M9.7 11l3.5 3.3C12.5 17.5 9.5 20.5 5.5 21.5L2.5 18c1.3-3.7 3.7-6.5 7.2-7z" />
+  <!-- Bindings and bristles -->
+  <path d="M8.5 12.7l3 3M5 16.5l2.5 3M4 19.7l3.5-4M7 20.8l3-3.5" stroke-width="1" />
+</svg>

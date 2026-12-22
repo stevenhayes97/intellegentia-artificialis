@@ -70,7 +70,7 @@ const RELABEL = [
   { key: "praeloquor", target: "verb", header: "prae-lŏquor, cūtus" },
   { key: "suesco", target: "verb", header: "sŭesco, sŭēvi, sŭētum" },
   {
-    key: "super13",
+    key: "supergredior",
     target: "verb",
     notes: "sŭper-grĕdĭor, gressus, 3 (act. collat. form supergrĕdĕre, Plin. 27, 12, 68, § 110), v. dep. a. and n.",
   },

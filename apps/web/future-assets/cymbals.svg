@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Cymbals</title>
+  <!-- Upper cymbal, tilted -->
+  <ellipse cx="12" cy="7.5" rx="9" ry="2.8" transform="rotate(-12 12 7.5)" />
+  <path d="M9.5 5.5C9.5 3.5 13.3 2.7 13.8 4.6" />
+  <!-- Lower cymbal -->
+  <ellipse cx="12" cy="16.5" rx="9" ry="2.8" />
+  <path d="M9.8 19c.3 2 4.1 2 4.4 0" />
+  <!-- Clash -->
+  <path d="M3 12.5l2-.5M21 12.5l-2-.5M12 11v2" stroke-width="1" />
+</svg>

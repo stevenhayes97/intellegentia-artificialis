@@ -70,6 +70,10 @@ export function nounPrincipalHighlight(
     stem = dropMarkedSuffix(nom, "es");
   }
 
+  // jusjurandum, jurisjurandi: both halves decline, so the stem is not the nominative's.
+  if (stem != null && !genFold.startsWith(foldLatin(stem))) {
+    stem = genFold.endsWith("i") ? dropMarkedSuffix(fullGen, "i") : null;
+  }
   if (stem == null) return null;
   const genitiveEnding = fullGen.slice(stem.length);
   if (!genitiveEnding) return null;

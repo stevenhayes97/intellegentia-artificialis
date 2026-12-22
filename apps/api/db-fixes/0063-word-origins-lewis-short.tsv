@@ -17207,13 +17207,13 @@ imputresco	formed	Latin			in|putresco>putresco
 imputribilis	formed	Latin			in|putresco>putresco	
 imulus	formed	Latin			imus>imus	
 in1						kindr. with Sanscr. an; Greek ἐν, ἐν-θα, ἐν-θεν, εἰς, i. e. ἐν-ς, ἀνά; Goth. ana; Germ. in
-in12	formed	Latin			in>in1|explĭcābĭlis>explicabilis	
-in15	formed	Latin			in|exputo>exputo	
+inexplicabilis	formed	Latin			in>in1|explĭcābĭlis>explicabilis	
+inexputabilis	formed	Latin			in|exputo>exputo	
 in2						kindred with Sanscr. a-, an-; Gr. ἀ-, ἀν; Goth. and Germ. un-
-in3	formed	Latin			in>in1|actŭōsus>actuosus	
-in4	formed	Latin			in>in1|aequābĭlis>aequabilis	
-in5	formed	Latin			in>in1|aequālis>aequalis	
-in7	formed	Latin			in>in1|ăgĭtābĭlis>agitabilis	
+inactuosus	formed	Latin			in>in1|actŭōsus>actuosus	
+inaequabilis	formed	Latin			in>in1|aequābĭlis>aequabilis	
+inaequalis	formed	Latin			in>in1|aequālis>aequalis	
+inagitabilis	formed	Latin			in>in1|ăgĭtābĭlis>agitabilis	
 inaccedendus	formed	Latin			accedo>accedo	
 inaccessibilis	formed	Latin			in>in1|accessĭbĭlis>accessibilis	
 inaccresco	formed	Latin			in>in1|accresco>accresco	
@@ -24334,7 +24334,7 @@ pator	formed	Latin			pateo>pateo
 patraster	formed	Latin			pater>pater	
 patratio	formed	Latin			patro>patro	
 patrator	formed	Latin			patro>patro	
-patri						paterpatior
+patripassiani						paterpatior
 patriarcha	borrowed	Greek	πατριάρχης			
 patriarchicus	formed	Latin			patriarcha>patriarcha	
 patriciatus	formed	Latin			patricius>patricius	
@@ -28086,7 +28086,7 @@ quadratim	formed	Latin			quadratus
 quadratio	formed	Latin			quadratus	
 quadrator	formed	Latin			quadro>quadro	
 quadratura	formed	Latin			quadro>quadro	
-quadri	formed	Latin			quadripartio>quadripartio	
+quadripartitio	formed	Latin			quadripartio>quadripartio	
 quadriangulus	formed	Latin			quattuor>quattuor|angulus>angulus	
 quadribaccium	formed	Latin			quattuor>quattuor|bacca>bacca	
 quadridens	formed	Latin			quattuor>quattuor|dens>dens	
@@ -28203,7 +28203,7 @@ quasillaria						quasilla
 quasillum	formed	Latin			qualum>qualum	
 quassabilis	formed	Latin			quasso>quasso	
 quassabundus	formed	Latin			quasso>quasso	
-quassati	formed	Latin			quatio>quatio|penna>penna	
+quassatipennae	formed	Latin			quatio>quatio|penna>penna	
 quassatio	formed	Latin			quasso>quasso	
 quassatura	formed	Latin			quasso>quasso	
 quasso	formed	Latin			quatio>quatio	
@@ -28465,7 +28465,7 @@ ravis						kindr. with ravus, q. v.
 ravulus	formed	Latin			ravus>ravus1	
 ravus1						root ru-; Sanscr. aru-, to bellow; Lat. rudens, etc.; cf. raucus
 ravus2						for hravus, ghrav-us; root in Sanscr. gar-an; Gr. γέρων, senex; cf.: γῆρας, γραῦς; O. H. Germ. grā; Engl. gray
-re2	formed	Latin			re>re1|nāvĭgo>navigo	
+renavigo	formed	Latin			re>re1|nāvĭgo>navigo	
 reaccendo	formed	Latin			re>re1|accendo>accendo2	
 readunatio	formed	Latin			re>re1|adūnātĭo>adunatio	
 reaedifico	formed	Latin			re>re1|aedĭfĭco>aedifico	
@@ -32385,19 +32385,19 @@ suo						Sanscr. siv-, sivjāmi, sew; Gr. κασσύω, to stitch, cobble
 suovetaurilia						sus-ovis-taurus; cf. Quint. 1, 5, 67 Spald.; Fest. p. 293 Müll., or sollus-taurus
 supellecticarius	formed	Latin			supellex>supellex	
 supellex	formed	Latin			super|lego	
-super10	formed	Latin			super>super1|fīo>fio	
-super11	formed	Latin			super>super1|flŭo>fluo	
-super12	formed	Latin			gero	
-super13	formed	Latin			gradior>gradior	
-super14	formed	Latin			super>super1|immĭnĕo>immineo	
-super15	formed	Latin			impendeo>impendeo	
+superfio	formed	Latin			super>super1|fīo>fio	
+superfluo2	formed	Latin			super>super1|flŭo>fluo	
+supergestus	formed	Latin			gero	
+supergredior	formed	Latin			gradior>gradior	
+superimmineo	formed	Latin			super>super1|immĭnĕo>immineo	
+superimpendens	formed	Latin			impendeo>impendeo	
 super2						Sanscr. upari; Gr. ὑπέρ; Goth. ufar
-super3	formed	Latin			super>super1|dūco>duco	
-super4	formed	Latin			super>super1|efflŭo>effluo	
-super5	formed	Latin			super>super1|effulgĕo>effulgeo	
-super6	formed	Latin			super>super1|ēmĭnĕo>emineo	
-super8	formed	Latin			super>super1|exsulto>exsulto	
-super9	formed	Latin			super>super1|fēto>feto	
+superduco	formed	Latin			super>super1|dūco>duco	
+supereffluo	formed	Latin			super>super1|efflŭo>effluo	
+supereffulgeo	formed	Latin			super>super1|effulgĕo>effulgeo	
+superemineo	formed	Latin			super>super1|ēmĭnĕo>emineo	
+superexsulto	formed	Latin			super>super1|exsulto>exsulto	
+superfeto	formed	Latin			super>super1|fēto>feto	
 superabilis	formed	Latin			supero>supero	
 superabluo	formed	Latin			super>super1|ablŭo>abluo	
 superabundantia	formed	Latin			superabundo>superabundo	
@@ -34282,7 +34282,7 @@ umeo						v. umor
 umerale						umerus, II. B.
 umerus						cf. ὦμος
 umesco	formed	Latin			umeo>umeo	
-umi	formed	Latin			umor>umor|facio>facio	
+umificus	formed	Latin			umor>umor|facio>facio	
 umide	formed	Latin			umidus>umidus	
 umidulus	formed	Latin			umidus>umidus	
 umidus	formed	Latin			umeo>umeo	
@@ -34516,7 +34516,7 @@ vacillo						cf. Sanscr. vak-, to roll; vank-, to shake
 vacivitas	formed	Latin			vacivus>vacivus	
 vacivus	formed	Latin			vaco>vaco	
 vaco						etym. dub.
-vacue2	formed	Latin			vacuus>vacuus	
+vacuefacio	formed	Latin			vacuus>vacuus	
 vacuitas	formed	Latin			vacuus>vacuus	
 vacuo	formed	Latin			vacuus>vacuus	
 vacuus	formed	Latin			vaco>vaco	

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Spindle</title>
+  <!-- Shaft -->
+  <path d="M12 2v3.5M12 18v4" />
+  <!-- Wound thread -->
+  <path d="M12 5.5c3 2 3.5 6.5 1.5 9.5h-3C8.5 12 9 7.5 12 5.5zM9.5 9.5l5-1.5M9.5 12l5.3-1.5M10.5 14.5l3.8-1.5" />
+  <!-- Whorl -->
+  <ellipse cx="12" cy="16.5" rx="4.5" ry="1.6" />
+  <!-- Loose end -->
+  <path d="M12 2c2 0 3 1.5 5 1s2.5-1 3.5-.5" stroke-width="1" />
+</svg>

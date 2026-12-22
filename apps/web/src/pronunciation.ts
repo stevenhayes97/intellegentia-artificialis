@@ -8,13 +8,14 @@ export type PronunciationGuide = {
   ipa: string;
   simplified: string;
   stressCertain: boolean;
-  source: "title_orthography" | "main_notes" | "entry_key";
+  source: "title_orthography" | "main_notes" | "entry_key" | "gaffiot";
 };
 
 const SOURCE_LABEL: Record<PronunciationGuide["source"], string> = {
   title_orthography: "Lewis & Short headword spelling",
   main_notes: "Headword taken from the entry text",
   entry_key: "Dictionary key (vowel lengths not marked in the source)",
+  gaffiot: "Lewis & Short headword, with vowel lengths checked against Gaffiot",
 };
 
 export function pronunciationSourceLabel(source: PronunciationGuide["source"]): string {

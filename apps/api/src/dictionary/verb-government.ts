@@ -137,8 +137,8 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     note: "Literally “be eager for,” so the object of zeal is dative. An infinitive or neuter pronoun can also follow.",
   },
   faveo: {
-    patterns: [["dative", "the person or cause favoured", "Populus [dat:Caesari] favet.", "The people favour Caesar."]],
-    note: dativeNote("favour"),
+    patterns: [["dative", "the person or cause favored", "Populus [dat:Caesari] favet.", "The people favor Caesar."]],
+    note: dativeNote("favor"),
   },
   indulgeo: {
     patterns: [["dative", "the person indulged", "Pater [dat:filio] indulget.", "The father is indulgent to his son."]],
@@ -559,7 +559,7 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
       ["accusative", "the person called", "Pater [acc:filium] vocat.", "The father calls his son."],
       [
         "accusative",
-        "with two accusatives: what someone is called",
+        "a second accusative: what someone is called",
         "Romani [acc:Romulum] [acc:patrem] vocabant.",
         "The Romans called Romulus father.",
       ],
@@ -574,7 +574,7 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
       ["accusative", "the thing made or done", "Faber [acc:mensam] facit.", "The craftsman makes a table."],
       [
         "accusative",
-        "with two accusatives: what someone is made",
+        "a second accusative: what someone is made",
         "Populus [acc:Ciceronem] [acc:consulem] fecit.",
         "The people made Cicero consul.",
       ],
@@ -597,7 +597,7 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
   pono: {
     patterns: [["accusative", "the thing put", "[acc:Librum] in mensa pono.", "I put the book on the table."]],
-    note: "Where something is put is in with the ablative (in mensa), not the accusative: Latin thinks of where it ends up, not where it goes.",
+    note: "The place where something is put is in with the ablative (in mensa), not the accusative: Latin thinks of the spot where the thing rests, not the movement toward it.",
   },
   teneo: {
     patterns: [["accusative", "the thing held", "Puer [acc:pilam] tenet.", "The boy is holding a ball."]],
@@ -860,7 +860,7 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
         "The farmer tills the fields.",
       ],
     ],
-    note: "Also “worship” or “honour”: deos colere, “to worship the gods.”",
+    note: "Also “worship” or “honor”: deos colere, “to worship the gods.”",
   },
   sacrifico: {
     patterns: [
@@ -983,7 +983,7 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
         "Senatus [acc:Antonium] [acc:hostem] judicavit.",
         "The Senate declared Antony a public enemy.",
       ],
-      ["accusative", "with two accusatives: what someone is declared to be"],
+      ["accusative", "a second accusative: what someone is declared to be"],
     ],
     note: "“Judge that…” takes the accusative and infinitive.",
   },
@@ -1080,7 +1080,7 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   puto: {
     patterns: [
       ["accusative", "the person or thing judged", "[acc:Te] [acc:sapientem] puto.", "I consider you wise."],
-      ["accusative", "with two accusatives: what they are judged to be"],
+      ["accusative", "a second accusative: what they are judged to be"],
     ],
     note: "“Think that…” takes the accusative and infinitive: Puto te errare, “I think you are wrong.”",
   },
@@ -1092,7 +1092,7 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
         "[acc:Eum] [acc:virum bonum] arbitror.",
         "I consider him a good man.",
       ],
-      ["accusative", "with two accusatives: what they are judged to be"],
+      ["accusative", "a second accusative: what they are judged to be"],
     ],
     note: "“Think that…” takes the accusative and infinitive.",
   },
@@ -1102,9 +1102,9 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
         "accusative",
         "the person or thing judged",
         "[acc:Eum] [acc:hominem honestum] existimo.",
-        "I consider him an honourable man.",
+        "I consider him an honorable man.",
       ],
-      ["accusative", "with two accusatives: what they are judged to be"],
+      ["accusative", "a second accusative: what they are judged to be"],
     ],
     note: "“Think that…” takes the accusative and infinitive.",
   },
@@ -1228,7 +1228,10 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   },
 
   // Vocabulary-ladder verbs with no direct object
-  ambulo: intransitive(`${MOTION_TO} (Ad forum ambulo); where: in with the ablative (In horto ambulat).`),
+  ambulo: {
+    patterns: [],
+    note: `Usually takes no direct object. ${MOTION_TO} (Ad forum ambulo); where: in with the ablative (In horto ambulat).`,
+  },
   sedeo: intransitive("Where: in with the ablative (In sella sedet, “He sits on a chair”)."),
   dormio: intransitive(),
   habito: intransitive(
@@ -1238,7 +1241,10 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   curro: intransitive(`${MOTION_TO} (Ad portam currit, “He runs to the gate”).`),
   jaceo: intransitive("Where: in with the ablative ({In lecto jacet}, “He lies in bed”)."),
   clamo: intransitive("What is shouted can follow as a quotation or as the accusative and infinitive."),
-  navigo: intransitive(`${MOTION_TO}; ${TOWN_TO} (Athenas navigat, “He sails to Athens”).`),
+  navigo: {
+    patterns: [],
+    note: `Usually takes no direct object, but can take the sea sailed over in the accusative (aequor navigare). ${MOTION_TO}; ${TOWN_TO} (Athenas navigat, “He sails to Athens”).`,
+  },
   nato: intransitive(),
   luceo: intransitive(),
   fluo: intransitive(),
@@ -1253,11 +1259,17 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
   maneo: intransitive("Where: in with the ablative, or domi, “at home” (Domi maneo, “I stay at home”)."),
   cado: intransitive(),
   surgo: intransitive(),
-  salto: intransitive(),
+  salto: {
+    patterns: [],
+    note: "Usually takes no direct object, but can take the role or story danced in the accusative (Cyclopa saltare, “to dance the Cyclops”).",
+  },
   ceno: intransitive(
     "At someone’s house: apud with the accusative (Apud amicum cenat, “He dines at his friend’s house”).",
   ),
-  ardeo: intransitive("The cause of the feeling is ablative: Amore ardet, “He is burning with love.”"),
+  ardeo: {
+    patterns: [],
+    note: "Usually takes no direct object. The cause of the feeling is ablative: Amore ardet, “He is burning with love.” Poets can put the person loved in the accusative: Corydon ardebat Alexin, “Corydon burned for Alexis.”",
+  },
   pugno: intransitive(
     "The enemy is cum with the ablative (Cum Gallis pugnant, “They fight with the Gauls”), or contra or adversus with the accusative.",
   ),
@@ -1269,7 +1281,10 @@ const CURATED: Readonly<Record<string, CuratedEntry>> = {
     "The topic is usually de with the ablative (De philosophia disputant, “They debate about philosophy”).",
   ),
   orior: intransitive("Sol oritur, “the sun rises.” Origin: ab or ex with the ablative."),
-  suspiro: intransitive(),
+  suspiro: {
+    patterns: [],
+    note: "Usually takes no direct object. Poets can put the person or thing sighed for in the accusative.",
+  },
 };
 
 /** Notes are English; only `{Latin}` spans follow the letterform (so “subjunctive” keeps its j). */

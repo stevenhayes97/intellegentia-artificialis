@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Sundial</title>
+  <!-- Round dial -->
+  <ellipse cx="12" cy="9" rx="9.5" ry="5" />
+  <!-- Pointer casting its shadow -->
+  <path d="M12 9V2.5L16 9z" />
+  <path d="M12 9 5.5 11" stroke-width="2" />
+  <!-- Hour marks -->
+  <path d="M4.5 7.5l1.5.4M7 5.5l1 .8M19.5 7.5l-1.5.4M17.5 11.7l-1-.6M12 13v-1M8 12.7l.6-.8" stroke-width="1" />
+  <!-- Pillar -->
+  <path d="M9.5 14l.5 5.5h4l.5-5.5M7.5 19.5h9V22h-9z" />
+</svg>

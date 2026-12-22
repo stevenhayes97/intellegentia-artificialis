@@ -26,7 +26,7 @@ describe("verb case government", () => {
       assert.ok(government, key);
       if (government.patterns.length === 0) {
         // Intransitive: nothing to mark, so the note must say what follows the verb instead.
-        assert.match(government.note ?? "", /^Takes no direct object\./, key);
+        assert.match(government.note ?? "", /^(Takes|Usually takes) no direct object/, key);
         assert.equal(government.examples.length, 0, key);
         continue;
       }
@@ -150,6 +150,20 @@ describe("verb case government", () => {
     assert.deepEqual(government?.patterns, []);
     assert.match(government?.note ?? "", /^Takes no direct object\./);
     assert.match(loadWord("eo1")?.government?.note ?? "", /Romam eo/);
+  });
+
+  // Checks that verbs classical authors also use with an accusative say "usually" and name it.
+  // Virgil's Corydon ardebat Alexin and Horace's saltare Cyclopa contradict a flat "takes no direct object".
+  it("does not rule out an accusative that classical authors use", () => {
+    for (const [key, attested] of [
+      ["ardeo", /Alexin/],
+      ["salto", /Cyclopa/],
+      ["navigo", /aequor/],
+    ] as const) {
+      const note = loadWord(key)?.government?.note ?? "";
+      assert.match(note, /^Usually takes no direct object/, key);
+      assert.match(note, attested, key);
+    }
   });
 
   // Checks that nouns have no government section.
