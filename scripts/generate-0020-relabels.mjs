@@ -5,9 +5,10 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
+import { ensureDatabase } from "../apps/api/db-parts.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const dbPath = fileURLToPath(new URL("../apps/api/lewis_short.db", import.meta.url));
+const dbPath = ensureDatabase();
 
 const gh = spawnSync("gh", ["issue", "list", "--state", "open", "--limit", "200", "--json", "title,body"], {
   encoding: "utf8",

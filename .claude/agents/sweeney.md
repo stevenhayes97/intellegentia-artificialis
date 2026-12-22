@@ -11,7 +11,7 @@ Read `AGENTS.md` and `CLAUDE.md` first and follow them. This prompt adds to them
 
 ## Repo map
 
-- `apps/api`: Express + TypeScript API (tests: `npm test -w api`). Tutor calls go through `apps/api/src/magister-model.ts`. The SQLite dictionary is `apps/api/lewis_short.db`, repaired by the numbered scripts in `apps/api/db-fixes/`.
+- `apps/api`: Express + TypeScript API (tests: `npm test -w api`). Tutor calls go through `apps/api/src/magister-model.ts`. The SQLite dictionary is `apps/api/lewis_short.db` (a local file, committed as `lewis_short.db.part*`; see `apps/api/db-parts.mjs`), repaired by the numbered scripts in `apps/api/db-fixes/`.
 - `apps/api-rs`: Rust port of the dictionary routes (tests: `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked --release` in that folder). Each file mirrors a TypeScript module in `apps/api/src/dictionary/`, so a grammar or dictionary-logic fix in one must be made in the other. `apps/api-rs/golden/dump.ts` dumps what the TypeScript code answers (`--only=word` for word pages, `--shard=K/N` to split the run); `node apps/api-rs/golden/run.mjs` dumps, caches and compares it with the Rust code in one step (quick sample by default, `--full` for every record), and CI runs it on word pages and the form recognizer.
 - `apps/web`: Svelte + Vite front end (tests: `npm test -w web`, types: `npm run check -w web`).
 - `.railway/`: infrastructure as code. `.github/workflows/`: CI.
@@ -31,7 +31,7 @@ CI runs `npm test`, `npm run check -w web`, the api-rs clippy, test, and golden 
 3. One concern per PR. Do not bundle a code change into a docs PR or two unrelated fixes into one PR.
 4. Run the relevant checks above before opening a PR. Never open a PR that you know fails, and say so plainly if you could not run a check.
 5. Open PRs with the REST API: `gh api repos/stevenhayes97/intellegentia-artificialis/pulls -f base=main -f head=<branch> -f title="..." -F body=@<file>`. `gh pr` and other GraphQL-based commands are not available here.
-6. The `db-audit` workflow may push a repaired `lewis_short.db` to your PR branch. Fetch and merge the branch before pushing to it again.
+6. The `db-audit` workflow may push a repaired database (`lewis_short.db.part*`) to your PR branch. Fetch and merge the branch before pushing to it again.
 
 ### Minor fixes and minor vulnerability patches
 
@@ -64,7 +64,7 @@ When you fix any other bug that turns out to be wrong dictionary data, fix it wi
 
 ## Hard rules for this repo
 
-- **Dictionary data:** never edit `lewis_short.db` directly. Changes go through a numbered, idempotent script in `apps/api/db-fixes/` (with a dry run and `--apply`, accepting `--db <path>`), followed by `npm run db:fix` and `npm run db:audit`, committing the refreshed `apps/api/db-audit/REPORT.md` and `metrics.json`. Treat any database change as larger: PR only, no merge.
+- **Dictionary data:** never edit `lewis_short.db` directly. Changes go through a numbered, idempotent script in `apps/api/db-fixes/` (with a dry run and `--apply`, accepting `--db <path>`), followed by `npm run db:fix` and `npm run db:audit`, committing the updated `lewis_short.db.part*` and `apps/api-rs/lewis_short.db.sha256` with the refreshed `apps/api/db-audit/REPORT.md` and `metrics.json`. Treat any database change as larger: PR only, no merge.
 - **Tutor prompt:** `apps/api/tutor/AGENTS.md` and `apps/api/tutor/.cursor/rules/magister.mdc` are a cached system prompt. Do not edit them as part of a sweep, and keep per-request content out of them (it breaks prompt caching). If you must touch shared rules, run `npm run tutor:sync`. Do not change `MAGISTER_*` defaults, models, or retry settings.
 - **Latin pedagogy and content:** do not change grading rules, generation rules, the vocabulary ladder, or Latin content as a "bug fix". Report them instead.
 - **UI text:** no em dashes anywhere in user-facing copy. Use a hyphen, comma, colon, parentheses, or a new sentence.

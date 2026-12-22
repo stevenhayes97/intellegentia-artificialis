@@ -94,7 +94,7 @@ no Latin in it takes seconds. Then continue with step 1. If step 1 would report
    (`.env*`, credentials, `.claude/settings.local.json`, keys, large build
    output). If something like that is untracked and not ignored, leave it out and
    mention it in the final report.
-4. If `apps/api/lewis_short.db` or `apps/api/db-fixes/` changed, follow
+4. If `apps/api/lewis_short.db` (committed as `lewis_short.db.part*`) or `apps/api/db-fixes/` changed, follow
    `AGENTS.md`: run `npm run db:fix` and `npm run db:audit` and include the
    refreshed `apps/api/db-audit/REPORT.md` and `metrics.json`.
 5. Stage the relevant files and commit with a concise imperative message that
@@ -134,10 +134,12 @@ merge is risky if any one file is.
     dependency changes.
   - `apps/api/tutor/.cursor/rules/magister.mdc`: resolve
     `.cursor/skills/magister/SKILL.md` first, then `npm run tutor:sync`.
-  - `apps/api/lewis_short.db`, `apps/api/db-audit/REPORT.md`, `metrics.json`:
+  - `apps/api/lewis_short.db.part*`, `apps/api-rs/lewis_short.db.sha256`,
+    `apps/api/db-audit/REPORT.md`, `metrics.json`:
     low risk **only if** this branch changed the database solely through
-    `apps/api/db-fixes/` scripts. Take `main`'s files, run `npm run db:fix` and
-    `npm run db:audit`, and confirm no problem count went up.
+    `apps/api/db-fixes/` scripts. Take all of `main`'s files (every part and
+    the checksum, even parts that merged cleanly), run `npm run db:join -- --force`,
+    `npm run db:fix` and `npm run db:audit`, and confirm no problem count went up.
 
 **Risky - do not guess:**
 

@@ -111,7 +111,7 @@ const KIND_RULES: Array<[Kind, RegExp]> = [
   ],
   ["skip", /\.(png|jpe?g|gif|webp|ico|svg|woff2?|ttf|otf|mp3|wav|ogg|pdf|zip|gz)$/i],
   ["skip", /^\.claude\/skills\/cicero\/cicero\.ts$/],
-  ["database", /^apps\/api\/lewis_short\.db$/],
+  ["database", /^apps\/api\/lewis_short\.db(\.part\d+)?$|^apps\/api-rs\/lewis_short\.db\.sha256$/],
   // The History tab. Keep in step with HISTORY_FILES in .claude/hooks/history-cicero.mjs.
   ["history", /^apps\/web\/src\/(roman-history\.ts|History\.svelte)$/],
   ["curated", /^apps\/api\/db-fixes\//],
@@ -503,7 +503,7 @@ async function pages(): Promise<void> {
   const { ref, sha } = mergeBase();
   const limit = Number(option("limit") ?? 150);
   const dbFixesChanged = !gitOk("diff", "--quiet", sha, "--", "apps/api/db-fixes");
-  const dbChanged = !gitOk("diff", "--quiet", sha, "--", "apps/api/lewis_short.db");
+  const dbChanged = !gitOk("diff", "--quiet", sha, "--", "apps/api-rs/lewis_short.db.sha256");
   if (dbFixesChanged && !dbChanged) {
     console.log(
       "WARNING: apps/api/db-fixes changed but lewis_short.db did not. Run `npm run db:fix` first, or these" +
@@ -516,16 +516,11 @@ async function pages(): Promise<void> {
   try {
     const baseRoot = join(work, "base");
     const tar = join(work, "base.tar");
-    git(
-      "archive",
-      "--format=tar",
-      "-o",
-      tar,
-      "--prefix=base/",
-      sha,
-      "apps/api/src/dictionary",
-      "apps/api/lewis_short.db",
-    );
+    // The database is committed in parts (apps/api/db-parts.mjs), or whole in a base from before that.
+    const baseFiles = git("ls-tree", "--name-only", sha, "apps/api/", "apps/api-rs/")
+      .split("\n")
+      .filter((file) => /\/(lewis_short\.db(\.part\d+|\.sha256)?|db-parts\.mjs)$/.test(file));
+    git("archive", "--format=tar", "-o", tar, "--prefix=base/", sha, "apps/api/src/dictionary", ...baseFiles);
     execFileSync("tar", ["-xf", tar, "-C", work]);
     rmSync(tar);
     console.log(`# Cicero pages: ${ref} (merge base ${sha.slice(0, 10)}) against the working tree\n`);

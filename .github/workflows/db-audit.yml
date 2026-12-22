@@ -16,13 +16,17 @@ name: db-audit
 on:
   pull_request:
     paths:
-      - "apps/api/lewis_short.db"
+      - "apps/api/lewis_short.db.part*"
+      - "apps/api-rs/lewis_short.db.sha256"
+      - "apps/api/db-parts.mjs"
       - "apps/api/db-fixes/**"
       - "apps/api/db-audit/**"
   push:
     branches: [main]
     paths:
-      - "apps/api/lewis_short.db"
+      - "apps/api/lewis_short.db.part*"
+      - "apps/api-rs/lewis_short.db.sha256"
+      - "apps/api/db-parts.mjs"
       - "apps/api/db-fixes/**"
       - "apps/api/db-audit/**"
 
@@ -62,7 +66,8 @@ jobs:
         id: fixes
         run: |
           node --no-warnings apps/api/db-fixes/run-all.mjs
-          if git diff --quiet -- apps/api/lewis_short.db; then
+          # The checksum changes with every database change (apps/api/db-parts.mjs).
+          if git diff --quiet -- apps/api-rs/lewis_short.db.sha256; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -80,7 +85,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apps/api/lewis_short.db apps/api/db-audit/REPORT.md apps/api/db-audit/metrics.json
+          git add -A -- 'apps/api/lewis_short.db.part*' apps/api-rs/lewis_short.db.sha256 apps/api/db-audit/REPORT.md apps/api/db-audit/metrics.json
           git commit -m "Re-apply db-fixes to lewis_short.db" -m "Applied by the db-audit workflow (apps/api/db-fixes/run-all.mjs)."
           git push origin "HEAD:$HEAD_REF"
 

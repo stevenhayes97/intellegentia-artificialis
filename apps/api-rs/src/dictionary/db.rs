@@ -3,7 +3,8 @@ use std::path::PathBuf;
 
 use rusqlite::{Connection, OpenFlags};
 
-/// The bundled Lewis & Short database the TypeScript API ships (`apps/api/lewis_short.db`).
+/// The bundled Lewis & Short database the TypeScript API ships (`apps/api/lewis_short.db`, joined from
+/// its committed parts by `npm install` or `npm run db:join`).
 /// `LEWIS_SHORT_DB` overrides the path, for a deploy that copies the file elsewhere.
 pub fn database_path() -> PathBuf {
     std::env::var_os("LEWIS_SHORT_DB")
@@ -36,7 +37,7 @@ fn open() -> Connection {
         uri,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI | OpenFlags::SQLITE_OPEN_NO_MUTEX,
     )
-    .unwrap_or_else(|err| panic!("could not open the dictionary at {}: {err}", path.display()))
+    .unwrap_or_else(|err| panic!("could not open the dictionary at {} (npm run db:join builds it): {err}", path.display()))
 }
 
 thread_local! {

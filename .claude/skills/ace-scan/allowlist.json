@@ -13,7 +13,7 @@
   },
   {
     "id": "own-lifecycle:package.json:prepare",
-    "reason": "Our own prepare script: only sets core.hooksPath to the repo's .githooks (db-fixes pre-commit gate). No downloads or remote code."
+    "reason": "Our own prepare script: sets core.hooksPath to the repo's .githooks (db-fixes pre-commit gate) and joins the committed parts of lewis_short.db (apps/api/db-parts.mjs). No downloads or remote code."
   },
   {
     "id": "svelte-html:apps/web/src/WordDetail.svelte:<div class=\"gloss-icon\" class:gloss-icon--solo={!page.word.gloss}>{@html glossIcon}</div>",

@@ -20,7 +20,7 @@ Each file in `src/dictionary/` ports the TypeScript module of the same name in `
 - `src/regex_js.rs`: backtracking regexes (`fancy-regex`) for the patterns that need lookahead, with match positions in chars
 - `src/server.rs`: routes, the `WEB_ORIGIN` CORS rule and the 100-requests-a-minute limit, as in `apps/api/src/app.ts`
 
-The service reads `apps/api/lewis_short.db` read-only. Set `LEWIS_SHORT_DB` to use another path, and `PORT` for the port (default 3000). `RATE_LIMIT=off` turns off the 100-requests-a-minute limit, for when only the Express API reaches the service (Express already limits every request).
+The service reads `apps/api/lewis_short.db` read-only. That file is joined from its committed parts by `npm install`; after a pull that changed them, run `npm run db:join` (the golden check does it itself). Set `LEWIS_SHORT_DB` to use another path, and `PORT` for the port (default 3000). `RATE_LIMIT=off` turns off the 100-requests-a-minute limit, for when only the Express API reaches the service (Express already limits every request).
 
 ## Run
 
@@ -47,7 +47,7 @@ curl 'localhost:3000/api/words/amo'                 # answered by Rust through E
 
 ## Deploy
 
-`Dockerfile` makes a release build. The build context is the repository root, because the image includes `apps/api/lewis_short.db`:
+`Dockerfile` makes a release build. The build context is the repository root, because the image includes the dictionary, joined from `apps/api/lewis_short.db.part*` and checked against `lewis_short.db.sha256`:
 
 ```sh
 docker build -f apps/api-rs/Dockerfile -t api-rs .
@@ -60,19 +60,19 @@ docker run --rm -p 3001:3000 -e RATE_LIMIT=off api-rs
 
 Nothing in `.railway/railway.ts` changes yet. To add the service:
 
-1. Create a service `api-rs` from this repository with **no root directory** (the repository root), builder **Dockerfile**, Dockerfile path `apps/api-rs/Dockerfile` (or the variable `RAILWAY_DOCKERFILE_PATH=apps/api-rs/Dockerfile`), healthcheck path `/health`, and watch paths `apps/api-rs/**` and `apps/api/lewis_short.db`. Do not give it a public domain: only the api service needs to reach it, over the private network.
+1. Create a service `api-rs` from this repository with **no root directory** (the repository root), builder **Dockerfile**, Dockerfile path `apps/api-rs/Dockerfile` (or the variable `RAILWAY_DOCKERFILE_PATH=apps/api-rs/Dockerfile`), healthcheck path `/health`, and watch path `apps/api-rs/**` (every database change updates `lewis_short.db.sha256` there). Do not give it a public domain: only the api service needs to reach it, over the private network.
 2. On **api-rs** set `PORT=8080` and `RATE_LIMIT=off`.
 3. Once api-rs is healthy, on **api** set `DICTIONARY_API_URL=http://${{api-rs.RAILWAY_PRIVATE_DOMAIN}}:8080` and redeploy api. Check the api deploy log for `dictionary_proxy.config`, and make sure no `dictionary_proxy.failed` lines follow.
 4. Add the two to `.railway/railway.ts`. A variable set only in the dashboard is deleted by the next `railway config apply`:
 
 ```ts
 const apiRs = service("api-rs", {
-  // Repository root: the image needs apps/api/lewis_short.db.
+  // Repository root: the image needs apps/api/lewis_short.db.part*.
   source: github(repo),
   build: {
     builder: "DOCKERFILE",
     dockerfilePath: "apps/api-rs/Dockerfile",
-    watchPatterns: ["apps/api-rs/**", "apps/api/lewis_short.db"],
+    watchPatterns: ["apps/api-rs/**"],
   },
   healthcheck: "/health",
   env: { PORT: "8080", RATE_LIMIT: "off" },

@@ -27,3 +27,4 @@ Cargo.lock                  @stevenhayes97
 
 # Dictionary fixes (run by CI and the pre-commit hook)
 /apps/api/db-fixes/         @stevenhayes97
+/apps/api/db-parts.mjs      @stevenhayes97

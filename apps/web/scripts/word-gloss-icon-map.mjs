@@ -14,13 +14,13 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
+import { ensureDatabase } from "../../api/db-parts.mjs";
 // The app's own key folding, so this check matches keys exactly as word pages do.
 import { foldLatin, iconLemmaFromKey, lemmaFromKey } from "../src/latin-key.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const webRoot = join(here, "..");
-const repoRoot = join(webRoot, "..", "..");
-const dbPath = join(repoRoot, "apps", "api", "lewis_short.db");
+const dbPath = ensureDatabase();
 const mapPath = join(webRoot, "src", "word-gloss-icon-map.json");
 const assetsDir = join(webRoot, "future-assets");
 

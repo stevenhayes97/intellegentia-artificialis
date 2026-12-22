@@ -15,6 +15,9 @@
 //   node apps/api/db-fixes/run-all.mjs --check      # dry run on a temp copy; exit 1 if any fix would change data
 //   node apps/api/db-fixes/run-all.mjs --db <path>  # apply to another file
 //
+// Without --db, the committed parts of the database (../db-parts.mjs) are updated
+// at the end, so the result is ready to commit.
+//
 // Used by .githooks/pre-commit and the db-audit GitHub workflow.
 
 import { spawnSync } from "node:child_process";
@@ -24,12 +27,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
+import { ensureDatabase, splitDatabase } from "../db-parts.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const args = process.argv.slice(2);
 const check = args.includes("--check");
 const dbArg = args.indexOf("--db");
-const target = dbArg >= 0 ? args[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
+const target = dbArg >= 0 ? args[dbArg + 1] : ensureDatabase();
 
 const fixes = readdirSync(here)
   .filter((name) => /^\d{4}-.+\.(?:sql|mjs)$/.test(name))
@@ -64,6 +68,9 @@ try {
 } finally {
   if (tempDir) rmSync(tempDir, { recursive: true, force: true });
 }
+
+// Also when nothing changed: a fix run on its own leaves the parts behind.
+if (!check && dbArg < 0 && splitDatabase()) console.log("run-all: lewis_short.db parts updated; commit them.");
 
 if (!changed.length) {
   console.log(`run-all: all ${fixes.length} fixes already applied; nothing changed.`);

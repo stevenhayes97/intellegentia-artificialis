@@ -16,7 +16,12 @@
 # Accept a regression on purpose: DB_AUDIT_ALLOW_REGRESSION=1 git commit ...
 # Skip every hook:                  git commit --no-verify
 
-changed=$(git diff --cached --name-only -- apps/api/lewis_short.db apps/api/db-fixes apps/api/db-audit/audit.mjs)
+# The database is committed in parts; its checksum changes with every change to it
+# (apps/api/db-parts.mjs). lewis_short.db itself is not in git.
+parts='apps/api/lewis_short.db.part*'
+checksum=apps/api-rs/lewis_short.db.sha256
+
+changed=$(git diff --cached --name-only -- "$parts" "$checksum" apps/api/db-parts.mjs apps/api/db-fixes apps/api/db-audit/audit.mjs)
 [ -z "$changed" ] && exit 0
 
 if ! command -v node >/dev/null 2>&1; then
@@ -24,8 +29,8 @@ if ! command -v node >/dev/null 2>&1; then
   exit 0
 fi
 
-if [ -n "$(git diff --name-only -- apps/api/lewis_short.db)" ]; then
-  echo "db-audit: warning: lewis_short.db has unstaged changes; the audit reads the working copy." >&2
+if [ -n "$(git diff --name-only -- "$checksum")" ]; then
+  echo "db-audit: warning: the lewis_short.db parts have unstaged changes; the audit reads the working copy." >&2
 fi
 
 if [ "$DB_FIXES_SKIP" != "1" ]; then
@@ -34,10 +39,12 @@ if [ "$DB_FIXES_SKIP" != "1" ]; then
     echo "db-fixes: a fix failed; commit blocked." >&2
     exit 1
   fi
-  if [ -n "$(git diff --name-only -- apps/api/lewis_short.db)" ]; then
-    git add apps/api/lewis_short.db
-    echo "db-fixes: fixes changed lewis_short.db; the repaired database was staged." >&2
-  fi
+elif ! node --no-warnings apps/api/db-parts.mjs split >&2; then
+  exit 1
+fi
+if [ -n "$(git diff --name-only -- "$checksum")" ]; then
+  git add -A -- "$parts" "$checksum"
+  echo "db-fixes: the lewis_short.db parts were updated and staged." >&2
 fi
 
 baseline=$(mktemp)

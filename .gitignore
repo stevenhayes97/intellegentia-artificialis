@@ -5,3 +5,7 @@ dist/
 *.db-shm
 *.db-wal
 .svelte-check/
+# The working copy of the dictionary, joined from lewis_short.db.part* (apps/api/db-parts.mjs)
+apps/api/lewis_short.db
+apps/api/lewis_short.db.stamp
+apps/api/lewis_short.db.*.tmp

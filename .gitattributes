@@ -1,0 +1,2 @@
+# Pieces of a binary file: never diff, merge, or convert line endings.
+apps/api/lewis_short.db.part* binary

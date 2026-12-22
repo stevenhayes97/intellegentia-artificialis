@@ -29,12 +29,13 @@ import { availableParallelism, tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+import { ensureDatabase } from "../../api/db-parts.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const crate = join(here, "..");
 const root = join(crate, "..", "..");
 const apiSrc = join(root, "apps", "api", "src");
-const database = join(root, "apps", "api", "lewis_short.db");
+const database = ensureDatabase();
 const dumpScript = join(here, "dump.ts");
 
 const TYPES = ["paradigm", "word", "list", "lookup", "daily", "recognize"];
