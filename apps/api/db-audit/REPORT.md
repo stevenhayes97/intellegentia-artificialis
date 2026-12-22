@@ -78,6 +78,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | secondary_part_of_speech | table | 28 |
 | senses | table | 101,885 |
 | verb_headers | table | 21 |
+| word_origins | table | 35,462 |
 | learner_entries | view | 12,160 |
 
 **P3 · entry_extra is empty:** 1

@@ -48,6 +48,15 @@
       </p>
     </section>
 
+    <section class="body" aria-labelledby="about-origins">
+      <h2 id="about-origins">Word origins</h2>
+      <p>
+        The Origin section of a word page starts from Lewis &amp; Short (1879), using the Perseus Digital Library’s
+        edition of the text. Scholars have revised some of those etymologies since, so a growing number of words are
+        checked by hand against newer references, which the page names.
+      </p>
+    </section>
+
     <section class="body" aria-labelledby="about-daily">
       <h2 id="about-daily">Each day</h2>
       <p>

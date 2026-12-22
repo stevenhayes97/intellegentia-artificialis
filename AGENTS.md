@@ -29,6 +29,8 @@ This follows from the mission. Visitors' browsers must load and contact only thi
 
 Change the database only through a numbered script in `apps/api/db-fixes/` (`.mjs` with a dry run and `--apply`, or `.sql` applied with `node apps/api/db-fixes/apply-sql.mjs <file>`). Every fix must be idempotent and accept `--db <path>`. After any change, run `npm run db:fix` (re-applies every fix in order) and `npm run db:audit`, and commit the refreshed `apps/api/db-audit/REPORT.md` and `metrics.json` with the data. The pre-commit hook in `.githooks/` (installed by `npm install`) and the `db-audit` CI workflow do the same: they re-apply the fixes to any new `lewis_short.db` (CI pushes the repaired file back to the pull request branch) and fail if any problem count goes up.
 
+Word origins (the word page's "Origin" section) live in the `word_origins` table, built by `apps/api/db-fixes/0063-word-origins.mjs` from two lists: `0063-word-origins-lewis-short.tsv` (extracted from the Perseus edition; leave it alone) and `0063-word-origins-reviewed.tsv` (checked by hand; a row there replaces the Lewis & Short one). To add or correct an origin, edit the reviewed list, name in `sources` the reference you actually read, write your own `note` instead of copying one, and mark theories `possible` or `probable`. Never record a cognate as a loan. Unlike most fixes, 0063 compares the whole table with its lists, so an edit does reach a database that already has it.
+
 ## Developer skills
 
 The human guide is [`.claude/skills/README.md`](.claude/skills/README.md). `apps/api/src/skills-docs.test.ts` checks that it and this section cover every skill in `.claude/skills/` and name none that are gone.

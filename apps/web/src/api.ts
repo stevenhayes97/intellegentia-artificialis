@@ -1,4 +1,5 @@
 import { readEntryReference, type EntryReference } from "./entry-reference.ts";
+import { readWordOrigin, type WordOrigin } from "./word-origin.ts";
 import type { DailyNoun, Declension } from "./word-of-the-day";
 import { CLIENT_REPORT_PATH } from "./client-report-path.ts";
 import {
@@ -1022,6 +1023,8 @@ export type WordPage = {
   lewisShort: SenseNode[];
   /** Set for false readings and cross-reference entries; null for ordinary words. */
   reference: EntryReference | null;
+  /** Where the word comes from; null when no source says. */
+  origin: WordOrigin | null;
 };
 
 /** A Latin phrase or quotation showing a definition in use; `english` is null for a bare list of forms. */
@@ -1285,6 +1288,7 @@ function readWordPage(value: unknown): WordPage | null {
     customSentence: readSentencePair(value.customSentence),
     lewisShort: readSenses(value.lewisShort),
     reference: readEntryReference(value.reference),
+    origin: readWordOrigin(value.origin),
   };
 }
 

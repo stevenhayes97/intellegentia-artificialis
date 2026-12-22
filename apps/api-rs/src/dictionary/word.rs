@@ -24,6 +24,7 @@ use super::secondary_part_of_speech::secondary_part_of_speech;
 use super::plural_senses::{PluralSenses, load_plural_senses};
 use super::pronouns::{PronounPart, pronoun_paradigm};
 use super::proper_name::{ProperNameKind, proper_name_kind};
+use super::word_origin::{WordOrigin, word_origin};
 use super::verb_government::{VerbGovernment, curated_verb_government, lewis_short_verb_government};
 use crate::js;
 
@@ -118,6 +119,8 @@ pub struct WordDetail {
     pub lewis_short: Vec<SenseNode>,
     /// Set when the entry is a false reading or only points to another entry; None for ordinary words.
     pub reference: Option<EntryReference>,
+    /// Where the word comes from; None when no source says.
+    pub origin: Option<WordOrigin>,
 }
 
 /// The word summary and shipped table only: what `/api/paradigm` reads from the word page.
@@ -425,6 +428,7 @@ pub fn load_word(raw_key: &str, letterform: Letterform) -> Option<WordDetail> {
         custom_sentence: sentence(key).map(|(latin, english)| CustomSentence { latin: format_latin(&latin, letterform), english }),
         lewis_short: sense_tree(sense_rows),
         reference: entry_reference(key, letterform),
+        origin: word_origin(key, letterform),
     })
 }
 

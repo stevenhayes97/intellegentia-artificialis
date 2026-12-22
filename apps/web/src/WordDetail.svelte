@@ -3,6 +3,7 @@
   import { ApiError, fetchWord, type GovernedCase, type GovernmentUsage, type SenseNode, type WordPage } from "./api";
   import { formatConjugationRoman, wordMetaParts } from "./speech-type";
   import PrincipalLine from "./PrincipalLine.svelte";
+  import OriginSection from "./OriginSection.svelte";
   import ParadigmTable from "./ParadigmTable.svelte";
   import PronunciationCadence from "./PronunciationCadence.svelte";
   import { prepositionSpellingGuide } from "./preposition-spelling";
@@ -447,6 +448,10 @@
           <p class="latin" lang="la">{page.customSentence.latin}</p>
           <p class="english">{page.customSentence.english}</p>
         </section>
+      {/if}
+
+      {#if page.origin}
+        <OriginSection origin={page.origin} />
       {/if}
 
       {#if page.lewisShort.length > 0 && !onlyPlaceSenses(page.reference, page.lewisShort)}
