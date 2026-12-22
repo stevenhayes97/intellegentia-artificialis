@@ -152,6 +152,15 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("homo", slugs, "person"), null);
   });
 
+  // Checks that fur (thief) gets the burglar, while furtum (theft) and furtivus (stolen) get none.
+  // The figure is a person, so it should not stand for the act or the derived adjective.
+  it("maps fur to the thief", () => {
+    const slugs = new Set([...SLUGS, "thief"]);
+    assert.equal(svgSlugForWordKey("fur", slugs, "thief"), "thief");
+    assert.equal(svgSlugForWordKey("furtum", slugs, "theft"), null);
+    assert.equal(svgSlugForWordKey("furtivus", slugs, "stolen"), null);
+  });
+
   // Checks that trades and ages of life get their own figures, but not the namesakes (Agricola the general, anus "ring").
   // These are beginner-ladder nouns that are easy to picture.
   it("maps trades and ages of life to their figures", () => {
