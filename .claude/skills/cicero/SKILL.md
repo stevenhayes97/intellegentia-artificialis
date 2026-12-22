@@ -253,8 +253,8 @@ only that fact; or a legend stated as fact, fixed by adding the hedge. Where to 
 - source files (`.ts`, `.svelte`, `.json`, `.md`, `.tsv`, `.sql`): edit the string;
 - database content added by a **new** fix in this change: edit that fix; then, because the
   database already ran the old text, restore the database from the merge base
-  (`git checkout <merge-base> -- apps/api/lewis_short.db`, which asks for permission) and run
-  `npm run db:fix`, but only if the change did not alter the database any other way;
+  (`git checkout <merge-base> -- 'apps/api/lewis_short.db.part*' apps/api-rs/lewis_short.db.sha256`,
+  which asks for permission, then `npm run db:join -- --force`) and run `npm run db:fix`, but only if the change did not alter the database any other way;
 - database content from an **old** fix, edited in this change: move the correction into a new
   numbered fix (step 1.3).
 

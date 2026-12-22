@@ -18,8 +18,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
+import { ensureDatabase } from "../db-parts.mjs";
 
-const databaseFile = fileURLToPath(new URL("../lewis_short.db", import.meta.url));
+const databaseFile = ensureDatabase();
 const db = new DatabaseSync(databaseFile, { readOnly: true });
 
 const exampleArg = process.argv.indexOf("--examples");

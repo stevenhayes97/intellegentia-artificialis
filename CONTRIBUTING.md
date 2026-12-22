@@ -40,7 +40,7 @@ Without a key, those routes answer `503` ("Set ANTHROPIC_API_KEY to call the Cla
 ## House rules
 
 - Work on a branch and open a pull request against `main`.
-- **Dictionary data:** never edit `apps/api/lewis_short.db` by hand. Add a numbered, idempotent script to `apps/api/db-fixes/`, then run `npm run db:fix` and `npm run db:audit` and commit the refreshed audit report. See `AGENTS.md`.
+- **Dictionary data:** never edit `apps/api/lewis_short.db` by hand. Add a numbered, idempotent script to `apps/api/db-fixes/`, then run `npm run db:fix` and `npm run db:audit` and commit the updated `lewis_short.db.part*` files, their checksum, and the refreshed audit report. See `AGENTS.md`.
 - **Tutor rules:** the files under `apps/api/tutor/` are a cached system prompt. Run `npm run tutor:sync` after changing shared rules, and keep per-request content out of them.
 - **Dictionary logic:** `apps/api-rs` mirrors `apps/api/src/dictionary/`. A fix in one belongs in the other.
 - **UI text:** no em dashes in user-facing copy. Use a hyphen, comma, colon, parentheses, or a new sentence.

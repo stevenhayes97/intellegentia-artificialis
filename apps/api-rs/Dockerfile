@@ -1,6 +1,6 @@
 # Release build of the Rust dictionary service.
 #
-# Build from the repository root, because the service reads apps/api/lewis_short.db:
+# Build from the repository root, because the service bundles the dictionary from apps/api:
 #   docker build -f apps/api-rs/Dockerfile -t api-rs .
 #   docker run --rm -p 3001:3000 -e RATE_LIMIT=off api-rs
 #
@@ -25,11 +25,17 @@ COPY apps/api/src/dictionary/english-function-words.json ../api/src/dictionary/
 # Make sure cargo sees the real sources as newer than the stub build.
 RUN touch src/main.rs src/lib.rs && cargo build --release --locked --bin api-rs
 
+# The dictionary is committed in parts (apps/api/db-parts.mjs): join them and check the result.
+FROM debian:bookworm-slim AS dictionary
+WORKDIR /db
+COPY apps/api/lewis_short.db.part* apps/api-rs/lewis_short.db.sha256 ./
+RUN cat lewis_short.db.part* > lewis_short.db && sha256sum -c lewis_short.db.sha256
+
 FROM debian:bookworm-slim
 RUN useradd --system --no-create-home --uid 10001 api
 WORKDIR /app
 COPY --from=build /src/apps/api-rs/target/release/api-rs /app/api-rs
-COPY apps/api/lewis_short.db /app/lewis_short.db
+COPY --from=dictionary /db/lewis_short.db /app/lewis_short.db
 ENV LEWIS_SHORT_DB=/app/lewis_short.db \
     PORT=3000
 USER api
