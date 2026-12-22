@@ -85,6 +85,7 @@ const EXCLUDED_LEMMAS: &[&str] = &[
 const EXCLUDED_KEYS: &[&str] = &["coitus2", "compressus2", "leno2", "pubes2", "testis2"];
 
 static LETTERS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-z]+$").unwrap());
+static NAME: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\p{Lu}\p{M}*\p{Ll}").unwrap());
 static LEADING_DASH: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[–-]").unwrap());
 static BPM_S_END: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[bpm]s$").unwrap());
 static VOWEL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[aeiouy]").unwrap());
@@ -137,6 +138,11 @@ pub fn expand_genitive(nominative: &str, genitive: &str) -> Option<String> {
     let nom_len = js::len(&nom_fold);
     let head = js::slice_to(&nom_fold, if nom_len <= 2 { 1 } else { 2 });
     if !BARE_ENDINGS.contains(&gen_fold.as_str()) && gen_fold.starts_with(&head) && js::len(&gen_fold) >= nom_len {
+        return Some(genitive_form);
+    }
+    // A name's capitalized genitive is a whole word too (Juppiter, Jovis). The nominative must be a name:
+    // the import also capitalizes a long vowel in a bare ending (procreatrix, "Icis").
+    if nominative.chars().next().is_some_and(char::is_uppercase) && NAME.is_match(&genitive_form) {
         return Some(genitive_form);
     }
 

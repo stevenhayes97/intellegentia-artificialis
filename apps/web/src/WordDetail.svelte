@@ -457,6 +457,9 @@
       {#if page.lewisShort.length > 0 && !onlyPlaceSenses(page.reference, page.lewisShort)}
         <section>
           <h2>Lewis &amp; Short</h2>
+          {#if page.lewisShortHeader}
+            <p class="senses-header">{page.lewisShortHeader}</p>
+          {/if}
           {@render senseList(page.lewisShort)}
         </section>
       {/if}
@@ -1034,6 +1037,13 @@
     margin: 0;
     padding: 0;
     list-style: none;
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .senses-header {
+    margin: 0;
+    color: var(--muted);
     font-size: 0.95rem;
     line-height: 1.45;
   }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Onion</title>
+  <!-- Bulb -->
+  <path d="M12 7c-1 2-7.5 3-7.5 8 0 3.3 3.3 5 7.5 5s7.5-1.7 7.5-5c0-5-6.5-6-7.5-8z" />
+  <!-- Skin lines -->
+  <path d="M12 7.5c-3.5 4.5-3.5 9 0 12.5 3.5-3.5 3.5-8 0-12.5z" stroke-width="1" />
+  <!-- Top and roots -->
+  <path d="M12 7V2.5M12 5.5 9.5 2.8M12 5.5l2.5-2.7M10.5 20l-.5 1.8M12 20v2M13.5 20l.5 1.8" />
+</svg>

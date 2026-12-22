@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Yoke</title>
+  <!-- Carved beam -->
+  <path d="M2 8.5c0-2 1.7-3 3.5-3s3 1 4.5 1h4c1.5 0 2.7-1 4.5-1s3.5 1 3.5 3c-1.3-.5-2.5-.7-3.5-.5-1.5.3-2.5 1.5-4 1.5h-5C8 9.5 7 8.3 5.5 8c-1-.2-2.2 0-3.5.5z" />
+  <!-- Neck bows -->
+  <path d="M4 8v7.5c0 3.5 5 3.5 5 0V9.5M15 9.5v6c0 3.5 5 3.5 5 0V8" stroke-width="1.2" />
+  <!-- Draught pole -->
+  <path d="M12 9.5v12" />
+  <circle cx="12" cy="7.5" r="0.8" fill="currentColor" stroke="none" />
+</svg>

@@ -11,6 +11,7 @@ use super::entry_reference::{EntryReference, entry_reference};
 use super::irregular_nouns::irregular_noun_table;
 use super::irregular_verbs::{IrregularVerb, irregular_verb};
 use super::latin::{Letterform, display_headword, format_latin, ij_key_variants, normalize_search};
+use super::lewis_short_header::lewis_short_header;
 use super::locative::with_locative;
 use super::marked_latin::{ParadigmMarkInput, display_marked_paradigm_table, format_paradigm_table};
 use super::noun_principal::{NounPrincipalHighlight, format_noun_principal};
@@ -45,7 +46,7 @@ pub struct PronunciationGuide {
     pub ipa: String,
     pub simplified: String,
     pub stress_certain: bool,
-    /// "title_orthography", "main_notes" or "entry_key".
+    /// "title_orthography", "main_notes", "entry_key" or "gaffiot".
     pub source: String,
 }
 
@@ -116,6 +117,8 @@ pub struct WordDetail {
     pub plural: Option<PluralSenses>,
     pub custom_definition: Vec<WordDefinition>,
     pub custom_sentence: Option<CustomSentence>,
+    /// The article's opening line as printed (forms, etymology, labels), when the senses leave it out.
+    pub lewis_short_header: Option<String>,
     pub lewis_short: Vec<SenseNode>,
     /// Set when the entry is a false reading or only points to another entry; None for ordinary words.
     pub reference: Option<EntryReference>,
@@ -426,6 +429,7 @@ pub fn load_word(raw_key: &str, letterform: Letterform) -> Option<WordDetail> {
         plural: load_plural_senses(key, letterform),
         custom_definition: with_examples(key, definitions, letterform),
         custom_sentence: sentence(key).map(|(latin, english)| CustomSentence { latin: format_latin(&latin, letterform), english }),
+        lewis_short_header: lewis_short_header(key),
         lewis_short: sense_tree(sense_rows),
         reference: entry_reference(key, letterform),
         origin: word_origin(key, letterform),
@@ -479,7 +483,7 @@ fn load_pronunciation(entry_key: &str, letterform: Letterform) -> Option<Pronunc
         })
         .expect("pronunciation query")
     })?;
-    if !matches!(row.source.as_str(), "title_orthography" | "main_notes" | "entry_key") {
+    if !matches!(row.source.as_str(), "title_orthography" | "main_notes" | "entry_key" | "gaffiot") {
         return None;
     }
     Some(PronunciationGuide {

@@ -31,6 +31,9 @@
 // curated definition was edited since the file was written, and the fix stops so
 // the row can be checked.
 //
+// Definitions that 0065 rewrote together with their examples are no longer listed here:
+// 0065-curated-full-scan.json holds them whole.
+//
 // Usage (from the repo root):
 //   node apps/api/db-fixes/0055-curated-definition-examples.mjs            # report only
 //   node apps/api/db-fixes/0055-curated-definition-examples.mjs --apply    # write

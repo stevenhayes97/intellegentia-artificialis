@@ -16,6 +16,7 @@ pub mod irregular_nouns;
 pub mod irregular_verbs;
 pub mod key_index;
 pub mod latin;
+pub mod lewis_short_header;
 pub mod locative;
 pub mod marked_latin;
 pub mod match_meta;

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Inkwell and pen</title>
+  <!-- Well -->
+  <path d="M4 11.5h12v6c0 2-2 3.5-6 3.5s-6-1.5-6-3.5z" />
+  <ellipse cx="10" cy="11.5" rx="6" ry="2" />
+  <!-- Pen -->
+  <path d="M9.5 11.5 18 2.5l2 1.7-8 8" />
+  <!-- Ink level -->
+  <path d="M4 15.5c2.5 1.5 9.5 1.5 12 0" stroke-width="1" />
+</svg>

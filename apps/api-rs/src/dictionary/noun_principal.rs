@@ -89,6 +89,14 @@ pub fn noun_principal_highlight(
     } else {
         None
     }?;
+    // jusjurandum, jurisjurandi: both halves decline, so the stem is not the nominative's.
+    let stem = if gen_fold.starts_with(&fold_latin(&stem)) {
+        stem
+    } else if gen_fold.ends_with('i') {
+        drop_marked_suffix(&full_gen, "i")?
+    } else {
+        return None;
+    };
 
     let genitive_ending = js::slice_from(&full_gen, js::len(&stem) as isize);
     if genitive_ending.is_empty() {

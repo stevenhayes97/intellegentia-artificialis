@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Millstone</title>
+  <!-- Upper stone -->
+  <ellipse cx="12" cy="7" rx="7.5" ry="2.8" />
+  <path d="M4.5 7v4.5c0 1.6 3.3 2.8 7.5 2.8s7.5-1.2 7.5-2.8V7" />
+  <ellipse cx="12" cy="7" rx="1.8" ry="0.7" />
+  <!-- Lower stone, wider -->
+  <path d="M4.5 11.5c-1.3.5-2 1.3-2 2.2V17c0 2.2 4.3 4 9.5 4s9.5-1.8 9.5-4v-3.3c0-.9-.7-1.7-2-2.2M2.5 14c.5 2 4.5 3.5 9.5 3.5s9-1.5 9.5-3.5" />
+  <!-- Turning handle -->
+  <path d="M16.5 6.5V2" />
+  <circle cx="16.5" cy="2.2" r="1" fill="currentColor" stroke="none" />
+</svg>

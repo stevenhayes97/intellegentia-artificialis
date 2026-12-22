@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Honeycomb</title>
+  <!-- Cells -->
+  <path d="M12 2.5l4 2.3v4.7l-4 2.3-4-2.3V4.8zM8 9.5v0l-4 2.3v4.7l4 2.3 4-2.3v-4.7M16 9.5l4 2.3v4.7l-4 2.3-4-2.3" />
+  <!-- Honey drop -->
+  <path d="M8 18.8v1.5M16 18.8v2.7" />
+  <circle cx="8" cy="21.5" r="0.8" fill="currentColor" stroke="none" />
+</svg>

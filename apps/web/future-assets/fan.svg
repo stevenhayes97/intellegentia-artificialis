@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Fan</title>
+  <!-- Fan -->
+  <path d="M12 2.5c4.5 2 7 5 7 8.5S16 16.5 12 16.5 5 14.5 5 11s2.5-6.5 7-8.5z" />
+  <!-- Ribs -->
+  <path d="M12 5v11.5M12 16.5 7.5 8.5M12 16.5l4.5-8M12 16.5 6 12.5M12 16.5l6-4" stroke-width="1" />
+  <!-- Handle -->
+  <path d="M12 16.5v5.5" />
+</svg>

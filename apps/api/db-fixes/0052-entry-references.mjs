@@ -38,6 +38,10 @@
 // stub senses), and its header is the headword, its endings and labels, then the
 // reference, then at most a citation. A header with English in it is left alone.
 //
+// A participle printed only as such ("abductus, a, um, Part., from abduco.") is a
+// pointer too: Lewis & Short give its meaning under the verb, which becomes the
+// target of a 'see'.
+//
 // The table is derived from entries and senses, so this script reconciles it with
 // them: it inserts, rewrites and deletes rows until they match, and a second run
 // changes nothing. The "db-fix: derived" marker makes run-all.mjs run it once more
@@ -98,6 +102,12 @@ const SUBSECTION = String.raw`(?:\s*\d+\.?)?(?:\s*[a-zα-ω]\.)?`;
 const SECTION = String.raw`(?:${ADV_SECTION}|P\.\s*a\.|[IVX]+\.(?:\s*[A-Z]\.)?${SUBSECTION}|[A-Z]\.${SUBSECTION}|fin\.?|init\.?|sub fin\.?)`;
 const REFERENCE = new RegExp(
   String.raw`(?:^|[\s,;(])(v\.|=)\s*(?:(\d)\.\s*)?(${WORD})\.?(?:\s*\([^()]{1,30}\))?((?:\s*,?\s*${SECTION})*)(?:\s*,?\s*q\.\s*v\.)?\s*[.,;]?\s*(.*)$`,
+  "u",
+);
+// The verb a participle entry names: "Part., from abduco.", "Part. and P. a., of 2. deligo, q. v.".
+// The import dropped "P. a.", so a header can also end in "a, um,  of praefor, q. v.".
+const PARTICIPLE = new RegExp(
+  String.raw`(?:\bPart\.?|\bP\. ?a\.|,)[^\p{L}\p{M}\d]*(?:(?:and|or)[\s,]*)?(?:P\. ?a\.)?[\s,]*(?:of|from|fr\.)\s+(?:(\d)[.,]\s*)?(${WORD})\.?((?:\s*,?\s*${SECTION})*)(?:\s*,?\s*q\.\s*v\.)?\s*[.,;]?\s*$`,
   "u",
 );
 // What may stand after the target: a citation ("Plaut. Capt. 2, 3", "Vulg. 2 Macc. 6, 12", "Eccl.").
@@ -168,6 +178,10 @@ const LABELS = new Set([
   "erron",
   "contr",
   "init",
+  "from",
+  "antis",
+  "entis",
+  "euntis",
 ]);
 
 function headerOnly(text, key) {
@@ -216,10 +230,72 @@ function resolveTarget(word, number, selfKey) {
   return keys.length === 1 ? keys[0] : null;
 }
 
+// Participles whose verb is spelled like another entry, or listed under another spelling:
+// the principal parts decide ("excīsus, from excīdo" is excido2, caedo; not excido1, cado).
+const PARTICIPLE_VERBS = {
+  accisus: "accido1",
+  allatus: "affero",
+  appetens: "appeto1",
+  appetitus1: "appeto1",
+  aspersus1: "aspergo1",
+  bibitus: "bibo1",
+  captus1: "capio1",
+  certatus1: "certo2",
+  clausus1: "claudo1",
+  compulsus1: "compello1",
+  conspectus1: "conspicio1",
+  conspiciendus: "conspicio1",
+  demessus: "demeto1",
+  desertus: "desero2",
+  excisus: "excido2",
+  fusus1: "fundo1",
+  gestus1: "gero1",
+  incubitus1: "incubo1",
+  liquens2: "liquor1",
+  mandatus1: "mando1",
+  moenitus: "munio1",
+  molitus1: "molo1",
+  moratus1: "moror1",
+  netus1: "neo1",
+  nisus1: "nitor1",
+  numeratus: "numero1",
+  occasus1: "occido2",
+  olens: "oleo1",
+  peresus: "peredo1",
+  politus: "polio1",
+  praeseptus: "praesaepio",
+  recisus: "recido2",
+  recultus: "recolo1",
+  reversus: "reverto",
+  suppactus: "suppingo1",
+  usucaptus: "usucapio1",
+};
+
+/** The verb of an entry printed only as a participle, or null. */
+function participleOf(entry, notes) {
+  const match = PARTICIPLE.exec(notes);
+  if (!match || !headerOnly(notes.slice(0, match.index), entry.entry_key)) return null;
+  const [, number, word, sections] = match;
+  if (fold(word).length < 2) return null;
+  const verb = PARTICIPLE_VERBS[entry.entry_key];
+  return {
+    relation: "see",
+    target: word,
+    target_key: verb && keySet.has(verb) ? verb : resolveTarget(word, number, entry.entry_key),
+    detail:
+      sections
+        .replace(/^[\s,]+/, "")
+        .replace(/\s+/g, " ")
+        .trim() || null,
+  };
+}
+
 /** The pointer an entry consists of, or null when the entry has a meaning of its own. */
 function pointer(entry, entrySenses) {
   const notes = (entry.main_notes ?? "").replace(/\s+/g, " ").trim();
   if (!notes || notes.length > 200) return null;
+  const participle = entrySenses.length ? null : participleOf(entry, notes);
+  if (participle) return participle;
   const match = REFERENCE.exec(notes);
   if (!match) return null;
   const [whole, mark, number, word, sections, rest] = match;

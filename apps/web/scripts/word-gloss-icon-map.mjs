@@ -65,7 +65,7 @@ const map = JSON.parse(readFileSync(mapPath, "utf8"));
 const errors = [];
 
 for (const [key, slug] of Object.entries(map.byEntryKey ?? {})) {
-  if (!svgSlugs.includes(slug)) {
+  if (slug !== null && !svgSlugs.includes(slug)) {
     errors.push(`byEntryKey.${key} → missing SVG ${slug}.svg`);
   }
   if (!lookupKeys.has(key)) errors.push(`byEntryKey.${key} matches no dictionary entry_key`);

@@ -935,7 +935,7 @@ export type PronunciationGuide = {
   ipa: string;
   simplified: string;
   stressCertain: boolean;
-  source: "title_orthography" | "main_notes" | "entry_key";
+  source: "title_orthography" | "main_notes" | "entry_key" | "gaffiot";
 };
 
 export type GovernedCase = "nominative" | "genitive" | "dative" | "accusative" | "ablative";
@@ -1020,6 +1020,8 @@ export type WordPage = {
   plural: PluralSenses | null;
   customDefinition: CustomDefinition[];
   customSentence: { latin: string; english: string } | null;
+  /** The article's opening line as printed, when the senses leave it out. */
+  lewisShortHeader: string | null;
   lewisShort: SenseNode[];
   /** Set for false readings and cross-reference entries; null for ordinary words. */
   reference: EntryReference | null;
@@ -1286,6 +1288,7 @@ function readWordPage(value: unknown): WordPage | null {
     plural: readPluralSenses(value.plural),
     customDefinition: readDefinitions(value.customDefinition),
     customSentence: readSentencePair(value.customSentence),
+    lewisShortHeader: typeof value.lewisShortHeader === "string" ? value.lewisShortHeader : null,
     lewisShort: readSenses(value.lewisShort),
     reference: readEntryReference(value.reference),
     origin: readWordOrigin(value.origin),
@@ -1309,7 +1312,7 @@ function readPronunciation(value: unknown): PronunciationGuide | null {
     typeof value.ipa !== "string" ||
     typeof value.simplified !== "string" ||
     typeof value.stressCertain !== "boolean" ||
-    (source !== "title_orthography" && source !== "main_notes" && source !== "entry_key")
+    (source !== "title_orthography" && source !== "main_notes" && source !== "entry_key" && source !== "gaffiot")
   ) {
     return null;
   }

@@ -10,6 +10,7 @@ import {
 import { adjectiveDegreeTables } from "./adjective-degrees.ts";
 import { irregularVerb } from "./irregular-verbs.ts";
 import { irregularNounTable } from "./irregular-nouns.ts";
+import { lewisShortHeader } from "./lewis-short-header.ts";
 import { withLocative } from "./locative.ts";
 import { pronounParadigm } from "./pronouns.ts";
 import { isAttestedDegreeForm } from "./degree-attestation.ts";
@@ -47,7 +48,7 @@ export type PronunciationGuide = {
   ipa: string;
   simplified: string;
   stressCertain: boolean;
-  source: "title_orthography" | "main_notes" | "entry_key";
+  source: "title_orthography" | "main_notes" | "entry_key" | "gaffiot";
 };
 
 export type WordDetail = {
@@ -78,6 +79,8 @@ export type WordDetail = {
   plural: PluralSenses | null;
   customDefinition: CustomDefinition[];
   customSentence: { latin: string; english: string } | null;
+  /** The article's opening line as printed (forms, etymology, labels), when the senses leave it out; null otherwise. */
+  lewisShortHeader: string | null;
   lewisShort: SenseNode[];
   /** Set when the entry is a false reading or only points to another entry; null for ordinary words. */
   reference: EntryReference | null;
@@ -360,6 +363,7 @@ export function loadWord(rawKey: string, letterform: LatinLetterform = DEFAULT_L
         .map((example) => ({ latin: formatLatin(example.latin, letterform), english: example.english })),
     })),
     customSentence: sentence ? { latin: formatLatin(sentence.latin, letterform), english: sentence.english } : null,
+    lewisShortHeader: lewisShortHeader(entry.entry_key),
     lewisShort: senseTree(senseRows),
     reference: entryReference(entry.entry_key, letterform),
     origin: wordOrigin(entry.entry_key, letterform),
@@ -395,7 +399,7 @@ function loadPronunciation(
   const row = pronunciationByKey.get(entryKey) as PronunciationRow | undefined;
   if (!row) return null;
   const source = row.source;
-  if (source !== "title_orthography" && source !== "main_notes" && source !== "entry_key") {
+  if (source !== "title_orthography" && source !== "main_notes" && source !== "entry_key" && source !== "gaffiot") {
     return null;
   }
   return {

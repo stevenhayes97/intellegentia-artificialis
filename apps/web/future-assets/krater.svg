@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Mixing bowl</title>
+  <!-- Rim and bowl -->
+  <path d="M4 3.5h16M5.5 3.5c.3 4 .7 6 .5 8 0 3 2.7 5 6 5s6-2 6-5c-.2-2 .2-4 .5-8" />
+  <!-- Handles -->
+  <path d="M6 13c-2.5 0-3.5-1.5-3-4M18 13c2.5 0 3.5-1.5 3-4" />
+  <!-- Foot -->
+  <path d="M12 16.5V19M8 21.5c0-1.5 1.7-2.5 4-2.5s4 1 4 2.5z" />
+  <!-- Painted band -->
+  <path d="M6 7.5l1.5 1.5L9 7.5l1.5 1.5L12 7.5l1.5 1.5L15 7.5l1.5 1.5L18 7.5" stroke-width="1" />
+</svg>

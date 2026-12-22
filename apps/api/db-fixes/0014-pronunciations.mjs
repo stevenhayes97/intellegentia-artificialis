@@ -23,7 +23,18 @@
 //   stress_certain   1 when the accent follows from marked quantities or
 //                    syllable weight; 0 when the penult's vowel length is not
 //                    marked and was taken as short
-//   source           'title_orthography' | 'main_notes' | 'entry_key'
+//   source           'title_orthography' | 'main_notes' | 'entry_key' |
+//                    'gaffiot' (a reviewed spelling, see below)
+//
+// Reviewed vowel lengths: 0014-vowel-lengths.tsv holds a marked spelling for the
+// entries where Lewis & Short is silent about a vowel (hidden quantity, as in
+// nāscor, āctor, victrīx; an unmarked penult, as in Āfrica) or marks it long only
+// because verse allows it before a stop + liquid (colūbra: the prose accent is
+// COlubra), or misprints it (ūter for ŭter). The lengths were compared with
+// Gaffiot's Dictionnaire latin-français and conflicts settled by hand; where both
+// lengths are attested, Lewis & Short's stands. Two marks go beyond quantity:
+// u̯ before a vowel is a glide (su̯āvis = SWAH-wihs, after Allen), and eu̯ in a
+// final -eu̯s is the Greek diphthong (Orpheu̯s, two syllables).
 //
 // Rules: the accent falls on the penult if it is heavy (long vowel,
 // diphthong, or closed by a consonant), otherwise on the antepenult;
@@ -54,6 +65,7 @@
 //   node apps/api/db-fixes/0014-pronunciations.mjs --apply --db /tmp/copy.db
 //   node apps/api/db-fixes/0014-pronunciations.mjs --word "cŏquīna"   # analyse one spelling
 
+import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 
@@ -61,6 +73,7 @@ const LONG = "̄";
 const SHORT = "̆";
 const DIAERESIS = "̈";
 const TILDE = "̃";
+const NON_SYLLABIC = "̯";
 
 // ---------------------------------------------------------------- parsing
 
@@ -74,11 +87,12 @@ function letters(word) {
       continue;
     }
     const last = out[out.length - 1];
-    if (ch === LONG || ch === SHORT || ch === DIAERESIS) {
+    if (ch === LONG || ch === SHORT || ch === DIAERESIS || ch === NON_SYLLABIC) {
       if (!last) continue;
       if (ch === LONG) last.mark = "L";
       else if (ch === SHORT) last.mark = "S";
-      else last.split = true;
+      else if (ch === DIAERESIS) last.split = true;
+      else last.glide = true;
       continue;
     }
     if (!/[a-z]/i.test(ch)) continue; // other marks, †, ‡, _, punctuation
@@ -109,6 +123,11 @@ function units(word) {
     const l = ls[i];
     const next = ls[i + 1];
     const disp = (s) => (l.upper ? s[0].toUpperCase() + s.slice(1) : s);
+    if (l.glide && next && VOWELS.has(next.c)) {
+      // su̯āvis: a u sounded as w, in the syllable of the next vowel.
+      out.push({ C: "w", text: disp("u"), hyphen: l.hyphen, glide: true });
+      continue;
+    }
     if (VOWELS.has(l.c)) {
       const prev = out[out.length - 1];
       // Second half of a diphthong: both letters unmarked, no hyphen between.
@@ -116,7 +135,7 @@ function units(word) {
         const rest = ls.slice(i + 1);
         // -eus / -eum endings are disyllabic (aureus, meus) unless marked otherwise.
         const ending = rest.map((r) => r.c).join("");
-        if (!(prev.V === "e" && l.c === "u" && (ending === "s" || ending === "m"))) {
+        if (l.glide || !(prev.V === "e" && l.c === "u" && (ending === "s" || ending === "m"))) {
           prev.diph = prev.V + l.c;
           prev.text += l.c;
           continue;
@@ -209,6 +228,8 @@ function syllabify(word) {
       syls[s].onset = cluster;
       continue;
     } else if (inner > 0) k = inner;
+    else if (n >= 2 && cluster[n - 1].glide)
+      k = n - 2; // con-su̯ētus
     else if (n >= 2 && STOPS.has(cluster[n - 2].C) && LIQUIDS.has(cluster[n - 1].C)) k = n - 2;
     else k = Math.max(0, n - 1);
     syls[s - 1].coda = cluster.slice(0, k);
@@ -405,6 +426,17 @@ export function pronounce(text) {
 
 // ------------------------------------------------------------ headword
 
+/**
+ * Reviewed spellings, entry key -> marked headword, for the entries where Lewis & Short leaves
+ * a vowel length unmarked or misprints it (see "Reviewed vowel lengths" at the top).
+ */
+const QUANTITIES = new Map(
+  readFileSync(new URL("./0014-vowel-lengths.tsv", import.meta.url), "utf8")
+    .split("\n")
+    .filter((line) => line && !line.startsWith("#"))
+    .map((line) => line.split("\t")),
+);
+
 const fold = (s) =>
   s
     .normalize("NFD")
@@ -419,12 +451,14 @@ function headwordFor(row) {
   const key = row.entry_key.replace(/[0-9]+$/, "");
   const target = fold(key);
   if (!target) return null;
+  const reviewed = QUANTITIES.get(row.entry_key);
+  if (reviewed && fold(reviewed) === target) return { text: reviewed, source: "gaffiot" };
   // A one-word key whose spelling has a stray space ("trans glūtĭo") is one word.
   const tidy = (text) => (key.includes(" ") ? text : text.replace(/\s+/g, ""));
   const ortho = row.title_orthography?.trim();
   if (ortho && fold(ortho) === target) return { text: tidy(ortho), source: "title_orthography" };
-  // Keys the converter cut at "ĭn -aequābĭlis" (in4, per2, umi) name only the prefix;
-  // the headword is the whole compound, without its division hyphen.
+  // Keys that name only the prefix of a divided headword ("per -verto"): the headword is
+  // the whole compound, without its division hyphen.
   if (ortho && /-/.test(ortho) && fold(ortho.split("-")[0]) === target) {
     return { text: ortho.replace(/[\s-]+/g, ""), source: "title_orthography" };
   }
@@ -481,14 +515,21 @@ const SCHEMA = `CREATE TABLE IF NOT EXISTS pronunciations (
             academic TEXT NOT NULL,
             simplified TEXT NOT NULL,
             stress_certain INTEGER NOT NULL CHECK (stress_certain IN (0, 1)),
-            source TEXT NOT NULL CHECK (source IN ('title_orthography', 'main_notes', 'entry_key'))
+            source TEXT NOT NULL CHECK (source IN ('title_orthography', 'main_notes', 'entry_key', 'gaffiot'))
         )`;
 
 const hasTable = Boolean(
   db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pronunciations'").get(),
 );
+// A table from before the 'gaffiot' source has a narrower CHECK: rebuild it.
+const oldSchema =
+  hasTable &&
+  !String(
+    db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'pronunciations'").get().sql,
+  ).includes("'gaffiot'");
 const existing = new Map();
-if (hasTable) for (const row of db.prepare("SELECT * FROM pronunciations").all()) existing.set(row.entry_key, row);
+if (hasTable && !oldSchema)
+  for (const row of db.prepare("SELECT * FROM pronunciations").all()) existing.set(row.entry_key, row);
 
 const desired = new Map();
 let unpronounceable = 0;
@@ -498,6 +539,10 @@ for (const row of db
   )
   .all()) {
   const hw = headwordFor(row);
+  if (QUANTITIES.has(row.entry_key) && hw?.source !== "gaffiot") {
+    console.error(`error: 0014-vowel-lengths.tsv: "${QUANTITIES.get(row.entry_key)}" does not spell ${row.entry_key}`);
+    process.exit(1);
+  }
   const p = hw && pronounce(hw.text);
   if (!p) {
     unpronounceable++;
@@ -531,12 +576,13 @@ console.log(
     .join(", ")}); ` + `${unpronounceable} entr${unpronounceable === 1 ? "y" : "ies"} without a usable headword.`,
 );
 console.log(
-  `0014: ${hasTable ? "" : "create table; "}${inserts.length} insert(s), ${updates.length} update(s), ${deletes.length} delete(s).`,
+  `0014: ${!hasTable ? "create table; " : oldSchema ? "rebuild table; " : ""}${inserts.length} insert(s), ${updates.length} update(s), ${deletes.length} delete(s).`,
 );
 
 if (apply && (!hasTable || inserts.length || updates.length || deletes.length)) {
   db.exec("BEGIN");
   try {
+    if (oldSchema) db.exec("DROP TABLE pronunciations");
     db.exec(SCHEMA);
     const cols = ["entry_key", ...COLUMNS];
     const upsert = db.prepare(
