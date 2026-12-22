@@ -140,8 +140,9 @@ pub fn expand_genitive(nominative: &str, genitive: &str) -> Option<String> {
     if !BARE_ENDINGS.contains(&gen_fold.as_str()) && gen_fold.starts_with(&head) && js::len(&gen_fold) >= nom_len {
         return Some(genitive_form);
     }
-    // A genitive written as a name is a whole word too (Juppiter, Jovis).
-    if NAME.is_match(&genitive_form) {
+    // A name's capitalized genitive is a whole word too (Juppiter, Jovis). The nominative must be a name:
+    // the import also capitalizes a long vowel in a bare ending (procreatrix, "Icis").
+    if nominative.chars().next().is_some_and(char::is_uppercase) && NAME.is_match(&genitive_form) {
         return Some(genitive_form);
     }
 

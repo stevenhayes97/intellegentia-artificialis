@@ -51,6 +51,8 @@ describe("principal parts of nouns that do not build on their nominative", () =>
   // Gluing the genitive to the nominative produced forms that do not exist.
   it("shows the real genitive", () => {
     assert.match(page("jusjurandum").word.principal ?? "", /iūrisiūrandi/);
+    // A capitalized ending on an ordinary word is not a whole genitive.
+    assert.doesNotMatch(page("procreatrix").word.principal ?? "", /, Icis/);
     assert.match(page("Juppiter").word.principal ?? "", /^\S+, [IJ][oŏ]vis/u);
   });
 });
