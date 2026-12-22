@@ -171,12 +171,12 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("latrocinium", slugs, "robbery"), null);
   });
 
-  // Checks that trades and ages of life get their own figures, but not the namesakes (Agricola the general, anus "ring").
+  // Checks that trades and ages of life get their own icons, but not the namesakes (Agricola the general, anus "ring").
   // These are beginner-ladder nouns that are easy to picture.
   it("maps trades and ages of life to their figures", () => {
     const slugs = new Set([
       ...SLUGS,
-      "hunter",
+      "boar-spears",
       "farmer",
       "shepherd",
       "cook",
@@ -186,7 +186,7 @@ describe("svgSlugForWordKey", () => {
       "gladiator",
       "medical-cross",
     ]);
-    assert.equal(svgSlugForWordKey("venator", slugs, "hunter"), "hunter");
+    assert.equal(svgSlugForWordKey("venator", slugs, "hunter"), "boar-spears");
     assert.equal(svgSlugForWordKey("medicus1", slugs, "doctor"), "medical-cross");
     assert.equal(svgSlugForWordKey("agricola1", slugs, "farmer"), "farmer");
     assert.equal(svgSlugForWordKey("Agricola2", slugs, null), null);
@@ -212,13 +212,13 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("caliga", slugs, "soldier's boot"), "sandal");
   });
 
-  // Checks Roman officers and magistrates: the tribune gets its own figure, magistrates with lictors get the fasces.
+  // Checks Roman officers and magistrates: the tribune and the praetor get their own figures, other magistrates with lictors get the fasces.
   // Only the nouns are mapped, so praetorian and tribuneship stay without an icon.
-  it("maps tribunus to the tribune and praetor-type magistrates to the fasces", () => {
-    const slugs = new Set([...SLUGS, "centurion", "tribune", "fasces"]);
+  it("maps tribunus and praetor to their figures and other magistrates to the fasces", () => {
+    const slugs = new Set([...SLUGS, "centurion", "tribune", "fasces", "magistrate"]);
     assert.equal(svgSlugForWordKey("centurio", slugs, "centurion"), "centurion");
     assert.equal(svgSlugForWordKey("tribunus", slugs, "tribune"), "tribune");
-    assert.equal(svgSlugForWordKey("praetor", slugs, "praetor"), "fasces");
+    assert.equal(svgSlugForWordKey("praetor", slugs, "praetor"), "magistrate");
     assert.equal(svgSlugForWordKey("propraetor", slugs, "propraetor"), "fasces");
     assert.equal(svgSlugForWordKey("proconsul", slugs, "proconsul"), "fasces");
     assert.equal(svgSlugForWordKey("dictator", slugs, "dictator"), "fasces");
@@ -232,6 +232,8 @@ describe("svgSlugForWordKey", () => {
     const slugs = new Set([
       ...SLUGS,
       "general",
+      "commander",
+      "eagle-thunderbolt",
       "curule-chair",
       "sling",
       "coin",
@@ -242,13 +244,13 @@ describe("svgSlugForWordKey", () => {
       "toga",
       "pileus",
     ]);
-    assert.equal(svgSlugForWordKey("imperator", slugs, "general"), "general");
+    assert.equal(svgSlugForWordKey("imperator", slugs, "general"), "commander");
     assert.equal(svgSlugForWordKey("dux", slugs, "leader"), "general");
     assert.equal(svgSlugForWordKey("aedilis", slugs, "aedile"), "curule-chair");
     assert.equal(svgSlugForWordKey("censor", slugs, "censor"), "curule-chair");
     assert.equal(svgSlugForWordKey("funda", slugs, "sling"), "sling");
     assert.equal(svgSlugForWordKey("quaestor", slugs, "quaestor"), "coin");
-    assert.equal(svgSlugForWordKey("imperium", slugs, "command"), "fasces");
+    assert.equal(svgSlugForWordKey("imperium", slugs, "command"), "eagle-thunderbolt");
     assert.equal(svgSlugForWordKey("Caesar", slugs, null), "caesar-bust");
     assert.equal(svgSlugForWordKey("libertus", slugs, "freedman"), "pileus");
     assert.equal(svgSlugForWordKey("candidatus1", slugs, "candidate"), "toga");

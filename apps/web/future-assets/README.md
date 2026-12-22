@@ -44,7 +44,11 @@ English file names stay as-is; add or adjust rows in `word-gloss-icon-map.json` 
 | `legionary.svg` | Infantryman from the front: helmet with cheek guards, segmented armour, pilum held upright |
 | `centurion.svg` | Centurion from the front: helmet with the side-to-side crest, phalerae (medals) on a harness |
 | `tribune.svg` | Military tribune from the front: helmet with a tall front-to-back plume, cloak pinned at the shoulder, knotted officer's sash |
-| `general.svg` | General (imperator) from the front: bare head with a laurel wreath, cloak behind the shoulders, muscled cuirass |
+| `general.svg` | General (dux) from the front: bare head with a laurel wreath, cloak behind the shoulders, muscled cuirass |
+| `commander.svg` | Imperator, engraved style: laurel-crowned commander from the front, cuirass, paludamentum pinned with a round brooch |
+| `eagle-thunderbolt.svg` | Imperium, engraved style: Jupiter's eagle with raised wings, gripping a thunderbolt |
+| `magistrate.svg` | Praetor, engraved style: man in a bordered toga between two fasces without axes, as carried inside Rome |
+| `boar-spears.svg` | Venator, engraved style: boar's head over two crossed hunting spears (venabula) |
 | `curia.svg` | Senate house (Curia Julia): low pediment, tall facade, three windows, bronze doors, steps |
 | `star.svg` | Astronomical star: four long concave rays, short diagonal glints, bright core |
 | `wave.svg` | Breaking wave above a swell |
@@ -216,7 +220,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `wing.svg` | Wing | ala |
 | `wood.svg` | Stacked logs | lignum |
 | `gold.svg` | Gold ingots | aurum |
-| `fasces.svg` | Fasces: rods bound with thongs, an axe blade at the top | consul, dictator, fascis, imperium, lictor, magistratus, praetor, proconsul, propraetor |
+| `fasces.svg` | Fasces: rods bound with thongs, an axe blade at the top | consul, dictator, fascis, lictor, magistratus, proconsul, propraetor |
 | `curule-chair.svg` | Curule chair (sella curulis): folding seat on curved crossed legs | aedilis, censor, curulis |
 | `sling.svg` | Sling: finger loop, two cords, pouch holding a lead shot | funda, funditor |
 | `net.svg` | Net hanging from a cord, with a sinker | casses, plaga, rete, retiarius |
@@ -254,7 +258,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `sailor.svg` | Sailor in a white cap and square collar | nauta, navita |
 | `pirate.svg` | Pirate with a tricorn hat and eye patch | pirata |
 | `thief.svg` | Cartoon burglar: knitted cap, eye mask, striped jersey, sack of loot | fur, latro (`latro2` only) |
-| `hunter.svg` | Hunter: feathered cap, boar spear with a crossbar | venator |
+| `hunter.svg` | Hunter: feathered cap, boar spear with a crossbar | (unused; venator has `boar-spears.svg`) |
 | `farmer.svg` | Farmer: broad straw hat, pitchfork | agricola, colonus |
 | `shepherd.svg` | Shepherd: headcloth, crook | opilio, pastor |
 | `cook.svg` | Cook: tall puffed cap, double-breasted jacket | coquus |
@@ -278,6 +282,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 ## Conventions
 
 - `viewBox="0 0 24 24"`, `fill="none"`, `stroke="currentColor"`, `stroke-width="1.5"`, round caps and joins. Small details (eyes, laurel leaves) are filled with `currentColor`.
+- Four icons are in an engraved style instead (`commander`, `eagle-thunderbolt`, `magistrate`, `boar-spears`): `viewBox="0 0 96 96"`, solid `fill="currentColor"` shapes with the detail cut out as gaps, no strokes. They keep `width="24" height="24"`, which the word page replaces with 56.
 - Every icon colours itself from the surrounding text colour, so it follows hover and theme changes like the pillar does.
 - Each file has a `<title>`. When an icon labels a link on its own, give the `<title>` an `id` and point `aria-labelledby` at it (as the pillar does). When it sits next to visible text, use `aria-hidden="true"` and drop the `role`.
 - They are drawn for 24–48px. Below about 20px the cathedral and Caesar lose detail.
