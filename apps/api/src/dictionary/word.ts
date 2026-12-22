@@ -31,6 +31,7 @@ import { curatedVerbGovernment, lewisShortVerbGovernment, type VerbGovernment } 
 import { formatNounPrincipal, type NounPrincipalHighlight } from "./noun-principal.ts";
 import { loadPluralSenses, type PluralSenses } from "./plural-senses.ts";
 import { entryReference, type EntryReference } from "./entry-reference.ts";
+import { wordOrigin, type WordOrigin } from "./word-origin.ts";
 
 export type SenseNode = {
   path: string;
@@ -80,6 +81,8 @@ export type WordDetail = {
   lewisShort: SenseNode[];
   /** Set when the entry is a false reading or only points to another entry; null for ordinary words. */
   reference: EntryReference | null;
+  /** Where the word comes from; null when no source says. */
+  origin: WordOrigin | null;
 };
 
 /** A Latin phrase or quotation showing a definition in use; `english` is null for a bare list of forms. */
@@ -359,6 +362,7 @@ export function loadWord(rawKey: string, letterform: LatinLetterform = DEFAULT_L
     customSentence: sentence ? { latin: formatLatin(sentence.latin, letterform), english: sentence.english } : null,
     lewisShort: senseTree(senseRows),
     reference: entryReference(entry.entry_key, letterform),
+    origin: wordOrigin(entry.entry_key, letterform),
   };
 }
 

@@ -33,3 +33,4 @@ pub mod secondary_part_of_speech;
 pub mod suggest;
 pub mod verb_government;
 pub mod word;
+pub mod word_origin;
