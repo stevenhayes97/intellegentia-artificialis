@@ -9,7 +9,7 @@ function reply(text: string, stop: Anthropic.Beta.BetaStopReason = "end_turn"): 
     id: "msg_test",
     type: "message",
     role: "assistant",
-    model: "claude-sonnet-5-5",
+    model: "claude-sonnet-5-6",
     content: [{ type: "text", text, citations: null }],
     stop_reason: stop,
     stop_sequence: null,
@@ -47,6 +47,15 @@ describe("callMagisterModel", () => {
     mock.method(console, "error", () => {});
     magisterModelTestHooks.create = async () => reply("", "refusal");
     await assert.rejects(callMagisterModel("grade", "x"), /declined/);
+  });
+
+  // Checks that a schema_enforcement_failed stop reason fails the call even when the text happens to be valid JSON.
+  // Claude 5.6 ends a reply this way when it never matched the schema, so its text must not reach a student.
+  it("fails a reply that never matched the schema", async () => {
+    mock.method(console, "error", () => {});
+    magisterModelTestHooks.create = async () =>
+      reply('{"ok":true}', "schema_enforcement_failed" as Anthropic.Beta.BetaStopReason);
+    await assert.rejects(callMagisterModel("grade", "x"), /could not be read/);
   });
 
   // Checks that gradeTranslation sends a structured-output (json_schema) request with the student's translation and returns the model's verdict.

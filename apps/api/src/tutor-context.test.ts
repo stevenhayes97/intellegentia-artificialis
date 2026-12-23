@@ -60,11 +60,11 @@ describe("tutor project bundled with the API", () => {
     assert.doesNotMatch(block.text, /request A|request B/);
   });
 
-  // Checks that the tutor defaults to Claude Sonnet 5.5 at medium effort, and that MAGISTER_MODEL and MAGISTER_EFFORT override both.
+  // Checks that the tutor defaults to Claude Sonnet 5.6 at medium effort, and that MAGISTER_MODEL and MAGISTER_EFFORT override both.
   // The default sets cost and quality for every request, and operators need to change it without a code change.
-  it("defaults to Claude Sonnet 5.5 at medium effort", () => {
+  it("defaults to Claude Sonnet 5.6 at medium effort", () => {
     const request = magisterRequest("grade", "x", {});
-    assert.equal(request.model, "claude-sonnet-5-5");
+    assert.equal(request.model, "claude-sonnet-5-6");
     assert.equal(request.output_config?.effort, "medium");
     const overridden = magisterRequest("grade", "x", { MAGISTER_MODEL: "claude-haiku-5-5", MAGISTER_EFFORT: "low" });
     assert.equal(overridden.model, "claude-haiku-5-5");
@@ -76,21 +76,21 @@ describe("tutor project bundled with the API", () => {
   it("lets generate and grade use different models", () => {
     const env = {
       MAGISTER_MODEL: "claude-haiku-5-5",
-      MAGISTER_GENERATE_MODEL: "claude-opus-5-5",
-      MAGISTER_GRADE_MODEL: " claude-sonnet-5-5 ",
+      MAGISTER_GENERATE_MODEL: "claude-opus-5-6",
+      MAGISTER_GRADE_MODEL: " claude-sonnet-5-6 ",
     };
-    assert.equal(magisterRequest("generate", "x", env).model, "claude-opus-5-5");
-    assert.equal(magisterRequest("grade", "x", env).model, "claude-sonnet-5-5");
+    assert.equal(magisterRequest("generate", "x", env).model, "claude-opus-5-6");
+    assert.equal(magisterRequest("grade", "x", env).model, "claude-sonnet-5-6");
     const onlyGenerate = {
       MAGISTER_MODEL: "claude-haiku-5-5",
-      MAGISTER_GENERATE_MODEL: "claude-opus-5-5",
+      MAGISTER_GENERATE_MODEL: "claude-opus-5-6",
       MAGISTER_GRADE_MODEL: "",
     };
-    assert.equal(magisterRequest("generate", "x", onlyGenerate).model, "claude-opus-5-5");
+    assert.equal(magisterRequest("generate", "x", onlyGenerate).model, "claude-opus-5-6");
     assert.equal(magisterRequest("grade", "x", onlyGenerate).model, "claude-haiku-5-5");
     assert.equal(
-      magisterRequest("grade", "x", { MAGISTER_GENERATE_MODEL: "claude-opus-5-5" }).model,
-      "claude-sonnet-5-5",
+      magisterRequest("grade", "x", { MAGISTER_GENERATE_MODEL: "claude-opus-5-6" }).model,
+      "claude-sonnet-5-6",
     );
   });
 

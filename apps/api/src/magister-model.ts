@@ -13,8 +13,9 @@ import { tutorTrace } from "./magister-log.ts";
  *   cache-read rate. Nothing per-request may go into the system prompt or the cache misses.
  * - Effort defaults to `medium`. At `low`, generate wrote beginner-style sentences at every
  *   difficulty, so the levels blurred together.
- * - Structured outputs (`output_config.format`) force a schema-valid JSON reply, so there are
- *   no prose / malformed-JSON retries.
+ * - Structured outputs (`output_config.format`) ask for a schema-valid JSON reply, so there are
+ *   no prose / malformed-JSON retries. When the model cannot match the schema, the call ends with
+ *   `schema_enforcement_failed` and its text is discarded.
  */
 
 export type MagisterWorkflow = "generate" | "grade";
@@ -23,7 +24,7 @@ type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
 const EFFORTS = new Set<Effort>(["low", "medium", "high", "xhigh", "max"]);
 
-export const DEFAULT_MAGISTER_MODEL = "claude-sonnet-5-5";
+export const DEFAULT_MAGISTER_MODEL = "claude-sonnet-5-6";
 export const DEFAULT_MAGISTER_EFFORT: Effort = "medium";
 
 /**
@@ -177,6 +178,14 @@ export function usageFields(usage: Anthropic.Beta.BetaUsage): Record<string, num
   };
 }
 
+/**
+ * True when the reply never matched the JSON schema (Claude 5.6 and later), so its text may be
+ * cut-off JSON. Compared as a string because the installed SDK's stop-reason type predates it.
+ */
+export function schemaFailed(message: Anthropic.Beta.BetaMessage): boolean {
+  return (message.stop_reason as string | null) === "schema_enforcement_failed";
+}
+
 /** Runs one Magister call and returns the model's JSON text. */
 export async function callMagisterModel(workflow: MagisterWorkflow, userMessage: string): Promise<string> {
   const params = magisterRequest(workflow, userMessage);
@@ -206,6 +215,7 @@ export async function callMagisterModel(workflow: MagisterWorkflow, userMessage:
 
   if (message.stop_reason === "refusal") fail("The tutor declined this request.");
   if (message.stop_reason === "max_tokens") fail("The tutor reply was cut off.");
+  if (schemaFailed(message)) fail("The tutor reply could not be read. Try again.");
 
   return message.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
 }

@@ -23,7 +23,7 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 - **api** `WEB_ORIGIN` - the web service’s public origin (`https://…`), so CORS allows the browser; comma-separate if you use more than one URL
 - **api** `REQUEST_TIMEOUT_MS` - optional HTTP socket timeout for long generate/grade calls (default `300000`, max `600000`)
 - **api / web** async tutor jobs - the Sentences UI sends `X-Tutor-Async: 1` on generate/grade, gets `202` + `jobId`, and polls `GET /api/tutor/job/:jobId` so work continues if the mobile browser drops the connection; in-memory jobs need a single API replica (or sticky routing)
-- **api** `MAGISTER_MODEL` - optional Claude model id for both workflows (default `claude-sonnet-5-5`)
+- **api** `MAGISTER_MODEL` - optional Claude model id for both workflows (default `claude-sonnet-5-6`)
 - **api** `MAGISTER_GENERATE_MODEL` - optional Claude model id for sentence generation only (`/api/generate`); overrides `MAGISTER_MODEL`
 - **api** `MAGISTER_GRADE_MODEL` - optional Claude model id for grading only (`/api/grade`); overrides `MAGISTER_MODEL`
 - **api** `MAGISTER_EFFORT` - optional effort level (default `medium`; `low` | `medium` | `high` | `xhigh` | `max`)
@@ -36,7 +36,7 @@ Set these after each service has a public domain. A bare hostname is fine; the a
 - **api / web** human check - `POST /api/generate`, `/api/grade`, and `/api/translate` answer only the site's own pages. The request must carry `Sec-Fetch-Site: same-origin` (the proxied calls) or an `Origin` listed in `WEB_ORIGIN`, else `403` with code `forbidden_origin`. It must also carry an ALTCHA proof of work in `X-Altcha`: the page fetches a signed challenge from `GET /api/altcha/challenge`, solves it in background workers (about half a second on a laptop, solved ahead of time so students rarely wait), and each challenge is good for one call within 10 minutes. Without a valid, unused proof the API answers `403` with code `human_check_failed`, and the page solves a fresh one and retries once. No visible CAPTCHA and no third party: the API makes and checks challenges itself with the open-source `altcha-lib`. This raises the cost of scripted calls; it cannot stop an agent that drives a real browser, so the per-IP and global limits still apply
 - **api** `ALTCHA_HMAC_SECRET` - optional secret that signs the challenges. Unset, each API process makes a random one at startup (fine for one replica; a restart only makes open pages solve a fresh proof). Set it, the same on every replica, before running more than one
 - **api** `HUMAN_CHECK=off` - optional; drops both checks and the challenge route, for local scripts (such as `curl`) that call the tutor routes without a browser. The page then sends no proof
-- **api** `TRANSLATE_MODEL` - optional Claude model id for the Translate tab (default `claude-sonnet-5-5`)
+- **api** `TRANSLATE_MODEL` - optional Claude model id for the Translate tab (default `claude-sonnet-5-6`)
 - **api** `TRANSLATE_EFFORT` - optional effort level for the Translate tab (default `medium`; `low` | `medium` | `high` | `xhigh` | `max`)
 - **api** `GRADE_REPORT_GITHUB_TOKEN` - fine-scoped token with `issues: write` on this repo so Sentences can file `tutor-grading` disputes via `POST /api/grade-report` (falls back to a pre-filled GitHub draft in the browser when unset)
 - **api** `GRADE_REPORT_GITHUB_REPO` - optional `owner/repo` override (default `stevenhayes97/intellegentia-artificialis`)
@@ -97,7 +97,7 @@ npm run example
 
 The example reads `ANTHROPIC_API_KEY` from `apps/api/.env`, or from the environment when that variable is already set.
 
-[`examples/sdk-example.ts`](examples/sdk-example.ts) asks Magister (Claude Sonnet 5.5, medium effort) for one beginner English sentence, then submits a deliberately imperfect Latin translation for a grade. It uses the same code as `/api/generate` and `/api/grade`, so it prints the `magister.usage` token lines too.
+[`examples/sdk-example.ts`](examples/sdk-example.ts) asks Magister (Claude Sonnet 5.6, medium effort) for one beginner English sentence, then submits a deliberately imperfect Latin translation for a grade. It uses the same code as `/api/generate` and `/api/grade`, so it prints the `magister.usage` token lines too.
 
 ## Contributing and security
 
