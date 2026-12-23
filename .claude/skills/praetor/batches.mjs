@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// The part of /censor that needs no model: cuts the dictionary into batches for the `censor`
+// The part of /praetor that needs no model: cuts the dictionary into batches for the `praetor`
 // subagents, remembers what has been read, and prints single entries for checking a finding.
 // It opens the database read-only. The only repo file it writes is progress.json, and only `done`
 // does that.
 //
 // Usage (from the repo root):
-//   node --no-warnings .claude/skills/censor/batches.mjs next <scope> [--batches N] [--from KEY] [--keys a,b,c] [--out DIR]
+//   node --no-warnings .claude/skills/praetor/batches.mjs next <scope> [--batches N] [--from KEY] [--keys a,b,c] [--out DIR]
 //       Writes up to 6 batches as text pages in a new folder outside the repo; prints their paths.
-//   node --no-warnings .claude/skills/censor/batches.mjs done <run folder> <batch number ...>
+//   node --no-warnings .claude/skills/praetor/batches.mjs done <run folder> <batch number ...>
 //       Marks batches as read. A batch left out is offered again by the next `next`.
-//   node --no-warnings .claude/skills/censor/batches.mjs show <scope> <key ...> [--find TEXT] [--max-chars N]
+//   node --no-warnings .claude/skills/praetor/batches.mjs show <scope> <key ...> [--find TEXT] [--max-chars N]
 //       The whole record; with --find, only the text around TEXT, or "quote not found".
-//   node --no-warnings .claude/skills/censor/batches.mjs status
+//   node --no-warnings .claude/skills/praetor/batches.mjs status
 //
 //   Scopes: origins, app, curated, ls. For trials: --db <path>, --progress <path>.
 
@@ -313,7 +313,7 @@ export function pagesOf(records) {
 function batchLimit(value) {
   const limit = Number(value ?? MAX_BATCHES);
   if (!Number.isInteger(limit) || limit < 1 || limit > MAX_BATCHES) {
-    throw new Error(`--batches must be a whole number from 1 to ${MAX_BATCHES}. For more, run /censor again.`);
+    throw new Error(`--batches must be a whole number from 1 to ${MAX_BATCHES}. For more, run /praetor again.`);
   }
   return limit;
 }
@@ -337,7 +337,7 @@ function next(scope, options, db, progress) {
   if (!batches.length) throw new Error(`Nothing to read in ${scope}.`);
 
   if (options.out) mkdirSync(options.out, { recursive: true });
-  const folder = mkdtempSync(join(options.out ? resolve(options.out) : tmpdir(), `censor-${scope}-`));
+  const folder = mkdtempSync(join(options.out ? resolve(options.out) : tmpdir(), `praetor-${scope}-`));
   console.log(`run: ${folder}`);
   batches.forEach((batch, index) => {
     const pages = pagesOf(batch.records);
@@ -399,7 +399,7 @@ function status(db, progress) {
     const left = records.filter((record) => ranges.some((range) => within(record.key, range)));
     console.log(
       `${scope}: ${records.length - left.length} of ${records.length} read in this pass, ${passes} full passes. ` +
-        `Next: /censor ${scope} (or, without the bookmark, --from=${JSON.stringify(left[0]?.key ?? "")})`,
+        `Next: /praetor ${scope} (or, without the bookmark, --from=${JSON.stringify(left[0]?.key ?? "")})`,
     );
   }
 }

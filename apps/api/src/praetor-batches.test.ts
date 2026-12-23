@@ -4,17 +4,17 @@ import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-// The /censor skill (.claude/skills/censor): batches for the data quality subagents, and their bookmark.
+// The /praetor skill (.claude/skills/praetor): batches for the data quality subagents, and their bookmark.
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const skill = join(repoRoot, ".claude/skills/censor");
+const skill = join(repoRoot, ".claude/skills/praetor");
 
 type Row = { key: string; text: string };
 type Range = { after: string; through: string | null };
 type Batch = Range & { records: Row[] };
 type Progress = Record<string, { passes: number; remaining: Range[] }>;
 
-const censor: {
+const praetor: {
   MAX_BATCHES: number;
   BATCH_ENTRIES: number;
   BATCH_CHARS: number;
@@ -27,7 +27,7 @@ const censor: {
 } = await import(pathToFileURL(join(skill, "batches.mjs")).href);
 
 const { MAX_BATCHES, BATCH_ENTRIES, BATCH_CHARS, PAGE_CHARS, LINE_CHARS, cutBatches, pagesOf, remainingOf, markDone } =
-  censor;
+  praetor;
 
 const rows = (count: number, size = 20): Row[] =>
   Array.from({ length: count }, (_, i) => {
@@ -36,7 +36,7 @@ const rows = (count: number, size = 20): Row[] =>
   });
 const keysOf = (batches: Batch[]) => batches.flatMap((batch) => batch.records.map((record) => record.key));
 
-describe("censor batches", () => {
+describe("praetor batches", () => {
   // Checks that a run stays within the limits the user set, which are what keeps its cost down.
   it("keeps to 6 batches and to the size of a batch", () => {
     assert.equal(MAX_BATCHES, 6);
@@ -100,10 +100,10 @@ describe("censor batches", () => {
   });
 });
 
-describe("censor agent", () => {
+describe("praetor agent", () => {
   // Checks that the reader stays cheap and harmless: a cheaper model that can only read files.
   it("runs on Sonnet with Read only", () => {
-    const agent = readFileSync(join(repoRoot, ".claude/agents/censor.md"), "utf8");
+    const agent = readFileSync(join(repoRoot, ".claude/agents/praetor.md"), "utf8");
     assert.match(agent, /^model: .*sonnet/m);
     assert.match(agent, /^tools: Read$/m);
   });

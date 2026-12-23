@@ -1,6 +1,6 @@
 ---
-name: censor
-description: Censor (the Roman magistrate who reviewed the citizen rolls), the data quality reader. Reads one batch of dictionary data prepared by the /censor skill and reports likely errors. Started only by /censor, at most 3 at once and 6 per run. Give it the scope and the paths of one batch's pages.
+name: praetor
+description: Praetor (the Roman magistrate who judged cases), the data quality reader. Reads one batch of dictionary data prepared by the /praetor skill and reports likely errors. Started only by /praetor, at most 3 at once and 6 per run. Give it the scope and the paths of one batch's pages.
 model: claude-sonnet-5-6
 effort: low
 tools: Read

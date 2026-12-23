@@ -25,7 +25,7 @@ skill is added, renamed, or removed without updating this file and
 | [`/ace-scan`](#ace-scan) | Security scan for ways an attacker could run code | You only | Working tree (simple security fixes); never commits |
 | [`/cicero`](#cicero) | Check that changed classical Latin and general Roman history content are accurate | You or Claude | Working tree (clear Latin and history errors in changed or audited files); never commits |
 | [`/jerome`](#jerome) | Check that changed Church Latin matches the Church's text, and that Christian history is accurate by Catholic and historical sources | You or Claude | Working tree (clear errors in changed or audited files); never commits |
-| [`/censor`](#censor) | Scan dictionary data for quality problems with cheaper subagents | You only | Its bookmark file; then only the findings you pick, in the working tree; never commits |
+| [`/praetor`](#praetor) | Scan dictionary data for quality problems with cheaper subagents | You only | Its bookmark file; then only the findings you pick, in the working tree; never commits |
 | [`/ship-it`](#ship-it) | Commit, open a PR, wait for CI, merge when green | You only | Commits, pushes, opens and merges a PR to `main` |
 | [`/combine-dependabot`](#combine-dependabot) | Fold the open Dependabot PRs into one, check it, ship it | You only | A new branch and PR (via `/ship-it`); never the Dependabot PRs |
 
@@ -269,16 +269,16 @@ Items it cannot check for want of a source are reported as Open.
 
 ---
 
-## `/censor`
+## `/praetor`
 
-**On-demand data quality scan.** Named for the Roman magistrate who reviewed the
-citizen rolls. Reads the dictionary data for problems a script cannot judge (a wrong
+**On-demand data quality scan.** Named for the Roman magistrate who judged
+cases. Reads the dictionary data for problems a script cannot judge (a wrong
 meaning, a translation that does not match its Latin, a cognate recorded as a loan,
-garbled words). The bulk reading is done by `censor` subagents on Sonnet, so the
+garbled words). The bulk reading is done by `praetor` subagents on Sonnet, so the
 main model only checks what they flag. For structural problems (missing fields,
 orphans, duplicates), `npm run db:audit` is free and complete.
 
-- **Started by:** you only (`/censor`).
+- **Started by:** you only (`/praetor`).
 - **Changes:** the scan itself only moves its bookmark (`progress.json`). After you
   pick findings, it fixes those in your working tree. Never commits.
 - **Asks first:** which findings to fix, always. With no scope, which scope to read.
@@ -286,20 +286,20 @@ orphans, duplicates), `npm run db:audit` is free and complete.
 ### How to use it
 
 ```
-/censor origins                        word origins (35,462 entries)
-/censor app                            vocabulary ladder, flashcards, icon map
-/censor curated                        definitions, examples, sentences (12,161 entries)
-/censor ls                             Lewis & Short text and headers (51,646 entries)
-/censor origins --batches 1            a smaller run
-/censor curated --from=amicus          start at an entry
-/censor curated --keys amo,bonus       only these entries
+/praetor origins                        word origins (35,462 entries)
+/praetor app                            vocabulary ladder, flashcards, icon map
+/praetor curated                        definitions, examples, sentences (12,161 entries)
+/praetor ls                             Lewis & Short text and headers (51,646 entries)
+/praetor origins --batches 1            a smaller run
+/praetor curated --from=amicus          start at an entry
+/praetor curated --keys amo,bonus       only these entries
 ```
 
 ### What it does
 
 1. **Cuts the next batches**: up to 6 per run, each of up to 150 entries or 120,000
    characters. It continues where the last run of that scope stopped.
-2. **Starts the `censor` agents**, one per batch and at most 3 at once. They can only
+2. **Starts the `praetor` agents**, one per batch and at most 3 at once. They can only
    read files. Each returns at most 15 findings.
 3. **Checks every finding** against the entry and drops the ones that do not hold.
 4. **Moves the bookmark** past the batches that were read. A failed batch is offered
@@ -313,10 +313,10 @@ no findings means nothing was found, not that every entry is right.
 
 ### Files
 
-- `censor/SKILL.md`: the instructions Claude follows.
-- `censor/batches.mjs`: makes batches, keeps the bookmark, shows single entries. Uses no model.
-- `censor/progress.json`: what is left to read in each scope.
-- `../agents/censor.md`: the subagent: its model, tools, and what it looks for.
+- `praetor/SKILL.md`: the instructions Claude follows.
+- `praetor/batches.mjs`: makes batches, keeps the bookmark, shows single entries. Uses no model.
+- `praetor/progress.json`: what is left to read in each scope.
+- `../agents/praetor.md`: the subagent: its model, tools, and what it looks for.
 
 ---
 
