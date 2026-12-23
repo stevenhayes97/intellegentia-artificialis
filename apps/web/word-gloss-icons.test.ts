@@ -142,6 +142,16 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("brutus1", slugs, "dull"), null);
   });
 
+  // Checks that draco (dragon) gets the dragon, not the snake its rank-1 gloss "serpent" would match, and the lawgiver Draco gets none.
+  // Ordinary snakes keep the snake icon.
+  it("gives draco the dragon, not the snake", () => {
+    const slugs = new Set([...SLUGS, "snake", "dragon"]);
+    assert.equal(svgSlugForWordKey("draco1", slugs, "serpent"), "dragon");
+    assert.equal(svgSlugForWordKey("dracaena", slugs, null), "dragon");
+    assert.equal(svgSlugForWordKey("Draco2", slugs, null), null);
+    assert.equal(svgSlugForWordKey("anguis", slugs, "snake"), "snake");
+  });
+
   // Checks that milk and salt words map to their icons, including salio when glossed as salt.
   // These are everyday words that benefit from an icon.
   it("maps milk to the carton and salt to the shaker", () => {

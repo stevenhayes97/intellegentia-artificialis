@@ -143,6 +143,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `bird.svg`        | Bird perched                                     | avis                      |
 | `fish.svg`        | Fish                                             | piscis                    |
 | `snake.svg`       | Snake                                            | anguis, coluber, serpens  |
+| `dragon.svg`      | Draco, engraved style: crested, winged serpent   | draco (`draco1`), dracaena|
 | `bee.svg`         | Bee                                              | apis, mel                 |
 | `cat.svg`         | Cat sitting                                      | feles, felis              |
 | `sheep.svg`       | Sheep                                            | agnus, ovis               |
@@ -441,7 +442,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 ## Conventions
 
 - `viewBox="0 0 24 24"`, `fill="none"`, `stroke="currentColor"`, `stroke-width="1.5"`, round caps and joins. Small details (eyes, laurel leaves) are filled with `currentColor`.
-- Four icons are in an engraved style instead (`commander`, `eagle-thunderbolt`, `magistrate`, `boar-spears`): `viewBox="0 0 96 96"`, solid `fill="currentColor"` shapes with the detail cut out as gaps, no strokes. They keep `width="24" height="24"`, which the word page replaces with 56.
+- Five icons are in an engraved style instead (`commander`, `eagle-thunderbolt`, `magistrate`, `boar-spears`, `dragon`): `viewBox="0 0 96 96"`, solid `fill="currentColor"` shapes with the detail cut out as gaps, no strokes. They keep `width="24" height="24"`, which the word page replaces with 56.
 - Every icon colours itself from the surrounding text colour, so it follows hover and theme changes like the pillar does.
 - Each file has a `<title>`. When an icon labels a link on its own, give the `<title>` an `id` and point `aria-labelledby` at it (as the pillar does). When it sits next to visible text, use `aria-hidden="true"` and drop the `role`.
 - They are drawn for 24–48px. Below about 20px the cathedral and Caesar lose detail.
