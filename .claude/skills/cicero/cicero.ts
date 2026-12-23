@@ -1,5 +1,5 @@
 /**
- * Helper for the /cicero skill: finds the Latin and Roman history content a change touches (or,
+ * Helper for the /cicero and /jerome skills: finds the Latin and Roman history content a change touches (or,
  * with --audit, all of the files named), checks Latin against the bundled Lewis & Short, and reads
  * a fixed list of scholarly web sources. It never edits the repo.
  *
@@ -9,12 +9,17 @@
  *       Changed files (committed since the merge base with REF, staged, unstaged, untracked),
  *       sorted by kind, with their added lines. Lines that look like Latin are marked "L".
  *       REF defaults to origin/main (main if there is no origin/main).
+ *       With --skill cicero|jerome, only what that skill checks (.claude/skills/latin-routes.mjs).
+ *
+ *   npx tsx .claude/skills/cicero/cicero.ts route [--base REF]
+ *       One line per skill: whether the change holds anything for it, so a skill with nothing to
+ *       check is never read.
  *
  *   npx tsx .claude/skills/cicero/cicero.ts scope --audit <path ...>
  *       The same listing for every line of the files named, changed or not: an audit of content
  *       that is already on main, such as apps/web/src/roman-history.ts.
  *
- *   npx tsx .claude/skills/cicero/cicero.ts history
+ *   npx tsx .claude/skills/cicero/cicero.ts history [--skill cicero|jerome]
  *       The History page (apps/web/src/roman-history.ts) as a numbered checklist with file:line:
  *       each era's dates and summary, each rank's Latin title, English, and description, each
  *       emperor's name, reign, and summary, and each
@@ -38,7 +43,7 @@
  *       Reads one of a fixed list of scholarly sources (Gaffiot, Allen & Greenough, The Latin
  *       Library, the Clementine and Nova Vulgata, the Vatican's Latin prayers, Wiktionary, and for
  *       Roman history Smith's Dictionary of Antiquities and the translated ancient historians on
- *       LacusCurtius, and Livius.org) and prints the text, or only the passages around TEXT. `web` alone lists the sources. It
+ *       LacusCurtius, and Livius.org, and for Christian history New Advent, CCEL, and Tertullian.org) and prints the text, or only the passages around TEXT. `web` alone lists the sources. It
  *       fetches with curl, so it follows the session's proxy and network allowlist.
  */
 import { execFileSync, spawn } from "node:child_process";
@@ -47,6 +52,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { CHURCH_FILES, HISTORY_FILES, itemAround, skillFor } from "../latin-routes.mjs";
 
 const repoRoot = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const scriptPath = fileURLToPath(import.meta.url);
@@ -60,6 +66,13 @@ const option = (name: string): string | undefined => {
 /** Flags that take no value. */
 const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(["--audit"]);
 const flag = (name: string): boolean => args.includes(`--${name}`);
+type AccuracySkill = "cicero" | "jerome";
+/** The skill named by --skill, or null for both. */
+function onlySkill(): AccuracySkill | null {
+  const name = option("skill");
+  if (name === undefined || name === "cicero" || name === "jerome") return name ?? null;
+  throw new Error(`--skill must be cicero or jerome, not ${name}`);
+}
 /** Positional arguments after the command, without --flags and their values. */
 const positional = (): string[] => {
   const out: string[] = [];
@@ -103,7 +116,8 @@ function changedFiles(base: string): string[] {
 // ---------------------------------------------------------------------------------------------
 // Kinds of file. The order matters: the first rule that matches wins.
 
-type Kind = "skip" | "database" | "history" | "curated" | "generator" | "prompt" | "ui" | "test" | "docs" | "other";
+type Kind =
+  "skip" | "database" | "history" | "church" | "curated" | "generator" | "prompt" | "ui" | "test" | "docs" | "other";
 
 const KIND_RULES: Array<[Kind, RegExp]> = [
   // Generated copies and reports: their sources are checked instead.
@@ -112,10 +126,13 @@ const KIND_RULES: Array<[Kind, RegExp]> = [
     /(^|\/)package-lock\.json$|\.lock$|(^|\/)db-audit\/(REPORT\.md|metrics\.json)$|tutor\/\.cursor\/rules\/magister\.mdc$/,
   ],
   ["skip", /\.(png|jpe?g|gif|webp|ico|svg|woff2?|ttf|otf|mp3|wav|ogg|pdf|zip|gz)$/i],
-  ["skip", /^\.claude\/skills\/cicero\/cicero\.ts$/],
+  [
+    "skip",
+    /^\.claude\/(skills\/((cicero|jerome)\/|latin-routes\.mjs)|hooks\/)|^apps\/api\/src\/latin-routes\.test\.ts$/,
+  ],
   ["database", /^apps\/api\/lewis_short\.db(\.part\d+)?$|^apps\/api-rs\/lewis_short\.db\.sha256$/],
-  // The History tab. Keep in step with HISTORY_FILES in .claude/hooks/history-cicero.mjs.
-  ["history", /^apps\/web\/src\/(roman-history\.ts|History\.svelte)$/],
+  ["history", HISTORY_FILES],
+  ["church", CHURCH_FILES],
   ["curated", /^apps\/api\/db-fixes\//],
   [
     "curated",
@@ -123,7 +140,7 @@ const KIND_RULES: Array<[Kind, RegExp]> = [
   ],
   [
     "curated",
-    /^apps\/api\/src\/(phrases|grade-pedagogy|grade-errors)\.ts$|^apps\/web\/src\/(prayers|grammar|word-of-the-day|roman)\.ts$/,
+    /^apps\/api\/src\/(phrases|grade-pedagogy|grade-errors)\.ts$|^apps\/web\/src\/(grammar|word-of-the-day|roman)\.ts$/,
   ],
   ["test", /(\.|-)test\.(ts|mts|mjs|js)$|(^|\/)golden\//],
   ["generator", /^apps\/api\/src\/dictionary\/|^apps\/api-rs\/src\//],
@@ -141,13 +158,14 @@ function kindOf(path: string): Kind {
 }
 
 /** Kinds whose added lines are all shown, not only the ones that look like Latin. */
-const SHOW_ALL: ReadonlySet<Kind> = new Set(["curated", "history"]);
+const SHOW_ALL: ReadonlySet<Kind> = new Set(["curated", "history", "church"]);
 
 const KIND_NOTE: Record<Kind, string> = {
-  skip: "generated, binary, or the Cicero helper: not checked",
+  skip: "generated, binary, or the checking tools: not checked",
   database: "the dictionary database: run `pages` to see what learners will see differently",
   history:
     "Roman history content: check every Latin title and its English, and every historical claim (`history` lists them)",
+  church: "prayers and the liturgical calendar: check the text against the Church's own, and every claim",
   curated: "curated learner content: check every Latin word and every English gloss",
   generator: "code that builds Latin (paradigms, principal parts, search): run `pages`",
   prompt: "Magister prompts and schemas: check the Latin examples they teach the model",
@@ -291,8 +309,48 @@ function auditFiles(): string[] {
   });
 }
 
+/** Whether an added line may hold something to check: Latin, or any line of learner content. */
+const checkable = (kind: Kind, latin: boolean): boolean => latin || SHOW_ALL.has(kind);
+
+/** The skill each added line belongs to, judged by the whole item around it. */
+function withSkill<T extends Added>(path: string, added: readonly T[]): Array<T & { skill: AccuracySkill }> {
+  const lines = readFileSync(join(repoRoot, path), "utf8").split("\n");
+  return added.map((a) => ({ ...a, skill: skillFor(path, itemAround(lines, a.line - 1)) }));
+}
+
+/** Says which skills have anything to check in the change. */
+async function route(): Promise<void> {
+  const { sha } = mergeBase();
+  const untracked = new Set(git("ls-files", "--others", "--exclude-standard").split("\n").filter(Boolean));
+  const dictionary = await loadDictionary(repoRoot);
+  const found: Record<AccuracySkill, Set<string>> = { cicero: new Set(), jerome: new Set() };
+  for (const path of changedFiles(sha)) {
+    const kind = kindOf(path);
+    if (kind === "skip" || !existsSync(join(repoRoot, path))) continue;
+    if (kind === "database" || kind === "generator") {
+      found.cicero.add(path);
+      continue;
+    }
+    if (isBinary(path)) continue;
+    for (const a of withSkill(path, addedLines(sha, path, untracked.has(path)))) {
+      // An English line about the Church on a page counts too: it is a claim, though it holds no Latin.
+      const claim = kind === "ui" && a.skill === "jerome";
+      if (a.text.trim() !== "" && (claim || checkable(kind, looksLatin(a.text, dictionary)))) found[a.skill].add(path);
+    }
+  }
+  for (const skill of ["cicero", "jerome"] as const) {
+    const files = [...found[skill]];
+    console.log(
+      files.length === 0
+        ? `${skill}: nothing to check`
+        : `${skill}: CHECK ${files.length} file(s): ${files.slice(0, 12).join(", ")}${files.length > 12 ? ", …" : ""}`,
+    );
+  }
+}
+
 async function scope(): Promise<void> {
   const audit = flag("audit");
+  const skill = onlySkill();
   const { ref, sha } = audit ? { ref: "", sha: "" } : mergeBase();
   const files = audit ? auditFiles() : changedFiles(sha);
   const untracked = audit
@@ -303,23 +361,27 @@ async function scope(): Promise<void> {
 
   console.log(
     audit
-      ? "# Cicero audit: every line of the files named, changed or not\n"
-      : `# Cicero scope: changes since ${ref} (merge base ${sha.slice(0, 10)})\n`,
+      ? "# Audit: every line of the files named, changed or not\n"
+      : `# Scope: changes since ${ref} (merge base ${sha.slice(0, 10)})\n`,
   );
   if (files.length === 0) {
-    console.log("No changed files. Nothing for Cicero to check.");
+    console.log("No changed files. Nothing to check.");
     return;
   }
 
   const counts = new Map<Kind, number>();
   let latinLines = 0;
   const runPages = new Set<string>();
+  const others = new Map<string, number>();
   for (const path of files) {
     const kind = kindOf(path);
-    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    // Files with no lines to split (deleted, binary, the database) are listed for Cicero only.
+    const whole = kind === "skip" || kind === "database" || !existsSync(join(repoRoot, path)) || isBinary(path);
+    if (skill === "jerome" && whole) continue;
+    if (!skill || whole) counts.set(kind, (counts.get(kind) ?? 0) + 1);
     const abs = join(repoRoot, path);
-    if (!audit && (kind === "database" || kind === "generator")) runPages.add(path);
-    if (!audit && path.startsWith("apps/api/db-fixes/")) runPages.add(path);
+    if (!audit && skill !== "jerome" && (kind === "database" || kind === "generator")) runPages.add(path);
+    if (!audit && skill !== "jerome" && path.startsWith("apps/api/db-fixes/")) runPages.add(path);
     if (!existsSync(abs)) {
       console.log(`## ${path}  [${kind}]  deleted\n`);
       continue;
@@ -330,11 +392,18 @@ async function scope(): Promise<void> {
     }
     // An untracked file, or any file under --audit, counts as added in full.
     const added = addedLines(sha, path, untracked.has(path)).filter((a) => a.text.trim() !== "");
-    const marked = added.map((a) => ({ ...a, latin: looksLatin(a.text, dictionary) }));
-    const shown = SHOW_ALL.has(kind) ? marked : marked.filter((a) => a.latin);
+    const all = withSkill(path, added).map((a) => ({ ...a, latin: looksLatin(a.text, dictionary) }));
+    const marked = skill ? all.filter((a) => a.skill === skill) : all;
+    const other = all.length - marked.length;
+    if (other > 0) others.set(path, other);
+    if (skill && marked.length === 0) continue;
+    if (skill) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    // Jerome's lines in a web page are shown even without Latin: an English claim is checked too.
+    const showAll = SHOW_ALL.has(kind) || (skill === "jerome" && kind === "ui");
+    const shown = showAll ? marked : marked.filter((a) => a.latin);
     const latinCount = marked.filter((a) => a.latin).length;
     latinLines += latinCount;
-    console.log(`## ${path}  [${kind}]  +${added.length} lines, ${latinCount} look like Latin`);
+    console.log(`## ${path}  [${kind}]  +${marked.length} lines, ${latinCount} look like Latin`);
     console.log(`   ${KIND_NOTE[kind]}`);
     if (!audit && /^apps\/api\/db-fixes\/\d{4}-/.test(path) && gitOk("cat-file", "-e", `${sha}:${path}`)) {
       console.log(
@@ -354,9 +423,13 @@ async function scope(): Promise<void> {
   console.log("# Summary\n");
   for (const [kind, n] of [...counts].sort()) console.log(`- ${kind}: ${n} file(s)`);
   console.log(`- lines that look like Latin: ${latinLines}`);
+  if (skill && others.size > 0) {
+    const list = [...others].map(([path, n]) => `${path} (${n} lines)`).join(", ");
+    console.log(`- left to /${skill === "cicero" ? "jerome" : "cicero"}: ${list}`);
+  }
   if (counts.has("history")) {
     console.log(
-      "- Roman history content: run `history` for a checklist of every era, rank, emperor, and god, then check each claim",
+      "- Roman history content: run `history` (with the same --skill) for a checklist of its items, then check each claim",
     );
   }
   console.log(
@@ -768,6 +841,65 @@ const SOURCES: Record<string, Source> = {
       return htmlToText(start < 0 ? body : body.slice(start));
     },
   },
+  cathen: {
+    describe:
+      "The Catholic Encyclopedia (1907-14) on New Advent: article number, e.g. 08341a (St. Jerome), or a letter index, e.g. j. " +
+      "Catholic and well sourced, but dated: corroborate with a primary text or a historical reference.",
+    url: (q) => `https://www.newadvent.org/cathen/${sitePath(q).replace(/\.htm$/, "")}.htm`,
+    extract: (body, query) => {
+      if (!/^[a-z]{1,2}$/.test(query)) return htmlToText(body);
+      // A letter index is a list of links: print each title with the article number `web cathen` takes.
+      const links = [...body.matchAll(/href="[^"]*?(\d{5}[a-z])\.htm"[^>]*>([\s\S]*?)<\/a>/g)];
+      return links.map((m) => `${htmlToText(m[2])}: ${m[1]}`).join("\n") || htmlToText(body);
+    },
+  },
+  fathers: {
+    describe:
+      "Church Fathers and councils in English on New Advent: page number, e.g. 250110 (Eusebius, Church History, book 10), " +
+      "3801 (Nicaea I), 2708 (Jerome, De Viris Illustribus); 'index' lists the works with their numbers.",
+    url: (q) =>
+      q === "index"
+        ? "https://www.newadvent.org/fathers/"
+        : `https://www.newadvent.org/fathers/${sitePath(q).replace(/\.htm$/, "")}.htm`,
+    extract: (body, query) => {
+      if (query !== "index") return htmlToText(body);
+      const links = [...body.matchAll(/href="[^"]*?fathers\/(\d+)\.htm"[^>]*>([\s\S]*?)<\/a>/g)];
+      return links.map((m) => `${htmlToText(m[2])}: ${m[1]}`).join("\n");
+    },
+  },
+  wace: {
+    describe:
+      "Wace, Dictionary of Early Christian Biography (1911) on CCEL: a letter, e.g. c, lists the article names; then the " +
+      "exact name, e.g. 'Constantinus I'. Anglican scholarship, so independent of the Catholic references.",
+    url: (q) =>
+      /^[a-z]$/i.test(q)
+        ? `https://www.ccel.org/ccel/wace/biodict/biodict.${q.toLowerCase()}.html`
+        : `https://www.ccel.org/ccel/wace/biodict/biodict.html?term=${enc(q)}`,
+    extract: (body, query) => {
+      if (!/^[a-z]$/i.test(query)) return htmlToText(body);
+      const names = [...body.matchAll(/href="biodict\.html\?term=[^"]*"[^>]*>([\s\S]*?)<\/a>/g)];
+      return [...new Set(names.map((m) => htmlToText(m[1])))].join("\n");
+    },
+  },
+  ccel: {
+    describe:
+      "Christian Classics Ethereal Library: path, e.g. " +
+      "ccel/schaff/npnf203/npnf203.toc.html (Theodoret, Jerome, Gennadius); a .toc.html lists its pages as paths. Protestant scholarship, so independent of the Catholic references.",
+    url: (q) => `https://www.ccel.org/${sitePath(q)}`,
+    extract: (body, query) => {
+      if (!query.endsWith(".toc.html")) return htmlToText(body);
+      // Contents pages are lists of links: print them as paths `web ccel` takes.
+      const dir = query.slice(0, query.lastIndexOf("/") + 1);
+      const links = [...body.matchAll(/href="([\w.-]+\.html)"[^>]*>([\s\S]*?)<\/a>/g)];
+      return links.map((m) => `${htmlToText(m[2])}: ${dir}${m[1]}`).join("\n") || htmlToText(body);
+    },
+  },
+  tertullian: {
+    describe:
+      "The Tertullian Project (Roger Pearse): path, e.g. fathers/ (index of texts in translation, among them Jerome's Chronicle).",
+    url: (q) => `https://www.tertullian.org/${sitePath(q)}`,
+    extract: (body) => htmlToText(body),
+  },
   vatican: {
     describe:
       "vatican.va: 'prayers' (Compendium of the Catechism, Appendix A, common prayers in Latin), " +
@@ -983,27 +1115,36 @@ async function history(): Promise<void> {
     cursor = at + 1;
     return at + 1;
   };
+  const skill = onlySkill();
   let n = 0;
-  console.log(`# History page checklist (${path})\n`);
-  console.log("Check each item's Latin (steps 2.1 to 2.11) and each claim in its English (step 2.12).\n");
-  console.log("## Eras");
-  for (const era of ERAS) {
+  let left = 0;
+  let heading = "";
+  /** Prints one item, unless the other skill checks it. */
+  const item = (line: number, text: string): void => {
+    if (skill && skillFor(path, text) !== skill) {
+      left += 1;
+      return;
+    }
+    // A section with no items for this skill prints nothing.
+    if (heading) console.log(heading);
+    heading = "";
     n += 1;
-    console.log(
-      `${n}. ${path}:${lineOf(`id: ${JSON.stringify(era.id)}`)}  ${era.title} (${era.dates}): ${era.summary}`,
-    );
+    console.log(`${n}. ${path}:${line}  ${text}`);
+  };
+  console.log(`# History page checklist (${path})${skill ? `: /${skill}'s items` : ""}\n`);
+  console.log("Check each item's Latin and each claim in its English.\n");
+  heading = "## Eras";
+  for (const era of ERAS) {
+    item(lineOf(`id: ${JSON.stringify(era.id)}`), `${era.title} (${era.dates}): ${era.summary}`);
   }
   for (const category of RANK_CATEGORIES) {
     cursor = 0;
     lineOf(`id: ${JSON.stringify(category.id)}`);
     for (const era of ERAS) {
       const ranks = category.ranks[era.id] ?? [];
-      console.log(`\n## ${category.title}: ${era.title} (${ranks.length})`);
+      heading = `\n## ${category.title}: ${era.title}`;
       for (const rank of ranks) {
-        n += 1;
-        console.log(
-          `${n}. ${path}:${lineOf(`latin: ${JSON.stringify(rank.latin)}`)}  ${rank.latin} = ${rank.english}: ${rank.about}`,
-        );
+        item(lineOf(`latin: ${JSON.stringify(rank.latin)}`), `${rank.latin} = ${rank.english}: ${rank.about}`);
       }
     }
   }
@@ -1012,34 +1153,30 @@ async function history(): Promise<void> {
   for (const era of ERAS) {
     const emperors = EMPERORS[era.id];
     if (!emperors) continue;
-    console.log(`\n## Emperors: ${era.title} (${emperors.length})`);
+    heading = `\n## Emperors: ${era.title}`;
     for (const emperor of emperors) {
-      n += 1;
-      console.log(
-        `${n}. ${path}:${lineOf(`name: ${JSON.stringify(emperor.name)}`)}  ${emperor.name} (${emperor.reign}): ${emperor.about}`,
-      );
+      item(lineOf(`name: ${JSON.stringify(emperor.name)}`), `${emperor.name} (${emperor.reign}): ${emperor.about}`);
     }
   }
   cursor = 0;
-  n += 1;
-  console.log(`\n## Pantheon (${PANTHEON.length})`);
-  console.log(`${n}. ${path}:${lineOf("PANTHEON_SUMMARY =")}  ${PANTHEON_SUMMARY}`);
+  heading = "\n## Pantheon";
+  item(lineOf("PANTHEON_SUMMARY ="), `${PANTHEON_SUMMARY}`);
   for (const god of PANTHEON) {
-    n += 1;
-    console.log(
-      `${n}. ${path}:${lineOf(`latin: ${JSON.stringify(god.latin)}`)}  ${god.latin} = ${god.english} (Greek: ${god.greek ?? "none"}): ${god.patron}`,
+    item(
+      lineOf(`latin: ${JSON.stringify(god.latin)}`),
+      `${god.latin} = ${god.english} (Greek: ${god.greek ?? "none"}): ${god.patron}`,
     );
   }
-  console.log(`\n${n} items.`);
+  console.log(`\n${n} items.${left > 0 ? ` ${left} more are checked by the other skill.` : ""}`);
 }
 
 // ---------------------------------------------------------------------------------------------
 
-const commands: Record<string, () => Promise<void>> = { scope, words, entry, pages, web, history, dump };
+const commands: Record<string, () => Promise<void>> = { scope, route, words, entry, pages, web, history, dump };
 const run = commands[command ?? ""];
 if (!run) {
   console.log(
-    "Usage: npx tsx .claude/skills/cicero/cicero.ts scope|words|entry|pages|web|history [options] (see the comment at the top)",
+    "Usage: npx tsx .claude/skills/cicero/cicero.ts scope|route|words|entry|pages|web|history [options] (see the comment at the top)",
   );
   process.exit(command ? 1 : 0);
 }

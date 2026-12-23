@@ -38,7 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/history-cicero.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/latin-check.mjs\"",
             "timeout": 10
           }
         ]
