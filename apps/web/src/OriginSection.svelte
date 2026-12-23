@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { comparesRelatives, expandAbbreviations, originLang, originLead, rootHref, type WordOrigin } from "./word-origin";
+  import {
+    comparesRelatives,
+    expandAbbreviations,
+    originLang,
+    originLead,
+    rootHref,
+    type WordOrigin,
+  } from "./word-origin";
 
   let { origin }: { origin: WordOrigin } = $props();
 

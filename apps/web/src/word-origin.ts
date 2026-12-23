@@ -143,7 +143,6 @@ export function expandAbbreviations(etymology: string): string {
  */
 export function comparesRelatives(origin: WordOrigin): boolean {
   return (
-    !origin.relation &&
-    /\b(compare|related|Sanskrit|Avestan)\b/.test(expandAbbreviations(origin.lewisShort ?? ""))
+    !origin.relation && /\b(compare|related|Sanskrit|Avestan)\b/.test(expandAbbreviations(origin.lewisShort ?? ""))
   );
 }
