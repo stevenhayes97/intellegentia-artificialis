@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { expandAbbreviations, originLang, originLead, rootHref, type WordOrigin } from "./word-origin";
+  import {
+    comparesRelatives,
+    expandAbbreviations,
+    originLang,
+    originLead,
+    rootHref,
+    type WordOrigin,
+  } from "./word-origin";
 
   let { origin }: { origin: WordOrigin } = $props();
 
@@ -40,6 +47,9 @@
     {:else}
       {#if lead}From Lewis &amp; Short (1879).{/if}
       Some of its etymologies have since been revised.
+      {#if comparesRelatives(origin)}
+        Words it compares from other languages are usually relatives, not the source.
+      {/if}
     {/if}
     {#if origin.form?.startsWith("*")}
       An asterisk marks a form that scholars have reconstructed, not one found in a text.

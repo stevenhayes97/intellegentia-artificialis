@@ -28,6 +28,15 @@ test("cognates are not loans", () => {
   assert.notEqual(wordOrigin("lupus1")?.language, "Greek");
 });
 
+// Checks that medeor is called inherited, with its Greek cousin beside it.
+// Lewis & Short only compares a Greek word, which reads as if the Latin came from it.
+test("medeor is native Latin, not from Greek", () => {
+  const origin = wordOrigin("medeor");
+  assert.equal(origin?.relation, "inherited");
+  assert.equal(origin?.language, null);
+  assert.match(origin?.note ?? "", /relative, not the source/);
+});
+
 // Checks that roots link to entries and follow the chosen letterform.
 // They must be spelled like the rest of the page.
 test("a formed word lists its Latin roots", () => {

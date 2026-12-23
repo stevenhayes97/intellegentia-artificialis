@@ -103,6 +103,7 @@ const ABBREVIATIONS: Array<[RegExp, string]> = [
   [/\bHebr?\./g, "Hebrew"],
   [/\bCelt\./g, "Celtic"],
   [/\bEtrusc\./g, "Etruscan"],
+  [/\bZend\b/g, "Avestan"],
   [/\bSlav\./g, "Slavic"],
   [/\bItal\./g, "Italian"],
   [/\bLat\./g, "Latin"],
@@ -116,7 +117,32 @@ const ABBREVIATIONS: Array<[RegExp, string]> = [
   [/\bcf\.:?/g, "compare"],
 ];
 
-/** Lewis & Short's etymology with its abbreviations written out; citations are left as printed. */
+/** A Greek word, or several listed together ("μέδομαι, μήστωρ" or "ἄκρις and κεραυνός"). */
+const GREEK_WORDS =
+  /[\p{Script=Greek}][\p{Script=Greek}\p{M}’'-]*(?:(?:,? (?:and |or )?)[\p{Script=Greek}][\p{Script=Greek}\p{M}’'-]*)*/gu;
+
+/** Say which language Greek letters are, unless the same clause already does. */
+function nameGreek(etymology: string): string {
+  return etymology.replace(GREEK_WORDS, (words: string, at: number) => {
+    const clause = etymology.slice(0, at).split(";").at(-1) ?? "";
+    return clause.includes("Greek") ? words : `Greek ${words}`;
+  });
+}
+
+/**
+ * Lewis & Short's etymology with its abbreviations written out and its Greek words named as Greek;
+ * citations are left as printed.
+ */
 export function expandAbbreviations(etymology: string): string {
-  return ABBREVIATIONS.reduce((result, [pattern, words]) => result.replace(pattern, words), etymology);
+  return nameGreek(ABBREVIATIONS.reduce((result, [pattern, words]) => result.replace(pattern, words), etymology));
+}
+
+/**
+ * True when there is no origin line and Lewis & Short sets other languages' words beside this one,
+ * which a reader could take for the source.
+ */
+export function comparesRelatives(origin: WordOrigin): boolean {
+  return (
+    !origin.relation && /\b(compare|related|Sanskrit|Avestan)\b/.test(expandAbbreviations(origin.lewisShort ?? ""))
+  );
 }
