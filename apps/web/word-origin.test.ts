@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  comparesRelatives,
   expandAbbreviations,
   originLang,
   originLead,
@@ -82,11 +83,33 @@ describe("expandAbbreviations", () => {
   // Checks that the language names and hedges are written out, and citations left alone.
   // A learner cannot be expected to know "kindr. with Sanscr."
   it("writes out Lewis & Short's abbreviations", () => {
-    assert.equal(expandAbbreviations("kindr. with ῥόδον"), "related to ῥόδον");
+    assert.equal(expandAbbreviations("kindr. with ῥόδον"), "related to Greek ῥόδον");
     assert.equal(
       expandAbbreviations("perh. Sanscr. root tarsh-; cf. O. H. Germ. durst"),
       "perhaps Sanskrit root tarsh-; compare Old High German durst",
     );
     assert.equal(expandAbbreviations("Punic, Quint. 1, 5, 57"), "Punic, Quint. 1, 5, 57");
+  });
+});
+
+describe("naming the languages", () => {
+  // Checks that Greek letters are called Greek, once, and Zend by its modern name.
+  // Not every learner knows the alphabet on sight.
+  it("names Greek and Avestan", () => {
+    assert.equal(
+      expandAbbreviations("Zend, madha; cf. μάθος, also medicus"),
+      "Avestan, madha; compare Greek μάθος, also medicus",
+    );
+    assert.equal(expandAbbreviations("fr. ἄκρις and κεραυνός"), "fr. Greek ἄκρις and κεραυνός");
+    assert.equal(expandAbbreviations("Gr. μέδομαι, μήστωρ"), "Greek μέδομαι, μήστωρ");
+    assert.equal(expandAbbreviations("Gr. root γεν-, in γένος"), "Greek root γεν-, in γένος");
+  });
+
+  // Checks that compared words are flagged only when there is no origin line.
+  // A compared Greek word reads as the source when nothing says otherwise.
+  it("flags compared words", () => {
+    assert.equal(comparesRelatives(origin({ lewisShort: "cf. μάθος" })), true);
+    assert.equal(comparesRelatives(origin({ lewisShort: "Heb. destruction" })), false);
+    assert.equal(comparesRelatives(origin({ relation: "inherited", lewisShort: "cf. μάθος" })), false);
   });
 });
