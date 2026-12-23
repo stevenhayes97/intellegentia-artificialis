@@ -14,6 +14,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import augustus from "./assets/bust-augustus.jpg";
+  import stPeters from "./assets/st-peters-latin-inscription.jpg";
   import {
     COUNCILS,
     EMPERORS,
@@ -148,16 +149,28 @@
 </script>
 
 <main class="page">
-  <img
-    class="ground"
-    src={augustus}
-    width="1200"
-    height="1800"
-    alt="Marble bust of the emperor Augustus in the Altes Museum, Berlin."
-  />
+  {#if section.id === "christian"}
+    <img
+      class="ground facade"
+      src={stPeters}
+      width="1800"
+      height="1200"
+      alt="Facade and dome of St. Peter's Basilica in the Vatican, with its Latin inscription."
+    />
+  {:else}
+    <img
+      class="ground"
+      src={augustus}
+      width="1200"
+      height="1800"
+      alt="Marble bust of the emperor Augustus in the Altes Museum, Berlin."
+    />
+  {/if}
 
   <article class="card">
-    <p class="where">Augustus, Altes Museum, Berlin</p>
+    <p class="where">
+      {section.id === "christian" ? "St. Peter's Basilica, Vatican City" : "Augustus, Altes Museum, Berlin"}
+    </p>
     <h1>History</h1>
 
     <div class="tablist sections" role="tablist" aria-label="Sections" tabindex="-1" onkeydown={onSectionKeydown}>
@@ -330,13 +343,23 @@
               {/if}
 
               <p class="credit">
-                Photograph: Bust of Augustus, Altes Museum, Berlin,
-                <a
-                  href="https://commons.wikimedia.org/wiki/File:Marble_Bust_of_Emperor_Augustus,_27_BC-14_AD_(28657882661).jpg"
-                >
-                  Gary Todd
-                </a>
-                (CC0 1.0).
+                {#if section.id === "christian"}
+                  Photograph: Facade of St. Peter's Basilica,
+                  <a
+                    href="https://commons.wikimedia.org/wiki/File:Rome,_Vatican,_Italy,_Facade_of_St._Peter%27s_Basilica.jpg"
+                  >
+                    Vyacheslav Argenberg
+                  </a>
+                  (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>).
+                {:else}
+                  Photograph: Bust of Augustus, Altes Museum, Berlin,
+                  <a
+                    href="https://commons.wikimedia.org/wiki/File:Marble_Bust_of_Emperor_Augustus,_27_BC-14_AD_(28657882661).jpg"
+                  >
+                    Gary Todd
+                  </a>
+                  (CC0 1.0).
+                {/if}
               </p>
             </div>
           </div>
@@ -362,6 +385,10 @@
     object-fit: cover;
     object-position: center 25%;
     pointer-events: none;
+  }
+
+  .facade {
+    object-position: center;
   }
 
   .card {

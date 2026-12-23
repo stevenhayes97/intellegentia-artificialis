@@ -1506,7 +1506,11 @@ export const COUNCIL_ERAS: readonly Era<CouncilEraId>[] = [
   },
 ];
 
-/** The twenty-one ecumenical councils in the Catholic count, in order. */
+/**
+ * The twenty-one ecumenical councils in the Catholic count, in order. Dates follow the Holy See's: vatican.va dates
+ * Florence 1439 to 1445, not from the opening at Basel in 1431. "Vaticanum" is written as the Church prints it, with
+ * no macrons, since dictionaries disagree on its vowels.
+ */
 export const COUNCILS: Readonly<Record<CouncilEraId, readonly Council[]>> = {
   "first-millennium": [
     {
@@ -1625,9 +1629,9 @@ export const COUNCILS: Readonly<Record<CouncilEraId, readonly Council[]>> = {
     {
       latin: "Concilium Flōrentīnum",
       english: "Council of Florence",
-      dates: "1431 to 1445",
+      dates: "1439 to 1445",
       about:
-        "Opened at Basel, then moved by Pope Eugene IV to Ferrara and to Florence, where a short reunion with the Greek Church was agreed in 1439.",
+        "Under Pope Eugene IV, it carried on work begun at Basel and Ferrara, and agreed a short reunion with the Greek Church in 1439.",
     },
   ],
   modern: [
@@ -1646,14 +1650,14 @@ export const COUNCILS: Readonly<Record<CouncilEraId, readonly Council[]>> = {
         "The Church's answer to the Protestant Reformation. It defined Catholic teaching on Scripture, justification, and the seven sacraments, and reformed the life and training of the clergy.",
     },
     {
-      latin: "Concilium Vātīcānum Prīmum",
+      latin: "Concilium Vaticanum Prīmum",
       english: "First Vatican Council",
       dates: "1869 to 1870",
       about:
         "Called by Pope Pius IX, it defined the infallibility of the pope when he solemnly defines a doctrine of faith or morals. It was suspended after Italian troops took Rome.",
     },
     {
-      latin: "Concilium Vātīcānum Secundum",
+      latin: "Concilium Vaticanum Secundum",
       english: "Second Vatican Council",
       dates: "1962 to 1965",
       about:
