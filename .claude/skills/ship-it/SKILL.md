@@ -224,10 +224,17 @@ files change) run on every pull request.
 - **Required review:** `main` requires an approving review, and the owner's
   account (which these sessions act as) has the admin override for it. A
   `blocked` merge state or a missing review is therefore not a reason to stop:
-  on green checks, call the merge and let GitHub apply the override. Stop and
-  report only if GitHub actually refuses the merge, and quote its message. The
-  override covers the review rule only; it never makes a failing, pending, or
-  missing check acceptable.
+  on green checks, merge anyway, without asking. The GitHub MCP merge may apply
+  the override by itself. If it is refused (a 403 means its token cannot merge)
+  or is not available, run
+  `gh pr merge <n> --squash --admin --match-head-commit <sha>`, where `<sha>` is
+  the head commit whose checks you saw pass (plain `gh pr merge --squash` is
+  always refused by the review rule). `--admin` skips every branch rule, so use
+  it only when all checks on that commit are green, the branch has no conflicts
+  with `main`, and the missing review is the only block left
+  (`gh pr view <n> --json reviewDecision,mergeable,mergeStateStatus`). It never
+  makes a failing, pending, or missing check acceptable. Stop and report only if
+  that command is refused too, and quote its message.
 - **Any check failed:** do not merge. If auto-merge was enabled, leave it (it
   will not fire on red) or disable it if you will not fix the failure. Read the
   failing job's logs, report the failing check, the cause, and a suggested fix.
