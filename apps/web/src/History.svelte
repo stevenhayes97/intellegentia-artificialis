@@ -14,7 +14,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import augustus from "./assets/bust-augustus.jpg";
-  import stPeters from "./assets/st-peters-latin-inscription.jpg";
+  import florence from "./assets/florence-duomo.jpg";
   import {
     COUNCILS,
     EMPERORS,
@@ -152,10 +152,10 @@
   {#if section.id === "christian"}
     <img
       class="ground facade"
-      src={stPeters}
+      src={florence}
       width="1800"
-      height="1200"
-      alt="Facade and dome of St. Peter's Basilica in the Vatican, with its Latin inscription."
+      height="1201"
+      alt="Marble facade of Florence Cathedral, with its round window and statues in niches."
     />
   {:else}
     <img
@@ -169,7 +169,7 @@
 
   <article class="card">
     <p class="where">
-      {section.id === "christian" ? "St. Peter's Basilica, Vatican City" : "Augustus, Altes Museum, Berlin"}
+      {section.id === "christian" ? "Florence Cathedral, Florence" : "Augustus, Altes Museum, Berlin"}
     </p>
     <h1>History</h1>
 
@@ -344,13 +344,13 @@
 
               <p class="credit">
                 {#if section.id === "christian"}
-                  Photograph: Facade of St. Peter's Basilica,
+                  Photograph: Facade of Florence Cathedral,
                   <a
-                    href="https://commons.wikimedia.org/wiki/File:Rome,_Vatican,_Italy,_Facade_of_St._Peter%27s_Basilica.jpg"
+                    href="https://commons.wikimedia.org/wiki/File:Florence_Cathedral_-_Duomo_-_Cathedral_of_Santa_Maria_del_Fiore_(51350518807).jpg"
                   >
-                    Vyacheslav Argenberg
+                    Nan Palmero
                   </a>
-                  (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>).
+                  (<a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>).
                 {:else}
                   Photograph: Bust of Augustus, Altes Museum, Berlin,
                   <a
