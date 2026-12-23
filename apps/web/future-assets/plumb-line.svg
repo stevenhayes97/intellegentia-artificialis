@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Plumb line</title>
+  <!-- Wooden batten with a cord -->
+  <path d="M4 2h16v3H4z" />
+  <path d="M12 5v11" stroke-width=".9" />
+  <circle cx="12" cy="8.500" r=".8" stroke-width=".8" />
+  <!-- Lead bob -->
+  <path d="M10 16h4v1.500h-4zM9.500 17.500h5L12 23z" />
+  <path d="M11 18.500l1 2.800" stroke-width=".7" />
+  <!-- Level marks -->
+  <path d="M7 2v1.500M9.500 2v1.500M14.500 2v1.500M17 2v1.500" stroke-width=".7" />
+</svg>

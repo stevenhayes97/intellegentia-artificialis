@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Ladder</title>
-  <!-- Rails -->
-  <path d="M7 2.5 5.5 21.5M17 2.5l1.5 19" />
+  <!-- Two splayed side rails -->
+  <path d="M7.800 1.600 4.600 22.400M16.2 1.6l3.2 20.8" />
   <!-- Rungs -->
-  <path d="M6.8 5.5h10.4M6.5 9.5h11M6.2 13.5h11.6M5.9 17.5h12.2" />
+  <path d="M7.400 4.400h9.2M6.8 8.200h10.4M6.200 12h11.600M5.600 15.800h12.800M5 19.600h14" />
+  <!-- Lashings at the joints -->
+  <path d="M7 3.800l1 1.200M17 3.8l-1 1.200M5.800 15.2l1 1.2M18.2 15.200l-1 1.200" stroke-width=".8" />
+  <!-- Grain -->
+  <path d="M16.800 9.4l.4 1.600M6 17.2l-.3 1.4" stroke-width=".7" />
+  <path d="M2 22.4h5M17 22.4h5" stroke-width="1" />
 </svg>

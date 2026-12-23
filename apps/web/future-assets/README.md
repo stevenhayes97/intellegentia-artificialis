@@ -17,7 +17,7 @@ English file names stay as-is; add or adjust rows in `word-gloss-icon-map.json` 
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `aquila.svg`            | Legionary eagle standard: wings raised, perched on a bar above a wreath on the staff                                          |
 | `caesar-bust.svg`       | Julius Caesar in profile, laurel crown and ribbons, draped bust on a plinth                                                   |
-| `cross.svg`             | Latin cross with flared terminals on three Calvary steps                                                                      |
+| `cross.svg`             | Latin cross with trefoil ends on three Calvary steps                                                                          |
 | `cathedral.svg`         | After the Duomo of Florence: pointed ribbed dome, lantern, gabled facade with rose window, and a campanile                    |
 | `gladius.svg`           | Short, broad, waisted blade with a long point, oval guard, ridged grip, ball pommel                                           |
 | `spatha.svg`            | Long, narrow, parallel-edged blade with a rounded point, narrow guard, lens pommel                                            |
@@ -66,24 +66,24 @@ English file names stay as-is; add or adjust rows in `word-gloss-icon-map.json` 
 
 One emblem per god rather than a picture of the god: the twelve Dii Consentes, plus Bacchus, Pluto, Janus and Saturn. Where the best-known emblem is already a general icon here (Minerva's owl, Jupiter's eagle, Bacchus's wine), the pantheon icon uses another of the god's attributes so the two sets don't collide.
 
-| File          | God     | Emblem                                 |
-| ------------- | ------- | -------------------------------------- |
-| `jupiter.svg` | Jupiter | Winged thunderbolt (fulmen)            |
-| `juno.svg`    | Juno    | Peacock feather                        |
-| `neptune.svg` | Neptune | Trident                                |
-| `minerva.svg` | Minerva | Olive branch                           |
-| `mars.svg`    | Mars    | Round shield and spear                 |
-| `venus.svg`   | Venus   | Scallop shell                          |
-| `apollo.svg`  | Apollo  | Lyre                                   |
-| `diana.svg`   | Diana   | Quiver of arrows and crescent moon     |
-| `vulcan.svg`  | Vulcan  | Hammer and anvil                       |
-| `vesta.svg`   | Vesta   | Sacred flame on the hearth altar       |
-| `mercury.svg` | Mercury | Caduceus                               |
-| `ceres.svg`   | Ceres   | Ear of wheat                           |
-| `bacchus.svg` | Bacchus | Thyrsus (pine-cone staff with ribbons) |
-| `pluto.svg`   | Pluto   | Bident                                 |
-| `janus.svg`   | Janus   | Key of the gates                       |
-| `saturn.svg`  | Saturn  | Sickle                                 |
+| File          | God     | Emblem                                    |
+| ------------- | ------- | ----------------------------------------- |
+| `jupiter.svg` | Jupiter | Winged thunderbolt (fulmen)               |
+| `juno.svg`    | Juno    | Peacock feather                           |
+| `neptune.svg` | Neptune | Trident                                   |
+| `minerva.svg` | Minerva | Olive branch                              |
+| `mars.svg`    | Mars    | Round shield and spear                    |
+| `venus.svg`   | Venus   | Scallop shell                             |
+| `apollo.svg`  | Apollo  | Lyre                                      |
+| `diana.svg`   | Diana   | Crescent moon over a drawn bow            |
+| `vulcan.svg`  | Vulcan  | Hammer and anvil                          |
+| `vesta.svg`   | Vesta   | Sacred flame on the hearth altar          |
+| `mercury.svg` | Mercury | Caduceus                                  |
+| `ceres.svg`   | Ceres   | Ear of wheat                              |
+| `bacchus.svg` | Bacchus | Thyrsus (pine-cone staff twined with ivy) |
+| `pluto.svg`   | Pluto   | Bident                                    |
+| `janus.svg`   | Janus   | Key of the gates                          |
+| `saturn.svg`  | Saturn  | Sickle                                    |
 
 ## Everyday nouns
 
@@ -229,7 +229,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `ring.svg`          | Signet ring                                                       | anulus                                                               |
 | `crown.svg`         | Crown                                                             | corona, diadema                                                      |
 | `laurel-wreath.svg` | Laurel wreath                                                     | gloria, laurea, laurus, triumphus, victoria                          |
-| `helmet.svg`        | Helmet (galea) in profile                                         | cassis, galea                                                        |
+| `helmet.svg`        | Helmet (galea): crest, brow guard and hinged cheek plates         | cassis, galea                                                        |
 | `cuirass.svg`       | Cuirass (lorica)                                                  | lorica, thorax                                                       |
 | `toga.svg`          | Toga                                                              | toga                                                                 |
 | `sandal.svg`        | Sandal                                                            | crepida, soccus, solea                                               |
@@ -267,7 +267,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `fasces.svg`        | Fasces: rods bound with thongs, an axe blade at the top           | consul, dictator, fascis, lictor, magistratus, proconsul, propraetor |
 | `curule-chair.svg`  | Curule chair (sella curulis): folding seat on curved crossed legs | aedilis, censor, curulis                                             |
 | `sling.svg`         | Sling: finger loop, two cords, pouch holding a lead shot          | funda, funditor                                                      |
-| `net.svg`           | Net hanging from a cord, with a sinker                            | casses, plaga, rete, retiarius                                       |
+| `net.svg`           | Mesh net hung from a rope with cork floats                        | casses, plaga, rete, retiarius                                       |
 | `ball.svg`          | Ball stitched from three leather panels                           | pila                                                                 |
 | `cake.svg`          | Round honey cake with a wedge cut out                             | libum                                                                |
 | `ham.svg`           | Ham on the bone                                                   | perna                                                                |
@@ -335,14 +335,14 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 
 ### Food
 
-| File         | Subject       | Latin                         |
-| ------------ | ------------- | ----------------------------- |
-| `bread.svg`  | Loaf of bread | panis                         |
-| `cheese.svg` | Cheese        | caseus                        |
-| `egg.svg`    | Egg           | ovum                          |
-| `apple.svg`  | Apple         | malum, pomum                  |
-| `milk.svg`   | Milk carton   | lac, lacte                    |
-| `salt.svg`   | Salt shaker   | sal, salinum, salio (to salt) |
+| File         | Subject                                | Latin                         |
+| ------------ | -------------------------------------- | ----------------------------- |
+| `bread.svg`  | Round Roman loaf scored in wedges      | panis                         |
+| `cheese.svg` | Cheese                                 | caseus                        |
+| `egg.svg`    | Egg                                    | ovum                          |
+| `apple.svg`  | Apple                                  | malum, pomum                  |
+| `milk.svg`   | Spouted pail of milk                   | lac, lacte                    |
+| `salt.svg`   | Salt cellar (salinum) heaped with salt | sal, salinum, salio (to salt) |
 
 ### Body
 
@@ -358,20 +358,20 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `head.svg`      | Head in profile                                                          | caput                                            |
 | `ear.svg`       | Ear                                                                      | auris                                            |
 | `lips.svg`      | Lips                                                                     | os (mouth)                                       |
-| `boy.svg`       | Boy in a propeller cap                                                   | puellus, puer                                    |
-| `girl.svg`      | Girl with pigtails                                                       | adulescentula, muliercula, puella, puera         |
+| `boy.svg`       | Boy with tousled hair, tunic and bulla on a cord                         | puellus, puer                                    |
+| `girl.svg`      | Girl with hair tied in a knot, gathered tunic                            | adulescentula, muliercula, puella, puera         |
 | `man.svg`       | Man with short hair                                                      | vir                                              |
-| `woman.svg`     | Woman with long hair                                                     | femina, mulier, uxor                             |
-| `sailor.svg`    | Sailor in a white cap and square collar                                  | nauta, navita                                    |
-| `pirate.svg`    | Pirate with a tricorn hat and eye patch                                  | pirata                                           |
+| `woman.svg`     | Woman with braided hair, earrings and palla                              | femina, mulier, uxor                             |
+| `sailor.svg`    | Sailor: felt cap, clipped beard, steering oar over the shoulder          | nauta, navita                                    |
+| `pirate.svg`    | Pirate: knotted kerchief, eye patch, hoop earring                        | pirata                                           |
 | `thief.svg`     | Cartoon burglar: knitted cap, eye mask, striped jersey, sack of loot     | fur, latro (`latro2` only)                       |
-| `hunter.svg`    | Hunter: feathered cap, boar spear with a crossbar                        | (unused; venator has `boar-spears.svg`)          |
+| `hunter.svg`    | Hunter: brimmed cap with a feather, cloak, quiver of arrows              | (unused; venator has `boar-spears.svg`)          |
 | `farmer.svg`    | Farmer: broad straw hat, pitchfork                                       | agricola, colonus                                |
-| `shepherd.svg`  | Shepherd: headcloth, crook                                               | opilio, pastor                                   |
-| `cook.svg`      | Cook: tall puffed cap, double-breasted jacket                            | coquus                                           |
+| `shepherd.svg`  | Shepherd: hooded cape, beard, crook                                      | opilio, pastor                                   |
+| `cook.svg`      | Cook: puffed cap, moustache, apron, ladle                                | coquus                                           |
 | `gladiator.svg` | Gladiator (murmillo): crested helmet with a broad brim and grilled visor | andabata, gladiator, lanista, mirmillo, murmillo |
-| `old-man.svg`   | Old man: bald, bearded, with a walking stick                             | avus, senex                                      |
-| `old-woman.svg` | Old woman: hair in a bun, round glasses                                  | anicula, anus, avia                              |
+| `old-man.svg`   | Old man: bald, with a long beard                                         | avus, senex                                      |
+| `old-woman.svg` | Old woman: thin hair in a bun, shawl                                     | anicula, anus, avia                              |
 | `baby.svg`      | Baby in swaddling bands                                                  | infans                                           |
 | `arm.svg`       | Bent arm                                                                 | bracchium, lacertus                              |
 | `leg.svg`       | Leg, bent at the knee                                                    | crus, genu                                       |
@@ -382,6 +382,49 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `tongue.svg`    | Open mouth with the tongue out                                           | lingua                                           |
 | `brain.svg`     | Brain, from the side                                                     | cerebrum                                         |
 | `fist.svg`      | Closed fist                                                              | pugnus                                           |
+
+### Tools, creatures and places
+
+| File               | Subject                                     | Latin                        |
+| ------------------ | ------------------------------------------- | ---------------------------- |
+| `rope.svg`         | Coiled rope                                 | funis, restis, rudens        |
+| `whip.svg`         | Three-lash whip                             | flagellum, flagrum           |
+| `strigil.svg`      | Bath scraper with a curved blade            | strigilis                    |
+| `tomb.svg`         | Gabled tombstone marked D M                 | sepulcrum, bustum            |
+| `brazier.svg`      | Bronze brazier on three legs                | foculus                      |
+| `shears.svg`       | Spring shears                               | forfex                       |
+| `paintbrush.svg`   | Brush and pigment pot                       | penicillum                   |
+| `hoof.svg`         | Hoof and fetlock                            | ungula                       |
+| `lobster.svg`      | Lobster                                     | locusta                      |
+| `bridle.svg`       | Horse's head in a bridle with bit and reins | frenum, capistrum, habena    |
+| `spur.svg`         | Spur with a spiked rowel                    | calcar                       |
+| `greave.svg`       | Pair of greaves                             | ocrea                        |
+| `cestus.svg`       | Boxer's glove with a studded band           | caestus, pugil               |
+| `she-wolf.svg`     | She-wolf suckling Romulus and Remus         | Romulus, Remus               |
+| `trojan-horse.svg` | Wooden horse on wheels, with a hatch        | Troia                        |
+| `loom.svg`         | Upright warp-weighted loom                  | tela                         |
+| `ribbon.svg`       | Woollen fillet tied in a bow                | vitta, infula                |
+| `hay.svg`          | Haystack round a pole                       | stramen, stramentum, pabulum |
+| `manger.svg`       | Trough of hay on crossed legs               | praesaepe, stabulum          |
+| `fence.svg`        | Wattle fence                                | saepes                       |
+| `sprout.svg`       | Sprouting seed                              | germen, semen                |
+| `knot.svg`         | Reef knot                                   | nodus                        |
+| `drill.svg`        | Bow drill                                   | terebra                      |
+| `file.svg`         | Toothed iron file                           | lima                         |
+| `plumb-line.svg`   | Plumb bob on a cord                         | perpendiculum                |
+| `norma.svg`        | Carpenter's square                          | norma                        |
+| `groma.svg`        | Surveyor's cross with plumb lines           | groma                        |
+| `clepsydra.svg`    | Water clock                                 | clepsydra                    |
+| `icicle.svg`       | Icicles                                     | glacies                      |
+| `stall.svg`        | Market stall with an awning                 | macellum, taberna            |
+| `coal.svg`         | Glowing coals                               | carbo                        |
+| `tweezers.svg`     | Tweezers                                    | volsella                     |
+| `cliff.svg`        | Sea cliff                                   | rupes, scopulus              |
+| `cicada.svg`       | Cicada                                      | cicada                       |
+| `worm.svg`         | Earthworm                                   | lumbricus, vermiculus        |
+| `leech.svg`        | Leech                                       | hirudo                       |
+| `dormouse.svg`     | Dormouse with a bushy tail                  | glis                         |
+| `seaweed.svg`      | Seaweed                                     | alga                         |
 
 ### Emblems
 

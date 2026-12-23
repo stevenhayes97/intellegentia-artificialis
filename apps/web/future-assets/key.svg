@@ -1,9 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Key</title>
-  <!-- Ring bow -->
-  <circle cx="6.5" cy="12" r="3.5" />
-  <!-- Shaft -->
-  <path d="M10 12h11.5" />
-  <!-- Bit with wards -->
-  <path d="M17.5 12v3.5M20.5 12v3.5M17.5 15.5h3M19 12v2" />
+  <!-- Openwork bow ring -->
+  <circle cx="6.600" cy="8" r="5.200" />
+  <circle cx="6.600" cy="8" r="2.400" />
+  <path d="M6.600 2.800v2.8M6.600 10.4v2.800M1.400 8h2.8M9 8h2.800" stroke-width=".9" />
+  <!-- Collared stem -->
+  <path d="M10.4 11.600 19.4 20.400" stroke-width="2.200" />
+  <path d="M10.6 13.600l2-2M12 15l2-2" stroke-width="1" />
+  <!-- Notched ward plate -->
+  <path d="M15.800 16.800l2.800-2.8 1.600 1.600-1 1 1.400 1.400 1-1 1.600 1.6-2.600 2.600" stroke-width="1.3" />
 </svg>

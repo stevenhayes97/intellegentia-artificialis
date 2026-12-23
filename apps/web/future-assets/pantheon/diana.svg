@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
-  <title>Diana: quiver of arrows and crescent</title>
-  <!-- Crescent -->
-  <path d="M16.5 2.5a3.6 3.6 0 1 0 4 5 2.9 2.9 0 0 1-4-5z" />
-  <!-- Quiver -->
-  <path d="M6.5 9h7l-.9 12.5H7.4zM6.8 12h6.4M7.2 18.5h5.6" />
-  <!-- Arrows -->
-  <path d="M8.6 9V3.6M11.4 9V3.6" />
-  <path d="M7.4 4.6l1.2-1.2 1.2 1.2M7.4 6.4l1.2-1.2 1.2 1.2M10.2 4.6l1.2-1.2 1.2 1.2M10.2 6.4l1.2-1.2 1.2 1.2" stroke-width="1" />
+  <title>Diana: crescent moon and drawn bow</title>
+  <!-- Crescent moon worn above the bow -->
+  <path d="M5 2c0 4.5 3 7 7 7s7-2.5 7-7c-1.500 2.800-4 4-7 4S6.500 4.800 5 2z" />
+  <!-- Drawn bow and arrow -->
+  <path d="M4 12c2 0 3 .6 4.500 1.400 4 1.500 4 6.500 0 8C7 22.200 6 22.500 4 22.500" />
+  <path d="M6.500 12.800v9.4" stroke-width=".8" />
+  <path d="M2 17.500h19.500M21.500 17.500l-3-2v4zM4.500 17.500 2.500 15.500M4.500 17.500l-2 2" />
 </svg>

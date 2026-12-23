@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Eye</title>
-  <!-- Lids -->
-  <path d="M1.5 12C4 7.6 7.6 5.5 12 5.5s8 2.1 10.5 6.5C20 16.4 16.4 18.5 12 18.5S4 16.4 1.5 12z" />
-  <!-- Iris and pupil -->
-  <circle cx="12" cy="12" r="3.8" />
-  <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+  <!-- Arched brow -->
+  <path d="M2.400 6.400C5 3 9 1.800 13 2.200c3.4.4 6.4 1.800 8.600 4.200" stroke-width="2" />
+  <!-- Upper and lower lids -->
+  <path d="M1.500 13.200C4 9.200 7.800 7.200 12 7.200s8 2 10.5 6C20 17.200 16.4 19.200 12 19.200S4 17.200 1.500 13.200z" />
+  <path d="M3 11.200c2.400-2.800 5.4-4.2 9-4.2s6.6 1.4 9 4.2" stroke-width=".8" />
+  <!-- Iris with rays, pupil and catchlight -->
+  <circle cx="12" cy="13.200" r="4.400" />
+  <circle cx="12" cy="13.200" r="1.900" />
+  <circle cx="12" cy="13.200" r="1.8" fill="currentColor" stroke="none" />
+  <path d="M12 9.200v1.400M12 15.800v1.400M8 13.200h1.400M14.600 13.200H16M9.200 10.400l1 1M14.8 10.400l-1 1M9.200 16l1-1M14.800 16l-1-1" stroke-width=".6" />
+  <!-- Lashes -->
+  <path d="M5.400 10.200 4 8.400M8.6 8.200 8 6.200M15.400 8.200l.6-2M18.6 10.200 20 8.400" stroke-width="1" />
 </svg>

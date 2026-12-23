@@ -1,18 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
-  <title>Salt shaker</title>
-  <!-- Domed cap with holes -->
-  <path d="M8 9.5V7.6c0-1.9 1.8-3.2 4-3.2s4 1.3 4 3.2v1.9M7.5 9.5h9" />
-  <!-- Glass body, filled with salt to the line, marked S -->
-  <path d="M8 9.5h8l.9 11a1 1 0 0 1-1 1H8.1a1 1 0 0 1-1-1zM7.7 13h8.6" />
-  <!-- S for salt -->
-  <path d="M13.6 15.6c-.3-.6-.9-.9-1.6-.9-1 0-1.6.5-1.6 1.2 0 1.7 3.3 1 3.3 2.8 0 .8-.7 1.3-1.7 1.3-.8 0-1.4-.3-1.7-.9" stroke-width="1.3" />
-  <circle cx="10.6" cy="7" r="0.5" fill="currentColor" stroke="none" />
-  <circle cx="13.4" cy="7" r="0.5" fill="currentColor" stroke="none" />
-  <circle cx="12" cy="5.8" r="0.5" fill="currentColor" stroke="none" />
-  <!-- Grains -->
-  <g fill="currentColor" stroke="none">
-    <rect x="18.6" y="4.2" width="1" height="1" transform="rotate(20 19.1 4.7)" />
-    <rect x="19.8" y="7" width="1" height="1" transform="rotate(-15 20.3 7.5)" />
-    <rect x="18.3" y="9.4" width="1" height="1" transform="rotate(35 18.8 9.9)" />
-  </g>
+  <title>Salt cellar (salinum)</title>
+  <!-- Salt cellar (salinum) heaped with salt -->
+  <path d="M3.400 13.400h17.200c-.4 3.800-3.600 6.4-8.6 6.4s-8.200-2.600-8.600-6.400z" />
+  <path d="M2.4 13.400h19.2" />
+  <path d="M5.6 13.400c1.200-3.200 4-5.400 6.4-5.4s5.200 2.2 6.4 5.400" />
+  <!-- Grains and crystals -->
+  <circle cx="10" cy="11" r=".45" fill="currentColor" stroke="none" />
+  <circle cx="13" cy="9.800" r=".45" fill="currentColor" stroke="none" />
+  <circle cx="14.800" cy="11.800" r=".45" fill="currentColor" stroke="none" />
+  <circle cx="11.8" cy="12" r=".45" fill="currentColor" stroke="none" />
+  <circle cx="8.400" cy="12.200" r=".45" fill="currentColor" stroke="none" />
+  <path d="M6 4.600l1.200-1.2 1.2 1.2-1.2 1.200zM15.600 3.400l1-1 1 1-1 1zM11.6 5.200l.8-.8.8.8-.8.800z" stroke-width=".9" />
+  <!-- Chased band and foot -->
+  <path d="M5.400 16c4 1.4 9.200 1.4 13.200 0M9.4 19.600 8.600 22h6.800l-.8-2.4" stroke-width="1" />
 </svg>

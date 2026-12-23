@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Tweezers</title>
+  <!-- Sprung arms -->
+  <path d="M9 3c0-2.400 6-2.400 6 0v5l-.8 6 .3 6.500-1.300 2M9 3v5l.8 6-.3 6.500 1.300 2" />
+  <path d="M10.200 3.200c.2-.8 3.400-.8 3.600 0V8l-.8 6 .2 8M10.200 3.200V8l.8 6-.2 8" stroke-width=".8" />
+  <!-- Slide ring -->
+  <path d="M8.800 10.500h6.400" stroke-width="1.8" />
+</svg>

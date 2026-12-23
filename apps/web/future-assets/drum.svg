@@ -1,9 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Drum</title>
-  <!-- Drumhead -->
-  <ellipse cx="12" cy="9.5" rx="8" ry="3.5" />
-  <!-- Shell -->
-  <path d="M4 9.5v6c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5v-6" />
-  <!-- Lacing -->
-  <path d="M6 12.6l2.4 6M10.8 13l2.4 6M15.6 12.8l2.4 5.6M8.4 18.6l2.4-5.6M13.2 19l2.4-6.2" />
+  <!-- Frame drum: rope-tensioned head -->
+  <ellipse cx="12" cy="8.400" rx="8.8" ry="3.600" />
+  <ellipse cx="12" cy="8.400" rx="6.8" ry="2.400" stroke-width=".8" />
+  <!-- Deep shell -->
+  <path d="M3.2 8.400v8c0 2 4 3.6 8.800 3.6s8.8-1.600 8.800-3.600v-8" />
+  <path d="M3.2 10.800c0 2 4 3.6 8.8 3.6s8.8-1.600 8.8-3.6M3.200 14.800c0 2 4 3.6 8.8 3.6s8.800-1.6 8.800-3.600" stroke-width=".9" />
+  <!-- Zigzag lacing -->
+  <path d="M3.400 11.800 6 17.400l2.800-4 3 5.200 3.2-5 2.600 4.200 3-5.800" stroke-width="1" />
+  <!-- Beaters -->
+  <path d="M2 2.200l6 5M22 2.200l-6 5" stroke-width="1.3" />
+  <circle cx="8.200" cy="7.400" r="1" fill="currentColor" stroke="none" />
+  <circle cx="15.800" cy="7.400" r="1" fill="currentColor" stroke="none" />
 </svg>

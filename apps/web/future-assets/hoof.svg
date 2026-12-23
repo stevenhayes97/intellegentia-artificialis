@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Hoof</title>
+  <!-- Fetlock and pastern of a horse's lower leg -->
+  <path d="M8 1.500c.3 3.500 0 6-1 7.500-.8 1.300-.4 2.800 1 3.500l.5 3M15 1.500c-.3 4 .5 8 2 11l.5 2.500" />
+  <path d="M7 10.500c-1.2.2-2.2 1-3 2.200 1.200-.2 2-.1 2.800.3" stroke-width="1" />
+  <!-- Coronet band -->
+  <path d="M8 15.500c3-1.500 6.800-1.800 9.500-.5" stroke-width="1.800" />
+  <!-- Solid hoof wall with a flat sole -->
+  <path d="M8 15.500C6.500 17 5 19.5 4.500 22h16c-.3-2.800-1.200-5.200-3-7" />
+  <path d="M10.500 16.5 9.500 20M14 16l.6 4" stroke-width=".7" />
+</svg>

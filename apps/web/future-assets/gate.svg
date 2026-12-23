@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>City gate</title>
-  <!-- Two towers -->
-  <path d="M2.5 21.5V6.5h5v15M16.5 21.5V6.5h5v15" />
-  <!-- Battlements -->
-  <path d="M2.5 6.5V4.5h1.6v2M5.9 6.5V4.5h1.6v2M16.5 6.5V4.5h1.6v2M19.9 6.5V4.5h1.6v2" />
-  <!-- Wall over the arch -->
-  <path d="M7.5 9h9" />
-  <!-- Arched gateway -->
-  <path d="M9 21.5v-6a3 3 0 0 1 6 0v6" />
-  <path d="M1.5 21.5h21" />
+  <!-- Fortified gateway with battlements -->
+  <path d="M2.400 21.600V3.400h2v2h1.800v-2h2v4h1.6v-2h1.600v2h1.2v-2h1.600v2h1.6v-4h2v2h1.8v-2h2v18.200" />
+  <!-- Arched passage with voussoirs -->
+  <path d="M7.4 21.600v-8a4.600 4.600 0 0 1 9.2 0v8M5.8 13.6a6.200 6.200 0 0 1 12.400 0" />
+  <path d="M7.400 9.200l1.2 1.200M12 7.4V9M16.600 9.200l-1.2 1.2M5.8 13.600h1.600M16.600 13.600h1.600" stroke-width=".8" />
+  <!-- Portcullis -->
+  <path d="M9.2 10.200v9.4M12 9v10.600M14.800 10.200v9.4M7.400 13h9.2M7.4 16.400h9.200" stroke-width="1" />
+  <path d="M9.2 19.6v1M12 19.600v1M14.800 19.600v1" stroke-width="1.400" />
+  <!-- Tower windows -->
+  <path d="M4.400 9.400v2M19.6 9.400v2" stroke-width="1.200" />
+  <path d="M1 21.600h22" />
 </svg>

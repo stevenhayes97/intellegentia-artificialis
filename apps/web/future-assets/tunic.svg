@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Tunic</title>
-  <!-- T-shaped tunic -->
-  <path d="M8 3.5c.6 1.3 2.2 2 4 2s3.4-.7 4-2l5 3-1.8 4-2.7-1.2V21h-9V9.3L4.8 10.5 3 6.5z" />
-  <!-- Belt -->
-  <path d="M7.5 13h9" />
-  <!-- Clavi (stripes) -->
-  <path d="M10 5.4V12M14 5.4V12M10 14v7M14 14v7" stroke-width="1" />
+  <!-- Belted tunic with short sleeves -->
+  <path d="M8.600 2.600 2.200 6.4l2.2 4.800 2.6-1.400v12h10v-12l2.6 1.400 2.2-4.8-6.4-3.800c-.4 1.800-1.6 2.8-3.4 2.800s-3-1-3.4-2.800z" />
+  <!-- Two purple stripes (clavi) -->
+  <path d="M9.400 5v16.800M14.6 5v16.800" stroke-width="1" />
+  <!-- Cord belt with a knot -->
+  <path d="M7 13.200c3 1 7 1 10 0" stroke-width="1.600" />
+  <path d="M12 14v3.400M13.2 14l1 2.8" stroke-width=".8" />
+  <circle cx="12" cy="13.9" r=".9" fill="currentColor" stroke="none" />
+  <!-- Gathers and hems -->
+  <path d="M7.600 14.800 8 18M16.400 14.800 16 18M3.4 9l2.600-1.400M20.600 9 18 7.600M7 20.200h10" stroke-width=".7" />
 </svg>

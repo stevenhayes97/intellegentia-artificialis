@@ -1,10 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>River between reedy banks</title>
-  <!-- Reeds on the far bank -->
-  <path d="M5 7.5V3.5M6.8 7.5l1-3M3.2 7.5l-1-2.6M17 7.5V4.5M18.8 7.5l.9-2.4" />
-  <!-- Far and near banks -->
-  <path d="M1.5 7.5h21M1.5 19.5h21" />
+  <!-- Two banks winding into the distance -->
+  <path d="M10.500 3c4.500 4-5 6.500-3 11 1.500 3.500 1 5.500-3 8M13.500 3c4.500 4-4 7-.5 10.500 4 3.800 5 5.500 4.500 8.500" />
   <!-- Current -->
-  <path d="M2.5 11.5c1.6 0 1.6-1.2 3.2-1.2s1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.2 1.2" />
-  <path d="M2.5 15.5c1.6 0 1.6-1.2 3.2-1.2s1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.2 1.2" />
+  <path d="M11 8h2M9.800 12h2.400M11.500 16.500h2.800M9.500 20h3" stroke-width="1" />
+  <!-- Reeds -->
+  <path d="M3.500 17v-6M5.500 17c0-2 .6-3.500 1.800-4.500" stroke-width="1" />
+  <ellipse cx="3.500" cy="9.800" rx=".8" ry="1.600" />
+  <!-- Far hills -->
+  <path d="M1.500 6c2.5-3.500 5-3.500 7.5 0M15 6c2.5-3.500 5-3.500 7.500 0" stroke-width="1" />
 </svg>

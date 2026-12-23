@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Book</title>
-  <!-- Open book: two pages and spine -->
-  <path d="M12 6.5C10 5 7 4.5 2.5 4.8v13.5c4.5-.3 7.5.2 9.5 1.7 2-1.5 5-2 9.5-1.7V4.8C17 4.5 14 5 12 6.5zM12 6.5V20" />
-  <!-- Lines of text -->
-  <path d="M5 8.2c1.8 0 3.3.2 4.6.7M5 11.2c1.8 0 3.3.2 4.6.7M5 14.2c1.8 0 3.3.2 4.6.7M19 8.2c-1.8 0-3.3.2-4.6.7M19 11.2c-1.8 0-3.3.2-4.6.7M19 14.2c-1.8 0-3.3.2-4.6.7" />
+  <!-- Bound codex lying open -->
+  <path d="M12 6.400C10 4.6 6.6 4 2.400 4.600v13.800c4.2-.4 7.6.2 9.6 2 2-1.800 5.4-2.400 9.6-2V4.600C17.4 4 14 4.6 12 6.4zM12 6.400v14" />
+  <!-- Cover edges -->
+  <path d="M2.400 6.200H1v14.200c4.600-.4 8 .2 11 1.6 3-1.4 6.400-2 11-1.600V6.200h-1.400" stroke-width="1.1" />
+  <!-- Ruled lines and an initial -->
+  <path d="M4.4 8h2.2v2.4H4.400z" />
+  <path d="M7.8 8.400l2.4.6M7.8 10.4l2.4.6M4.4 12.600c2 0 4 .4 5.8 1.2M4.400 15c2 0 4 .4 5.800 1.2M19.600 8c-2 0-4 .4-5.800 1.2M19.600 10.400c-2 0-4 .4-5.8 1.2M19.6 12.600c-2 0-4 .4-5.800 1.2M19.600 15c-2 0-4 .4-5.800 1.200" stroke-width=".8" />
+  <!-- Ribbon marker -->
+  <path d="M15 5v-1.600M15 19v3.400l.9-.8.9.8V18.800" stroke-width="1" />
 </svg>

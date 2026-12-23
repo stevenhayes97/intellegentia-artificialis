@@ -1,7 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Stacked logs</title>
-  <!-- Three log ends -->
-  <circle cx="7.5" cy="16.5" r="4" /><circle cx="16.5" cy="16.5" r="4" /><circle cx="12" cy="8.7" r="4" />
-  <!-- Growth rings -->
-  <circle cx="7.5" cy="16.5" r="1.6" /><circle cx="16.5" cy="16.5" r="1.6" /><circle cx="12" cy="8.7" r="1.6" />
+  <!-- Stacked logs showing end grain -->
+  <circle cx="6.800" cy="17" r="4.400" />
+  <circle cx="17.200" cy="17" r="4.400" />
+  <circle cx="12" cy="8.200" r="4.400" />
+  <!-- Growth rings and heartwood -->
+  <circle cx="6.800" cy="17" r="2.400" stroke-width=".8" />
+  <circle cx="17.2" cy="17" r="2.400" stroke-width=".8" />
+  <circle cx="12" cy="8.200" r="2.400" stroke-width=".8" />
+  <circle cx="6.800" cy="17" r=".7" fill="currentColor" stroke="none" />
+  <circle cx="17.200" cy="17" r=".7" fill="currentColor" stroke="none" />
+  <circle cx="12" cy="8.200" r=".7" fill="currentColor" stroke="none" />
+  <!-- Drying cracks -->
+  <path d="M8.6 15.200l1.2-1.200M17.2 19.400v1.8M13.800 10l1.200 1.200M5 15l-.8-.8" stroke-width=".9" />
+  <path d="M7.600 8.200c.2-.8.600-1.4 1-1.800M15 4.800c.8.800 1.2 1.600 1.4 2.4" stroke-width=".7" />
 </svg>

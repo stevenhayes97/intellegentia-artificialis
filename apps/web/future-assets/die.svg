@@ -1,6 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Die</title>
-  <!-- Cube -->
-  <path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7zM3.5 7l8.5 4.5L20.5 7M12 11.5v10" />
-  <circle cx="12" cy="7" r="0.9" fill="currentColor" stroke="none" /><circle cx="6.1" cy="10.9" r="0.85" fill="currentColor" stroke="none" /><circle cx="9.4" cy="17.4" r="0.85" fill="currentColor" stroke="none" /><circle cx="14.1" cy="12.6" r="0.85" fill="currentColor" stroke="none" /><circle cx="16.25" cy="14.25" r="0.85" fill="currentColor" stroke="none" /><circle cx="18.4" cy="15.9" r="0.85" fill="currentColor" stroke="none" />
+  <!-- Roman die (tessera) in three-quarter view -->
+  <path d="M12 2.200 20.800 7v10.200L12 22l-8.800-4.800V7z" />
+  <path d="M3.200 7 12 11.800 20.800 7M12 11.800V22" />
+  <!-- Six, three and one in ring-and-dot pips -->
+  <circle cx="12" cy="7" r="1.400" stroke-width=".8" />
+  <circle cx="12" cy="7" r=".5" fill="currentColor" stroke="none" />
+  <circle cx="5.400" cy="11" r=".8" fill="currentColor" stroke="none" />
+  <circle cx="7.600" cy="14.600" r=".8" fill="currentColor" stroke="none" />
+  <circle cx="9.800" cy="18.200" r=".8" fill="currentColor" stroke="none" />
+  <circle cx="14" cy="12.800" r=".7" fill="currentColor" stroke="none" />
+  <circle cx="16.400" cy="11.500" r=".7" fill="currentColor" stroke="none" />
+  <circle cx="18.800" cy="10.200" r=".7" fill="currentColor" stroke="none" />
+  <circle cx="14" cy="16.400" r=".7" fill="currentColor" stroke="none" />
+  <circle cx="16.400" cy="15.100" r=".7" fill="currentColor" stroke="none" />
+  <circle cx="18.800" cy="13.800" r=".7" fill="currentColor" stroke="none" />
 </svg>

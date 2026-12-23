@@ -1,14 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Man</title>
-  <!-- Short hair -->
-  <path d="M6.66 11.6C6.3 8 8.7 5.4 12 5.4s5.7 2.6 5.34 6.2l-1.5-2.4-1.4 1-1.2-1.8-1.6 1.2-1.4-1.6-1.6 1.4-1.4-1z" />
-  <!-- Ears -->
-  <path d="M6.8 12.4c-1-.4-1.7.4-1.5 1.4.2.8.9 1.2 1.7 1M17.2 12.4c1-.4 1.7.4 1.5 1.4-.2.8-.9 1.2-1.7 1" />
-  <!-- Face -->
-  <path d="M6.66 11.6A5.4 5.4 0 1 0 17.34 11.6" />
-  <circle cx="10" cy="13.1" r="0.6" fill="currentColor" stroke="none" />
-  <circle cx="14" cy="13.1" r="0.6" fill="currentColor" stroke="none" />
-  <path d="M10.3 15.5c1 .8 2.4.8 3.4 0" />
-  <!-- Shoulders -->
-  <path d="M4 22c.6-2.4 2.2-3.8 4.6-4.3M20 22c-.6-2.4-2.2-3.8-4.6-4.3" />
+  <!-- Short Roman crop combed forward -->
+  <path d="M6.400 11.400C6 7 8.6 3.800 12 3.800s6 3.200 5.6 7.600l-1.2-3-1.2 1.2-1-1.6-1.2 1.4-1-1.6-1 1.6-1.200-1.4-1 1.600-1.200-1.200z" />
+  <!-- Strong jaw and ears -->
+  <path d="M6.600 10.600c0 4.6 2.2 7.6 5.400 7.6s5.400-3 5.400-7.6M6.6 11.4c-1.4-.6-1.8 2 .2 2.8M17.4 11.4c1.4-.6 1.8 2-.2 2.8" />
+  <path d="M8.600 10.600c.6-.4 1.600-.4 2.2 0M13.2 10.600c.6-.4 1.600-.4 2.2 0" stroke-width=".9" />
+  <circle cx="9.800" cy="12" r=".65" fill="currentColor" stroke="none" />
+  <circle cx="14.200" cy="12" r=".65" fill="currentColor" stroke="none" />
+  <path d="M12 11.800 11.4 14h1.2M10.2 15.800h3.6" stroke-width=".9" />
+  <!-- Neck, shoulders and tunic -->
+  <path d="M9.600 17v1.6c-3 .4-5 1.800-5.600 3.4M14.400 17v1.6c3 .4 5 1.8 5.600 3.4M9.600 18.600c1.200 1.6 3.600 1.6 4.800 0" />
 </svg>

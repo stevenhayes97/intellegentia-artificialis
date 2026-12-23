@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Sun</title>
-  <circle cx="12" cy="12" r="4" />
-  <!-- Rays -->
-  <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+  <!-- Radiant face of Sol -->
+  <circle cx="12" cy="12" r="5.200" />
+  <circle cx="10.200" cy="11" r=".6" fill="currentColor" stroke="none" />
+  <circle cx="13.8" cy="11" r=".6" fill="currentColor" stroke="none" />
+  <path d="M9.2 10c.6-.5 1.400-.5 2 0M12.800 10c.6-.5 1.4-.5 2 0M12 11.200v1.800M10.200 14.400c1.2.8 2.4.8 3.6 0" stroke-width=".8" />
+  <!-- Alternating straight and wavy rays -->
+  <path d="M12 1v3.600M12 19.400V23M1 12h3.600M19.4 12H23M4.2 4.200l2.600 2.600M17.2 17.200l2.6 2.600M19.8 4.2l-2.6 2.600M6.8 17.2l-2.600 2.6" />
+  <path d="M7.400 2.2c-.4 1.200 1.2 1.800.8 3M16.6 2.200c.4 1.200-1.2 1.800-.8 3M21.800 7.400c-1.200-.4-1.8 1.2-3 .8M21.800 16.600c-1.2.4-1.8-1.2-3-.8M16.600 21.800c.4-1.2-1.2-1.8-.8-3M7.400 21.800c-.4-1.2 1.2-1.8.8-3M2.2 16.600c1.2.4 1.800-1.2 3-.8M2.200 7.400c1.2-.4 1.8 1.2 3 .8" stroke-width="1" />
 </svg>

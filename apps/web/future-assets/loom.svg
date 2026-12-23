@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Upright warp-weighted loom</title>
+  <!-- Posts and beams -->
+  <path d="M4 2v21M20 2v21M2.500 4h19" />
+  <path d="M4 12h16" stroke-width="1" />
+  <!-- Woven cloth at the top -->
+  <path d="M6 4h12v5.500H6z" />
+  <path d="M6 6h12M6 7.800h12M8 4v5.500M11 4v5.500M14 4v5.500M17 4v5.500" stroke-width=".5" />
+  <!-- Warp threads and clay weights -->
+  <path d="M7 9.500V18M9.500 9.500V18M12 9.500V18M14.500 9.500V18M17 9.500V18" stroke-width=".8" />
+  <path d="M6 19.500 7 18l1 1.500zM8.500 19.500l1-1.5 1 1.500zM11 19.500l1-1.5 1 1.5zM13.500 19.500l1-1.500 1 1.500zM16 19.500l1-1.5 1 1.500z" stroke-width="1.2" />
+</svg>

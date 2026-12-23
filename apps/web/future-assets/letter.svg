@@ -1,9 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Letter (sealed)</title>
-  <!-- Folded sheet -->
-  <path d="M2.5 6h19v12.5h-19z" />
-  <!-- Flap folds -->
-  <path d="M2.5 6 12 13l9.5-7" />
-  <!-- Wax seal on the flap -->
-  <circle cx="12" cy="13" r="2" fill="currentColor" stroke="none" />
+  <!-- Folded letter tied and sealed -->
+  <path d="M2.400 5.600h19.2v13.600H2.400z" />
+  <path d="M2.400 5.600 12 13l9.600-7.400M2.400 19.200 9.400 11M21.600 19.200 14.600 11" />
+  <!-- Binding cord -->
+  <path d="M2.400 16h19.2" stroke-width=".8" />
+  <!-- Wax seal with impression -->
+  <circle cx="12" cy="14.4" r="2.800" />
+  <circle cx="12" cy="14.400" r="1.400" stroke-width=".8" />
+  <circle cx="12" cy="14.400" r=".5" fill="currentColor" stroke="none" />
+  <!-- Cord ends -->
+  <path d="M10.4 16.8 9 22M13.600 16.8 15 22" stroke-width="1" />
 </svg>

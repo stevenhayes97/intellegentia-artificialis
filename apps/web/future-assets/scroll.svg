@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Scroll (volumen)</title>
-  <!-- Rolled ends -->
-  <rect x="2.5" y="4" width="3.5" height="16" rx="1.75" />
-  <rect x="18" y="4" width="3.5" height="16" rx="1.75" />
-  <!-- Unrolled sheet -->
-  <path d="M6 5.5h12M6 18.5h12" />
+  <!-- Unrolled volumen between two rods -->
+  <path d="M5.600 4.400h12.800v15.200H5.600z" />
+  <path d="M2.600 3.4c0-1 .8-1.6 1.6-1.6s1.6.6 1.6 1.600v17.200c0 1-.8 1.600-1.6 1.6s-1.6-.6-1.6-1.6zM18.200 3.400c0-1 .8-1.6 1.6-1.6s1.600.600 1.6 1.600v17.200c0 1-.8 1.600-1.6 1.600s-1.6-.6-1.600-1.6z" />
+  <!-- Turned knobs -->
+  <path d="M4.200 1.8V.6M4.200 22.200v1.200M19.800 1.8V.6M19.800 22.200v1.2" stroke-width="2" />
   <!-- Columns of writing -->
-  <path d="M8 8.5h3M8 11h3M8 13.5h3M8 16h2M13 8.5h3M13 11h3M13 13.5h2" />
+  <path d="M7.400 7h3.600M7.400 9h3M7.400 11h3.600M7.4 13h2.600M7.4 15h3.6M7.400 17h3M13 7h3.600M13 9h3.600M13 11h2.800M13 13h3.600M13 15h3M13 17h3.600" stroke-width=".8" />
 </svg>

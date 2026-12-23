@@ -1,10 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Well</title>
-  <!-- Crossbeam on two posts, with roof -->
-  <path d="M5 21V5.5M19 21V5.5M3.5 6.5 12 2.5l8.5 4" />
-  <!-- Rope and bucket -->
-  <path d="M5 8.5h14M12 8.5v3.5M10.2 12h3.6l-.4 2.5h-2.8z" />
-  <!-- Stone shaft -->
-  <path d="M3 15.5h18v6H3z" />
-  <path d="M3 18.5h18M8 15.5v3M14 15.5v3M11 18.5v3M17 18.5v3" />
+  <!-- Gabled roof on posts -->
+  <path d="M4 6.400 12 2l8 4.400M5.4 5.600V14M18.600 5.600V14" />
+  <path d="M8 5.400h8" stroke-width=".8" />
+  <!-- Windlass with crank, rope and bucket -->
+  <path d="M5.400 7.600h13.2M18.600 7.600h2.600v2.200" stroke-width="1.2" />
+  <path d="M12 7.600v2.800" stroke-width=".9" />
+  <path d="M10.4 10.400h3.2l-.5 2.800h-2.200zM10.4 10.400c0-1.200 3.200-1.200 3.2 0" stroke-width="1" />
+  <!-- Round stone well-head -->
+  <path d="M3.400 14h17.2v1.800H3.4zM4.400 15.800l.6 6h14l.600-6" />
+  <path d="M5 18.800h14M8.400 15.800v3M15.600 15.8v3M12 18.8v3" stroke-width=".8" />
 </svg>
