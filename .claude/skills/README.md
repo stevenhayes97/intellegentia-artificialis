@@ -10,8 +10,8 @@ A skill is **user-only** when its `SKILL.md` front matter has
 `disable-model-invocation: true`. Claude will never start a user-only skill by
 itself; it only runs when you type the command (in Claude Code the project hook
 `.claude/hooks/user-only-skills.mjs` refuses it otherwise). Every skill here is user-only
-except `/cicero`, which Claude also runs on its own after it writes Latin, so
-mistakes are caught while the work is fresh.
+except `/cicero` and `/jerome`, which Claude also runs on its own after it writes
+Latin or history, so mistakes are caught while the work is fresh.
 
 This folder will grow. Each skill gets a row in the index below and a section
 with the same layout, and `apps/api/src/skills-docs.test.ts` fails CI if a
@@ -23,7 +23,8 @@ skill is added, renamed, or removed without updating this file and
 | Command | What it does | Started by | What it can change |
 | --- | --- | --- | --- |
 | [`/ace-scan`](#ace-scan) | Security scan for ways an attacker could run code | You only | Working tree (simple security fixes); never commits |
-| [`/cicero`](#cicero) | Check that changed Latin is accurate classical (and, where relevant, ecclesiastical) Latin, and that Roman history content is accurate | You or Claude | Working tree (clear Latin and history errors in changed or audited files); never commits |
+| [`/cicero`](#cicero) | Check that changed classical Latin and general Roman history content are accurate | You or Claude | Working tree (clear Latin and history errors in changed or audited files); never commits |
+| [`/jerome`](#jerome) | Check that changed Church Latin matches the Church's text, and that Christian history is accurate by Catholic and historical sources | You or Claude | Working tree (clear errors in changed or audited files); never commits |
 | [`/ship-it`](#ship-it) | Commit, open a PR, wait for CI, merge when green | You only | Commits, pushes, opens and merges a PR to `main` |
 | [`/combine-dependabot`](#combine-dependabot) | Fold the open Dependabot PRs into one, check it, ship it | You only | A new branch and PR (via `/ship-it`); never the Dependabot PRs |
 
@@ -34,11 +35,12 @@ the outer command authorizes the inner ones for that run only.
 
 ```
 /combine-dependabot ──> /ship-it ──┬──> /ace-scan   (step 0)
-                                   └──> /cicero     (step 0b)
+                                   ├──> /cicero     (step 0b, if the change has work for it)
+                                   └──> /jerome     (step 0b, if the change has work for it)
 ```
 
-Each of them can also be run on its own. A change to `/ace-scan`, `/cicero`, or
-`/ship-it` therefore also changes the skills above it: check them when you edit
+Each of them can also be run on its own. A change to `/ace-scan`, `/cicero`,
+`/jerome`, or `/ship-it` therefore also changes the skills above it: check them when you edit
 one.
 
 ---
@@ -106,29 +108,26 @@ Dependencies are always checked in full, even when you pass paths.
 
 ## `/cicero`
 
-**Latin and Roman history accuracy check, on changed files** (or whole files
-with `--audit`). Makes sure every piece of Latin
-a change adds or alters is right: real classical Latin a Roman author could have
-written, and, for prayers, the Vulgate, and other Church texts, the Church's own
-text. That covers Latin shown in the UI, curated definitions and example
-sentences, mottos and prayers, Magister prompt examples, and the paradigms and
-principal parts the dictionary code generates. It also checks the Roman history
-the History tab teaches (`apps/web/src/roman-history.ts` and
-`History.svelte`): every date, number,
-name, and statement about an office, against the ancient authors and standard
-references. Each item ends **Verified** (with
-the sources that show it), **Fixed**, or **Open**; nothing passes because it
-looks right.
+**Classical Latin and Roman history accuracy check, on changed files** (or whole
+files with `--audit`). Makes sure every piece of Latin a change adds or alters is
+real classical Latin a Roman author could have written: Latin shown in the UI,
+curated definitions and example sentences, mottos, Magister prompt examples, and
+the paradigms and principal parts the dictionary code generates. It also checks
+the general Roman history the History tab teaches (`apps/web/src/roman-history.ts`
+and `History.svelte`): every date, number, name, and statement about an office,
+emperor, or god. Church Latin and Christian history go to [`/jerome`](#jerome).
+Each item ends **Verified** (with the sources that show it), **Fixed**, or
+**Open**; nothing passes because it looks right.
 
 - **Started by:** you (`/cicero`), Claude on its own during a dev session once
   it has written or changed Latin or history content (a project hook reminds it
-  after every edit to a History tab file), or as step 0b of `/ship-it`.
+  after an edit to the History tab, and names the right skill), or as step 0b of `/ship-it`.
 - **Changes:** fixes clear Latin errors (and the English that goes with them)
   and clear historical errors (a wrong date, number, or name; a legend stated as
   fact) in the changed or audited files. Never commits, never edits the database
   by hand.
-- **Asks first:** about judgment calls (more than one right answer, classical
-  against ecclesiastical, a quotation it cannot find, a bug in generator code,
+- **Asks first:** about judgment calls (more than one right answer, a
+  quotation it cannot find, a bug in generator code,
   historians who disagree, a description that needs rewriting).
   When Claude started it mid-session, it lists them instead, and `/ship-it`
   asks before merging.
@@ -136,7 +135,7 @@ looks right.
 ### How to use it
 
 ```
-/cicero                                check all Latin in this branch's changes
+/cicero                                check the classical Latin and Roman history in this branch's changes
 /cicero --report-only                  check and report, change nothing
 /cicero apps/api/src/phrases.ts        only these changed files
 /cicero --base origin/some-branch      compare with another branch
@@ -146,26 +145,24 @@ looks right.
 
 ### What it does
 
-1. **Finds the Latin in scope.** `cicero.ts scope` lists the changed files
+1. **Finds the Latin in scope.** `cicero.ts scope --skill cicero` lists the changed files
    (committed, staged, unstaged, untracked) with their added lines, and marks
    lines that look like Latin. If dictionary code or the database changed,
    `cicero.ts pages` rebuilds every word page from `main` and from your
    working tree and lists every value learners would see differently. With
    `--audit`, `cicero.ts scope --audit <paths>` lists every line of the files
-   named instead, and `cicero.ts history` lists the History page as a numbered
-   checklist of eras and ranks.
+   named instead, and `cicero.ts history --skill cicero` lists the History page
+   as a numbered checklist.
 2. **Checks every item:** the form exists, the parse and agreement fit, the
    word means what the English says in classical usage and is attested in
    classical authors, the Latin reads naturally (no English calques),
-   ecclesiastical texts match the Church's text without being "classicized",
    quotations match their source and citation, macrons sit only on long
    vowels, and the English is faithful. It never flags missing macrons or
    i/j and u/v. For history, every claim: dates, numbers, names, what an
    office did and in which era, English titles, legends hedged as tradition,
    and etymologies.
 3. **Uses scholarly sources:** the bundled Lewis & Short (the Perseus
-   digitization), Gaffiot, Allen & Greenough, The Latin Library, the
-   Clementine and Nova Vulgata, and the Vatican's Latin prayers, plus
+   digitization), Gaffiot, Allen & Greenough, and The Latin Library, plus
    Wiktionary as corroboration only. For history: the ancient authors in Latin
    (The Latin Library) and in English (LacusCurtius), Smith's *Dictionary of
    Greek and Roman Antiquities* (on LacusCurtius), and Livius.org. A historical
@@ -182,24 +179,92 @@ looks right.
 
 The web sources need these hosts allowed in a cloud environment:
 `gaffiot.fr`, `dcc.dickinson.edu`, `www.thelatinlibrary.com`,
-`www.biblegateway.com`, `www.vatican.va`, `en.wiktionary.org`, and for history
+`en.wiktionary.org`, and for history
 `penelope.uchicago.edu` (LacusCurtius) and `www.livius.org` (and optionally
 `www.perseus.tufts.edu`, `archives.nd.edu`, `www.zeno.org`,
-`ducange.enc.sorbonne.fr`, `latin.packhum.org`, `logeion.uchicago.edu`, which
+`latin.packhum.org`, `logeion.uchicago.edu`, which
 often refuse automated requests). Without them it still checks against the
 bundled dictionary, and reports the items it could not verify.
 
 ### Files
 
 - `cicero/SKILL.md`: the instructions Claude follows.
-- `.claude/hooks/history-cicero.mjs` (set in `.claude/settings.json`): the
-  hook that reminds Claude to run Cicero after it edits a History tab file.
-- `cicero/cicero.ts`: the helper (`npx tsx .claude/skills/cicero/cicero.ts
-  scope|words|entry|pages|web|history`). You can run it yourself: `words "Bene
-  fēcistī"` checks words against the dictionary, `entry saucio` prints a Lewis
-  & Short article, `web gaffiot saucio` reads Gaffiot, `web smith Dictator`
-  reads Smith's article, `history` prints the History page checklist. It never edits the repo,
-  and `web` only reads the fixed list of sources above.
+- `cicero/history.md`: the rules and sources for Roman history, which Claude
+  reads only when a change has some.
+- `cicero/cicero.ts`: the helper, shared with `/jerome` (`npx tsx
+  .claude/skills/cicero/cicero.ts route|scope|words|entry|pages|web|history`).
+  You can run it yourself: `words "Bene fēcistī"` checks words against the
+  dictionary, `entry saucio` prints a Lewis & Short article, `web gaffiot saucio`
+  reads Gaffiot, `web smith Dictator` reads Smith's article, `history` prints the
+  History page checklist, `route` says which of the two skills a change needs. It
+  never edits the repo, and `web` only reads a fixed list of sources.
+- `latin-routes.mjs` (in this folder): the rule that gives each file or item to
+  `/cicero` or `/jerome`. `apps/api/src/latin-routes.test.ts` tests it.
+- `.claude/hooks/latin-check.mjs` (set in `.claude/settings.json`): the hook that
+  reminds Claude to run the right one after it edits the History tab, the
+  prayers, or the calendar.
+
+---
+
+## `/jerome`
+
+**Church Latin and Christian history accuracy check, on changed files** (or whole
+files with `--audit`). Named for St. Jerome, Doctor of the Church and translator
+of the Vulgate. Makes sure prayers, liturgy, Vulgate quotations, and the calendar
+of saints are the Church's own text, and that Christian history on the site
+(persecutions, councils, popes and bishops, the Church under the emperors) is
+accurate by both Catholic and independent historical sources. Classical Latin and
+general Roman history go to [`/cicero`](#cicero).
+
+- **Started by:** you (`/jerome`), Claude on its own during a dev session once it
+  has written or changed Church Latin or Christian history, or as part of step 0b
+  of `/ship-it`.
+- **Changes:** fixes clear errors (a word that differs from the Church's text, a
+  wrong verse, date, or name, a legend stated as fact) in the changed or audited
+  files. Never commits.
+- **Asks first:** about judgment calls (two approved texts, Catholic and other
+  historical sources that disagree, a description that needs rewriting). When
+  Claude started it mid-session, it lists them instead.
+
+### How to use it
+
+```
+/jerome                                check Church Latin and Christian history in this branch
+/jerome --report-only                  check and report, change nothing
+/jerome apps/web/src/prayers.ts        only this changed file
+/jerome --audit apps/web/src/prayers.ts apps/web/src/roman-history.ts
+                                       audit every Christian item in these files, changed or not
+```
+
+### What it does
+
+1. **Finds its items.** The prayers and the liturgical calendar are Jerome's
+   throughout. Mixed files (the History tab, the mottos, other pages) are split
+   item by item, and each item is checked whole by one skill: Constantine's entry
+   is Jerome's, Trajan's is Cicero's.
+2. **Checks Church Latin** word for word against the Church's text, never
+   "classicizing" it, and checks citations and the English.
+3. **Checks Christian history** claim by claim: dates, names, what an edict or
+   council did, terms used as they fit the time, legends hedged as tradition,
+   doctrine reported as the Church teaches it, neutral wording.
+4. **Uses two kinds of source.** Catholic: vatican.va (prayers, Nova Vulgata,
+   Catechism, papal audiences), the Clementine Vulgate, the *Catholic
+   Encyclopedia*. Historical: the ancient texts (Lactantius, Eusebius, the
+   Theodosian Code), Livius.org, Wace's *Dictionary of Early Christian
+   Biography*. An event is Verified by a primary source, or by one Catholic and
+   one independent historical reference that agree. When they disagree, it asks.
+5. **Fixes clear errors, then reports** every item with its verdict and sources.
+
+### Network access
+
+These hosts: `www.vatican.va`, `www.biblegateway.com`, `www.thelatinlibrary.com`,
+`www.livius.org`, `www.newadvent.org`, `www.ccel.org`, and `www.tertullian.org`.
+Items it cannot check for want of a source are reported as Open.
+
+### Files
+
+- `jerome/SKILL.md`: the instructions Claude follows.
+- The helper, routing rule, and hook are shared with `/cicero` (see its Files).
 
 ---
 
@@ -213,7 +278,7 @@ request, wait for CI, and squash-merge it, all without stopping to confirm.
   `/combine-dependabot`.
 - **Changes:** commits, pushes a branch, opens and merges one PR.
 - **Asks first:** only about complex security fixes from step 0 and Latin
-  judgment calls from step 0b. Stops on risky merge conflicts and failing
+  and history judgment calls from step 0b. Stops on risky merge conflicts and failing
   checks.
 
 ### How to use it
@@ -230,8 +295,9 @@ request, wait for CI, and squash-merge it, all without stopping to confirm.
    pauses to ask you, then carries on with whatever you decided. Skipped
    critical or high findings are listed at the top of the final report.
 
-   0b. **Runs `/cicero`** on the Latin in the branch's changes. Clear Latin
-   errors are fixed in the same PR; judgment calls are asked about. Open
+   0b. **Runs `/cicero` and `/jerome`**, each only if the branch has something
+   for it to check (`cicero.ts route` decides, so the other's instructions are
+   never loaded). Clear Latin and history errors are fixed in the same PR; judgment calls are asked about. Open
    errors or unverified Latin are listed at the top of the final report.
 1. **Prepares the branch.** Creates a `claude/...` branch if you are on
    `main`, commits with a short message, and pushes. It never stages secrets
@@ -264,7 +330,8 @@ bypass the pre-commit hook, or merge with a failing or pending check.
 ### Files
 
 - `ship-it/SKILL.md`: the instructions Claude follows. It reads
-  `ace-scan/SKILL.md` for step 0 and `cicero/SKILL.md` for step 0b.
+  `ace-scan/SKILL.md` for step 0 and, when needed, `cicero/SKILL.md` and
+  `jerome/SKILL.md` for step 0b.
 
 ---
 
@@ -278,7 +345,7 @@ review, and hands it to `/ship-it`.
 - **Changes:** a new `claude/combined-dependabot-<date>` branch (or the
   session's development branch, if it has no unmerged work) and the PR that
   `/ship-it` opens and merges.
-- **Asks first:** only where `/ship-it`, `/ace-scan`, or `/cicero` ask. Stops if a problem
+- **Asks first:** only where `/ship-it`, `/ace-scan`, `/cicero`, or `/jerome` ask. Stops if a problem
   can't be pinned on one Dependabot PR.
 
 ### How to use it
