@@ -32,11 +32,13 @@ describe("which accuracy skill checks what", () => {
 
   // Checks that an item is judged whole: a changed name or reign line follows the description below it.
   it("splits the History page item by item", () => {
-    for (const name of ["Constantine I", "Diocletian", "Julian", "Theodosius I"])
+    for (const name of ["Constantine I", "Diocletian", "Julian", "Theodosius I", "Maximinus Daia", "Marcian"])
       assert.equal(route(HISTORY, `name: "${name}"`), "jerome", name);
     for (const name of ["Trajan", "Constantine II", "Jovian", "Honorius"])
       assert.equal(route(HISTORY, `name: "${name}"`), "cicero", name);
     assert.equal(route(HISTORY, 'latin: "pontifex maximus"'), "cicero");
+    // Its text says "council of war", which is no Church council.
+    assert.equal(route(HISTORY, 'latin: "prīmus pīlus"'), "cicero");
   });
 
   // Checks that a motto follows the source named in the comment above it.
