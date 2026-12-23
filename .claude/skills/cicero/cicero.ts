@@ -355,7 +355,9 @@ async function scope(): Promise<void> {
   for (const [kind, n] of [...counts].sort()) console.log(`- ${kind}: ${n} file(s)`);
   console.log(`- lines that look like Latin: ${latinLines}`);
   if (counts.has("history")) {
-    console.log("- Roman history content: run `history` for a checklist of every era, rank, emperor, and god, then check each claim");
+    console.log(
+      "- Roman history content: run `history` for a checklist of every era, rank, emperor, and god, then check each claim",
+    );
   }
   console.log(
     '\nThe "L" mark is a guess from the dictionary: read the whole hunk around it, and look for Latin' +
