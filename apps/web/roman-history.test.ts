@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { EMPERORS, ERAS, PANTHEON, PANTHEON_SUMMARY, RANK_CATEGORIES, TOPICS, erasFor } from "./src/roman-history.ts";
+import {
+  COUNCILS,
+  COUNCIL_ERAS,
+  EMPERORS,
+  ERAS,
+  PANTHEON,
+  PANTHEON_SUMMARY,
+  RANK_CATEGORIES,
+  SECTIONS,
+  TOPICS,
+  erasFor,
+  topicsFor,
+} from "./src/roman-history.ts";
 
 describe("roman history", () => {
   // Checks the sub-tabs in display order: the two topics, then the four eras each topic is split into.
@@ -62,7 +74,7 @@ describe("roman history", () => {
   // Romulus Augustulus, each emperor once, in order of accession, with a reign and a one-sentence summary.
   it("lists the emperors of the imperial eras", () => {
     assert.deepEqual(
-      TOPICS.map((topic) => topic.id),
+      topicsFor("roman").map((topic) => topic.id),
       ["military", "political", "emperors", "pantheon"],
     );
     assert.deepEqual(
@@ -135,6 +147,55 @@ describe("roman history", () => {
       }
       assert.match(god.latin, /^[A-Za-zāēīōūȳĀĒĪŌŪ]+( [A-Za-zāēīōūȳĀĒĪŌŪ]+)*$/, god.latin);
       assert.match(god.patron, /[.]$/, `${god.latin}.patron should end with a full stop`);
+    }
+  });
+
+  // Checks the page's top-level tabs: Roman history first, then Christian history, with every topic in one of them.
+  it("splits the page into Roman and Christian history", () => {
+    assert.deepEqual(
+      SECTIONS.map((section) => section.title),
+      ["Roman history", "Christian history"],
+    );
+    assert.deepEqual(
+      topicsFor("christian").map((topic) => topic.id),
+      ["councils"],
+    );
+    assert.deepEqual(
+      SECTIONS.flatMap((section) => topicsFor(section.id)),
+      TOPICS,
+    );
+    for (const section of SECTIONS) assert.ok(!section.lede.includes("—"));
+  });
+
+  // Checks the councils: all twenty-one of the Catholic count, each once, in order, well formed, and inside the dates
+  // of the era tab they are listed under.
+  it("lists the twenty-one ecumenical councils in order", () => {
+    assert.deepEqual(erasFor("councils"), COUNCIL_ERAS);
+    assert.deepEqual(
+      COUNCIL_ERAS.map((era) => COUNCILS[era.id].length),
+      [8, 9, 4],
+    );
+    const seen = new Set<string>();
+    let lastEnd = 0;
+    for (const era of COUNCIL_ERAS) {
+      for (const field of ["title", "dates", "summary"] as const) assert.ok(!era[field].includes("—"));
+      const years = COUNCILS[era.id].map((council) => council.dates.split(" to ").map(Number));
+      assert.equal(era.dates, `${years[0][0]} to ${years.at(-1)?.at(-1)}`, `${era.id} dates`);
+      for (const council of COUNCILS[era.id]) {
+        assert.ok(!seen.has(council.latin), `duplicate ${council.latin}`);
+        seen.add(council.latin);
+        for (const field of ["latin", "english", "dates", "about"] as const) {
+          const value = council[field];
+          assert.ok(value.length > 0 && value === value.trim(), `${council.latin}.${field} is empty or padded`);
+          assert.ok(!value.includes("—"), `${council.latin}.${field} has an em dash`);
+        }
+        assert.match(council.latin, /^Concilium( [A-Za-zāēīōūȳĀĒĪŌŪ]+){1,2}$/);
+        assert.match(council.dates, /^\d{3,4}( to \d{3,4})?$/, `${council.latin} dates`);
+        assert.match(council.about, /[.]$/, `${council.latin}.about should end with a full stop`);
+        const [start, end = start] = council.dates.split(" to ").map(Number);
+        assert.ok(start > lastEnd && end >= start, `${council.latin} is out of order`);
+        lastEnd = end;
+      }
     }
   });
 });

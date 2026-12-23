@@ -161,7 +161,7 @@
       flashcards: "Flashcards",
       translate: "Translate",
       prayers: "Common prayers",
-      history: "Roman history",
+      history: "History",
       search: "Results",
       about: "About",
     };

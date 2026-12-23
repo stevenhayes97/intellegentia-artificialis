@@ -1,30 +1,52 @@
 <script lang="ts" module>
-  import { ERAS, TOPICS, type EraId, type TopicId } from "./roman-history.ts";
+  import { COUNCIL_ERAS, ERAS, SECTIONS, topicsFor, type Era, type SectionId, type TopicId } from "./roman-history.ts";
 
-  // Kept while the site is open, so coming back from a god's dictionary page reopens the same tab.
-  let lastTopic: TopicId = TOPICS[0].id;
-  let lastEra: EraId = ERAS[0].id;
+  // Kept while the site is open, so coming back from a god's dictionary page reopens the same tab. Each section
+  // remembers its own topic and era.
+  let lastSection: SectionId = SECTIONS[0].id;
+  let lastTopics: Record<SectionId, TopicId> = {
+    roman: topicsFor("roman")[0].id,
+    christian: topicsFor("christian")[0].id,
+  };
+  let lastEras: Record<SectionId, Era["id"]> = { roman: ERAS[0].id, christian: COUNCIL_ERAS[0].id };
 </script>
 
 <script lang="ts">
   import { tick } from "svelte";
   import augustus from "./assets/bust-augustus.jpg";
-  import { EMPERORS, PANTHEON, PANTHEON_SUMMARY, RANK_CATEGORIES, erasFor } from "./roman-history.ts";
+  import stPeters from "./assets/st-peters-latin-inscription.jpg";
+  import {
+    COUNCILS,
+    EMPERORS,
+    PANTHEON,
+    PANTHEON_SUMMARY,
+    RANK_CATEGORIES,
+    erasFor,
+    type EraId,
+  } from "./roman-history.ts";
 
-  let categoryId = $state<TopicId>(lastTopic);
-  let eraId = $state<EraId>(lastEra);
+  let sectionId = $state<SectionId>(lastSection);
+  let categoryId = $state<TopicId>(lastTopics[lastSection]);
+  let eraId = $state<Era["id"]>(lastEras[lastSection]);
+  let sectionTabs: HTMLButtonElement[] = [];
   let categoryTabs: HTMLButtonElement[] = [];
   let eraTabs: HTMLButtonElement[] = [];
 
-  const category = $derived(TOPICS.find((item) => item.id === categoryId) ?? TOPICS[0]);
+  const section = $derived(SECTIONS.find((item) => item.id === sectionId) ?? SECTIONS[0]);
+  const topics = $derived(topicsFor(section.id));
+  const category = $derived(topics.find((item) => item.id === categoryId) ?? topics[0]);
   // Emperors cover only the imperial eras. A chosen era the topic lacks falls back to its first one, and comes back
   // when the reader returns to a topic that has it. The pantheon has no eras, so its era tabs are hidden.
   const eras = $derived(erasFor(category.id));
   const era = $derived(eras.find((item) => item.id === eraId) ?? eras[0] ?? ERAS[0]);
   const hasEras = $derived(eras.length > 0);
-  const ranks = $derived(RANK_CATEGORIES.find((item) => item.id === category.id)?.ranks[era.id] ?? []);
+  const ranks = $derived(RANK_CATEGORIES.find((item) => item.id === category.id)?.ranks[era.id as EraId] ?? []);
   const emperors = $derived(
     category.id === "emperors" && era.id in EMPERORS ? EMPERORS[era.id as keyof typeof EMPERORS] : [],
+  );
+
+  const councils = $derived(
+    category.id === "councils" && era.id in COUNCILS ? COUNCILS[era.id as keyof typeof COUNCILS] : [],
   );
 
   // On wider screens the card fits the window and only the list of ranks scrolls; fades at its top and bottom
@@ -45,6 +67,7 @@
     void category;
     void ranks;
     void emperors;
+    void councils;
     if (!scroller) return;
     scroller.scrollTop = 0;
     measure();
@@ -68,15 +91,23 @@
     if (gap < 0) window.scrollBy(0, gap);
   }
 
-  function chooseCategory(id: TopicId) {
-    categoryId = id;
-    lastTopic = id;
+  function chooseSection(id: SectionId) {
+    sectionId = id;
+    lastSection = id;
+    categoryId = lastTopics[id];
+    eraId = lastEras[id];
     void showListStart();
   }
 
-  function chooseEra(id: EraId) {
+  function chooseCategory(id: TopicId) {
+    categoryId = id;
+    lastTopics[section.id] = id;
+    void showListStart();
+  }
+
+  function chooseEra(id: Era["id"]) {
     eraId = id;
-    lastEra = id;
+    lastEras[section.id] = id;
     void showListStart();
   }
 
@@ -89,12 +120,21 @@
     return undefined;
   }
 
-  function onCategoryKeydown(event: KeyboardEvent) {
-    const index = TOPICS.findIndex((item) => item.id === category.id);
-    const next = nextIndex(event, index, TOPICS.length);
+  function onSectionKeydown(event: KeyboardEvent) {
+    const index = SECTIONS.findIndex((item) => item.id === section.id);
+    const next = nextIndex(event, index, SECTIONS.length);
     if (next === undefined) return;
     event.preventDefault();
-    chooseCategory(TOPICS[next].id);
+    chooseSection(SECTIONS[next].id);
+    sectionTabs[next]?.focus();
+  }
+
+  function onCategoryKeydown(event: KeyboardEvent) {
+    const index = topics.findIndex((item) => item.id === category.id);
+    const next = nextIndex(event, index, topics.length);
+    if (next === undefined) return;
+    event.preventDefault();
+    chooseCategory(topics[next].id);
     categoryTabs[next]?.focus();
   }
 
@@ -109,159 +149,219 @@
 </script>
 
 <main class="page">
-  <img
-    class="ground"
-    src={augustus}
-    width="1200"
-    height="1800"
-    alt="Marble bust of the emperor Augustus in the Altes Museum, Berlin."
-  />
+  {#if section.id === "christian"}
+    <img
+      class="ground facade"
+      src={stPeters}
+      width="1800"
+      height="1200"
+      alt="Facade and dome of St. Peter's Basilica in the Vatican, with its Latin inscription."
+    />
+  {:else}
+    <img
+      class="ground"
+      src={augustus}
+      width="1200"
+      height="1800"
+      alt="Marble bust of the emperor Augustus in the Altes Museum, Berlin."
+    />
+  {/if}
 
   <article class="card">
-    <p class="where">Augustus, Altes Museum, Berlin</p>
-    <h1>Roman history</h1>
-    <p class="lede">
-      The ranks and offices of Rome, era by era, with their Latin titles, the emperors who ruled it, and the gods it
-      worshiped.
+    <p class="where">
+      {section.id === "christian" ? "St. Peter's Basilica, Vatican City" : "Augustus, Altes Museum, Berlin"}
     </p>
+    <h1>History</h1>
 
-    <div class="controls" bind:this={controls}>
-      <div class="tablist topics" role="tablist" aria-label="Topics" tabindex="-1" onkeydown={onCategoryKeydown}>
-        {#each TOPICS as item, index (item.id)}
-          <button
-            type="button"
-            role="tab"
-            id="history-tab-{item.id}"
-            bind:this={categoryTabs[index]}
-            aria-selected={item.id === category.id}
-            aria-controls="history-panel"
-            tabindex={item.id === category.id ? 0 : -1}
-            onclick={() => chooseCategory(item.id)}
-          >
-            {item.title}
-          </button>
-        {/each}
-      </div>
+    <div class="tablist sections" role="tablist" aria-label="Sections" tabindex="-1" onkeydown={onSectionKeydown}>
+      {#each SECTIONS as item, index (item.id)}
+        <button
+          type="button"
+          role="tab"
+          id="history-section-{item.id}"
+          bind:this={sectionTabs[index]}
+          aria-selected={item.id === section.id}
+          aria-controls="history-section-panel"
+          tabindex={item.id === section.id ? 0 : -1}
+          onclick={() => chooseSection(item.id)}
+        >
+          {item.title}
+        </button>
+      {/each}
+    </div>
 
-      {#if hasEras}
-        <div class="tablist eras" role="tablist" aria-label="Eras" tabindex="-1" onkeydown={onEraKeydown}>
-          {#each eras as item, index (item.id)}
+    <div class="section" role="tabpanel" id="history-section-panel" aria-labelledby="history-section-{section.id}">
+      <p class="lede">{section.lede}</p>
+
+      <div class="controls" bind:this={controls}>
+        <div class="tablist topics" role="tablist" aria-label="Topics" tabindex="-1" onkeydown={onCategoryKeydown}>
+          {#each topics as item, index (item.id)}
             <button
               type="button"
               role="tab"
-              id="history-era-{item.id}"
-              bind:this={eraTabs[index]}
-              aria-selected={item.id === era.id}
-              aria-controls="history-era-panel"
-              tabindex={item.id === era.id ? 0 : -1}
-              onclick={() => chooseEra(item.id)}
+              id="history-tab-{item.id}"
+              bind:this={categoryTabs[index]}
+              aria-selected={item.id === category.id}
+              aria-controls="history-panel"
+              tabindex={item.id === category.id ? 0 : -1}
+              onclick={() => chooseCategory(item.id)}
             >
               {item.title}
             </button>
           {/each}
         </div>
-      {/if}
-    </div>
 
-    <div class="panel" role="tabpanel" id="history-panel" aria-labelledby="history-tab-{category.id}">
-      <div
-        class="era"
-        role={hasEras ? "tabpanel" : undefined}
-        id="history-era-panel"
-        aria-labelledby={hasEras ? `history-era-${era.id}` : undefined}
-      >
-        <div class="frame" class:more-above={moreAbove} class:more-below={moreBelow}>
-          <!-- A scrolling region must be focusable so it can be scrolled from the keyboard. -->
-          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-          <div
-            class="scroller"
-            role="region"
-            aria-label={hasEras ? `${category.title}, ${era.title}` : category.title}
-            tabindex="0"
-            bind:this={scroller}
-            onscroll={measure}
-          >
-            {#if hasEras}
-              <h2>{category.title}: {era.title}</h2>
-              <p class="dates">{era.dates}</p>
-              <p class="summary">{era.summary}</p>
-            {:else}
-              <h2>{category.title}</h2>
-              <p class="summary">{PANTHEON_SUMMARY}</p>
-            {/if}
-
-            {#if category.id === "pantheon"}
-              <table class="gods">
-                <thead>
-                  <tr>
-                    <th scope="col">Latin</th>
-                    <th scope="col">English</th>
-                    <th scope="col">Greek name</th>
-                    <th scope="col">Patron of</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {#each PANTHEON as god (god.latin)}
-                    <tr>
-                      <th scope="row" class="la" lang="la">
-                        <a href={`#word/${encodeURIComponent(god.key)}`}>{god.latin}</a>
-                      </th>
-                      <td class="en">{god.english}</td>
-                      <td class="greek" class:no-greek={!god.greek}>{god.greek ?? ""}</td>
-                      <td class="about">{god.patron}</td>
-                    </tr>
-                  {/each}
-                </tbody>
-              </table>
-            {:else if category.id === "emperors"}
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Emperor</th>
-                    <th scope="col">Reign</th>
-                    <th scope="col">Summary</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {#each emperors as emperor (emperor.name)}
-                    <tr>
-                      <th scope="row" class="name">{emperor.name}</th>
-                      <td class="en">{emperor.reign}</td>
-                      <td class="about">{emperor.about}</td>
-                    </tr>
-                  {/each}
-                </tbody>
-              </table>
-            {:else}
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Latin</th>
-                    <th scope="col">English</th>
-                    <th scope="col">Description</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {#each ranks as rank (rank.latin)}
-                    <tr>
-                      <th scope="row" class="la" lang="la">{rank.latin}</th>
-                      <td class="en">{rank.english}</td>
-                      <td class="about">{rank.about}</td>
-                    </tr>
-                  {/each}
-                </tbody>
-              </table>
-            {/if}
-
-            <p class="credit">
-              Photograph: Bust of Augustus, Altes Museum, Berlin,
-              <a
-                href="https://commons.wikimedia.org/wiki/File:Marble_Bust_of_Emperor_Augustus,_27_BC-14_AD_(28657882661).jpg"
+        {#if hasEras}
+          <div class="tablist eras" role="tablist" aria-label="Eras" tabindex="-1" onkeydown={onEraKeydown}>
+            {#each eras as item, index (item.id)}
+              <button
+                type="button"
+                role="tab"
+                id="history-era-{item.id}"
+                bind:this={eraTabs[index]}
+                aria-selected={item.id === era.id}
+                aria-controls="history-era-panel"
+                tabindex={item.id === era.id ? 0 : -1}
+                onclick={() => chooseEra(item.id)}
               >
-                Gary Todd
-              </a>
-              (CC0 1.0).
-            </p>
+                {item.title}
+              </button>
+            {/each}
+          </div>
+        {/if}
+      </div>
+
+      <div class="panel" role="tabpanel" id="history-panel" aria-labelledby="history-tab-{category.id}">
+        <div
+          class="era"
+          role={hasEras ? "tabpanel" : undefined}
+          id="history-era-panel"
+          aria-labelledby={hasEras ? `history-era-${era.id}` : undefined}
+        >
+          <div class="frame" class:more-above={moreAbove} class:more-below={moreBelow}>
+            <!-- A scrolling region must be focusable so it can be scrolled from the keyboard. -->
+            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+            <div
+              class="scroller"
+              role="region"
+              aria-label={hasEras ? `${category.title}, ${era.title}` : category.title}
+              tabindex="0"
+              bind:this={scroller}
+              onscroll={measure}
+            >
+              {#if hasEras}
+                <h2>{category.title}: {era.title}</h2>
+                <p class="dates">{era.dates}</p>
+                <p class="summary">{era.summary}</p>
+              {:else}
+                <h2>{category.title}</h2>
+                <p class="summary">{PANTHEON_SUMMARY}</p>
+              {/if}
+
+              {#if category.id === "pantheon"}
+                <table class="gods">
+                  <thead>
+                    <tr>
+                      <th scope="col">Latin</th>
+                      <th scope="col">English</th>
+                      <th scope="col">Greek name</th>
+                      <th scope="col">Patron of</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {#each PANTHEON as god (god.latin)}
+                      <tr>
+                        <th scope="row" class="la" lang="la">
+                          <a href={`#word/${encodeURIComponent(god.key)}`}>{god.latin}</a>
+                        </th>
+                        <td class="en">{god.english}</td>
+                        <td class="greek" class:no-greek={!god.greek}>{god.greek ?? ""}</td>
+                        <td class="about">{god.patron}</td>
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              {:else if category.id === "emperors"}
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Emperor</th>
+                      <th scope="col">Reign</th>
+                      <th scope="col">Summary</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {#each emperors as emperor (emperor.name)}
+                      <tr>
+                        <th scope="row" class="name">{emperor.name}</th>
+                        <td class="en">{emperor.reign}</td>
+                        <td class="about">{emperor.about}</td>
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              {:else if category.id === "councils"}
+                <table class="councils">
+                  <thead>
+                    <tr>
+                      <th scope="col">Latin</th>
+                      <th scope="col">Council</th>
+                      <th scope="col">Years</th>
+                      <th scope="col">Summary</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {#each councils as council (council.latin)}
+                      <tr>
+                        <th scope="row" class="la" lang="la">{council.latin}</th>
+                        <td class="en">{council.english}</td>
+                        <td class="years">{council.dates}</td>
+                        <td class="about">{council.about}</td>
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              {:else}
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Latin</th>
+                      <th scope="col">English</th>
+                      <th scope="col">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {#each ranks as rank (rank.latin)}
+                      <tr>
+                        <th scope="row" class="la" lang="la">{rank.latin}</th>
+                        <td class="en">{rank.english}</td>
+                        <td class="about">{rank.about}</td>
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              {/if}
+
+              <p class="credit">
+                {#if section.id === "christian"}
+                  Photograph: Facade of St. Peter's Basilica,
+                  <a
+                    href="https://commons.wikimedia.org/wiki/File:Rome,_Vatican,_Italy,_Facade_of_St._Peter%27s_Basilica.jpg"
+                  >
+                    Vyacheslav Argenberg
+                  </a>
+                  (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>).
+                {:else}
+                  Photograph: Bust of Augustus, Altes Museum, Berlin,
+                  <a
+                    href="https://commons.wikimedia.org/wiki/File:Marble_Bust_of_Emperor_Augustus,_27_BC-14_AD_(28657882661).jpg"
+                  >
+                    Gary Todd
+                  </a>
+                  (CC0 1.0).
+                {/if}
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -285,6 +385,10 @@
     object-fit: cover;
     object-position: center 25%;
     pointer-events: none;
+  }
+
+  .facade {
+    object-position: center;
   }
 
   .card {
@@ -342,6 +446,18 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1.1rem;
+  }
+
+  .sections {
+    justify-content: center;
+    gap: 0.5rem 1.75rem;
+    margin-top: 0.7rem;
+  }
+
+  .sections [role="tab"] {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
   }
 
   .topics {
@@ -519,6 +635,18 @@
     width: 20%;
   }
 
+  .councils .la {
+    width: 22%;
+  }
+
+  .councils .en {
+    width: 18%;
+  }
+
+  .years {
+    width: 10%;
+  }
+
   .about {
     padding-right: 0;
     font-size: 0.95rem;
@@ -558,6 +686,7 @@
       margin: 0;
     }
 
+    .section,
     .panel,
     .era,
     .frame {
@@ -652,8 +781,16 @@
 
     .gods .la,
     .gods .en,
-    .gods .greek {
+    .gods .greek,
+    .councils .la,
+    .councils .en {
       width: auto;
+    }
+
+    .years {
+      display: block;
+      width: auto;
+      margin-top: 0.2rem;
     }
 
     .greek {

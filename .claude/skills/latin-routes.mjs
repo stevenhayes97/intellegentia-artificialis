@@ -17,7 +17,7 @@ const MIXED_FILES =
 
 /** Words that make an item Christian content, whatever else it mentions. */
 const CHURCH_WORDS =
-  /\b(christ|christians?|christianity|christus|church(es)?|bishops?|popes?|papal|papacy|nicaea|nicene|arians?|arianism|donatists?|here(sy|sies|tics?)|martyrs?|martyrdom|apostles?|apostate|gospels?|vulgate|ecclesiastical|liturg(y|ical)|monks?|monastic|benedictine|baptis(m|ed)|baptized|altar of victory|persecut(ion|ions|ed|or|ors)|council of (?!war\b)[a-z]+|edict of (milan|toleration)|sacrifice to the gods|jesus|iesus|augustine|jerome|ambrose)\b/i;
+  /\b(christ|christians?|christianity|christus|church(es)?|bishops?|popes?|papal|papacy|nicaea|nicene|arians?|arianism|donatists?|here(sy|sies|tics?)|martyrs?|martyrdom|apostles?|apostate|gospels?|vulgate|ecclesiastical|liturg(y|ical)|monks?|monastic|benedictine|baptis(m|ed)|baptized|altar of victory|persecut(ion|ions|ed|or|ors)|council of (?!war\b)[a-z]+|ecumenical|lateran|vatican|reformation|edict of (milan|toleration)|sacrifice to the gods|jesus|iesus|augustine|jerome|ambrose)\b/i;
 /** Case matters for these: `.saint` is also a CSS class. */
 const SAINT = /\bSaints?\b|\bSt\.? [A-Z]/;
 

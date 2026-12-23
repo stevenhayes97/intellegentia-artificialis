@@ -41,6 +41,18 @@ describe("which accuracy skill checks what", () => {
     assert.equal(route(HISTORY, 'latin: "prīmus pīlus"'), "cicero");
   });
 
+  // Checks that every era and council of the Christian history section goes to Jerome.
+  it("routes the ecumenical councils to Jerome", () => {
+    const lines = readFileSync(join(repoRoot, HISTORY), "utf8").split("\n");
+    const start = lines.findIndex((line) => line.startsWith("export const COUNCIL_ERAS"));
+    const items = lines.flatMap((line, i) => (i > start && /^\s+(id|latin): "/.test(line) ? [i] : []));
+    const councils = items.filter((i) => lines[i].includes("Concilium"));
+    assert.equal(councils.length, 21);
+    const eras = items.filter((i) => /"(first-millennium|middle-ages|modern)"/.test(lines[i]));
+    assert.equal(eras.length, 3);
+    for (const i of [...eras, ...councils]) assert.equal(skillFor(HISTORY, itemAround(lines, i)), "jerome", lines[i]);
+  });
+
   // Checks that a motto follows the source named in the comment above it.
   it("splits the mottos by their source", () => {
     assert.equal(route(PHRASES, "Surge et ambulā"), "jerome");

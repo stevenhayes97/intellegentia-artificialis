@@ -23,7 +23,8 @@
  *       The History page (apps/web/src/roman-history.ts) as a numbered checklist with file:line:
  *       each era's dates and summary, each rank's Latin title, English, and description, each
  *       emperor's name, reign, and summary, and each
- *       god's Latin, English, and Greek names and what the god was patron of.
+ *       god's Latin, English, and Greek names and what the god was patron of, and each ecumenical
+ *       council's Latin and English names, years, and summary.
  *
  *   npx tsx .claude/skills/cicero/cicero.ts words <latin text ...>     (or text on stdin)
  *       For every word: whether the dictionary knows it, which entries' tables hold the form
@@ -1098,13 +1099,15 @@ type HistoryModule = {
   EMPERORS: Readonly<Record<string, ReadonlyArray<{ name: string; reign: string; about: string }>>>;
   PANTHEON: ReadonlyArray<{ latin: string; english: string; greek?: string; patron: string }>;
   PANTHEON_SUMMARY: string;
+  COUNCIL_ERAS: HistoryModule["ERAS"];
+  COUNCILS: Readonly<Record<string, ReadonlyArray<{ latin: string; english: string; dates: string; about: string }>>>;
 };
 
-/** The History page as a checklist: every era, rank, emperor, and god, in page order, with file:line. */
+/** The History page as a checklist: every era, rank, emperor, god, and council, in page order, with file:line. */
 async function history(): Promise<void> {
   const path = "apps/web/src/roman-history.ts";
   const lines = readFileSync(join(repoRoot, path), "utf8").split("\n");
-  const { ERAS, RANK_CATEGORIES, EMPERORS, PANTHEON, PANTHEON_SUMMARY } = (await import(
+  const { ERAS, RANK_CATEGORIES, EMPERORS, PANTHEON, PANTHEON_SUMMARY, COUNCIL_ERAS, COUNCILS } = (await import(
     pathToFileURL(join(repoRoot, path)).href
   )) as HistoryModule;
   // Entries are written in page order, so each one is found by searching on from the last.
@@ -1166,6 +1169,21 @@ async function history(): Promise<void> {
       lineOf(`latin: ${JSON.stringify(god.latin)}`),
       `${god.latin} = ${god.english} (Greek: ${god.greek ?? "none"}): ${god.patron}`,
     );
+  }
+  cursor = 0;
+  lineOf("export const COUNCIL_ERAS");
+  heading = "\n## Ecumenical councils: eras";
+  for (const era of COUNCIL_ERAS) {
+    item(lineOf(`id: ${JSON.stringify(era.id)}`), `${era.title} (${era.dates}): ${era.summary}`);
+  }
+  for (const era of COUNCIL_ERAS) {
+    heading = `\n## Ecumenical councils: ${era.title}`;
+    for (const council of COUNCILS[era.id] ?? []) {
+      item(
+        lineOf(`latin: ${JSON.stringify(council.latin)}`),
+        `${council.latin} = ${council.english} (${council.dates}): ${council.about}`,
+      );
+    }
   }
   console.log(`\n${n} items.${left > 0 ? ` ${left} more are checked by the other skill.` : ""}`);
 }
