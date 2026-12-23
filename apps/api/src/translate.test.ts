@@ -69,14 +69,14 @@ async function post(base: string, ip: string, body: unknown) {
 }
 
 describe("translate request", () => {
-  // Checks that the translate feature defaults to Claude Sonnet 5.5 at medium effort, that TRANSLATE_MODEL and TRANSLATE_EFFORT override it, and that invalid effort values fall back to medium.
+  // Checks that the translate feature defaults to Claude Sonnet 5.6 at medium effort, that TRANSLATE_MODEL and TRANSLATE_EFFORT override it, and that invalid effort values fall back to medium.
   // The default controls cost and quality of every translation, and a typo in config must not send an invalid effort to the API.
-  it("defaults to Claude Sonnet 5.5 at medium effort, with env overrides", () => {
-    assert.equal(translateModel({}), "claude-sonnet-5-5");
-    assert.equal(translateModel({ TRANSLATE_MODEL: "claude-opus-5-5" }), "claude-opus-5-5");
+  it("defaults to Claude Sonnet 5.6 at medium effort, with env overrides", () => {
+    assert.equal(translateModel({}), "claude-sonnet-5-6");
+    assert.equal(translateModel({ TRANSLATE_MODEL: "claude-opus-5-6" }), "claude-opus-5-6");
     assert.equal(translateEffort({}), "medium");
     const params = translateRequest("Hello", {});
-    assert.equal(params.model, "claude-sonnet-5-5");
+    assert.equal(params.model, "claude-sonnet-5-6");
     assert.equal(params.output_config?.effort, "medium");
     assert.equal(translateEffort({ TRANSLATE_EFFORT: "HIGH" }), "high");
     assert.equal(translateEffort({ TRANSLATE_EFFORT: "extreme" }), "medium");
@@ -189,6 +189,19 @@ describe("POST /api/translate", () => {
       assert.equal(refused.body.error?.message, "This text cannot be translated.");
       translateTestHooks.create = async () => reply(GOOD);
       assert.equal((await post(base, "203.0.113.6", { text: "Hello" })).status, 200);
+    });
+  });
+
+  // Checks that a schema_enforcement_failed stop reason gives an error and returns the slot, even when the text parses.
+  // Claude 5.6 ends a reply this way when it never matched the schema, so the text must not be shown as a translation.
+  it("rejects a reply that never matched the schema and gives the slot back", async () => {
+    mock.method(console, "error", () => {});
+    translateTestHooks.create = async () => reply(GOOD, "schema_enforcement_failed" as Anthropic.Beta.BetaStopReason);
+    await withServer(appWithLimit(1), async (base) => {
+      const failed = await post(base, "203.0.113.8", { text: "Hello" });
+      assert.equal(failed.status, 502);
+      translateTestHooks.create = async () => reply(GOOD);
+      assert.equal((await post(base, "203.0.113.8", { text: "Hello" })).status, 200);
     });
   });
 

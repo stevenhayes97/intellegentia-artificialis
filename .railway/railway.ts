@@ -30,7 +30,7 @@ export default defineRailway(() => {
       RAILPACK_NODE_NPM_INSTALL: "npm ci -w api",
       ANTHROPIC_API_KEY: preserve(),
       // Optional Claude model ids per workflow. Unset falls back to MAGISTER_MODEL, then
-      // claude-sonnet-5-5. Set the values in the Railway dashboard; preserve() keeps them.
+      // claude-sonnet-5-6. Set the values in the Railway dashboard; preserve() keeps them.
       MAGISTER_MODEL: preserve(),
       MAGISTER_GENERATE_MODEL: preserve(),
       MAGISTER_GRADE_MODEL: preserve(),
