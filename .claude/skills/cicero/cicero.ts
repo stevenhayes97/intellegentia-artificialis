@@ -16,7 +16,8 @@
  *
  *   npx tsx .claude/skills/cicero/cicero.ts history
  *       The History page (apps/web/src/roman-history.ts) as a numbered checklist with file:line:
- *       each era's dates and summary, each rank's Latin title, English, and description, and each
+ *       each era's dates and summary, each rank's Latin title, English, and description, each
+ *       emperor's name, reign, and summary, and each
  *       god's Latin, English, and Greek names and what the god was patron of.
  *
  *   npx tsx .claude/skills/cicero/cicero.ts words <latin text ...>     (or text on stdin)
@@ -354,7 +355,7 @@ async function scope(): Promise<void> {
   for (const [kind, n] of [...counts].sort()) console.log(`- ${kind}: ${n} file(s)`);
   console.log(`- lines that look like Latin: ${latinLines}`);
   if (counts.has("history")) {
-    console.log("- Roman history content: run `history` for a checklist of every era and rank, then check each claim");
+    console.log("- Roman history content: run `history` for a checklist of every era, rank, emperor, and god, then check each claim");
   }
   console.log(
     '\nThe "L" mark is a guess from the dictionary: read the whole hunk around it, and look for Latin' +
@@ -960,15 +961,16 @@ type HistoryModule = {
     title: string;
     ranks: Readonly<Record<string, ReadonlyArray<{ latin: string; english: string; about: string }>>>;
   }>;
+  EMPERORS: Readonly<Record<string, ReadonlyArray<{ name: string; reign: string; about: string }>>>;
   PANTHEON: ReadonlyArray<{ latin: string; english: string; greek?: string; patron: string }>;
   PANTHEON_SUMMARY: string;
 };
 
-/** The History page as a checklist: every era, every rank, and every god, in page order, with file:line. */
+/** The History page as a checklist: every era, rank, emperor, and god, in page order, with file:line. */
 async function history(): Promise<void> {
   const path = "apps/web/src/roman-history.ts";
   const lines = readFileSync(join(repoRoot, path), "utf8").split("\n");
-  const { ERAS, RANK_CATEGORIES, PANTHEON, PANTHEON_SUMMARY } = (await import(
+  const { ERAS, RANK_CATEGORIES, EMPERORS, PANTHEON, PANTHEON_SUMMARY } = (await import(
     pathToFileURL(join(repoRoot, path)).href
   )) as HistoryModule;
   // Entries are written in page order, so each one is found by searching on from the last.
@@ -1001,6 +1003,19 @@ async function history(): Promise<void> {
           `${n}. ${path}:${lineOf(`latin: ${JSON.stringify(rank.latin)}`)}  ${rank.latin} = ${rank.english}: ${rank.about}`,
         );
       }
+    }
+  }
+  cursor = 0;
+  lineOf("export const EMPERORS");
+  for (const era of ERAS) {
+    const emperors = EMPERORS[era.id];
+    if (!emperors) continue;
+    console.log(`\n## Emperors: ${era.title} (${emperors.length})`);
+    for (const emperor of emperors) {
+      n += 1;
+      console.log(
+        `${n}. ${path}:${lineOf(`name: ${JSON.stringify(emperor.name)}`)}  ${emperor.name} (${emperor.reign}): ${emperor.about}`,
+      );
     }
   }
   cursor = 0;
