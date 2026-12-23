@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Mountain</title>
-  <!-- Two peaks -->
-  <path d="M1.5 20.5 9 6.5l4.2 7.8M10.8 20.5 16 11l6.5 9.5zM1.5 20.5h21" />
-  <!-- Snow line -->
-  <path d="M6.86 10.5l1.1 1 1.05-1 1.05 1 1.1-1" />
+  <!-- Two snow-capped peaks -->
+  <path d="M1.5 20.6 9 5.6l4 7.4 2.400-3.600 7.100 11.200z" />
+  <path d="M6.400 10.800 8 11.800l1-1.400 1.200 1.400 1.400-1.600M13.400 12.400l1 .8.900-.8 1 .9 1-.7" stroke-width="1.1" />
+  <!-- Ridges in shadow -->
+  <path d="M9 5.6l1 6.4M9.8 14l1.400 3 -.6 3.600M15.400 9.400l.6 4.8 2 3.4" stroke-width=".8" />
+  <!-- Sun and foothill -->
+  <circle cx="19" cy="4.800" r="1.800" />
+  <path d="M1.5 20.600c3-1.800 5.800-2 8.4-1" stroke-width="1" />
 </svg>

@@ -1,10 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Bed (couch)</title>
-  <!-- Frame with raised head-board -->
-  <path d="M2.5 9v10.5M21.5 13.5v6M2.5 15.5h19M2.5 13h19" />
-  <!-- Pillow and cover -->
-  <path d="M4.5 13v-1.8C4.5 10 5.5 9.3 7 9.3h1.2c1.2 0 2 .8 2 2V13" />
-  <path d="M10.2 13v-1.5h11.3V13" />
-  <!-- Feet -->
-  <path d="M2.5 19.5h1.5M20 19.5h1.5" />
+  <!-- Couch with a curved headrest and four legs -->
+  <path d="M3 6.500c1.600.4 2 1.600 2 3.200V14" />
+  <path d="M5 14h16.500v3H3v-3h2" />
+  <path d="M3 17v4.500M21.500 17v4.500" />
+  <!-- Pillow and coverlet -->
+  <path d="M5 11.400c1.8-1.600 5-1 5.200 1 0 .6-.2 1.200-.6 1.6" />
+  <path d="M9.800 14c.6-2 2-2.800 4-2.800h4.400c1.800 0 3 1 3.3 2.800" />
+  <path d="M14 11.400 13.400 14" stroke-width=".9" />
+  <circle cx="7" cy="15.500" r=".5" fill="currentColor" stroke="none" />
+  <circle cx="12" cy="15.500" r=".5" fill="currentColor" stroke="none" />
+  <circle cx="17" cy="15.500" r=".5" fill="currentColor" stroke="none" />
 </svg>

@@ -1,11 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Raven</title>
-  <!-- Heavy beak, head, back, and wedge tail -->
-  <path d="M2.5 8.8l4-2.2c1-1.6 3-2 4.4-1 1.3.9 1.7 2.4 2.1 3.7 2.3 1 5 3.3 8.5 8.4l-1.5 1.1-3.4-1.9c-2.3.8-5.2.4-6.8-1.6-1.4-1.7-1.6-3.8-1.4-5.6z" />
-  <!-- Wing -->
-  <path d="M10.6 10.6c2.5 1.6 5 3.6 7.9 6" />
-  <!-- Eye -->
-  <circle cx="8.7" cy="7.2" r="0.5" fill="currentColor" stroke="none" />
-  <!-- Legs and branch -->
-  <path d="M11.4 16.9v2.6M13.6 17.1v2.4M4.5 19.5h16M16.5 19.5l2-1.6" />
+  <!-- Heavy head and arched back into a wedge tail -->
+  <path d="M5.600 6.600C6.400 4.600 8 3.600 9.8 3.800c2 .2 3.200 1.600 3.800 3.400 1 2.800 3 4.6 5 6.4l4 5.200-1.800.4.2 1.4-5.6-3.8c-1.6 1-3.800 1.200-5.600.4-2.6-1.200-3.400-3.600-3-6.2.1-1.2-.2-2.200-1.200-2.800z" />
+  <!-- Thick beak with bristles -->
+  <path d="M5.600 6.600 2 9c1.800-.2 3.200 0 4.400.8l1-1.2" />
+  <path d="M2.800 8.600c1.200-.4 2.400-.4 3.600 0M6.400 6.200l1.800.8" stroke-width=".7" />
+  <circle cx="9" cy="6.400" r=".7" fill="currentColor" stroke="none" />
+  <!-- Long flight feathers and throat hackles -->
+  <path d="M9.800 9.600c1.800 3 4.600 4.800 8.400 5.200M11.600 12.200c1.2 1.2 2.8 2 4.600 2.2M7.8 10.200l-.8 1.6M8.6 11.2l-.6 1.6" stroke-width=".9" />
+  <!-- Feet on a branch -->
+  <path d="M10.400 16.6 10 19.400M13 16.800l.4 2.6M8.6 19.6h3M12 19.6h3" stroke-width="1.2" />
+  <path d="M2 21c6-1.400 12-1 20 .2M6 20.6 4.200 18.400" stroke-width="1.2" />
 </svg>

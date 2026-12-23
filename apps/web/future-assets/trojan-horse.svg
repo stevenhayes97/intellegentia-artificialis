@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Wooden horse of Troy</title>
+  <!-- Planked head and neck -->
+  <path d="M13.500 9 16 2.500l1.5 1.800 1.5-1.300.2 2.500 3.300 3.5-1.500 2-3-1.2L17 13" />
+  <!-- Body -->
+  <path d="M3 9h11l3 4v4H3z" />
+  <path d="M3 11.5h12.5M3 14.500h14" stroke-width=".7" />
+  <!-- Hatch in the flank -->
+  <path d="M7.500 10h4v5h-4z" stroke-width="1" />
+  <!-- Tail -->
+  <path d="M3 9c-2 1-2 4-1.5 6.500" />
+  <!-- Legs and wheeled platform -->
+  <path d="M4.5 17v2.500M7 17v2.500M13 17v2.500M15.500 17v2.500M2.500 19.500h16" />
+  <circle cx="5.500" cy="21.500" r="1.600" stroke-width="1.2" />
+  <circle cx="15.500" cy="21.500" r="1.600" stroke-width="1.2" />
+  <circle cx="18.800" cy="7" r=".6" fill="currentColor" stroke="none" />
+</svg>

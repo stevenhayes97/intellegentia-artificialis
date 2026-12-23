@@ -1,11 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Pilum (javelin)</title>
   <!-- Small pyramidal point -->
-  <path d="M12 1.5l1.1 2.3h-2.2z" />
+  <path d="M22.600 1.400 20 2.600l-1 1.600 .8.8 1.6-1z" fill="currentColor" stroke="none" />
   <!-- Long thin iron shank -->
-  <path d="M12 3.8v7" stroke-width="1" />
-  <!-- Wooden block joining shank to shaft -->
-  <path d="M10.7 10.8h2.6v2.8h-2.6z" />
-  <!-- Wooden shaft -->
-  <path d="M12 13.6v8.9" />
+  <path d="M19.400 4.600 12.800 11.2" stroke-width="1" />
+  <!-- Weighted wooden block with rivets -->
+  <path d="M11.4 9.800l2.800 2.800-2.6 2.6-2.8-2.800z" />
+  <circle cx="12.2" cy="11.800" r=".45" fill="currentColor" stroke="none" />
+  <circle cx="10.8" cy="13.200" r=".45" fill="currentColor" stroke="none" />
+  <!-- Heavy shaft and butt spike -->
+  <path d="M9.600 14.400 4.200 19.800" stroke-width="2.400" />
+  <path d="M7.600 15.400l1 1M6.400 16.600l1 1" stroke-width=".6" />
+  <path d="M3.4 19l1.600 1.600-3.600 2z" fill="currentColor" stroke="none" />
 </svg>

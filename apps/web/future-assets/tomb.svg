@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Roman tomb with an inscribed stele</title>
+  <!-- Gabled stele with acroteria -->
+  <path d="M5.500 20V7.500L12 2.500l6.500 5V20" />
+  <path d="M5.500 7.500h13" stroke-width="1.1" />
+  <circle cx="5.500" cy="6.800" r=".8" fill="currentColor" stroke="none" />
+  <circle cx="18.500" cy="6.800" r=".8" fill="currentColor" stroke="none" />
+  <circle cx="12" cy="5.400" r="1" stroke-width=".9" />
+  <!-- Inscription (D M) -->
+  <path d="M8 9.500h1.200c1.800 0 1.800 3.500 0 3.500H8zM13 13V9.500l1.500 2 1.500-2V13" stroke-width="1" />
+  <path d="M8 15.500h8M9 17.500h6" stroke-width=".8" />
+  <!-- Plinth and grass -->
+  <path d="M4 20h16v2H4z" />
+  <path d="M2.500 22c0-1.500-.5-2.500-1.500-3M2.5 22c0-1.200.4-2 1-2.800M21.500 22c0-1.500.5-2.500 1.5-3M21.500 22c0-1.200-.4-2-1-2.800" stroke-width=".9" />
+</svg>

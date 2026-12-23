@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Pair of bronze greaves</title>
+  <!-- Shaped shin plates -->
+  <path d="M4 2.500c2-1.2 4-1.200 6 0 .8 2.5.3 5-.2 7.500-.7 3.500-.8 7 .2 11.500H5c1-4.500.8-8-.200-11.500C4.2 7.500 3.200 5 4 2.500zM14 2.500c2-1.2 4-1.200 6 0 .8 2.500-.2 5-.8 7.500-1 3.500-1.2 7-.2 11.500h-5c1-4.500.9-8 .2-11.500-.5-2.5-1-5-.2-7.500z" />
+  <!-- Knee boss and shin ridge -->
+  <circle cx="7" cy="5" r="1.400" stroke-width="1" />
+  <circle cx="17" cy="5" r="1.400" stroke-width="1" />
+  <path d="M7 7.500V20M17 7.500V20" stroke-width=".7" />
+  <!-- Straps -->
+  <path d="M2.800 10h2M9.800 10h1.6M2.800 16h2.4M9.400 16H11M12.6 10h1.8M19.2 10h2M13 16h1.6M18.800 16h2.4" />
+</svg>

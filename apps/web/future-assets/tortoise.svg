@@ -1,10 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Tortoise</title>
-  <!-- Domed shell -->
-  <path d="M3.5 15.5C3.5 10.6 7 7.5 11.5 7.5s8 3.1 8 8z" />
-  <!-- Shell plates -->
-  <path d="M5.4 11.6h12.2M8.3 8.6l1 3 -1.2 3.9M14.7 8.6l-1 3 1.2 3.9M9.3 11.6h4.4" />
-  <!-- Head, legs and tail -->
-  <path d="M19.5 13.2c.6-1.6 1.9-2.4 3-1.8.6 1.2.2 2.8-1.2 3.6l-1.8.5M6 15.5l-.6 3h2l.6-3M15.3 15.5l.6 3h2l-.6-3M3.5 15.5l-1.5 1" />
-  <circle cx="21.2" cy="12.5" r="0.4" fill="currentColor" stroke="none" />
+  <!-- Domed shell with rim -->
+  <path d="M4 15.4C4.400 9.600 8 6.200 12.2 6.2s7.600 3.400 8 9.200z" />
+  <path d="M3.600 15.4h17c-.2 1.200-1.2 2-2.600 2H6.200c-1.4 0-2.4-.8-2.600-2z" />
+  <!-- Plates -->
+  <path d="M9 9.600h6.400L17 12.600l-1.6 2.8H9L7.4 12.600zM9 9.6 7.6 7.8M15.4 9.600l1.4-1.8M7.4 12.600H4.400M17 12.600h3M12.2 9.6V6.400M12.200 15.4V9.600" stroke-width=".9" />
+  <!-- Head on a wrinkled neck -->
+  <path d="M4 14.400c-1.2-.4-1.8-1.400-1.8-2.600C2.200 10.200 1.6 9 2.600 8.400c1.2-.6 2.8 0 3 1.4.1.8-.2 1.4-.6 2" />
+  <circle cx="3.200" cy="9.800" r=".5" fill="currentColor" stroke="none" />
+  <path d="M2.800 12.400l1.4.2" stroke-width=".7" />
+  <!-- Stumpy legs and tail -->
+  <path d="M7 17.400 6.2 20h3l.4-2.6M15 17.400l.4 2.6h3l-.8-2.600M20.600 15.800l1.8.6" stroke-width="1.3" />
 </svg>

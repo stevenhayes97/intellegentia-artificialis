@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Arched bridge</title>
-  <!-- Deck and parapet -->
-  <path d="M1.5 8.5h21M1.5 11h21" />
-  <!-- Three arches on piers -->
-  <path d="M1.5 11v3.5a3.4 3.4 0 0 1 6.8 0V20M15.7 20v-5.5a3.4 3.4 0 0 1 6.8 0V11" />
-  <path d="M8.3 20v-5.5a3.7 3.7 0 0 1 7.4 0" />
-  <!-- River -->
-  <path d="M1.5 20.5c1 0 1.4-.8 2.4-.8M20.1 19.7c1 0 1.4.8 2.4.8M10 20.5c.8 0 1.2-.8 2-.8s1.2.8 2 .8" />
+  <!-- Humped deck with parapet -->
+  <path d="M1.500 10.600C6 6.4 18 6.4 22.500 10.600M1.5 13C6 8.8 18 8.8 22.5 13" />
+  <path d="M4.4 8.800v2.200M8.4 7.800v2.100M12 7.400v2.200M15.600 7.800v2.100M19.600 8.800v2.200" stroke-width=".8" />
+  <!-- Three stone arches -->
+  <path d="M1.5 13v7M22.500 13v7M2.600 19v-2.600c0-3.400 4.6-3.800 4.600-.2V20M9 20v-4.400c0-4 6-4 6 0V20M16.800 20v-3.800c0-3.600 4.600-3.2 4.600.2V19" />
+  <!-- Cutwaters and river -->
+  <path d="M7.200 20 8.100 18.4 9 20M15 20l.9-1.600.9 1.6" stroke-width="1" />
+  <path d="M1.500 21.6c1.2 0 1.600-.8 2.800-.8s1.600.8 2.800.8 1.600-.8 2.8-.8 1.600.8 2.800.8 1.600-.8 2.800-.8 1.600.8 2.8.8 1.6-.8 2.800-.8" stroke-width="1" />
 </svg>

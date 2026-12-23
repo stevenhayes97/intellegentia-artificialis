@@ -1,11 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Door</title>
-  <!-- Frame and two leaves -->
-  <path d="M4.5 21.5V3.5h15v18M2.5 21.5h19" />
-  <path d="M12 3.5v18" />
-  <!-- Panels -->
-  <path d="M7 6.5h2.5v5H7zM14.5 6.5H17v5h-2.5zM7 14h2.5v5H7zM14.5 14H17v5h-2.5z" />
-  <!-- Ring handles -->
-  <circle cx="10.6" cy="12.8" r=".7" />
-  <circle cx="13.4" cy="12.8" r=".7" />
+  <!-- Moulded frame with a lintel cornice -->
+  <path d="M3.400 2h17.2v2H3.4zM4.6 4v17.600M19.4 4v17.6" />
+  <path d="M6.200 5.600h11.600v16H6.200zM12 5.600v16" />
+  <!-- Two panelled leaves -->
+  <path d="M7.6 7.400h3v4h-3zM13.400 7.4h3v4h-3zM7.600 16h3v3.800h-3zM13.400 16h3v3.8h-3z" stroke-width="1" />
+  <!-- Ring knocker and pull -->
+  <circle cx="10" cy="13.700" r="1" stroke-width="1" />
+  <circle cx="14" cy="13.7" r="1" stroke-width="1" />
+  <circle cx="10" cy="12.600" r=".5" fill="currentColor" stroke="none" />
+  <circle cx="14" cy="12.600" r=".5" fill="currentColor" stroke="none" />
+  <!-- Bronze studs -->
+  <path d="M7.600 6.400h.1M10.400 6.4h.1M13.600 6.400h.1M16.400 6.400h.1M7.600 20.800h.1M10.400 20.800h.1M13.6 20.800h.1M16.4 20.800h.1" stroke-width="1.1" />
+  <!-- Threshold -->
+  <path d="M2 21.600h20" />
 </svg>

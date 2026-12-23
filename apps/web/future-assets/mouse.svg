@@ -1,13 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Mouse</title>
-  <!-- Body -->
-  <path d="M4.5 15.2c.8-3.6 3.6-6 7.3-6 4.3 0 7.2 3 7.2 6.3 0 1.4-.6 2.5-1.7 3H6.8c-1.4 0-2.3-.6-2.3-1.6 0-.6-.1-1.1 0-1.7z" />
-  <!-- Big round ear -->
-  <path d="M8.2 10.5C7 9.8 6.6 8.3 7.2 7.1c.7-1.4 2.6-1.8 3.8-.7.5.5.8 1.2.8 2" />
-  <!-- Nose and whiskers -->
-  <path d="M4.5 15.2 2.8 15.6" />
-  <path d="M5 14.3 2.5 13.4M5 15.8l-2.2 1" stroke-width="1" />
-  <!-- Feet and long tail -->
-  <path d="M9 18.5v1.3M14 18.5v1.3M17.3 18.5c2.2 0 3.6-1 4-2.8.3-1.6 1-2.5 1.7-2.8" />
-  <circle cx="6.9" cy="13.4" r="0.5" fill="currentColor" stroke="none" />
+  <!-- Great round ear -->
+  <circle cx="9" cy="9.4" r="3.200" />
+  <path d="M7.600 9.400c0-1 .8-1.7 1.8-1.6" stroke-width=".8" />
+  <!-- Pointed snout and hunched back -->
+  <path d="M2.200 16.4c1-2.2 2.600-3.8 4.600-4.8M12 8.6c5-.6 8.600 2.4 8.600 6.600 0 2.4-1.8 4.200-4.400 4.2H7.600c-2 0-4.200-.8-5.4-3z" />
+  <!-- Eye, nose, whiskers -->
+  <circle cx="6.4" cy="14" r=".7" fill="currentColor" stroke="none" />
+  <circle cx="2.3" cy="16.300" r=".7" fill="currentColor" stroke="none" />
+  <path d="M4.2 15.600 1.6 13.800M4.4 16.4l-2.8 2.4M5 16.6l-1 2.8" stroke-width=".6" />
+  <!-- Feet and haunch -->
+  <path d="M9 19.400v1.400h-1.8M14 19.400v1.400h-1.8M14.400 18.800c-.6-2.400.6-4.400 3-4.800" stroke-width="1.1" />
+  <!-- Long curling tail -->
+  <path d="M20.400 16.600c2.2.8 2.400 3.600.4 4.6-1.400.6-3.200.4-4.400-.4" stroke-width="1.1" />
 </svg>

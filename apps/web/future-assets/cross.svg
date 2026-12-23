@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
-  <title>Cross</title>
-  <!-- Latin cross with flared terminals -->
-  <path d="M9.6 1.8h4.8l-.8 1.4v2.4H16l1.4-.8v4.8l-1.4-.8h-2.4v7.4h-3.2V8.8H8l-1.4.8V4.8l1.4.8h2.4V3.2z" />
+  <title>Latin cross on Calvary steps</title>
+  <!-- Latin cross with trefoil terminals -->
+  <path d="M10.400 4.6c-1.600-.2-1.600-2.400 0-2.4C10.400.4 13.600.4 13.600 2.200c1.6 0 1.6 2.2 0 2.400v3h3.800c.2-1.6 2.400-1.6 2.400 0 1.800 0 1.800 3 0 3 0 1.600-2.2 1.600-2.400 0h-3.8v5.400h-3.200v-5.4H6.600c-.2 1.6-2.400 1.600-2.400 0-1.8 0-1.8-3 0-3 0-1.600 2.2-1.600 2.4 0h3.800z" />
+  <path d="M12 3.800v10.600M8 9.100h8" stroke-width=".7" />
   <!-- Calvary steps -->
-  <path d="M9 16.2h6M7.4 16.2h9.2v2.2H7.4zM5.8 18.4h12.4v2.4H5.8z" />
+  <path d="M8.400 16h7.200v2.200H8.400zM6.200 18.2h11.6v2.2H6.200zM4 20.4h16v2.2H4z" />
 </svg>

@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Crossed swords</title>
-  <!-- Two short swords crossed: blades, guards, grips, pommels -->
-  <path d="M3 3l2.2.4 10.1 10.1-1.8 1.8L3.4 5.2zM21 3l-2.2.4L8.7 13.5l1.8 1.8L20.6 5.2z" />
-  <path d="M12.6 17.2l4.6-4.6M11.4 17.2l-4.6-4.6" />
-  <path d="M15.8 16.3l3.3 3.3M8.2 16.3l-3.3 3.3" />
-  <circle cx="19.8" cy="20.3" r="1.1" />
-  <circle cx="4.2" cy="20.3" r="1.1" />
+  <!-- Two crossed gladii with waisted blades -->
+  <path d="M2.400 2.400 5.800 3.200c2.4 2.8 5 4.800 8.800 10l-2 2C7.400 11.4 5.4 8.8 3.200 5.800zM21.600 2.400l-3.400.8c-2.4 2.8-5 4.800-8.8 10l2 2c5.2-3.8 7.2-6.400 9.400-9.400z" />
+  <path d="M4.8 4.800l7.400 7.4M19.2 4.8l-7.4 7.400" stroke-width=".7" />
+  <!-- Guards -->
+  <path d="M11 18.200 17.600 11.600M13 18.2 6.4 11.6" stroke-width="2" />
+  <!-- Ridged grips and ball pommels -->
+  <path d="M15.400 16.200l3.4 3.400M8.6 16.2l-3.4 3.4" stroke-width="2.600" />
+  <path d="M16.200 18.200l1.200-1.200M7.8 18.200 6.6 17" stroke-width=".6" />
+  <circle cx="20.200" cy="21" r="1.500" />
+  <circle cx="3.800" cy="21" r="1.500" />
 </svg>

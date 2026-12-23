@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Market stall</title>
+  <!-- Scalloped awning -->
+  <path d="M3 3h18l1.500 5h-21z" />
+  <path d="M1.500 8c0 2.500 4.200 2.500 4.200 0 0 2.500 4.200 2.500 4.200 0 0 2.500 4.200 2.500 4.200 0 0 2.500 4.200 2.500 4.200 0 0 2.500 4.200 2.500 4.2 0" />
+  <path d="M8 3 6.500 8M12 3v5M16 3l1.500 5" stroke-width=".8" />
+  <!-- Posts and counter -->
+  <path d="M3.500 10.500V22M20.500 10.500V22M2.500 15.500h19" />
+  <path d="M3.500 22h17M5 15.500V22M19 15.500V22" stroke-width="1" />
+  <!-- Goods on the counter -->
+  <circle cx="8" cy="13.800" r="1.500" stroke-width="1" />
+  <circle cx="11" cy="13.800" r="1.500" stroke-width="1" />
+  <path d="M14.500 15.500v-2c0-1.500 3-1.500 3 0v2" stroke-width="1" />
+  <path d="M15 12.500h2" stroke-width="1" />
+</svg>

@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Hasta (spear)</title>
-  <!-- Leaf-shaped head -->
-  <path d="M12 1.5c1.5 1.7 1.7 3.9.3 6.5h-.6c-1.4-2.6-1.2-4.8.3-6.5z" />
-  <!-- Socket and shaft -->
-  <path d="M11.2 8h1.6v1.6h-1.6zM12 9.6V20" />
+  <!-- Leaf-shaped head with a midrib, set on the diagonal -->
+  <path d="M22.400 1.600c-.2 3-1.2 5.400-3.6 7.2l-2.400.4-.8-.8-.8-.8.4-2.4c1.8-2.400 4.2-3.400 7.2-3.6z" />
+  <path d="M21.600 2.400 16.200 7.800" stroke-width=".8" />
+  <!-- Socket collars -->
+  <path d="M14.8 7.600l1.600 1.6M13.600 8.800l1.600 1.600" stroke-width="1.800" />
+  <!-- Long ash shaft -->
+  <path d="M15 9 4.400 19.6" stroke-width="1.700" />
+  <path d="M10.600 12.600l.8.8M9.6 13.600l.8.8M8.6 14.600l.8.8" stroke-width=".8" />
   <!-- Butt spike -->
-  <path d="M11.2 20h1.6L12 22.5z" />
+  <path d="M4.800 18l1.200 1.200-4.4 3.200z" fill="currentColor" stroke="none" />
 </svg>

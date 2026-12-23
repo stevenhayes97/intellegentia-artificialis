@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Cicada</title>
+  <!-- Broad head with wide-set eyes -->
+  <path d="M7 6c1.500-2 8.500-2 10 0l-1 2.500H8z" />
+  <circle cx="6.800" cy="5.800" r="1.200" fill="currentColor" stroke="none" />
+  <circle cx="17.200" cy="5.800" r="1.200" fill="currentColor" stroke="none" />
+  <path d="M11 4.500 9.500 2M13 4.500 14.500 2" stroke-width=".8" />
+  <!-- Thorax and tapering abdomen -->
+  <path d="M8 8.500c-.5 3 .5 6 4 12 3.500-6 4.500-9 4-12" />
+  <path d="M8.800 11.500h6.400M9.800 14.500h4.400" stroke-width=".8" />
+  <!-- Long glassy wings with veins -->
+  <path d="M8 9C4 11 2.500 16 3 22.500c3-1.500 6-6 7-10.5M16 9c4 2 5.500 7 5 13.500-3-1.500-6-6-7-10.5" />
+  <path d="M8 10c-2 3-3.500 7-4 10M16 10c2 3 3.500 7 4 10M5.500 14.500 8 14M18.500 14.500 16 14" stroke-width=".6" />
+  <!-- Legs -->
+  <path d="M7.500 8 4.500 6.500M16.500 8l3-1.500" stroke-width="1" />
+</svg>

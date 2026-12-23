@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Whip (flagellum)</title>
+  <!-- Short wooden handle -->
+  <path d="M2.500 21.500 8 16" stroke-width="2.600" />
+  <circle cx="8.600" cy="15.400" r="1.200" />
+  <!-- Three lashes -->
+  <path d="M9.300 14.600C12 10 9 6 12.500 3.500c2-1.400 5-.8 6 1.500M9.500 15c5-2 4.500-7 8.500-8 2-.5 3.5.5 3.5 2.500M9.800 15.600c5 .8 6-3.400 9-2.400 1.500.6 2 2.200 1.2 3.800" stroke-width="1.1" />
+  <!-- Knots and weights -->
+  <circle cx="18.600" cy="5.300" r="1" fill="currentColor" stroke="none" />
+  <circle cx="21.500" cy="10" r="1" fill="currentColor" stroke="none" />
+  <circle cx="19.800" cy="17.200" r="1" fill="currentColor" stroke="none" />
+</svg>

@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Gold ingots</title>
-  <!-- Two ingots below -->
-  <path d="M2.5 20.5 4 16h7l1.5 4.5zM11.5 20.5 13 16h7l1.5 4.5z" />
-  <!-- One ingot on top -->
-  <path d="M7 16 8.5 11.5h7L17 16" />
-  <!-- Glint -->
-  <path d="M19 2.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" stroke-width="1" />
+  <!-- Stacked ingots -->
+  <path d="M2.400 20.600 4 15.800h6.400l1.6 4.800zM12 20.600l1.600-4.800H20l1.600 4.800zM7.200 15.800 8.800 11h6.400l1.6 4.800z" />
+  <path d="M5 17.400h4.4M14.6 17.400H19M9.8 12.600h4.4" stroke-width=".8" />
+  <!-- Glints -->
+  <path d="M12 1.800l.9 2.8 2.8.9-2.8.9L12 9.200l-.9-2.8-2.800-.9 2.8-.9zM5 7.600l.5 1.5 1.5.5-1.5.5-.5 1.500-.5-1.500-1.500-.5 1.500-.5zM19.200 8.400l.5 1.500 1.500.5-1.5.5-.5 1.5-.5-1.5-1.500-.5 1.500-.5z" fill="currentColor" stroke="none" />
 </svg>

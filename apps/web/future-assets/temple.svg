@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Roman temple</title>
-  <!-- Pediment and entablature -->
-  <path d="M3 8.5 12 3l9 5.5z" />
-  <path d="M3 8.5h18V11H3z" />
-  <!-- Columns -->
-  <path d="M5.5 11v7M9.8 11v7M14.2 11v7M18.5 11v7" />
-  <!-- Podium steps -->
-  <path d="M3 18h18v1.8H3zM2 19.8h20v1.8H2z" />
+  <!-- Pediment with sculpture boss and acroteria -->
+  <path d="M2.400 8 12 2.6 21.600 8z" />
+  <circle cx="12" cy="6" r="1.100" stroke-width=".9" />
+  <path d="M12 2.600V1.200M2.4 8 2 6.400M21.600 8l.4-1.6" stroke-width="1.1" />
+  <!-- Entablature -->
+  <path d="M3 8v1.8h18V8" />
+  <path d="M6 8.600v.8M9 8.600v.8M12 8.6v.8M15 8.600v.8M18 8.600v.8" stroke-width=".8" />
+  <!-- Six fluted columns -->
+  <path d="M4.400 10v8M7.400 10v8M10.400 10v8M13.6 10v8M16.6 10v8M19.6 10v8" stroke-width="1.400" />
+  <path d="M3.600 10.200h1.6M6.600 10.200h1.600M9.600 10.200h1.6M12.800 10.200h1.600M15.800 10.200h1.6M18.800 10.200h1.600" stroke-width="1" />
+  <!-- Stepped podium -->
+  <path d="M3.2 18h17.600M2.200 19.800h19.600M1.200 21.600h21.6" />
 </svg>
