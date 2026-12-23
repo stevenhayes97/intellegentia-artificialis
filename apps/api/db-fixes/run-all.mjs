@@ -61,10 +61,23 @@ const derived = fixes.filter(
   (n) => n.endsWith(".mjs") && /^\/\/ db-fix: derived\b/.test(readFileSync(join(here, n), "utf8")),
 );
 
+// A later fix can add rows that an earlier one repairs (0062 restores entries
+// that 0015, 0022 and 0051 then clean up), so repeat the whole sequence until a
+// pass changes nothing. One run of this script then leaves nothing for the next.
+const MAX_PASSES = 5;
 const changed = [];
 try {
-  for (const name of fixes) runFix(name, name);
-  for (const name of derived) runFix(name, `${name} (derived, re-run)`);
+  for (let pass = 1; ; pass++) {
+    const before = changed.length;
+    if (pass > 1) console.log(`run-all: pass ${pass}`);
+    for (const name of fixes) runFix(name, name);
+    for (const name of derived) runFix(name, `${name} (derived, re-run)`);
+    if (changed.length === before || check) break;
+    if (pass === MAX_PASSES) {
+      console.error(`run-all: fixes still changing data after ${MAX_PASSES} passes; two fixes may undo each other.`);
+      process.exit(1);
+    }
+  }
 } finally {
   if (tempDir) rmSync(tempDir, { recursive: true, force: true });
 }
@@ -79,12 +92,16 @@ if (!changed.length) {
 
 if (check) {
   console.error(
-    `run-all: ${changed.length} fix(es) would change ${target}: ${changed.map((c) => c.name).join(", ")}.\n` +
+    `run-all: ${names().length} fix(es) would change ${target}: ${names().join(", ")}.\n` +
       "Run `npm run db:fix` and commit the result.",
   );
   process.exit(1);
 }
-console.log(`run-all: ${changed.length} fix(es) changed ${target}: ${changed.map((c) => c.name).join(", ")}.`);
+console.log(`run-all: ${names().length} fix(es) changed ${target}: ${names().join(", ")}.`);
+
+function names() {
+  return [...new Set(changed.map((c) => c.name))];
+}
 
 function runFix(name, label) {
   const before = digest(database);
