@@ -10,6 +10,7 @@ import { loadWord, type SenseNode, type WordDetail } from "./dictionary/word.ts"
 import { dictionaryDb } from "./dictionary/db.ts";
 import { resolveLadderWord } from "./flashcards.ts";
 import { VOCABULARY_UNITS } from "./vocabulary-ladder.ts";
+import { PANTHEON } from "../../web/src/roman-history.ts";
 
 describe("dictionary word API", () => {
   let server: Server;
@@ -25,6 +26,27 @@ describe("dictionary word API", () => {
   after(async () => {
     server.close();
     await once(server, "close");
+  });
+
+  // Checks that every god in the History page's Pantheon table links to a dictionary entry of the same name, and that
+  // names shared with an ordinary word or a place (liber "book", Luna the town) open the entry that covers the god.
+  it("has an entry for every god the Pantheon table links to", () => {
+    const plain = (text: string) =>
+      text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replaceAll("j", "i").replaceAll("v", "u");
+    for (const god of PANTHEON) {
+      const page = loadWord(god.key);
+      assert.ok(page, `${god.latin}: no entry ${god.key}`);
+      assert.equal(page.word.key, god.key);
+      assert.equal(plain(page.word.headword), plain(god.latin.split(" ")[0]), god.key);
+    }
+    const key = (english: string) => PANTHEON.find((god) => god.english === english)?.key;
+    assert.equal(key("Venus"), "Venus1");
+    assert.equal(key("Ops"), "Ops2");
+    assert.equal(key("Dis, or Pluto"), "Dis2");
+    assert.equal(key("Liber, or Bacchus"), "Liber3");
+    assert.equal(key("Luna"), "luna1");
+    assert.equal(key("Quirinus"), "Quirinus1");
+    assert.equal(key("Lares"), "Lares1");
   });
 
   // Checks that GET /api/words/puella returns everything the word page needs: headword, principal parts with highlight, gloss, declension table, ranked custom definitions, example sentence, Lewis & Short senses and pronunciation.

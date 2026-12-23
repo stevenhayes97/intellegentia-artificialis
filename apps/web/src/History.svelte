@@ -1,20 +1,18 @@
+<script lang="ts" module>
+  import { ERAS, TOPICS, type EraId, type TopicId } from "./roman-history.ts";
+
+  // Kept while the site is open, so coming back from a god's dictionary page reopens the same tab.
+  let lastTopic: TopicId = TOPICS[0].id;
+  let lastEra: EraId = ERAS[0].id;
+</script>
+
 <script lang="ts">
   import { tick } from "svelte";
   import augustus from "./assets/bust-augustus.jpg";
-  import {
-    EMPERORS,
-    ERAS,
-    PANTHEON,
-    PANTHEON_SUMMARY,
-    RANK_CATEGORIES,
-    TOPICS,
-    erasFor,
-    type EraId,
-    type TopicId,
-  } from "./roman-history.ts";
+  import { EMPERORS, PANTHEON, PANTHEON_SUMMARY, RANK_CATEGORIES, erasFor } from "./roman-history.ts";
 
-  let categoryId = $state<TopicId>(TOPICS[0].id);
-  let eraId = $state<EraId>(ERAS[0].id);
+  let categoryId = $state<TopicId>(lastTopic);
+  let eraId = $state<EraId>(lastEra);
   let categoryTabs: HTMLButtonElement[] = [];
   let eraTabs: HTMLButtonElement[] = [];
 
@@ -72,11 +70,13 @@
 
   function chooseCategory(id: TopicId) {
     categoryId = id;
+    lastTopic = id;
     void showListStart();
   }
 
   function chooseEra(id: EraId) {
     eraId = id;
+    lastEra = id;
     void showListStart();
   }
 
@@ -203,9 +203,11 @@
                 <tbody>
                   {#each PANTHEON as god (god.latin)}
                     <tr>
-                      <th scope="row" class="la" lang="la">{god.latin}</th>
+                      <th scope="row" class="la" lang="la">
+                        <a href={`#word/${encodeURIComponent(god.key)}`}>{god.latin}</a>
+                      </th>
                       <td class="en">{god.english}</td>
-                      <td class="greek">{god.greek ?? "None"}</td>
+                      <td class="greek" class:no-greek={!god.greek}>{god.greek ?? ""}</td>
                       <td class="about">{god.patron}</td>
                     </tr>
                   {/each}
@@ -657,6 +659,10 @@
     .greek {
       display: block;
       margin-top: 0.2rem;
+    }
+
+    .greek.no-greek {
+      display: none;
     }
 
     .greek::before {
