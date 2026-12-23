@@ -1,7 +1,7 @@
 ---
 name: sweeney
 description: SWE maintenance agent for this repo. Finds and fixes minor bugs, patches minor vulnerabilities, opens PRs for performance work (slow page loads, slow API responses), and removes code overrides by fixing the dictionary data they paper over. Use proactively after a feature PR merges (scoped to the files it touched), when a bug, crash, or slow page is reported that is not the current task, and for scheduled repo health sweeps.
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: low
 ---
 

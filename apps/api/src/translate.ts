@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { anthropicClient, usageFields } from "./magister-model.ts";
+import { anthropicClient, schemaFailed, usageFields } from "./magister-model.ts";
 import { tutorTrace } from "./magister-log.ts";
 import { offTaskReplyReason } from "./prompt-guard.ts";
 
@@ -17,7 +17,7 @@ export const TRANSLATE_TEXT_LIMIT = 500;
 type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 const EFFORTS = new Set<Effort>(["low", "medium", "high", "xhigh", "max"]);
 
-export const DEFAULT_TRANSLATE_MODEL = "claude-sonnet-5-5";
+export const DEFAULT_TRANSLATE_MODEL = "claude-sonnet-5-6";
 export const DEFAULT_TRANSLATE_EFFORT: Effort = "medium";
 
 /** Room for thinking plus a translation of at most 500 characters. */
@@ -134,7 +134,7 @@ export async function translateToLatin(text: string): Promise<Translation> {
   });
 
   if (message.stop_reason === "refusal") fail("This text cannot be translated.", 422);
-  if (message.stop_reason === "max_tokens") fail(UNAVAILABLE);
+  if (message.stop_reason === "max_tokens" || schemaFailed(message)) fail(UNAVAILABLE);
 
   const raw = message.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
   const translation = readTranslation(raw);
