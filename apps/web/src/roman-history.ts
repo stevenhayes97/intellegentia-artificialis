@@ -1,5 +1,6 @@
 /**
- * Content for the History page: Roman military and political ranks, era by era, the emperors, and the gods.
+ * Content for the History page, in two sections. Roman history: military and political ranks, era by era, the emperors,
+ * and the gods. Christian history: the ecumenical councils.
  *
  * Each rank gives its Latin title (nominative, with macrons), an English translation, and one sentence on what the
  * holder did. Keep entries short: this is a reference, not a textbook.
@@ -15,12 +16,12 @@ export type RankEntry = {
   about: string;
 };
 
-export type Era = {
-  id: EraId;
+export type Era<Id extends string = EraId | CouncilEraId> = {
+  id: Id;
   title: string;
   /** Dates, e.g. "509 to 27 BC". */
   dates: string;
-  /** One sentence on how the era was governed. */
+  /** One or two sentences on how the era was governed, or on its councils. */
   summary: string;
 };
 
@@ -32,7 +33,7 @@ export type RankCategory = {
   ranks: Readonly<Record<EraId, readonly RankEntry[]>>;
 };
 
-export const ERAS: readonly Era[] = [
+export const ERAS: readonly Era<EraId>[] = [
   {
     id: "kingdom",
     title: "Kingdom",
@@ -1469,17 +1470,232 @@ export const PANTHEON: readonly God[] = [
   },
 ];
 
-export type TopicId = RankCategory["id"] | "emperors" | "pantheon";
+export type CouncilEraId = "first-millennium" | "middle-ages" | "modern";
 
-/** The History page's topic tabs, in order. */
-export const TOPICS: readonly { id: TopicId; title: string }[] = [
-  ...RANK_CATEGORIES.map(({ id, title }) => ({ id, title })),
-  { id: "emperors", title: "Emperors" },
-  { id: "pantheon", title: "Pantheon" },
+export type Council = {
+  /** The council's Latin name, with macrons, e.g. "Concilium Tridentīnum". */
+  latin: string;
+  /** The usual English name. */
+  english: string;
+  /** Years it sat, e.g. "325" or "680 to 681". */
+  dates: string;
+  /** One to three sentences on why it met and what it decided. */
+  about: string;
+};
+
+export const COUNCIL_ERAS: readonly Era<CouncilEraId>[] = [
+  {
+    id: "first-millennium",
+    title: "First millennium",
+    dates: "325 to 870",
+    summary:
+      "Eight councils in the Greek East, backed by the emperors; most of them defined the faith about the Trinity and about Christ.",
+  },
+  {
+    id: "middle-ages",
+    title: "Middle Ages",
+    dates: "1123 to 1445",
+    summary:
+      "Nine councils, now in the West and most of them led by a pope, on schisms, reform of the Church, crusades, and reunion with the Greek East.",
+  },
+  {
+    id: "modern",
+    title: "Modern era",
+    dates: "1512 to 1965",
+    summary: "Four councils, from the eve of the Reformation to the twentieth century.",
+  },
 ];
 
-/** The eras a topic covers: every era for ranks, the imperial eras for emperors, none for the gods. */
+/** The twenty-one ecumenical councils in the Catholic count, in order. */
+export const COUNCILS: Readonly<Record<CouncilEraId, readonly Council[]>> = {
+  "first-millennium": [
+    {
+      latin: "Concilium Nīcaenum Prīmum",
+      english: "First Council of Nicaea",
+      dates: "325",
+      about:
+        "Called by Constantine against the teaching of Arius, it defined that the Son is true God, of one substance with the Father. It gave the Church the Nicene Creed and a common rule for the date of Easter.",
+    },
+    {
+      latin: "Concilium Cōnstantīnopolitānum Prīmum",
+      english: "First Council of Constantinople",
+      dates: "381",
+      about:
+        "Called by Theodosius I, it upheld the faith of Nicaea and the divinity of the Holy Spirit. The longer creed said at Mass today is traditionally credited to it.",
+    },
+    {
+      latin: "Concilium Ephesīnum",
+      english: "Council of Ephesus",
+      dates: "431",
+      about:
+        "Condemned Nestorius, bishop of Constantinople, and upheld Mary's title Mother of God (in Greek, Theotokos). St. Cyril of Alexandria presided on behalf of Pope Celestine I.",
+    },
+    {
+      latin: "Concilium Chalcēdonēnse",
+      english: "Council of Chalcedon",
+      dates: "451",
+      about:
+        "Defined that Christ is one person in two natures, divine and human, in line with a letter of Pope St. Leo the Great and against the teaching of Eutyches.",
+    },
+    {
+      latin: "Concilium Cōnstantīnopolitānum Secundum",
+      english: "Second Council of Constantinople",
+      dates: "553",
+      about:
+        "Called by Justinian, it condemned the Three Chapters: writings by three bishops accused of favoring Nestorius. Pope Vigilius refused to attend but later confirmed its decision.",
+    },
+    {
+      latin: "Concilium Cōnstantīnopolitānum Tertium",
+      english: "Third Council of Constantinople",
+      dates: "680 to 681",
+      about: "Taught that Christ has two wills, divine and human, against the Monothelites, who said he had only one.",
+    },
+    {
+      latin: "Concilium Nīcaenum Secundum",
+      english: "Second Council of Nicaea",
+      dates: "787",
+      about:
+        "Called under the empress Irene, it restored the veneration of holy images against the iconoclasts (image breakers) and set it apart from the worship owed to God alone.",
+    },
+    {
+      latin: "Concilium Cōnstantīnopolitānum Quārtum",
+      english: "Fourth Council of Constantinople",
+      dates: "869 to 870",
+      about:
+        "Condemned Photius, who had been put in the place of Ignatius as patriarch of Constantinople. It was the last general council held in the East.",
+    },
+  ],
+  "middle-ages": [
+    {
+      latin: "Concilium Laterānēnse Prīmum",
+      english: "First Lateran Council",
+      dates: "1123",
+      about:
+        "The first general council held in the West, under Pope Callistus II. It confirmed the Concordat of Worms, which settled the long quarrel between popes and emperors over the investiture of bishops.",
+    },
+    {
+      latin: "Concilium Laterānēnse Secundum",
+      english: "Second Lateran Council",
+      dates: "1139",
+      about:
+        "Called by Pope Innocent II to repair the Church after eight years of schism under the antipope Anacletus II.",
+    },
+    {
+      latin: "Concilium Laterānēnse Tertium",
+      english: "Third Lateran Council",
+      dates: "1179",
+      about:
+        "Called by Pope Alexander III after a schism of three antipopes in a row, it ruled that a pope must be elected by two thirds of the cardinals.",
+    },
+    {
+      latin: "Concilium Laterānēnse Quārtum",
+      english: "Fourth Lateran Council",
+      dates: "1215",
+      about:
+        "The greatest council of the Middle Ages, under Pope Innocent III. It used the term transubstantiation for the change of bread and wine in the Eucharist, and required confession at least once a year and Communion at Easter.",
+    },
+    {
+      latin: "Concilium Lugdūnēnse Prīmum",
+      english: "First Council of Lyon",
+      dates: "1245",
+      about:
+        "Pope Innocent IV excommunicated the emperor Frederick II again and declared him deposed. The council also planned a new crusade.",
+    },
+    {
+      latin: "Concilium Lugdūnēnse Secundum",
+      english: "Second Council of Lyon",
+      dates: "1274",
+      about:
+        "Called by Pope Gregory X, it brought a short reunion with the Greek Church and made the law of the conclave for electing popes. St. Thomas Aquinas died on his way to it.",
+    },
+    {
+      latin: "Concilium Viennēnse",
+      english: "Council of Vienne",
+      dates: "1311 to 1312",
+      about:
+        "Held at Vienne on the Rhône under Pope Clement V, who dissolved the Knights Templar there under heavy pressure from King Philip IV of France.",
+    },
+    {
+      latin: "Concilium Cōnstantiēnse",
+      english: "Council of Constance",
+      dates: "1414 to 1418",
+      about:
+        "Ended the Western Schism, when three men claimed to be pope: Gregory XII resigned, the other two were deposed, and Martin V was elected. It also condemned Jan Hus, who was burned at the stake.",
+    },
+    {
+      latin: "Concilium Flōrentīnum",
+      english: "Council of Florence",
+      dates: "1431 to 1445",
+      about:
+        "Opened at Basel, then moved by Pope Eugene IV to Ferrara and to Florence, where a short reunion with the Greek Church was agreed in 1439.",
+    },
+  ],
+  modern: [
+    {
+      latin: "Concilium Laterānēnse Quīntum",
+      english: "Fifth Lateran Council",
+      dates: "1512 to 1517",
+      about:
+        "Called by Pope Julius II to answer a rival council at Pisa and finished under Leo X, it upheld the immortality of the soul. It closed a few months before Luther's Ninety-five Theses.",
+    },
+    {
+      latin: "Concilium Tridentīnum",
+      english: "Council of Trent",
+      dates: "1545 to 1563",
+      about:
+        "The Church's answer to the Protestant Reformation. It defined Catholic teaching on Scripture, justification, and the seven sacraments, and reformed the life and training of the clergy.",
+    },
+    {
+      latin: "Concilium Vātīcānum Prīmum",
+      english: "First Vatican Council",
+      dates: "1869 to 1870",
+      about:
+        "Called by Pope Pius IX, it defined the infallibility of the pope when he solemnly defines a doctrine of faith or morals. It was suspended after Italian troops took Rome.",
+    },
+    {
+      latin: "Concilium Vātīcānum Secundum",
+      english: "Second Vatican Council",
+      dates: "1962 to 1965",
+      about:
+        "Opened by Pope John XXIII and closed by Paul VI. Its sixteen documents cover the Church, Scripture, the liturgy, and the modern world, and it allowed wider use of local languages at Mass.",
+    },
+  ],
+};
+
+export type SectionId = "roman" | "christian";
+
+/** The History page's top-level tabs, in order. */
+export const SECTIONS: readonly { id: SectionId; title: string; lede: string }[] = [
+  {
+    id: "roman",
+    title: "Roman history",
+    lede: "The ranks and offices of Rome, era by era, with their Latin titles, the emperors who ruled it, and the gods it worshiped.",
+  },
+  {
+    id: "christian",
+    title: "Christian history",
+    lede: "The twenty-one ecumenical councils, which gather bishops from the whole Church, from Nicaea to Vatican II.",
+  },
+];
+
+export type TopicId = RankCategory["id"] | "emperors" | "pantheon" | "councils";
+
+/** The topic tabs of every section, in order. */
+export const TOPICS: readonly { id: TopicId; section: SectionId; title: string }[] = [
+  ...RANK_CATEGORIES.map(({ id, title }) => ({ id, section: "roman" as const, title })),
+  { id: "emperors", section: "roman", title: "Emperors" },
+  { id: "pantheon", section: "roman", title: "Pantheon" },
+  { id: "councils", section: "christian", title: "Ecumenical councils" },
+];
+
+/** The topic tabs of one section. */
+export function topicsFor(section: SectionId): typeof TOPICS {
+  return TOPICS.filter((topic) => topic.section === section);
+}
+
+/** The eras a topic covers: every Roman era for ranks, the imperial ones for emperors, none for the gods. */
 export function erasFor(topic: TopicId): readonly Era[] {
   if (topic === "pantheon") return [];
+  if (topic === "councils") return COUNCIL_ERAS;
   return topic === "emperors" ? ERAS.filter((era) => era.id in EMPERORS) : ERAS;
 }
