@@ -49,6 +49,15 @@ describe("dictionary word API", () => {
     assert.equal(key("Lares"), "Lares1");
   });
 
+  // Checks that luna and somnus name the deity after the everyday meanings, since the Pantheon table links to them.
+  it("defines Luna and Somnus as deities as well as the moon and sleep", () => {
+    const texts = (key: string) => loadWord(key)?.customDefinition.map((item) => item.text) ?? [];
+    assert.equal(texts("luna1")[0], "moon");
+    assert.equal(texts("luna1").at(-1), "as a deity, Luna, the goddess of the moon");
+    assert.equal(texts("somnus")[0], "sleep");
+    assert.equal(texts("somnus").at(-1), "as a deity, Somnus, the god of sleep");
+  });
+
   // Checks that GET /api/words/puella returns everything the word page needs: headword, principal parts with highlight, gloss, declension table, ranked custom definitions, example sentence, Lewis & Short senses and pronunciation.
   // This is the main word page response, and it ties together every part that a student sees.
   it("returns puella with a first-declension table, custom text, and Lewis & Short", async () => {
