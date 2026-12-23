@@ -1327,7 +1327,7 @@ export const PANTHEON: readonly God[] = [
   {
     latin: "Quirīnus",
     english: "Quirinus",
-    patron: "The Roman people; identified with Romulus after he became a god.",
+    patron: "An early Roman state god whose first role is uncertain; later identified with the deified Romulus.",
   },
   {
     latin: "Bellōna",
