@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Wax tablet and stylus</title>
-  <!-- Hinged pair of tablets -->
-  <path d="M2.5 5h8.5v14H2.5zM11 5h8.5v14H11z" />
-  <!-- Wax surfaces with writing -->
-  <path d="M4.5 8.5h4.5M4.5 11h4.5M4.5 13.5h3M13 8.5h4.5M13 11h3.5" />
-  <!-- Stylus -->
-  <path d="M15 18.5 21.5 4" />
-  <path d="M21.5 4l.4-1.5" stroke-width="2" />
+  <!-- Open diptych of two waxed leaves -->
+  <path d="M2 4h9.500v16H2zM12.500 4H22v16h-9.500z" />
+  <path d="M3.800 5.800h6v12.400h-6zM14.200 5.800h6v12.400h-6z" stroke-width=".8" />
+  <!-- Binding cords -->
+  <path d="M11.500 7.500h1M11.500 16.500h1" stroke-width="2" />
+  <!-- Scratched writing -->
+  <path d="M5 8.500h3.600M5 11h3.6M5 13.500h3.600M5 16h2M15.400 8.500H19M15.400 11H19M15.400 13.500h2.400" stroke-width=".9" />
 </svg>

@@ -1,8 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Moon</title>
-  <!-- Crescent -->
-  <path d="M19.5 15.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 9.7 11.7z" />
-  <!-- Stars -->
-  <path d="M17.5 3.5v3M16 5h3" stroke-width="1" />
-  <circle cx="21" cy="9.5" r="0.5" fill="currentColor" stroke="none" />
+  <!-- Crescent with craters and a face in profile -->
+  <path d="M14.400 2.800C9 2.600 3.800 6.8 3.600 12.600 3.400 17.800 7.600 21.400 12.4 21.400c3.400 0 6.6-2 8-5-6.4 1.800-11.400-2.400-11.400-7.4 0-2.600 2-5 5.400-6.2z" />
+  <circle cx="7.200" cy="13.600" r="1.200" stroke-width=".9" />
+  <circle cx="10.4" cy="17.800" r=".9" stroke-width=".9" />
+  <circle cx="6.400" cy="9.200" r=".5" fill="currentColor" stroke="none" />
+  <circle cx="12.800" cy="19" r=".35" fill="currentColor" stroke="none" />
+  <!-- Four-point stars -->
+  <path d="M18.400 3.600l.6 1.8 1.8.6-1.8.6-.6 1.800-.6-1.800-1.8-.6 1.8-.6zM15.200 9.600l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z" fill="currentColor" stroke="none" />
+  <circle cx="21" cy="10.6" r=".45" fill="currentColor" stroke="none" />
 </svg>

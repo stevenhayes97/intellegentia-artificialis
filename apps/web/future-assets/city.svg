@@ -1,9 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Walled city</title>
-  <!-- Circuit wall with crenellations -->
-  <path d="M1.5 21.5V14h1.75v1.5H5V14h1.75v1.5H8.5V14h1.75v1.5H12V14h1.75v1.5h1.75V14h1.75v1.5H19V14h1.75v1.5h1.75v6z" />
-  <!-- Buildings rising behind it -->
-  <path d="M4 14V9h4v5M9.5 14V5.5L12 3l2.5 2.5V14M16 14v-4h4.5v4" />
-  <!-- Gate -->
-  <path d="M10.5 21.5v-2.2a1.5 1.5 0 0 1 3 0v2.2" />
+  <!-- Crenellated circuit wall -->
+  <path d="M1.500 21.6V13.400h1.8v1.400h1.600v-1.4h1.8v1.400h1.600v-1.400h1.8v8.2M13.900 21.6v-8.200h1.8v1.400h1.6v-1.400h1.8v1.400h1.600v-1.400h1.8v8.200" />
+  <!-- Gatehouse tower with arched gate -->
+  <path d="M9.600 13.400V11h1.200v1.200h1V11h.4v1.200h1V11h1.2v2.400" />
+  <path d="M9.800 21.600v-4.400a2.200 2.200 0 0 1 4.4 0v4.400M12 15v6.600M10.800 16v5.6M13.200 16v5.600" stroke-width=".8" />
+  <path d="M1 21.6h22M3 17h2.6M6.6 19h2M15.4 19h2M18.4 17H21" stroke-width=".8" />
+  <!-- Roofs, temple and tower behind -->
+  <path d="M3 13.400V9.600L5.2 7.400 7.400 9.600v3.800M16.200 13.400V8.6h4.4v4.8M15.600 8.6l2.800-2.4 2.8 2.4" />
+  <path d="M9.8 11V5.600L12 2.4l2.200 3.200V11" />
+  <circle cx="12" cy="7.200" r=".6" fill="currentColor" stroke="none" />
+  <circle cx="5.200" cy="10.800" r=".5" fill="currentColor" stroke="none" />
+  <circle cx="18.400" cy="10.800" r=".5" fill="currentColor" stroke="none" />
 </svg>

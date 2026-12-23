@@ -1,10 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Mars: shield and spear</title>
-  <!-- Round shield with boss -->
-  <circle cx="9.5" cy="14.5" r="6" />
-  <circle cx="9.5" cy="14.5" r="3.4" stroke-width="1" />
-  <circle cx="9.5" cy="14.5" r="0.9" fill="currentColor" stroke="none" />
-  <!-- Spear behind the shield -->
-  <path d="M13.7 10.3l4.6-4.6M5.3 18.7 3 21" />
-  <path d="M21 3l-1.2 4.2-3-3z" />
+  <!-- Spear with leaf head behind the shield -->
+  <path d="M22.400 1.600c-.2 2.600-1 4.600-3.2 6.200l-2-.4-.4-2c1.6-2.2 3-3.600 5.6-3.800zM21.600 2.400 17.600 6.400M17.2 7.4 15.600 9M7.4 17.200 1.800 22.800" stroke-width="1.4" />
+  <path d="M15.800 7l2 2M17 6l1.800 1.800" stroke-width=".9" />
+  <!-- Round shield: rim, rivets and boss -->
+  <circle cx="11.400" cy="12.600" r="8" />
+  <circle cx="11.400" cy="12.600" r="6.200" stroke-width="1" />
+  <circle cx="11.400" cy="12.600" r="2.400" />
+  <circle cx="11.400" cy="12.600" r="1" fill="currentColor" stroke="none" />
+  <path d="M11.400 5.500v.1M16.4 7.600l-.1.100M18.500 12.600h-.1M16.400 17.600l-.1-.1M11.4 19.700v-.1M6.400 17.6l.1-.1M4.300 12.600h.1M6.400 7.6l.1.1" stroke-width="1" />
+  <!-- Star rays on the face -->
+  <path d="M11.400 7v2.400M11.400 15.800v2.4M5.800 12.600h2.400M14.600 12.600H17" stroke-width="1" />
 </svg>

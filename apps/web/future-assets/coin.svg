@@ -1,10 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Coins (denarii)</title>
-  <!-- Back coin -->
-  <path d="M15 4.6A7.5 7.5 0 0 1 16.4 19" />
-  <!-- Front coin with rim -->
-  <circle cx="9.5" cy="12" r="7.5" />
-  <circle cx="9.5" cy="12" r="5.5" />
-  <!-- X: the denarius mark of value -->
-  <path d="M7.5 10l4 4M11.5 10l-4 4" />
+  <!-- Silver denarius behind -->
+  <path d="M14.600 4.200c4.4.4 7.4 3.800 7.4 7.800s-3 7.400-7.400 7.8" />
+  <!-- Front coin with beaded border -->
+  <circle cx="9.4" cy="12" r="8" />
+  <circle cx="9.4" cy="12" r="6.400" stroke-width=".7" />
+  <path d="M9.4 5v.1M13 6l-.1.1M15.6 8.600v.1M16.6 12h-.1M15.6 15.4v.1M13 18l-.1-.1M9.4 19v-.1M5.8 18l.1-.1M3.2 15.400v-.1M2.200 12h.1M3.200 8.600v.1M5.8 6l.1.100" stroke-width=".9" />
+  <!-- Portrait with a laurel fillet -->
+  <path d="M7.800 16.600c0-1.2.2-1.6-.2-2.400-1.4-.8-2-2.4-1.8-4 .2-2 1.800-3.200 3.800-3.200 2.200 0 3.600 1.400 3.600 3l1 2-1 .4.200 1-.6.600c-.6.600-1.400.600-2 .400v2.200" stroke-width="1.1" />
+  <path d="M6.4 9.600c1.800-1.600 4.6-1.8 6.6-.6" stroke-width="1.400" />
+  <circle cx="11.400" cy="10.6" r=".45" fill="currentColor" stroke="none" />
 </svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Woollen fillet tied in a knot</title>
+  <!-- Knot -->
+  <ellipse cx="12" cy="9" rx="2.200" ry="2" />
+  <!-- Loops -->
+  <path d="M10 8.200C7 4 2.500 3.500 2.500 7s4 5 7.5 2.800M14 8.200C17 4 21.500 3.5 21.500 7s-4 5-7.5 2.800" />
+  <!-- Long tails with notched ends -->
+  <path d="M10.500 10.600C9 14 6 16 5 21.500l2.500-1.500 1.500 2.500c.8-4 2.8-7 3-11.500M13.500 10.600c1.5 3.400 4.5 5.400 5.5 10.9l-2.500-1.500-1.5 2.500c-.8-4-2.8-7-3-11.500" />
+  <!-- Wool tufts -->
+  <circle cx="5.500" cy="7" r=".6" fill="currentColor" stroke="none" />
+  <circle cx="18.500" cy="7" r=".6" fill="currentColor" stroke="none" />
+</svg>

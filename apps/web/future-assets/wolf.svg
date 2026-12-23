@@ -1,12 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Wolf</title>
-  <!-- Head with tall ears and cheek ruff -->
-  <path d="M4.5 2.5 8.6 7c2.2-.8 4.6-.8 6.8 0l4.1-4.5.3 7 1.8 3.6-3.6.8-4.2 6.6h-3.6l-4.2-6.6-3.6-.8 1.8-3.6z" />
-  <!-- Inner ears -->
-  <path d="M6 5.4l1.3 2.8M18 5.4l-1.3 2.8" stroke-width="1" />
-  <!-- Eyes -->
-  <path d="M8.4 10.9l2 .6M15.6 10.9l-2 .6" />
-  <!-- Muzzle and nose -->
-  <path d="M10.7 12.4l.6 4.6M13.3 12.4l-.6 4.6" stroke-width="1" />
-  <path d="M10.9 17.1h2.2L12 18.6z" fill="currentColor" stroke="none" />
+  <!-- Tall pricked ears -->
+  <path d="M5.600 10.200C5 7.400 4.800 4.600 5.200 1.600c2 1.4 3.600 3 4.6 4.8 1.400-.3 3-.3 4.4 0 1-1.800 2.600-3.400 4.600-4.8.4 3 .2 5.8-.4 8.6" />
+  <path d="M6.4 4.2c.8.8 1.600 1.8 2 2.8M17.600 4.200c-.8.8-1.600 1.8-2 2.8" stroke-width=".8" />
+  <!-- Ragged cheek ruff down to the muzzle -->
+  <path d="M5.600 10.200 3 13.600l2.2-.4-2.2 3.800 3.200-.8-.6 2.6 3-.8c.8 2 2 3.600 3.400 3.600s2.6-1.600 3.4-3.600l3 .8-.6-2.6 3.200.8-2.2-3.8 2.2.4-2.6-3.4" />
+  <!-- Fierce eyes and brow -->
+  <path d="M7.400 9.800l3.2 1.6M16.600 9.800l-3.2 1.6" stroke-width="1.1" />
+  <circle cx="9.2" cy="12" r=".7" fill="currentColor" stroke="none" />
+  <circle cx="14.8" cy="12" r=".7" fill="currentColor" stroke="none" />
+  <!-- Muzzle, nose and fangs -->
+  <path d="M10.600 12.400 9.800 17M13.4 12.400l.8 4.6" stroke-width="1" />
+  <path d="M10.200 17h3.6c-.2 1-.9 1.800-1.8 1.800s-1.6-.8-1.8-1.800z" fill="currentColor" stroke="none" />
+  <path d="M12 18.800v.8M10 19.800c1.200.6 2.8.6 4 0M10.6 20.200l.3 1M13.4 20.2l-.3 1" stroke-width=".8" />
 </svg>

@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Arched window</title>
-  <!-- Frame -->
-  <path d="M6 20.5V10a6 6 0 0 1 12 0v10.5z" />
-  <!-- Glazing bars -->
-  <path d="M12 4v16.5M6 13h12" />
+  <!-- Arched stone frame -->
+  <path d="M4.600 20V10.400C4.600 6 8 2.6 12 2.6s7.4 3.4 7.400 7.800V20" />
+  <path d="M6.6 20v-9.600c0-3.2 2.4-5.8 5.4-5.8s5.4 2.600 5.400 5.800V20" />
+  <!-- Voussoirs -->
+  <path d="M12 2.600v2M6.800 5l1.400 1.6M17.200 5l-1.4 1.600M4.600 11h2M17.4 11h2" stroke-width=".8" />
+  <!-- Lattice panes -->
+  <path d="M12 4.600V20M6.600 10.400h10.800M6.600 15.200h10.800" stroke-width="1.1" />
+  <path d="M7.800 11.800l1.6 1.8M14 16.600l1.6 1.8" stroke-width=".6" />
   <!-- Sill -->
-  <path d="M4.5 20.5h15" />
+  <path d="M3 20h18v1.800H3z" />
 </svg>

@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
-  <title>Loaf of bread</title>
-  <!-- Domed loaf -->
-  <path d="M2.5 15.5C2.5 10 6.8 6.5 12 6.5s9.5 3.5 9.5 9c0 1.7-1.3 3-3 3h-13c-1.7 0-3-1.3-3-3z" />
-  <!-- Scored crust -->
-  <path d="M7 11.5l2 2.6M11 9.5l2.2 3M15.2 10l2 2.6" />
-  <!-- Board -->
-  <path d="M2 21h20" />
+  <title>Loaf of bread (panis quadratus)</title>
+  <!-- Roman panis quadratus: round loaf scored in wedges -->
+  <path d="M2.400 14c0-4.400 4.200-7.6 9.600-7.6s9.6 3.2 9.6 7.6c0 4-4.200 6.400-9.6 6.400S2.4 18 2.4 14z" />
+  <!-- Radial scores and baker's cord -->
+  <path d="M12 13 12 6.600M12 13 5 9.600M12 13 19 9.600M12 13 3.4 16.400M12 13l8.6 3.4M12 13l-4 7M12 13l4 7" stroke-width="1" />
+  <path d="M2.6 15.600c2.600 2 5.800 2.6 9.4 2.600s6.800-.6 9.4-2.600" stroke-width="1.3" />
+  <circle cx="12" cy="12.6" r="1" fill="currentColor" stroke="none" />
+  <!-- Steam -->
+  <path d="M8.4 4.4c-1-1 .8-1.6 0-2.8M12 4.400c-1-1 .8-1.6 0-2.8M15.6 4.400c-1-1 .8-1.6 0-2.8" stroke-width=".9" />
 </svg>

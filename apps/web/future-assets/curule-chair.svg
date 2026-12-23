@@ -1,12 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Curule chair (sella curulis)</title>
-  <!-- Cushion and seat -->
-  <path d="M5.4 6.4h13.2" stroke-width="1" />
-  <path d="M4.4 8.2h15.2" />
-  <!-- Curved crossed legs -->
-  <path d="M6 8.6c1.6 3.8 6.4 7.4 11.6 10.4M18 8.6c-1.6 3.8-6.4 7.4-11.6 10.4" />
-  <!-- Pivot -->
-  <circle cx="12" cy="13.6" r="0.7" fill="currentColor" stroke="none" />
-  <!-- Feet -->
-  <path d="M4.4 19.4h4.2M15.4 19.4h4.2" />
+  <!-- Seat with rolled ends and fringed cushion -->
+  <path d="M4 7.400h16v2H4z" />
+  <circle cx="3" cy="8.400" r="1.200" />
+  <circle cx="21" cy="8.400" r="1.200" />
+  <path d="M5.4 7.400c.4-2 2-2.2 3-1.600 2.200-.6 5-.6 7.200 0 1-.6 2.600-.4 3 1.6" stroke-width="1.2" />
+  <!-- Ivory legs curved in an X -->
+  <path d="M5 9.400c.4 4.800 6 6.200 12.4 10.800M7.6 9.400c.6 3.4 5.6 5 11.800 9.4M19 9.400c-.4 4.800-6 6.200-12.4 10.8M16.4 9.400c-.6 3.4-5.6 5-11.800 9.4" />
+  <!-- Boss at the pivot -->
+  <circle cx="12" cy="14.800" r="1.300" />
+  <circle cx="12" cy="14.800" r=".4" fill="currentColor" stroke="none" />
+  <!-- Lion-paw feet -->
+  <path d="M3.600 18.800c0 1.800 1 2.8 3 1.400M20.400 18.800c0 1.800-1 2.8-3 1.400M3 21.600h5M16 21.600h5" />
 </svg>

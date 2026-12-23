@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Wall of squared stones</title>
-  <!-- Courses of masonry, joints staggered -->
-  <path d="M2.5 5.5h19v15h-19z" />
-  <path d="M2.5 10.5h19M2.5 15.5h19" />
-  <path d="M8.5 5.5v5M15.5 5.5v5M5.5 10.5v5M12 10.5v5M18.5 10.5v5M8.5 15.5v5M15.5 15.5v5" />
+  <!-- Ashlar wall with battlements -->
+  <path d="M2.400 21.400V5.600h3.400v2.600h3.400V5.600h5.600v2.600h3.400V5.600h3.400v15.800z" />
+  <!-- Courses of dressed stone, staggered -->
+  <path d="M2.400 11.400h19.2M2.400 14.800h19.2M2.400 18.200h19.2" stroke-width="1" />
+  <path d="M7 8.200v3.200M12 8.200v3.200M17 8.2v3.2M5 11.400v3.400M10 11.400v3.400M14.600 11.400v3.4M19.400 11.400v3.400M7.4 14.800v3.4M12 14.800v3.4M17 14.8v3.4M5 18.2v3.200M10 18.200v3.200M14.600 18.2v3.2M19.4 18.2v3.2" stroke-width="1" />
+  <path d="M1 21.6h22" />
 </svg>

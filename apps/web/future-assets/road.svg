@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Road running to the horizon, with a milestone</title>
-  <!-- Horizon -->
-  <path d="M1.5 6.5h21" />
-  <!-- Edges of the road -->
-  <path d="M10.8 6.5 3.5 21.5M13.2 6.5l7.3 15" />
-  <!-- Centre line -->
-  <path d="M12 8.5v1.5M12 12.5v2.5M12 17.5v4" />
-  <!-- Milestone by the roadside -->
-  <path d="M19 13.5V10a1.25 1.25 0 0 1 2.5 0v3.5M18.3 13.5h3.9" />
+  <!-- Roman road running to the horizon -->
+  <path d="M1.500 7h21" />
+  <path d="M10 7 3 22M14 7l7 15" />
+  <!-- Paving stones -->
+  <path d="M8.800 9.500h6.400M7.500 12.500h9M6 15.800h12M4.400 19h15.200" />
+  <path d="M12 7v2.500M10.800 9.500l-.4 3M13.400 12.500l.6 3.300M10.200 15.800 9.600 19M14 19l.6 3M9.6 19 9 22" stroke-width=".9" />
+  <!-- Sun and hills -->
+  <path d="M3 7c1.500-2.6 4-2.6 5.500 0M15 7c2-3.4 4.5-3.400 6.500 0" stroke-width="1" />
+  <circle cx="12" cy="3" r="1.400" />
 </svg>

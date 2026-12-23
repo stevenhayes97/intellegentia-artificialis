@@ -1,11 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Anchor</title>
-  <!-- Ring and stock -->
-  <circle cx="12" cy="4.2" r="1.7" />
-  <path d="M8 8.5h8" />
-  <!-- Shank -->
-  <path d="M12 5.9v15.6" />
-  <!-- Curved arms with flukes -->
-  <path d="M3.5 13.5c.3 4.6 4 8 8.5 8s8.2-3.4 8.5-8" />
-  <path d="M2 15.2 3.5 13.5l1.8 1.4M22 15.2l-1.5-1.7-1.8 1.4" />
+  <!-- Ring and wooden stock with caps -->
+  <circle cx="12" cy="3.800" r="2" />
+  <path d="M7 8.200h10" />
+  <circle cx="6.400" cy="8.2" r=".9" fill="currentColor" stroke="none" />
+  <circle cx="17.6" cy="8.200" r=".9" fill="currentColor" stroke="none" />
+  <!-- Shank with cable lashing -->
+  <path d="M12 5.800v15.400" />
+  <path d="M11 10.6h2M11 11.800h2" stroke-width=".8" />
+  <!-- Curved arms with broad flukes -->
+  <path d="M3.600 13c.2 5 4 8.600 8.4 8.600s8.2-3.600 8.400-8.600" />
+  <path d="M1.800 15.400 3.4 11.600l3.2 2.600-2.400.2zM22.200 15.400 20.600 11.6l-3.2 2.600 2.4.2z" stroke-width="1.2" />
+  <!-- Trailing rope -->
+  <path d="M13.800 3.400c2.6-.6 4.4.8 3.8 2.4-.8 1.8-4 .8-5.600 3" stroke-width=".8" />
 </svg>

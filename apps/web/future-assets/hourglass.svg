@@ -1,9 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Hourglass</title>
-  <!-- Top and bottom plates -->
-  <path d="M5 2.5h14M5 21.5h14" />
+  <!-- Frame plates -->
+  <path d="M5 2.200h14v1.8H5zM5 20h14v1.800H5z" />
+  <!-- Turned side posts -->
+  <path d="M6.200 4v16M17.800 4v16" stroke-width="1.2" />
+  <circle cx="6.200" cy="12" r=".9" fill="currentColor" stroke="none" />
+  <circle cx="17.800" cy="12" r=".9" fill="currentColor" stroke="none" />
   <!-- Glass bulbs -->
-  <path d="M6.5 2.5c0 4.2 2 6.6 4.4 9.5-2.4 2.9-4.4 5.3-4.4 9.5M17.5 2.5c0 4.2-2 6.6-4.4 9.5 2.4 2.9 4.4 5.3 4.4 9.5" />
-  <!-- Sand running down -->
-  <path d="M9.2 7.5h5.6l-2.8 3.4zM12 12v4.6M8.4 19.8c.6-1.6 2-2.8 3.6-3.2 1.6.4 3 1.6 3.6 3.2z" fill="currentColor" stroke-width="1" />
+  <path d="M7.8 4c0 4 3.4 5.400 3.4 8s-3.400 4-3.400 8M16.2 4c0 4-3.4 5.400-3.400 8s3.4 4 3.400 8" />
+  <!-- Sand falling into a heap -->
+  <path d="M9 7.200h6c-.6 1.4-2.2 2.400-3 3.8-.8-1.400-2.400-2.4-3-3.800z" fill="currentColor" stroke="none" />
+  <path d="M12 11.4v6" stroke-width=".7" />
+  <path d="M8.4 20c.4-1.8 2.200-2.8 3.600-3.400 1.4.6 3.200 1.6 3.600 3.4z" fill="currentColor" stroke="none" />
 </svg>
