@@ -146,7 +146,7 @@ West front of Aachen Cathedral (Aachener Dom), Germany.
 
 ### `florence-duomo.jpg`
 
-Florence Cathedral (Santa Maria del Fiore), with the dome, campanile, and baptistery.
+Facade of Florence Cathedral (Santa Maria del Fiore), with its round window and statues in niches.
 
 - Source: https://commons.wikimedia.org/wiki/File:Florence_Cathedral_-_Duomo_-_Cathedral_of_Santa_Maria_del_Fiore_(51350518807).jpg
 - Author: Nan Palmero
