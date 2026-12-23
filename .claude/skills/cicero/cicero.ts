@@ -16,7 +16,8 @@
  *
  *   npx tsx .claude/skills/cicero/cicero.ts history
  *       The History page (apps/web/src/roman-history.ts) as a numbered checklist with file:line:
- *       each era's dates and summary, and each rank's Latin title, English, and description.
+ *       each era's dates and summary, each rank's Latin title, English, and description, and each
+ *       god's Latin, English, and Greek names and what the god was patron of.
  *
  *   npx tsx .claude/skills/cicero/cicero.ts words <latin text ...>     (or text on stdin)
  *       For every word: whether the dictionary knows it, which entries' tables hold the form
@@ -959,13 +960,17 @@ type HistoryModule = {
     title: string;
     ranks: Readonly<Record<string, ReadonlyArray<{ latin: string; english: string; about: string }>>>;
   }>;
+  PANTHEON: ReadonlyArray<{ latin: string; english: string; greek?: string; patron: string }>;
+  PANTHEON_SUMMARY: string;
 };
 
-/** The History page as a checklist: every era and every rank, in page order, with file:line. */
+/** The History page as a checklist: every era, every rank, and every god, in page order, with file:line. */
 async function history(): Promise<void> {
   const path = "apps/web/src/roman-history.ts";
   const lines = readFileSync(join(repoRoot, path), "utf8").split("\n");
-  const { ERAS, RANK_CATEGORIES } = (await import(pathToFileURL(join(repoRoot, path)).href)) as HistoryModule;
+  const { ERAS, RANK_CATEGORIES, PANTHEON, PANTHEON_SUMMARY } = (await import(
+    pathToFileURL(join(repoRoot, path)).href
+  )) as HistoryModule;
   // Entries are written in page order, so each one is found by searching on from the last.
   let cursor = 0;
   const lineOf = (needle: string): number => {
@@ -997,6 +1002,16 @@ async function history(): Promise<void> {
         );
       }
     }
+  }
+  cursor = 0;
+  n += 1;
+  console.log(`\n## Pantheon (${PANTHEON.length})`);
+  console.log(`${n}. ${path}:${lineOf("PANTHEON_SUMMARY =")}  ${PANTHEON_SUMMARY}`);
+  for (const god of PANTHEON) {
+    n += 1;
+    console.log(
+      `${n}. ${path}:${lineOf(`latin: ${JSON.stringify(god.latin)}`)}  ${god.latin} = ${god.english} (Greek: ${god.greek ?? "none"}): ${god.patron}`,
+    );
   }
   console.log(`\n${n} items.`);
 }

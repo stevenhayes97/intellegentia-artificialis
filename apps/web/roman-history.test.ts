@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { EMPERORS, ERAS, RANK_CATEGORIES, TOPICS, erasFor } from "./src/roman-history.ts";
+import { EMPERORS, ERAS, PANTHEON, PANTHEON_SUMMARY, RANK_CATEGORIES, TOPICS, erasFor } from "./src/roman-history.ts";
 
 describe("roman history", () => {
   // Checks the sub-tabs in display order: the two topics, then the four eras each topic is split into.
@@ -63,7 +63,7 @@ describe("roman history", () => {
   it("lists the emperors of the imperial eras", () => {
     assert.deepEqual(
       TOPICS.map((topic) => topic.id),
-      ["military", "political", "emperors"],
+      ["military", "political", "emperors", "pantheon"],
     );
     assert.deepEqual(
       erasFor("emperors").map((era) => era.id),
@@ -94,6 +94,47 @@ describe("roman history", () => {
       lastStart = start;
       // After 395 the empire had two courts, so each reign says which half.
       assert.equal(/, (East|West)$/.test(emperor.reign), start >= 395, `${emperor.name} East or West`);
+    }
+  });
+
+  // Checks the Pantheon topic: no era tabs, the twelve great gods first (Livy 22.10), each god once and well formed,
+  // and a Greek name only where there is one.
+  it("lists the gods with what they were patrons of and their Greek names", () => {
+    assert.deepEqual(erasFor("pantheon"), []);
+    assert.deepEqual(
+      PANTHEON.slice(0, 12).map((god) => god.english),
+      [
+        "Jupiter",
+        "Juno",
+        "Neptune",
+        "Minerva",
+        "Mars",
+        "Venus",
+        "Apollo",
+        "Diana",
+        "Vulcan",
+        "Vesta",
+        "Mercury",
+        "Ceres",
+      ],
+    );
+    const greek = (english: string) => PANTHEON.find((god) => god.english === english)?.greek;
+    assert.equal(greek("Jupiter"), "Zeus");
+    assert.equal(greek("Minerva"), "Athena");
+    assert.ok(PANTHEON.some((god) => god.english === "Janus"));
+    assert.equal(greek("Janus"), undefined);
+
+    assert.ok(!PANTHEON_SUMMARY.includes("—"));
+    const seen = new Set<string>();
+    for (const god of PANTHEON) {
+      assert.ok(!seen.has(god.latin), `duplicate ${god.latin}`);
+      seen.add(god.latin);
+      for (const value of [god.latin, god.english, god.patron, ...(god.greek === undefined ? [] : [god.greek])]) {
+        assert.ok(value.length > 0 && value === value.trim(), `${god.latin} has an empty or padded field`);
+        assert.ok(!value.includes("—"), `${god.latin} has an em dash`);
+      }
+      assert.match(god.latin, /^[A-Za-zāēīōūȳĀĒĪŌŪ]+( [A-Za-zāēīōūȳĀĒĪŌŪ]+)*$/, god.latin);
+      assert.match(god.patron, /[.]$/, `${god.latin}.patron should end with a full stop`);
     }
   });
 });

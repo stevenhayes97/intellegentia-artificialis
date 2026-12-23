@@ -1,5 +1,5 @@
 /**
- * Content for the History page: Roman military and political ranks, era by era.
+ * Content for the History page: Roman military and political ranks, era by era, the emperors, and the gods.
  *
  * Each rank gives its Latin title (nominative, with macrons), an English translation, and one sentence on what the
  * holder did. Keep entries short: this is a reference, not a textbook.
@@ -1171,15 +1171,272 @@ export const EMPERORS: Readonly<Record<ImperialEraId, readonly Emperor[]>> = {
   ],
 };
 
-export type TopicId = RankCategory["id"] | "emperors";
+export type God = {
+  /** Latin name in the nominative, with macrons, e.g. "Iuppiter". */
+  latin: string;
+  /** The usual English name, e.g. "Jupiter". */
+  english: string;
+  /** The Greek god the Romans identified this one with; left out when there was no settled counterpart. */
+  greek?: string;
+  /** What the god was patron of, with at most one short note after a semicolon. */
+  patron: string;
+};
+
+export const PANTHEON_SUMMARY =
+  "The first twelve are the great gods, honored in pairs at a public banquet for the gods in 217 BC. A Greek name is the god the Romans matched with their own; the match was often loose, since many of these gods had older Italian cults.";
+
+/** The Pantheon topic: the twelve great gods in the order of Livy 22.10, then other gods. */
+export const PANTHEON: readonly God[] = [
+  {
+    latin: "Iuppiter",
+    english: "Jupiter",
+    greek: "Zeus",
+    patron: "The sky, thunder, oaths, and the Roman state; king of the gods.",
+  },
+  {
+    latin: "Iūnō",
+    english: "Juno",
+    greek: "Hera",
+    patron: "Marriage, women, and childbirth; queen of the gods.",
+  },
+  {
+    latin: "Neptūnus",
+    english: "Neptune",
+    greek: "Poseidon",
+    patron: "The sea and other waters, and horses.",
+  },
+  {
+    latin: "Minerva",
+    english: "Minerva",
+    greek: "Athena",
+    patron: "Wisdom, crafts, and the arts.",
+  },
+  {
+    latin: "Mārs",
+    english: "Mars",
+    greek: "Ares",
+    patron: "War, and in early Rome the farmer's fields too; father of Romulus.",
+  },
+  {
+    latin: "Venus",
+    english: "Venus",
+    greek: "Aphrodite",
+    patron: "Love and beauty; mother of Aeneas.",
+  },
+  {
+    latin: "Apollō",
+    english: "Apollo",
+    greek: "Apollo",
+    patron: "Prophecy, healing, music, poetry, and archery.",
+  },
+  {
+    latin: "Diāna",
+    english: "Diana",
+    greek: "Artemis",
+    patron: "Hunting, wild places, the moon, and childbirth.",
+  },
+  {
+    latin: "Vulcānus",
+    english: "Vulcan",
+    greek: "Hephaestus",
+    patron: "Fire and metalworking.",
+  },
+  {
+    latin: "Vesta",
+    english: "Vesta",
+    greek: "Hestia",
+    patron: "The hearth, of each home and of Rome itself.",
+  },
+  {
+    latin: "Mercurius",
+    english: "Mercury",
+    greek: "Hermes",
+    patron: "Trade, travelers, eloquence, and thieves; messenger of the gods.",
+  },
+  {
+    latin: "Cerēs",
+    english: "Ceres",
+    greek: "Demeter",
+    patron: "Grain and farming.",
+  },
+  {
+    latin: "Sāturnus",
+    english: "Saturn",
+    greek: "Cronus",
+    patron: "Sowing and farming; father of Jupiter.",
+  },
+  {
+    latin: "Ops",
+    english: "Ops",
+    greek: "Rhea",
+    patron: "Plenty and the harvest; wife of Saturn.",
+  },
+  {
+    latin: "Iānus",
+    english: "Janus",
+    patron: "Doorways, passages, and beginnings; shown with two faces.",
+  },
+  {
+    latin: "Dīs Pater",
+    english: "Dis, or Pluto",
+    greek: "Hades, or Pluto",
+    patron: "The underworld and the dead.",
+  },
+  {
+    latin: "Prōserpina",
+    english: "Proserpina",
+    greek: "Persephone",
+    patron: "The underworld, as its queen, and the growth of the grain; daughter of Ceres.",
+  },
+  {
+    latin: "Līber",
+    english: "Liber, or Bacchus",
+    greek: "Dionysus",
+    patron: "Wine and the vine.",
+  },
+  {
+    latin: "Cupīdō",
+    english: "Cupid",
+    greek: "Eros",
+    patron: "Desire and love; son of Venus.",
+  },
+  {
+    latin: "Sōl",
+    english: "Sol",
+    greek: "Helios",
+    patron: "The sun.",
+  },
+  {
+    latin: "Lūna",
+    english: "Luna",
+    greek: "Selene",
+    patron: "The moon.",
+  },
+  {
+    latin: "Aurōra",
+    english: "Aurora",
+    greek: "Eos",
+    patron: "The dawn.",
+  },
+  {
+    latin: "Tellūs",
+    english: "Tellus",
+    greek: "Gaia",
+    patron: "The earth.",
+  },
+  {
+    latin: "Quirīnus",
+    english: "Quirinus",
+    patron: "The Roman people; identified with Romulus after he became a god.",
+  },
+  {
+    latin: "Bellōna",
+    english: "Bellona",
+    greek: "Enyo",
+    patron: "War; often called the sister of Mars.",
+  },
+  {
+    latin: "Victōria",
+    english: "Victoria",
+    greek: "Nike",
+    patron: "Victory.",
+  },
+  {
+    latin: "Fortūna",
+    english: "Fortuna",
+    greek: "Tyche",
+    patron: "Luck and chance, good or bad.",
+  },
+  {
+    latin: "Aesculāpius",
+    english: "Aesculapius",
+    greek: "Asclepius",
+    patron: "Medicine and healing.",
+  },
+  {
+    latin: "Herculēs",
+    english: "Hercules",
+    greek: "Heracles",
+    patron: "Strength; a hero who became a god.",
+  },
+  {
+    latin: "Iuventās",
+    english: "Juventas",
+    greek: "Hebe",
+    patron: "Youth.",
+  },
+  {
+    latin: "Somnus",
+    english: "Somnus",
+    greek: "Hypnos",
+    patron: "Sleep.",
+  },
+  {
+    latin: "Faunus",
+    english: "Faunus",
+    greek: "Pan",
+    patron: "Flocks, fields, and woodland; a giver of oracles.",
+  },
+  {
+    latin: "Silvānus",
+    english: "Silvanus",
+    patron: "Woods and the edges of farmland.",
+  },
+  {
+    latin: "Flōra",
+    english: "Flora",
+    greek: "Chloris",
+    patron: "Flowers and blossoming crops.",
+  },
+  {
+    latin: "Pōmōna",
+    english: "Pomona",
+    patron: "Fruit and fruit trees.",
+  },
+  {
+    latin: "Vertumnus",
+    english: "Vertumnus",
+    patron: "The changing seasons.",
+  },
+  {
+    latin: "Palēs",
+    english: "Pales",
+    patron: "Shepherds and their flocks.",
+  },
+  {
+    latin: "Terminus",
+    english: "Terminus",
+    patron: "Boundaries and boundary stones.",
+  },
+  {
+    latin: "Portūnus",
+    english: "Portunus",
+    greek: "Palaemon",
+    patron: "Harbors.",
+  },
+  {
+    latin: "Larēs",
+    english: "Lares",
+    patron: "The household, and places such as crossroads; guardian gods.",
+  },
+  {
+    latin: "Penātēs",
+    english: "Penates",
+    patron: "The household and its stores, and the Roman state; guardian gods.",
+  },
+];
+
+export type TopicId = RankCategory["id"] | "emperors" | "pantheon";
 
 /** The History page's topic tabs, in order. */
 export const TOPICS: readonly { id: TopicId; title: string }[] = [
   ...RANK_CATEGORIES.map(({ id, title }) => ({ id, title })),
   { id: "emperors", title: "Emperors" },
+  { id: "pantheon", title: "Pantheon" },
 ];
 
-/** The eras a topic covers: every era for ranks, the imperial eras for emperors. */
+/** The eras a topic covers: every era for ranks, the imperial eras for emperors, none for the gods. */
 export function erasFor(topic: TopicId): readonly Era[] {
+  if (topic === "pantheon") return [];
   return topic === "emperors" ? ERAS.filter((era) => era.id in EMPERORS) : ERAS;
 }

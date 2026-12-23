@@ -1,7 +1,17 @@
 <script lang="ts">
   import { tick } from "svelte";
   import augustus from "./assets/bust-augustus.jpg";
-  import { EMPERORS, ERAS, RANK_CATEGORIES, TOPICS, erasFor, type EraId, type TopicId } from "./roman-history.ts";
+  import {
+    EMPERORS,
+    ERAS,
+    PANTHEON,
+    PANTHEON_SUMMARY,
+    RANK_CATEGORIES,
+    TOPICS,
+    erasFor,
+    type EraId,
+    type TopicId,
+  } from "./roman-history.ts";
 
   let categoryId = $state<TopicId>(TOPICS[0].id);
   let eraId = $state<EraId>(ERAS[0].id);
@@ -10,9 +20,10 @@
 
   const category = $derived(TOPICS.find((item) => item.id === categoryId) ?? TOPICS[0]);
   // Emperors cover only the imperial eras. A chosen era the topic lacks falls back to its first one, and comes back
-  // when the reader returns to a topic that has it.
+  // when the reader returns to a topic that has it. The pantheon has no eras, so its era tabs are hidden.
   const eras = $derived(erasFor(category.id));
-  const era = $derived(eras.find((item) => item.id === eraId) ?? eras[0]);
+  const era = $derived(eras.find((item) => item.id === eraId) ?? eras[0] ?? ERAS[0]);
+  const hasEras = $derived(eras.length > 0);
   const ranks = $derived(RANK_CATEGORIES.find((item) => item.id === category.id)?.ranks[era.id] ?? []);
   const emperors = $derived(
     category.id === "emperors" && era.id in EMPERORS ? EMPERORS[era.id as keyof typeof EMPERORS] : [],
@@ -33,6 +44,7 @@
 
   // A new topic or era starts at the top of its list.
   $effect(() => {
+    void category;
     void ranks;
     void emperors;
     if (!scroller) return;
@@ -109,7 +121,8 @@
     <p class="where">Augustus, Altes Museum, Berlin</p>
     <h1>Roman history</h1>
     <p class="lede">
-      The ranks and offices of Rome, era by era, with their Latin titles, and the emperors who ruled it.
+      The ranks and offices of Rome, era by era, with their Latin titles, the emperors who ruled it, and the gods it
+      worshiped.
     </p>
 
     <div class="controls" bind:this={controls}>
@@ -130,42 +143,75 @@
         {/each}
       </div>
 
-      <div class="tablist eras" role="tablist" aria-label="Eras" tabindex="-1" onkeydown={onEraKeydown}>
-        {#each eras as item, index (item.id)}
-          <button
-            type="button"
-            role="tab"
-            id="history-era-{item.id}"
-            bind:this={eraTabs[index]}
-            aria-selected={item.id === era.id}
-            aria-controls="history-era-panel"
-            tabindex={item.id === era.id ? 0 : -1}
-            onclick={() => chooseEra(item.id)}
-          >
-            {item.title}
-          </button>
-        {/each}
-      </div>
+      {#if hasEras}
+        <div class="tablist eras" role="tablist" aria-label="Eras" tabindex="-1" onkeydown={onEraKeydown}>
+          {#each eras as item, index (item.id)}
+            <button
+              type="button"
+              role="tab"
+              id="history-era-{item.id}"
+              bind:this={eraTabs[index]}
+              aria-selected={item.id === era.id}
+              aria-controls="history-era-panel"
+              tabindex={item.id === era.id ? 0 : -1}
+              onclick={() => chooseEra(item.id)}
+            >
+              {item.title}
+            </button>
+          {/each}
+        </div>
+      {/if}
     </div>
 
     <div class="panel" role="tabpanel" id="history-panel" aria-labelledby="history-tab-{category.id}">
-      <div class="era" role="tabpanel" id="history-era-panel" aria-labelledby="history-era-{era.id}">
+      <div
+        class="era"
+        role={hasEras ? "tabpanel" : undefined}
+        id="history-era-panel"
+        aria-labelledby={hasEras ? `history-era-${era.id}` : undefined}
+      >
         <div class="frame" class:more-above={moreAbove} class:more-below={moreBelow}>
           <!-- A scrolling region must be focusable so it can be scrolled from the keyboard. -->
           <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
           <div
             class="scroller"
             role="region"
-            aria-label="{category.title}, {era.title}"
+            aria-label={hasEras ? `${category.title}, ${era.title}` : category.title}
             tabindex="0"
             bind:this={scroller}
             onscroll={measure}
           >
-            <h2>{category.title}: {era.title}</h2>
-            <p class="dates">{era.dates}</p>
-            <p class="summary">{era.summary}</p>
+            {#if hasEras}
+              <h2>{category.title}: {era.title}</h2>
+              <p class="dates">{era.dates}</p>
+              <p class="summary">{era.summary}</p>
+            {:else}
+              <h2>{category.title}</h2>
+              <p class="summary">{PANTHEON_SUMMARY}</p>
+            {/if}
 
-            {#if category.id === "emperors"}
+            {#if category.id === "pantheon"}
+              <table class="gods">
+                <thead>
+                  <tr>
+                    <th scope="col">Latin</th>
+                    <th scope="col">English</th>
+                    <th scope="col">Greek name</th>
+                    <th scope="col">Patron of</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each PANTHEON as god (god.latin)}
+                    <tr>
+                      <th scope="row" class="la" lang="la">{god.latin}</th>
+                      <td class="en">{god.english}</td>
+                      <td class="greek">{god.greek ?? "None"}</td>
+                      <td class="about">{god.patron}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            {:else if category.id === "emperors"}
               <table>
                 <thead>
                   <tr>
@@ -300,6 +346,12 @@
     margin-top: 1.15rem;
     padding-top: 0.9rem;
     border-top: 1px solid var(--line);
+  }
+
+  /* The pantheon has no era tabs, so the topics close the block with their own rule. */
+  .controls .topics:last-child {
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--line);
   }
 
   .eras {
@@ -459,6 +511,12 @@
     width: 22%;
   }
 
+  .gods .la,
+  .gods .en,
+  .gods .greek {
+    width: 20%;
+  }
+
   .about {
     padding-right: 0;
     font-size: 0.95rem;
@@ -588,6 +646,22 @@
 
     .en::after {
       content: ")";
+    }
+
+    .gods .la,
+    .gods .en,
+    .gods .greek {
+      width: auto;
+    }
+
+    .greek {
+      display: block;
+      margin-top: 0.2rem;
+    }
+
+    .greek::before {
+      content: "Greek name: ";
+      color: var(--muted);
     }
 
     .about {
