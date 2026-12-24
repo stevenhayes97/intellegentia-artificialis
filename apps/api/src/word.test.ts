@@ -782,6 +782,21 @@ describe("dictionary word API", () => {
       ["quiesco", "quievisse", "quietus"],
       ["obrigesco", "obriguisse", null],
       ["pallesco", "palluisse", null],
+      ["ascisco", "ascivisse", "ascitus"],
+      ["candesco", "canduisse", null],
+      ["descisco", "descivisse", "descitus"],
+      ["dido1", "dididisse", "diditus"],
+      ["divendo", null, "divenditus"],
+      ["ingemisco", "ingemuisse", null],
+      ["insurgo", "insurrexisse", "insurrectus"],
+      ["praesurgo", "praesurrexisse", null],
+      ["psallo", "psallisse", null],
+      ["recorrigo", "recorrexisse", "recorrectus"],
+      ["recreo", "recreavisse", "recreatus"],
+      ["rescisco", "rescivisse", "rescitus"],
+      ["resipisco", "resipivisse", null],
+      ["subdistinguo", "subdistinxisse", "subdistinctus"],
+      ["tollo", "sustulisse", "sublatus"],
     ] as const) {
       const table = loadWord(key)?.table;
       const forms = (table && "forms" in table && table.forms) || [];
