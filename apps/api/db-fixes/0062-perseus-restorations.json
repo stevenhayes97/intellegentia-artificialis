@@ -12020,32 +12020,6 @@
       ]
     },
     {
-      "entry_key": "detorqueo",
-      "before": [
-        "9545fc41e448",
-        "38dd3b6b9de9",
-        "1466e5f7b4b4",
-        "1d4ad14f123e",
-        "68e9b8b0e801",
-        "4298e08bd193",
-        "c3a29f964571",
-        "e7b2c06b0863",
-        "3a1fe1f081bb"
-      ],
-      "senses": [
-        [0, "V. infra no. 1. A. 2.), 2, v. a. and n."],
-        [0, 0],
-        [1, 1],
-        [2, 2],
-        [3, 3],
-        [2, 4],
-        [1, 5],
-        [2, 6],
-        [2, 7],
-        [0, 8]
-      ]
-    },
-    {
       "entry_key": "dii",
       "before": [],
       "senses": [
@@ -12082,15 +12056,6 @@
         ],
         [1, 1],
         [1, 2]
-      ]
-    },
-    {
-      "entry_key": "divarico",
-      "before": ["d1aa56924243", "fdf898b7eb88"],
-      "senses": [
-        [0, "Perf., ātum, 1, v. a. and n."],
-        [0, 0],
-        [0, 1]
       ]
     },
     {
@@ -12273,16 +12238,6 @@
       "senses": [
         [0, "Perceptible, Cassiod. Hist. Eccl. 5, 20."],
         [0, "Participating in any thing, Boëth. Dial. in Porphyr. 1, 20."]
-      ]
-    },
-    {
-      "entry_key": "perfodio",
-      "before": ["29de43ef1296", "13747e5806e2", "769d25dc1ed0"],
-      "senses": [
-        [0, "N. cr.), fossum, 3, v. a."],
-        [0, 0],
-        [1, 1],
-        [0, 2]
       ]
     },
     {
