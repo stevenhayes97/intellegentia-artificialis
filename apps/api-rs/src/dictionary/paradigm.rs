@@ -473,7 +473,14 @@ fn inferred_conjugation(head: &str, lemma: &str) -> Option<(i64, isize)> {
         conjugation = 3;
     } else if lemma.ends_with("eo") {
         // ex-eo, ĭi / ab-eo, īvi: the perfect of eo and its compounds, which are irregular, not second.
-        conjugation = if has(&|alt| alt == "ii" || alt == "ivi") { 0 } else { 2 };
+        // rĕ-crĕo, āvi, ātum: a first-conjugation verb whose stem ends in e.
+        conjugation = if has(&|alt| alt == "ii" || alt == "ivi") {
+            0
+        } else if has(&|alt| alt == "avi" || alt == "atum") {
+            1
+        } else {
+            2
+        };
     } else if lemma.ends_with("io") {
         conjugation = if has(&|alt| alt == "ivi" || alt == "ii") || has(&|alt| alt == "itum") { 4 } else { 0 };
     } else if lemma.ends_with('o') && !lemma.ends_with("eo") {
@@ -1548,11 +1555,13 @@ pub fn principal_stems(header: &VerbHeader, pattern: VerbPattern, stem: &str, pa
         let part = if participial && listed.ends_with("us") { format!("{}um", js::slice_to(&listed, -2)) } else { listed };
         // rē-ĭcĭo, reiēci: the part already carries the prefix.
         // A one-letter prefix must be followed by the simplex's own first letter: ā-vŏco, ātum and
-        // ē-rĭpĭo, eptum only happen to start like the prefix.
+        // ē-rĭpĭo, eptum only happen to start like the prefix. So does a part with no stem left after it:
+        // dī-vendo, dĭtum (divenditum); rĕ-corrĭgo, rectum (recorrectum).
         let whole = !prefix.is_empty()
             && part.starts_with(&prefix)
             && js::len(&part) > js::len(&prefix) + 2
-            && (js::len(&prefix) > 1 || js::at(&part, 1) == js::at(&simplex, 0));
+            && (js::len(&prefix) > 1 || js::at(&part, 1) == js::at(&simplex, 0))
+            && !BARE_FRAGMENT.is_match(&js::slice_from(&part, js::len(&prefix) as isize));
         let join = |piece: &str| -> Option<String> {
             if whole {
                 Some(js::slice_from(piece, js::len(&prefix) as isize))
@@ -1610,13 +1619,16 @@ re!(VOWEL_START, r"^[aeiou]");
 // Consonants and an ending only, never a whole word: xi, nsi, ctum, sum.
 re!(BARE_FRAGMENT, r"^[^aeiou]+(?:i|um|urus)$");
 re!(ISC_END, r"isc$");
+re!(AEI_SC_END, r"[aei]sc$");
+re!(I_VIT_START, r"^i[vit]");
+re!(TWO_SYLLABLES_AND_ENDING, r"^[^aeiou]+[aeiou]+[^aeiou]+[aeiou]+[^aeiou]+(?:i|um|urus)$");
 re!(GU_QU_END, r"([gq])u$");
 re!(ONE_SYLLABLE_PART, r"^[aeiou][^aeiou]+(?:i|um|urus)$");
 re!(CONSONANT_UI, r"^[^aeiou]ui$");
 re!(TWO_CONSONANTS_START, r"^[^aeiou]{2}");
 re!(HAS_VOWEL, r"[aeiou]");
 re!(X_CT_START, r"^(?:x|ct)");
-re!(QU_CT_CGH_END, r"(?:qu|ct|[cgh])$");
+re!(QU_CT_CGH_END, r"(?:[gq]u|ct|[cgh])$");
 re!(QU_CONSONANT_END, r"(?:qu|[^aeiou])$");
 re!(VOWEL_END, r"[aeiou]$");
 
@@ -1639,6 +1651,14 @@ fn join_principal_part(simplex: &str, stem: &str, part: &str, pattern: VerbPatte
         }
     }
     if VOWEL_START.is_match(part) {
+        // psallo, i: the ending alone.
+        if part == "i" {
+            return Some(format!("{stem}{part}"));
+        }
+        // candesco, ui: the perfect of the verb under the inchoative (candui); a-scisco, īvi, ītum: ascivi.
+        if (part == "ui" && AEI_SC_END.is_match(stem)) || (I_VIT_START.is_match(part) && ISC_END.is_match(stem)) {
+            return Some(format!("{}{part}", js::slice_to(stem, -3)));
+        }
         // in-volvo, ūtum: the v of -lv- becomes the u (involutum).
         if part.starts_with("ut") && stem.ends_with("lv") {
             return Some(format!("{}{part}", js::slice_to(stem, -1)));
@@ -1686,6 +1706,10 @@ fn join_principal_part(simplex: &str, stem: &str, part: &str, pattern: VerbPatte
     if part == "tum" && stem.ends_with('r') {
         return Some(format!("{stem}{part}"));
     }
+    // in-surgo, rectum: surgo is sub + rego, so its r is doubled (insurrectum).
+    if part.starts_with("re") && stem.ends_with("surg") {
+        return Some(format!("{}{part}", js::slice_to(stem, -1)));
+    }
     if !BARE_FRAGMENT.is_match(part) {
         // Written in full after a prefix L&S did not hyphenate: suspĭcĭo, spexi.
         let opening = js::slice_to(part, 2);
@@ -1699,6 +1723,10 @@ fn join_principal_part(simplex: &str, stem: &str, part: &str, pattern: VerbPatte
         }
         // Written in full: mitto, mīsi; căpĭo, cēpi; con-sisto, stĭti (but not rē-spondĕo, sum).
         if first == js::at(simplex, 0) {
+            return Some(part.to_string());
+        }
+        // tollo, sustŭli, sublātum: a word of its own, on another stem.
+        if !simplex.contains(&first) && TWO_SYLLABLES_AND_ENDING.is_match(part) {
             return Some(part.to_string());
         }
     }
@@ -1722,7 +1750,7 @@ fn join_principal_part(simplex: &str, stem: &str, part: &str, pattern: VerbPatte
             return Some(format!("{}{part}", js::slice_to(simplex, at)));
         }
     }
-    // x and ct absorb a final c, g, h, or qu (dūco, xi; flecto, xi; cŏquo, ctum);
+    // x and ct absorb a final c, g, h, gu, or qu (dūco, xi; flecto, xi; cŏquo, ctum);
     // other parts replace one consonant (scrībo, psi; sentĭo, si; dē-fendo, sum).
     // misc- loses its whole ending before xt (ad-miscĕo, xtum: admixtum).
     if part.starts_with("xt") && stem.ends_with("sc") {
