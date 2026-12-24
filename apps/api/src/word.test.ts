@@ -781,6 +781,7 @@ describe("dictionary word API", () => {
       ["ardeo", "arsisse", "arsus"],
       ["quiesco", "quievisse", "quietus"],
       ["obrigesco", "obriguisse", null],
+      ["pallesco", "palluisse", null],
     ] as const) {
       const table = loadWord(key)?.table;
       const forms = (table && "forms" in table && table.forms) || [];
