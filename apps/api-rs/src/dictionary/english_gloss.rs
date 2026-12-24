@@ -665,6 +665,15 @@ pub fn compare_keys(left: &str, right: &str) -> Ordering {
     left.to_lowercase().cmp(&right.to_lowercase()).then_with(|| left.cmp(right))
 }
 
+/// Whether a search may also read the opening of each Lewis & Short sense.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Lexicon {
+    On,
+    Off,
+    /// Only when a curated gloss already holds the query, which shows it is an English word.
+    WithCurated,
+}
+
 pub struct EnglishGlossSearch<'a> {
     pub letterform: Letterform,
     /// Boost entries whose lemma appears in the Latin reference sentence.
@@ -677,7 +686,7 @@ pub struct EnglishGlossSearch<'a> {
     /// Also search the opening of each Lewis & Short sense when the curated glosses find fewer than
     /// `limit` entries. Off for a query that is a Latin word (cave, amo): the senses quote Latin, so
     /// it would find that word in the quotations.
-    pub lexicon: bool,
+    pub lexicon: Lexicon,
 }
 
 impl Default for EnglishGlossSearch<'_> {
@@ -688,7 +697,7 @@ impl Default for EnglishGlossSearch<'_> {
             limit: SUGGESTION_LIMIT,
             parts_of_speech: None,
             max_tier: GLOSS_TIER_LEXICON,
-            lexicon: true,
+            lexicon: Lexicon::On,
         }
     }
 }
@@ -764,8 +773,13 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
     }
 
     let curated = best.iter().filter(|(score, _)| score.tier <= options.max_tier).count();
+    let lexicon = match options.lexicon {
+        Lexicon::On => true,
+        Lexicon::Off => false,
+        Lexicon::WithCurated => curated > 0,
+    };
     let lexicon_rows: Vec<LexiconCandidateRow> =
-        if options.lexicon && options.max_tier >= GLOSS_TIER_LEXICON && curated < options.limit {
+        if lexicon && options.max_tier >= GLOSS_TIER_LEXICON && curated < options.limit {
             fetch_lexicon_candidates(&variants)
         } else {
             Vec::new()
@@ -783,7 +797,7 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
         }
     }
     // Names whose sense opens with the English name: looked up, so on every search the lexicon may run.
-    if options.lexicon && options.max_tier >= GLOSS_TIER_LEADING {
+    if lexicon && options.max_tier >= GLOSS_TIER_LEADING {
         for name in &compiled.folded {
             for sense in NAME_INDEX.get(name).map_or(&[][..], Vec::as_slice) {
                 if !parts_of_speech.is_none_or(|filters| in_filter_groups(&sense.entry, filters)) {
@@ -894,7 +908,7 @@ mod tests {
             search_english_glosses("wield", &EnglishGlossSearch::default()).matches.into_iter().map(|m| m.key).collect();
         assert_eq!(keys[..4], ["gesto", "quatio", "habeo", "inhabilis"]);
         assert!(keys.contains(&"tracto".to_string()));
-        let off = EnglishGlossSearch { lexicon: false, ..Default::default() };
+        let off = EnglishGlossSearch { lexicon: Lexicon::Off, ..Default::default() };
         assert_eq!(search_english_glosses("wield", &off).matches.len(), 4);
     }
 

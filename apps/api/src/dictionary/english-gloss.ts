@@ -627,9 +627,10 @@ export type EnglishGlossSearchOptions = {
   /**
    * Also search the opening of each Lewis & Short sense when the curated glosses find fewer than
    * `limit` entries (default true). Off for a query that is a Latin word (cave, amo):
-   * the senses quote Latin, so it would find that word in the quotations.
+   * the senses quote Latin, so it would find that word in the quotations. "with-curated" searches
+   * them only when a curated gloss already holds the query, which shows it is an English word.
    */
-  lexicon?: boolean;
+  lexicon?: boolean | "with-curated";
 };
 
 export type EnglishGlossSearchResult = {
@@ -687,7 +688,8 @@ export function searchEnglishGlosses(
 
   const maxTier = options.maxTier ?? GLOSS_TIER_LEXICON;
   const curated = [...bestByKey.values()].filter((item) => item.score.tier <= maxTier).length;
-  if (options.lexicon !== false && maxTier >= GLOSS_TIER_LEXICON && curated < limit) {
+  const lexicon = options.lexicon === "with-curated" ? curated > 0 : options.lexicon !== false;
+  if (lexicon && maxTier >= GLOSS_TIER_LEXICON && curated < limit) {
     for (const row of fetchLexiconCandidates(variants)) {
       if (partsOfSpeech && ![...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group))) continue;
       const score = scoreLexiconSense(variants, row.head, row.depth, Boolean(row.gloss?.trim()));
@@ -695,7 +697,7 @@ export function searchEnglishGlosses(
     }
   }
   // Names whose sense opens with the English name: looked up, so on every search the lexicon may run.
-  if (options.lexicon !== false && maxTier >= GLOSS_TIER_LEADING) {
+  if (lexicon && maxTier >= GLOSS_TIER_LEADING) {
     for (const name of new Set(variants.map(foldEnglish))) {
       for (const { row, depth, kind } of nameSensesFor(name)) {
         if (partsOfSpeech && ![...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group))) continue;
