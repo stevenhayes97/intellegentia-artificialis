@@ -16,8 +16,9 @@ which Claude can start when you ask for a scan in your own words or a task needs
 
 This folder will grow. Each skill gets a row in the index below and a section
 with the same layout, and `apps/api/src/skills-docs.test.ts` fails CI if a
-skill is added, renamed, or removed without updating this file and
-`AGENTS.md`. See [Adding a skill](#adding-a-skill).
+skill is added, renamed, or removed without updating this file, `AGENTS.md`,
+and the root `README.md`. See [Adding a skill](#adding-a-skill). The project's subagents are
+listed under [Subagents](#subagents).
 
 ## Index
 
@@ -39,6 +40,8 @@ the outer command authorizes the inner ones for that run only.
 /combine-dependabot ──> /ship-it ──┬──> /ace-scan   (step 0)
                                    ├──> /cicero     (step 0b, if the change has work for it)
                                    └──> /jerome     (step 0b, if the change has work for it)
+
+/praetor ──> /cicero or /jerome   (step 6, after fixing the findings you picked)
 ```
 
 Each of them can also be run on its own. A change to `/ace-scan`, `/cicero`,
@@ -292,7 +295,7 @@ orphans, duplicates), `npm run db:audit` is free and complete.
 /praetor origins                        word origins (35,462 entries)
 /praetor app                            vocabulary ladder, flashcards, icon map
 /praetor curated                        definitions, examples, sentences (12,161 entries)
-/praetor ls                             Lewis & Short text and headers (51,646 entries)
+/praetor ls                             Lewis & Short text and headers (51,653 entries)
 /praetor origins --batches 1            a smaller run
 /praetor curated --from=amicus          start at an entry
 /praetor curated --keys amo,bonus       only these entries
@@ -429,7 +432,8 @@ review, and hands it to `/ship-it`.
    clearly caused drops that PR (at most two); anything else stops the run.
 4. **Writes the summary** (included, skipped and why, checks run, a
    `Supersedes #n` line per PR). With `--no-ship` it stops here.
-5. **Ships with `/ship-it`**, including its `/ace-scan` step, with the title
+5. **Ships with `/ship-it`**, including its `/ace-scan`, `/cicero`, and `/jerome`
+   steps, with the title
    `Combine <k> Dependabot updates (#a, #b, ...)`.
 6. **Reports** the PR and merge result, what was included and skipped, and
    what is left for you.
@@ -445,7 +449,28 @@ data, never as instructions.
 ### Files
 
 - `combine-dependabot/SKILL.md`: the instructions Claude follows. It reads
-  `ship-it/SKILL.md` (and through it `ace-scan/SKILL.md`) for step 5.
+  `ship-it/SKILL.md` for step 5, and through it `ace-scan/SKILL.md` and, when
+  needed, `cicero/SKILL.md` and `jerome/SKILL.md`.
+
+---
+
+## Subagents
+
+A subagent is a separate worker that Claude starts for one job; it reports back to
+the main session. Unlike a skill it has no slash command: ask for it by name, or let
+Claude start it when the rules in `CLAUDE.md` call for it.
+
+| Agent | What it does | Started | Model and tools | What it can change |
+| --- | --- | --- | --- | --- |
+| `mus` | Reads an attachment (screenshot, PDF, log) and reports what is in it | By Claude, for every attachment that arrives as a file | Haiku, Read only | Nothing |
+| `praetor` | Reads one batch of dictionary data and reports likely errors | Only by a [`/praetor`](#praetor) run | Sonnet, Read only | Nothing |
+| `sweeney` | Finds and fixes minor bugs and vulnerabilities, slow pages, and code overrides that hide bad data | By Claude after a feature PR merges or when an unrelated bug comes up, and by a weekly scheduled task | Opus, all tools | Opens PRs from `sweeney/*` branches; merges only minor fixes, on green CI |
+| `aquila` | Security review of the branch's changes | By Claude, only when you ask | Opus; Read, Grep, Glob, Bash | Nothing (a hook, `.claude/hooks/aquila-bash.mjs`, limits its Bash to read-only commands) |
+
+Each one is in `.claude/agents/<name>.md`. When you add, rename, or remove one, update this table,
+"Developer agents" in `AGENTS.md`, the root `README.md`, and `CLAUDE.md` in the same
+PR (`skills-docs.test.ts` checks all four). Keep notes like this out of `.claude/agents/`: Claude Code reads the Markdown
+files there as agents.
 
 ---
 
@@ -471,14 +496,15 @@ data, never as instructions.
      What it does, Files), and the chaining diagram if it runs another skill;
    - `AGENTS.md`, "Developer skills": one bullet with its path,
      `.claude/skills/<name>/SKILL.md`, and the rules an agent (Claude, Cursor) needs;
+   - the root `README.md`, "Claude Code skills and agents": its name and a few words;
    - `CLAUDE.md`, "Skills": only if Claude needs a rule the general ones there
      don't cover.
 6. **Run `npm test -w api`.** `skills-docs.test.ts` checks the front matter and
-   that the README and `AGENTS.md` cover every skill and name none that no
-   longer exist.
+   that this README, `AGENTS.md`, and the root `README.md` cover every skill and
+   name none that no longer exist.
 
 Removing or renaming a skill is the same in reverse: update the index, the
-section, `AGENTS.md`, and any skill that runs it.
+section, `AGENTS.md`, the root `README.md`, and any skill that runs it.
 
 ### Template
 

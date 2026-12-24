@@ -35,7 +35,11 @@ Project skills live in `.claude/skills/`; full list and rules in `AGENTS.md` ("D
 - `/cicero` (classical Latin and general Roman history) and `/jerome` (Church Latin and Christian history) are the exceptions: run the right one yourself once you have written or changed such content (UI text, curated definitions or sentences, mottos, prayers, the liturgical calendar, prompt examples, dictionary code that generates forms, or the History tab), before telling me the work is done. When unsure which, `npx tsx .claude/skills/cicero/cicero.ts route` says which the change needs; read only that one. A hook in `.claude/settings.json` reminds you after edits to the History tab, the prayers, or the calendar. They check changed files only (`--audit <paths>` checks whole files); when you start one, it fixes clear errors and lists judgment calls for me instead of asking.
 - When a skill runs, follow its `SKILL.md` without stopping to confirm, except where it says to ask or stop. A skill that runs another (`/combine-dependabot` runs `/ship-it`, which runs `/ace-scan`, `/cicero`, and `/jerome`) reads that skill's `SKILL.md` and follows it inline. The authorization ends with that run.
 - You may run `node .claude/skills/ace-scan/scan.mjs` on its own as a check while working; it changes nothing.
-- When you add, rename, or remove a skill, follow "Adding a skill" in `.claude/skills/README.md` (it has a template): update the README, the "Developer skills" section of `AGENTS.md`, and this section only if the general rules here don't cover it, all in the same PR. `apps/api/src/skills-docs.test.ts` fails when they are out of step.
+- When you add, rename, or remove a skill, follow "Adding a skill" in `.claude/skills/README.md` (it has a template): update that README, the "Developer skills" section of `AGENTS.md`, the root `README.md`, and this section only if the general rules here don't cover it, all in the same PR. `apps/api/src/skills-docs.test.ts` fails when they are out of step.
+
+## Subagents
+
+Project subagents live in `.claude/agents/`: `mus` (attachments), `praetor` (dictionary data scans), `sweeney` (maintenance), and `aquila` (security review of a branch's changes). The sections below say when to start the first three. Start `aquila` only when I ask for it or for a security review of my changes; relay its findings and fix nothing until I pick. When you add, rename, or remove an agent, update "Developer agents" in `AGENTS.md`, "Subagents" in `.claude/skills/README.md`, the root `README.md`, and this file, all in the same PR; the same test checks them.
 
 ## Attachments: read them with a Haiku subagent
 
@@ -56,6 +60,7 @@ These `PreToolUse` hooks in `.claude/settings.json` turn rules above into hard d
 
 - `.claude/hooks/guard-edits.mjs` (Edit, Write, MultiEdit): refuses an edit that adds an em dash to UI source, or a third-party request, tracking SDK, or wider CSP to the web client. Text already in a file never blocks an edit.
 - `.claude/hooks/user-only-skills.mjs` (Skill): refuses a user-only skill unless my latest message typed its command, and always from a subagent.
+- `.claude/hooks/aquila-bash.mjs` (Bash): holds the `aquila` agent to read-only `git` commands, run with git hooks off, and `npm audit` (the list is in `aquila-commands.mjs`). It affects no other agent.
 - `.claude/hooks/delegate-attachments.mjs` (Read): refuses images and PDFs to the main agent (see "Attachments").
 
 ## Praetor (data quality scans)
