@@ -275,12 +275,36 @@ static ARTICLE: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap()
 });
 
+/// Final periods and spaces (JavaScript's `[.\s]+$`).
+static TRAILING: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"[.\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+$")
+        .unwrap()
+});
+
+/// Whether a comma or semicolon part of the text, past a leading article or "to" and a final period,
+/// is a variant with its letter case kept: "A sickle, reaping-hook, scythe." for scythe, but not
+/// "the isthmus of Corinth" for isthmus. Single letters never count.
+pub fn lists_meaning(variants: &[String], text: &str) -> bool {
+    static ANY_CASE_ARTICLE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(&format!("(?i){}", ARTICLE.as_str())).unwrap());
+    gloss_segments(text).any(|segment| {
+        let part = ANY_CASE_ARTICLE.replace(segment, "");
+        let part = TRAILING.replace(&part, "");
+        js_length(&part) > 1 && variants.iter().any(|variant| *variant == part)
+    })
+}
+
+/// The text with its first letter in lower case (a sense opens with a capital: "Cotton, cotton stuff").
+fn lower_first(text: &str) -> String {
+    let mut chars = text.chars();
+    match chars.next() {
+        Some(first) => first.to_lowercase().chain(chars).collect(),
+        None => String::new(),
+    }
+}
+
 /// "A sword." → "sword", "To wield or handle a lance" → "wield or handle a lance".
 fn leading_lexicon_sense(head: &str) -> String {
-    static TRAILING: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"[.\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+$")
-            .unwrap()
-    });
     let lead = leading_sense(head);
     let lead = ARTICLE.replace(&lead, "");
     TRAILING.replace(&lead, "").into_owned()
@@ -292,11 +316,7 @@ fn leading_lexicon_sense(head: &str) -> String {
 /// "CAVE CANEM". definition_rank orders the tier: a sense that opens with the word ("A sword")
 /// first, then entries with a curated gloss (the words learners meet), then senses nearer the top.
 pub fn score_lexicon_sense(variants: &QueryVariants, raw_head: &str, depth: i64, glossed: bool) -> Option<GlossMatchScore> {
-    let mut chars = raw_head.chars();
-    let head: String = match chars.next() {
-        Some(first) => first.to_lowercase().chain(chars).collect(),
-        None => String::new(),
-    };
+    let head = lower_first(raw_head);
     let hit = variants.case_sensitive.iter().any(|boundary| {
         if variants.multi_word {
             boundary.is_match(&head)
@@ -707,17 +727,21 @@ pub struct EnglishGlossSearchResult {
     pub stopword: bool,
     /// Lowest (best) gloss tier among returned matches; None when there are no matches.
     pub best_tier: Option<u8>,
+    /// How far the matches show that the phrase is an English word (scythe, zone) and not only a name
+    /// (Venus, Mars): 2 when a curated gloss gives it as a meaning (lists_meaning), else the number of
+    /// entries whose Lewis & Short senses do, up to 2. One sense alone may be quoting Latin.
+    pub english_evidence: usize,
     pub matches: Vec<WordSuggestion>,
 }
 
 pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> EnglishGlossSearchResult {
     let phrase = english_phrase(raw_query);
     if phrase.is_empty() {
-        return EnglishGlossSearchResult { phrase, stopword: false, best_tier: None, matches: Vec::new() };
+        return EnglishGlossSearchResult { phrase, stopword: false, best_tier: None, english_evidence: 0, matches: Vec::new() };
     }
     let function_word_keys = english_function_word_keys(&phrase);
     if function_word_keys.is_some_and(<[String]>::is_empty) {
-        return EnglishGlossSearchResult { phrase, stopword: true, best_tier: None, matches: Vec::new() };
+        return EnglishGlossSearchResult { phrase, stopword: true, best_tier: None, english_evidence: 2, matches: Vec::new() };
     }
 
     let parts_of_speech = options.parts_of_speech.filter(|p| !p.is_empty());
@@ -725,7 +749,7 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
         let mut matches = function_word_matches(keys, options.context_latin, parts_of_speech, options.letterform);
         matches.truncate(options.limit);
         let best_tier = (!matches.is_empty()).then_some(GLOSS_TIER_EXACT);
-        return EnglishGlossSearchResult { phrase, stopword: false, best_tier, matches };
+        return EnglishGlossSearchResult { phrase, stopword: false, best_tier, english_evidence: 2, matches };
     }
 
     let variants = english_query_variants(&phrase);
@@ -739,6 +763,9 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
         })
         .collect();
     let context_lemmas = latin_context_lemmas(options.context_latin);
+
+    let mut glossed_meaning = false;
+    let mut sensed: HashSet<&str> = HashSet::new();
 
     // Best score per entry; on a tie the first row seen stays.
     let mut best: Vec<(GlossMatchScore, &MatchRow)> = Vec::new();
@@ -768,6 +795,7 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
     for row in &rows {
         let tied = row.def_rank == 2 && second_gloss_tied_with_first(&row.entry.entry_key);
         if let Some(score) = score_english_definition(&compiled, row.def_rank, &row.definition, tied) {
+            glossed_meaning = glossed_meaning || (score.tier <= options.max_tier && lists_meaning(&variants, &row.definition));
             keep(&mut best, &mut by_key, &context_lemmas, &row.entry, score);
         }
     }
@@ -793,6 +821,9 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
         }
         let glossed = row.entry.gloss.as_deref().is_some_and(|gloss| !js::trim(gloss).is_empty());
         if let Some(score) = score_lexicon_sense(&compiled, &row.head, row.depth, glossed) {
+            if lists_meaning(&variants, &lower_first(&row.head)) {
+                sensed.insert(&row.entry.entry_key);
+            }
             keep(&mut best, &mut by_key, &context_lemmas, &row.entry, score);
         }
     }
@@ -818,7 +849,8 @@ pub fn search_english_glosses(raw_query: &str, options: &EnglishGlossSearch) -> 
     let best_tier = best.iter().map(|(score, _)| score.tier).min();
     let matches = apply_primary_glosses(best.iter().map(|(_, entry)| entry.to_match(options.letterform)).collect());
 
-    EnglishGlossSearchResult { phrase, stopword: false, best_tier, matches }
+    let english_evidence = if glossed_meaning { 2 } else { sensed.len().min(2) };
+    EnglishGlossSearchResult { phrase, stopword: false, best_tier, english_evidence, matches }
 }
 
 #[cfg(test)]

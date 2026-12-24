@@ -240,16 +240,30 @@ export function searchForms(
   // cancer) and hold incidental words, so a match there is noise beside the Latin entries.
   const latinHeadword = formMatches.some((match) => lemmaFromKey(match.key) === form);
   const phrase = englishPhrase(rawQuery);
-  const english =
-    mode !== "latin" && phrase.length > 0
-      ? searchEnglishGlosses(rawQuery, {
-          letterform,
-          contextLatin: options.contextLatin,
-          partsOfSpeech: options.partsOfSpeech,
-          maxTier: latinHeadword ? GLOSS_TIER_BOUNDARY_RANK1 : undefined,
-          lexicon: lexiconFor(form, formMatches),
-        })
-      : null;
+  const searchEnglish = (maxTier: number | undefined) =>
+    searchEnglishGlosses(rawQuery, {
+      letterform,
+      contextLatin: options.contextLatin,
+      partsOfSpeech: options.partsOfSpeech,
+      maxTier,
+      lexicon: lexiconFor(form, formMatches),
+    });
+  const withEnglish = mode !== "latin" && phrase.length > 0;
+
+  // An English word that in Latin is only a name (scythe: Scythes, a Scythian; zone: Zone, a town)
+  // is searched in full, and the names follow what it means. They keep a place in a full list.
+  // A name's own headword (cilicia, triarius) takes more to be read as English than a form of it.
+  if (withEnglish && formMatches.length > 0 && !hasCommonWord(formMatches)) {
+    const { englishEvidence, stopword, matches } = searchEnglish(undefined);
+    if (englishEvidence >= (latinHeadword ? 2 : 1) && !stopword && matches.length > 0) {
+      const nameKeys = new Set(formMatches.map((match) => match.key));
+      const words = matches.filter((match) => !nameKeys.has(match.key));
+      const room = Math.max(0, SUGGESTION_LIMIT - formMatches.length);
+      return { ok: true, query: form, matches: [...words.slice(0, room), ...formMatches] };
+    }
+  }
+
+  const english = withEnglish ? searchEnglish(latinHeadword ? GLOSS_TIER_BOUNDARY_RANK1 : undefined) : null;
   const preferEnglish =
     english?.bestTier !== null && english?.bestTier !== undefined && english.bestTier <= GLOSS_TIER_LEADING;
 

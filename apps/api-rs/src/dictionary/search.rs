@@ -258,15 +258,36 @@ pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> Suggestion
 
     let form_matches = find_inflected_form_matches(&form, letterform, options.parts_of_speech);
     english_options.lexicon = lexicon_for(&form, &form_matches);
+    let latin_headword = form_matches.iter().any(|item| lemma_from_key(&item.key) == form);
+    let phrase = english_phrase(raw_query);
+    let with_english = options.mode != SearchMode::Latin && !phrase.is_empty();
+
+    // An English word that in Latin is only a name (scythe: Scythes, a Scythian; zone: Zone, a town)
+    // is searched in full, and the names follow what it means. They keep a place in a full list.
+    // A name's own headword (cilicia, triarius) takes more to be read as English than a form of it.
+    if with_english && !form_matches.is_empty() && !has_common_word(&form_matches) {
+        let english = search_english_glosses(raw_query, &english_options);
+        let needed = if latin_headword { 2 } else { 1 };
+        if english.english_evidence >= needed && !english.stopword && !english.matches.is_empty() {
+            let room = SUGGESTION_LIMIT.saturating_sub(form_matches.len());
+            let mut matches: Vec<WordSuggestion> = english
+                .matches
+                .into_iter()
+                .filter(|item| !form_matches.iter().any(|name| name.key == item.key))
+                .take(room)
+                .collect();
+            matches.extend(form_matches);
+            return SuggestionList::new(form, matches);
+        }
+    }
+
     // A query that is itself a Latin headword (malum) keeps only English hits in an entry's
     // rank-1 gloss. Lower-ranked definitions quote Latin ("malum immedicabile cancer" under
     // cancer) and hold incidental words, so a match there is noise beside the Latin entries.
-    if form_matches.iter().any(|item| lemma_from_key(&item.key) == form) {
+    if latin_headword {
         english_options.max_tier = GLOSS_TIER_BOUNDARY_RANK1;
     }
-    let phrase = english_phrase(raw_query);
-    let english = (options.mode != SearchMode::Latin && !phrase.is_empty())
-        .then(|| search_english_glosses(raw_query, &english_options));
+    let english = with_english.then(|| search_english_glosses(raw_query, &english_options));
     let prefer_english = english.as_ref().and_then(|e| e.best_tier).is_some_and(|tier| tier <= GLOSS_TIER_LEADING);
 
     let mut found = Ranked::default();
