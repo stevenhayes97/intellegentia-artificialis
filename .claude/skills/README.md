@@ -465,7 +465,7 @@ Claude start it when the rules in `CLAUDE.md` call for it.
 | `mus` | Reads an attachment (screenshot, PDF, log) and reports what is in it | By Claude, for every attachment that arrives as a file | Haiku, Read only | Nothing |
 | `praetor` | Reads one batch of dictionary data and reports likely errors | Only by a [`/praetor`](#praetor) run | Sonnet, Read only | Nothing |
 | `sweeney` | Finds and fixes minor bugs and vulnerabilities, slow pages, and code overrides that hide bad data | By Claude after a feature PR merges or when an unrelated bug comes up, and by a weekly scheduled task | Opus, all tools | Opens PRs from `sweeney/*` branches; merges only minor fixes, on green CI |
-| `aquila` | Security review of the branch's changes | By Claude, only when you ask | Opus; Read, Grep, Glob, Bash | Nothing (told to use Bash only to read) |
+| `aquila` | Security review of the branch's changes | By Claude, only when you ask | Opus; Read, Grep, Glob, Bash | Nothing (a hook, `.claude/hooks/aquila-bash.mjs`, limits its Bash to read-only commands) |
 
 Each one is in `.claude/agents/<name>.md`. When you add, rename, or remove one, update this table,
 "Developer agents" in `AGENTS.md`, the root `README.md`, and `CLAUDE.md` in the same

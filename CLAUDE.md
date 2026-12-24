@@ -60,6 +60,7 @@ These `PreToolUse` hooks in `.claude/settings.json` turn rules above into hard d
 
 - `.claude/hooks/guard-edits.mjs` (Edit, Write, MultiEdit): refuses an edit that adds an em dash to UI source, or a third-party request, tracking SDK, or wider CSP to the web client. Text already in a file never blocks an edit.
 - `.claude/hooks/user-only-skills.mjs` (Skill): refuses a user-only skill unless my latest message typed its command, and always from a subagent.
+- `.claude/hooks/aquila-bash.mjs` (Bash): holds the `aquila` agent to read-only `git` commands, run with git hooks off, and `npm audit` (the list is in `aquila-commands.mjs`). It affects no other agent.
 - `.claude/hooks/delegate-attachments.mjs` (Read): refuses images and PDFs to the main agent (see "Attachments").
 
 ## Praetor (data quality scans)
