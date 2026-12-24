@@ -97,8 +97,8 @@ export function refusal(command) {
       GIT[sub],
     );
     if (bad) return `git ${sub} ${bad} is not on the list of read-only options.`;
-    // %G placeholders check signatures, which starts gpg.
-    if (args.some((word) => isOption(word) && word.includes("%G"))) return "%G placeholders start another program.";
+    // %G placeholders check signatures, which starts gpg. Git also takes them as %+G, %-G, and "% G".
+    if (args.some((word) => isOption(word) && /%[-+ ]?G/.test(word))) return "%G placeholders start another program.";
     if (sub === "fetch") {
       // Only our own remote: another URL or path can run programs. No src:dst or +ref: those move local refs.
       const [remote, ...refs] = args.filter((word) => !isOption(word));
@@ -110,6 +110,8 @@ export function refusal(command) {
   }
 
   if (program === "npm" && rest[0] === "audit") {
+    // The hook looks for an .npmrc only when the command starts with a plain "npm".
+    if (!/^\s*npm\s/.test(command)) return "Write npm without quotes.";
     const args = rest.slice(1);
     const bad = args.find((word) => !isOption(word)) ?? optionsFit(args, NPM_AUDIT);
     return bad ? `npm audit ${bad} is not allowed; use npm audit with --json, --omit=dev, or --audit-level=.` : null;
