@@ -6,6 +6,19 @@ The contract lives in [`AGENTS.md`](AGENTS.md), [`.cursor/skills/magister/SKILL.
 
 The HTTP API and one-page UI are separate apps: [`apps/api`](apps/api) (Express) and [`apps/web`](apps/web) (Svelte 5, Vite, and TypeScript). Each one installs and starts from its own directory. The web service serves its own build; it does not run inside Express. [`BUILD.md`](BUILD.md) is the original build plan, kept for history (it predates the move to Claude).
 
+## Run the multi-word lookup locally
+
+[`multi-lookup/`](multi-lookup/README.md) is a small page that looks up a list of Latin or English words at once. It runs only on your computer, is not deployed, and needs no API key. With Node.js 22.13+, from the repository root:
+
+```
+npm install
+npx tsx multi-lookup/server.ts
+```
+
+Wait about 10 seconds for the address to appear, then open `http://localhost:4000`. Type one search per line and press **Look up**. Press Ctrl+C in the terminal to stop it.
+
+To run the full site instead, see [Run the API and UI](#run-the-api-and-ui).
+
 ## Railway
 
 [`.railway/railway.ts`](.railway/railway.ts) describes the whole project: the two services below, the private Rust dictionary service `api-rs`, and the `Postgres` database.

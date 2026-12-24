@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Multi-word lookup</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --ink: #241c14;
+        --muted: #5c5348;
+        --paper: #f6f0e6;
+        --card: #fffdf8;
+        --line: #d7cbb8;
+        --accent: #6b3a2a;
+        --bad: #8a2a22;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+        font:
+          17px/1.5 Georgia,
+          "Times New Roman",
+          serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      h1 {
+        margin: 0 0 1rem;
+        font-size: 1.6rem;
+        font-weight: normal;
+      }
+      label,
+      .hint,
+      .status {
+        color: var(--muted);
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        margin: 0.35rem 0 0.75rem;
+        padding: 0.6rem 0.75rem;
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        resize: vertical;
+      }
+      button {
+        margin-right: 0.75rem;
+        padding: 0.45rem 1.25rem;
+        font: inherit;
+        color: var(--card);
+        background: var(--accent);
+        border: 0;
+        border-radius: 3px;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      section {
+        margin-top: 2rem;
+        overflow-x: auto;
+      }
+      h2 {
+        margin: 0 0 0.4rem;
+        font-size: 1.2rem;
+        overflow-wrap: anywhere;
+      }
+      table {
+        width: 100%;
+        min-width: 36rem;
+        table-layout: fixed;
+        border-collapse: collapse;
+        background: var(--card);
+      }
+      th,
+      td {
+        padding: 0.45rem 0.7rem;
+        text-align: left;
+        vertical-align: top;
+        border: 1px solid var(--line);
+      }
+      th,
+      td {
+        overflow-wrap: anywhere;
+      }
+      /* The same widths in every table, so the columns line up down the page. */
+      th:nth-child(1) {
+        width: 28%;
+      }
+      th:nth-child(2) {
+        width: 16%;
+      }
+      th:nth-child(4) {
+        width: 12%;
+      }
+      thead th {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .principal,
+      .hint {
+        font-size: 0.9rem;
+      }
+      .principal {
+        display: block;
+        font-weight: normal;
+        color: var(--muted);
+      }
+      ol {
+        margin: 0;
+        padding-left: 1.3rem;
+      }
+      summary {
+        font-size: 0.9rem;
+        color: var(--accent);
+        cursor: pointer;
+      }
+      .error {
+        color: var(--bad);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Multi-word lookup</h1>
+    <form>
+      <label for="queries">Latin or English, one search per line</label>
+      <textarea
+        id="queries"
+        rows="7"
+        autofocus
+        spellcheck="false"
+        placeholder="agricolae&#10;videre&#10;farmer"
+      ></textarea>
+      <button>Look up</button><span class="hint">or press Ctrl+Enter</span>
+    </form>
+    <main id="results"></main>
+
+    <script type="module">
+      const form = document.querySelector("form");
+      const input = document.querySelector("#queries");
+      const results = document.querySelector("#results");
+      const DEFINITIONS_SHOWN = 3;
+      let current = new AbortController();
+
+      /** An element with children; strings become text, so dictionary text is never read as HTML. */
+      function el(tag, props = {}, ...children) {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children);
+        return node;
+      }
+
+      function definitionList(definitions) {
+        const items = (list) => list.map((text) => el("li", {}, text));
+        const cell = el("td", {}, el("ol", {}, ...items(definitions.slice(0, DEFINITIONS_SHOWN))));
+        const rest = definitions.slice(DEFINITIONS_SHOWN);
+        if (rest.length > 0) {
+          const list = el("ol", { start: DEFINITIONS_SHOWN + 1 }, ...items(rest));
+          cell.append(el("details", {}, el("summary", {}, `${rest.length} more`), list));
+        }
+        return cell;
+      }
+
+      function resultRow(row) {
+        const word = el("th", { scope: "row", lang: "la" }, row.headword);
+        if (row.principal) word.append(el("span", { className: "principal" }, row.principal));
+        const type = [row.partOfSpeech, row.gender && `(${row.gender})`].filter(Boolean).join(" ");
+        return el("tr", {}, word, el("td", {}, type), definitionList(row.definitions), el("td", {}, row.matched));
+      }
+
+      /** Adds the table for one search, with a message row until its answer arrives. */
+      function addTable(query) {
+        const body = el("tbody");
+        const message = (text, className) =>
+          body.replaceChildren(el("tr", {}, el("td", { colSpan: 4, className }, text)));
+        const head = ["Latin", "Type", "Definitions", "Matched"].map((text) => el("th", { scope: "col" }, text));
+        const section = el(
+          "section",
+          {},
+          el("h2", {}, query),
+          el("table", {}, el("thead", {}, el("tr", {}, ...head)), body),
+        );
+        message("Searching...", "status");
+        results.append(section);
+        return { section, body, message };
+      }
+
+      async function search(query, signal) {
+        const { section, body, message } = addTable(query);
+        try {
+          const response = await fetch(`/lookup?q=${encodeURIComponent(query)}`, { signal });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const { rows, total } = await response.json();
+          if (rows.length === 0) return message("No relevant results", "status");
+          body.replaceChildren(...rows.map(resultRow));
+          if (total > rows.length) {
+            section.append(el("div", { className: "hint" }, `Showing the first ${rows.length} of ${total} results`));
+          }
+        } catch (error) {
+          if (!signal.aborted) message("This search failed. Is the lookup server still running?", "error");
+        }
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        // Drop answers still on their way for the previous list.
+        current.abort();
+        current = new AbortController();
+        results.replaceChildren();
+        const queries = input.value
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean);
+        // Tables are added in input order right away; each fills in when its own answer arrives.
+        for (const query of queries) search(query, current.signal);
+      });
+
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          form.requestSubmit();
+        }
+      });
+    </script>
+  </body>
+</html>
