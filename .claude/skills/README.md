@@ -465,10 +465,9 @@ Claude start it when the rules in `CLAUDE.md` call for it.
 | `mus` | Reads an attachment (screenshot, PDF, log) and reports what is in it | By Claude, for every attachment that arrives as a file | Haiku, Read only | Nothing |
 | `praetor` | Reads one batch of dictionary data and reports likely errors | Only by a [`/praetor`](#praetor) run | Sonnet, Read only | Nothing |
 | `sweeney` | Finds and fixes minor bugs and vulnerabilities, slow pages, and code overrides that hide bad data | By Claude after a feature PR merges or when an unrelated bug comes up, and by a weekly scheduled task | Opus, all tools | Opens PRs from `sweeney/*` branches; merges only minor fixes, on green CI |
-| `aquila` | Security review of the branch's changes | In Cursor only, when you ask | Cursor's default model | Nothing |
+| `aquila` | Security review of the branch's changes | By Claude, only when you ask | Opus; Read, Grep, Glob, Bash | Nothing (told to use Bash only to read) |
 
-The first three are in `.claude/agents/<name>.md`; `aquila` is in
-`.cursor/agents/aquila.md`. When you add, rename, or remove one, update this table,
+Each one is in `.claude/agents/<name>.md`. When you add, rename, or remove one, update this table,
 "Developer agents" in `AGENTS.md`, the root `README.md`, and `CLAUDE.md` in the same
 PR (`skills-docs.test.ts` checks all four). Keep notes like this out of `.claude/agents/`: Claude Code reads the Markdown
 files there as agents.

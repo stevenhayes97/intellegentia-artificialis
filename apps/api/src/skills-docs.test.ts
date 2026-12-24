@@ -4,8 +4,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-// Keeps the docs in step with the developer skills (.claude/skills/) and agents (.claude/agents/ and
-// .cursor/agents/), so new ones can be added safely: .claude/skills/README.md and the root README.md
+// Keeps the docs in step with the developer skills (.claude/skills/) and agents (.claude/agents/),
+// so new ones can be added safely: .claude/skills/README.md and the root README.md
 // (for people), and AGENTS.md and CLAUDE.md (for agents).
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -48,14 +48,12 @@ const SKILL_PATH = /\.claude\/skills\/[a-z0-9-]+\/SKILL\.md/g;
 
 type Agent = { name: string; path: string; frontMatter: Record<string, string> };
 
-const agents: Agent[] = [".claude/agents", ".cursor/agents"].flatMap((dir) =>
-  readdirSync(join(repoRoot, dir))
-    .filter((file) => file.endsWith(".md"))
-    .map((file) => {
-      const path = `${dir}/${file}`;
-      return { name: file.slice(0, -".md".length), path, frontMatter: frontMatter(read(join(repoRoot, path))) };
-    }),
-);
+const agents: Agent[] = readdirSync(join(repoRoot, ".claude/agents"))
+  .filter((file) => file.endsWith(".md"))
+  .map((file) => {
+    const path = `.claude/agents/${file}`;
+    return { name: file.slice(0, -".md".length), path, frontMatter: frontMatter(read(join(repoRoot, path))) };
+  });
 
 /** Every `.claude/agents/<name>.md` or `.cursor/agents/<name>.md` path named in a text. */
 const AGENT_PATH = /\.(?:claude|cursor)\/agents\/[a-z0-9-]+\.md/g;
@@ -178,14 +176,10 @@ describe('AGENTS.md "Developer skills"', () => {
   });
 });
 
-describe("developer agents (.claude/agents, .cursor/agents)", () => {
-  // Checks that agents are still found in both folders, so a moved folder can't make the other checks pass by finding nothing.
+describe("developer agents (.claude/agents)", () => {
+  // Checks that agents are still found, so a moved folder can't make the other checks pass by finding nothing.
   it("finds the agents", () => {
-    for (const dir of [".claude/agents/", ".cursor/agents/"])
-      assert.ok(
-        agents.some((a) => a.path.startsWith(dir)),
-        `no agents found in ${dir}`,
-      );
+    assert.ok(agents.length > 0, "no agents found in .claude/agents");
   });
 
   for (const a of agents) {

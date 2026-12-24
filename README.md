@@ -117,7 +117,7 @@ The example reads `ANTHROPIC_API_KEY` from `apps/api/.env`, or from the environm
 The repo carries its own tooling for coding agents:
 
 - **Skills** (`.claude/skills/`), run as slash commands: `/ace-scan` (security scan), `/cicero` (classical Latin and Roman history check), `/jerome` (Church Latin and Christian history check), `/praetor` (dictionary data quality scan), `/ship-it` (PR, CI, merge), and `/combine-dependabot`.
-- **Subagents** (`.claude/agents/`): `mus` (reads attachments), `praetor` (reads data for `/praetor`), and `sweeney` (maintenance). Cursor has `aquila` (`.cursor/agents/`), a read-only security review.
+- **Subagents** (`.claude/agents/`): `mus` (reads attachments), `praetor` (reads data for `/praetor`), `sweeney` (maintenance), and `aquila` (security review of a branch's changes).
 
 [`.claude/skills/README.md`](.claude/skills/README.md) is the guide to all of them. The rules agents follow are in [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md).
 

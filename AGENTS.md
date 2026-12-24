@@ -63,7 +63,7 @@ Subagents a coding session can start for one job. The agent's own file is author
 - `mus` (`.claude/agents/mus.md`; Haiku, Read only): reads uploaded attachments (screenshots, PDFs, logs) and reports what is in them. In Claude Code the main agent never opens an image or PDF itself; `.claude/hooks/delegate-attachments.mjs` enforces this.
 - `praetor` (`.claude/agents/praetor.md`; Sonnet, Read only): reads one batch of dictionary data and reports likely errors. Start it only as part of a `/praetor` run, at most 3 at once and 6 per run.
 - `sweeney` (`.claude/agents/sweeney.md`; Opus, all tools): maintenance agent. Fixes minor bugs and vulnerabilities and squash-merges those PRs once CI is green; opens PRs without merging them for performance work, database changes, override removals, and anything larger. Works on `sweeney/*` branches. When to start it is in `CLAUDE.md` ("Sweeney").
-- `aquila` (`.cursor/agents/aquila.md`; Cursor only): read-only security review of the branch's changes before a commit or PR. Run it when the user asks for it.
+- `aquila` (`.claude/agents/aquila.md`; Opus, Read, Grep, Glob, and Bash): security review of the branch's changes (code, dependencies, workflows, agent instructions) before a commit or PR. Reports findings and changes nothing. Run it when the user asks for it. `/ace-scan` is the whole-codebase scan for code execution risks.
 
 When you add, rename, or remove an agent, in the same PR: update its bullet here, its row in `.claude/skills/README.md`, its name in the root `README.md`, and "Subagents" in `CLAUDE.md`, with a rule for when to start it if Claude needs one. Then run `npm test -w api`.
 

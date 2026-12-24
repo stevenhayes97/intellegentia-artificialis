@@ -39,7 +39,7 @@ Project skills live in `.claude/skills/`; full list and rules in `AGENTS.md` ("D
 
 ## Subagents
 
-Project subagents live in `.claude/agents/`: `mus` (attachments), `praetor` (dictionary data scans), and `sweeney` (maintenance). The sections below say when to start each one. `aquila` (`.cursor/agents/aquila.md`) is a Cursor agent and is not available here. When you add, rename, or remove an agent, update "Developer agents" in `AGENTS.md`, "Subagents" in `.claude/skills/README.md`, the root `README.md`, and this file, all in the same PR; the same test checks them.
+Project subagents live in `.claude/agents/`: `mus` (attachments), `praetor` (dictionary data scans), `sweeney` (maintenance), and `aquila` (security review of a branch's changes). The sections below say when to start the first three. Start `aquila` only when I ask for it or for a security review of my changes; relay its findings and fix nothing until I pick. When you add, rename, or remove an agent, update "Developer agents" in `AGENTS.md`, "Subagents" in `.claude/skills/README.md`, the root `README.md`, and this file, all in the same PR; the same test checks them.
 
 ## Attachments: read them with a Haiku subagent
 
