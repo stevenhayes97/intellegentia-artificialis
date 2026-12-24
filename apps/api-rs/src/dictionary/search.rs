@@ -8,7 +8,8 @@ use super::english_gloss::{
     EnglishGlossSearch, GLOSS_TIER_BOUNDARY_RANK1, GLOSS_TIER_LEADING, compare_keys, english_phrase, search_english_glosses, strip_spaces,
 };
 use super::form_index::{
-    entries_with_form, entries_with_imperative, entries_with_infinitive, entries_with_passive_infinitive,
+    entries_with_form, entries_with_imperative, entries_with_infinitive, entries_with_participle,
+    entries_with_passive_infinitive,
 };
 use super::key_index;
 use super::gloss_loader::apply_primary_glosses;
@@ -41,8 +42,8 @@ pub struct SearchFormsOptions<'a> {
 const FORM_RANK: i64 = 0;
 
 /// Headword itself, then entries with a curated gloss (the common words), then key order.
-/// Within each gloss tier an entry reached only through its imperative or passive infinitive comes
-/// after one whose grid holds the form: rege finds rex (ablative) before rego (imperative), regi
+/// Within each gloss tier an entry reached only through its imperative, passive infinitive,
+/// participle, or gerund comes after one whose grid holds the form: rege finds rex (ablative) before rego (imperative), regi
 /// finds rex before rego (passive infinitive). A glossed verb reached through its active or
 /// deponent infinitive comes before both: amare finds amo before amarus.
 const HEADWORD_RANK: i64 = 0;
@@ -52,7 +53,7 @@ const GLOSSED_SECONDARY_RANK: i64 = 3;
 const UNGLOSSED_RANK: i64 = 4;
 const UNGLOSSED_SECONDARY_RANK: i64 = 5;
 
-/// How an entry was reached: secondary is an imperative or a passive infinitive.
+/// How an entry was reached: secondary is an imperative, passive infinitive, participle, or gerund.
 #[derive(Clone, Copy)]
 enum FormSource {
     Infinitive,
@@ -159,10 +160,11 @@ pub fn find_inflected_form_matches(
     // Every form in the word pages' grids, looked up directly (covers perfect stems and
     // third-declension oblique stems: vidit → video, regis → rex).
     add_all(entries_with_form(form), FormSource::Grid);
-    // Imperatives (vide → video, dic → dico) and passive infinitives (videri → video), ranked
-    // after the grid hits above.
+    // Imperatives (vide → video, dic → dico), passive infinitives (videri → video), participles and
+    // gerunds (videntem, videndi → video), ranked after the grid hits above.
     add_all(entries_with_imperative(form), FormSource::Secondary);
     add_all(entries_with_passive_infinitive(form), FormSource::Secondary);
+    add_all(&entries_with_participle(form), FormSource::Secondary);
     // Headwords spelled like the query (including words with no generated table).
     for variant in ij_key_variants(form) {
         for row in by_lemma(&variant) {

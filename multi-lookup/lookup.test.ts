@@ -5,7 +5,7 @@ import { lookup, RESULT_LIMIT } from "./lookup.ts";
 const keys = (query: string) => lookup(query).rows.map((row) => row.key);
 
 describe("multi-word lookup", () => {
-  // Checks that inflected nouns and verbs, infinitives included, list their dictionary word first.
+  // Checks that inflected nouns and verbs, infinitives, participles, and gerunds included, list their dictionary word first.
   it("finds the word behind an inflected form", () => {
     for (const [form, key] of [
       ["agricolae", "agricola1"],
@@ -19,6 +19,10 @@ describe("multi-word lookup", () => {
       ["esse", "sum1"],
       ["loqui", "loquor"],
       ["amāvisse", "amo"],
+      ["amantem", "amo"],
+      ["amandum", "amo"],
+      ["dicentes", "dico2"],
+      ["euntem", "eo1"],
     ]) {
       assert.equal(keys(form)[0], key, form);
     }

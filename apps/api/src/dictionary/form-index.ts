@@ -19,13 +19,27 @@ import { allEntryTables } from "./word.ts";
  * amare is amo before amarus, mori is morior before mos. The passive ones (regi, duci, ferri) are
  * mostly spelled like a form of a common noun, so they rank with the imperatives. Two-word
  * infinitives (amatus esse) are left out: the grid already holds their participle.
+ *
+ * Participles, gerundives, and gerunds stand in the same list, by their dictionary form ("amans,
+ * amantis", "amatus, -a, -um", "amandi"). They are filed by stem, and a search takes the case
+ * ending off the form: amantem is amant- plus -em. The vocative in -e (capture, from capturus) is
+ * left out: it is rare in Latin, and it spells dozens of English words (capture, picture, culture).
  */
 type FormIndex = {
   grid: Map<string, string[]>;
   imperative: Map<string, string[]>;
   infinitive: Map<string, string[]>;
   passiveInfinitive: Map<string, string[]>;
+  /** By stem and dictionary ending: "amans", "amant-is", "amat-us", "amand-i" (participleStems). */
+  participle: Map<string, string[]>;
 };
+
+/** Case endings a participle's stem takes, by the ending its dictionary form shows. */
+const PARTICIPLE_ENDINGS: ReadonlyArray<[string, readonly string[]]> = [
+  ["is", ["is", "i", "em", "e", "es", "ium", "um", "ibus", "ia"]],
+  ["us", ["us", "a", "um", "i", "ae", "o", "am", "os", "as", "is", "orum", "arum"]],
+  ["i", ["i", "o", "um"]],
+];
 
 let index: FormIndex | null = null;
 
@@ -53,6 +67,21 @@ export function entriesWithPassiveInfinitive(form: string): readonly string[] {
   return index.passiveInfinitive.get(foldLatin(form)) ?? [];
 }
 
+/** Verbs that have the form as a participle, gerundive, or gerund in any case (amantem, amandum). */
+export function entriesWithParticiple(form: string): readonly string[] {
+  index ??= buildIndex();
+  const { participle } = index;
+  const folded = foldLatin(form);
+  const keys = [...(participle.get(folded) ?? [])];
+  for (const [dictionaryEnding, endings] of PARTICIPLE_ENDINGS) {
+    for (const ending of endings) {
+      if (!folded.endsWith(ending)) continue;
+      keys.push(...(participle.get(`${folded.slice(0, -ending.length)}-${dictionaryEnding}`) ?? []));
+    }
+  }
+  return [...new Set(keys)];
+}
+
 /** Build the index now (at server start) so the first search does not pay for it. */
 export function warmFormIndex(): void {
   index ??= buildIndex();
@@ -64,6 +93,7 @@ function buildIndex(): FormIndex {
     imperative: new Map(),
     infinitive: new Map(),
     passiveInfinitive: new Map(),
+    participle: new Map(),
   };
   const add = (map: Map<string, string[]>, form: string, key: string) => {
     const keys = map.get(form);
@@ -79,6 +109,7 @@ function buildIndex(): FormIndex {
     const infinitives = infinitiveForms(tables);
     for (const form of infinitives.active) add(built.infinitive, form, key);
     for (const form of infinitives.passive) add(built.passiveInfinitive, form, key);
+    for (const stem of participleStems(tables)) add(built.participle, stem, key);
   }
   return built;
 }
@@ -107,6 +138,26 @@ export function infinitiveForms(tables: readonly ParadigmTable[]): { active: Set
     }
   }
   return { active, passive };
+}
+
+/**
+ * The participles, gerundive, and gerund in the tables, folded, as stem and dictionary ending:
+ * "amans, amantis" gives amans and amant-is, "amatus, -a, -um" gives amat-us, "amandi" amand-i.
+ */
+function participleStems(tables: readonly ParadigmTable[]): Set<string> {
+  const stems = new Set<string>();
+  for (const { label, value } of tables.flatMap((table) => table.forms ?? [])) {
+    const [first, second] = value.split(",").map((part) => foldLatin(part.trim()));
+    if (label === "Present participle") {
+      stems.add(first);
+      if (second?.endsWith("is")) stems.add(`${second.slice(0, -2)}-is`);
+    } else if (label === "Gerund") {
+      stems.add(`${first.slice(0, -1)}-i`);
+    } else if (label === "Gerundive" || label.endsWith("participle")) {
+      stems.add(`${first.slice(0, -2)}-us`);
+    }
+  }
+  return stems;
 }
 
 function cellForms(rows: ReadonlyArray<{ cells: readonly string[] }>): Set<string> {

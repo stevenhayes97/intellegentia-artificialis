@@ -21,6 +21,7 @@ import {
   entriesWithForm,
   entriesWithImperative,
   entriesWithInfinitive,
+  entriesWithParticiple,
   entriesWithPassiveInfinitive,
 } from "./form-index.ts";
 
@@ -83,8 +84,8 @@ const byKey = dictionaryDb.prepare(`
 
 /**
  * Headword itself, then entries with a curated gloss (the common words), then key order.
- * Within each gloss tier an entry reached only through its imperative or passive infinitive comes
- * after one whose grid holds the form: rege finds rex (ablative) before rego (imperative), regi
+ * Within each gloss tier an entry reached only through its imperative, passive infinitive,
+ * participle, or gerund comes after one whose grid holds the form: rege finds rex (ablative) before rego (imperative), regi
  * finds rex before rego (passive infinitive). A glossed verb reached through its active or
  * deponent infinitive comes before both: amare finds amo before amarus.
  */
@@ -95,7 +96,7 @@ const GLOSSED_SECONDARY_RANK = 3;
 const UNGLOSSED_RANK = 4;
 const UNGLOSSED_SECONDARY_RANK = 5;
 
-/** How an entry was reached: secondary is an imperative or a passive infinitive. */
+/** How an entry was reached: secondary is an imperative, passive infinitive, participle, or gerund. */
 type FormSource = "infinitive" | "grid" | "secondary";
 
 export function findInflectedFormMatches(
@@ -135,10 +136,11 @@ export function findInflectedFormMatches(
   // Every form in the word pages' grids, looked up directly (covers perfect stems and
   // third-declension oblique stems: vidit → video, regis → rex).
   addAll(entriesWithForm(form), "grid");
-  // Imperatives (vide → video, dic → dico) and passive infinitives (videri → video), ranked
-  // after the grid hits above.
+  // Imperatives (vide → video, dic → dico), passive infinitives (videri → video), participles and
+  // gerunds (videntem, videndi → video), ranked after the grid hits above.
   addAll(entriesWithImperative(form), "secondary");
   addAll(entriesWithPassiveInfinitive(form), "secondary");
+  addAll(entriesWithParticiple(form), "secondary");
   // Headwords spelled like the query (including words with no generated table).
   for (const variant of ijKeyVariants(form)) {
     for (const row of byLemma(variant)) add(row, "grid");

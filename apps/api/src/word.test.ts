@@ -711,6 +711,44 @@ describe("dictionary word API", () => {
     assert.deepEqual(amare.slice(0, 3), ["amare", "amo", "amarus"]);
   });
 
+  // Checks that participles, gerundives, and gerunds find their verb in every case, for regular, deponent, and irregular verbs.
+  // Latin prose is full of them, and only the masculine nominative of the perfect participle is in the grid.
+  it("finds a verb from its participles and gerund", () => {
+    for (const [form, key] of [
+      ["amantem", "amo"],
+      ["amantibus", "amo"],
+      ["amandi", "amo"],
+      ["amandum", "amo"],
+      ["amaturam", "amo"],
+      ["dicentes", "dico2"],
+      ["capiendo", "capio1"],
+      ["captos", "capio1"],
+      ["missis", "mitto"],
+      ["euntem", "eo1"],
+      ["eundum", "eo1"],
+      ["latam", "fero"],
+      ["locutae", "loquor"],
+      ["sequentibus", "sequor"],
+      ["futurorum", "sum1"],
+    ]) {
+      for (const found of [suggestWithForms(form, { mode: "latin" }), searchForms(form, { mode: "latin" })]) {
+        const keys = found.matches.map((match) => match.key);
+        assert.ok(keys.includes(key), `${form} finds ${key}: ${keys.join(", ")}`);
+      }
+    }
+    // A noun's own form stays ahead of the participle spelled the same.
+    const facta = suggestWithForms("facta", { mode: "latin" }).matches.map((match) => match.key);
+    assert.ok(facta.indexOf("factum") < facta.indexOf("facio"), facta.join(", "));
+  });
+
+  // Checks that English words spelled like a participle's vocative (capture, from capturus) are not read as Latin.
+  // An English search that finds a Latin form skips part of the dictionary, so these would lose results.
+  it("does not read English words in -e as participles", () => {
+    for (const word of ["capture", "picture", "culture", "structure", "verse"]) {
+      assert.deepEqual(searchForms(word, { mode: "latin" }).matches, [], word);
+    }
+  });
+
   // Checks that a submitted search finds perfect stems and third-declension oblique forms (rexit, militem, portu, maior, huius).
   // These forms differ a lot from their lemmas and are common in texts.
   it("finds perfect stems and third-declension oblique forms on a submitted search", async () => {
