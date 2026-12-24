@@ -34,7 +34,7 @@ export default defineRailway(() => {
       MAGISTER_MODEL: preserve(),
       MAGISTER_GENERATE_MODEL: preserve(),
       MAGISTER_GRADE_MODEL: preserve(),
-      // Optional effort for both workflows (low | medium | high | xhigh | max). Unset means low.
+      // Optional effort for both workflows (low | medium | high | xhigh | max). Unset means medium.
       MAGISTER_EFFORT: preserve(),
       // Kept so rolling back to the Cursor build needs no new secrets. Removing a variable
       // here deletes it from Railway on the next `railway config apply`.
