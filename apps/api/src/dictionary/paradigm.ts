@@ -117,23 +117,14 @@ const VERB_LABEL = /\bv\.\s*(?:a|n|dep|freq|inch|impers)\b/i;
  * table (db-fixes/0037 took loquor, abicio, anclo, annuntio, boo, calo1; db-fixes/0039 took
  * insuo, dinosco, infelicito, trado, retundo, offoco, perpluo, polleo, renideo, suboleo;
  * db-fixes/0040 took canesco, circumicio, comparco, conitor, decurro, defraudo, deliquo,
- * deprehendo, designo, deverto).
+ * deprehendo, designo, deverto; db-fixes/0076 took dirigo, dispando, dissipo, elicio, eneco,
+ * evello, exdorsuo, exsilio, exsorbeo, illucesco).
  */
 const HEADER_OVERRIDES: Readonly<Record<string, string>> = {
   // Curated verbs whose header the converter cut inside a parenthesis or wrote with
   // alternates the parser cannot follow ("surgo and surrĭgo (subr-): surrexi and …").
   dido1: "dī-do, dĭdi, dĭtum, 3",
-  dirigo: "dī-rĭgo, rexi, rectum, 3",
-  dispando: "dis-pando, pansum, 3",
-  dissipo: "dis-sĭpo, āvi, ātum, 1",
-  elicio: "ē-lĭcĭo, lĭcŭi, lĭcĭtum, 3",
-  eneco: "ē-nĕco, cŭi, ctum, 1",
   erodo: "ē-rōdo, si, sum, 3",
-  evello: "ē-vello, velli, vulsum, 3",
-  exdorsuo: "ex-dorsŭo, āre, 1",
-  exsilio: "ex-sĭlĭo, ŭi, 4",
-  exsorbeo: "ex-sorbĕo, ŭi, 2",
-  illucesco: "il-lūcesco, luxi, 3",
   inalbo: "ĭn-albo, āre, 1",
   incurro: "in-curro, curri, cursum, 3",
   interjacio: "inter-jăcĭo, jēci, jectum, 3",
