@@ -185,7 +185,7 @@ Headwords that are not Latin words: false readings (`acclamito, āre, a false re
 | entry_key | header |
 | --- | --- |
 | Ababus | Ababus, false read. in inscrr., written for abavus. |
-| abathon | abathon, false read. in Vitr. for ἄβυτον. |
+| abathon | abathon, false read. in Vitr. for ἄβατον. |
 | abhiemo | abhĭĕmo, a false read. for hiemo, Plin. 18, 35, 81, § 354. |
 | abstruo | ab-strŭo, a false read. in Tert. adv. Marc. 4, 27. |
 | absuetudo | absuētūdo, ĭnis, a false read. in App. Mag. p. 318 for assuetudo. |
