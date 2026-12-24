@@ -392,6 +392,33 @@ describe("Lewis & Short senses as a last resort", () => {
     assert.ok(!keys("amo", "dictionary").includes("amasco"));
   });
 
+  // Checks that an English word spelled like a form of a Latin name (Scythes, a Scythian; Zone, a town) still searches the senses.
+  // The name counted as "a Latin word", so scythe listed Scythes and falcatus but never falcifer, "holding a scythe".
+  it("still runs for a query that is only the form of a name", () => {
+    for (const mode of ["english", "dictionary"] as const) {
+      assert.ok(keys("scythe", mode).includes("falcifer"), mode);
+    }
+    assert.ok(keys("zone").includes("zona"));
+  });
+
+  // Checks that scythe leads with falx, whose curated gloss was only "sickle" (db-fix 0078), and that sickle still does.
+  it("finds falx for scythe and for sickle", () => {
+    assert.equal(keys("scythe")[0], "falx");
+    assert.equal(keys("sickle")[0], "falx");
+    assert.ok(keys("scythe", "dictionary").includes("falx"));
+  });
+
+  // Checks that a compound is found whether it is typed with a space or a hyphen.
+  // Lewis & Short writes "pruning-hook" under falx, so pruning hook came back empty; curated glosses hyphenate too (son-in-law).
+  it("finds a compound typed with a space or a hyphen", () => {
+    for (const mode of ["english", "dictionary"] as const) {
+      for (const query of ["pruning hook", "pruning-hook"])
+        assert.ok(keys(query, mode).includes("falx"), `${mode}: ${query}`);
+    }
+    assert.equal(keys("son in law")[0], keys("son-in-law")[0]);
+    assert.ok(keys("son in law").includes("gener"));
+  });
+
   // Checks that a phrase found only inside names' senses lists no names: put to death lists the verbs, not everyone Lewis & Short says was executed.
   it("leaves out names whose sense only mentions the phrase", () => {
     const found = keys("put to death");

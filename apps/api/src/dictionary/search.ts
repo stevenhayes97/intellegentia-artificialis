@@ -186,13 +186,23 @@ export function suggestWithForms(
 }
 
 /**
+ * Whether a Latin form match is a common word rather than a name (capitalized key). The Lewis &
+ * Short senses quote common words in lower case (cave, amo), so such a query is not looked up in
+ * them. Names they quote with a capital, which the case-sensitive sense match passes over, so an
+ * English word that is only spelled like a name's form still is: scythe (Scythes), zone (Zone).
+ */
+function hasCommonWord(matches: readonly WordSuggestion[]): boolean {
+  return matches.some((match) => !/^[A-Z]/.test(match.key));
+}
+
+/**
  * Whether an English search may also read the Lewis & Short senses, which quote Latin. Not for a
  * query that is a headword, a form in the word pages' grids, or an imperative (cave, amo). Beans
  * (from beo) and humans (from humo) are Latin only as a participle, so there a curated gloss that
  * holds the word decides that it is English; amandi has none.
  */
 function lexiconFor(form: string, formMatches: readonly WordSuggestion[]): boolean | "with-curated" {
-  if (formMatches.length === 0) return true;
+  if (!hasCommonWord(formMatches)) return true;
   const latin =
     entriesWithForm(form).length > 0 ||
     entriesWithImperative(form).length > 0 ||

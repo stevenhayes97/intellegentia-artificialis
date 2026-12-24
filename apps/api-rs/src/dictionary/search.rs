@@ -208,12 +208,20 @@ pub fn suggest_with_forms(raw_query: &str, options: &SearchFormsOptions) -> Sugg
     SuggestionList::new(prefix.query, matches)
 }
 
+/// Whether a Latin form match is a common word rather than a name (capitalized key). The Lewis &
+/// Short senses quote common words in lower case (cave, amo), so such a query is not looked up in
+/// them. Names they quote with a capital, which the case-sensitive sense match passes over, so an
+/// English word that is only spelled like a name's form still is: scythe (Scythes), zone (Zone).
+fn has_common_word(matches: &[WordSuggestion]) -> bool {
+    matches.iter().any(|item| !item.key.starts_with(|c: char| c.is_ascii_uppercase()))
+}
+
 /// Whether an English search may also read the Lewis & Short senses, which quote Latin. Not for a
 /// query that is a headword, a form in the word pages' grids, or an imperative (cave, amo). Beans
 /// (from beo) and humans (from humo) are Latin only as a participle, so there a curated gloss that
 /// holds the word decides that it is English; amandi has none.
 fn lexicon_for(form: &str, form_matches: &[WordSuggestion]) -> Lexicon {
-    if form_matches.is_empty() {
+    if !has_common_word(form_matches) {
         return Lexicon::On;
     }
     let latin = !entries_with_form(form).is_empty()
