@@ -1,7 +1,8 @@
--- Two verb headers had "ăi", a misreading of the perfect ending "ŭi", so the word
--- pages showed obrigai for obrigui and pallai for pallui. The quotations under
--- obrigesco have the u (obriguerit, obriguisse), and Gaffiot gives obrigesco,
--- rigŭī and pallesco, pallŭī.
+-- Two verb headers had "ăi", a misreading of the perfect ending "ŭi". The word page
+-- of obrigesco showed obrigai for obrigui. The page of pallesco was already right,
+-- because verb_headers holds its corrected clause; only its header text was wrong.
+-- The quotations under obrigesco have the u (obriguerit, obriguisse), and Gaffiot
+-- gives obrigesco, rigŭī and pallesco, pallŭī.
 --
 -- A second run changes nothing.
 --
