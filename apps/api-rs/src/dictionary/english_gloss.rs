@@ -111,8 +111,13 @@ pub fn english_query_variants(raw: &str) -> Vec<String> {
     }
 
     let mut variants: Vec<String> = vec![phrase.clone()];
+    // A compound is written both ways: "pruning hook" and "pruning-hook".
     if phrase.contains(' ') {
+        variants.push(phrase.replace(' ', "-"));
         return variants;
+    }
+    if phrase.contains('-') {
+        variants.push(phrase.replace('-', " "));
     }
     let mut add = |variant: String| {
         if !variants.contains(&variant) {
@@ -816,7 +821,8 @@ mod tests {
         assert_eq!(english_query_variants("singing"), vec!["singing", "sing"]);
         assert_eq!(english_query_variants("walked"), vec!["walked", "walk"]);
         assert_eq!(english_query_variants("glasses"), vec!["glasses", "glass", "glasse"]);
-        assert_eq!(english_query_variants("  young   girl "), vec!["young girl"]);
+        assert_eq!(english_query_variants("  young   girl "), vec!["young girl", "young-girl"]);
+        assert_eq!(english_query_variants("pruning-hook"), vec!["pruning-hook", "pruning hook"]);
         assert!(is_english_stopword(" The "));
         assert!(!is_english_stopword("the end"));
         assert!(!is_english_stopword("that"));

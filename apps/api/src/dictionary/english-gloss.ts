@@ -109,7 +109,9 @@ export function englishQueryVariants(raw: string): string[] {
   if (!phrase) return [];
 
   const variants = new Set<string>([phrase]);
-  if (phrase.includes(" ")) return [...variants];
+  // A compound is written both ways: "pruning hook" and "pruning-hook".
+  if (phrase.includes(" ")) return [...variants.add(phrase.replaceAll(" ", "-"))];
+  if (phrase.includes("-")) variants.add(phrase.replaceAll("-", " "));
 
   if (phrase.length >= 5 && phrase.endsWith("ing") && phrase.length > 5) {
     const stem = phrase.slice(0, -3);
