@@ -401,7 +401,7 @@ describe("Lewis & Short senses as a last resort", () => {
     assert.ok(keys("zone").includes("zona"));
   });
 
-  // Checks that scythe leads with falx, whose curated gloss was only "sickle" (db-fix 0077), and that sickle still does.
+  // Checks that scythe leads with falx, whose curated gloss was only "sickle" (db-fix 0078), and that sickle still does.
   it("finds falx for scythe and for sickle", () => {
     assert.equal(keys("scythe")[0], "falx");
     assert.equal(keys("sickle")[0], "falx");
