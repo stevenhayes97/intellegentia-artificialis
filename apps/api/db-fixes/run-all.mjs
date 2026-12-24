@@ -22,7 +22,7 @@
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -66,6 +66,7 @@ const derived = fixes.filter(
 // pass changes nothing. One run of this script then leaves nothing for the next.
 const MAX_PASSES = 5;
 const changed = [];
+let lastDigest = null; // { bytes, tables } of the latest digest()
 try {
   for (let pass = 1; ; pass++) {
     const before = changed.length;
@@ -119,8 +120,20 @@ function runFix(name, label) {
   console.log(`${tables.length ? "CHANGED" : "ok     "}  ${label}${tables.length ? `  (${tables.join(", ")})` : ""}`);
 }
 
-/** sha256 of every row of every table, keyed by table name. */
+/**
+ * sha256 of every row of every table, keyed by table name. Most fixes find nothing to do and leave
+ * the file as it was, byte for byte; the last answer still holds then, and reading every row again
+ * is what makes a run slow.
+ */
 function digest(file) {
+  const hash = createHash("sha256");
+  for (const part of [file, `${file}-wal`]) if (existsSync(part)) hash.update(readFileSync(part));
+  const bytes = hash.digest("hex");
+  if (lastDigest?.bytes !== bytes) lastDigest = { bytes, tables: digestTables(file) };
+  return lastDigest.tables;
+}
+
+function digestTables(file) {
   const db = new DatabaseSync(file, { readOnly: true });
   const out = {};
   const tables = db

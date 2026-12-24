@@ -27,7 +27,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P2 | Nouns with a compound gender value (e.g. `F.m.f.m`, `M.n.f.f.f.f`) | 1,156 / 25,570 (4.5%) |
 | P2 | Noun headwords with compound-division hyphens (`con-fābŭlātus`, `prō-gŭbernātor`) | 645 / 25,570 (2.5%) |
 | P2 | Entries with no senses at all (definition only in main_notes) | 5,352 / 51,648 (10.4%) |
-| P2 | Embedded headwords with no entry of their own | 0 / 103,060 (0.0%) |
+| P2 | Embedded headwords with no entry of their own | 0 / 102,699 (0.0%) |
 | P2 | Curated entries with part_of_speech = NULL | 1 / 12,161 (0.0%) |
 | P2 | Curated sentences with a word the form recognizer rejects | 5 / 8,386 (0.1%) |
 | P2 | Curated sentences that do not seem to use their own headword | 2 / 8,386 (0.0%) |
@@ -41,8 +41,8 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Noun genitives with extra text (commas, parentheses, more than an ending) | 24 / 25,570 (0.1%) |
 | P3 | Lemmas split across numbered homograph keys (acer1/acer2) | 2,030 |
 | P3 | Homograph groups with the same part_of_speech | 858 / 2,030 (42.3%) |
-| P3 | Empty sense_text (placeholder parent where the source list opened with a sub-list) | 23 / 103,060 (0.0%) |
-| P3 | Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`) | 0 / 103,060 (0.0%) |
+| P3 | Empty sense_text (placeholder parent where the source list opened with a sub-list) | 23 / 102,699 (0.0%) |
+| P3 | Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`) | 0 / 102,699 (0.0%) |
 | P3 | Duplicate (entry_key, form_kind, form_text) | 187 |
 | P3 | Alternate 'genitive' forms that are not genitives (`a, um`, principal parts) | 397 / 2,339 (17.0%) |
 | P3 | Fragmentary alternate orthographies (`-on`, `fēn-`) | 1,591 / 6,053 (26.3%) |
@@ -74,10 +74,10 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | entry_extra | table | 0 |
 | entry_forms | table | 8,392 |
 | entry_references | table | 6,345 |
-| lewis_short_headers | table | 8,696 |
+| lewis_short_headers | table | 8,879 |
 | pronunciations | table | 51,369 |
 | secondary_part_of_speech | table | 28 |
-| senses | table | 103,060 |
+| senses | table | 102,699 |
 | verb_headers | table | 84 |
 | word_origins | table | 35,462 |
 | learner_entries | view | 12,161 |
@@ -351,25 +351,25 @@ Expected for true homographs. Listed so homographs whose labels look identical c
 
 ## 7. Senses
 
-**- · Orphan senses (entry_key not in entries):** 0 of 103,060 (0.0%)
+**- · Orphan senses (entry_key not in entries):** 0 of 102,699 (0.0%)
 
-**- · Broken parent links / parent in another entry / depth ≠ parent depth + 1:** 0 of 103,060 (0.0%)
+**- · Broken parent links / parent in another entry / depth ≠ parent depth + 1:** 0 of 102,699 (0.0%)
 
 **- · Duplicate (entry_key, sort_key) or (entry_key, path):** 0
 
-**P3 · Empty sense_text (placeholder parent where the source list opened with a sub-list):** 23 of 103,060 (0.0%)
+**P3 · Empty sense_text (placeholder parent where the source list opened with a sub-list):** 23 of 102,699 (0.0%)
 
 **P2 · Entries with no senses at all (definition only in main_notes):** 5,352 of 51,648 (10.4%)
 
 77 of these have curated definitions, so curation has skipped every one of them. Their raw_json `senses` list is empty too: the source had no sense list, not a failed import.
 
-**P3 · Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`):** 0 of 103,060 (0.0%)
+**P3 · Senses with a quotation glued to its citation (`…alunt,Plaut. Poen.`):** 0 of 102,699 (0.0%)
 
 The converter dropped markup without leaving a space. The same loss produces `comp.melior, uscf. Gr.` in *bonus*. Readable, but it breaks any tokenising or citation parsing.
 
 _none_
 
-**P2 · Embedded headwords with no entry of their own:** 0 of 103,060 (0.0%)
+**P2 · Embedded headwords with no entry of their own:** 0 of 102,699 (0.0%)
 
 A word L&S prints inside another word's article (`Dĕcĭmum, adv.` under *decimus*) that has no entry, so a search for it finds nothing. Fix 0015 splits them out.
 
