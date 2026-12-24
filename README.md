@@ -99,6 +99,10 @@ The example reads `ANTHROPIC_API_KEY` from `apps/api/.env`, or from the environm
 
 [`examples/sdk-example.ts`](examples/sdk-example.ts) asks Magister (Claude Sonnet 5.6, medium effort) for one beginner English sentence, then submits a deliberately imperfect Latin translation for a grade. It uses the same code as `/api/generate` and `/api/grade`, so it prints the `magister.usage` token lines too.
 
+## Look up many words at once (local only)
+
+[`multi-lookup/`](multi-lookup/README.md) is a small page that looks up a list of Latin or English words, one per line. It runs only on your computer and is not deployed: `npx tsx multi-lookup/server.ts`, then open `http://localhost:4000`.
+
 ## Contributing and security
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the checks to run before a pull request. Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md).

@@ -10,6 +10,12 @@
 //! only through its imperative after one whose person or case grid holds the form. The
 //! irregular verbs' imperatives (es, ī, fer, nōlī) count as grid forms: those verbs are the
 //! common words the spellings stand for (fer is fero, not the subjunctive of for, fārī).
+//!
+//! Infinitives stand outside the grid, in the table's list of other forms, and are kept apart too.
+//! The active and deponent ones (amare, amavisse, mori) name the verb, so search ranks them first:
+//! amare is amo before amarus, mori is morior before mos. The passive ones (regi, duci, ferri) are
+//! mostly spelled like a form of a common noun, so they rank with the imperatives. Two-word
+//! infinitives (amatus esse) are left out: the grid already holds their participle.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -22,6 +28,8 @@ use crate::js;
 struct FormIndex {
     grid: HashMap<String, Vec<String>>,
     imperative: HashMap<String, Vec<String>>,
+    infinitive: HashMap<String, Vec<String>>,
+    passive_infinitive: HashMap<String, Vec<String>>,
 }
 
 static INDEX: LazyLock<FormIndex> = LazyLock::new(build_index);
@@ -36,13 +44,28 @@ pub fn entries_with_imperative(form: &str) -> &'static [String] {
     INDEX.imperative.get(&fold_latin(form)).map(Vec::as_slice).unwrap_or(&[])
 }
 
+/// Verbs that have the form as an active or deponent infinitive (amare, amavisse, mori, esse).
+pub fn entries_with_infinitive(form: &str) -> &'static [String] {
+    INDEX.infinitive.get(&fold_latin(form)).map(Vec::as_slice).unwrap_or(&[])
+}
+
+/// Verbs that have the form as a present passive infinitive (amari, regi, ferri).
+pub fn entries_with_passive_infinitive(form: &str) -> &'static [String] {
+    INDEX.passive_infinitive.get(&fold_latin(form)).map(Vec::as_slice).unwrap_or(&[])
+}
+
 /// Build the index now (at server start) so the first search does not pay for it.
 pub fn warm_form_index() {
     LazyLock::force(&INDEX);
 }
 
 fn build_index() -> FormIndex {
-    let mut built = FormIndex { grid: HashMap::new(), imperative: HashMap::new() };
+    let mut built = FormIndex {
+        grid: HashMap::new(),
+        imperative: HashMap::new(),
+        infinitive: HashMap::new(),
+        passive_infinitive: HashMap::new(),
+    };
     fn add(map: &mut HashMap<String, Vec<String>>, form: &str, key: &str) {
         let keys = map.entry(form.to_string()).or_default();
         if keys.last().map(String::as_str) != Some(key) {
@@ -61,6 +84,13 @@ fn build_index() -> FormIndex {
                 add(map, &form, &entry.key);
             }
         }
+        let (active, passive) = infinitive_forms(&entry.tables);
+        for form in &active {
+            add(&mut built.infinitive, form, &entry.key);
+        }
+        for form in &passive {
+            add(&mut built.passive_infinitive, form, &entry.key);
+        }
     });
     built
 }
@@ -73,6 +103,28 @@ pub fn table_forms(tables: &[ParadigmTable]) -> HashSet<String> {
 /// Distinct imperative forms in the tables, folded.
 pub fn imperative_forms(tables: &[ParadigmTable]) -> HashSet<String> {
     cell_forms(tables.iter().flat_map(|table| table.imperative.iter().flat_map(|i| i.rows.iter())))
+}
+
+/// Distinct one-word infinitives in the tables, folded, active then passive ("futūrus esse, fore"
+/// gives fore).
+pub fn infinitive_forms(tables: &[ParadigmTable]) -> (HashSet<String>, HashSet<String>) {
+    let (mut active, mut passive) = (HashSet::new(), HashSet::new());
+    for form in tables.iter().flat_map(|table| table.forms.iter().flatten()) {
+        if !form.label.ends_with("infinitive") {
+            continue;
+        }
+        for variant in form.value.split([',', '/']) {
+            let word = js::trim(variant);
+            if word.contains(js::is_space) {
+                continue;
+            }
+            let folded: String = fold_latin(word).chars().filter(char::is_ascii_lowercase).collect();
+            if !folded.is_empty() {
+                if form.label.contains("passive") { &mut passive } else { &mut active }.insert(folded);
+            }
+        }
+    }
+    (active, passive)
 }
 
 fn cell_forms<'a>(rows: impl Iterator<Item = &'a Row>) -> HashSet<String> {

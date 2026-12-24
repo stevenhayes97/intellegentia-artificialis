@@ -17,7 +17,12 @@ import { matchesPartsOfSpeech, partOfSpeechLabel, type PartOfSpeechFilter } from
 import { secondaryPartOfSpeech } from "./secondary-part-of-speech.ts";
 import { properNameKind } from "./proper-name.ts";
 import { SUGGESTION_LIMIT, suggestWords, type SuggestionList, type WordSuggestion } from "./suggest.ts";
-import { entriesWithForm, entriesWithImperative } from "./form-index.ts";
+import {
+  entriesWithForm,
+  entriesWithImperative,
+  entriesWithInfinitive,
+  entriesWithPassiveInfinitive,
+} from "./form-index.ts";
 
 export type SearchMode = "dictionary" | "english" | "latin";
 
@@ -78,14 +83,20 @@ const byKey = dictionaryDb.prepare(`
 
 /**
  * Headword itself, then entries with a curated gloss (the common words), then key order.
- * Within each gloss tier an entry reached only through its imperative comes after one whose
- * grid holds the form: rege finds rex (ablative) before rego (imperative).
+ * Within each gloss tier an entry reached only through its imperative or passive infinitive comes
+ * after one whose grid holds the form: rege finds rex (ablative) before rego (imperative), regi
+ * finds rex before rego (passive infinitive). A glossed verb reached through its active or
+ * deponent infinitive comes before both: amare finds amo before amarus.
  */
 const HEADWORD_RANK = 0;
-const GLOSSED_RANK = 1;
-const GLOSSED_IMPERATIVE_RANK = 2;
-const UNGLOSSED_RANK = 3;
-const UNGLOSSED_IMPERATIVE_RANK = 4;
+const GLOSSED_INFINITIVE_RANK = 1;
+const GLOSSED_RANK = 2;
+const GLOSSED_SECONDARY_RANK = 3;
+const UNGLOSSED_RANK = 4;
+const UNGLOSSED_SECONDARY_RANK = 5;
+
+/** How an entry was reached: secondary is an imperative or a passive infinitive. */
+type FormSource = "infinitive" | "grid" | "secondary";
 
 export function findInflectedFormMatches(
   form: string,
@@ -93,37 +104,44 @@ export function findInflectedFormMatches(
   partsOfSpeech?: ReadonlySet<PartOfSpeechFilter>,
 ): WordSuggestion[] {
   const found = new Map<string, RankedMatch>();
-  const add = (row: EntryRow, imperative = false) => {
+  const add = (row: EntryRow, source: FormSource) => {
     if (found.has(row.entry_key)) return;
     const headword =
       lemmaFromKey(row.entry_key) === form || normalizeSearch(row.title_orthography?.trim() ?? "") === form;
     const glossed = Boolean(row.gloss?.trim());
     const rank = headword
       ? HEADWORD_RANK
-      : imperative
+      : source === "secondary"
         ? glossed
-          ? GLOSSED_IMPERATIVE_RANK
-          : UNGLOSSED_IMPERATIVE_RANK
-        : glossed
-          ? GLOSSED_RANK
-          : UNGLOSSED_RANK;
+          ? GLOSSED_SECONDARY_RANK
+          : UNGLOSSED_SECONDARY_RANK
+        : !glossed
+          ? UNGLOSSED_RANK
+          : source === "infinitive"
+            ? GLOSSED_INFINITIVE_RANK
+            : GLOSSED_RANK;
     found.set(row.entry_key, { rank, match: toMatch(row, letterform) });
   };
 
-  // Every form the word pages print, looked up directly (covers perfect stems and
+  const addAll = (keys: readonly string[], source: FormSource) => {
+    for (const key of keys) {
+      const row = byKey.get(key) as EntryRow | undefined;
+      if (row) add(row, source);
+    }
+  };
+
+  // Active and deponent infinitives (videre → video, mori → morior), ranked before the grid hits.
+  addAll(entriesWithInfinitive(form), "infinitive");
+  // Every form in the word pages' grids, looked up directly (covers perfect stems and
   // third-declension oblique stems: vidit → video, regis → rex).
-  for (const key of entriesWithForm(form)) {
-    const row = byKey.get(key) as EntryRow | undefined;
-    if (row) add(row);
-  }
-  // Imperatives (vide → video, dic → dico), ranked after the grid hits above.
-  for (const key of entriesWithImperative(form)) {
-    const row = byKey.get(key) as EntryRow | undefined;
-    if (row) add(row, true);
-  }
+  addAll(entriesWithForm(form), "grid");
+  // Imperatives (vide → video, dic → dico) and passive infinitives (videri → video), ranked
+  // after the grid hits above.
+  addAll(entriesWithImperative(form), "secondary");
+  addAll(entriesWithPassiveInfinitive(form), "secondary");
   // Headwords spelled like the query (including words with no generated table).
   for (const variant of ijKeyVariants(form)) {
-    for (const row of byLemma(variant)) add(row);
+    for (const row of byLemma(variant)) add(row, "grid");
   }
   return applyPrimaryGlosses(
     [...found.values()]

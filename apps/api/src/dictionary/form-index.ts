@@ -13,10 +13,18 @@ import { allEntryTables } from "./word.ts";
  * only through its imperative after one whose person or case grid holds the form. The
  * irregular verbs' imperatives (es, ī, fer, nōlī) count as grid forms: those verbs are the
  * common words the spellings stand for (fer is fero, not the subjunctive of for, fārī).
+ *
+ * Infinitives stand outside the grid, in the table's list of other forms, and are kept apart too.
+ * The active and deponent ones (amare, amavisse, mori) name the verb, so search ranks them first:
+ * amare is amo before amarus, mori is morior before mos. The passive ones (regi, duci, ferri) are
+ * mostly spelled like a form of a common noun, so they rank with the imperatives. Two-word
+ * infinitives (amatus esse) are left out: the grid already holds their participle.
  */
 type FormIndex = {
   grid: Map<string, string[]>;
   imperative: Map<string, string[]>;
+  infinitive: Map<string, string[]>;
+  passiveInfinitive: Map<string, string[]>;
 };
 
 let index: FormIndex | null = null;
@@ -33,13 +41,30 @@ export function entriesWithImperative(form: string): readonly string[] {
   return index.imperative.get(foldLatin(form)) ?? [];
 }
 
+/** Verbs that have the form as an active or deponent infinitive (amare, amavisse, mori, esse). */
+export function entriesWithInfinitive(form: string): readonly string[] {
+  index ??= buildIndex();
+  return index.infinitive.get(foldLatin(form)) ?? [];
+}
+
+/** Verbs that have the form as a present passive infinitive (amari, regi, ferri). */
+export function entriesWithPassiveInfinitive(form: string): readonly string[] {
+  index ??= buildIndex();
+  return index.passiveInfinitive.get(foldLatin(form)) ?? [];
+}
+
 /** Build the index now (at server start) so the first search does not pay for it. */
 export function warmFormIndex(): void {
   index ??= buildIndex();
 }
 
 function buildIndex(): FormIndex {
-  const built: FormIndex = { grid: new Map(), imperative: new Map() };
+  const built: FormIndex = {
+    grid: new Map(),
+    imperative: new Map(),
+    infinitive: new Map(),
+    passiveInfinitive: new Map(),
+  };
   const add = (map: Map<string, string[]>, form: string, key: string) => {
     const keys = map.get(form);
     if (!keys) map.set(form, [key]);
@@ -51,6 +76,9 @@ function buildIndex(): FormIndex {
     for (const form of imperativeForms(tables)) {
       if (!grid.has(form)) add(irregular ? built.grid : built.imperative, form, key);
     }
+    const infinitives = infinitiveForms(tables);
+    for (const form of infinitives.active) add(built.infinitive, form, key);
+    for (const form of infinitives.passive) add(built.passiveInfinitive, form, key);
   }
   return built;
 }
@@ -63,6 +91,22 @@ export function tableForms(tables: readonly ParadigmTable[]): Set<string> {
 /** Distinct imperative forms in the tables, folded. */
 export function imperativeForms(tables: readonly ParadigmTable[]): Set<string> {
   return cellForms(tables.flatMap((table) => table.imperative?.rows ?? []));
+}
+
+/** Distinct one-word infinitives in the tables, folded ("futūrus esse, fore" gives fore). */
+export function infinitiveForms(tables: readonly ParadigmTable[]): { active: Set<string>; passive: Set<string> } {
+  const active = new Set<string>();
+  const passive = new Set<string>();
+  for (const { label, value } of tables.flatMap((table) => table.forms ?? [])) {
+    if (!label.endsWith("infinitive")) continue;
+    for (const variant of value.split(/[,/]/)) {
+      const word = variant.trim();
+      if (/\s/.test(word)) continue;
+      const folded = foldLatin(word).replace(/[^a-z]/g, "");
+      if (folded) (label.includes("passive") ? passive : active).add(folded);
+    }
+  }
+  return { active, passive };
 }
 
 function cellForms(rows: ReadonlyArray<{ cells: readonly string[] }>): Set<string> {

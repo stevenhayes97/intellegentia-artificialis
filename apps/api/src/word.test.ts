@@ -662,6 +662,55 @@ describe("dictionary word API", () => {
     }
   });
 
+  // Checks that infinitives find their verb: present, perfect, deponent, irregular, and passive.
+  // They are the form textbooks and dictionaries quote, and the person grid does not hold them.
+  it("finds a verb from its infinitive", () => {
+    for (const [form, key] of [
+      ["videre", "video"],
+      ["capere", "capio1"],
+      ["audire", "audio"],
+      ["esse", "sum1"],
+      ["posse", "possum"],
+      ["ire", "eo1"],
+      ["ferre", "fero"],
+      ["velle", "volo1"],
+      ["amavisse", "amo"],
+      ["fuisse", "sum1"],
+      ["loqui", "loquor"],
+      ["fieri", "fio"],
+      ["videri", "video"],
+      ["capi", "capio1"],
+      ["vidēre", "video"],
+    ]) {
+      assert.equal(suggestWithForms(form, { mode: "latin" }).matches[0]?.key, key, `${form} suggests ${key} first`);
+      assert.ok(
+        searchForms(form, { mode: "latin" }).matches.some((match) => match.key === key),
+        `${form} finds ${key}`,
+      );
+    }
+  });
+
+  // Checks the order when an infinitive is spelled like a form of another word: an active or deponent infinitive comes first, a passive one after the noun.
+  // amare is almost always amo and not amarus, but regi is usually the dative of rex; both readings stay listed.
+  it("ranks active infinitives ahead of another word's form and passive ones after it", () => {
+    for (const [form, first, second] of [
+      ["mori", "morior", "mos"],
+      ["latere", "lateo", "latus2"],
+      ["regi", "rex1", "rego"],
+      ["duci", "dux", "duco"],
+      ["ferri", "ferrum", "fero"],
+    ]) {
+      const keys = suggestWithForms(form, { mode: "latin" }).matches.map((match) => match.key);
+      assert.equal(keys[0], first, form);
+      assert.ok(keys.includes(second), `${form} also lists ${second}: ${keys.join(", ")}`);
+    }
+    // fore is also a headword (a cross-reference), which keeps first place; sum still follows.
+    assert.ok(suggestWithForms("fore", { mode: "latin" }).matches.some((match) => match.key === "sum1"));
+    // amare is also an adverb's headword, which keeps first place; amo comes before amarus.
+    const amare = suggestWithForms("amare", { mode: "latin" }).matches.map((match) => match.key);
+    assert.deepEqual(amare.slice(0, 3), ["amare", "amo", "amarus"]);
+  });
+
   // Checks that a submitted search finds perfect stems and third-declension oblique forms (rexit, militem, portu, maior, huius).
   // These forms differ a lot from their lemmas and are common in texts.
   it("finds perfect stems and third-declension oblique forms on a submitted search", async () => {

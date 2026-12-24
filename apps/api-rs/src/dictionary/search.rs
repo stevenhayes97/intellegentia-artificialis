@@ -7,7 +7,9 @@ use super::db::with_db;
 use super::english_gloss::{
     EnglishGlossSearch, GLOSS_TIER_BOUNDARY_RANK1, GLOSS_TIER_LEADING, compare_keys, english_phrase, search_english_glosses, strip_spaces,
 };
-use super::form_index::{entries_with_form, entries_with_imperative};
+use super::form_index::{
+    entries_with_form, entries_with_imperative, entries_with_infinitive, entries_with_passive_infinitive,
+};
 use super::key_index;
 use super::gloss_loader::apply_primary_glosses;
 use super::latin::{Letterform, ij_key_variants, lemma_from_key, normalize_search};
@@ -39,13 +41,24 @@ pub struct SearchFormsOptions<'a> {
 const FORM_RANK: i64 = 0;
 
 /// Headword itself, then entries with a curated gloss (the common words), then key order.
-/// Within each gloss tier an entry reached only through its imperative comes after one whose
-/// grid holds the form: rege finds rex (ablative) before rego (imperative).
+/// Within each gloss tier an entry reached only through its imperative or passive infinitive comes
+/// after one whose grid holds the form: rege finds rex (ablative) before rego (imperative), regi
+/// finds rex before rego (passive infinitive). A glossed verb reached through its active or
+/// deponent infinitive comes before both: amare finds amo before amarus.
 const HEADWORD_RANK: i64 = 0;
-const GLOSSED_RANK: i64 = 1;
-const GLOSSED_IMPERATIVE_RANK: i64 = 2;
-const UNGLOSSED_RANK: i64 = 3;
-const UNGLOSSED_IMPERATIVE_RANK: i64 = 4;
+const GLOSSED_INFINITIVE_RANK: i64 = 1;
+const GLOSSED_RANK: i64 = 2;
+const GLOSSED_SECONDARY_RANK: i64 = 3;
+const UNGLOSSED_RANK: i64 = 4;
+const UNGLOSSED_SECONDARY_RANK: i64 = 5;
+
+/// How an entry was reached: secondary is an imperative or a passive infinitive.
+#[derive(Clone, Copy)]
+enum FormSource {
+    Infinitive,
+    Grid,
+    Secondary,
+}
 
 const MATCH_FROM: &str = "FROM entries e LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1";
 
@@ -115,40 +128,45 @@ pub fn find_inflected_form_matches(
     parts_of_speech: Option<&[PartOfSpeechFilter]>,
 ) -> Vec<WordSuggestion> {
     let mut found = Ranked::default();
-    let mut add = |row: &MatchRow, imperative: bool| {
+    let mut add = |row: &MatchRow, source: FormSource| {
         if found.get(&row.entry_key).is_some() {
             return;
         }
         let headword = lemma_from_key(&row.entry_key) == form
             || normalize_search(row.title_orthography.as_deref().map(js::trim).unwrap_or("")) == form;
         let glossed = row.gloss.as_deref().is_some_and(|g| !js::trim(g).is_empty());
-        let rank = match (headword, imperative, glossed) {
+        let rank = match (headword, source, glossed) {
             (true, _, _) => HEADWORD_RANK,
-            (false, true, true) => GLOSSED_IMPERATIVE_RANK,
-            (false, true, false) => UNGLOSSED_IMPERATIVE_RANK,
-            (false, false, true) => GLOSSED_RANK,
-            (false, false, false) => UNGLOSSED_RANK,
+            (false, FormSource::Secondary, true) => GLOSSED_SECONDARY_RANK,
+            (false, FormSource::Secondary, false) => UNGLOSSED_SECONDARY_RANK,
+            (false, _, false) => UNGLOSSED_RANK,
+            (false, FormSource::Infinitive, true) => GLOSSED_INFINITIVE_RANK,
+            (false, FormSource::Grid, true) => GLOSSED_RANK,
         };
         found.set(rank, row.to_match(letterform));
     };
 
-    // Every form the word pages print, looked up directly (covers perfect stems and
+    let mut add_all = |keys: &[String], source: FormSource| {
+        for key in keys {
+            if let Some(row) = by_key(key) {
+                add(&row, source);
+            }
+        }
+    };
+
+    // Active and deponent infinitives (videre → video, mori → morior), ranked before the grid hits.
+    add_all(entries_with_infinitive(form), FormSource::Infinitive);
+    // Every form in the word pages' grids, looked up directly (covers perfect stems and
     // third-declension oblique stems: vidit → video, regis → rex).
-    for key in entries_with_form(form) {
-        if let Some(row) = by_key(key) {
-            add(&row, false);
-        }
-    }
-    // Imperatives (vide → video, dic → dico), ranked after the grid hits above.
-    for key in entries_with_imperative(form) {
-        if let Some(row) = by_key(key) {
-            add(&row, true);
-        }
-    }
+    add_all(entries_with_form(form), FormSource::Grid);
+    // Imperatives (vide → video, dic → dico) and passive infinitives (videri → video), ranked
+    // after the grid hits above.
+    add_all(entries_with_imperative(form), FormSource::Secondary);
+    add_all(entries_with_passive_infinitive(form), FormSource::Secondary);
     // Headwords spelled like the query (including words with no generated table).
     for variant in ij_key_variants(form) {
         for row in by_lemma(&variant) {
-            add(&row, false);
+            add(&row, FormSource::Grid);
         }
     }
     apply_primary_glosses(
