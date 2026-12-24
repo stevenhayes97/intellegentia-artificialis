@@ -1,4 +1,4 @@
-// db-fix 0068: what the sweep of 2,000 Lewis & Short entries repaired stays repaired.
+// db-fix 0069: what the sweep of 2,000 Lewis & Short entries repaired stays repaired.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -15,7 +15,7 @@ const text = (key: string) => {
   return [found.lewisShortHeader ?? "", ...flatten(found.lewisShort)].join("\n");
 };
 const sweep = JSON.parse(
-  readFileSync(new URL("../db-fixes/0068-lewis-short-word-sweep.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../db-fixes/0069-lewis-short-word-sweep.json", import.meta.url), "utf8"),
 );
 
 describe("swept Lewis & Short entries", () => {
@@ -28,6 +28,8 @@ describe("swept Lewis & Short entries", () => {
       ["custodio", "cu-stōdītē", "custōdītē"],
       ["pagina", "accountbooks", "account-books"],
       ["nummus", "Juv 14", "Juv. 14"],
+      // Cicero, Orator 229, as the text has it: the scan lost a letter with the space.
+      ["volvo", "traic amus", "traiciamus"],
     ] as const) {
       const all = text(key);
       assert.ok(!all.includes(wrong), `${key}: ${wrong}`);

@@ -58,6 +58,16 @@ These `PreToolUse` hooks in `.claude/settings.json` turn rules above into hard d
 - `.claude/hooks/user-only-skills.mjs` (Skill): refuses a user-only skill unless my latest message typed its command, and always from a subagent.
 - `.claude/hooks/delegate-attachments.mjs` (Read): refuses images and PDFs to the main agent (see "Attachments").
 
+## Praetor (data quality scans)
+
+Bulk reading of dictionary data for quality problems belongs to the `praetor` subagent (`.claude/agents/praetor.md`: Sonnet, low effort, Read only), to save main-model usage. It runs only through `/praetor`, which is user-only.
+
+- At most 3 `praetor` agents at once and 6 in one run, retries included. If more is left to read, tell me the command for the next run.
+- Never open the batch pages in the main context, and never replace the scan with your own bulk read or another kind of agent. Look up single entries with `node --no-warnings .claude/skills/praetor/batches.mjs show`.
+- Findings are leads: check each against the entry before you report it.
+- Change no data until I have picked the findings to fix.
+- For counts of structural problems, run `npm run db:audit` instead; it uses no model.
+
 ## Sweeney (maintenance subagent)
 
 Run the `sweeney` agent (`.claude/agents/sweeney.md`) in the background without asking first:

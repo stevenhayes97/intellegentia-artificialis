@@ -1,4 +1,4 @@
-// db-fix 0068: repair the Lewis & Short entries of 2,000 words (the 1,500-odd words of the
+// db-fix 0069: repair the Lewis & Short entries of 2,000 words (the 1,500-odd words of the
 // tutor's vocabulary ladder, and others that have curated sentences), read against the
 // Perseus TEI edition (PerseusDL/lexica, lat.ls.perseus-eng2.xml).
 //
@@ -24,8 +24,8 @@
 // second run changes nothing.
 //
 // Usage (from the repo root):
-//   node apps/api/db-fixes/0068-lewis-short-word-sweep.mjs            # report only
-//   node apps/api/db-fixes/0068-lewis-short-word-sweep.mjs --apply    # write
+//   node apps/api/db-fixes/0069-lewis-short-word-sweep.mjs            # report only
+//   node apps/api/db-fixes/0069-lewis-short-word-sweep.mjs --apply    # write
 //   ... --db /tmp/copy.db
 
 import { readFileSync } from "node:fs";
@@ -36,7 +36,7 @@ const args = process.argv.slice(2);
 const apply = args.includes("--apply");
 const dbArg = args.indexOf("--db");
 const file = dbArg >= 0 ? args[dbArg + 1] : fileURLToPath(new URL("../lewis_short.db", import.meta.url));
-const data = JSON.parse(readFileSync(new URL("./0068-lewis-short-word-sweep.json", import.meta.url), "utf8"));
+const data = JSON.parse(readFileSync(new URL("./0069-lewis-short-word-sweep.json", import.meta.url), "utf8"));
 
 const db = new DatabaseSync(file);
 const hasEntry = db.prepare("SELECT 1 FROM entries WHERE entry_key = ?");
@@ -182,7 +182,7 @@ try {
 db.close();
 
 console.log(
-  `0068: ${apply ? "" : "would "}correct ${counts.edits} words, remove ${counts.removed} rows, restore ${counts.inserted} ` +
+  `0069: ${apply ? "" : "would "}correct ${counts.edits} words, remove ${counts.removed} rows, restore ${counts.inserted} ` +
     `headings, renumber ${counts.moved} definitions, add ${counts.entries} entries, set ${counts.headers} opening lines` +
     (skipped.length ? `; skipped (row count changed): ${skipped.join(", ")}` : ""),
 );
