@@ -1,8 +1,12 @@
 /*
  * Marked vowels missing from Cinzel and Libre Caslon Text: y with a breve or macron, vowels with
- * both marks, and (Cinzel only) e, i, o, and u with a breve. They sit after the main font in --display and --text (app.css), so they are used
- * only for these letters. Each range includes the plain letter because a browser takes a letter
- * and its combining marks from one font. Built by scripts/build-latin-marks-fonts.py.
+ * both marks, and (Cinzel only) e, i, o, and u with a breve. They sit after the main font in
+ * --display and --text (app.css), so they are used only for these letters. Each range includes the
+ * plain letter because a browser takes a letter and its combining marks from one font. Built by
+ * scripts/build-latin-marks-fonts.py.
+ *
+ * ?no-inline keeps Vite from copying these small files into the main stylesheet, which every page
+ * waits for.
  */
 
 @font-face {
@@ -10,7 +14,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("./assets/fonts/cinzel-marks-400-normal.woff2") format("woff2");
+  src: url("./assets/fonts/cinzel-marks-400-normal.woff2?no-inline") format("woff2");
   unicode-range: U+59, U+79, U+100-103, U+112-115, U+12A-12D, U+14C-14F, U+16A-16D, U+232-233, U+304, U+306;
 }
 
@@ -19,7 +23,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("./assets/fonts/cinzel-marks-700-normal.woff2") format("woff2");
+  src: url("./assets/fonts/cinzel-marks-700-normal.woff2?no-inline") format("woff2");
   unicode-range: U+59, U+79, U+100-103, U+112-115, U+12A-12D, U+14C-14F, U+16A-16D, U+232-233, U+304, U+306;
 }
 
@@ -28,7 +32,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("./assets/fonts/libre-caslon-marks-400-normal.woff2") format("woff2");
+  src: url("./assets/fonts/libre-caslon-marks-400-normal.woff2?no-inline") format("woff2");
   unicode-range: U+59, U+79, U+100-103, U+112-115, U+12A-12D, U+14C-14F, U+16A-16D, U+232-233, U+304, U+306;
 }
 
@@ -37,7 +41,7 @@
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url("./assets/fonts/libre-caslon-marks-400-italic.woff2") format("woff2");
+  src: url("./assets/fonts/libre-caslon-marks-400-italic.woff2?no-inline") format("woff2");
   unicode-range: U+59, U+79, U+100-103, U+112-115, U+12A-12D, U+14C-14F, U+16A-16D, U+232-233, U+304, U+306;
 }
 
@@ -46,6 +50,6 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("./assets/fonts/libre-caslon-marks-700-normal.woff2") format("woff2");
+  src: url("./assets/fonts/libre-caslon-marks-700-normal.woff2?no-inline") format("woff2");
   unicode-range: U+59, U+79, U+100-103, U+112-115, U+12A-12D, U+14C-14F, U+16A-16D, U+232-233, U+304, U+306;
 }
