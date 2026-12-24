@@ -419,6 +419,29 @@ describe("deponent and semi-deponent verbs", () => {
     }
   });
 
+  // Checks that the ten verbs db-fixes/0076 moved into verb_headers keep their principal parts and tables.
+  // These used to be patched in code (HEADER_OVERRIDES); the data must keep the same word pages.
+  it("reads the verb headers added by db-fixes/0076", () => {
+    const expected: Record<string, { principal: string; conjugation: number }> = {
+      dirigo: { principal: "dī-rĭgo, rexi, rectum, 3", conjugation: 3 },
+      dispando: { principal: "dis-pando, pansum, 3", conjugation: 3 },
+      dissipo: { principal: "dis-sĭpo, āvi, ātum, 1", conjugation: 1 },
+      elicio: { principal: "ē-lĭcĭo, lĭcŭi, lĭcĭtum, 3", conjugation: 3 },
+      eneco: { principal: "ē-nĕco, cŭi, ctum, 1", conjugation: 1 },
+      evello: { principal: "ē-vello, velli, vulsum, 3", conjugation: 3 },
+      exdorsuo: { principal: "ex-dorsŭo, āre, 1", conjugation: 1 },
+      exsilio: { principal: "ex-sĭlĭo, ŭi, 4", conjugation: 4 },
+      exsorbeo: { principal: "ex-sorbĕo, ŭi, 2", conjugation: 2 },
+      illucesco: { principal: "il-lūcesco, luxi, 3", conjugation: 3 },
+    };
+    for (const [key, { principal, conjugation }] of Object.entries(expected)) {
+      const page = word(key);
+      assert.equal(page.word.principal, principal, key);
+      assert.equal(page.word.conjugation, conjugation, key);
+      assert.equal(page.table?.kind, "conjugation", key);
+    }
+  });
+
   // Checks that every verb_headers row names a dictionary entry and a clause the parser reads.
   // A row the parser cannot read would silently take the verb's table away.
   it("keeps every verb_headers row readable", () => {

@@ -5,7 +5,7 @@
 --
 -- A second run changes nothing.
 --
--- Apply: node apps/api/db-fixes/apply-sql.mjs apps/api/db-fixes/0076-falx-scythe.sql [--db <path>]
+-- Apply: node apps/api/db-fixes/apply-sql.mjs apps/api/db-fixes/0077-falx-scythe.sql [--db <path>]
 
 UPDATE curated_definitions SET definition = 'sickle, scythe'
 WHERE entry_key = 'falx' AND rank = 1 AND definition = 'sickle';
