@@ -185,6 +185,21 @@ export function suggestWithForms(
   return { ...prefix, matches: matches.slice(0, SUGGESTION_LIMIT) };
 }
 
+/**
+ * Whether an English search may also read the Lewis & Short senses, which quote Latin. Not for a
+ * query that is a headword, a form in the word pages' grids, or an imperative (cave, amo). Beans
+ * (from beo) and humans (from humo) are Latin only as a participle, so there a curated gloss that
+ * holds the word decides that it is English; amandi has none.
+ */
+function lexiconFor(form: string, formMatches: readonly WordSuggestion[]): boolean | "with-curated" {
+  if (formMatches.length === 0) return true;
+  const latin =
+    entriesWithForm(form).length > 0 ||
+    entriesWithImperative(form).length > 0 ||
+    ijKeyVariants(form).some((variant) => byLemma(variant).length > 0);
+  return latin ? false : "with-curated";
+}
+
 export function searchForms(
   rawQuery: string,
   letterformOrOptions: LatinLetterform | SearchFormsOptions = DEFAULT_LATIN_LETTERFORM,
@@ -201,7 +216,7 @@ export function searchForms(
       letterform,
       contextLatin: options.contextLatin,
       partsOfSpeech: options.partsOfSpeech,
-      lexicon: !form || findInflectedFormMatches(form, letterform).length === 0,
+      lexicon: !form || lexiconFor(form, findInflectedFormMatches(form, letterform)),
     });
     if (stopword) return { ok: true, query: englishPhrase(rawQuery).toLowerCase(), matches: [] };
     return { ok: true, query: form || englishPhrase(rawQuery).toLowerCase().replace(/\s+/g, ""), matches };
@@ -222,7 +237,7 @@ export function searchForms(
           contextLatin: options.contextLatin,
           partsOfSpeech: options.partsOfSpeech,
           maxTier: latinHeadword ? GLOSS_TIER_BOUNDARY_RANK1 : undefined,
-          lexicon: formMatches.length === 0,
+          lexicon: lexiconFor(form, formMatches),
         })
       : null;
   const preferEnglish =

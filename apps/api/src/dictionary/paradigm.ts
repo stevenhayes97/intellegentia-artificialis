@@ -1295,7 +1295,13 @@ export function principalStems(
     if (participial && /i$/.test(listed)) continue;
     const part = participial && listed.endsWith("us") ? `${listed.slice(0, -2)}um` : listed;
     // rē-ĭcĭo, reiēci: the part already carries the prefix.
-    const whole = prefix && part.startsWith(prefix) && part.length > prefix.length + 2;
+    // A one-letter prefix must be followed by the simplex's own first letter: ā-vŏco, ātum and
+    // ē-rĭpĭo, eptum only happen to start like the prefix.
+    const whole =
+      prefix &&
+      part.startsWith(prefix) &&
+      part.length > prefix.length + 2 &&
+      (prefix.length > 1 || part[1] === simplex[0]);
     const join = (piece: string) =>
       whole ? piece.slice(prefix.length) : joinPrincipalPart(simplex, simplexStem, piece, pattern);
     if (!result.perfect && part.endsWith("i") && !part.endsWith("re")) {
@@ -1304,7 +1310,13 @@ export function principalStems(
     } else if (!result.supine && /(?:um|urus)$/.test(part)) {
       // con-cŭpisco, cŭpīvi, ītum: an inchoative's supine sits on the perfect stem, not on -sc-.
       const inchoative = /sc$/.test(simplexStem) && /^[aei]t/.test(part) && result.perfect?.endsWith(`${part[0]}v`);
-      const joined = inchoative ? result.perfect!.slice(prefix.length, -2) + part : join(part);
+      // di-stringo, nxi, ctum: a perfect given with its n and a supine without it (districtum).
+      const dropsN = listed === "ctum" && pieces.includes("nxi") && /ng$/.test(simplexStem);
+      const joined = dropsN
+        ? simplexStem.slice(0, -2) + part
+        : inchoative
+          ? result.perfect!.slice(prefix.length, -2) + part
+          : join(part);
       if (!joined) continue;
       result.supineFutureOnly = joined.endsWith("urus");
       result.supine = prefix + joined.slice(0, joined.endsWith("urus") ? -4 : -2);
@@ -1324,7 +1336,7 @@ const SUFFIX_VOWELS: Readonly<Record<VerbPattern, RegExp>> = {
 
 /** Prefixes an unhyphenated compound may carry before a full principal part (suspĭcĭo, spexi). */
 const PREFIXES = new Set(
-  "a ab abs ad ante circum co col com con cor de di dis e ex in im il ir inter intro manu ob of op per prae praeter pro prod re red se su sub suc suf sup sus super trans tra".split(
+  "a ab abs ac ad af ag al an ante ap ar as at circum co col com con cor de di dis e ex in im il ir inter intro manu ob oc of op per prae praeter pro prod re red se su sub suc suf sup sus super trans tra".split(
     " ",
   ),
 );
@@ -1342,21 +1354,33 @@ function joinPrincipalPart(simplex: string, stem: string, part: string, pattern:
     }
   }
   if (/^[aeiou]/.test(part)) {
+    // in-volvo, ūtum: the v of -lv- becomes the u (involutum).
+    if (part.startsWith("ut") && stem.endsWith("lv")) return stem.slice(0, -1) + part;
     // ămo, āvi; mŏnĕo, ŭi; audĭo, īvi: the regular ending after the stem (stătŭo, ŭi: one u).
     if (SUFFIX_VOWELS[pattern].test(part) && part.slice(0, 2) !== simplex.slice(0, 2)) {
       return stem.endsWith(part[0]) ? stem.slice(0, -1) + part : stem + part;
     }
-    // intellĕgo, exi; ăpĕrĭo, ĕrŭi; immitto, īsi: the part replaces the stem from its last matching vowel.
-    const at = stem.lastIndexOf(part[0]);
-    if (at > 0) return stem.slice(0, at) + part;
-    // ĕmo, ēmi; ardeo, arsi: written in full.
-    if (part[0] === simplex[0]) return part;
+    // sŭper-illĭno, illĭtum: written in full.
+    if (part.length >= 5 && part.startsWith(simplex.slice(0, 3))) return part;
+    // ăd-ĭpiscor, eptus and ĭn-unguo, unxi: neither -isc- nor the u of gu belongs to the root.
+    const root = stem.replace(/isc$/, "").replace(/([gq])u$/, "$1");
+    const vowel = Math.max(...[..."aeiou"].map((letter) => root.lastIndexOf(letter)));
+    // intellĕgo, exi; ăpĕrĭo, ĕrŭi; immitto, īsi: the part replaces the stem from its last matching
+    // vowel; a part of one syllable replaces only the last one (pĕrĭmo, ēmi: peremi).
+    let at = root.lastIndexOf(part[0]);
+    if (at > 0 && /^[aeiou][^aeiou]+(?:i|um|urus)$/.test(part)) at = vowel;
+    if (at > 0) return root.slice(0, at) + part;
+    // ĕmo, ēmi; ardeo, arsi: written in full (but not trans-ădĭgo, actum or sub-ērĭgo, ectum).
+    if (part[0] === simplex[0] && (part[1] === simplex[1] || vowel <= 0)) return part;
     // dĭrĭmo, ēmi; sŭbĭgo, ēgi: an unhyphenated compound changes its last stem vowel.
-    const vowel = Math.max(...[..."aeiou"].map((letter) => stem.lastIndexOf(letter)));
-    if (vowel > 0) return stem.slice(0, vowel) + part;
+    if (vowel > 0) return root.slice(0, vowel) + part;
     // ăgo, ēgi: a full form with a different vowel.
     return part.length >= 3 ? part : null;
   }
+  // succensĕo, sŭi: the stem's own last consonant, repeated before the ending.
+  if (/^[^aeiou]ui$/.test(part) && stem.endsWith(part[0]) && !stem.endsWith("sc")) return stem + part.slice(1);
+  // sĕro, tum: r stays before t (sertum).
+  if (part === "tum" && stem.endsWith("r")) return stem + part;
   if (!BARE_FRAGMENT.test(part)) {
     // Written in full after a prefix L&S did not hyphenate: suspĭcĭo, spexi.
     for (let at = 1; at < simplex.length - 1; at += 1) {
@@ -1368,10 +1392,24 @@ function joinPrincipalPart(simplex: string, stem: string, part: string, pattern:
     if (part[0] === simplex[0]) return part;
   }
   // dē-lĕo, lēvi; jungo, nxi; mănĕo, nsi: join at the consonant the part starts with.
-  const at = simplex.indexOf(part[0], 1);
-  if (at > 0 && at < stem.length) return simplex.slice(0, at) + part;
+  const first = part[0];
+  if (BARE_FRAGMENT.test(part)) {
+    // An ending alone joins at the end of the stem, never across a vowel (suspendo, sum is not
+    // sus- + sum); the u of gu and qu is no vowel (di-stinguo, nxi; dis-torquĕo, rsi). An ending
+    // that opens with two consonants replaces a doubled one (inter-curro, rsum).
+    let at = stem.lastIndexOf(first);
+    if (at > 0 && /^[^aeiou]{2}/.test(part) && stem[at - 1] === first) at -= 1;
+    if (at > 0 && !/[aeiou]/.test(stem.slice(at).replace(/([gq])u$/, "$1"))) return stem.slice(0, at) + part;
+  } else {
+    // A doubled consonant stays doubled: ex-pallesco, lui.
+    const found = simplex.indexOf(first, 1);
+    const at = simplex[found + 1] === first ? found + 1 : found;
+    if (at > 0 && at < stem.length) return simplex.slice(0, at) + part;
+  }
   // x and ct absorb a final c, g, h, or qu (dūco, xi; flecto, xi; cŏquo, ctum);
   // other parts replace one consonant (scrībo, psi; sentĭo, si; dē-fendo, sum).
+  // misc- loses its whole ending before xt (ad-miscĕo, xtum: admixtum).
+  if (part.startsWith("xt") && stem.endsWith("sc")) return stem.slice(0, -2) + part;
   const bare = stem.replace(/^(?:x|ct)/.test(part) ? /(?:qu|ct|[cgh])$/ : /(?:qu|[^aeiou])$/, "");
   if (bare !== stem) return bare + part;
   return /[aeiou]$/.test(stem) ? stem + part : null;
