@@ -104,9 +104,9 @@ export function referencePlace(detail: string): string {
   return also ? `${head} and in section ${also[1].trim()}` : `${head}${rest}`;
 }
 
-// A Lewis & Short "sense" that only says where to look ("Init.", "Fin.", "Init. and I. 2."): part
+// A Lewis & Short "sense" that only says where to look ("Init.", "Fin.", "P. a. fin."): part
 // of the pointer, not a meaning.
-const PLACE_SENSE = /^\s*(?:Init|Med|Fin)\.[^]{0,20}$/;
+const PLACE_SENSE = /^\s*(?:Init|Med|Fin|P\. a\. fin)\.[^]{0,20}$/;
 
 /**
  * Should the word page hide the Lewis & Short senses? Yes when the entry is a cross-reference and its

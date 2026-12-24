@@ -1,4 +1,4 @@
-// db-fixes 0071 and 0072: errors that /praetor found stay corrected.
+// db-fixes 0071 to 0073: errors that /praetor found stay corrected.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ describe("scan errors found by /praetor", () => {
     }
   });
 
-  // Checks 0072 in the database, since some of its words stand in notes the page replaces with the
+  // Checks 0072 and 0073 in the database, since some of its words stand in notes the page replaces with the
   // printed opening line.
   it("stay corrected in the dictionary text", () => {
     const texts = dictionaryDb.prepare(
@@ -27,7 +27,10 @@ describe("scan errors found by /praetor", () => {
        UNION ALL SELECT header FROM lewis_short_headers WHERE entry_key = ?1
        UNION ALL SELECT main_notes FROM entries WHERE entry_key = ?1`,
     );
-    for (const [key, before, after] of editsOf("0072-praetor-second-batch.json")) {
+    for (const [key, before, after] of [
+      ...editsOf("0072-praetor-second-batch.json"),
+      ...editsOf("0073-praetor-third-batch.json"),
+    ]) {
       const text = (texts.all(key) as { text: string | null }[]).map((row) => row.text ?? "").join("\n");
       assert.ok(!text.replaceAll(after, "").includes(before), `${key}: ${before}`);
     }
@@ -44,6 +47,21 @@ describe("scan errors found by /praetor", () => {
   it("gives aciscularius its own entry", () => {
     assert.match(JSON.stringify(loadWord("aciscularius")?.lewisShort), /stone-cutter/);
     assert.doesNotMatch(JSON.stringify(loadWord("acisculus")?.lewisShort), /stone-cutter/);
+  });
+
+  // Checks the same for two words of the third batch, and that the darnel aera did not replace the
+  // other aera, a number in a reckoning.
+  it("gives agonistarcha and the darnel aera their own entries", () => {
+    assert.match(JSON.stringify(loadWord("agonistarcha")?.lewisShort), /superintendent of public games/);
+    assert.doesNotMatch(JSON.stringify(loadWord("agonista")?.lewisShort), /superintendent/);
+    assert.match(JSON.stringify(loadWord("aera2")?.lewisShort), /darnel/);
+    assert.match(JSON.stringify(loadWord("aera")?.lewisShort), /reckoning/);
+    assert.doesNotMatch(JSON.stringify(loadWord("aer")?.lewisShort), /darnel/);
+  });
+
+  // Checks that the declension built from the scan's "amasiunculus, a" is gone.
+  it("gives amasiunculus its genitive", () => {
+    assert.equal(loadWord("amasiunculus")?.word.principal, "ămāsĭuncŭlus, ămāsĭuncŭli");
   });
 
   // Checks that no definition shows "!*?", the import's leftover for a printed pointing hand.
