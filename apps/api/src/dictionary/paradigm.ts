@@ -327,7 +327,8 @@ function inferredConjugation(head: string, lemma: string): { conjugation: number
     conjugation = 3;
   } else if (lemma.endsWith("eo")) {
     // ex-eo, ĭi / ab-eo, īvi: the perfect of eo and its compounds, which are irregular, not second.
-    conjugation = has(/^(?:ii|ivi)$/) ? 0 : 2;
+    // rĕ-crĕo, āvi, ātum: a first-conjugation verb whose stem ends in e.
+    conjugation = has(/^(?:ii|ivi)$/) ? 0 : has(/^(?:avi|atum)$/) ? 1 : 2;
   } else if (lemma.endsWith("io")) {
     conjugation = has(/^(?:ivi|ii)$/) || has(/^itum$/) ? 4 : 0;
   } else if (lemma.endsWith("o") && !lemma.endsWith("eo")) {
@@ -1296,12 +1297,14 @@ export function principalStems(
     const part = participial && listed.endsWith("us") ? `${listed.slice(0, -2)}um` : listed;
     // rē-ĭcĭo, reiēci: the part already carries the prefix.
     // A one-letter prefix must be followed by the simplex's own first letter: ā-vŏco, ātum and
-    // ē-rĭpĭo, eptum only happen to start like the prefix.
+    // ē-rĭpĭo, eptum only happen to start like the prefix. So does a part with no stem left after it:
+    // dī-vendo, dĭtum (divenditum); rĕ-corrĭgo, rectum (recorrectum).
     const whole =
       prefix &&
       part.startsWith(prefix) &&
       part.length > prefix.length + 2 &&
-      (prefix.length > 1 || part[1] === simplex[0]);
+      (prefix.length > 1 || part[1] === simplex[0]) &&
+      !BARE_FRAGMENT.test(part.slice(prefix.length));
     const join = (piece: string) =>
       whole ? piece.slice(prefix.length) : joinPrincipalPart(simplex, simplexStem, piece, pattern);
     if (!result.perfect && part.endsWith("i") && !part.endsWith("re")) {
@@ -1354,6 +1357,11 @@ function joinPrincipalPart(simplex: string, stem: string, part: string, pattern:
     }
   }
   if (/^[aeiou]/.test(part)) {
+    // psallo, i: the ending alone.
+    if (part === "i") return stem + part;
+    // candesco, ui: the perfect of the verb under the inchoative (candui); a-scisco, īvi, ītum: ascivi.
+    if (part === "ui" && /[aei]sc$/.test(stem)) return stem.slice(0, -3) + part;
+    if (/^i[vit]/.test(part) && /isc$/.test(stem)) return stem.slice(0, -3) + part;
     // in-volvo, ūtum: the v of -lv- becomes the u (involutum).
     if (part.startsWith("ut") && stem.endsWith("lv")) return stem.slice(0, -1) + part;
     // ămo, āvi; mŏnĕo, ŭi; audĭo, īvi: the regular ending after the stem (stătŭo, ŭi: one u).
@@ -1381,6 +1389,8 @@ function joinPrincipalPart(simplex: string, stem: string, part: string, pattern:
   if (/^[^aeiou]ui$/.test(part) && stem.endsWith(part[0]) && !stem.endsWith("sc")) return stem + part.slice(1);
   // sĕro, tum: r stays before t (sertum).
   if (part === "tum" && stem.endsWith("r")) return stem + part;
+  // in-surgo, rectum: surgo is sub + rego, so its r is doubled (insurrectum).
+  if (part.startsWith("re") && stem.endsWith("surg")) return stem.slice(0, -1) + part;
   if (!BARE_FRAGMENT.test(part)) {
     // Written in full after a prefix L&S did not hyphenate: suspĭcĭo, spexi.
     for (let at = 1; at < simplex.length - 1; at += 1) {
@@ -1390,6 +1400,9 @@ function joinPrincipalPart(simplex: string, stem: string, part: string, pattern:
     }
     // Written in full: mitto, mīsi; căpĭo, cēpi; con-sisto, stĭti (but not rē-spondĕo, sum).
     if (part[0] === simplex[0]) return part;
+    // tollo, sustŭli, sublātum: a word of its own, on another stem.
+    if (!simplex.includes(part[0]) && /^[^aeiou]+[aeiou]+[^aeiou]+[aeiou]+[^aeiou]+(?:i|um|urus)$/.test(part))
+      return part;
   }
   // dē-lĕo, lēvi; jungo, nxi; mănĕo, nsi: join at the consonant the part starts with.
   const first = part[0];
@@ -1406,11 +1419,11 @@ function joinPrincipalPart(simplex: string, stem: string, part: string, pattern:
     const at = simplex[found + 1] === first ? found + 1 : found;
     if (at > 0 && at < stem.length) return simplex.slice(0, at) + part;
   }
-  // x and ct absorb a final c, g, h, or qu (dūco, xi; flecto, xi; cŏquo, ctum);
+  // x and ct absorb a final c, g, h, gu, or qu (dūco, xi; flecto, xi; cŏquo, ctum);
   // other parts replace one consonant (scrībo, psi; sentĭo, si; dē-fendo, sum).
   // misc- loses its whole ending before xt (ad-miscĕo, xtum: admixtum).
   if (part.startsWith("xt") && stem.endsWith("sc")) return stem.slice(0, -2) + part;
-  const bare = stem.replace(/^(?:x|ct)/.test(part) ? /(?:qu|ct|[cgh])$/ : /(?:qu|[^aeiou])$/, "");
+  const bare = stem.replace(/^(?:x|ct)/.test(part) ? /(?:[gq]u|ct|[cgh])$/ : /(?:qu|[^aeiou])$/, "");
   if (bare !== stem) return bare + part;
   return /[aeiou]$/.test(stem) ? stem + part : null;
 }
