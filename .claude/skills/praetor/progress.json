@@ -7,11 +7,7 @@
         "through": "Zygia2"
       },
       {
-        "after": "antique",
-        "through": "apotheca"
-      },
-      {
-        "after": "arculata",
+        "after": "audientia",
         "through": null
       }
     ]
