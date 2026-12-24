@@ -4,6 +4,7 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
 import { createApp } from "./app.ts";
+import { foldLatin } from "./dictionary/latin.ts";
 import { searchForms, suggestWithForms } from "./dictionary/search.ts";
 import { SUGGESTION_LIMIT, type SuggestionList } from "./dictionary/suggest.ts";
 import { loadWord, type SenseNode, type WordDetail } from "./dictionary/word.ts";
@@ -739,6 +740,53 @@ describe("dictionary word API", () => {
     // A noun's own form stays ahead of the participle spelled the same.
     const facta = suggestWithForms("facta", { mode: "latin" }).matches.map((match) => match.key);
     assert.ok(facta.indexOf("factum") < facta.indexOf("facio"), facta.join(", "));
+  });
+
+  // Checks that an English word that is Latin only as a participle (beans from beo, humans from humo) still gets matches from the Lewis & Short senses.
+  // Reading them as Latin cut beans from 25 results to 6; amandi has no English match, so it must stay Latin only.
+  it("keeps the full English results for words spelled like participles", () => {
+    for (const word of ["beans", "humans"]) {
+      for (const mode of ["english", "dictionary"] as const) {
+        assert.equal(searchForms(word, { mode }).matches.length, 25, `${word} (${mode})`);
+      }
+    }
+    assert.deepEqual(searchForms("amandi", { mode: "english" }).matches, []);
+  });
+
+  // Checks the perfect infinitive and participle built from Lewis & Short's shortened principal parts, one verb for each way they are shortened.
+  // Joining them wrongly showed atus for avocatus and osus for ostensus on the word pages, and search used the same forms.
+  it("joins shortened principal parts to the verb's stem", () => {
+    for (const [key, infinitive, participle] of [
+      ["amando", "amandavisse", "amandatus"],
+      ["aspiro", "aspiravisse", "aspiratus"],
+      ["avoco", "avocavisse", "avocatus"],
+      ["avolo", "avolavisse", "avolatus"],
+      ["eripio", "eripuisse", "ereptus"],
+      ["ostendo", "ostendisse", "ostensus"],
+      ["suspendo", "suspendisse", "suspensus"],
+      ["conspergo", "conspersisse", "conspersus"],
+      ["distinguo", "distinxisse", "distinctus"],
+      ["distringo", "distrinxisse", "districtus"],
+      ["intercurro", "intercurrisse", "intercursus"],
+      ["admisceo", "admiscuisse", "admixtus"],
+      ["involvo", "involvisse", "involutus"],
+      ["occido1", "occidisse", "occisus"],
+      ["possideo", "possedisse", "possessus"],
+      ["perimo", "peremisse", "peremptus"],
+      ["inunguo", "inunxisse", "inunctus"],
+      ["transadigo", "transadegisse", "transadactus"],
+      ["expallesco", "expalluisse", null],
+      ["succenseo", "succensuisse", "succensus"],
+      ["adipiscor", null, "adeptus"],
+      ["ardeo", "arsisse", "arsus"],
+      ["quiesco", "quievisse", "quietus"],
+    ] as const) {
+      const table = loadWord(key)?.table;
+      const forms = (table && "forms" in table && table.forms) || [];
+      const value = (label: RegExp) => forms.find((form) => label.test(form.label))?.value.split(",")[0] ?? "";
+      if (infinitive) assert.equal(foldLatin(value(/^Perfect infinitive/)), infinitive, key);
+      if (participle) assert.equal(foldLatin(value(/^Perfect (passive )?participle/)), participle, key);
+    }
   });
 
   // Checks that English words spelled like a participle's vocative (capture, from capturus) are not read as Latin.

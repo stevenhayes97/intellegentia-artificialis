@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use super::db::with_db;
 use super::english_gloss::{
-    EnglishGlossSearch, GLOSS_TIER_BOUNDARY_RANK1, GLOSS_TIER_LEADING, compare_keys, english_phrase, search_english_glosses, strip_spaces,
+    EnglishGlossSearch, GLOSS_TIER_BOUNDARY_RANK1, GLOSS_TIER_LEADING, Lexicon, compare_keys, english_phrase, search_english_glosses, strip_spaces,
 };
 use super::form_index::{
     entries_with_form, entries_with_imperative, entries_with_infinitive, entries_with_participle,
@@ -208,6 +208,20 @@ pub fn suggest_with_forms(raw_query: &str, options: &SearchFormsOptions) -> Sugg
     SuggestionList::new(prefix.query, matches)
 }
 
+/// Whether an English search may also read the Lewis & Short senses, which quote Latin. Not for a
+/// query that is a headword, a form in the word pages' grids, or an imperative (cave, amo). Beans
+/// (from beo) and humans (from humo) are Latin only as a participle, so there a curated gloss that
+/// holds the word decides that it is English; amandi has none.
+fn lexicon_for(form: &str, form_matches: &[WordSuggestion]) -> Lexicon {
+    if form_matches.is_empty() {
+        return Lexicon::On;
+    }
+    let latin = !entries_with_form(form).is_empty()
+        || !entries_with_imperative(form).is_empty()
+        || ij_key_variants(form).iter().any(|variant| !by_lemma(variant).is_empty());
+    if latin { Lexicon::Off } else { Lexicon::WithCurated }
+}
+
 pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> SuggestionList {
     let letterform = options.letterform;
     let form = normalize_search(raw_query);
@@ -219,7 +233,9 @@ pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> Suggestion
     };
 
     if options.mode == SearchMode::English {
-        english_options.lexicon = form.is_empty() || find_inflected_form_matches(&form, letterform, None).is_empty();
+        if !form.is_empty() {
+            english_options.lexicon = lexicon_for(&form, &find_inflected_form_matches(&form, letterform, None));
+        }
         let result = search_english_glosses(raw_query, &english_options);
         if result.stopword {
             return SuggestionList::new(english_phrase(raw_query).to_lowercase(), Vec::new());
@@ -233,7 +249,7 @@ pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> Suggestion
     }
 
     let form_matches = find_inflected_form_matches(&form, letterform, options.parts_of_speech);
-    english_options.lexicon = form_matches.is_empty();
+    english_options.lexicon = lexicon_for(&form, &form_matches);
     // A query that is itself a Latin headword (malum) keeps only English hits in an entry's
     // rank-1 gloss. Lower-ranked definitions quote Latin ("malum immedicabile cancer" under
     // cancer) and hold incidental words, so a match there is noise beside the Latin entries.

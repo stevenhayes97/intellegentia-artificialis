@@ -1543,9 +1543,16 @@ pub fn principal_stems(header: &VerbHeader, pattern: VerbPattern, stem: &str, pa
         if participial && listed.ends_with('i') {
             continue;
         }
+        // di-stringo, nxi, ctum: a perfect given with its n and a supine without it (districtum).
+        let drops_n = listed == "ctum" && pieces.contains(&"nxi") && simplex_stem.ends_with("ng");
         let part = if participial && listed.ends_with("us") { format!("{}um", js::slice_to(&listed, -2)) } else { listed };
         // rē-ĭcĭo, reiēci: the part already carries the prefix.
-        let whole = !prefix.is_empty() && part.starts_with(&prefix) && js::len(&part) > js::len(&prefix) + 2;
+        // A one-letter prefix must be followed by the simplex's own first letter: ā-vŏco, ātum and
+        // ē-rĭpĭo, eptum only happen to start like the prefix.
+        let whole = !prefix.is_empty()
+            && part.starts_with(&prefix)
+            && js::len(&part) > js::len(&prefix) + 2
+            && (js::len(&prefix) > 1 || js::at(&part, 1) == js::at(&simplex, 0));
         let join = |piece: &str| -> Option<String> {
             if whole {
                 Some(js::slice_from(piece, js::len(&prefix) as isize))
@@ -1562,7 +1569,9 @@ pub fn principal_stems(header: &VerbHeader, pattern: VerbPattern, stem: &str, pa
             let inchoative = SC_END.is_match(&simplex_stem)
                 && AEI_T_START.is_match(&part)
                 && result.perfect.as_deref().is_some_and(|p| p.ends_with(&format!("{}v", js::at(&part, 0))));
-            let joined = if inchoative {
+            let joined = if drops_n {
+                Some(format!("{}{part}", js::slice_to(&simplex_stem, -2)))
+            } else if inchoative {
                 let perfect = result.perfect.as_deref().unwrap();
                 Some(format!("{}{part}", js::slice(perfect, js::len(&prefix) as isize, Some(-2))))
             } else {
@@ -1591,8 +1600,8 @@ fn suffix_vowels(pattern: VerbPattern, part: &str) -> bool {
 
 /// Prefixes an unhyphenated compound may carry before a full principal part (suspĭcĭo, spexi).
 const PREFIXES: &[&str] = &[
-    "a", "ab", "abs", "ad", "ante", "circum", "co", "col", "com", "con", "cor", "de", "di", "dis", "e", "ex", "in", "im",
-    "il", "ir", "inter", "intro", "manu", "ob", "of", "op", "per", "prae", "praeter", "pro", "prod", "re", "red", "se",
+    "a", "ab", "abs", "ac", "ad", "af", "ag", "al", "an", "ante", "ap", "ar", "as", "at", "circum", "co", "col", "com", "con", "cor", "de", "di", "dis", "e", "ex", "in", "im",
+    "il", "ir", "inter", "intro", "manu", "ob", "oc", "of", "op", "per", "prae", "praeter", "pro", "prod", "re", "red", "se",
     "su", "sub", "suc", "suf", "sup", "sus", "super", "trans", "tra",
 ];
 
@@ -1600,6 +1609,12 @@ re!(I_VOWEL_START, r"^i[aeiou]");
 re!(VOWEL_START, r"^[aeiou]");
 // Consonants and an ending only, never a whole word: xi, nsi, ctum, sum.
 re!(BARE_FRAGMENT, r"^[^aeiou]+(?:i|um|urus)$");
+re!(ISC_END, r"isc$");
+re!(GU_QU_END, r"([gq])u$");
+re!(ONE_SYLLABLE_PART, r"^[aeiou][^aeiou]+(?:i|um|urus)$");
+re!(CONSONANT_UI, r"^[^aeiou]ui$");
+re!(TWO_CONSONANTS_START, r"^[^aeiou]{2}");
+re!(HAS_VOWEL, r"[aeiou]");
 re!(X_CT_START, r"^(?:x|ct)");
 re!(QU_CT_CGH_END, r"(?:qu|ct|[cgh])$");
 re!(QU_CONSONANT_END, r"(?:qu|[^aeiou])$");
@@ -1624,6 +1639,10 @@ fn join_principal_part(simplex: &str, stem: &str, part: &str, pattern: VerbPatte
         }
     }
     if VOWEL_START.is_match(part) {
+        // in-volvo, ūtum: the v of -lv- becomes the u (involutum).
+        if part.starts_with("ut") && stem.ends_with("lv") {
+            return Some(format!("{}{part}", js::slice_to(stem, -1)));
+        }
         // ămo, āvi; mŏnĕo, ŭi; audĭo, īvi: the regular ending after the stem (stătŭo, ŭi: one u).
         if suffix_vowels(pattern, part) && js::slice_to(part, 2) != js::slice_to(simplex, 2) {
             return Some(if stem.ends_with(&first) {
@@ -1632,22 +1651,40 @@ fn join_principal_part(simplex: &str, stem: &str, part: &str, pattern: VerbPatte
                 format!("{stem}{part}")
             });
         }
-        // intellĕgo, exi; ăpĕrĭo, ĕrŭi; immitto, īsi: the part replaces the stem from its last matching vowel.
-        let at = js::last_index_of(stem, &first);
-        if at > 0 {
-            return Some(format!("{}{part}", js::slice_to(stem, at)));
+        // sŭper-illĭno, illĭtum: written in full.
+        if js::len(part) >= 5 && part.starts_with(&js::slice_to(simplex, 3)) {
+            return Some(part.to_string());
         }
-        // ĕmo, ēmi; ardeo, arsi: written in full.
-        if first == js::at(simplex, 0) {
+        // ăd-ĭpiscor, eptus and ĭn-unguo, unxi: neither -isc- nor the u of gu belongs to the root.
+        let root = GU_QU_END.replace(&ISC_END.replace(stem, ""), "$1").into_owned();
+        let vowel = ["a", "e", "i", "o", "u"].iter().map(|letter| js::last_index_of(&root, letter)).max().unwrap_or(-1);
+        // intellĕgo, exi; ăpĕrĭo, ĕrŭi; immitto, īsi: the part replaces the stem from its last matching
+        // vowel; a part of one syllable replaces only the last one (pĕrĭmo, ēmi: peremi).
+        let mut at = js::last_index_of(&root, &first);
+        if at > 0 && ONE_SYLLABLE_PART.is_match(part) {
+            at = vowel;
+        }
+        if at > 0 {
+            return Some(format!("{}{part}", js::slice_to(&root, at)));
+        }
+        // ĕmo, ēmi; ardeo, arsi: written in full (but not trans-ădĭgo, actum or sub-ērĭgo, ectum).
+        if first == js::at(simplex, 0) && (js::at(part, 1) == js::at(simplex, 1) || vowel <= 0) {
             return Some(part.to_string());
         }
         // dĭrĭmo, ēmi; sŭbĭgo, ēgi: an unhyphenated compound changes its last stem vowel.
-        let vowel = ["a", "e", "i", "o", "u"].iter().map(|letter| js::last_index_of(stem, letter)).max().unwrap_or(-1);
         if vowel > 0 {
-            return Some(format!("{}{part}", js::slice_to(stem, vowel)));
+            return Some(format!("{}{part}", js::slice_to(&root, vowel)));
         }
         // ăgo, ēgi: a full form with a different vowel.
         return if js::len(part) >= 3 { Some(part.to_string()) } else { None };
+    }
+    // succensĕo, sŭi: the stem's own last consonant, repeated before the ending.
+    if CONSONANT_UI.is_match(part) && stem.ends_with(&first) && !stem.ends_with("sc") {
+        return Some(format!("{stem}{}", js::slice_from(part, 1)));
+    }
+    // sĕro, tum: r stays before t (sertum).
+    if part == "tum" && stem.ends_with('r') {
+        return Some(format!("{stem}{part}"));
     }
     if !BARE_FRAGMENT.is_match(part) {
         // Written in full after a prefix L&S did not hyphenate: suspĭcĭo, spexi.
@@ -1666,12 +1703,31 @@ fn join_principal_part(simplex: &str, stem: &str, part: &str, pattern: VerbPatte
         }
     }
     // dē-lĕo, lēvi; jungo, nxi; mănĕo, nsi: join at the consonant the part starts with.
-    let at = js::index_of(simplex, &first, 1);
-    if at > 0 && (at as usize) < js::len(stem) {
-        return Some(format!("{}{part}", js::slice_to(simplex, at)));
+    if BARE_FRAGMENT.is_match(part) {
+        // An ending alone joins at the end of the stem, never across a vowel (suspendo, sum is not
+        // sus- + sum); the u of gu and qu is no vowel (di-stinguo, nxi; dis-torquĕo, rsi). An ending
+        // that opens with two consonants replaces a doubled one (inter-curro, rsum).
+        let mut at = js::last_index_of(stem, &first);
+        if at > 0 && TWO_CONSONANTS_START.is_match(part) && js::at(stem, at as usize - 1) == first {
+            at -= 1;
+        }
+        if at > 0 && !HAS_VOWEL.is_match(&GU_QU_END.replace(&js::slice_from(stem, at), "$1")) {
+            return Some(format!("{}{part}", js::slice_to(stem, at)));
+        }
+    } else {
+        // A doubled consonant stays doubled: ex-pallesco, lui.
+        let found = js::index_of(simplex, &first, 1);
+        let at = if js::at(simplex, (found + 1) as usize) == first { found + 1 } else { found };
+        if at > 0 && (at as usize) < js::len(stem) {
+            return Some(format!("{}{part}", js::slice_to(simplex, at)));
+        }
     }
     // x and ct absorb a final c, g, h, or qu (dūco, xi; flecto, xi; cŏquo, ctum);
     // other parts replace one consonant (scrībo, psi; sentĭo, si; dē-fendo, sum).
+    // misc- loses its whole ending before xt (ad-miscĕo, xtum: admixtum).
+    if part.starts_with("xt") && stem.ends_with("sc") {
+        return Some(format!("{}{part}", js::slice_to(stem, -2)));
+    }
     let ending = if X_CT_START.is_match(part) { &*QU_CT_CGH_END } else { &*QU_CONSONANT_END };
     let bare = ending.replace(stem, "");
     if bare != stem {
