@@ -208,6 +208,14 @@ pub fn suggest_with_forms(raw_query: &str, options: &SearchFormsOptions) -> Sugg
     SuggestionList::new(prefix.query, matches)
 }
 
+/// Whether a Latin form match is a common word rather than a name (capitalized key). The Lewis &
+/// Short senses quote common words in lower case (cave, amo), so such a query is not looked up in
+/// them. Names they quote with a capital, which the case-sensitive sense match passes over, so an
+/// English word that is only spelled like a name's form still is: scythe (Scythes), zone (Zone).
+fn has_common_word(matches: &[WordSuggestion]) -> bool {
+    matches.iter().any(|item| !item.key.starts_with(|c: char| c.is_ascii_uppercase()))
+}
+
 pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> SuggestionList {
     let letterform = options.letterform;
     let form = normalize_search(raw_query);
@@ -219,7 +227,7 @@ pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> Suggestion
     };
 
     if options.mode == SearchMode::English {
-        english_options.lexicon = form.is_empty() || find_inflected_form_matches(&form, letterform, None).is_empty();
+        english_options.lexicon = form.is_empty() || !has_common_word(&find_inflected_form_matches(&form, letterform, None));
         let result = search_english_glosses(raw_query, &english_options);
         if result.stopword {
             return SuggestionList::new(english_phrase(raw_query).to_lowercase(), Vec::new());
@@ -233,7 +241,7 @@ pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> Suggestion
     }
 
     let form_matches = find_inflected_form_matches(&form, letterform, options.parts_of_speech);
-    english_options.lexicon = form_matches.is_empty();
+    english_options.lexicon = !has_common_word(&form_matches);
     // A query that is itself a Latin headword (malum) keeps only English hits in an entry's
     // rank-1 gloss. Lower-ranked definitions quote Latin ("malum immedicabile cancer" under
     // cancer) and hold incidental words, so a match there is noise beside the Latin entries.

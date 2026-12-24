@@ -185,6 +185,16 @@ export function suggestWithForms(
   return { ...prefix, matches: matches.slice(0, SUGGESTION_LIMIT) };
 }
 
+/**
+ * Whether a Latin form match is a common word rather than a name (capitalized key). The Lewis &
+ * Short senses quote common words in lower case (cave, amo), so such a query is not looked up in
+ * them. Names they quote with a capital, which the case-sensitive sense match passes over, so an
+ * English word that is only spelled like a name's form still is: scythe (Scythes), zone (Zone).
+ */
+function hasCommonWord(matches: readonly WordSuggestion[]): boolean {
+  return matches.some((match) => !/^[A-Z]/.test(match.key));
+}
+
 export function searchForms(
   rawQuery: string,
   letterformOrOptions: LatinLetterform | SearchFormsOptions = DEFAULT_LATIN_LETTERFORM,
@@ -201,7 +211,7 @@ export function searchForms(
       letterform,
       contextLatin: options.contextLatin,
       partsOfSpeech: options.partsOfSpeech,
-      lexicon: !form || findInflectedFormMatches(form, letterform).length === 0,
+      lexicon: !form || !hasCommonWord(findInflectedFormMatches(form, letterform)),
     });
     if (stopword) return { ok: true, query: englishPhrase(rawQuery).toLowerCase(), matches: [] };
     return { ok: true, query: form || englishPhrase(rawQuery).toLowerCase().replace(/\s+/g, ""), matches };
@@ -222,7 +232,7 @@ export function searchForms(
           contextLatin: options.contextLatin,
           partsOfSpeech: options.partsOfSpeech,
           maxTier: latinHeadword ? GLOSS_TIER_BOUNDARY_RANK1 : undefined,
-          lexicon: formMatches.length === 0,
+          lexicon: !hasCommonWord(formMatches),
         })
       : null;
   const preferEnglish =
