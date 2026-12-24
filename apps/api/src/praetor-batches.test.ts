@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { describe, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { ensureDatabase } from "../db-parts.mjs";
 
 // The /praetor skill (.claude/skills/praetor): batches for the data quality subagents, and their bookmark.
 
@@ -20,6 +22,7 @@ const praetor: {
   BATCH_CHARS: number;
   PAGE_CHARS: number;
   LINE_CHARS: number;
+  recordsOf(scope: string, db: DatabaseSync): Row[];
   cutBatches(records: Row[], ranges: Range[], limit: number): Batch[];
   pagesOf(records: Row[]): string[];
   remainingOf(progress: Progress, scope: string): Range[];
@@ -97,6 +100,22 @@ describe("praetor batches", () => {
         .split(/\s+/)
         .filter(Boolean);
     assert.deepEqual(words(pages.join("\n")), words(records.map((record) => record.text).join("\n")));
+  });
+});
+
+describe("praetor app scope", () => {
+  // Checks that words Lewis & Short files under j (jam, jumentum) are found from the app's i spelling.
+  // Shown as "not a headword", they would send the readers after errors that are not there.
+  it("finds j headwords from their i spelling", () => {
+    const db = new DatabaseSync(ensureDatabase(), { readOnly: true });
+    const text = praetor
+      .recordsOf("app", db)
+      .map((record) => record.text)
+      .join("\n");
+    db.close();
+    assert.match(text, /^- iam: jam: /m);
+    assert.match(text, /^- lemma iuppiter \(Juppiter: /m);
+    assert.doesNotMatch(text, /not an entry key/);
   });
 });
 

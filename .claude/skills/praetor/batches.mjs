@@ -119,13 +119,15 @@ const SCOPES = {
     const records = [];
     const add = (key, lines) => records.push({ key, text: [`## ${key}`, ...lines].join("\n") });
 
+    // Lewis & Short files iam under jam; the ladder and the icon map write i, as the app does.
+    const fold = (word) => word.toLowerCase().replace(/j/g, "i");
     // The same word can be filed under a numbered key (acer1, acer2): show each candidate's gloss.
     const homographs = groupBy(
-      [...d.entries.keys()].map((key) => ({ key, lemma: key.replace(/\d+$/, "").toLowerCase() })),
+      [...d.entries.keys()].map((key) => ({ key, lemma: fold(key.replace(/\d+$/, "")) })),
       "lemma",
     );
     const glosses = (word) =>
-      (homographs.get(word.toLowerCase()) ?? []).map(({ key }) => `${key}: ${clip(d.gloss(key), 80)}`).join("; ") ||
+      (homographs.get(fold(word)) ?? []).map(({ key }) => `${key}: ${clip(d.gloss(key), 80)}`).join("; ") ||
       "not a headword";
 
     ladder.units.forEach((unit, index) => {
@@ -158,8 +160,9 @@ const SCOPES = {
     const bySlug = new Map();
     const file = (slug, line) => bySlug.set(slug, [...(bySlug.get(slug) ?? []), line]);
     for (const [word, slug] of Object.entries(icons.byLemma)) file(slug, `- lemma ${word} (${glosses(word)})`);
-    // The icon map's entry keys are all lower case.
-    const exact = new Map([...d.entries.keys()].map((key) => [key.toLowerCase(), key]));
+    // The icon map's entry keys are all lower case, some with j and some with i. An exact match wins.
+    const keys = [...d.entries.keys()];
+    const exact = new Map([...keys.map((key) => [fold(key), key]), ...keys.map((key) => [key.toLowerCase(), key])]);
     for (const [key, slug] of Object.entries(icons.byEntryKey))
       file(slug, `- entry ${key} (${exact.has(key) ? clip(d.gloss(exact.get(key)), 80) : "not an entry key"})`);
     for (const slug of new Set([...bySlug.keys(), ...Object.keys(icons.slugKeywords)])) {
