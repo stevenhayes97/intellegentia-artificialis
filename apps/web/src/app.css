@@ -13,8 +13,8 @@
   --sheet: rgba(246, 240, 230, 0.95);
   --radius: 3px;
   --shadow: 0 1.5rem 3rem -1.75rem rgba(36, 28, 20, 0.55);
-  --text: "Libre Caslon Text", Georgia, "Times New Roman", serif;
-  --display: Cinzel, Georgia, "Times New Roman", serif;
+  --text: "Libre Caslon Text", "Libre Caslon Marks", Georgia, "Times New Roman", serif;
+  --display: Cinzel, "Cinzel Marks", Georgia, "Times New Roman", serif;
 }
 
 * {
