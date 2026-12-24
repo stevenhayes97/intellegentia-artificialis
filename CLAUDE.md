@@ -31,7 +31,7 @@ This approach worked well (the vocabulary ladder, PR #423). Follow it for simila
 
 Project skills live in `.claude/skills/`; full list and rules in `AGENTS.md` ("Developer skills"), human guide in `.claude/skills/README.md`.
 
-- Any skill with `disable-model-invocation: true` in its front matter is user-only (today, every skill in `.claude/skills/` except `/cicero` and `/jerome`). It runs when I type its command; otherwise suggest it as a next step at most. The `user-only-skills.mjs` hook refuses the Skill tool for one unless my latest message typed its command, and always from a subagent (Sweeney included).
+- Any skill with `disable-model-invocation: true` in its front matter is user-only (today, every skill in `.claude/skills/` except `/cicero`, `/jerome`, and `/praetor`). It runs when I type its command; otherwise suggest it as a next step at most. The `user-only-skills.mjs` hook refuses the Skill tool for one unless my latest message typed its command, and always from a subagent (Sweeney included).
 - `/cicero` (classical Latin and general Roman history) and `/jerome` (Church Latin and Christian history) are the exceptions: run the right one yourself once you have written or changed such content (UI text, curated definitions or sentences, mottos, prayers, the liturgical calendar, prompt examples, dictionary code that generates forms, or the History tab), before telling me the work is done. When unsure which, `npx tsx .claude/skills/cicero/cicero.ts route` says which the change needs; read only that one. A hook in `.claude/settings.json` reminds you after edits to the History tab, the prayers, or the calendar. They check changed files only (`--audit <paths>` checks whole files); when you start one, it fixes clear errors and lists judgment calls for me instead of asking.
 - When a skill runs, follow its `SKILL.md` without stopping to confirm, except where it says to ask or stop. A skill that runs another (`/combine-dependabot` runs `/ship-it`, which runs `/ace-scan`, `/cicero`, and `/jerome`) reads that skill's `SKILL.md` and follows it inline. The authorization ends with that run.
 - You may run `node .claude/skills/ace-scan/scan.mjs` on its own as a check while working; it changes nothing.
@@ -60,9 +60,9 @@ These `PreToolUse` hooks in `.claude/settings.json` turn rules above into hard d
 
 ## Praetor (data quality scans)
 
-Bulk reading of dictionary data for quality problems belongs to the `praetor` subagent (`.claude/agents/praetor.md`: Sonnet, low effort, Read only), to save main-model usage. It runs only through `/praetor`, which is user-only.
+Bulk reading of dictionary data for quality problems belongs to the `praetor` subagent (`.claude/agents/praetor.md`: Sonnet, low effort, Read only), to save main-model usage. It runs only as part of a `/praetor` run. You may start that skill yourself (main agent only, never a subagent) when I ask for a scan in my own words or the task needs bulk reading of dictionary data: one run per request or task, with the fewest batches that will do, and tell me in a line what it will read.
 
-- At most 3 `praetor` agents at once and 6 in one run, retries included. If more is left to read, tell me the command for the next run.
+- At most 3 `praetor` agents at once and 6 in one run, retries included. If more is left to read, tell me the command for the next run instead of starting another.
 - Never open the batch pages in the main context, and never replace the scan with your own bulk read or another kind of agent. Look up single entries with `node --no-warnings .claude/skills/praetor/batches.mjs show`.
 - Findings are leads: check each against the entry before you report it.
 - Change no data until I have picked the findings to fix.
