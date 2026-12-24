@@ -405,7 +405,34 @@ describe("Lewis & Short senses as a last resort", () => {
   it("finds falx for scythe and for sickle", () => {
     assert.equal(keys("scythe")[0], "falx");
     assert.equal(keys("sickle")[0], "falx");
-    assert.ok(keys("scythe", "dictionary").includes("falx"));
+    assert.equal(keys("scythe", "dictionary")[0], "falx");
+  });
+
+  // Checks that in dictionary mode an English word spelled like a Latin name lists what it means first and the name last.
+  // Dictionary mode put Scythes above falx, and for zone, cotton and lips showed little but an obscure name.
+  it("lists the name after the words an English query means", () => {
+    const expected = {
+      scythe: ["falx", "Scythes"],
+      cotton: ["bombyx", "Cotton"],
+      lips: ["labia", "Lips"],
+      gates: ["porta", "Gates"],
+    };
+    for (const [query, [first, last]] of Object.entries(expected)) {
+      const found = keys(query, "dictionary");
+      assert.equal(found[0], first, query);
+      assert.equal(found.at(-1), last, query);
+    }
+    const zone = keys("zone", "dictionary");
+    assert.ok(zone.includes("zona") && zone.at(-1) === "Zone");
+  });
+
+  // Checks that a name stays first when the definitions only mention it or quote it once in Latin.
+  // Venus, chaos, isthmus and triarius are the Latin words themselves, so the reader wants that entry.
+  it("keeps a Latin name first", () => {
+    for (const name of ["Venus", "Roma", "Mars", "Chaos", "Isthmus", "Bacchus", "Cilicia", "Triarius"]) {
+      const found = keys(name.toLowerCase(), "dictionary");
+      assert.equal(found[0]?.replace(/\d+$/, ""), name);
+    }
   });
 
   // Checks that a compound is found whether it is typed with a space or a hyphen.

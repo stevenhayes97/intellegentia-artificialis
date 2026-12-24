@@ -244,6 +244,18 @@ function leadingLexiconSense(head: string): string {
     .replace(/[.\s]+$/, "");
 }
 
+/**
+ * Whether a comma or semicolon part of the text, past a leading article or "to" and a final period,
+ * is a variant with its letter case kept: "A sickle, reaping-hook, scythe." for scythe, but not
+ * "the isthmus of Corinth" for isthmus. Single letters never count.
+ */
+export function listsMeaning(variants: readonly string[], text: string): boolean {
+  return glossSegments(text).some((segment) => {
+    const part = segment.replace(/^(?:a|an|the|to)\s+/i, "").replace(/[.\s]+$/, "");
+    return part.length > 1 && variants.includes(part);
+  });
+}
+
 /** The phrase as a whole word or words, letter case kept. */
 function caseSensitiveBoundaryRegex(phrase: string): RegExp {
   return new RegExp(phraseWordBoundaryRegex(phrase).source, "u");
@@ -638,6 +650,12 @@ export type EnglishGlossSearchResult = {
   stopword: boolean;
   /** Lowest (best) gloss tier among returned matches; null when there are no matches. */
   bestTier: number | null;
+  /**
+   * How far the matches show that the phrase is an English word (scythe, zone) and not only a name
+   * (Venus, Mars): 2 when a curated gloss gives it as a meaning (listsMeaning), else the number of
+   * entries whose Lewis & Short senses do, up to 2. One sense alone may be quoting Latin.
+   */
+  englishEvidence: number;
   matches: WordSuggestion[];
 };
 
@@ -648,11 +666,11 @@ export function searchEnglishGlosses(
   const letterform = options.letterform ?? DEFAULT_LATIN_LETTERFORM;
   const limit = options.limit ?? SUGGESTION_LIMIT;
   const phrase = englishPhrase(rawQuery);
-  if (!phrase) return { phrase: "", stopword: false, bestTier: null, matches: [] };
+  if (!phrase) return { phrase: "", stopword: false, bestTier: null, englishEvidence: 0, matches: [] };
 
   const functionWordKeys = englishFunctionWordKeys(phrase);
   if (functionWordKeys?.length === 0) {
-    return { phrase, stopword: true, bestTier: null, matches: [] };
+    return { phrase, stopword: true, bestTier: null, englishEvidence: 2, matches: [] };
   }
 
   const partsOfSpeech = options.partsOfSpeech?.size ? options.partsOfSpeech : null;
@@ -661,7 +679,8 @@ export function searchEnglishGlosses(
       0,
       limit,
     );
-    return { phrase, stopword: false, bestTier: matches.length > 0 ? GLOSS_TIER_EXACT : null, matches };
+    const bestTier = matches.length > 0 ? GLOSS_TIER_EXACT : null;
+    return { phrase, stopword: false, bestTier, englishEvidence: 2, matches };
   }
 
   const variants = englishQueryVariants(phrase);
@@ -669,6 +688,10 @@ export function searchEnglishGlosses(
     (row) => !partsOfSpeech || [...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group)),
   );
   const contextLemmas = latinContextLemmas(options.contextLatin);
+
+  const maxTier = options.maxTier ?? GLOSS_TIER_LEXICON;
+  let glossed = false;
+  const sensed = new Set<string>();
 
   const bestByKey = new Map<string, { score: GlossMatchScore; row: EntryRow }>();
   const keep = (row: EntryRow, score: GlossMatchScore) => {
@@ -683,17 +706,22 @@ export function searchEnglishGlosses(
   for (const row of rows) {
     const tied = row.def_rank === 2 && secondGlossTiedWithFirst(row.entry_key);
     const score = scoreEnglishDefinition(phrase, variants, row.def_rank, row.definition, tied);
-    if (score) keep(row, score);
+    if (!score) continue;
+    keep(row, score);
+    glossed ||= score.tier <= maxTier && listsMeaning(variants, row.definition);
   }
 
-  const maxTier = options.maxTier ?? GLOSS_TIER_LEXICON;
   const curated = [...bestByKey.values()].filter((item) => item.score.tier <= maxTier).length;
   const lexicon = options.lexicon === "with-curated" ? curated > 0 : options.lexicon !== false;
   if (lexicon && maxTier >= GLOSS_TIER_LEXICON && curated < limit) {
     for (const row of fetchLexiconCandidates(variants)) {
       if (partsOfSpeech && ![...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group))) continue;
       const score = scoreLexiconSense(variants, row.head, row.depth, Boolean(row.gloss?.trim()));
-      if (score) keep(row, score);
+      if (!score) continue;
+      keep(row, score);
+      // A sense opens with a capital: "Cotton, cotton stuff".
+      const head = row.head.charAt(0).toLowerCase() + row.head.slice(1);
+      if (listsMeaning(variants, head)) sensed.add(row.entry_key);
     }
   }
   // Names whose sense opens with the English name: looked up, so on every search the lexicon may run.
@@ -723,5 +751,5 @@ export function searchEnglishGlosses(
       ? null
       : scored.reduce((best, [, item]) => Math.min(best, item.score.tier), scored[0][1].score.tier);
 
-  return { phrase, stopword: false, bestTier, matches };
+  return { phrase, stopword: false, bestTier, englishEvidence: glossed ? 2 : Math.min(sensed.size, 2), matches };
 }
