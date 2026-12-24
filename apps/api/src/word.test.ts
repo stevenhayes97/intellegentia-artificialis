@@ -780,6 +780,8 @@ describe("dictionary word API", () => {
       ["adipiscor", null, "adeptus"],
       ["ardeo", "arsisse", "arsus"],
       ["quiesco", "quievisse", "quietus"],
+      ["obrigesco", "obriguisse", null],
+      ["pallesco", "palluisse", null],
       ["ascisco", "ascivisse", "ascitus"],
       ["candesco", "canduisse", null],
       ["descisco", "descivisse", "descitus"],
