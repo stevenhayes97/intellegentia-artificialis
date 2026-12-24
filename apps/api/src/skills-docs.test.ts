@@ -4,8 +4,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-// Keeps the developer skill docs in step with .claude/skills/, so new skills can be added safely:
-// .claude/skills/README.md (for people) and the "Developer skills" section of AGENTS.md (for agents).
+// Keeps the docs in step with the developer skills (.claude/skills/) and agents (.claude/agents/ and
+// .cursor/agents/), so new ones can be added safely: .claude/skills/README.md and the root README.md
+// (for people), and AGENTS.md and CLAUDE.md (for agents).
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const skillsDir = join(repoRoot, ".claude/skills");
@@ -45,14 +46,31 @@ const skills: Skill[] = readdirSync(skillsDir)
 /** Every `.claude/skills/<name>/SKILL.md` path named in a text. */
 const SKILL_PATH = /\.claude\/skills\/[a-z0-9-]+\/SKILL\.md/g;
 
-/** The "Developer skills" section of the root AGENTS.md. */
-function agentsSection(): string {
-  const agents = read(join(repoRoot, "AGENTS.md"));
-  const start = agents.indexOf("## Developer skills");
-  assert.ok(start >= 0, 'AGENTS.md has no "## Developer skills" section');
-  const next = agents.indexOf("\n## ", start + 1);
-  return agents.slice(start, next < 0 ? undefined : next);
+type Agent = { name: string; path: string; frontMatter: Record<string, string> };
+
+const agents: Agent[] = [".claude/agents", ".cursor/agents"].flatMap((dir) =>
+  readdirSync(join(repoRoot, dir))
+    .filter((file) => file.endsWith(".md"))
+    .map((file) => {
+      const path = `${dir}/${file}`;
+      return { name: file.slice(0, -".md".length), path, frontMatter: frontMatter(read(join(repoRoot, path))) };
+    }),
+);
+
+/** Every `.claude/agents/<name>.md` or `.cursor/agents/<name>.md` path named in a text. */
+const AGENT_PATH = /\.(?:claude|cursor)\/agents\/[a-z0-9-]+\.md/g;
+
+/** One "## " section of a file, from its heading to the next "## " heading. */
+function sectionOf(file: string, heading: string): string {
+  const text = `\n${read(join(repoRoot, file))}`;
+  const start = text.indexOf(`\n## ${heading}\n`);
+  assert.ok(start >= 0, `${file} has no "## ${heading}" section`);
+  const next = text.indexOf("\n## ", start + 1);
+  return text.slice(start, next < 0 ? undefined : next);
 }
+
+/** The "Developer skills" section of the root AGENTS.md. */
+const agentsSection = () => sectionOf("AGENTS.md", "Developer skills");
 
 /** The README section for one skill: from its "## `/name`" heading to the next "## " heading. */
 function readmeSection(readme: string, name: string): string | null {
@@ -157,5 +175,71 @@ describe('AGENTS.md "Developer skills"', () => {
         assert.ok(existsSync(join(repoRoot, m[0])), `${file} names ${m[0]}, which does not exist`);
       }
     }
+  });
+});
+
+describe("developer agents (.claude/agents, .cursor/agents)", () => {
+  // Checks that agents are still found in both folders, so a moved folder can't make the other checks pass by finding nothing.
+  it("finds the agents", () => {
+    for (const dir of [".claude/agents/", ".cursor/agents/"])
+      assert.ok(
+        agents.some((a) => a.path.startsWith(dir)),
+        `no agents found in ${dir}`,
+      );
+  });
+
+  for (const a of agents) {
+    // Checks that the name an agent is started by matches its file, and that it says what it is for.
+    it(`${a.path} has a matching name and a description`, () => {
+      assert.equal(a.frontMatter.name, a.name, `${a.path}: front matter "name" must be "${a.name}"`);
+      assert.ok((a.frontMatter.description ?? "").length >= 20, `${a.path}: needs a description`);
+    });
+
+    // Checks that each agent is covered in every guide, so people and agents can find out what it does.
+    it(`${a.path} is documented`, () => {
+      assert.ok(
+        sectionOf("AGENTS.md", "Developer agents").includes(`- \`${a.name}\` (\`${a.path}\``),
+        `AGENTS.md "Developer agents" has no bullet for ${a.name} with its path`,
+      );
+      assert.ok(
+        sectionOf(".claude/skills/README.md", "Subagents").includes(`\n| \`${a.name}\` |`),
+        `.claude/skills/README.md "Subagents" has no row for ${a.name}`,
+      );
+      assert.ok(
+        sectionOf("CLAUDE.md", "Subagents").includes(`\`${a.name}\``),
+        `CLAUDE.md "Subagents" does not name ${a.name}`,
+      );
+    });
+  }
+
+  // Checks that no guide points to an agent that has been removed or renamed.
+  it("names no removed agents", () => {
+    const names = new Set(agents.map((a) => a.name));
+    for (const file of ["AGENTS.md", "CLAUDE.md", "README.md", ".claude/skills/README.md"]) {
+      for (const m of read(join(repoRoot, file)).matchAll(AGENT_PATH))
+        assert.ok(existsSync(join(repoRoot, m[0])), `${file} names ${m[0]}, which does not exist`);
+    }
+    for (const m of sectionOf("AGENTS.md", "Developer agents").matchAll(/^- `([a-z0-9-]+)`/gm))
+      assert.ok(names.has(m[1]), `AGENTS.md has a bullet for unknown agent ${m[1]}`);
+    for (const m of sectionOf(".claude/skills/README.md", "Subagents").matchAll(/^\| `([a-z0-9-]+)` \|/gm))
+      assert.ok(names.has(m[1]), `.claude/skills/README.md has a row for unknown agent ${m[1]}`);
+  });
+});
+
+describe('root README.md "Claude Code skills and agents"', () => {
+  const section = () => sectionOf("README.md", "Claude Code skills and agents");
+
+  // Checks that the project's front page lists every skill and agent.
+  for (const name of [...skills.map((s) => `/${s.name}`), ...agents.map((a) => a.name)]) {
+    it(`names ${name}`, () => {
+      assert.ok(section().includes(`\`${name}\``), `README.md does not name \`${name}\``);
+    });
+  }
+
+  // Checks that it lists no skill or agent that is gone. Paths and file names in backticks are not matched.
+  it("names no removed skills or agents", () => {
+    const known = new Set([...skills.map((s) => `/${s.name}`), ...agents.map((a) => a.name)]);
+    for (const m of section().matchAll(/`(\/?[a-z0-9-]+)`/g))
+      assert.ok(known.has(m[1]), `README.md names unknown skill or agent ${m[1]}`);
   });
 });

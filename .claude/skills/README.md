@@ -16,8 +16,8 @@ which Claude can start when you ask for a scan in your own words or a task needs
 
 This folder will grow. Each skill gets a row in the index below and a section
 with the same layout, and `apps/api/src/skills-docs.test.ts` fails CI if a
-skill is added, renamed, or removed without updating this file and
-`AGENTS.md`. See [Adding a skill](#adding-a-skill). The project's subagents are
+skill is added, renamed, or removed without updating this file, `AGENTS.md`,
+and the root `README.md`. See [Adding a skill](#adding-a-skill). The project's subagents are
 listed under [Subagents](#subagents).
 
 ## Index
@@ -470,7 +470,7 @@ Claude start it when the rules in `CLAUDE.md` call for it.
 The first three are in `.claude/agents/<name>.md`; `aquila` is in
 `.cursor/agents/aquila.md`. When you add, rename, or remove one, update this table,
 "Developer agents" in `AGENTS.md`, the root `README.md`, and `CLAUDE.md` in the same
-PR. Keep notes like this out of `.claude/agents/`: Claude Code reads the Markdown
+PR (`skills-docs.test.ts` checks all four). Keep notes like this out of `.claude/agents/`: Claude Code reads the Markdown
 files there as agents.
 
 ---
@@ -501,8 +501,8 @@ files there as agents.
    - `CLAUDE.md`, "Skills": only if Claude needs a rule the general ones there
      don't cover.
 6. **Run `npm test -w api`.** `skills-docs.test.ts` checks the front matter and
-   that the README and `AGENTS.md` cover every skill and name none that no
-   longer exist.
+   that this README, `AGENTS.md`, and the root `README.md` cover every skill and
+   name none that no longer exist.
 
 Removing or renaming a skill is the same in reverse: update the index, the
 section, `AGENTS.md`, the root `README.md`, and any skill that runs it.

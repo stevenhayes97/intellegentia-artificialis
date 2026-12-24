@@ -35,7 +35,7 @@ Word origins (the word page's "Origin" section) live in the `word_origins` table
 
 ## Developer skills
 
-The human guide is [`.claude/skills/README.md`](.claude/skills/README.md). `apps/api/src/skills-docs.test.ts` checks that it and this section cover every skill in `.claude/skills/` and name none that are gone.
+The human guide is [`.claude/skills/README.md`](.claude/skills/README.md). `apps/api/src/skills-docs.test.ts` checks that it, this section, and the root `README.md` cover every skill in `.claude/skills/` and name none that are gone, and does the same for the agents below.
 
 Rules for every skill, including ones added later:
 
@@ -65,7 +65,7 @@ Subagents a coding session can start for one job. The agent's own file is author
 - `sweeney` (`.claude/agents/sweeney.md`; Opus, all tools): maintenance agent. Fixes minor bugs and vulnerabilities and squash-merges those PRs once CI is green; opens PRs without merging them for performance work, database changes, override removals, and anything larger. Works on `sweeney/*` branches. When to start it is in `CLAUDE.md` ("Sweeney").
 - `aquila` (`.cursor/agents/aquila.md`; Cursor only): read-only security review of the branch's changes before a commit or PR. Run it when the user asks for it.
 
-When you add, rename, or remove an agent, in the same PR: update its bullet here, its row in `.claude/skills/README.md`, its name in the root `README.md`, and `CLAUDE.md` if Claude needs a rule for when to start it.
+When you add, rename, or remove an agent, in the same PR: update its bullet here, its row in `.claude/skills/README.md`, its name in the root `README.md`, and "Subagents" in `CLAUDE.md`, with a rule for when to start it if Claude needs one. Then run `npm test -w api`.
 
 ## Magister test contract
 
