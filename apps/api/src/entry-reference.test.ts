@@ -77,6 +77,13 @@ describe("entry references (db-fixes/0052)", () => {
     });
     assert.equal(loadWord("alid")?.reference?.targetKey, "alius2");
     assert.match(loadWord("alid")?.lewisShort[0]?.text ?? "", /for aliud/);
+    // "V. the foll. art. fin.": the neighbor in the printed book.
+    assert.deepEqual(loadWord("demolio")?.reference, {
+      relation: "see",
+      target: "demolior",
+      targetKey: "demolior",
+      detail: "fin.",
+    });
     // No entry is left whose only text is a place, with no link to the article it means.
     const lost = dictionaryDb
       .prepare(

@@ -14,7 +14,7 @@
 //                word (mannus, a Gallic horse).
 //   headwords    the short mark the import stripped from y (sătyrus, sty̆lus), so
 //                the pronunciation no longer guesses the vowel.
-//   renames      three garbled keys (Ingaevoncs, inter2, per2).
+//   renames      four garbled keys (Ingaevoncs, inter2, per2, astroonomia).
 //
 // A row is named by the sha1 (first 12 hex digits) of its text before the fix, so
 // a change applies only while the text still reads that way: a second run changes

@@ -1,4 +1,4 @@
-// db-fixes 0071 to 0074: errors that /praetor found stay corrected.
+// db-fixes 0071 to 0075: errors that /praetor found stay corrected.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ describe("scan errors found by /praetor", () => {
     }
   });
 
-  // Checks 0072 to 0074 in the database, since some of its words stand in notes the page replaces with the
+  // Checks 0072 to 0075 in the database, since some of its words stand in notes the page replaces with the
   // printed opening line.
   it("stay corrected in the dictionary text", () => {
     const texts = dictionaryDb.prepare(
@@ -31,6 +31,7 @@ describe("scan errors found by /praetor", () => {
       ...editsOf("0072-praetor-second-batch.json"),
       ...editsOf("0073-praetor-third-batch.json"),
       ...editsOf("0074-praetor-fourth-batch.json"),
+      ...editsOf("0075-praetor-fifth-batch.json"),
     ]) {
       const text = (texts.all(key) as { text: string | null }[]).map((row) => row.text ?? "").join("\n");
       assert.ok(!text.replaceAll(after, "").includes(before), `${key}: ${before}`);
@@ -71,6 +72,16 @@ describe("scan errors found by /praetor", () => {
     assert.match(JSON.stringify(loadWord("ancisus2")?.lewisShort), /Cut around or away/);
     assert.equal(loadWord("ancipes")?.reference?.target, "anceps");
     assert.match(loadWord("aquilifer")?.word.principal ?? "", /fĕri$/);
+  });
+
+  // Checks the fifth batch: astronomia was filed as "astroonomia", argyrocorinthius stood at the end of
+  // argyritis, and definitions opened with a bare "id.,".
+  it("files astronomia and argyrocorinthius under their own spelling, and starts definitions with a meaning", () => {
+    assert.match(loadWord("astronomia")?.word.principal ?? "", /^astrŏnŏmĭa/);
+    assert.equal(loadWord("astroonomia"), null);
+    assert.match(JSON.stringify(loadWord("argyrocorinthius")?.lewisShort), /Made of Corinthian brass/);
+    const bare = dictionaryDb.prepare("SELECT entry_key FROM senses WHERE sense_text LIKE 'id., %'").all();
+    assert.deepEqual(bare, []);
   });
 
   // Checks that no definition shows "!*?", the import's leftover for a printed pointing hand.
