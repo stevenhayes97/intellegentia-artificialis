@@ -1,10 +1,10 @@
 {
   "entry-extra-is-empty": 1,
-  "non-noun-non-verb-rows-with-no-parsed-headword": 8357,
+  "non-noun-non-verb-rows-with-no-parsed-headword": 8356,
   "adjective-rows-with-declension-null": 349,
   "distinct-non-canonical-part-of-speech-values": 155,
-  "rows-with-a-concatenated-non-canonical-label": 2338,
-  "rows-with-part-of-speech-null": 2899,
+  "rows-with-a-concatenated-non-canonical-label": 2337,
+  "rows-with-part-of-speech-null": 2898,
   "labelled-rows-whose-header-contradicts-the-label": 7,
   "verbs-stored-as-nouns": 0,
   "nouns-with-declension-null": 278,
@@ -46,5 +46,5 @@
   "entries-whose-only-senses-are-cross-reference-stubs": 572,
   "verb-rows-whose-header-has-no-readable-conjugation-digit": 2719,
   "headwords-containing-or": 14,
-  "noun-genitives-in-capitals-or-with-diaeresis-letters": 9
+  "noun-genitives-in-capitals-or-with-diaeresis-letters": 8
 }

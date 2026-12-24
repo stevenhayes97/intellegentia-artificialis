@@ -91,9 +91,9 @@ export function fold(text) {
 
 const FALSE_READING = /false\s+read/i;
 const ADV_SECTION = String.raw`adv\.(?:\s*[A-Z]\.)?`;
-const STUB_SENSE = /^\s*(?:Fin\.|Adv\.|Advv\.|Init\.|Med\.|P\. a\. fin\.)/;
+const STUB_SENSE = /^\s*(?:Fin\.|Adv\.|Advv\.|Init\.|Med\.|P\.? a\. fin\b|Ad fin\.|Fin$)/;
 // "abjecte, v. abicio" + "P. a. fin.": the end of the participle's paragraph, which is the target's own.
-const PARTICIPLE_STUB = /^\s*P\. a\. fin\./;
+const PARTICIPLE_STUB = /^\s*P\.? a\. fin\b/;
 // A stub that only says where in the target's article to look: the start or the middle, sometimes
 // with a second place ("Init. and I. 2.", "Init., under magnus.").
 const LOCATOR_SENSE = /^\s*(?:Init|Med)\..*$/;
@@ -372,6 +372,8 @@ const POINTERS = {
   contanter: ["see_end", "cunctor", "cunctor", "P. a."],
   conternans: ["see_end", "conterno", "conterno", null],
   contuor: ["see", "contueor", "contueor", "init."],
+  ancipes: ["see", "anceps", "anceps", null],
+  factum: ["see_end", "facio", "facio", null],
   cretus2: ["see_end", "cresco", "cresco", "I. A."],
   damnose: ["see_end", "damnosus", "damnosus", null],
   dane: ["see", "do", "do1", "init."],

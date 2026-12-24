@@ -1,4 +1,4 @@
-// db-fixes 0071 to 0073: errors that /praetor found stay corrected.
+// db-fixes 0071 to 0074: errors that /praetor found stay corrected.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ describe("scan errors found by /praetor", () => {
     }
   });
 
-  // Checks 0072 and 0073 in the database, since some of its words stand in notes the page replaces with the
+  // Checks 0072 to 0074 in the database, since some of its words stand in notes the page replaces with the
   // printed opening line.
   it("stay corrected in the dictionary text", () => {
     const texts = dictionaryDb.prepare(
@@ -30,6 +30,7 @@ describe("scan errors found by /praetor", () => {
     for (const [key, before, after] of [
       ...editsOf("0072-praetor-second-batch.json"),
       ...editsOf("0073-praetor-third-batch.json"),
+      ...editsOf("0074-praetor-fourth-batch.json"),
     ]) {
       const text = (texts.all(key) as { text: string | null }[]).map((row) => row.text ?? "").join("\n");
       assert.ok(!text.replaceAll(after, "").includes(before), `${key}: ${before}`);
@@ -62,6 +63,14 @@ describe("scan errors found by /praetor", () => {
   // Checks that the declension built from the scan's "amasiunculus, a" is gone.
   it("gives amasiunculus its genitive", () => {
     assert.equal(loadWord("amasiunculus")?.word.principal, "ămāsĭuncŭlus, ămāsĭuncŭli");
+  });
+
+  // Checks the fourth batch's words that were filed wrongly: ancisus stood under the pointer ancipes,
+  // and aquilifer showed a genitive with a long e that does not exist.
+  it("gives ancisus its own entry and aquilifer its genitive", () => {
+    assert.match(JSON.stringify(loadWord("ancisus2")?.lewisShort), /Cut around or away/);
+    assert.equal(loadWord("ancipes")?.reference?.target, "anceps");
+    assert.match(loadWord("aquilifer")?.word.principal ?? "", /fĕri$/);
   });
 
   // Checks that no definition shows "!*?", the import's leftover for a printed pointing hand.

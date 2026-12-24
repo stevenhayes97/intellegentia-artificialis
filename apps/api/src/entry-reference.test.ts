@@ -83,7 +83,8 @@ describe("entry references (db-fixes/0052)", () => {
         `SELECT s.entry_key FROM senses s LEFT JOIN entry_references r USING (entry_key)
           WHERE r.entry_key IS NULL AND length(s.sense_text) < 25
             AND (s.sense_text LIKE 'Fin.%' OR s.sense_text LIKE 'Init.%' OR s.sense_text LIKE 'Med.%'
-                 OR s.sense_text LIKE 'P. a. fin.%')
+                 OR s.sense_text LIKE 'P%a. fin%' OR s.sense_text LIKE 'Ad fin%' OR s.sense_text LIKE 'V.facio fin.'
+                 OR s.sense_text = 'Fin')
             AND (SELECT COUNT(*) FROM senses x WHERE x.entry_key = s.entry_key) = 1`,
       )
       .all();

@@ -1,0 +1,131 @@
+{
+  "edits": [
+    ["amphitheatrum", "Amphitheatrum Florium", "Amphitheatrum Flavium"],
+    ["anadema", "flunt anademata", "fiunt anademata"],
+    ["amussis", "(also written as one word, ad-ămussim or", "Ad amussim (also written as one word, ad-ămussim or"],
+    ["an1", "vis, anue gesto", "vis, anne gesto"],
+    ["an1", "etiam anplius", "etiam amplius"],
+    ["an1", "omuium", "omnium"],
+    ["an1", "etc., vet in such", "etc., yet in such"],
+    ["amplector", "ἀμφίτινα", "ἀμφί τινα"],
+    ["amplus", "termis", "terms"],
+    ["anfractus1", "bending, cooked", "bending, crooked"],
+    ["annus", "ἐνοαυτός", "ἐνιαυτός"],
+    ["ango", "exspectatio ne", "exspectatione"],
+    ["animus", "nobis crat", "nobis erat"],
+    ["antesignanus", "antesignant (", "antesignani ("],
+    ["antevenio", "temport,", "tempori,"],
+    ["anquiro", "3, v. a.2. anand quaero", "3, v. a. 2. an and quaero"],
+    ["anser1", "Sanscr. hasas", "Sanscr. hansas"],
+    ["antibacchius", "palimbac chius", "palimbacchius"],
+    ["anthyllis", "ïdis", "ĭdis"],
+    ["antichthones", "ἀντίπόδες", "ἀντίποδες"],
+    ["antesto", "Claud, Quadrig", "Claud. Quadrig"],
+    ["anterior", "pars. Amm", "pars, Amm"],
+    ["apodixis", "prebatio", "probatio"],
+    ["antithesis", "gram. ng.", "gram. fig."],
+    ["antiquus", "ΙΙαλαιὸν", "Παλαιὸν"],
+    ["anxietas", "per manent", "permanent"],
+    ["anxietas", "anxie tas", "anxietas"],
+    ["antirrhinon", "ἀνἀρρινον", "ἀνάρρινον"],
+    ["apologus", "an apologue'", "an apologue:"],
+    ["anxius", "momentary'", "momentary:"],
+    ["apo", "diffiuens", "diffluens"],
+    ["apocolocyntosis", "Caesar. who", "Caesar, who"],
+    ["apsyctos", "uncolled", "uncooled"],
+    ["appello1", "Corpora saucae", "Corpora raucae"],
+    ["appareo", "vetus mde", "vetus inde"],
+    ["apparatus2", "ornatuque virendo", "ornatuque visendo"],
+    ["aqua", "= la. cus", "= lacus"],
+    ["apud", "abunaantem", "abundantem"],
+    ["applico", "ter ram", "terram"],
+    ["appellatio", "intereos", "inter eos"],
+    ["apricus", "acc. t oothers", "acc. to others"],
+    ["apparo", "far-felched", "far-fetched"],
+    [
+      "apparatio",
+      "F [apparo], a preparing, preparation (rare) adparatio",
+      "A preparing, preparation (rare): adparatio"
+    ],
+    ["aquatio", "Water. rains", "Water, rains"],
+    ["aquatio", "adjuvan dae", "adjuvandae"],
+    ["arator", "aratorigni", "arator igni"],
+    ["araeostylos", "standing for apart", "standing far apart"],
+    ["aquiducus", "off water medicamina", "off water: medicamina"],
+    ["arcula", "perfume - box", "perfume-box"],
+    ["arcularius", "jewel - caskets", "jewel-caskets"],
+    ["aquilo", "; in mythology", "In mythology"]
+  ],
+  "lines": [
+    [
+      "ancipes",
+      "* ancīsus (amc-), a, um qs. part. of ancido, cut around or away: omnia ancisa recenti Volnere, every part cut with fresh wounds, Lucr. 3, 660.",
+      "V. anceps."
+    ]
+  ],
+  "remove": [],
+  "fields": [
+    [
+      "anquiro",
+      {
+        "part_of_speech": "verb"
+      }
+    ],
+    [
+      "anthyllis",
+      {
+        "title_genitive": "ĭdis"
+      }
+    ],
+    [
+      "apparatio",
+      {
+        "gender": "F"
+      }
+    ],
+    [
+      "aquilifer",
+      {
+        "title_genitive": "fĕri"
+      }
+    ],
+    [
+      "aquivergium",
+      {
+        "part_of_speech": "noun",
+        "title_orthography": "ăquĭvergĭum",
+        "title_genitive": "ii",
+        "declension": 2,
+        "gender": "N",
+        "main_notes": "vergo"
+      }
+    ]
+  ],
+  "splits": [
+    {
+      "from": "ancipes",
+      "forms": [],
+      "entry": {
+        "entry_key": "ancisus2",
+        "source_file": "ls_A.json",
+        "entry_type": "main",
+        "part_of_speech": "adjective",
+        "title_orthography": "ancīsus",
+        "title_genitive": "a, um",
+        "declension": 1,
+        "gender": null,
+        "greek_word": null,
+        "main_notes": "qs. part. of ancido",
+        "raw_json": "{\"entry_type\": \"main\", \"key\": \"ancisus2\", \"split_from\": \"ancipes\"}"
+      },
+      "header": "* ancīsus (amc-), a, um [qs. part. of ancido],",
+      "sense": "Cut around or away: omnia ancisa recenti Volnere, every part cut with fresh wounds, Lucr. 3, 660."
+    }
+  ],
+  "headers": [
+    ["apparatio", "appărātĭo (adp-), ōnis, f. [apparo],"],
+    ["aquaticus", "ăquātĭcus, a, um, adj. [aqua]."],
+    ["aquivergium", "ăquĭ-vergĭum, ii, n. [vergo],"]
+  ],
+  "dropHeaders": []
+}
