@@ -128,6 +128,21 @@ describe("reference wording", () => {
     assert.equal(onlyPlaceSenses(see, [leaf("Init.")]), true);
     assert.equal(onlyPlaceSenses({ ...see, relation: "see_end" }, [leaf("Fin.")]), true);
     assert.equal(onlyPlaceSenses(see, [leaf("Init. and I. 2.")]), true);
+    assert.equal(onlyPlaceSenses({ ...see, detail: "P. a. fin." }, [leaf("P. a. fin.")]), true);
+    for (const place of [
+      "P a. fin.",
+      "P. a. fin",
+      "Fin",
+      "Ad fin.",
+      "V.facio fin.",
+      "V.the foll. art. fin.",
+      "Advv., v. preced. fin.",
+      "adversārĭa, ōrum, see the foll. art. I.",
+    ]) {
+      assert.equal(onlyPlaceSenses(see, [leaf(place)]), true, place);
+    }
+    assert.equal(onlyPlaceSenses(see, [leaf("An epithet of Diana; v.the foll. art.")]), false);
+    assert.equal(onlyPlaceSenses(see, [leaf("ălid for aliud, v. 2. alius init.")]), false);
     assert.equal(onlyPlaceSenses(see, [leaf("A sword.")]), false);
     assert.equal(onlyPlaceSenses(see, [leaf("Init."), leaf("A sword.")]), false);
     assert.equal(onlyPlaceSenses(see, [{ text: "Init.", children: [leaf("A sword.")] }]), false);

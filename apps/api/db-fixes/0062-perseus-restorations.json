@@ -11473,16 +11473,6 @@
       ]
     },
     {
-      "entry_key": "ancipes",
-      "before": [],
-      "senses": [
-        [
-          0,
-          "* ancīsus (amc-), a, um qs. part. of ancido, cut around or away: omnia ancisa recenti Volnere, every part cut with fresh wounds, Lucr. 3, 660."
-        ]
-      ]
-    },
-    {
       "entry_key": "anguineus",
       "before": [],
       "senses": [
@@ -11975,7 +11965,6 @@
         "489b02f6096a"
       ],
       "senses": [
-        [0, "Fin.; 5, 53, 2), v. a. and n."],
         [0, 0],
         [1, 1],
         [2, 2],
@@ -12633,7 +12622,8 @@
   "renames": [
     ["Ingaevoncs", "Ingaevones", "Ingaevŏnes"],
     ["inter2", "interordinium", "intĕr-ordĭnĭum"],
-    ["per2", "perastutulus", "pĕr-astūtŭlus"]
+    ["per2", "perastutulus", "pĕr-astūtŭlus"],
+    ["astroonomia", "astronomia", "astrŏnŏmĭa"]
   ],
   "entries": [
     {

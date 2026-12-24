@@ -3833,7 +3833,6 @@
     ["zetarius", "zētārĭus, a, um, = diaetarius, Paul. Sent. 3, 6, 58."]
   ],
   "headers": [
-    ["'st", "'st, abbrev. for est, v. sum"],
     ["A1", "A, a, indecl. n. (sometimes joined with"],
     ["AC1", "AC, a Latin root, denoting ("],
     ["Aaron", "Ăărōn (ăārōn, Prud. Psych. 884), indecl. or ōnis, m.,"],
@@ -3870,7 +3869,7 @@
     ["Aeacus", "Aeăcus, i, m., = Αἰακός (Gr. acc. Aeacon, Ov. M. 9, 434), acc. to the fable,"],
     ["Aegeus1", "Aegeus (dissyl.), ĕi, m., = Αἰγεύς,"],
     ["Aegialeus", "Aegĭăleus (quadrisyl.), ĕi, m., = Αἰγιαλεύς."],
-    ["Aegipan", "Aegĭpān, ānis, or Gr. ānos (dat. plur. Aegipanis, Mart. Cap. 6, p. 215), m.,"],
+    ["Aegipan", "Aegĭpān, ānis, or Gr. ānos (dat. plur. Aegipanis, Mart. Cap. 6, p. 215), m., = Αἰγίπαν."],
     ["Aegle", "Aeglē, ēs, f., = αἴγλη (brightness)."],
     ["Aegos", "Aegŏs Flūmen, n. trans, of Αἰγὸς ΙΙοταμοι, Goat-rivers,"],
     ["Aeneades", "Aenĕădēs, ae (gen. plur. Aeneadūm, Lucr. 1, 1; Ov. Tr. 2, 261),"],
@@ -3909,7 +3908,10 @@
     ["Alastor", "Ălastor, ŏris, m., = ἀλάστωρ (a tormentor)."],
     ["Albana", "Albāna, ae, f. (sc. via),"],
     ["Alceus", "Alceus (dissyl.), ĕi and ĕos, m., = Ἀλκεύς,"],
-    ["Alcibiades", "Alcĭbĭădes, is, m. (gen. Alcibiadi, Arn. adv. Gent. 6, p. 198; voc. Gr. Alcibiadē, Liv. 39, 36),"],
+    [
+      "Alcibiades",
+      "Alcĭbĭădes, is, m. (gen. Alcibiadi, Arn. adv. Gent. 6, p. 198; voc. Gr. Alcibiadē, Liv. 39, 36), = Ἀλκιβιάδης."
+    ],
     ["Alcis2", "Alcis, m. acc. to some fr. the Gr. ἀλκή; acc. to others, the Old Germ. Elk = force,"],
     [
       "Alcmaeo1",
@@ -4051,7 +4053,7 @@
     ["Arateus", "Ărātēus (Ărātī-), a, um, adj., = Ἀράτειος,"],
     [
       "Arcesilas",
-      "Arcĕsĭlas, ae (Arcĕsĭlāus, i, Gell. 3, 5), m. (acc. Arcesilam, Cic. Ac. 2, 24, 76: Arcesilan, Mel. 1, 18, 1),"
+      "Arcĕsĭlas, ae (Arcĕsĭlāus, i, Gell. 3, 5), m. (acc. Arcesilam, Cic. Ac. 2, 24, 76: Arcesilan, Mel. 1, 18, 1), = Ἀρκεσίλας (-αος)."
     ],
     [
       "Archimedes",
@@ -4110,7 +4112,7 @@
     ["Artaxata", "Artaxăta, ōrum, n. (Artaxăta, ae, f., Tac. A. 2, 56), = Ἀρτάξατα,"],
     ["Artotrogus", "Artō^trōgus, i, m. ἄρτοσ-τρώγω, bread-gnawer,"],
     ["Asculum", "Ascŭlum (Asclum, Sil. 8, 440, and Itin. Anton.), i, n., = Ἄσκουλον, more freq. Ἄσκλον."],
-    ["Asopis", "Āsōpis, ĭdis, f. (gen. Gr. Asopidos, Ov. M. 7, 616; acc. Gr Asopida, id. ib. 6, 113),"],
+    ["Asopis", "Āsōpis, ĭdis, f. (gen. Gr. Asopidos, Ov. M. 7, 616; acc. Gr Asopida, id. ib. 6, 113), = Ἀσωπίς."],
     ["Asopus", "Āsōpus (-os), i, m. (nom. Gr. Asopos, Stat. Th. 7, 315; acc. Gr. Asopon, Ov. Am. 3, 6, 33), = Ἀσωπός."],
     ["Asphaltites", "Asphaltītes, ae, m., = Ἀσφαλτίτης; also Asphaltites lacus, = Ἀσφαλτῖτις λίμνη,"],
     ["Astarte", "Astartē, ēs, f., = Ἀστάρτη (Phoen. , Gesen. Gesch. d. Hebr. Spr. 229; Heb. ),"],
@@ -4293,7 +4295,7 @@
     ],
     [
       "Busiris",
-      "Būsīris, ĭdis and ĭdos (ĭdis, Verg. G. 3, 5; ìdos, Stat. Th. 12, 155; acc. Busiridem, Quint. 2, 7, 4; Hyg. Fab. 31; 56; Serv.ad Verg. A. 8, 300: Busirin, Ov. A. A. 1, 649; id. M. 9, 183: Busirim, Amm. 28, 1, 46),"
+      "Būsīris, ĭdis and ĭdos (ĭdis, Verg. G. 3, 5; ĭdos, Stat. Th. 12, 155; acc. Busiridem, Quint. 2, 7, 4; Hyg. Fab. 31; 56; Serv.ad Verg. A. 8, 300: Busirin, Ov. A. A. 1, 649; id. M. 9, 183: Busirim, Amm. 28, 1, 46), = Βούσῖρις."
     ],
     ["Butes", "Būtes, ae (acc. Buten, Verg. A. 5, 372; 9, 647; 11, 690 sq.; Ov. M. 7, 500), m., = Βούτης."],
     ["Buthrotum", "Būthrōtum, i, n. (Būthrōtŏs, i, f., Ov. M. 13, 721), = Βουθρωτόν and Βουθρωτός,"],
@@ -4445,7 +4447,10 @@
       "Chalcioecos",
       "Chalcĭoecos, i, f., = Χαλκίοικος (among the Greeks, an epithet of Athene, from her temple of brass), among the Romans,"
     ],
-    ["Chaos", "Chăŏs or Chăus, abl. Chao (other cases not used in the class. per.;"],
+    [
+      "Chaos",
+      "Chăŏs or Chăus, abl. Chao (other cases not used in the class. per.; gen. Chaï, Serv. ad Verg. A. 1, 664; dat. Chaï, Prisc. p. 720 P.), n., = Χάος."
+    ],
     ["Charon", "Chăron, ontis (ōnis, Fulg. Myth. 1), m., = Χάρων."],
     [
       "Chauci",
@@ -4470,7 +4475,7 @@
     ["Cicirrus", "Cĭcirrus, i, m. (Κίκιρρος = ἀλεκτρυών),"],
     ["Cicurius", "Cĭcŭrĭus, ĭi, m. (Cĭcŭrīnus, Bip.),"],
     ["Cimbri", "Cimbri, ōrum, m., = Κίμβροι [Cimbri linguā Gallicā latrones dicuntur, Fest. p. 43, 7],"],
-    ["Cimmerii", "Cimmĕrii, ōrum (gen. Cimmeriūm, Val. Fl. 3, 399; Cimmeriōn, Tib. 4, 1, 64), m.,"],
+    ["Cimmerii", "Cimmĕrii, ōrum (gen. Cimmeriūm, Val. Fl. 3, 399; Cimmeriōn, Tib. 4, 1, 64), m., = Κιμμέριοι."],
     ["Cimon", "Cīmon (Cīmo, Val. Max. 5, 4, ext. 2), ōnis, m., = Κίμων."],
     ["Cinium", "Cinium (Civium), ii, n.,"],
     ["Cinyras", "Cĭny̆ras (Cĭny̆ra, Plin. 7, 56, 57, § 195), ae, m., = Κινύρας."],
@@ -4653,9 +4658,9 @@
     ],
     [
       "Electra",
-      "Ēlectra, ae (nom. with long a, Prop. 2, 14, 5 (3, 6, 5 M.); Ov. F. 4, 177; Cic. Arat. 36; acc.: Electrān, Ov. Tr. 2, 395; id. F. 4, 32; 174), f.,"
+      "Ēlectra, ae (nom. with long a, Prop. 2, 14, 5 (3, 6, 5 M.); Ov. F. 4, 177; Cic. Arat. 36; acc.: Electrān, Ov. Tr. 2, 395; id. F. 4, 32; 174), f., = Ἠλέκτρα."
     ],
-    ["Elephantis", "Ĕlĕphantis, ĭdis (Gr. gen. ĭdos, Mart. 12, 43, 4), f.,"],
+    ["Elephantis", "Ĕlĕphantis, ĭdis (Gr. gen. ĭdos, Mart. 12, 43, 4), f., = Ἐλεφαντίς."],
     [
       "Eleusin",
       "Ĕleusin, īnis (acc. Eleusin, Front. Strat. 4, 7, 44; Lat. form Eleusina, ae, Front. Ep. ad Ver. 1, p. 178; Cl. Mam. Grat. Act. Jul. 9, 3; Oros. 1, 7; and acc. to MSS. Eleusinam in Cic. N. D. 1, 42, 119; Liv. 31, 25, 2; cf. Salaminam from Salamis, q. v.), f., = Ἐλευσίν,"
@@ -4741,7 +4746,7 @@
     ["Gallaeci", "Gallaeci (also Callaeci and Cal-laïci), ōrum, m., = Καλλαικοί Strab.,"],
     [
       "Ganymedes",
-      "Găny̆mēdes, is (gen. i, Cic. Tusc. 4, 33, 71; also in a Latinized form Catamitus, Plaut. Men. 1, 2, 35; cf. Paul. ex Fest. s. h. v. p. 44, and s. v. alcedo, p. 7 Müll.), m.,"
+      "Găny̆mēdes, is (gen. i, Cic. Tusc. 4, 33, 71; also in a Latinized form Catamitus, Plaut. Men. 1, 2, 35; cf. Paul. ex Fest. s. h. v. p. 44, and s. v. alcedo, p. 7 Müll.), m., = Γανυμήδης."
     ],
     ["Gargaphie", "Gargăphĭe, ēs (Gargăphia, ae, Hyg. Fab. 181), f., = Γαργαφίη,"],
     ["Garumna", "Gărumna, Garunna, or Garon-na, ae, m. (fem., Aus. Mos. 483),"],
@@ -4788,7 +4793,10 @@
     ["Hamaxobii", "Hămaxŏbĭi or -bĭoe, ōrum, m., = Ἁμαξόβιοι (living, going about in wagons),"],
     ["Hamilcar", "Hămilcar (Amilcar), ăris, m."],
     ["Hannibal", "Hannĭbal (Annibal), ălis (ālis, Enn. Sat. 14 Vahl.), = Ἀννίβας [Phoen.],"],
-    ["Harpyiae", "Harpȳiae (trisyl.; scanned as a quadrisyl. Hārpy̆ĭās, Rutil. Itin. 1, 608), ārum, f.,"],
+    [
+      "Harpyiae",
+      "Harpȳiae (trisyl.; scanned as a quadrisyl. Hārpy̆ĭās, Rutil. Itin. 1, 608), ārum, f., = Ἅρπυιαι (qs. the spoilers)."
+    ],
     [
       "Hector",
       "Hector, ŏris (Hectōris, Enn. ap. Cic. Tusc. 2, 17, 39 = Trag. v. 25 Vahl.; id. ap. Varr. L. L. 10, § 70 Müll. = Trag. v. 130 Vahl.; acc. Hectorem, id. ap. Cic. Tusc. 1, 44, 105 = Trag. v. 129 Vahl.; cf. Varr. L. L. l. l.), m., = Ἕκτωρ,"
@@ -5016,14 +5024,17 @@
       "Maecēnas, ātis, m. Tuscan, perh. Maecnatial; v. Sil. 10, 40; Müll. Etrusk. 1, p. 404; 415: C. Cilnius Maecenas,"
     ],
     ["Maecius2", "Maecĭus (Mētĭus), i, m.,"],
-    ["Maia2", "Māia, Māja (written by Cicero Majja, like ejjus, pejjus, etc.;"],
+    ["Maia2", "Māia, Māja (written by Cicero Majja, like ejjus, pejjus, etc.; v. the letter J), ae, f., = Μαῖα."],
     [
       "Malea",
       "Mălĕa and Mălēa, ae, f. (collat. form Mălĕae, ārum, f., Cic. Fam. 4, 12, 1 B. and K.), = Μαλέα and Μάλεια,"
     ],
     ["Malthinus", "Malthīnus (al. Maltī-), i, m. maltha, II.,"],
     ["Mamilius", "Mămilĭus, a root mar-, the shining, splendid one; cf. marmor,"],
-    ["Manes", "Mānes, ĭum (fem., Inscr. ap. Fea, Var. di Notiz. p. 174; Inscr. Grut. 786, 5), m."],
+    [
+      "Manes",
+      "Mānes, ĭum (fem., Inscr. ap. Fea, Var. di Notiz. p. 174; Inscr. Grut. 786, 5), m. [manus, good; v. mane], with or without di."
+    ],
     ["Marathon", "Mărăthon, ōnis, f. (m., Mel. 2, 3, 6), = Μαραθών,"],
     ["Marcion", "Marcĭon, ōnis, m. (Marcīon, Prud. Ham. 120),"],
     ["Marcomani", "Marcŏmăni and -manni, ōrum, m. marka, a march, border; the marchmen, borderers,"],
@@ -5061,7 +5072,10 @@
     ["Megale", "Mĕgălē, ēs, f., = Μεγάλη (the great, exalted),"],
     ["Megalobusus", "Mĕgălŏbūsus (-byzus), i, m., = Μεγαλόβυζος,"],
     ["Megalopolis", "Mĕgălŏpŏlis, is, f., or Mĕgălē pŏ-lis (acc. Mĕgălēn pŏlin), f., = Μεγαλόπολις or Μεγάλη πόλις,"],
-    ["Megara2", "Mĕgăra, ae, f., and Mĕgăra, ōrum, n. (abl. plur. Megaribus for Megaris, Plaut. Pers. 1, 3, 57),"],
+    [
+      "Megara2",
+      "Mĕgăra, ae, f., and Mĕgăra, ōrum, n. (abl. plur. Megaribus for Megaris, Plaut. Pers. 1, 3, 57), = τὰ Μέγαρα."
+    ],
     ["Megareus1", "Mĕgărēus (quadrisyl.), a, um, adj. = Μεγαρεῖος,"],
     ["Megareus2", "Mĕgăreus (trisyl.), i, m., = Μεγαρεύς,"],
     ["Melaneus", "Mĕlăneus (trisyl.), i, m., = Μελανεύς."],
@@ -5111,7 +5125,7 @@
     ["Mnemosyne", "Mnēmŏsy̆nē, ēs, f., = Μνημοσύνη (remembrance)."],
     ["Mnestheus", "Mnestheus (dissyl.), ĕi and ĕōs, m., = Μνησθεύς,"],
     ["Molae", "Molae, ārum, f., in the relig. lang. of the Italic people, perh."],
-    ["Moneta", "Mŏnēta, ae (archaic"],
+    ["Moneta", "Mŏnēta, ae (archaic gen. Monetas, Liv. Andron. ap. Prisc. p. 679 P.), f. [moneo]"],
     ["Monoecus", "Mŏnoecus, i, m., = Μόνοικος (that dwells alone),"],
     ["Mopsucrenae", "Mopsūcrēnae, ārum, f. plur., = Μόψου κρῆναι (Mopsus-springs),"],
     ["Mopsuhestia", "Mopsuhestĭa or Mopsuestĭa, ae, f., = Μόψου ἑστία (Mopsus-hearth),"],
@@ -5209,7 +5223,7 @@
     ["Oecleus", "Oecleus (dissyl.), ĕi and ĕos, m., = Οἰκλεύς,"],
     [
       "Oedipus",
-      "Oedĭpus, ŏdis and i (gen. Oedipŏdis, Cic. Fin. 5, 1, 3; acc. Oedipum, id. Sen. 7, 22; id. Fat. 13, 30; abl. Oedipŏde, id. ib. 14, 33; Stat. Th. 7, 513: Oedipo, Plaut. Poen. 1, 3, 34; plur. acc. Oedipodas, Mart. 9, 26, 10), m.,"
+      "Oedĭpus, ŏdis and i (gen. Oedipŏdis, Cic. Fin. 5, 1, 3; acc. Oedipum, id. Sen. 7, 22; id. Fat. 13, 30; abl. Oedipŏde, id. ib. 14, 33; Stat. Th. 7, 513: Oedipo, Plaut. Poen. 1, 3, 34; plur. acc. Oedipodas, Mart. 9, 26, 10), m., = Οἰδίπους."
     ],
     ["Oeneus1", "Oeneus (dissyl.), ĕi and ĕos, m., = Οινεύς,"],
     ["Oileus", "Ŏīleus (trisyl.), ĕi (ēī) and ĕŏs, m., = Ὀϊλευς."],
@@ -5238,7 +5252,7 @@
       "Orodes",
       "Ŏrōdes, is (gen. also Orodi, Cic. Att. 5, 18, 1 Orell. N. cr.; id. ib. 5, 21, 2; id. Fam. 15, 1, 2), m.,"
     ],
-    ["Orontes", "Ŏrontes, is or ae (gen. Oronti, Verg. A. 1, 220), m.,"],
+    ["Orontes", "Ŏrontes, is or ae (gen. Oronti, Verg. A. 1, 220), m., = Ὀρόντης."],
     [
       "Orpheus",
       "Orpheus (dissyl.), i (Gr. dat. Orphei, Verg. E. 4, 57; Gr. acc. Orphĕă, Verg. E. 6, 30; Ov. P. 3, 3, 41: Orphēā, id. M. 10, 3; voc. Orpheu, Verg. G. 4, 494; Ov. M. 11, 44), m.,"
@@ -5348,7 +5362,7 @@
     ["Philopator", "Phĭlŏpător, ŏris, m., = Φιλοπάτωρ (father-loving)."],
     ["Philoxenus", "Phĭloxĕnus, i, m., = Φιλόξενος (hospitable),"],
     ["Philus2", "Philus (in MSS. also Pilus), i, m.,"],
-    ["Phineus", "Phīneus, ĕi and ĕos (Gr. acc. plur. Phineas, Mart. 9, 26, 10), m.,"],
+    ["Phineus", "Phīneus, ĕi and ĕos (Gr. acc. plur. Phineas, Mart. 9, 26, 10), m., = Φινεύς."],
     ["Phlegethon", "Phlĕgĕthon, ontis, m., = Φλεγέθων (burning, blazing),"],
     ["Phlegon", "Phlĕgon, ontis, m., = Φλέγων (burning),"],
     ["Phlegyas", "Phlĕgy̆as, ae (acc. -an, Val. Fl. 2, 193), m., = Φλεγύας,"],
@@ -5489,7 +5503,10 @@
     ["Salsulae", "Salsŭlae, ārum, f. (sc. aquae),"],
     ["Samaria", "Sămărīa, ae, f., = Σαμάρεια (orig. Heb. ),"],
     ["Samarobriva", "Sămărŏbrīva (SAMARABRIVA, Inscr. Orell. 5236), ae, f.,"],
-    ["Same", "Sămē, ēs (collat. form Sămŏs, acc. to the Homeric Σάμος, Ov. M. 13, 711 Jahn and Bach"],
+    [
+      "Same",
+      "Sămē, ēs (collat. form Sămŏs, acc. to the Homeric Σάμος, Ov. M. 13, 711 Jahn and Bach N. cr.; Aus. Per. Odyss. 4), f., = Σάμη."
+    ],
     ["Sammonium", "Sammonĭum (Samon-) promontorium,"],
     [
       "Samnium",
@@ -5759,7 +5776,7 @@
     ["Zeuxis", "Zeuxis, is and ĭdis (acc. -im or -in), m., = Ξεῦξις."],
     [
       "ab",
-      "ăb, ā, abs, prep. with abl. This IndoEuropean particle (Sanscr. apa or ava, Etr. av, Gr. ὐπό, Goth. af, Old Germ. aba, New Germ. ab, Engl. of, off) has in Latin the following forms:"
+      "ăb, ā, abs, prep. with abl. This IndoEuropean particle (Sanscr. apa or ava, Etr. av, Gr. ὑπό, Goth. af, Old Germ. aba, New Germ. ab, Engl. of, off) has in Latin the following forms:"
     ],
     ["abaculus", "ăbăcŭlus, i, m. dim. abacus,"],
     ["abacus", "ăbăcus, i (according to Prisc. 752 P. also ăbax, ăcis; cf. id. p. 688), m.,=ἄβαξ, α^κος, prop."],
@@ -5831,7 +5848,7 @@
     ],
     ["abusque", "ăb-usque, prep. (vox Vergil.),"],
     ["abyssus", "ăbyssus, i, f., = ἄβυσσος (sc. λίμνη)."],
-    ["acatalecticus", "ăcătălēctĭcus, a, um, = ἀκαταληκ-τικός, ăcătălēctus, ἀκαταληκ-τός, in prosody,"],
+    ["acatalecticus", "ăcătălēctĭcus, a, um, = ἀκαταληκτικός, ăcătălēctus, ἀκαταληκτός, in prosody,"],
     ["acaunumarga", "acaunumarga, ae, f. a Celtic word from agaunum, stone,"],
     ["accedo", "ac-cēdo, cessi, cessum, 3, v. n. (perf. sync., accēstis, Verg. A. 1, 201),"],
     ["accelero", "ac-cĕlĕro, āvi, ātum (also adc-), 1, v. a. and n."],
@@ -5881,7 +5898,7 @@
       "ăcĭēs, ēi, f. v. 2. acer (gen. acii and acie, like dii and die, facii and facie, fr. dies, facies, Cn. Mat. ap. Gell. 9, 14; Caes. B. G. 2, 23; Sall. ap. Serv. ad Verg. G. 1, 208, or Sall. Fragm. ed. Kritz. p. 118; cf. Prisc. p. 780 P.),"
     ],
     ["acinus", "ăcĭnus, i, m., and ăcĭnum, i, n., partic. in plur. acina, orum (also ăcĭna, ae, f., Cat. 27, 4)."],
-    ["acipenser", "ăcĭpenser, ĕris, and ăcĭpensis, is (also aquip., not accipenser), m., = ἀκκι^πησίος,"],
+    ["acipenser", "ăcĭpenser, ĕris, and ăcĭpensis, is (also aquip., not accipenser), m., = ἀκκιπήσιος,"],
     ["aclys", "aclys, y̆dis (better than aclis), = ἀγκυλίς (first used by Verg.),"],
     ["acopos", "ăcŏpos, -us, i, m., or ăcōpon, -um, i, n., = ἄκοπος (removing weariness, pain, etc.)."],
     ["acrifolium", "ācrĭfŏlĭum, ii, n. 2. acer + folium,"],
@@ -5896,7 +5913,7 @@
     ["actinosus", "actīnōsus, a, um ἀκτίς; pr. full of rays, hence,"],
     [
       "actuarius2",
-      "actŭārĭus, ĭi (written by some actarius, to distinguish it from the preceding, Vel. Long. 2234 P., and so found in Inscr. Grut. 260; ap. Henzen, 6284),"
+      "actŭārĭus, ĭi (written by some actarius, to distinguish it from the preceding, Vel. Long. 2234 P., and so found in Inscr. Grut. 260; ap. Henzen, 6284), sc. scriba, m. [2. actus, II. B. 1.]"
     ],
     ["actuose", "actŭōse, adv., see the foll. art."],
     [
@@ -5917,9 +5934,9 @@
     ["acutule", "ăcūtŭle, adv., see the foll. art."],
     [
       "ad",
-      "ad, prep. with acc. (from the fourth century after Christ written also at; Etrusc. suf. -a; Osc. az; Umbr. and Old Lat. ar, as in Eug. Tab., in S. C. de Bacch., as arveho for adveho; arfuerunt, arfuisse, for adfuerunt, etc.; arbiter for adbiter; so, ar me advenias, Plant. Truc. 2, 2, 17; cf. Prisc. 559 P.; Vel. Long. 2232 P.; Fabretti, Glos. Ital. col. 5) [cf. Sanscr. adhi; Goth. and Eng. at; Celt. pref. ar, as armor, i.e. ad mare; Rom. a]."
+      "ad, prep. with acc. (from the fourth century after Christ written also at; Etrusc. suf. -a; Osc. az; Umbr. and Old Lat. ar, as in Eug. Tab., in S. C. de Bacch., as arveho for adveho; arfuerunt, arfuisse, for adfuerunt, etc.; arbiter for adbiter; so, ar me advenias, Plaut. Truc. 2, 2, 17; cf. Prisc. 559 P.; Vel. Long. 2232 P.; Fabretti, Glos. Ital. col. 5) [cf. Sanscr. adhi; Goth. and Eng. at; Celt. pref. ar, as armor, i.e. ad mare; Rom. a]."
     ],
-    ["adadunephros", "adadūnĕphros = Ἀδάδου ϝεφρός (Adad's kidney), i, m. Adad,"],
+    ["adadunephros", "adadūnĕphros = Ἀδάδου νεφρός (Adad's kidney), i, m. Adad,"],
     ["adaggero", "ăd-aggĕro, āvi, ātum, 1, v. a. (a double ad, as in adalligo),"],
     [
       "adagium",
@@ -5943,7 +5960,10 @@
       "adelphis",
       "ădelphĭs, ĭdis, f. ἀδελφή, sister; so called as resembling the caryotis, or because they hung two together from a branch,"
     ],
-    ["adeo1", "ăd-ĕo, ĭī, and rarely īvi, ĭtum (arch. adirier for adiri, Enn. Rib. Trag. p. 59), 4, v. n. and a."],
+    [
+      "adeo1",
+      "ăd-ĕo, ĭī, and rarely īvi, ĭtum (arch. adirier for adiri, Enn. Rib. Trag. p. 59), 4, v. n. and a. (acc. to Paul. ex Fest. should be accented a/deo; v. Fest. s. v. adeo, p. 19 Müll.; cf. the foll. word),"
+    ],
     ["adeo2", "ăd-ĕō^, adv. cf. quoad and adhuc (acc. to Festus, it should be accented adéo,"],
     [
       "adeps",
@@ -5951,21 +5971,15 @@
     ],
     ["adesdum", "ădesdum or ădes dum (imper. from adsum with dum; cf.: agedum, manedum, etc., v. dum),"],
     ["adhibitio", "ădhĭbĭtĭo, ōnis, f. adhibeo (late Lat.)."],
-    ["adhorreo", "ăd-horrĕo, ēre, a false read. in Albinov. 1, 221, for"],
     [
       "adigo",
       "ăd-ĭgo, ēgi, actum, 3, v. a. ago (adaxint = adegerint, Plaut. Aul. 1, 1, 11; Non. 75, 5; cf. adaxi for adegi),"
     ],
     ["adimo", "ăd-ĭmo, ēmi, emptum, 3, v. a. emo (adempsit = ademerit, Plaut. Ep. 3, 2, 27),"],
-    [
-      "adinvolvo",
-      "ăd-involvo, 3, v. a., read by Alschefski in Liv. 1, 21, manu ad digitos usque adinvolutā, but Weissenb. still reads"
-    ],
     ["adipsatheon", "ădipsathĕon, i, n. ἄδιψος - θεός, quenching the thirst of the gods,"],
     ["adipsos", "ădipsos, i, f., = ἄδιψος (quenching thirst)."],
     ["aditiculus", "ădĭtĭcŭlus, i, m. dim. id., parvus aditus, Fest. p. 29 Müll.—The same in the"],
     ["adjicio", "ad-jĭcĭo (better adicio), jēci, jectum, 3, v. a. [jacio],"],
-    ["adjubeo", "ad-jŭbĕo, ēre, 2, v. a., false read. in Plaut. Mil. 4, 4, 50, instead of"],
     [
       "adjuvo",
       "ad-jŭvo, jūvi, jūtum, 1, v. a. (very rare juvavi, juvatum; hence, adjuvaturus, Petr. Sat. 18: adjŭro or adjuero = adjuvero, Enn. ap. Cic. Sen. 1, 1: adjuerit = adjuverit, Ter. Phorm. 3, 3, 4),"
@@ -6006,7 +6020,7 @@
     ],
     ["adulabilis", "ădūlābĭlis (not adōl-), e, adj. adulor,"],
     ["adulescens", "ădŭlescens (only ădŏl- in the verb and part. proper),"],
-    ["adulescentia", "ădŭlescentĭa (not ădŏl-), ae. f. adulescens,"],
+    ["adulescentia", "ădŭlescentĭa (not ădŏl-), ae, f. adulescens,"],
     ["adulescentior", "ădŭlescentĭor (not ădŏl-), āri, v. dep. id.,"],
     ["adulescentula", "ădŭlescentŭla (not ădŏl-), ae, f. dim. id.,"],
     ["adulescentulus", "ădŭlescentŭlus (not ădŏl-), i, m. dim. id.,"],
@@ -6017,7 +6031,7 @@
     ],
     [
       "adulor",
-      "ădūlor, ātūs, 1, v. dep. acc. to Lobeck, the -ulo, -ulor is connected with ἴλλειν (cf. εἰλύω, ἐλύω, and volvo), and thus denoted orig. the wagging of the tail and fawning of brutes; Fest. p. 21 Müll., thought adulor was a form of adludo, to play with; cf. Ger. wedeln and Eng. to wheedle,"
+      "ădūlor, ātus, 1, v. dep. acc. to Lobeck, the -ulo, -ulor is connected with ἴλλειν (cf. εἰλύω, ἐλύω, and volvo), and thus denoted orig. the wagging of the tail and fawning of brutes; Fest. p. 21 Müll., thought adulor was a form of adludo, to play with; cf. Ger. wedeln and Eng. to wheedle,"
     ],
     [
       "adulter1",
@@ -6079,7 +6093,7 @@
     ["aegonychos", "aegŏny̆chos, i, f., = αἰγὀνυξ (goat's hoof),"],
     ["aegophthalmos", "aegophthalmos, i, m., = αἰγόφθαλμος (goat's eye),"],
     ["aegrimonia", "aegrĭmōnĭa, ae, f. aeger; as acrimonia from acer. Only of the mind,"],
-    ["aelinos", "aelĭnos, i, m., = αἴλινος (from the interj. αἶ and Αίνος; cf. Suid. II. p. 449 Kust.),"],
+    ["aelinos", "aelĭnos, i, m., = αἴλινος (from the interj. αἶ and Λίνος; cf. Suid. II. p. 449 Kust.),"],
     [
       "aemulus",
       "aemŭlus, a, um, adj. cf. ἁμιλλάομαι and ἅμα, imitor, imago, Germ. ahmen (Eng. aim) in nachahmen = to imitate,"
@@ -6229,7 +6243,7 @@
     ],
     ["aggrego", "ag-grĕgo (adg-), āvi, ātum, 1, v. a. grex, grego. *"],
     ["agipes", "ăgĭpēs, pĕdis, m. ago-pes, in Lucilius = pedarius senator,"],
-    ["agito", "ăgĭto, āvi, ātum, 1, v. freq. a. ago, as if the supine were"],
+    ["agito", "ăgĭto, āvi, ātum, 1, v. freq. a. ago, as if the supine were agitu; cf.: quaero quaerito."],
     ["aglaophotis", "aglăŏphōtis, ĭdis, f., = ἀγλαοφωτις (splendidly bright)."],
     ["aglaspis", "aglaspis, ĭdis, m., = ΑΓΛΑΣΠΙΣ, i. e. ἀγλαόσ-ἀσπίς (with a glittering shield),"],
     ["agmen", "agmĕn, ĭnis, n. as if contr. from agimen, from ago; cf.: tegimen, tegmen, from tego."],
@@ -6244,7 +6258,7 @@
       "ago",
       "ăgo, ēgi, actum, 3, v. a. (axim = egerim, Pac. ap. Non. 505, 22; Paul. ex Fest. s. v. axitiosi, p. 3 Müll.; axit = egerit, Paul. Diac. 3, 3; AGIER = agi, Cic. Off. 3, 15; agentūm = agentium, Vulc. Gall. Av. Cass. 4, 6)"
     ],
-    ["agogae", "ăgōgae, ārum, f., = ἀγωγαί (or -οί) a conduit or aqueduct), in mines,"],
+    ["agogae", "ăgōgae, ārum, f., = ἀγωγαί (or -οί), a conduit or aqueduct, in mines,"],
     ["agolum", "ăgŏlum, i, n. from ago, as cingulum from cingo,"],
     ["agoranomus", "ăgŏrānŏmus, i, m., = ἀγορανόμος (clerk of the market),"],
     ["agricola1", "agrĭcŏla, ae, m. (Lucr. has gen. plur. agricolūm in 4, 586, but reg. form in 2, 1161; 6, 1260)"],
@@ -6352,7 +6366,10 @@
     ["allaboro", "al-lăbōro (adl-), āvi, ātum, 1, v. a. (only twice in Hor.),"],
     ["allambo", "al-lambo (adl-), ēre, v. a. (only postclass.),"],
     ["allectio", "allectĭo (adl-), ōnis, f. allicio (late Lat.)."],
-    ["allicio", "al-lĭcĭo (adl-), lexi, lectum, 3 (acc. to Charis. 217, and Diom. 364 P., also adliceo, ēre,"],
+    [
+      "allicio",
+      "al-lĭcĭo (adl-), lexi, lectum, 3 (acc. to Charis. 217, and Diom. 364 P., also adliceo, ēre, perf. allicui, Piso ap. Prisc. 877 P., and Hyg. Astr. 2, 7), v. a. [lacio]"
+    ],
     ["allino", "al-lĭno (adl-), lēvi, lĭtum, 3, v. a. (upon the formation of the"],
     [
       "allium",
@@ -6380,7 +6397,7 @@
       "alteruter",
       "altĕr-ŭter, altĕrū^tra (more freq. than altera utra), altĕrū^trum (more freq. than alterum utrum), adj. (in the"
     ],
-    ["alticomus", "altĭcŏmus, a, um, adj. [alte-coma); of trees,"],
+    ["alticomus", "altĭcŏmus, a, um, adj. [alte-coma]; of trees,"],
     [
       "altrinsecus",
       "altrinsĕcus, adv. for alterim-secus from alter-secus (ante- and post-class.; ante-class. only in Plaut. in the foll. exs.)."
@@ -6426,7 +6443,7 @@
     ],
     [
       "ambulo",
-      "ambŭlo, āvi, ātum, 1, v. n. [regarded by Doed. as a sort of dim. of ambio, but better regarded as comp. of am- and the root of βαίνω, beto, -bito, baculum = βάκπρον, vado, venio; Sanscr. gā = go; Germ. gehen; Engl. go. Curtius]."
+      "ambŭlo, āvi, ātum, 1, v. n. [regarded by Doed. as a sort of dim. of ambio, but better regarded as comp. of am- and the root of βαίνω, beto, -bito, baculum = βάκτρον, vado, venio; Sanscr. gā = go; Germ. gehen; Engl. go. Curtius]."
     ],
     ["amen", "āmēn ; Gr. ἀμήν (eccl. Lat.)."],
     ["ames", "ămĕs, ĭtis, prob. m. cf. amentum,"],
@@ -6503,7 +6520,7 @@
     ["ancala", "ancăla, ae, or -ē, ēs, f., = ἀγκάλη (the bent arm),"],
     [
       "anceps",
-      "anceps (once ancipes, Plaut. Rud. 4, 4, 114; cf. Charis, pp. 67 and 96 P.; Prisc. p. 754 P.; with this form cf. procapis, Paul. ex Fest. p. 225 Müll., and Corss. Ausspr. II. pp. 398, 591; abl. sing. always ancipiti),"
+      "anceps (once ancipes, Plaut. Rud. 4, 4, 114; cf. Charis, pp. 67 and 96 P.; Prisc. p. 754 P.; with this form cf. procapis, Paul. ex Fest. p. 225 Müll., and Corss. Ausspr. II. pp. 398, 591; abl. sing. always ancipiti), cĭpĭtis, adj. [an-caput; cf. Paul. ex Fest. p. 19 Müll.]"
     ],
     [
       "ancile",
@@ -6547,7 +6564,7 @@
     ["angulus", "angŭlus, i, m. cf. ἀγκύλος, crooked, bent, angular, Paul. ex Fest. p. 11 Müll.; v. ango,"],
     [
       "angustiae",
-      "angustĭae, ārum (rare in class. Lat. in sing angustĭa, ae, Plin. 14, 6, 8, § 61; cf. Charis. p. 20 P.; but freq. in eccl. Lat., Vulg. Gen. 42, 21; ib. Psa. 118, 143; ib. Rom. 2, 9; ib. 2 Cor. 2, 4 al.), f."
+      "angustĭae, ārum (rare in class. Lat. in sing angustĭa, ae, Plin. 14, 6, 8, § 61; cf. Charis. p. 20 P.; but freq. in eccl. Lat., Vulg. Gen. 42, 21; ib. Psa. 118, 143; ib. Rom. 2, 9; ib. 2 Cor. 2, 4 al.), f. [angustus]"
     ],
     ["anhelatio", "ănhēlātĭo, ōnis, f. anhelo (post-Aug. for the earlier anhelitus),"],
     ["anhelator", "ănhēlātor, ōris, m. id. (only postAug.),"],
@@ -6586,7 +6603,7 @@
     ["annoto", "an-nŏto (better adn-), āvi, ātum, 1, v. a.,"],
     ["annubilo", "an-nūbĭlo (better adn-), āre, v. a.,"],
     ["annullo", "an-nullo (better adn-), āvi, 1, v. a. ad-nullus,"],
-    ["annumero", "an-nŭmĕro (better adn-), āvi, ātum, 1,"],
+    ["annumero", "an-nŭmĕro (better adn-), āvi, ātum, 1, v. a."],
     ["annuntio", "an-nuntĭo (better adn-), not an-nuncĭo (adn-), āre, v. a.,"],
     [
       "annuo",
@@ -6594,7 +6611,7 @@
     ],
     [
       "annus",
-      "annus, i, m. [acc. to some, as Corssen, Beitr. 16, for am-nus, from 2. an- am-; or acc. to others, directly from 2. anus, a ring, and kindred to the form appearing, in ἐνοαυτός, δί-ενος, τρί-ενος]."
+      "annus, i, m. [acc. to some, as Corssen, Beitr. 16, for am-nus, from 2. an- am-; or acc. to others, directly from 2. anus, a ring, and kindred to the form appearing, in ἐνιαυτός, δί-ενος, τρί-ενος]."
     ],
     ["annuto", "an-nūto (better adn-), āre,"],
     ["annutrio", "an-nūtrĭo (better adn-), īre, v. a.,"],
@@ -6602,7 +6619,7 @@
     ["ansa", "ansa, ae, f. cf. χανδάνω, and pre-hendo, pre-hensum, and λαβή from λαβεῖν,"],
     [
       "anser1",
-      "anser, ĕris, usu. m. [Sanscr. hasas; Gr. χήν; Germ. Gans; Engl. Gander; Erse, goss = goose] (f., Varr. R. R. 3, 10, 3; Col. 8, 14, 4; cf. Schneid. Gram. II. p. 7; Bentl. ad Hor. S. 2, 8, 88; Neue, Formenl. I. p. 612 sq.),"
+      "anser, ĕris, usu. m. [Sanscr. hansas; Gr. χήν; Germ. Gans; Engl. Gander; Erse, goss = goose] (f., Varr. R. R. 3, 10, 3; Col. 8, 14, 4; cf. Schneid. Gram. II. p. 7; Bentl. ad Hor. S. 2, 8, 88; Neue, Formenl. I. p. 612 sq.),"
     ],
     ["ansula", "ansŭla, ae, f. dim. ansa,"],
     ["antamoebaeus", "antămoebaeus, a, um, adj., pes, in verse (opp. amoebaeus, q. v.),"],
@@ -6633,7 +6650,7 @@
     ["anthus", "anthus, i, m., = ἄνθος (cf. τὸ ἄνθος = blossom, brilliancy),"],
     ["antiae", "antiae, ārum, f. (cf. Charis. p. 20 P.) [ante],"],
     ["antibasis", "antĭbăsis (antĕb-), is, f., = ἀντίβασις (counter-basis),"],
-    ["antichthones", "antichthŏnes, um, m., = ἀντίχθονες, = antipodes (ἀντίπόδες),"],
+    ["antichthones", "antichthŏnes, um, m., = ἀντίχθονες, = antipodes (ἀντίποδες),"],
     [
       "antidotum",
       "antĭdŏtum, i, n., and -us or -ŏs, i, f. (cf. Scrib. Larg. Comp. 99, 106, and passages cited there), = ἀντίδοτον (-ος),"
@@ -6646,8 +6663,8 @@
       "antiquus",
       "antīquus, a, um, adj. a diff. orthog. for anticus, from ante (of that which is before in time, while anticus denotes that which is before in space; cf. Vel. Long. p. 2223 P.),"
     ],
-    ["antirrhinon", "antirrhīnon (-um), i, n., = ἀντίρρινον; also ănarrhīnon, i, n., = ἀνἀρρινον,"],
-    ["antiscii", "antiscĭi, ōrum, m., = ἀντίσκιο. (counter-shadows),"],
+    ["antirrhinon", "antirrhīnon (-um), i, n., = ἀντίρρινον; also ănarrhīnon, i, n., = ἀνάρρινον,"],
+    ["antiscii", "antiscĭi, ōrum, m., = ἀντίσκιοι (counter-shadows),"],
     ["antispastus", "antispastus, i, m., = ἀντίσπαστος (reversed), in metre (sc. pes),"],
     [
       "antistes",
@@ -6713,10 +6730,10 @@
     ["apophasis", "ăpŏphăsis, is, f., = ἀπόφασις (denial), rhet. fig.,"],
     ["apophoreta", "ăpŏphŏrēta, ōrum, n., = ἀποφόρητα (to be borne away),"],
     ["apoplecticus", "ăpŏplēctĭcus or ăpŏplēctus, a, um, adj., = ἀποπληκτικός or ἀπόπληκτος, med. t.,"],
-    ["apoplexia", "ăpŏplēxĭa, ae, or -xis, is, f., = ἀποπληξια or ἀπόπληξις, med. t.,"],
+    ["apoplexia", "ăpŏplēxĭa, ae, or -xis, is, f., = ἀποπληξία or ἀπόπληξις, med. t.,"],
     ["apopsis", "ăpopsis, is, f., = ἄποψις (far-sight),"],
     ["aposcopeuon", "ăposcŏpeuōn, ontis, m., = ἀποσκοπεύων (looking far off),"],
-    ["apostema", "ăpostēma, ătis, n., = ἀποστημα (separation), the separation of corrupt matter into an ulcer,"],
+    ["apostema", "ăpostēma, ătis, n., = ἀπόστημα (separation), the separation of corrupt matter into an ulcer,"],
     ["apostrophe", "ăpostrŏphē, ēs, f., = ἀποστροφή (a turning away),"],
     ["apotelesma", "ăpŏtĕlesma, ătis, n., = ἀποτέλεσμα (effect),"],
     [
@@ -6774,10 +6791,10 @@
     ["apriculus", "ā^prĭcŭlus, i, m. dim. aper,"],
     [
       "apricus",
-      "ā^prīcus, a, um, adj. qs. contr. from apericus, from aperio, Doed. Syn. III. p. 170; for the long i, cf. antīcus, postīcus; acc. t oothers, kindr. with old Germ. ābar; mid. Germ. aeber, = dry, warm, orig.,"
+      "ā^prīcus, a, um, adj. qs. contr. from apericus, from aperio, Doed. Syn. III. p. 170; for the long i, cf. antīcus, postīcus; acc. to others, kindr. with old Germ. ābar; mid. Germ. aeber, = dry, warm, orig.,"
     ],
     ["aprugnus", "ā^prūgnus (also ā^prūnus), a, um, adj. aper,"],
-    ["apsyctos", "apsyctŏs, i, f., = ἄψυκτος (uncolled),"],
+    ["apsyctos", "apsyctŏs, i, f., = ἄψυκτος (uncooled),"],
     ["aptota", "aptōta (nomina), ōrum, n., = ἄπτωτα (without case); in gram.,"],
     [
       "apud",
@@ -6874,7 +6891,7 @@
     ["arcticus", "arctĭcus, a, um, adj., = ἀρκτικός (pertaining to the constellation of the Bear, ἄρκτος; hence),"],
     [
       "arctos",
-      "arctŏs (nom. arctos, Verg. G. 1, 246; acc. arcton, Ov. M. 2, 132; 13, 293; id. F. 2, 192; Verg. G. 1, 138: arctum, Cic. N. D. 2, 42, 109 (in verse); nom. plur. arctoe (as in Ter. Adelphoe for Adelphi), Cic. N. D. 2, 41, 105, and Arat. Phaen. 441 B. and K.; C. German. Arat. 25 and 63), i, f."
+      "arctŏs (nom. arctos, Verg. G. 1, 246; acc. arcton, Ov. M. 2, 132; 13, 293; id. F. 2, 192; Verg. G. 1, 138: arctum, Cic. N. D. 2, 42, 109 (in verse); nom. plur. arctoe (as in Ter. Adelphoe for Adelphi), Cic. N. D. 2, 41, 105, and Arat. Phaen. 441 B. and K.; C. German. Arat. 25 and 63), i, f. (cf. Rudd. I. p. 27; Neue, Formenl. I. pp. 650 sq.; 129; 131), = ἄρκτος."
     ],
     ["arcuballista", "arcŭ-ballista (better than balista), ae, f. arcus,"],
     ["arcuballistarius", "arcŭballistārĭus (balist-), ii, m. arcuballista,"],
@@ -6999,7 +7016,7 @@
     ["arsis", "arsis, is, f., = ἄρσις, in metre,"],
     ["arte", "artē (not arctē), adv., v. 1. artus"],
     ["artemon", "artĕmon (artĕmo, Lucil. ap. Charis. p. 99 P.), ōnis, m., = ἀρτέμων."],
-    ["arteria", "artērĭa, ae, f. (artērĭum, i, n., v. infra),"],
+    ["arteria", "artērĭa, ae, f. (artērĭum, i, n., v. infra), = ἀρτηρία."],
     ["articulatio", "artĭcŭlātĭo, ōnis, f. articulo (belonging to the lang. of the vineyard)."],
     ["arto", "arto (not arcto), āvi, ātum, 1, v. a. 1. artus,"],
     ["artus1", "artus (not arctus), a, um, adj. v. arma, prop."],
@@ -7015,7 +7032,7 @@
     ],
     [
       "as",
-      "as, assis, m. (nom. assis, Don. ad Ter. Phorm. 1, 1, 9, and Schol. ad Pers. 2, 59; old form assārĭus, ii, m.; and in the gen. plur. assariūm, Varr. L. L. 8, § 71 Müll.; Charis. p. 58 P.)"
+      "as, assis, m. (nom. assis, Don. ad Ter. Phorm. 1, 1, 9, and Schol. ad Pers. 2, 59; old form assārĭus, ii, m.; and in the gen. plur. assariūm, Varr. L. L. 8, § 71 Müll.; Charis. p. 58 P.) [εἷς, Dor. αἴς, Tarent. ἄς, Hinter]"
     ],
     ["asbestinum", "asbestĭnum, i, n. (sc. linum), = ἀσβέστινον,"],
     ["asbestos", "asbestŏs, i, m. (sc. lapis), = ἄσβεστος (incombustible),"],
@@ -7053,7 +7070,7 @@
     ],
     [
       "aspectus2",
-      "aspectus (adsp-), ūs, m. (gen. aspecti, Att. ap Non. p. 485, 21; cf. Prisc. p. 712 P.; Rudd. I. p. 103, n. 46; dat. sing. aspectu, like jussu, manu, etc., Verg. A. 6, 465; cf. Schneid Gr II. 332)"
+      "aspectus (adsp-), ūs, m. (gen. aspecti, Att. ap Non. p. 485, 21; cf. Prisc. p. 712 P.; Rudd. I. p. 103, n. 46; dat. sing. aspectu, like jussu, manu, etc., Verg. A. 6, 465; cf. Schneid Gr II. 332) [aspicio]"
     ],
     ["aspello", "as-pello, ĕre (abspulsus, Fronto, Differ. Vocab. p. 473), v. a. ab-pello; cf. ab init.,"],
     [
@@ -7089,7 +7106,7 @@
       "assecla",
       "assĕcla (ads-, B. and K., Jahn; ass-, Halm), ae, comm. acc. to Charis. p. 37 P. (but examples are found only in masc.)"
     ],
-    ["assector", "as-sector (ads-, Kayser, Halm, K. and H.), ātus, 1,"],
+    ["assector", "as-sector (ads-, Kayser, Halm, K. and H.), ātus, 1, v. dep. a."],
     ["assellor", "as-sellor (ads-), ātus, 1, v. dep. sella,"],
     ["assentatio", "assentātĭo (ads-), ōnis, f. assentor."],
     ["assentatiuncula", "assentātĭuncŭla (ads-), ae, f. dim. assentatio,"],
@@ -7146,11 +7163,11 @@
       "assuesco",
       "as-sŭesco (ads-, B. and K., Rib., Halm, Weissenb.; ads- and ass-, Merk.), ēvi, ētum, 3 (adsuëtus, four syll., Phaedr. 3, prol. 14), v. a.,"
     ],
-    ["assuetudo", "assŭētūdo (ads-; v. assuesco init.), ĭnis, f."],
+    ["assuetudo", "assŭētūdo (ads-; v. assuesco init.), ĭnis, f. [assuetus]"],
     ["assula", "assŭla (in many MSS. astŭla), ae, f. dim. axis."],
     ["assulto", "assulto (ads-, Halm, Jan), āvi, ātum, 1,"],
     ["assumo", "as-sūmo (ads-, Lachm., Halm, B. and K., Weissenb., K. and H.; ass-, Merk.), mpsi, mptum, 3, v. a.,"],
-    ["assumptio", "assumptĭo (ads-; v. adsumo init.), ōnis, f."],
+    ["assumptio", "assumptĭo (ads-; v. adsumo init.), ōnis, f. [assumo]"],
     ["assurgo", "as-surgo (ads-, B. and K., Rib., Merk., Halm, Weissenb.; ass-, Roth), surrexi, surrectum, 3, v. n.,"],
     ["assus", "assus, a, um, adj. qs. artus, then arsus, then assus; cf.: areo, ardeo, Van.,"],
     ["asterno", "a-sterno (better adst-), ĕre, v. a.,"],
@@ -7195,7 +7212,7 @@
     ["atheroma", "athē^rōma, ătis, n., = ἀθέρωμα (ἀθήρωμα),"],
     [
       "athleta",
-      "āthlēta, ae, com. (nom. athletes, Stat. S. 53, 222; acc. athletam, Plin. 7, 20, 19, § 83; v. Neue, Formenl. I. pp. 32, 593), = ἀθλητής,"
+      "āthlēta, ae, com. (nom. athletes, Stat. S. 5, 3, 222; acc. athletam, Plin. 7, 20, 19, § 83; v. Neue, Formenl. I. pp. 32, 593), = ἀθλητής,"
     ],
     [
       "athlon",
@@ -7243,7 +7260,7 @@
       "attiguus",
       "attĭgŭus (adt-), a, um, adj. attingo, as ambiguus, assiduus, continuus, from ambigo, assideo, contineo,"
     ],
-    ["attillo", "at-tillo (adt-), āre, v. a. qs. from til lo, hence titillo,"],
+    ["attillo", "at-tillo (adt-), āre, v. a. qs. from tillo, hence titillo,"],
     ["attineo", "at-tĭnĕo (adt-, Dietsch, Weissenb.), tĭnui, tentum, 2, v. a. and n. teneo."],
     [
       "attingo",
@@ -7281,7 +7298,7 @@
     ["auctumno", "auctumno (correctly aut-), āre, v. n. id.,"],
     [
       "auctumnus1",
-      "auctumnus (correctly aut-), i, m. (autumnum, i, n., Varr. ap. Non. p. 71, 20). [This word was anciently referred to augeo, as the season of increase, as by Paul. ex Fest. p. 23, 11 Müll.; so Curtius. But Corssen and others, in view of its correct form, autumnus, refer it to the Sanscr. av, to do good to, to satisfy one's self; cf. the Gr. ἐνηνής (i. e. ἐνηϝής), good, kindly, and 2. aveo, to be well.]"
+      "auctumnus (correctly aut-), i, m. (autumnum, i, n., Varr. ap. Non. p. 71, 20). [This word was anciently referred to augeo, as the season of increase, as by Paul. ex Fest. p. 23, 11 Müll.; so Curtius. But Corssen and others, in view of its correct form, autumnus, refer it to the Sanscr. av, to do good to, to satisfy one's self; cf. the Gr. ἐνηής (i. e. ἐνηϝής), good, kindly, and 2. aveo, to be well.]"
     ],
     ["auctumnus2", "auctumnus (correctly aut-), a, um, adj. 1. auctumnus,"],
     [
@@ -7306,7 +7323,7 @@
       "augurium",
       "augŭrĭum, ii, n. (plur. augura, heterocl., like aplustra from aplustre, Att. ap. Non. p. 488, 2, or Trag. Rel. p. 217 Rib.) [augur],"
     ],
-    ["auguror", "augŭror, ātus. 1, v. dep. (class. for the ante-class. and poet."],
+    ["auguror", "augŭror, ātus. 1, v. dep. (class. for the ante-class. and poet. act. augŭro, āre, v. infra) [augur]"],
     [
       "augustus1",
       "augustus, a, um, adj. from augeo, as angustus from ango; v. augeo, originally belonging to the language of religion,"
@@ -7315,12 +7332,12 @@
     ["aulula", "aulŭla, ae, f. dim. aula = olla,"],
     [
       "aura",
-      "aura, ae (gen. sing. aurāï, Verg. A. 6, 747; v. Neue, Formenl. I. p. 11; also, auras, like familias, custodias, terras, etc.; Servius gives this in Verg. A. 11, 801; still all the MSS. give aurae, and so Rib.), f.,"
+      "aura, ae (gen. sing. aurāï, Verg. A. 6, 747; v. Neue, Formenl. I. p. 11; also, auras, like familias, custodias, terras, etc.; Servius gives this in Verg. A. 11, 801; still all the MSS. give aurae, and so Rib.), f., = αὔρα [ΑΩ, αὔω, to blow]"
     ],
     ["auricomus", "aurĭcŏmus, a, um, adj. aurum-coma,"],
     [
       "auricula",
-      "aurĭcŭla (or ōrĭcŭla, Trog. ap. Plin. 11, 52, 114, § 276; Balliol MS. Cic. ad Q. Fr. 2, 15 (Ellis ad Cat. 25, 2); cf. Fest. s. v. orata, p. 183 Müll.; cf. aurum init.), ae, f."
+      "aurĭcŭla (or ōrĭcŭla, Trog. ap. Plin. 11, 52, 114, § 276; Balliol MS. Cic. ad Q. Fr. 2, 15 (Ellis ad Cat. 25, 2); cf. Fest. s. v. orata, p. 183 Müll.; cf. aurum init.), ae, f. dim. [auris]"
     ],
     [
       "auricularius",
@@ -7415,10 +7432,10 @@
     ["balanites", "bălănītes, ae, m., = βαλανίτης (acornshaped),"],
     [
       "balanus",
-      "bălănus, i, f. and rarely m. (masc., Plin. 13, 4, 9, § 48; 15, 23, 25, § 93; Metell. ap. Macr. S. 2, 9; cf. Rudd. I. p. 31),"
+      "bălănus, i, f. and rarely m. (masc., Plin. 13, 4, 9, § 48; 15, 23, 25, § 93; Metell. ap. Macr. S. 2, 9; cf. Rudd. I. p. 31), = βάλανος."
     ],
     ["balbus1", "balbus, a, um, adj. kindr. with balo; cf. Sanscr. barh, barrire, and barbarus,"],
-    ["balbutio", "balbūtĭo (-uttio), īre, v. n. and a."],
+    ["balbutio", "balbūtĭo (-uttio), īre, v. n. and a. [balbus]"],
     ["ballista1", "ballista (better than balista; in Gloss. also ballistra), ae, f. [βάλλω],"],
     ["ballistarium", "ballistārĭum (balist-), ii, n., = ballista, or"],
     ["ballistarius", "ballistārĭus (balist-; and in Gloss. ballistrārĭus), ii, m. 1. ballista."],
@@ -7587,7 +7604,10 @@
       "bimus",
       "bīmus, a, um, adj. prob. contracted from bis-hiems, of two winters; cf. Eutych. ap. Cassiod. p. 2311 P., and Aufrecht, Zeitschrift für vergl. Sprachf. 4, p. 415,"
     ],
-    ["bini", "bīni, ae, a (in sing. only twice, Lucr. 4, 452, and 5, 877;"],
+    [
+      "bini",
+      "bīni, ae, a (in sing. only twice, Lucr. 4, 452, and 5, 877; gen. plur. always binūm, Sisenn. ap. Non. p. 80, 4; Sall. H. 3, 22 Dietsch; Plin. 31, 6, 31, § 57; Scrib. Comp. 8), num. distr. [bis]"
+    ],
     ["binoctium", "bĭnoctĭum, ii, n. bis-nox,"],
     ["binominis", "bĭnōmĭnis, e, adj. bis-nomen, analog. to cognominis, from con-nomen,"],
     ["bipalmis", "bĭpalmis, e (access. form bĭpalmus, a, um, App. Herb. 7), adj. bis-palmus,"],
@@ -7597,7 +7617,7 @@
     ["bipennis1", "bĭpennis (-pinnis), e, adj. bispenna,"],
     [
       "bipennis2",
-      "bĭpennis, e (acc. sing. reg. bipennem, Varr. ap. Non. p. 79, 19; Verg. A. 5, 307; 11, 651; Petr. 132, 8; Juv. 6, 657; Claud. in Eutr. 1, 333; Sil. 5, 64: bipennim, only in Ov. M. 8, 766, with the var. lect. bipennem.—Abl. sing. reg. bipenni, Verg. A. 2, 479; Ov. M. 12, 611; Petr. 89, 24; Sen. Herc. Oet. 800; Claud. IV. Cons. Hon. 345; id. Rapt. Pros. 3, 79; 3, 377; Sil. 16, 264; and in prose, Plin. 8, 8, 8, § 26: bipenne, only once, Tib. 1, 6, 47)"
+      "bĭpennis, e (acc. sing. reg. bipennem, Varr. ap. Non. p. 79, 19; Verg. A. 5, 307; 11, 651; Petr. 132, 8; Juv. 6, 657; Claud. in Eutr. 1, 333; Sil. 5, 64: bipennim, only in Ov. M. 8, 766, with the var. lect. bipennem.—Abl. sing. reg. bipenni, Verg. A. 2, 479; Ov. M. 12, 611; Petr. 89, 24; Sen. Herc. Oet. 800; Claud. IV. Cons. Hon. 345; id. Rapt. Pros. 3, 79; 3, 377; Sil. 16, 264; and in prose, Plin. 8, 8, 8, § 26: bipenne, only once, Tib. 1, 6, 47) [bis-pinna]"
     ],
     ["bipes", "bĭpēs (˘˘, Aus. Idyll. 11, 39; neutr. plur. bipedia, Aug. Mor. Manich. 9),"],
     ["biprorus", "bĭprōrus, a, um, adj. bis-prora, of a ship,"],
@@ -7772,7 +7792,10 @@
       "caduceum",
       "cādūcĕum, i, n. (sc. sceptrum or baculum), or cādūcĕus, i, m. (sc. scipio or baculus; which form was predominant in the class. per. is doubtful, since neither Cicero, Nepos, Livy, nor Pliny uses the word in the nom.) [kindr. with κηρύκειον, Æolic καρύκιον, —ῦ—, r changed to d, as ad = ar],"
     ],
-    ["cadus", "cădus, i (gen. plur. cadūm, v. II. infra), m.,"],
+    [
+      "cadus",
+      "cădus, i (gen. plur. cadūm, v. II. infra), m., = κάδος [Slav. kad, kadĭ; Serv. kada; Magyar, kád; Rouman. Kadŭ]"
+    ],
     ["caecator", "caecātor, ōris, m. caeco, prop. one who makes blind, hence,"],
     ["caecigenus", "caecĭgĕnus, a, um (caecigena τυφλογενής, Gloss. Philox.), adj. caeco-gigno,"],
     ["caeculto", "caeculto, āre, v. n. contr for caeculĭto, from caecus, as ausculto for ausculito, from auris,"],
@@ -7793,7 +7816,7 @@
     ["caelibaris", "caelĭbāris (caelĭbālis hasta, Prisc. p. 631 P.),"],
     [
       "caelicola",
-      "caelĭcŏla (coel-), ae (gen. plur. caelicolūm, Enn. ap. Prisc. p. 1103 P., or Ann. v 483 Vahl.; Verg. A. 3, 21; Prud. Sym. 1, 170: caelicolarum, Juv. 13, 42), adj."
+      "caelĭcŏla (coel-), ae (gen. plur. caelicolūm, Enn. ap. Prisc. p. 1103 P., or Ann. v 483 Vahl.; Verg. A. 3, 21; Prud. Sym. 1, 170: caelicolarum, Juv. 13, 42), adj. [caelum-colo]"
     ],
     ["caelum1", "caelum (cēlum, Serv. ad Verg. A. 1, 640), i, n. caedo,"],
     [
@@ -7860,7 +7883,7 @@
     ["caldarius", "caldārĭus (călĭd-), a, um, adj. caldus = calidus,"],
     [
       "calefacio",
-      "călĕ-făcĭo, or contr. calfăcĭo (as calidus = caldus, calidarius = caldarius, etc.), fēci, factum, 3, v. a. (in the time of Quint. the contracted form seems to have been the prevailing one, v. Quint. 1, 6, 21; also Charis. p. 220 P. gives as pass. calfio. In the poets usage varies according to the demands of the verse; e. g., cālfācì;t, Ov. F. 4, 698; cālfăcienda, id. A. A. 2, 214; cālfācti, id. Ib. 48, and călĕfēcit, Lucr. 6, 687; călēfacta, Verg. A. 12, 66; 12, 269 al. In prose writers—e. g. Quint. 5, 10, 58—the best MSS. vary between the two forms. —Imperat. calface, Cic. Fam. 16, 18, 2.— Pass. regularly calefio; once by a solecism calefacientur, Vitr. 5, 10; cf. concalefaciuntur, id. 4, 7)"
+      "călĕ-făcĭo, or contr. calfăcĭo (as calidus = caldus, calidarius = caldarius, etc.), fēci, factum, 3, v. a. (in the time of Quint. the contracted form seems to have been the prevailing one, v. Quint. 1, 6, 21; also Charis. p. 220 P. gives as pass. calfio. In the poets usage varies according to the demands of the verse; e. g., cālfācì; t, Ov. F. 4, 698; cālfăcienda, id. A. A. 2, 214; cālfācti, id. Ib. 48, and călĕfēcit, Lucr. 6, 687; călēfacta, Verg. A. 12, 66; 12, 269 al. In prose writers—e. g. Quint. 5, 10, 58—the best MSS. vary between the two forms. —Imperat. calface, Cic. Fam. 16, 18, 2.— Pass. regularly calefio; once by a solecism calefacientur, Vitr. 5, 10; cf. concalefaciuntur, id. 4, 7) [caleo-facio]"
     ],
     ["calefactus2", "călĕfactus (calfac-), ūs, m. calefacio,"],
     [
@@ -8008,7 +8031,7 @@
     ],
     [
       "canon",
-      "cănon, ŏnis, m. (acc. canona, Plin. 34, 8, 19, § 55; acc. plur. canonas, Aus. Ep. 136; in Cic. Fam. 16, 17, 1, used as a Greek word),"
+      "cănon, ŏnis, m. (acc. canona, Plin. 34, 8, 19, § 55; acc. plur. canonas, Aus. Ep. 136; in Cic. Fam. 16, 17, 1, used as a Greek word), = κανών [κάννα, κάνη, a reed, cane]"
     ],
     ["cantabrum", "cantăbrum, i, n. etym. unknown; the connection with Cantabria is a mere conjecture."],
     [
@@ -8034,7 +8057,7 @@
     ["capero", "căpĕro, āvi, ātum, 1, v. a. and n. cf. Sanscr. kamp-, to tremble (ante- and postclass.)."],
     [
       "capesso",
-      "căpesso (căpisso, Pac. ap. Non. p. 227, 1), īvi (Sall. H. 3, 68 Dietsch; Tac. A. 15, 49), or ii (Tac. A. 12, 30: capessi, given by Diom. p. 367 P., and by Charis. ap. Prisc. p. 902 ib., but apparently erroneously; cf. Struve, p. 198, and lacesso), ītum (acc. to Prisc. l. l."
+      "căpesso (căpisso, Pac. ap. Non. p. 227, 1), īvi (Sall. H. 3, 68 Dietsch; Tac. A. 15, 49), or ii (Tac. A. 12, 30: capessi, given by Diom. p. 367 P., and by Charis. ap. Prisc. p. 902 ib., but apparently erroneously; cf. Struve, p. 198, and lacesso), ītum (acc. to Prisc. l. l. part. fut. capessiturus, Tac. A. 6, 48), 3, v. desid. a. [capio]"
     ],
     ["capidulum", "căpĭdŭlum, i, n. (căpĕd-, Placid. Gloss. p. 446 Mai),"],
     ["capillatus", "căpillātus, a, um, P. a. of capillor, not in use,"],
@@ -8169,7 +8192,10 @@
     ],
     ["cataplus", "cătăplus, i, m., = κατάπλους (the coming to shore of a fleet or ship; hence, abstr. pro concr.),"],
     ["catapotium", "cătăpŏtĭum, ii, n., = καταπότιον (that which is swallowed down);"],
-    ["cataracta", "cătăracta (also cătarracta), ae, f. (cătarractes, ae, m., Plin. and Sol.; v. the foll.),"],
+    [
+      "cataracta",
+      "cătăracta (also cătarracta), ae, f. (cătarractes, ae, m., Plin. and Sol.; v. the foll.), = ὁ καταρράκτης or καταράκτης."
+    ],
     [
       "catascopus",
       "cătascŏpus, i, m., = κατάσκοπος (exploring, spying (cătascŏpĭum, ii, n., Gell. 10, 25 fin.), = κατασκόπιον,"
@@ -8181,7 +8207,10 @@
       "catellus2",
       "cătellus, i, m., and far more freq. cătella (once not contr. cătēnŭla, Paul. Nol. 26, 462), ae, f. dim. [catena; cf. Prisc. p. 556 P.],"
     ],
-    ["catena", "cătēna, ae, f. (once with num. distrib. as piur. tantum: trinis catenis vinctus, Caes. B. G. 1, 53)"],
+    [
+      "catena",
+      "cătēna, ae, f. (once with num. distrib. as plur. tantum: trinis catenis vinctus, Caes. B. G. 1, 53) [Sanscr. kat, to fall away; cf. catax]"
+    ],
     ["cathetus", "cathĕtus, i, f., = κάθετος (that is sunk down),"],
     ["catholicus", "căthŏlĭcus (catholicus, Prud. Apoth. 70), a, um, adj., = καθολικός,"],
     [
@@ -8240,7 +8269,7 @@
       "cautēs (e. g. Tib. 2, 4, 9: cautĭs, Prud. στεφ. 10, 701), is, f. kindr. with cōs, cōtis; Sanscr. s)ō, acuere, Bopp, Gloss. 353, 6,"
     ],
     ["cautio", "cautĭo (old uncontr. form cauĭtĭo, acc. to Paul. ex Fest. p. 61 Müll.), ōnis, f. caveo,"],
-    ["cavea", "căvĕa, ae, f. (gen. caveāï, Lucr. 4, 78)"],
+    ["cavea", "căvĕa, ae, f. (gen. caveāï, Lucr. 4, 78) [cavus]"],
     ["caveatus", "căvĕātus, a, um, adj. id. (Plinian)."],
     ["cavefacio", "căvĕfăcĭo, cĕre, = caveo, Ven. Carm. 8, 6, 192.—Hence, in"],
     [
@@ -8274,7 +8303,6 @@
       "cellarius",
       "cellārĭus, a, um (access. form acc. plur. cellares, perh. for the purpose of avoiding the os four times repeated, Col. 8, 8, 1), adj."
     ],
-    ["cello2", "cello, 3, v. n., found only in the compounds antecello, excello, praecello; v. celsus"],
     ["cellula", "cellŭla, ae, f. dim. cella,"],
     [
       "celo",
@@ -8394,7 +8422,10 @@
       "cētus, i, m. (acc. to the Gr. cētŏs, n., Plin. 32, 1, 4, § 10; and hence common in the plur. cētē = κήτη, Verg. A. 5, 822; Plin. 9, 24, 40, § 78; 9, 50, 74, § 157; Sil. 7, 476), = κῆτος,"
     ],
     ["ceu", "ceu, adv. contr. from ce-ve, like neu and seu, from neve and sive, a particle of equality or comparison,"],
-    ["ceveo", "cēveo, ēre (perf. cevi, without voucher in Prob. p. 1482 P.), v. n."],
+    [
+      "ceveo",
+      "cēveo, ēre (perf. cevi, without voucher in Prob. p. 1482 P.), v. n. [Sanscr. kju, to agitate one's self; cf. quatio]"
+    ],
     ["chalcophonos", "chalcŏphōnŏs (chalcophthon-gŏs, Sol. 37, 22), i. f., = χαλκόφωνος or χαλκοφθογγος,"],
     [
       "chamaemelon",
@@ -8479,7 +8510,7 @@
     ],
     [
       "cingulum1",
-      "cingŭlum, i, n. (access. form cin-gulus, i, m, and cingŭla, ae, f.; v. infra, cf cingulum hominum generis neutri est, nam animailum feminino genere dicimus has cingulas, Isid. Orig 20, 16, 4; Serv. ad Verg A. 9, 360)"
+      "cingŭlum, i, n. (access. form cingulus, i, m, and cingŭla, ae, f.; v. infra, cf cingulum hominum generis neutri est, nam animailum feminino genere dicimus has cingulas, Isid. Orig 20, 16, 4; Serv. ad Verg A. 9, 360) [cingo, cf. Varr. L. L. 5, § 114 Müll.]"
     ],
     [
       "cinis",
@@ -8628,7 +8659,10 @@
     ["clavula", "clāvŭla (clābŭla or clāvŏla), ae, f. dim. clava,"],
     ["clavulus", "clāvŭlus, i, m. dim. clavus."],
     ["clavus", "clāvus, i, m. root klu-, v. claudo; prop. that which shuts or fastens."],
-    ["clemens1", "clēmens, entis (abl. usu. -ti; but -te, Liv. 1, 26, 8; Laber. ap. Macr. S. 2, 7, 3), adj."],
+    [
+      "clemens1",
+      "clēmens, entis (abl. usu. -ti; but -te, Liv. 1, 26, 8; Laber. ap. Macr. S. 2, 7, 3), adj. [etym. dub.; cf. lemures; and Germ. hold]"
+    ],
     [
       "clepo",
       "clĕpo, psi, ptum (not clepi, v. Neue, Formenl. 2, 493; Madv. ad Cic. Fin. 5, 25, 74), 3, v. a. [root klep- of κλέπτω, whence also clipeus; kindred with celo, cella, occul-o, clam],"
@@ -8637,7 +8671,10 @@
       "cliens",
       "clĭens or clŭens, entis (gen. plur. usu. clientium; clientūm, Plaut. Men. 4, 2, 7; Hor. C. 3, 5, 53; Sen. Ep. 68, 9; Macr. S. 1, 2, 1), m."
     ],
-    ["clima", "clĭma, ătis (abl. plur. climatis, Firm. Math. 2, 13), n.,"],
+    [
+      "clima",
+      "clĭma, ătis (abl. plur. climatis, Firm. Math. 2, 13), n., = κλίμα (prop. the inclination, slope; hence, cf. Lidd. and Scott under κλίμα, II.),"
+    ],
     ["climacter", "clīmacter, ēris, m., = κλιμακτήρ (gradation),"],
     ["climax", "clīmax, ăcis, f., = κλῖμαξ (a ladder),"],
     ["clinice", "clīnĭcē, ēs, f., = κλινική (sc. τέχνη),"],
@@ -8672,7 +8709,7 @@
     ["coagulo", "cŏāgŭlo, āvi, ātum (contr. COAGLAVI, Inscr. ap. Anthol. Lat. 1177 Meyer), 1, v. a. coagulum,"],
     [
       "coalesco",
-      "cŏ-ălesco, ălŭi, ălĭtum (part. perf. only in Tac. and subseq. writers; contr. form colescat, Varr. R. R. 1, 41, 2: colescere, Lucr. 6, 1068: coluerunt, id. 2, 1061 Lachm. N. cr.), v. inch. n."
+      "cŏ-ălesco, ălŭi, ălĭtum (part. perf. only in Tac. and subseq. writers; contr. form colescat, Varr. R. R. 1, 41, 2: colescere, Lucr. 6, 1068: coluerunt, id. 2, 1061 Lachm. N. cr.), v. inch. n. (most freq. since the Aug. per.; never in Cic.)."
     ],
     ["coartatio", "cŏartātĭo (cŏarct-), ōnis, f. coarto,"],
     ["coarto", "cŏ-arto (cŏarcto), āvi, ātum, 1, v. a.,"],
@@ -8712,7 +8749,7 @@
     ],
     [
       "coeo",
-      "cŏ-ĕo, īvi or ii (e. g. coierunt, Caes. B. G. 6, 22: coiere, Lucr. 6, 452; Prop. 3 (4), 24, 18; Ov. M. 4, 83 al.: cŏĭisse, Verg. A. 12, 709: coisse, Prop. 3 (4), 15, 8. Ov. F. 6, 94; Quint. 5, 9, 5; 5, 11, 35; pedants preferred conire to coire, Quint. 1, 6, 17; cf. id. 1, 5, 69, and Lachm. ad Lucr. p. 137), ĭtum,"
+      "cŏ-ĕo, īvi or ii (e. g. coierunt, Caes. B. G. 6, 22: coiere, Lucr. 6, 452; Prop. 3 (4), 24, 18; Ov. M. 4, 83 al.: cŏĭisse, Verg. A. 12, 709: coisse, Prop. 3 (4), 15, 8. Ov. F. 6, 94; Quint. 5, 9, 5; 5, 11, 35; pedants preferred conire to coire, Quint. 1, 6, 17; cf. id. 1, 5, 69, and Lachm. ad Lucr. p. 137), ĭtum, īre, v. a. and n."
     ],
     [
       "coepio",
@@ -8750,7 +8787,10 @@
     ["coillum", "coillum (dissyl.), i, n., = κοῖλον,"],
     ["coinquino", "cŏ-inquĭno (or contr. cōnquĭno, cf. Lachm. ad Lucr. 2, p. 135), āvi, ātum, 1, v. a.,"],
     ["coinquo", "cŏ-inquo (cŏninquo), ĕre, 3, or cŏ-inquio, īre, 4, v. a.,"],
-    ["coitus2", "cŏĭtus, and another orthography coetus (only distinguished in signif. by use; v. infra),"],
+    [
+      "coitus2",
+      "cŏĭtus, and another orthography coetus (only distinguished in signif. by use; v. infra), ūs (dat. coetu, Cat. 64, 385; 66, 37), m. [coëo]"
+    ],
     ["coliphium", "cōlīphĭum (in MSS. also coll-), ii, n.,"],
     ["collabor", "col-lābor (conl-), lapsus (or labsus), 3, v. dep.,"],
     ["collacrimatio", "col-lā^crĭmātĭo (conl-), ōnis, f. col-lacrimo,"],
@@ -8776,7 +8816,7 @@
     ["colludo", "col-lūdo (conl-), si, sum, 3, v. n.,"],
     [
       "collum",
-      "collum, i, n. (ante-class. access. form collus, i, m., Naev., Cato, Lucil., Att., Caecil., Varr. ap. Non. p. 200, 14 sq.; Plaut. Capt. 2, 2, 107; 4, 3, 2; and, acc. to Non. l. l., also id. Am. 1, 1, 289: nec collos mihi Calvus persuaserit, Quint. 1, 6, 42; Front. Ep. ad M. Caes. 2, 16)"
+      "collum, i, n. (ante-class. access. form collus, i, m., Naev., Cato, Lucil., Att., Caecil., Varr. ap. Non. p. 200, 14 sq.; Plaut. Capt. 2, 2, 107; 4, 3, 2; and, acc. to Non. l. l., also id. Am. 1, 1, 289: nec collos mihi Calvus persuaserit, Quint. 1, 6, 42; Front. Ep. ad M. Caes. 2, 16) [cf. Germ. Hals]"
     ],
     ["collurchinatio", "col-lurchĭnātĭo (conl-, and -lurcĭn-), ōnis, f. lurcor,"],
     ["collutito", "col-lŭtĭto (conl-), āre, v. freq. a. colluo; cf. Ritschl, prol. ad Plaut. p. 74,"],
@@ -8896,7 +8936,7 @@
     ["communicator", "commūnĭcātor, ōris, m. id. (postclass.)."],
     [
       "communico",
-      "commūnĭco (conm-), āvi, ātum, 1, v. a. (dep. access. form, communicati sint = communicaverint, Liv. 4, 24, 2)"
+      "commūnĭco (conm-), āvi, ātum, 1, v. a. (dep. access. form, communicati sint = communicaverint, Liv. 4, 24, 2) [communis]"
     ],
     [
       "communis",
@@ -8981,7 +9021,7 @@
     ["con", "con, v 1. cum"],
     ["concaedes", "con-caedes, ium (sing. abl. concaede, Amm. 16, 12, 15), f.,"],
     ["concalefacio", "con-călĕfăcĭo, fēci, factum, 3,"],
-    ["concelebro", "con-cĕlē^bro, āvi, ātum, 1,"],
+    ["concelebro", "con-cĕlē̆bro, āvi, ātum, 1, v. a. (a strengthened celebro; rare but class.)."],
     ["concellita", "con-cellīta, ae, m. cella,"],
     ["concenatio", "con-cēnātĭo (-caen-,-coen-), ōnis, f.,"],
     ["concepto", "concepto, āre, v. freq. a. id. (late Lat.)."],
@@ -9079,7 +9119,7 @@
     ["congruo", "congrŭo, ŭi, 3 (inf. pres. congruēre, Ter. Heaut. 3, 1, 102), v. n."],
     [
       "conicio",
-      "cōnĭcĭo (also conjĭcio and cōicio; cf. Munro ad Lucr. 2, 1061; Laber. ap. Gell. 16, 7, 5), jēci, jectum, 3, v. a. (arch."
+      "cōnĭcĭo (also conjĭcio and cōicio; cf. Munro ad Lucr. 2, 1061; Laber. ap. Gell. 16, 7, 5), jēci, jectum, 3, v. a. (arch. temp. perf. conjexi, Plaut. Trin. 3, 2, 99) [jacio]"
     ],
     ["conitor", "cō-nītor (less correctly con-nītor; cf. Ritschl, Opusc. II. 448 sq.),"],
     [
@@ -9093,7 +9133,7 @@
     ["conjugatio", "conjŭgātĭo, ōnis, f. conjugo (except twice in Cic. Top. only post-class.),"],
     [
       "conjunx",
-      "conjunx or conjux (in inscrr. also COIVX, e. g. Orell. 4655; 4644; 4646; 5013: COIVNX, C. I. L. 1, 1011: CONIVNCX, ib. 5, 370; v. Neue, Formenl. I. p. 139 sq.),"
+      "conjunx or conjux (in inscrr. also COIVX, e. g. Orell. 4655; 4644; 4646; 5013: COIVNX, C. I. L. 1, 1011: CONIVNCX, ib. 5, 370; v. Neue, Formenl. I. p. 139 sq.), jŭgis, comm. (fem. conjŭga Jovis Juno, App. M. 6, p. 174, 33, and in inscrr.) [conjungo]"
     ],
     ["conjuro", "conjūrō, āvi, ātum (part. conjuratus in act. sense; v. II. infra), 1, v. n. and a.,"],
     ["connascor", "con-nascor, nātus sum, 3,"],
@@ -9122,8 +9162,8 @@
       "consecutio",
       "consĕcūtĭo (also consĕquūtĭo), ōnis, f. [consequor] (several times in Cic. as a philos. and rhet. t. t., elsewhere perh. only in late Lat.)"
     ],
-    ["consentio", "con-sentĭo (also cosentĭo;"],
-    ["consequor", "con-sĕquor, sĕcūtus (or sĕquūtus; v. sequor), 3,"],
+    ["consentio", "con-sentĭo (also cosentĭo; v. infra), sensi, sensum, 4, v. n. and a."],
+    ["consequor", "con-sĕquor, sĕcūtus (or sĕquūtus; v. sequor), 3, v. dep. a."],
     ["consero2", "con-sĕro, sĕrŭi, sertum, 3 (perf. consevisti, Fronto, Ep. ad Ver. 8), v. a.,"],
     [
       "conservo",
@@ -9283,7 +9323,7 @@
     ["conventus2", "conventus, ūs (CONVENTVVS, C. I. L. II. p. 2416), m. convenio."],
     ["converro", "con-verro (or -vorro), verri, versum, 3,"],
     ["conversatio", "conversātĭo, ōnis, f. converso (not ante-Aug.). *"],
-    ["converso", "con-verso, āvi, ātum, 1,"],
+    ["converso", "con-verso, āvi, ātum, 1, v. freq."],
     ["convertibilis", "convertĭbĭlis (convers-), e, adj. id.,"],
     ["converto", "con-verto (-vorto), ti, sum, 3, v. a. and n."],
     ["convestio", "con-vestĭo, īvi, ītum, 4 (arch. inf. pass. convestirier, Poët. ap. Cic. Tusc. 1, 28, 69), v. a.,"],
@@ -9395,7 +9435,7 @@
     ["cottana", "cottăna (also cotona, coctona, and coctăna), ōrum, n. Syrian; Gr. κόττανα,"],
     [
       "cottidianus",
-      "cottīdĭānus and cō^tīd- (less correctly quŏtīd-), a, um (cŏtīd-, Mart. 11, 1, 2; but cōtĭd-, Cat. 68, 139), adj."
+      "cottīdĭānus and cō̆tīd- (less correctly quŏtīd-), a, um (cŏtīd-, Mart. 11, 1, 2; but cōtĭd-, Cat. 68, 139), adj. [cottidie]"
     ],
     [
       "cottidie",
@@ -9617,7 +9657,6 @@
       "damnum",
       "damnum (late Lat. sometimes dampnum), i, n. [for daminum, neut. of old Part. of dare, = τὸ διδόμενον, v. Ritschl, Opusc. Phil. 2, 709 sq. Less correctly regarded as akin to δαπάνη. Cf. Varr. L. L. 5, § 176 Müll.; Dig. 39, 2, 3],"
     ],
-    ["dane", "dane = dasne, Plaut. Trin. 2, 4, 22; v. do"],
     ["daphne", "dā^phne (Inscr. freq. DAPHINE, v. Ritschl, Opusc. Phil. 2, 483 sq.), ēs, f., = δάφνη,"],
     ["daphnoides", "dāphnŏīdes, ae, f., = δαφνοειδής (laurel-like)."],
     [
@@ -9655,7 +9694,7 @@
     ["deceris", "dĕcēris, is, f., = δεκήρης (sc. ναῦς),"],
     [
       "decerno",
-      "dē-cerno, crēvi, crētum, 3 (the syncop. forms decreram, etc., decrerim, etc., decresse are freq. in Cicero and Liv., also Plaut. Curc. 5, 3, 25; Ter. Hec. 1, 2, 73; 2, 1, 15, but not in Caes., where is only decreverat, B. G. 4, 17; 5, 5"
+      "dē-cerno, crēvi, crētum, 3 (the syncop. forms decreram, etc., decrerim, etc., decresse are freq. in Cicero and Liv., also Plaut. Curc. 5, 3, 25; Ter. Hec. 1, 2, 73; 2, 1, 15, but not in Caes., where is only decreverat, B. G. 4, 17; 5, 5 fin.; 5, 53, 2), v. a. and n."
     ],
     ["decimanus", "dĕcĭmānus or dĕcŭmānus (v. decimus), a, um, adj. decimus,"],
     [
@@ -9893,7 +9932,10 @@
       "desido",
       "dē-sīdo, sēdi (de-sīdi, Cic. l. l. infra, Lampr id. Alex. Sev. 39, 7), 3, v. n., v. consido. —Of inanimate things, esp. of places,"
     ],
-    ["designatio", "dēsignātĭo or dissignātio (the latter form better in sense II. Brambach"],
+    [
+      "designatio",
+      "dēsignātĭo or dissignātio (the latter form better in sense II. Brambach s. v. Lex Jul. Munic. ap. Corp. Inscr. Lat. p. 206), ōnis, f. [id.]"
+    ],
     [
       "designator",
       "dēsignātor or dissignātor (the latter form freq. in inscrr., and preferred by Brambach; so Keller, ad Hor. Ep. 1, 7, 5; Corp. Inscr. Lat. pp. 597, 768), ōris, m. id.,"
@@ -10029,7 +10071,7 @@
     ],
     [
       "dignitas",
-      "dignĭtas, ātis (gen. plur. dignitatum, Sen. Ben. 2, 17, 1; Plaut. Ep. 9, 5, 3; Vop. Florian. 6, 2: -tatium, Sen. Polyb. 17, 2), f."
+      "dignĭtas, ātis (gen. plur. dignitatum, Sen. Ben. 2, 17, 1; Plaut. Ep. 9, 5, 3; Vop. Florian. 6, 2: -tatium, Sen. Polyb. 17, 2), f. [dignus]"
     ],
     ["dignus", "dignus, a, um, adj. i. e. DIC-nus; root in Sanscr. daç-as, fame; Gr. δοκέω, δόξα; Lat.: decet, decus,"],
     ["dilapido", "dī-lăpĭdo, āre, v. a., lit., to scatter like stones; hence,"],
@@ -10355,7 +10397,7 @@
     ["effero1", "ef-fĕro or ecfĕro (cf. Neue, Formenl. 2, 766), extŭli, ēlatum, efferre or ecferre, v. a.,"],
     [
       "effervesco",
-      "ef-fervesco, ferbui (so Cic. Cael. 31, 77 al.; ante- and post-class. fervi, Cato R. R. 115, 1; Tac. A. 1, 74), 3,"
+      "ef-fervesco, ferbui (so Cic. Cael. 31, 77 al.; ante- and post-class. fervi, Cato R. R. 115, 1; Tac. A. 1, 74), 3, v. inch. n."
     ],
     ["effervo", "ef-fervo, ĕre (praes. effervent, Vitr. 2, 6, 5), v. n.,"],
     ["effeto", "effēto (effecto), āre,"],
@@ -10405,7 +10447,10 @@
     ["eho", "ĕhŏ, interj.; in the comic poets, used in asking, commanding, or scolding,"],
     ["eia", "ēiă (in MSS. also hēiă), interj. εἴα."],
     ["eicio", "ē-ĭcĭo (or ejicio), jēci, jectum, 3 (eicit, dissyl., Lucr. 3, 877; 4, 1272), v. a. jacio,"],
-    ["ejulo", "ējŭlo, āre (also dep. hejulor, āri, Prisc. 797), v. n. and a."],
+    [
+      "ejulo",
+      "ējŭlo, āre (also dep. hejulor, āri, Prisc. 797), v. n. and a. [from the exclamation hei, heu; cf. Doëd. Syn. 3, p. 156]"
+    ],
     ["ejuratio", "ējūrātĭo (ējĕrātio, Tert. Spect. 4; cf. ejuro), ōnis, f. ejuro, II.,"],
     [
       "ejuro",
@@ -10413,7 +10458,7 @@
     ],
     ["ejusdemmodi", "ējusdemmŏdi idem - modus,"],
     ["ejusmodi", "ējusmŏdi is-modus, usually written ejus modi (sometimes trisyl.),"],
-    ["elabor", "ē-lābor, elapsus (elabsus), 3,"],
+    ["elabor", "ē-lābor, elapsus (elabsus), 3, v. dep. n. and a."],
     ["elaphoboscon", "ĕlăphŏboscon, i, n., = ἐλαφοβόσκον (deer-food),"],
     ["elecebra", "ēlĕcĕbra (also exlec-), ae, f. elicio,"],
     ["electarium", "ēlectārĭum (also ēlectuārium), ii, n. ecligma,"],
@@ -10449,7 +10494,7 @@
     ["emancipatio", "ēmancĭpātĭo (emancup-), ōnis, f. emancipo.—Jurid. t. t."],
     ["emancipo", "ē-mancĭpo (ēmancŭpo), āvi, ātum, 1, v. a.—Jurid. t. t."],
     ["emblema", "emblēma, ătis (abl. plur. emblematis, Cic. Verr. 2, 4, 22; * Quint. 2, 4, 27), n.,"],
-    ["emereo", "ē-mĕrĕo, ŭi, ĭtum, 2, v. a., and (perh. not ante-Aug.) ē-mĕrĕor, ĭtus, 2,"],
+    ["emereo", "ē-mĕrĕo, ŭi, ĭtum, 2, v. a., and (perh. not ante-Aug.) ē-mĕrĕor, ĭtus, 2, v. dep. a."],
     ["emico", "ē-mĭco, cŭi (cf. Quint. 1, 6, 17), cātum, 1, v. n.,"],
     ["eminus", "ē-mĭnus, adv. manus; cf. the opp. comminus; lit., hands apart, i. e. not hand to hand,"],
     ["emissarius", "ēmissārĭus, ii, m. id.; sent out, put forth; hence,"],
@@ -10488,7 +10533,7 @@
     ["enhaemon", "ĕnhaemon, i, n., = ἔναιμον (sc. φάρμακον),"],
     [
       "enitor",
-      "ē-nītor, -nīsus or -nixus (enixus, of bodily exertion, esp. of childbirth: enisus, of labor for an end, esp. of mental effort, etc., v. infra), 3, v. dep. n."
+      "ē-nītor, -nīsus or -nixus (enixus, of bodily exertion, esp. of childbirth: enisus, of labor for an end, esp. of mental effort, etc., v. infra), 3, v. dep. n. and act."
     ],
     ["enormitas", "ēnormĭtas, ātis, f. enormis (postAug.)."],
     ["ens", "ens, entis, n. sum,"],
@@ -10515,7 +10560,7 @@
     ["epicrocum", "ĕpī^crŏcum, i, n., = ἐπίκροκον (v. Lid. and Scott sub h. v.),"],
     [
       "epigramma",
-      "ĕpĭgramma, ătis, n. (dat. plur. epigrammatis, Cic. Att. 1, 16, 15.—Gen. plur.: epigrammatōn, Mart. 1 praef.; 1, 2; -matum, Suet. Aug. 85),"
+      "ĕpĭgramma, ătis, n. (dat. plur. epigrammatis, Cic. Att. 1, 16, 15.—Gen. plur.: epigrammatōn, Mart. 1 praef.; 1, 2; -matum, Suet. Aug. 85), = ἐπίγραμμα."
     ],
     [
       "epiredium",
@@ -10534,7 +10579,6 @@
     ["epitome", "ĕpĭtŏmē (nom. ĕpĭtŏma, Cic. Att. 12, 5, 3), ēs, f., = ἐπιτομή,"],
     ["epitonium", "ĕpĭtŏnĭum, ii, n., = ἐπιτόνιον (also written ĕpistŏmion = ἐπιστόμιον),"],
     ["epodos", "ĕpōdos, i, m., = ἐπωδός (singing to),"],
-    ["eporedias", "eporedias Galli bonos equorum domitores vocant, Plin. 3, 17, 21, § 123; cf. Epona"],
     ["epos", "ĕpos (occurring only in the nom. and acc.), n., = ἔπος,"],
     ["epoto", "ē-pōto (ex-poto, Plaut. Trin. 2, 4, 5, v. infra), āvi,"],
     ["epulo1", "ĕpŭlo, ōnis (also EPOLONUS, i, acc. to Paul. ex Fest. p. 78, 11 Müll.), m. epulum,"],
@@ -10551,10 +10595,13 @@
       "ĕquĭdem, adv. comp. of the interj. ĕ and quidem enclit.; cf. edepol, a demonstrative corroborative particle,"
     ],
     ["equus", "ĕquus, i (gen. plur. equūm, Verg. G. 2, 542; Stat. Th. 4, 409 al.), m."],
-    ["era", "ĕra (less correctly, hera; v. erus), ae (archaic"],
+    ["era", "ĕra (less correctly, hera; v. erus), ae (archaic gen. sing. ĕrāï, Aus. Idyll. 7, 5), f. [erus]"],
     ["eradico", "ē-rādīco (exr-), āvi, ātum, 1 (archaic inf. eradicarier, Plaut. Aul. 2, 4, 21), v. a.,"],
     ["eremus", "ĕrēmus (ĕrĕmus, Prud. Cathem. 5, 89; id. Psych. 371), a, um, adj., = ἔρημος,"],
-    ["erepo", "ē-rēpo, psi, 3 (pluperf. subj. sync. erepsemus, Hor. S. 1, 5, 79), v. n. and a."],
+    [
+      "erepo",
+      "ē-rēpo, psi, 3 (pluperf. subj. sync. erepsemus, Hor. S. 1, 5, 79), v. n. and a. (anteclass. and since the Aug. period.)."
+    ],
     [
       "ergo",
       "ergō (rarely with short o in Ov. and the post-Aug. poets, Ov. H. 5, 59 Lennep.; id. Tr. 1, 1, 87; Luc. 9, 256; Val. Fl. 2, 407; Claud. Ep. 4, 17), adv."
@@ -10635,7 +10682,10 @@
     ["excalceo", "ex-calcĕo (-calcĭo), āvi, ātum, 1, v. a. (the deponent form, v. below),"],
     ["excanto", "ex-canto, āvi, ātum (excantassit = excantaverit, Tab. XII. ap. Sen. Q. N. 4, 7, 2), 1, v. a.,"],
     ["excaudico", "ex-caudĭco (-cōdico), āre, v. a. [caudex),"],
-    ["excello", "ex-cello, cellŭi, celsum, 3 (also acc. to the 2d conj.,"],
+    [
+      "excello",
+      "ex-cello, cellŭi, celsum, 3 (also acc. to the 2d conj., praes. indic. excellet, Aem. Mac. ap. Diom. p. 371 P., and subj. excelleat, Cic. Fragm. ap. Prisc. p. 838 and 896 P.), v. a. and n. [cello]"
+    ],
     ["excerebro", "ex-cĕrē^bro, āre cerebrum,"],
     ["excidium1", "excĭdĭum (sometimes written exscidium, as if from exscindo), ii, n. [usually referred to ex-cīdo],"],
     [
@@ -10679,7 +10729,7 @@
     ["exercitorius", "exercĭtōrĭus, a, um, adj. exercitor (post-class.)."],
     [
       "exercitus2",
-      "exercĭtus, ūs (gen. sing. exerciti, Naev. ap. Charis. p. 103 P.; Att. Trag. Fragm. 150, 311 (Rib. p. 155, 177); Varr. ap. Non. 485, 16 sq. EXERCITVIS, acc. to Non. ib. 11, without example. EXERCITVVS, Inscr. Orell. 4922.—Dat.: exercitu, Caes. B. C. 3, 96; Liv. 9, 5; 9, 41; 22, 1 al.), m."
+      "exercĭtus, ūs (gen. sing. exerciti, Naev. ap. Charis. p. 103 P.; Att. Trag. Fragm. 150, 311 (Rib. p. 155, 177); Varr. ap. Non. 485, 16 sq. EXERCITVIS, acc. to Non. ib. 11, without example. EXERCITVVS, Inscr. Orell. 4922.—Dat.: exercitu, Caes. B. C. 3, 96; Liv. 9, 5; 9, 41; 22, 1 al.), m. [exerceo]"
     ],
     ["exfir", "exfir, purgamentum, unde adhuc manet suffitio, Paul. ex Fest. p. 79, 13 Mull."],
     ["exfuti", "exfuti, effusi, ut MERTAT pro mersat, Paul. ex Fest. p. 81, 10 Müll."],
@@ -10828,7 +10878,7 @@
     ["exsulto", "exsulto (exult-), āvi, ātum, 1,"],
     [
       "exsupero",
-      "ex-sŭpĕro (exup-), āvi, ātum (gen. plur. part. sync. exsuperantum, Varr. L. L. 7, § 18 Müll.), 1, v. n. and a."
+      "ex-sŭpĕro (exup-), āvi, ātum (gen. plur. part. sync. exsuperantum, Varr. L. L. 7, § 18 Müll.), 1, v. n. and a. (mostly poet. and in post-Aug. prose)."
     ],
     ["exsurdo", "ex-surdo (exurdo), āvi, ātum, 1, v. a. surdus,"],
     ["exsurgo", "ex-surgo (exurgo), surrexi, 3, v. n. (archaic inf. pres. pass. exsurgier, Plaut. Ps. prol. fin.),"],
@@ -11102,7 +11152,10 @@
       "fetus1",
       "fētus (foet-), a, um, adj. Part., from † FEO, whence also: fecundus, femina, fenus, felix, that is or was filled with young (syn.: gravidus, praegnans)."
     ],
-    ["fetus2", "fētus (foet-), ūs (heteroclit. abl. plur.: fetis, Att. ap. Non. 489, 6, v. in the foll.), m. †"],
+    [
+      "fetus2",
+      "fētus (foet-), ūs (heteroclit. abl. plur.: fetis, Att. ap. Non. 489, 6, v. in the foll.), m. [† feo, v. the preced. art.]"
+    ],
     ["fiber", "fĭber, fibri[ī], m., = castor, late Lat. beber [whence Germ. Biber; Eng. beaver],"],
     ["fibra", "fī^bra, ae, f. acc. to Doed. Syn. 3, p. 22, kindr. with filum (cf. the Eng. string in both senses),"],
     [
@@ -11835,7 +11888,6 @@
     ["hasta", "hasta (asta), ae, f. Sanscr. hastas, hand; cf. Gr. root χαδ- in χανδάνω, pre-hendo,"],
     ["hastile", "hastīle (also astīle), is, n. hasta,"],
     ["hau1", "hau (also au), interj., an exclamation of pain or grief,"],
-    ["hau2", "hau = haud, v. haud"],
     [
       "haud",
       "haud or haut (in the form hau, before consonants, several times in Plautus acc. to the Cod. Ambros., and in Inscr. Orell. 4848: HEIC. EST. SEPVLCRVM. HAV. PVLCRVM. PVLCRAI. FEMINAE; also Tac. A. 2, 36; 6, 43 (49), Nipperdey, Ritter; hence, also hauscio = haud scio; cf. Ritschl, prol. ad Plaut. Trin. p. 99 sq. and p. 325), adv. perh. orig. hau = οὐ, v. Ritschl l. l. But cf. Hand, Turs. III. 15.—Acc. to Corss. Ausspr. 1, 205, haud = pronom. stem ho + au (Sanscr. ava, away) + de, as in unde, etc., a subjective and intensive negative particle,"
@@ -11991,7 +12043,6 @@
     ["honorus", "hŏnōrus, a, um, adj. honor, analog. with decorus from decor (poet. and in postAug. prose). *"],
     ["hora1", "hōra, ae (archaic gen. sing. horāï, Lucr. 1, 1016.—In abl. plur. HORABVS, Inscr. Orell. 4601), f."],
     ["horaeus", "hōraeus, a, um, adj., = ὡραῖος (sc. τάριχος),"],
-    ["horctum", "horctum et forctum pro bono dicebant, Paul. ex Fest. p. 102 Müll.: cf. fortis"],
     ["hordeaceus", "hordĕācĕus (or ord-), a, um, adj. hordeum,"],
     ["hordearius", "hordĕārĭus (also ordearius and hordĭarius), a, um, adj. id.,"],
     [
@@ -12105,7 +12156,7 @@
     ["illotus", "illōtus (inl-, illautus and illūtus), a, um, adj. in-lotus,"],
     [
       "illudo",
-      "illūdo (inl-), si, sum, 3 (acc. to the first conj. illudiabant, Gell. 1, 7, 3; perf. subj. inlusseris, Cic. Lael. 26, 99 Bait., Lahm.), v. n. and a."
+      "illūdo (inl-), si, sum, 3 (acc. to the first conj. illudiabant, Gell. 1, 7, 3; perf. subj. inlusseris, Cic. Lael. 26, 99 Bait., Lahm.), v. n. and a. [in-ludo]"
     ],
     ["illustris", "illustris (inl-), e (nom. sing. masc. illuster. Val. Max. 4, 1, 5; 4, 3, 11), adj."],
     [
@@ -12244,7 +12295,10 @@
     ["incenis", "in-cēnis (in-coen-), e, adj. in-cenatus,"],
     ["inceno", "in-cēno (in-coen-), āre, 1, v. n.,"],
     ["incense", "incensē, false read. in Gell. 10, 3, 13, instead of impense; v. impendo"],
-    ["incertus", "incertus, a, um (archaic gen. plur. incertūm, Pac. ap. Non. 495, 27), adj."],
+    [
+      "incertus",
+      "incertus, a, um (archaic gen. plur. incertūm, Pac. ap. Non. 495, 27), adj. [2. incertus; hence, acc. to certus]"
+    ],
     ["incesso", "incesso, cessīvi (less freq. cessi. Tac H. 2, 23; 3, 77; Luc. 5, 680), 3, v. a. incedo,"],
     [
       "incido1",
@@ -12411,7 +12465,10 @@
     ["ingravesco", "in-grăvesco, 3 (in tmesi: inque gravescunt, Lucr. 4, 1250), v. inch. n.,"],
     ["ingravido", "in-grăvĭdo, āre, v. a. (late Lat.)."],
     ["ingravo", "in-grăvo, āvi, ātum, 1, v. a. (poet. and in post-Aug. prose)."],
-    ["ingredior", "in-grĕdĭor, essus 3, (in tmesi: ut velit ire inque gredi, Lucr. 4, 888), v. dep. n. and a."],
+    [
+      "ingredior",
+      "in-grĕdĭor, essus 3, (in tmesi: ut velit ire inque gredi, Lucr. 4, 888), v. dep. n. and a. [1. in-gradior]"
+    ],
     ["ingruo", "ingrŭo, ŭi, 3, v. n. in-ruo, with an epenth. g from gruo, kindr. with κρούω,"],
     ["inguen", "inguen, inis, n. (also late Lat. inguĭ-na, ae, f., Isid. 4, 6, 19),"],
     [
@@ -12598,7 +12655,7 @@
     ["investigo", "in-vestīgo, āvi, ātum, 1, v. a. (investigandum for investigandorum, Pac. ap. Non. 495, 26),"],
     [
       "invicem",
-      "invĭcem, in MSS. and edd. often separately, in vĭcem (poet. in tmesi: inque vicem, Verg. G. 4, 166; id. A. 12, 502; Ov. M: 6, 631; 9, 525; id. Her. 17, 180; Stat. Th. 2, 149; 7, 817 al.), adv."
+      "invĭcem, in MSS. and edd. often separately, in vĭcem (poet. in tmesi: inque vicem, Verg. G. 4, 166; id. A. 12, 502; Ov. M: 6, 631; 9, 525; id. Her. 17, 180; Stat. Th. 2, 149; 7, 817 al.), adv. [in-vicis]"
     ],
     ["invitatus", "invītātus, ūs, m. (only in abl. sing.)"],
     [
@@ -12790,14 +12847,14 @@
     ["lacrimatio", "lăcrĭmātĭo (lacrŭm-), ōnis, f. id.,"],
     ["lacrimo", "lā^crĭmo (arch. lacrŭmo; not lacry̆-), āvi, ātum, 1, v. n., and lacrĭmor, ātus, 1, v. dep. lacrima,"],
     ["lacrimosus", "lăcrĭmōsus (lacrŭm-, lacry̆m-), a, um, adj. lacrima,"],
-    ["lacteo", "lactĕo, ēre (used almost exclusively in the"],
+    ["lacteo", "lactĕo, ēre (used almost exclusively in the part. pres.), v. a. [lac]"],
     [
       "lactes",
       "lactes, ium (in sing. lactis, is, only, acc. to Prisc. p. 686, erroneously on account of lactis agninas), f. root lag-; Gr. λαγαρός; cf. Lat. languidus, laxus,"
     ],
     ["lacticolor", "lactĭcŏlor, ōris, adj. lac-color,"],
     ["lactidiacus", "lactĭdĭăcus, λελακτισμένος (that kicks, or that has been wounded by kicking),"],
-    ["lacto1", "lacto, āvi, ātum (used almost exclusively in the"],
+    ["lacto1", "lacto, āvi, ātum (used almost exclusively in the part. pres.), 1, v. a. and n. [lac]"],
     [
       "lacuna",
       "lăcūna (collateral form lŭcūna; cf. Lachm. ad Lucr. vol. 2, p. 205; lăcūnā-tūra, App. Flor. 15, p. 351, 2 Hildebrand; v. infra), ae, f."
@@ -12941,7 +12998,6 @@
       "lăvo, lāvi, lautum, lăvātum and lōtum (in class. prose, perf. lāvi; sup. always lavātum; perf. part. lautus; the other forms of the first conj. Also, pres. lavĕre; second pers. lavis, ante-class. and poet.; cf. Diom. 1, p. 377; v. Neue, Formenl. second ed. 2, p. 420), 1 and 3, v. a. and n. [Gr. λυ- in λύθρον; strengthened in λούω, λοῦτρον; cf. λόϝετρον; Lat. luo (pol-luo, etc.), diluvium, lutus]"
     ],
     ["laxo", "laxo, āvi, ātum, 1, v. a. (rarely n.; v. I. B. 2. β. and II. B. β. infra) [id.],"],
-    ["leber", "leber for liber, v. 1. liber"],
     ["lectarius", "lectārĭus, κλινοποιός (a couch-maker),"],
     [
       "lectus2",
@@ -12960,7 +13016,7 @@
     ["leiostrea", "leiostrĕa (līostrĕa), ae, f., = λειόστρεον,"],
     [
       "lenio",
-      "lēnĭo, īvi or ĭi, ītum, 4 (imperf. lenibant, Verg. A. 4, 528: lenibat, id. ib. 6, 468; fut. lenibunt, Prop. 3, 20 (4, 21), 32), v. a. and n."
+      "lēnĭo, īvi or ĭi, ītum, 4 (imperf. lenibant, Verg. A. 4, 528: lenibat, id. ib. 6, 468; fut. lenibunt, Prop. 3, 20 (4, 21), 32), v. a. and n. [1. lenis]"
     ],
     ["lenocinor", "lēnōcĭnor, ātus, 1, v. dep. 1. leno; lit., to pander; hence, transf.."],
     ["lens1", "lens, dis, f.,"],
@@ -13085,7 +13141,10 @@
       "lĭno, lēvi (līvi), lĭtum, 3, and lĭnĭo, īvi, ītum. 4 (contr. form of the inf. perf. lisse for livisse. Spart. Hadr. 4: perf. livi, Cato, R. R. 69; Col. 12, 50, 17: levi, Hor. C. 1, 20, 3: lini for livi, acc. to Prisc. p. 898 P.), v. a."
     ],
     ["linostema", "lĭnostema, est vestis ex lana linoque contexta:"],
-    ["linquo", "linquo, līqui, 3 (part. lictus, Capitol. M. Aurel. 7 dub.), v. a."],
+    [
+      "linquo",
+      "linquo, līqui, 3 (part. lictus, Capitol. M. Aurel. 7 dub.), v. a. [Gr. λιπ- in λείπω, λοιπός; cf. Lat. licet]"
+    ],
     [
       "linter",
       "linter, tris (nom. lintris, Sid. Carm. 5, 283), f. (m., Tib. 2, 5, 34) [old form lunter for plun-ter; root πλύνω, to wash; cf. pluvia; hence]"
@@ -13128,7 +13187,10 @@
     ["litterosus", "littĕrōsus (lītĕr-), a, um, adj. id.,"],
     ["litterula", "littĕrŭla (lītĕr-), ae, f. dim. littera."],
     ["litus3", "lītus (not littus), ŏris, n. cf. λίμνη, λειμών, λιμήν; and lino,"],
-    ["lituus", "lĭtŭus, i (gen. plur. lituum, Luc. 1, 237; Val. Fl. 6, 166; Sil. 13, 146), m."],
+    [
+      "lituus",
+      "lĭtŭus, i (gen. plur. lituum, Luc. 1, 237; Val. Fl. 6, 166; Sil. 13, 146), m. [prob. Etruscan; prim. signif. crooked]"
+    ],
     ["liveo", "līvĕo, ēre, v. n. for pliveo; Gr. πελιός, πελλός, dark-blue; cf.: pullus, pallidus,"],
     ["locellus", "lŏcellus, i, m. dim. locus,"],
     [
@@ -13268,7 +13330,7 @@
     ["madeo", "mădĕo, ŭi, ēre, v. n. Gr. μαδάω, to drip; cf. Sanscr. mad-, to be merry; Gr. μαστός and μεστός,"],
     [
       "maereo",
-      "maerĕo (moer-), ēre (maerui, Prisc. 8, p. 817; Vop. Carus, 1, 4; part. gen. plur. maerentūm, Verg. A. 11, 216; dep. collat. form dub., Matius ap. Varr. L. L. 7, § 95 Müll., where, for maerebar and mirabar of the MSS., Müller reads maerebat; and Cic. Sest. 39, 84, where, for maerebamini, the best MSS. have maerebatis), v. n. and a."
+      "maerĕo (moer-), ēre (maerui, Prisc. 8, p. 817; Vop. Carus, 1, 4; part. gen. plur. maerentūm, Verg. A. 11, 216; dep. collat. form dub., Matius ap. Varr. L. L. 7, § 95 Müll., where, for maerebar and mirabar of the MSS., Müller reads maerebat; and Cic. Sest. 39, 84, where, for maerebamini, the best MSS. have maerebatis), v. n. and a. [root mis; Gr. μῖσος, μισέω; Lat. miser; cf. moestus]"
     ],
     ["maeste", "maestē (moestē), adv., v. maestus"],
     ["maestifico", "maestĭfĭco (moest-), āvi, ātum, 1, v. a. maestus-facio,"],
@@ -13363,7 +13425,7 @@
     ],
     [
       "mane",
-      "māne, indecl. (archaic abl. mani, like luci, vesperi: a mani ad vesperum, Plaut. Most. 3, 2, 80; id. Poen. 3, 3, 37), n."
+      "māne, indecl. (archaic abl. mani, like luci, vesperi: a mani ad vesperum, Plaut. Most. 3, 2, 80; id. Poen. 3, 3, 37), n. [old Lat. manus, good; whence immanis; cf. Manes]"
     ],
     ["maneo", "mănĕo, nsi, nsum (contr. perf. mansti for mansisti, Lucil. ap. Gell. 18, 8), 2, v. n. and a."],
     ["manicula", "mănĭcŭla, ae, f. dim. manus."],
@@ -13381,7 +13443,7 @@
     ["manticulor", "mantĭcŭlor, 1, v. dep. manticula; lit., to be busied with purses; hence,"],
     ["mantisa", "mantīsa (mantissa), ae, f. Tuscan."],
     ["manuballista", "mănŭ-ballista and balista, ae, f.,"],
-    ["manubiae", "mănŭbĭae, ārum (in sing., v. infra, II.), f."],
+    ["manubiae", "mănŭbĭae, ārum (in sing., v. infra, II.), f. [1. manus]"],
     ["manubrium", "mănūbrĭum (mănĭbrĭum), ii, n. 1. manus,"],
     ["manuciolum", "mănŭcĭŏlum (mănĭc-), i, n. dim. manucium,"],
     ["manucium", "mănŭcĭum (mănĭc-) [manus], = χειρίς,"],
@@ -13442,7 +13504,7 @@
     ],
     [
       "mathesis",
-      "măthēsis, is (with the second syll. short: involvit măthĕsi, Prud. adv. Symm. 2, 893 al.; Sid. Carm. 5, 131), f.,"
+      "măthēsis, is (with the second syll. short: involvit măthĕsi, Prud. adv. Symm. 2, 893 al.; Sid. Carm. 5, 131), f., = μάθησις (lit., knowledge, science; hence, in partic.)."
     ],
     ["matricida", "mātrĭcīda (scanned matrĭcĭda, Sid. Carm. 5, 291), ae, comm. mater-caedo,"],
     ["matricula", "mātrīcŭla, ae, f. dim. matrix,"],
@@ -13468,15 +13530,10 @@
       "mazonomus",
       "māzŏnŏmus, i, m. (acc. to others, māzŏnŏmon, i, n.; the m. form corresponds with the Greek word μαζονομος, sc. κύκλος),"
     ],
-    ["me", "me, for mihi, v. ego"],
     ["meddix", "meddix (medix), icis, m. from the root med-, medeor; cf. Homeric μέδοντες,"],
     [
       "medela",
       "mĕdēla (mĕdella, Lachm. ad Lucr. p. 204; Schol. Bob. ad Cic. Red. ad Quir. p. 251, 8 Bait.), ae, f. medeor,"
-    ],
-    [
-      "medialis2",
-      "mĕdĭālis, e, adj.: medialem appellabant hostiam atram, quam meridie immolabant, Paul. ex Fest. p. 124 Müll.; cf. meridies"
     ],
     ["medimnum", "mĕdimnum, i, n., and mĕdim-nus, i, m., = μέδιμνος, a Greek measure of corn,"],
     ["mediocris", "mĕdĭō^cris, e (ō usually; rarely ŏ), adj. medius,"],
@@ -13544,7 +13601,7 @@
     ["mentio2", "mentĭo, ire, 4, v. n. (archaic collat. form of mentior, Prisc. 8, 6, 29, p. 799 P.):"],
     [
       "mentior",
-      "mentĭor, ītus, 4 (fut. mentibitur, for mentietur, Plaut. Mil. 1, 1, 35; 2, 2, 99; v. Neue, Formenl. 2, p. 448), v. dep. n. and a."
+      "mentĭor, ītus, 4 (fut. mentibitur, for mentietur, Plaut. Mil. 1, 1, 35; 2, 2, 99; v. Neue, Formenl. 2, p. 448), v. dep. n. and a. [prob. from root men-, whence mens, memini, q. v. Original meaning, to invent; hence],"
     ],
     ["mentum1", "mentum, i, n. root men-, min-, to project; cf.: minae, minari, etc.,"],
     ["meraculus", "mĕrācŭlus (also sync., meraclus), a, um,"],
@@ -13612,7 +13669,10 @@
     ["mico", "mĭco, ŭi (pf. subj. micaverit, Sol. 53), 1, v. n."],
     ["mictualis", "mictŭālis, e, adj. id. (only post class)."],
     ["micula", "mīcŭla, ae, f. dim. mica,"],
-    ["migro", "mī^gro, āvi, ātum, 1 (migrassit for migraverit, Cic. Leg. 3, 4, 11), v. n. and a."],
+    [
+      "migro",
+      "mī̆gro, āvi, ātum, 1 (migrassit for migraverit, Cic. Leg. 3, 4, 11), v. n. and a. [etym. dub.; cf. Sanscr. root mā, exchange; also meo]"
+    ],
     [
       "miles",
       "mīlĕs (MEILES, Inscr. Mur. 582; late form, milex, Gromat. Vet. p. 246, 19), ĭtis, comm. [Sanscr root mil-, to unite, combine; cf.: mille, milites, quod trium millium primo legio fiebat, ac singulae tribus Titiensium, Ramnium, Lucerum milia singula militum mittebant, Varr. L. L. 5, § 89 Müll.],"
@@ -13660,7 +13720,6 @@
     ["mirimodis", "mīrĭmŏdīs, adv. mirus-modus; cf. multimodis; v. Lorenz ad Plaut. Most. 3, 2, 98,"],
     ["mirmillo", "mirmillo (murmillo, myrmillo), ōnis, m. [μορμύλος],"],
     ["miror", "mīror, ātus, 1 (act. collat. form, v. miro), v. dep. a. and n."],
-    ["mis", "mis, an archaic form for meis; v. meus"],
     ["miscellaneus", "miscellānĕus (miscill-), a, um, adj. miscellus,"],
     ["miscellus", "miscellus (miscillus, Mart. Cap. 9, § 997), a, um, adj. misceo,"],
     [
@@ -13945,7 +14004,7 @@
       "nāsus, i, m. (ante - class. nasum, i, n.: quīs oculi non sunt neque nasum, Lucil. ap. Non. 215, 4; Plaut. Am. 1, 1, 288; id. Curc. 1, 2, 18; id. Men. 1, 2, 57; id. Mil. 4, 6, 41),"
     ],
     ["natis", "nătis, is, more freq. in the plur., nă-tes, ium, f. akin to Gr. νῶτον, back; cf. νόσφι,"],
-    ["natrix", "nā^trix, īcis (once m.:"],
+    ["natrix", "nā̆trix, īcis (once m.: natrix violator aquae, Luc. 9, 720; usually), f. [no]"],
     ["natus2", "nātus, ūs (used only in abl. sing.), m."],
     ["nauarchus", "nauarchus, i, m. (less correctly nav-), = ναύαρχος,"],
     ["naucum", "naucum, i, n., or naucus, i, m. etym. dub.; cf. nugae,"],
@@ -14071,7 +14130,10 @@
       "nexo",
       "nexo, xŭi and xi, 3 (also of the first conj., acc. to Prisc. 9, 6, 33, p. 860 sq.; 10, 8, 48, p. 904; Diom. 1, p. 366; and in the reading: nexantem nodis seque in sua membra plicantem, Verg. A. 5, 279 Conington; but here the better reading is nixantem, Rib. and Forbig. ad loc.; cf. also Neue, Formenl. 2, p. 421 sq.), v. freq. a."
     ],
-    ["ni", "nī (old orthography nei, v. in the foll.), adv. and conj."],
+    [
+      "ni",
+      "nī (old orthography nei, v. in the foll.), adv. and conj. [identical with ne and the prim. form, whence nisi, i. e. si ni]"
+    ],
     [
       "nico1",
       "nĭco, ci, 3, v. n. root gnic-, gnig-; Germ. neigen; cf. conivere (for cognigvere), to close (the eyelids), shut fast; v. also nitor, nixus,"
@@ -14246,7 +14308,7 @@
     ],
     [
       "ob",
-      "ŏb (old form obs, v. III.), prep. with acc. (in late Lat. also with the abl.: OB PERPETVO EIVS ERGA SE AMORE, Inscr. Orell. 106)"
+      "ŏb (old form obs, v. III.), prep. with acc. (in late Lat. also with the abl.: OB PERPETVO EIVS ERGA SE AMORE, Inscr. Orell. 106) [Osc. op; kindr. with Sanscr. api; Gr. ἐπί]"
     ],
     ["obba1", "obba, ae, f., a vessel large at the bottom,"],
     ["obduco", "ob-dūco, xi, ctum (inf. perf. sync. obduxe, Arg. ad Plaut. Merc. 7), 3, v. a.,"],
@@ -14254,7 +14316,7 @@
     ["obelus", "ŏbĕlus, i, m., = ὀβελός (a spit),"],
     [
       "obeo",
-      "ŏb-ĕo, īvi or ĭi (obivi, Verg. A. 6, 801; Aus. Epit. 32, 4; Anthol. Lat. 4, 97, 1; contr. obit for obiit, Lucr. 3, 1042; Luc. 9, 189; Juv. 6, 559), ĭtum, 4"
+      "ŏb-ĕo, īvi or ĭi (obivi, Verg. A. 6, 801; Aus. Epit. 32, 4; Anthol. Lat. 4, 97, 1; contr. obit for obiit, Lucr. 3, 1042; Luc. 9, 189; Juv. 6, 559), ĭtum, 4 (lengthened form, obinunt obeunt, Paul. ex Fest. p. 189 Müll.), v. n. and a."
     ],
     [
       "obex",
@@ -14298,7 +14360,7 @@
     ["obnuntio", "ob-nuntio (-nuncio), āvi, ātum, 1, v. a."],
     [
       "oboedio",
-      "ŏb-oedĭo (better than ŏb-ēdĭo, Cic. Rep. 3, 29, 41; Front. Ep. ad Verr. 7 Mai.; id. Fer. Als. 3; cf.: oboedire, obaudire, Paul. ex Fest. p. 187 Müll. and Bramb. s. v.— Ante-class. form of the fut., oboedibo: oboedibo tibi, Afran. ap. Non. 507, 30),"
+      "ŏb-oedĭo (better than ŏb-ēdĭo, Cic. Rep. 3, 29, 41; Front. Ep. ad Verr. 7 Mai.; id. Fer. Als. 3; cf.: oboedire, obaudire, Paul. ex Fest. p. 187 Müll. and Bramb. s. v.— Ante-class. form of the fut., oboedibo: oboedibo tibi, Afran. ap. Non. 507, 30), īvi or ĭi, ītum, īre, 4, v. n. [ob-audio]"
     ],
     [
       "obruo",
@@ -14359,7 +14421,7 @@
       "occido1",
       "occīdo (obc-), cīdi, cīsum, 3 (occisit for occiderit, Lex Num. Pompil. ap. Paul. ex Fest. s. v. occisum. pp. 178 and 179; also Lex XII. Tab. ap. Macr. S. 1, 4), v. a. ob-caedo,"
     ],
-    ["occino", "occĭno, ŭi (perf. occecini, Liv. 6, 41, 8: occanui, Serv. ad Verg. G. 2, 38, 4), 3, v. n."],
+    ["occino", "occĭno, ŭi (perf. occecini, Liv. 6, 41, 8: occanui, Serv. ad Verg. G. 2, 38, 4), 3, v. n. [ob-cano]"],
     [
       "occipio",
       "occĭpĭo, cēpi (coepi), eptum, 3 (fut. perf. occepso for occepero, Plaut. Am. 2, 2, 41; id. Cas. 5, 4, 22: occepsit for occeperit, id. As. 4, 1, 49), v. a. and n."
@@ -14497,7 +14559,7 @@
     ["opitulor", "ŏpĭtŭlor, ātus, 1 (old inf. pres. opitularier; v. in the foll.), v. dep. n."],
     [
       "opperior",
-      "oppĕrĭor (obp-), pĕrītus and pertus, 4 (arch. forms, fut. opperibor, Plaut. Truc. 1, 2, 107 al.; inf. opperirier, id. ib. 2, 3, 5; v. infra; Ter. Eun. 5, 2, 51), v. dep. n. and a."
+      "oppĕrĭor (obp-), pĕrītus and pertus, 4 (arch. forms, fut. opperibor, Plaut. Truc. 1, 2, 107 al.; inf. opperirier, id. ib. 2, 3, 5; v. infra; Ter. Eun. 5, 2, 51), v. dep. n. and a. [kindred with experior, from perior, whence peritus]"
     ],
     [
       "oppidum",
@@ -14823,7 +14885,10 @@
     ["pausea", "pausĕa (pōsĕa or pōsĭa and pau-sĭa), ae, f.,"],
     ["pauxillulus", "pauxillŭlus (pausill-), a, um,"],
     ["pauxillus", "pauxillus (pausill-), a, um,"],
-    ["paveo", "păvĕo, pāvi (part. pres. gen. plur. paventūm, Ov. M. 14, 412), 2, v. n. and a."],
+    [
+      "paveo",
+      "păvĕo, pāvi (part. pres. gen. plur. paventūm, Ov. M. 14, 412), 2, v. n. and a. [etym. dub.; perh. akin with pavio]"
+    ],
     [
       "pavo1",
       "pāvo, ōnis (ante-class. and late collat. form pāvus, i, Enn. ap. Charis. p. 75 P., or Ann. v. 15 Vahl.; Arn. 7, 215; Tert. Pall. 5; id. Anim. 33; Aus. Epigr. 69; id. Ep. 20, 10; Vulg. 3 Reg. 10, 22; whence fem. pava, q. v.), m."
@@ -14845,7 +14910,7 @@
       "pecu",
       "pĕcu (dat. pecui, Lucil. ap. Gell. infra; plur.: pecua, pecuda; gen. pecuum, Cato ap. Gell. 7, 3, 37: pecubus, Lucr. 6, 1132), n."
     ],
-    ["peculatus", "pĕcūlātus (PEQVLATVS, Lex Apparit., v. in the foll.), ūs, m."],
+    ["peculatus", "pĕcūlātus (PEQVLATVS, Lex Apparit., v. in the foll.), ūs, m. [peculor]"],
     ["peculiolum", "pĕcūlĭŏlum, i, n. dim. peculium,"],
     [
       "pecunia",
@@ -14914,7 +14979,6 @@
     ["penniger", "pennĭger, ĕra, ĕrum, adj., or pinnĭ-ger penna-gero,"],
     ["pennipes", "pennĭpēs, ĕdis, adj. penna-pes,"],
     ["pennipotens", "pennĭpŏtens (pinn-; cf. Don. p. 1748 P.), entis, adj. penna-potens,"],
-    ["pensim", "pensim, adv., another reading for pensiculate; v. pensiculo"],
     ["pensio", "pensĭo, ōnis, f. pendo; lit., a weighing, weighing out; hence,"],
     ["pentagonius", "pentăgōnĭus, a, um, adj., = πενταγώνιος and pentăgōnus, a, um, = πεντάγωνος,"],
     ["pentameter", "pentămĕter, tri, m., = πεντάμετρος (containing five metrical feet),"],
@@ -14927,7 +14991,7 @@
     ["penuria", "pēnūrĭa or paenūrĭa, ae, f. Gr. πένομαι, to toil; πένης, poor; cf. σπάνις, πεῖνα,"],
     [
       "penus",
-      "pĕnus, ūs and i, m. and f., also pĕ-num, i, and pĕnus, ŏris, n. (gen. peneris, peniteris, only acc. to Gell. 4, 1, 2; a collat. form pĕnu, Afran., acc. to Charis. p. 113 P.; cf. also Don. Ter. Eun. 2, 3, 18)"
+      "pĕnus, ūs and i, m. and f., also pĕnum, i, and pĕnus, ŏris, n. (gen. peneris, peniteris, only acc. to Gell. 4, 1, 2; a collat. form pĕnu, Afran., acc. to Charis. p. 113 P.; cf. also Don. Ter. Eun. 2, 3, 18) [from the root pa- of pasco; Gr. πατέομαι; v. penates]"
     ],
     ["peplum", "pē^plum, i, n., and pē^plus, i, m., = πέπλον and πέπλος,"],
     ["pepunculus", "pĕpuncŭlus, i, m. dim. pepo,"],
@@ -14999,7 +15063,10 @@
     ["perfulgerat", "per-fulgĕrat (fulgŭrat),"],
     ["pergo", "pergo, perrexi, perrectum, 3, v. a. and n. per-rego."],
     ["perhiemo", "pĕr-hĭĕmo (pĕr-hy̆ĕmo), āre, v. n.,"],
-    ["periclitor", "pĕrīclĭtor, ātus, 1 (periclitatus, in pass. signif.; v. infra fin.), v. dep. a. and n."],
+    [
+      "periclitor",
+      "pĕrīclĭtor, ātus, 1 (periclitatus, in pass. signif.; v. infra fin.), v. dep. a. and n. [periculum]"
+    ],
     [
       "periculum",
       "pĕrīcŭlum (contr. pĕrīclum, very freq. in the poets, e. g. Plaut. Bacch. 4, 7, 29; Ter. And. 2, 2, 13; 5, 1, 2; 5, 2, 26 al.; Lucr. 1, 580; 2, 5 et saep.; Verg. A. 2, 709; 751; 3, 711 et saep.; Juv. 6, 94), i, n. [root, Sanscr. par, pi-par-mi, to conduct, guide; Gr. περάω, to pierce; πόρος. a way through, passage; Lat. porta, portus, ex - perior, per-itus; cf. Germ. fahren, Gefahr],"
@@ -15128,7 +15195,7 @@
     ],
     ["phalanx", "phălanx (post-class. fălanx), angis, f., = φάλαγξ."],
     ["phalaris1", "phălăris (phălēris), ĭdis, f., = φαλαρίς or φαληρίς."],
-    ["phalerae", "phălĕrae, ārum (neutr. phalera posita, Plin. 33, 1, 6, § 18; Jan. phaleras), f.,"],
+    ["phalerae", "phălĕrae, ārum (neutr. phalera posita, Plin. 33, 1, 6, § 18; Jan. phaleras), f., = τὰ φάλαρα."],
     ["phascola", "phascōla appellant Graeci, quas vulgus peras vocat, Paul. ex Fest. p. 223 Mull. ( = τὰ φάσκωλα,"],
     ["phaselaria", "phăsēlārĭa (făsēl- and făcēl-), ium, n. faselus,"],
     ["phaselus", "phăsēlus (phăsell- and făs-), i, m. and f., = φάσηλος."],
@@ -15188,7 +15255,10 @@
       "pinso",
       "pinso (pīso), pinsi and pinsŭi, pinsum, pinsĭtum, and pistum (pisatum, Fest. p. 158 Müll.), 3 (also in Varr. R. R. 1, 63 fin., the reading is pinsatur; archaic form of the imperf. pinsibant, Enn. ap. Varr. L. L. 5, § 23 Müll.; v. Enn. p. 147 fin. Vahl.), v. a."
     ],
-    ["pinus", "pīnus, ūs and i (dat. pinu, Prop. 3, 19, 19;"],
+    [
+      "pinus",
+      "pīnus, ūs and i (dat. pinu, Prop. 3, 19, 19; abl. sing. only pinu; gen. and abl. plur. pinorum and pinis), f., = πίτυς."
+    ],
     ["piper", "pĭper, pĭpĕris, n., = πέπερι (Sanscr. pippali or pippalī, the same),"],
     ["pirata", "pīrāta, ae, m., = πειρατής (an adventurer, hence),"],
     ["piscis", "piscis, is, m. [etym. dub.; cf. Angl. -Sax. fisk, Germ. Fisch],"],
@@ -15252,7 +15322,7 @@
     ],
     [
       "plebs",
-      "plebs (in inscriptions often PLEPS), -bis, and archaic plēbēs († plēbis), is and ĕi (plebium, Prud. στεφ. 10, 709: plebibus, Aug. Ep. 166), f."
+      "plebs (in inscriptions often PLEPS), -bis, and archaic plēbēs († plēbis), is and ĕi (plebium, Prud. στεφ. 10, 709: plebibus, Aug. Ep. 166), f. [root ple-, fill; whence Gr. πίμπλημι, πλήρης; cf. πλῆθος, multitude]"
     ],
     [
       "plecto1",
@@ -15296,7 +15366,10 @@
       "pŏlenta, ae, f. (collat. form pŏlen-tum, i, n., Cael. Aur. Tard. 3, 2; so plur.: pŏlenta, ōrum, Macr. S. 7, 15) [perh. from πάλη = pollen],"
     ],
     ["polio1", "pŏlĭo, īvi and ĭi, ītum, 4 (imperf polibant, Verg. A. 8, 436), v. a."],
-    ["polleo", "pollĕo (polet, pollet: quia nondum geminabant antiqui consonantes, Fest. p. 205 Müll.),"],
+    [
+      "polleo",
+      "pollĕo (polet, pollet: quia nondum geminabant antiqui consonantes, Fest. p. 205 Müll.), ēre, v. n. [potis-valeo]"
+    ],
     [
       "pollex1",
       "pollex, ĭcis, m. polleo; cf.: pollex nomen ab eo, quod pollet, accepit, Atei. Cap'to ap. Macr. S. 7, 13, 11."
@@ -15328,7 +15401,7 @@
     ["pomeridianus", "pōmĕrīdĭānus (postm-), a, um, adj. post-meridianus,"],
     [
       "pomerium",
-      "pōmērĭum and pōmoerĭum (the first is most freq. in inscrr., the latter in MSS.; but the better manuscripts have also, Varr. R. R. 1, 2, 13, and Tac. A. 12, 23 and 24, pomerium. A third form, post-moerium, Varr. L. L. 5, § 143 Müll., seems merely to have been assumed from the etymology; a fourth archaic form is posi-merium, pontificale pomoerium, qui auspicato olim quidem omnem urbem ambiebat praeter Aventinum... estque prosimerium quasi proxi-murium, pontifices auspicabantur, Paul. ex Fest. p. 248 Müll.), ĭi, n."
+      "pōmērĭum and pōmoerĭum (the first is most freq. in inscrr., the latter in MSS.; but the better manuscripts have also, Varr. R. R. 1, 2, 13, and Tac. A. 12, 23 and 24, pomerium. A third form, post-moerium, Varr. L. L. 5, § 143 Müll., seems merely to have been assumed from the etymology; a fourth archaic form is posi-merium, pontificale pomoerium, qui auspicato olim quidem omnem urbem ambiebat praeter Aventinum... estque prosimerium quasi proxi-murium, pontifices auspicabantur, Paul. ex Fest. p. 248 Müll.), ĭi, n. [post-moerus = murus]"
     ],
     ["pone", "pōne, adv. and prep. for posine, posne; cf. Gr. πύματος, the last, and v. post."],
     [
@@ -15416,7 +15489,7 @@
     ["postsignani", "post-signāni, ōrum, m. (sc. milites) [signum],"],
     ["postsum", "post-sum (also separate, post sum), fui, esse, v. n.,"],
     ["potamogeton", "pŏtămŏgēton or pŏtămŏgīton, ŏnis, f., = ποταμογείτων (a neighbor of the river),"],
-    ["potestas", "pŏtestas, ātis (gen. plur. potestatium, Sen. Ep. 115, 7; Plin. 29, 4, 20, § 67), f."],
+    ["potestas", "pŏtestas, ātis (gen. plur. potestatium, Sen. Ep. 115, 7; Plin. 29, 4, 20, § 67), f. [possum]"],
     ["pothos", "pŏthos, i, m., = πόθος (desire)."],
     ["potis", "pŏtis (in the positive rarely declined, and in the neutr. pŏte), adj."],
     ["potissime", "pŏtissĭmē (pŏtissŭmē) and pŏtis-sĭmum (pŏtissŭmum),"],
@@ -15441,13 +15514,13 @@
     ],
     ["praecerpo", "prae-cerpo (praecarpo, Oppius ap. Macr. S. 2, 15), psi, ptum, 3, v. a. carpo."],
     ["praecido", "prae-cīdo (old form praecaedit, Quadrig. ap. Gell. 9, 13, 18), cīdi, cīsum, 3, v. a. caedo,"],
-    ["praecino", "prae-cĭno, cĭnŭi (e. g. praecinuit, Plin. 2, 12, 9, § 54), centum, 3, v. n. and a."],
+    ["praecino", "prae-cĭno, cĭnŭi (e. g. praecinuit, Plin. 2, 12, 9, § 54), centum, 3, v. n. and a. [cano]"],
     ["praecludo", "prae-clūdo, si, sum, 3, v. a. claudo, to shut in front, hence, in gen.,"],
     ["praeco", "praeco, ōnis (old dat, PRAECONEI, Inscr. Lat. 202, 2, 34), m.,"],
     ["praecordia", "praecordĭa, ōrum (sing. praecordium, Isid. 10, 102), n. prae - cor."],
     ["praecurro", "prae-curro, cŭcurri (curri, Liv. 8, 30, 13 Weissenb.), cursum, 3, v. n. and a."],
     ["praeda", "praeda, ae (old abl. sing. PRAEDAD. Inscr. Col. Rostr.), f."],
-    ["praedor", "praedor, ātus, 1 (active collat. form, v. infra fin.), v. n. and a."],
+    ["praedor", "praedor, ātus, 1 (active collat. form, v. infra fin.), v. n. and a. [2. praedo]"],
     ["praeemineo", "prae-ēmĭnĕo (praem-), ēre, v. n. and a."],
     ["praeeo", "prae-ĕo (sometimes written in inscrr. with one e, PRAERAT, etc.), īvi and ĭi, ĭtum, īre, v. n. and a."],
     ["praefectura", "praefectūra, ae (dat. plur. PRAEFECTVREIS, Inscr. Corp. Lat. 206, 83), f."],
@@ -15466,7 +15539,7 @@
     ],
     ["praehibeo", "prae-hĭbĕo, ēre (old inf. praehiberier, Plaut. Am. 4, 2, 7 Fleck.), v. a."],
     ["praeicio", "prae-ĭcĭo (prae-jăcĭo or praejĭcĭo, Fest. s. v. pone, p. 249 Müll.), jēci, jactum, 3, v. a.,"],
-    ["praeloquor", "prae-lŏquor, cūtus (quūtus), 3,"],
+    ["praeloquor", "prae-lŏquor, cūtus (quūtus), 3, v. dep. a. and n."],
     ["praemetium", "praemĕtĭum (al. † praemessum), ĭi, n. prae-metior,"],
     ["praemium", "praemĭum, ii, n. prae-emo, what one has got before or better than others (class.)."],
     ["praemonstro", "prae-monstro (old form praemostro, v. infra), āvi, ātum, 1, v. a.,"],
@@ -15533,7 +15606,10 @@
     ["praetersum", "praeter-sum, esse, v. n.,"],
     ["praetervehor", "praeter-vĕhor, vectus sum (separate, praeter erant vecti, Ov. M. 13, 713), 3,"],
     ["praetextatus", "praetextātus, a, um, adj. praetexta, under praetexo fin. B. 1.,"],
-    ["praetextus2", "praetextus, ūs (but found only in abl. sing.; cf. praetextum, s. v."],
+    [
+      "praetextus2",
+      "praetextus, ūs (but found only in abl. sing.; cf. praetextum, s. v. praetexo fin.), m. [praetexo]"
+    ],
     ["praetoriolum", "praetōrĭŏlum, i, n. dim. praetorium,"],
     ["praetractatus", "prae-tractātus, ūs, m. (only in abl. sing.),"],
     ["praevenio", "prae-vĕnĭo, vēni, ventum, 4 (in tmesi: praeque diem veniens, Verg. E. 8, 17), v. n. and a.,"],
@@ -15543,7 +15619,7 @@
       "prae-verto or -vorto, ti, 3, v. a., and (only in present tense) praevertor or -vortor (inf. pass. paragog. praevortier, Plaut. Am. 3, 2, 39), 3, v. dep."
     ],
     ["praevincio", "prae-vincio, nxi, nctum, 4, v. a. (postclass.)."],
-    ["prandeo", "prandĕo, di (prandidi, Diom. p. 364), sum, 2, v. n. and a."],
+    ["prandeo", "prandĕo, di (prandidi, Diom. p. 364), sum, 2, v. n. and a. [prandium]"],
     [
       "prandium",
       "prandĭum, ii, n. Sanscr. prep-, pra-, before; Gr. πρῳην; Dor. πράν, early; and Lat. dies; hence, early in the day, sc. that taken or eaten,"
@@ -15598,7 +15674,7 @@
     ["probus1", "prŏbus, a, um, adj. Sanscr. prabhus, prominent, strong, from pra (v. pro) and bhu = fio,"],
     [
       "procer",
-      "prŏcer, ĕris, in sing. only Juv. 8, 26, and Capitol. Max. 2; prŏcĕres, um (anteclass. collat. form prŏcus, i, in the gen. plur.: procum patricium in descriptione classium quam facit, Serv. Tullius, significat procerum, Fest. p. 249 Müll.; cf.: jam (ut censoriae tabulae loquuntur) fabrum et procum audeo dicere, non fabrorum et procorum, Cic. Or. 46, 156), m."
+      "prŏcer, ĕris, in sing. only Juv. 8, 26, and Capitol. Max. 2; prŏcĕres, um (anteclass. collat. form prŏcus, i, in the gen. plur.: procum patricium in descriptione classium quam facit, Serv. Tullius, significat procerum, Fest. p. 249 Müll.; cf.: jam (ut censoriae tabulae loquuntur) fabrum et procum audeo dicere, non fabrorum et procorum, Cic. Or. 46, 156), m. [pro and root kar- of creo; cf. procērus]"
     ],
     ["procerus", "prōcērus, a, um, adj. pro and root karof creo; cf. Gr. κράτος, κρατερός,"],
     ["procinctus2", "prōcinctus, ūs, m. procingo, prop. a girding up; hence, transf., milit. t. t.,"],
@@ -15665,7 +15741,7 @@
     ["prolicio", "prō-lĭcĭo, lixi (Not. Tir. p. 149), 3, v. a. lacio,"],
     ["prolocutio", "prōlŏcūtĭo (-quūtĭo), ōnis, f. proloquor,"],
     ["prolocutor", "prōlŏcūtor (prolŏqu-), ōris, m. id.,"],
-    ["proloquor", "prō-lŏquor, cūtus (quūtus), 3,"],
+    ["proloquor", "prō-lŏquor, cūtus (quūtus), 3, v. dep. n. and a."],
     [
       "promiscuus",
       "prō-miscŭus (collat. form prōmis-cŭs, Gell. 11, 16, 8; 16, 13, 4; Liv. 5, 13, 7; prob. also ante-class.; v. below the adv. promiscam), a, um, adj. misceo."
@@ -15690,7 +15766,10 @@
     ["pronuntiatum", "prōnuntĭātum (prōnunc-), i, n., v. pronuntio"],
     ["pronuntiatus", "prōnuntĭātus (prōnunc-), ūs (only in abl. sing.), m."],
     ["pronuntio", "prō-nuntĭo (prōnunc-), āvi, ātum, 1, v. n. and a."],
-    ["pronus", "prōnus, a, um (archaic form of fem. pronis, Varr. ap. Non. 494 fin.), adj."],
+    [
+      "pronus",
+      "prōnus, a, um (archaic form of fem. pronis, Varr. ap. Non. 494 fin.), adj. [like Gr. πρᾶνής = πρηνής, from root pra-, πρό; cf. prae]"
+    ],
     ["propago1", "prō^pāgo, āvi, ātum, āre, v. a. pro and root pag- of pango, πήγνυμι."],
     [
       "propago2",
@@ -15756,7 +15835,7 @@
     ["provectus2", "prōvectus, ūs, m. proveho (postclass.)."],
     ["proverto", "prō-verto (-vorto), no perf., sum, 3, v. a.,"],
     ["provincia", "prōvincĭa, ae (old gen. PROVINCIAI, Inscr. Grut. 376, 6)"],
-    ["provisus2", "prōvīsus, ūs (only in abl. sing.), m."],
+    ["provisus2", "prōvīsus, ūs (only in abl. sing.), m. [provideo] (Tacitean)."],
     ["provulgo", "pro-vulgo (-volgo), āvi, ātum, 1, v. a.,"],
     [
       "prox",
@@ -15800,7 +15879,7 @@
     ],
     ["pugillaris", "pŭgillāris, e (pūg-, Juv. 11, 156), adj. pugillus,"],
     ["pugillatorius", "pŭgillātōrĭus (pŭgilā-), a, um, adj. pugillus,"],
-    ["pugilor", "pŭgĭlor, ātus, 1 (in MSS. also written pŭgillor),"],
+    ["pugilor", "pŭgĭlor, ātus, 1 (in MSS. also written pŭgillor), v. dep. n. [pugil]"],
     ["pugio", "pŭgĭo, ōnis, m. root pug of pungo; cf.: pugil, pugna."],
     ["pugna", "pugna, ae, f. [root pug, in pugno and pungo; cf. pugil], prop."],
     [
@@ -15844,7 +15923,10 @@
       "pungo",
       "pungo, pŭpŭgi, punctum, 3 (old fut. perf. pepugero, Att. ap. Gell. 7, 9, 10; perf. punxi, acc. to Diom. p. 369 P.: pupungi, in pungit, punxit, pupungit, Not. Tir. p. 131; scanned pŭpūgi, Prud. στεφ. 9, 59), v. a."
     ],
-    ["punio", "pūnĭo or (in archaic form) poenĭo, īvi or ii, ītum, 4 (sync. imp. poenibat, Lucr. 6, 1238), v. a.,"],
+    [
+      "punio",
+      "pūnĭo or (in archaic form) poenĭo, īvi or ii, ītum, 4 (sync. imp. poenibat, Lucr. 6, 1238), v. a., and pūnĭor (poen-), ītus, 4, v. dep. a. [poena]"
+    ],
     [
       "pupilla",
       "pūpilla (in the Tab. Heracl. lin. 4 and 5 abbrev. VP., i. e. PV. reversed, like O for Gaia and q for puella), ae, f. dim. pupa."
@@ -15856,7 +15938,6 @@
     ["pupula", "pūpŭla, ae, f. dim. pupa."],
     ["pupulus", "pūpŭlus, i, m. dim. pupus."],
     ["pupus", "pūpus, i, m. root pu-, to beget; cf.: puer, pubes."],
-    ["purime", "pūrĭmē, for purissime, v. pure, adv., under purus"],
     ["purpurissum", "purpŭrissum, i, n. (masc. collat. form purpŭrissus, Hier. Ep. 54, 7),"],
     [
       "purus",
@@ -15869,7 +15950,7 @@
     ["puticuli", "pŭtĭcŭli, ōrum, m., or pŭtĭcŭlae, ārum, f. puteus, a well-hole,"],
     ["puto", "pŭto, āvi, ātum, 1, v. a. [root pu, to cleanse; whence putus, puteus, purus, etc.],"],
     ["putredulus", "pū^trēdŭlus (pū^trīd-), a, um, adj. putredo,"],
-    ["putresco", "pū^tresco (not in Cic.; for in Tusc. 1, 3, putescat is the correct read.), ĕre,"],
+    ["putresco", "pū̆tresco (not in Cic.; for in Tusc. 1, 3, putescat is the correct read.), ĕre, v. inch. n. [putreo]"],
     ["putus1", "pŭtus, a, um, adj. root pu-, to cleanse; whence also purus, putens, pŭto,"],
     ["pygargus", "pȳgargus, i, m., = πύγαργος (whiterump)."],
     ["pygisiacus", "pȳgĭsĭăcus, a, um, adj. πυγησιακός (not in use), from πυγή, qs."],
@@ -15881,14 +15962,17 @@
     ["pyxinum", "pyxĭnum, i, n. (sc. collyrium), = πύξινον,"],
     ["pyxis", "pyxis (puxis, Juv. 13, 25; Scrib. Comp. 228), ĭdis, f., = πυξίς."],
     ["quacumque", "quā-cumquē (-cunque) (in tmesi:"],
-    ["quadantenus", "quādantĕnus or quādamtĕnus (in tmesi, Hor.; v. infra), adv."],
-    ["quadrageni", "quā^drāgēni, ae, a (gen. quadragenūm, Caes. B. G. 4, 17; Liv. 38, 38), num."],
+    ["quadantenus", "quādantĕnus or quādamtĕnus (in tmesi, Hor.; v. infra), adv. [quidam-tenus]"],
+    [
+      "quadrageni",
+      "quā̆drāgēni, ae, a (gen. quadragenūm, Caes. B. G. 4, 17; Liv. 38, 38), num. distrib. adj. [quadraginta]"
+    ],
     [
       "quadragesimus",
       "quā^drāgēsĭmus (old form † quā^-drāgensŭmus, Num. ap. Eckh. D. N. 6, p. 296), a, um, adj. quadraginta."
     ],
     ["quadragies", "quā^drāgĭes (old orthogr. QVA DRAGIENS, Monum. Ancyr. ap. Grut. 230), adv. num. id.,"],
-    ["quadrans", "quā^drans, antis (gen. plur. quadrantūm, Front. Aquaed. 24), m."],
+    ["quadrans", "quā̆drans, antis (gen. plur. quadrantūm, Front. Aquaed. 24), m. [quattuor]"],
     ["quadriduanus", "quā^drĭdŭānus (quā^trĭd-), a, um, adj. quadriduum,"],
     ["quadriduum", "quā̆drĭdŭum (quā̆trĭd-), ĭi, n. [quattuor-dies],"],
     ["quadrieris", "quā^drĭēris (quā^t-), is, f. vox hibr. from quattuor and ἄρω, analog. to τριήρης,"],
@@ -15913,7 +15997,7 @@
       "quaero",
       "quaero (old orthogr. QVAIRO, Epitaphs of the Scipios, 6; for the original form and etym. quaeso, ĕre, v. quaeso), sīvi or sĭi, sītum, 3, v. a.,"
     ],
-    ["quaesitus2", "quaesītus, ūs (only in abl. sing.), m."],
+    ["quaesitus2", "quaesītus, ūs (only in abl. sing.), m. [quaero]"],
     ["quaeso", "quaeso, īvi or ĭi, 3, v. a. old form of quaero; root kis-; Sanscr. cish-, to hunt out."],
     [
       "quaestor",
@@ -15927,7 +16011,7 @@
     ["qualis", "quālis, e, pron. adj. quis; kindr. with Gr. πη-λίκος; Goth. huc-leik; Germ. welcher,"],
     [
       "qualiscumque",
-      "quālis-cumque, quale-cumque, or -cunque (separated: quale id cumque est, Cic. N. D. 2, 30, 76; Ov. P. 4, 13, 6), adj."
+      "quālis-cumque, quale-cumque, or -cunque (separated: quale id cumque est, Cic. N. D. 2, 30, 76; Ov. P. 4, 13, 6), adj. [qualis]"
     ],
     [
       "quam",
@@ -15971,7 +16055,7 @@
     ["quercetum", "quercētum (querquētum, Fest. s. v. querquetulanae, p. 261 Müll.), i, n. quercus,"],
     [
       "quercus",
-      "quercus, ūs (gen. querci, Pall. 4, 7, 8; gen. plur. quercorum, Cic. Fragm. ap. Prisc. p. 717 P.; dat. and abl. plur. do not occur), f."
+      "quercus, ūs (gen. querci, Pall. 4, 7, 8; gen. plur. quercorum, Cic. Fragm. ap. Prisc. p. 717 P.; dat. and abl. plur. do not occur), f. [perh. from root kar (kal-k), to be hard; cf.: cornu calx, calculus]"
     ],
     ["queritor", "quĕrĭtor, āri (gen. plur. part. queritantūm, Paul. Nol. Carm. 10, 147), v. freq. n."],
     ["querquedula", "querquedŭla, ae, f. from the Gr. κερκουρίς, Varr. L. L. 5, § 79, acc. to O. Müller's conjecture,"],
@@ -15997,7 +16081,7 @@
     ["quindecimviralis", "quindĕcimvĭrālis e (in inscrr. abbrev. X¯V¯. VIRALIS), adj. id.,"],
     [
       "quingenti",
-      "quingenti (old orthogr. quincenti, acc. to Fest. p. 254 Müll.), ae, a (gen. plur. quingentum, Liv. 10, 37, 5, etc.: quingentorum, Tac. A. 6, 34; Just. 2, 11), num. adj."
+      "quingenti (old orthogr. quincenti, acc. to Fest. p. 254 Müll.), ae, a (gen. plur. quingentum, Liv. 10, 37, 5, etc.: quingentorum, Tac. A. 6, 34; Just. 2, 11), num. adj. [quinque-centum]"
     ],
     ["quingenties", "quingentĭes (-tĭens), adv. quingenti,"],
     ["quini", "quīni, ae, a (gen. plur. quinum, Col. 4, 30; Pandect. 40, 9, 5: quinorum not found), num. distr."],
@@ -16019,7 +16103,7 @@
     ],
     [
       "quisquiliae",
-      "quisquĭlĭae, ārum, f. (neutr. collat. form quisquĭlĭa, ōrum, Petr. 75; cf.: quisquilia, σκύβαλα, Gloss. Philox.)"
+      "quisquĭlĭae, ārum, f. (neutr. collat. form quisquĭlĭa, ōrum, Petr. 75; cf.: quisquilia, σκύβαλα, Gloss. Philox.) [prob. from quisque, all sorts of things, odds and ends]"
     ],
     ["quivis", "quī-vīs, quaevis, quodvis (abl. quīvis, Ter. Ad. 2, 3, 1), and"],
     [
@@ -16161,7 +16245,7 @@
     ["reduviosus", "rĕdŭvĭōsus (rĕdĭv-), a, um, adj. reduvia,"],
     [
       "redux",
-      "rĕdux (rēdux, Plaut. Rud. 4, 2, 4; id. Capt. 5, 1, 2), dŭcis (abl. reduce, Liv. 21, 50: reduci, Ov. H. 6, 1), adj."
+      "rĕdux (rēdux, Plaut. Rud. 4, 2, 4; id. Capt. 5, 1, 2), dŭcis (abl. reduce, Liv. 21, 50: reduci, Ov. H. 6, 1), adj. [reduco]"
     ],
     ["refectio", "rĕfectĭo (rĕfict-), ōnis, f. reficio,"],
     [
@@ -16229,7 +16313,7 @@
     ],
     [
       "renes",
-      "rēnes, renum (renium, Plin. 21, 29, 103, § 175; 28, 8, 27, §§ 98 and 102; Scrib. Comp. 125; 143. — Sing. rēn, not used. — Collat. form rien, Plaut. ap. Fest. p. 276 Müll.; cf. Charis. p. 24 P.; Prisc. p. 645 P.), m."
+      "rēnes, renum (renium, Plin. 21, 29, 103, § 175; 28, 8, 27, §§ 98 and 102; Scrib. Comp. 125; 143. — Sing. rēn, not used. — Collat. form rien, Plaut. ap. Fest. p. 276 Müll.; cf. Charis. p. 24 P.; Prisc. p. 645 P.), m. [φρένες; cf. Lid. and Scott, s. v. φρήν]"
     ],
     ["reniculus", "rēnĭcŭlus, i, m. dim. ren, renes,"],
     ["renideo", "rĕ-nīdĕo (perf. reniduit, ἐμειδίασεν, Gloss. Philox.),"],
@@ -16240,7 +16324,7 @@
     ["renuntio", "rĕ-nuntĭo (rĕnuncĭo), āvi, ātum, 1, v. a."],
     [
       "reor",
-      "rĕor, rătus, 2 (2 pers. pres. rere, Plaut. As. 3, 1, 22; id. Ep. 3, 4, 45; id. Trin. 2, 4, 13; Verg. A. 3, 381; 7, 437; Hor. S. 1, 9, 49: reris, Plaut. Bacch. 5, 2, 9; Verg. A. 6, 97; Hor. S. 2, 3, 134), v. dep. a."
+      "rĕor, rătus, 2 (2 pers. pres. rere, Plaut. As. 3, 1, 22; id. Ep. 3, 4, 45; id. Trin. 2, 4, 13; Verg. A. 3, 381; 7, 437; Hor. S. 1, 9, 49: reris, Plaut. Bacch. 5, 2, 9; Verg. A. 6, 97; Hor. S. 2, 3, 134), v. dep. a. [etym. dub.; cf. Sanscr. rta, correct; Zend, areta, complete; Gr. ἀρετή, valor]"
     ],
     ["repagula", "rĕ-pāgŭla, ōrum, n. pag, pango, that which is thrust back again,"],
     ["reparco", "rĕ-parco (-perco), ĕre, v. n.,"],
@@ -16309,7 +16393,7 @@
     ["restibilis", "rē-stĭbĭlis, e, adj. stabilis; hence, that is made to stand again."],
     [
       "restis",
-      "restis, is (acc. more freq. restim, Plaut. Cas. 2, 7, 2; id. Ps. 1, 1, 86; id. Poen. 1, 2, 184; id. Pers. 5, 2, 34; id. Rud. 2, 3, 37; Ter. Ad. 4, 7, 34; id. Phorm. 4, 4, 5; Caecil. ap. Non. 200, 21; Cato, R. R. 77; App. M. 1, p. 109: restem, Plaut. Rud. 4, 3, 97; Mart. 4, 70, 1; Juv. 10, 58; Petr. 45, 4; Inscr. Grut. 715, 10; but abl. usually reste, Juv. 3, 226; 14, 274; Liv. 1, 26, 6; 8, 16, 9; 27, 37, 14; Val. Max. 7, 8, 5; Plin. 17, 10, 11, § 62; Mart. 5, 62, 6: resti, Don. 2, 10, 3, p. 1751; Rhem. Palaem. p. 1374 P.), f."
+      "restis, is (acc. more freq. restim, Plaut. Cas. 2, 7, 2; id. Ps. 1, 1, 86; id. Poen. 1, 2, 184; id. Pers. 5, 2, 34; id. Rud. 2, 3, 37; Ter. Ad. 4, 7, 34; id. Phorm. 4, 4, 5; Caecil. ap. Non. 200, 21; Cato, R. R. 77; App. M. 1, p. 109: restem, Plaut. Rud. 4, 3, 97; Mart. 4, 70, 1; Juv. 10, 58; Petr. 45, 4; Inscr. Grut. 715, 10; but abl. usually reste, Juv. 3, 226; 14, 274; Liv. 1, 26, 6; 8, 16, 9; 27, 37, 14; Val. Max. 7, 8, 5; Plin. 17, 10, 11, § 62; Mart. 5, 62, 6: resti, Don. 2, 10, 3, p. 1751; Rhem. Palaem. p. 1374 P.), f. [etym. dub.]"
     ],
     ["resum", "rĕ-sum = resideo, assumed as"],
     [
@@ -16375,7 +16459,10 @@
       "rite",
       "rītĕ, adv. perh. an old abl. form collat. with ritu, as, on the other hand, diu with die, and noctu with nocte; subst. rite = ritu, is now found only in rite nefasto libatus, Stat. Th. 11, 285."
     ],
-    ["ritus", "rītus, ūs (gen. rituis, Varr. ap. Non. 494, 30; abl. rite nefasto, Stat. Th. 11, 285; v. rite), m."],
+    [
+      "ritus",
+      "rītus, ūs (gen. rituis, Varr. ap. Non. 494, 30; abl. rite nefasto, Stat. Th. 11, 285; v. rite), m. [etym. unknown], orig. belonging to relig. lang."
+    ],
     ["rivus", "rīvus, i, m. root ri- (li-), to flow, drop; Gr. λίμνη; cf. liris; Sanscr. rīna, flowing; cf. ripa,"],
     [
       "rixa",
@@ -16410,7 +16497,7 @@
     ],
     ["rubeus1", "rŭbĕus (rŏbeus and rŏbus; cf. Fest. s. v. robum, p. 264 Müll.), a, um, adj. rubeo,"],
     ["rubrica", "rŭ_brīca, ae, f. from ruberica, from ruber (sc. terra),"],
-    ["rubus", "rŭbus, i, m. (fem., Prud. Cath. 5, 31; id. Apoth. 123)"],
+    ["rubus", "rŭbus, i, m. (fem., Prud. Cath. 5, 31; id. Apoth. 123) [kindr. with ruber]"],
     ["ructus", "ructus, ūs, m. rugo, whence also ructo and erugo,"],
     [
       "rudens1",
@@ -16480,11 +16567,11 @@
     ],
     [
       "saepes",
-      "saepes (sēp-), is (nom. saeps, Cic. acc. to Aus. Idyll. in Grammaticom. 12, 11; Val. Fl. 6, 537; but, saepes, Varr. R. R. 1, 14, 2; Verg. E. 1, 54; Col. 10, 374; Pall. 1, 34, 6; Claud. Nupt. Hon. et Mar. 56), f."
+      "saepes (sēp-), is (nom. saeps, Cic. acc. to Aus. Idyll. in Grammaticom. 12, 11; Val. Fl. 6, 537; but, saepes, Varr. R. R. 1, 14, 2; Verg. E. 1, 54; Col. 10, 374; Pall. 1, 34, 6; Claud. Nupt. Hon. et Mar. 56), f. [root svak-, to make firm; Sanscr. sag, to cling; cf. σάττω; p for k, as in lupus]"
     ],
     [
       "saepio",
-      "saepĭo (sēp-), psi, ptum, īre (pluperf. subj. saepissent, Liv. 44, 39, 3 dub.; v. Drak. ad loc.), 4, v. a."
+      "saepĭo (sēp-), psi, ptum, īre (pluperf. subj. saepissent, Liv. 44, 39, 3 dub.; v. Drak. ad loc.), 4, v. a. [saepes]"
     ],
     ["saeptum", "saeptum (sēp-), i, n. id. (class.; usu. plur.)."],
     ["saetiger", "saetĭ-ger (sēt-), gĕra, gĕrum, adj. seta-gero,"],
@@ -16674,7 +16761,7 @@
     ["sceptrum", "scēptrum, i (less correctly scaep-trum), n., = σκῆπτρον,"],
     ["schedula", "schĕdŭla (scĭdŭla), ae, f. dim. scheda or scida,"],
     ["schema", "schēma, ae, f. (cf.: diadema, dogma, etc., Prisc. p. 679 P.),"],
-    ["schoenus", "schoenus, i, m. (neutr. collat. form schoenum, Col. 12, 20, 2 and 5, somewhat dub.),"],
+    ["schoenus", "schoenus, i, m. (neutr. collat. form schoenum, Col. 12, 20, 2 and 5, somewhat dub.), = σχοῖνος, ὁ."],
     ["schola", "schŏla (scŏla), ae, f., = σχολή (spare time, leisure; hence, in partic.),"],
     ["sciadeus", "scĭădeus, ĕi, m., and scĭaena, ae, f., = σκιαδεύς and σκίαινα, the male and female of"],
     ["scientia", "scĭentĭa, ae, f. (plur. only Vitr. 1, 1, 18; 3, praef. 1) [sciens],"],
@@ -16707,7 +16794,7 @@
     ],
     [
       "scopa1",
-      "scōpa, ae, and plur.: scōpae, ārum (cf. on plur., Varr. L. L. 8, § 7 Müll.; 10, § 24 ib.; Quint. 1, 5, 16; Charis. p. 20 P.; 72 ib.; Diom. p. 315 ib.; sing., v. infra, B.), f."
+      "scōpa, ae, and plur.: scōpae, ārum (cf. on plur., Varr. L. L. 8, § 7 Müll.; 10, § 24 ib.; Quint. 1, 5, 16; Charis. p. 20 P.; 72 ib.; Diom. p. 315 ib.; sing., v. infra, B.), f. [root skap-, to support; cf.: scipio, scamnum]"
     ],
     [
       "scorpio",
@@ -16752,14 +16839,12 @@
     ["seco", "sĕco, cŭi, ctum (part. fut. secaturus, Col. 5, 9, 2), 1, v. a."],
     ["secta1", "secta, ae, f. part. perf. of seco, sc. via, v. seco, I. C. 2., and II. B. fin.; prop.,"],
     ["sector2", "sector, ātus, 1 (inf. sectarier, Plaut. Mil. 2, 1, 13; id. Rud. 1, 2, 57; Hor. S. 1, 2, 78), v. dep."],
-    ["secum", "sēcum = cum se; v. cum, II."],
     [
       "securis",
       "sĕcūris, is (acc. securim, Plaut. Aul. 1, 2, 17; id. Men. 5, 2, 105; Cic. Mur. 24, 48; id. Planc. 29, 70; Verg. A. 2, 224; 11, 656; 696; Ov. M. 8, 397; Liv. 1, 40, 7; 3, 36, 4; Plin. 7, 56, 57, § 201; cf. Gell. 13, 21, 6: securem, Liv. 3, 36, 4; 8, 7, 20; 9, 16, 17; Cic. Verr. 2, 5, 47, § 123; Varr. ap. Non. p. 79; Val. Max. 1, 3, ext. 3; 3, 2, ext. 1; Tert. adv. Marc. 1, 29; Lact. Mort. Pers. 31, 2; Amm. 30, 8, 5; cf. Prisc. 758; abl. securi, Plaut. Ps. 1, 2, 25; Cic. Verr. 2, 1, 3, § 7; 2, 1, 5, § 12; 2, 4, 64, § 144; 2, 5, 50, § 133; Verg. A. 6, 824; 7, 510; Cat. 17, 19; Ov. H. 16, 105; Liv. 2, 5, 8 et saep.: secure, App. M. 8, p. 216, 1; Tert. Pud. 16), f."
     ],
     ["securus", "sē-cūrus, a, um, adj. se = sine and cura, i. q. non or nibil curans,"],
     ["secutor", "sĕcūtor (sĕquūtor), ōris, m. id.,"],
-    ["sed2", "sēd = sine, v. sine"],
     ["sedecim", "sēdĕcim (also written sexdĕcim), num. adj. sex-decem,"],
     ["sedecula", "sēdēcŭla, ae, f. dim. sedes,"],
     [
@@ -16778,7 +16863,6 @@
       "sedulus",
       "sēdŭlus, a, um, adj. etym. dub.; acc. to Curt. from root ἑδ-, to go; Gr. ὁδός, way; whence Lat. solum, solium; cf. tremulus, from tremo; prop. active, inclined to motion; but perh. better referred to root sed-, sid-, (Sanscr. sad-), of sedeo; Engl. sit; cf. assiduus. The derivation from sē - dolo, adopted by Don. Ter. Ad. 3, 3, 59; Serv. Verg. A. 2, 374; Non. 37, 28; and Isid. Orig. 10, 244 and 247; cf. Döderl. Syn. 1, p. 117 sq. al., is an error; orig. sitting fast, persisting in some course of action; hence,"
     ],
-    ["sedum1", "sĕdum = sed; v. sed."],
     ["seges", "sĕgĕs, ĕtis, f. [etym. dub.; perh. root sag-, to fill, feed; Gr. σάττω; Lat. sagmen, q. v.],"],
     [
       "segestre",
@@ -16786,7 +16870,7 @@
     ],
     ["segnis", "segnis, e, adj. commonly referred to sequor, that follows after, creeps after,"],
     ["segnitia", "segnĭtĭa, ae, and (less freq.) segnĭ-tĭes, em, ē, f. segnis,"],
-    ["segrego", "sē-grĕgo, āvi, ātum, 1 (in tmesi:"],
+    ["segrego", "sē-grĕgo, āvi, ātum, 1 (in tmesi: seque gregari, Lucr. 1, 452), v. a. [grex]"],
     ["segrex", "sē-grex, ĕgis (collat. form sēgrĕgus, Aus. Parent. 8, 10), adj. grex,"],
     ["segutilum", "segutilum (segullum), i, n., mining t. t.,"],
     ["sejugis1", "sējŭgis, is, m. (sc. currus) [sex-jugum],"],
@@ -16850,7 +16934,7 @@
       "senex",
       "sĕnex, sĕnis (nom. and acc. of the neutr. plur. in the posit. and of the neutr. sing. in the comp. do not occur; orig. gen. sĕnicis, Plaut. Fragm. ap. Prisc. p. 724 P.), adj."
     ],
-    ["seni", "sēni, ae, a (gen. plur. senūm, Cic. Verr. 2, 49, 122; Caes. B. C. 2, 15), num."],
+    ["seni", "sēni, ae, a (gen. plur. senūm, Cic. Verr. 2, 49, 122; Caes. B. C. 2, 15), num. distrib. [sex]"],
     [
       "sensim",
       "sensim, adv. sentio (prop. sensibly, i. e. perceptibly, observably, visibly; hence, as opp. to what is unforeseen, unexpected, sudden),"
@@ -16873,8 +16957,14 @@
     ["septemmestris", "septem-mestris (septĭmestris), e, adj. mensis,"],
     ["septemviri", "septem-vĭri, ōrum (-virūm, Cic. Phil. 6, 5, 14), m. vir,"],
     ["septendecim", "septendĕcim (less correctly sep-temdĕcim; v. the letter M), num. adj."],
-    ["septeni", "septēni, ae, a (gen. plur. only septenūm, Cic. Verr. 2, 2, 49, § 122; Col. 12, 28, 1), num."],
-    ["septentriones", "septentrĭōnes (septemptrĭōnes), um (sing. and tmesis, v. infra), m."],
+    [
+      "septeni",
+      "septēni, ae, a (gen. plur. only septenūm, Cic. Verr. 2, 2, 49, § 122; Col. 12, 28, 1), num. distrib. adj. [septem]"
+    ],
+    [
+      "septentriones",
+      "septentrĭōnes (septemptrĭōnes), um (sing. and tmesis, v. infra), m. [septemtrio; prop. the seven plough-oxen; hence, as a constellation],"
+    ],
     ["septies", "septĭes (-tĭens),"],
     ["septimus", "septĭmus (septŭmus), a, um,"],
     ["septingenties", "septingentĭes (-tĭens), adv. septingenti,"],
@@ -16956,7 +17046,7 @@
       "sex",
       "sex (also written VI., and in inscrr. SEXS; cf. Inscr. Orell. 3745), num. adj. [cf. Sanscr. shash, Gr. ἕξ, Goth. saihs, Germ. sechs, Engl. six],"
     ],
-    ["sexageni", "sexāgēni, ae, a (gen. plur. sexagenūm, Front. Aquaed. 55), num."],
+    ["sexageni", "sexāgēni, ae, a (gen. plur. sexagenūm, Front. Aquaed. 55), num. distrib. adj. [sexaginta]"],
     ["sexagies", "sexāgĭes or sexāgĭens (collat. form sexāgēsĭes, Mart. Cap. 6, § 610),"],
     ["sexprimi", "sexprīmi (also separately, sex prī-mi; cf. decem primi, under decem), ōrum, m. sex-primus,"],
     ["sextans", "sextans, antis, m. sex."],
@@ -16964,11 +17054,11 @@
     ["sextula", "sextŭla, ae, f. (sc. pars) dim. sextus,"],
     [
       "sexus",
-      "sexus, ūs (abl. plur. sexibus, Spart. Hadr. 18, 10 al.; but sexubus, Jul. Val. Rer. G. Alex. 1, 36), m.,"
+      "sexus, ūs (abl. plur. sexibus, Spart. Hadr. 18, 10 al.; but sexubus, Jul. Val. Rer. G. Alex. 1, 36), m., or sĕcus, indecl. n. [root sec- of seco; hence properly, a division, segment]"
     ],
     ["si", "sī (orig. and ante-class. form seī),"],
     ["sibilatio", "sībĭlātĭo (collat. form sĭfĭlātĭo, Non. 531, 4), ōnis, f. sibilo,"],
-    ["sibilo", "sībĭlo (collat. form sīfĭlo, Non. 531, 2), āre, v. n. and a."],
+    ["sibilo", "sībĭlo (collat. form sīfĭlo, Non. 531, 2), āre, v. n. and a. [sibilus] (class. but rare)."],
     [
       "sibilus1",
       "sībĭlus, i (collat. form, abl., sibilu, Sisenn. ap. Prisc. p. 715 P.—In plur. in the poets, prob. merely for the sake of the metre: sībĭla, ōrum; cf. 2. sibilus init.; but in Cic. sibili), m."
@@ -16995,13 +17085,13 @@
     ["significatus", "signĭfĭcātus, ūs, m. significo (postAug. for significatio, II. B. and D.)."],
     [
       "significo",
-      "signĭfĭco, āvi, ātum, 1 (dep. collat. form signĭfĭcor, acc. to Gell. 18, 12, 10, without an example), v. a."
+      "signĭfĭco, āvi, ātum, 1 (dep. collat. form signĭfĭcor, acc. to Gell. 18, 12, 10, without an example), v. a. [signum-facio]"
     ],
     ["signum", "signum, i, n. [perh. Sanscr. sag-, to cling to, adhere; cf. sigilla]."],
     ["sileo", "sĭlĕo, ŭi (perf. pass. silitum est, Aug. Civ. Dei, 16, 2), 2, v. n. and a."],
     [
       "silex",
-      "sĭlex, ĭcis, m. (poet. and late Lat.; also fem., Verg. E. 1, 15; id. A. 6, 471; 6, 602; 8, 233; Ov. M. 9, 225; 9, 304; 9, 613; Amm. 14, 6, 16; cf. Quint. 1, 6, 2; gen. plur. silicum, Lucr. 6, 683; Luc. 4, 304)"
+      "sĭlex, ĭcis, m. (poet. and late Lat.; also fem., Verg. E. 1, 15; id. A. 6, 471; 6, 602; 8, 233; Ov. M. 9, 225; 9, 304; 9, 613; Amm. 14, 6, 16; cf. Quint. 1, 6, 2; gen. plur. silicum, Lucr. 6, 683; Luc. 4, 304) [root sar-, to be firm; cf.: solum, solidus]"
     ],
     ["silicula", "sĭlĭcŭla, ae, f. dim. siliqua,"],
     ["siligineus", "sĭlīgĭnĕus (late form sĭlīgnus, Dynam. 1, 7), adj. id.,"],
@@ -17011,7 +17101,7 @@
     ],
     [
       "silvestris",
-      "silvestris (silvester, Plin. 14, 16, 19, § 110; Col. 1, praef. 25; Sen. Hippol. 460; also written sylv-), e (collat. form, dat. SILVANO SILVESTRO, Inscr. Orell. 4990;"
+      "silvestris (silvester, Plin. 14, 16, 19, § 110; Col. 1, praef. 25; Sen. Hippol. 460; also written sylv-), e (collat. form, dat. SILVANO SILVESTRO, Inscr. Orell. 4990; gen. plur. sync. silvestrum, Att. Trag. Rel. v. 256 Rib.), adj. [silva]"
     ],
     ["simia", "sīmĭa, ae, f. (rarely m.), or sīmĭus, ii, m. [etym. dub.; perh. akin with similis]."],
     ["simila", "sĭmĭla, ae, f. root si, to sift; cf. Gr. ἱμαλιά; Germ. Semmel,"],
@@ -17020,7 +17110,10 @@
       "simitu",
       "sĭmītu (collat. form sĭmītur, Inscr. Orell 2863; Inscr. Neap. ap. Momms. 423; v. Corss. Krit. Beitr. p. 400), adv. Sanscr. sama; Gr. ὁμο-; old Lat. semo, together; cf.: semul, semper, similis, etc. (ante-class. form of simul),"
     ],
-    ["simplex", "simplex, ĭcis (abl., regul. simplici; simplice, Lucr. 1, 1013), adj."],
+    [
+      "simplex",
+      "simplex, ĭcis (abl., regul. simplici; simplice, Lucr. 1, 1013), adj. [sim-; cf. Sanscr. sam, Gr. ἅμα, with Lat. sin-guli, semel, sem-per; and plico]"
+    ],
     [
       "simpulum",
       "simpŭlum, i, n. sim-; root sam-; cf.: simul, simplex, and pul-; cf. Gr. πολύς, plenus; v. Corss. Ausspr. 2, 74,"
@@ -17030,10 +17123,10 @@
       "sĭmŭl (ante-class. also sĕmŭl, Plaut. Trin. prol. p. 97 Ritschl; v. infra; and sĕ-mŏl, C. I. L. 1175 fin.; cf. Lorenz ad Plaut. Most. 96; cf. also simitu. The final l of simul was scarcely pronounced in the vulg. lang., and in comic poetry does not make position with an initial consonant following; v. Corss. Ausspr. 2, p. 643 sq.; Lorenz ad Plaut. Ps. 567), adv."
     ],
     ["simulacrum", "sĭmŭlācrum, i, n. simulo, an image formed in the likeness of a thing,"],
-    ["simulo", "sĭmŭlo (less correctly sĭmĭlo; v. assimulo fin.), āvi, ātum, 1, v. a."],
+    ["simulo", "sĭmŭlo (less correctly sĭmĭlo; v. assimulo fin.), āvi, ātum, 1, v. a. [similis]"],
     [
       "simultas",
-      "sĭmultas, ātis (gen. plur. simultatium, Liv. 1, 60, 2; 3, 66, 4; 9, 38, 12; 28, 18, 12; 39, 5, 2; 39, 44, 9; Val. Max. 4, 2, 2; Auct. B. Alex. 49, 2: simultatum, Cic. Fl. 35, 87; Capitol. Ver. 9, 2), f."
+      "sĭmultas, ātis (gen. plur. simultatium, Liv. 1, 60, 2; 3, 66, 4; 9, 38, 12; 28, 18, 12; 39, 5, 2; 39, 44, 9; Val. Max. 4, 2, 2; Auct. B. Alex. 49, 2: simultatum, Cic. Fl. 35, 87; Capitol. Ver. 9, 2), f. [simul; therefore, orig., a coming together, encounter of two persons or parties]; hence,"
     ],
     [
       "sinapi",
@@ -17104,7 +17197,10 @@
       "sōbrīnus, i, m., and sōbrīna, ae, f. contr. for sororinus from soror, and therefore prop. an appellation for the children of sisters; hence, in gen.,"
     ],
     ["sobrius", "sōbrĭus (sōbrĕus), a, um (comp. sobrior, Laber. ap. Charis. p. 64; elsewhere not compared), adj."],
-    ["socer", "sŏcer (nom. socerus, Plaut. Cas. 4, 2, 18; id. Men. 5, 5, 54; with socer, id. ib. 5, 7, 56), ĕri, m."],
+    [
+      "socer",
+      "sŏcer (nom. socerus, Plaut. Cas. 4, 2, 18; id. Men. 5, 5, 54; with socer, id. ib. 5, 7, 56), ĕri, m. [Gr. ἑκυρός]"
+    ],
     ["socius", "sŏcĭus, a, um, adj. [root sec- of sequor],"],
     [
       "socordia",
@@ -17113,7 +17209,10 @@
     ["socors", "sōcors (o short, Prud. Cath. 1, 33; cf. socordia), cordis, adj. se, = sine, and cor(d)s,"],
     ["socrus", "socrus, ūs (orig. comm.; v. infra), f."],
     ["sodaliciarius", "sŏdālĭcĭārĭus (sŏdālĭt-), a, um, adj. sodalicium,"],
-    ["sodalis", "sŏdālis, is (abl., regularly, sodali; sodale, Mart. 1, 86, 5; Plin. Ep. 2, 13, 6), comm."],
+    [
+      "sodalis",
+      "sŏdālis, is (abl., regularly, sodali; sodale, Mart. 1, 86, 5; Plin. Ep. 2, 13, 6), comm. [cf. Sanscr. svadhā, will, power; Gr. ἔθος, custom; v. Georg Curtius Gr. Etym. p. 251]"
+    ],
     [
       "sodes",
       "sōdes contr. from si audes, for audies, Cic. Or. 45, 154; cf.: dic mihi si audes, quis ea est, etc., Plaut. Fragm. ap. Prisc. p. 960; in colloq. lang. (esp. freq. with an imper.),"
@@ -17124,7 +17223,7 @@
     ["solarium2", "sŏlārium, ii (sc. vectigal), n. solum,"],
     [
       "soleo",
-      "sŏlĕo, ĭtus, 2 (pres. solinunt, for solent, acc. to Fest. s. v. nequinunt, p. 162 Müll.; perf. solui, Cato and Enn. acc. to Varr. L.L. 9, § 107: soluerint, Cael. ap. Non. 509, 2: soluerat, Sall. Fragm. ap. Prisc. p. 872 P.; or H. 2, 55 Dietsch; no fut., v. Neue, Formenl. 2, 591; 609), v. n."
+      "sŏlĕo, ĭtus, 2 (pres. solinunt, for solent, acc. to Fest. s. v. nequinunt, p. 162 Müll.; perf. solui, Cato and Enn. acc. to Varr. L.L. 9, § 107: soluerint, Cael. ap. Non. 509, 2: soluerat, Sall. Fragm. ap. Prisc. p. 872 P.; or H. 2, 55 Dietsch; no fut., v. Neue, Formenl. 2, 591; 609), v. n. [cf. suesco]"
     ],
     [
       "solidus",
@@ -17132,10 +17231,6 @@
     ],
     ["solifundium", "sŏlĭfundĭum, ii, n. solum-fundus, perh."],
     ["soligena", "sōlĭgĕna, ae, comm. sol-gigno,"],
-    [
-      "solino",
-      "solino = consulo, acc. to Fest. pp. 350 and 351 Müll. [prob. the lengthened form from solo, the ground form to con-sul and con-sulo; different from solinunt-solent; v. soleo"
-    ],
     ["solium", "sŏlĭum, ii, n. from the root sol, kindr. with sed, sedeo,"],
     ["solivagus", "sōlĭvăgus, a, um, adj. solus - vagor (Ciceron.)."],
     [
@@ -17228,7 +17323,7 @@
     ["spatula", "spătŭla (spăth-), ae, f. dim. spatha. *"],
     [
       "species",
-      "spĕcĭes, ēi (gen. sing. specie or specii, Matius ap. Gell. 9, 14, 15; gen. and dat. plur. were not in use in Cicero's time, but formarum, formis were used instead; cf. Cic. Top. 7, 30.—At a later period were introduced: specierum, Pall. Oct. 14, 15; Cod. Just. 1, 2, 10; Cael. Aur. Tard. 1, 5, § 151; cf. Charis. p. 18 P.; and Diom. p. 281 P.: speciebus, App. ad Asclep. p. 92, 25; Cod. Just. 11, 9, 1 al.; Dig. 28, 2, 29, § 10), f."
+      "spĕcĭes, ēi (gen. sing. specie or specii, Matius ap. Gell. 9, 14, 15; gen. and dat. plur. were not in use in Cicero's time, but formarum, formis were used instead; cf. Cic. Top. 7, 30.—At a later period were introduced: specierum, Pall. Oct. 14, 15; Cod. Just. 1, 2, 10; Cael. Aur. Tard. 1, 5, § 151; cf. Charis. p. 18 P.; and Diom. p. 281 P.: speciebus, App. ad Asclep. p. 92, 25; Cod. Just. 11, 9, 1 al.; Dig. 28, 2, 29, § 10), f. [specio]"
     ],
     ["specillatus", "spĕcillātus, a, um, adj. specillum, dim. of speculum,"],
     ["specimen", "spĕcĭmen, ĭnis, n. id., that by which a thing is seen, known, or recognized."],
@@ -17248,7 +17343,7 @@
     ["sperno", "sperno, sprēvi, sprētum, 3 (perf. sync. sprērunt, Prud. Dittoch. 31), v. a."],
     [
       "spes",
-      "spes, spēi (gen. spe, Liv. 1, 40, 7 dub.; Weissenb. spei; plur. nom. and acc. speres, Enn. ap. Fest. p. 333 Müll., or Ann. v. 410 and 132 Vahl.; gen. sperum, Eum. Paneg. Const. 15; abl. speribus, Varr. ap. Non. 171, 27 and 30: spebus, Sid. Apollin. Ep. 3, 6; Sulp. Sev. Dial. 3, 10; Paul. Nol. Carm. 18, 243; Hilar. in Psa. 119; cf. Neue, Formenl. 1, 570), f."
+      "spes, spēi (gen. spe, Liv. 1, 40, 7 dub.; Weissenb. spei; plur. nom. and acc. speres, Enn. ap. Fest. p. 333 Müll., or Ann. v. 410 and 132 Vahl.; gen. sperum, Eum. Paneg. Const. 15; abl. speribus, Varr. ap. Non. 171, 27 and 30: spebus, Sid. Apollin. Ep. 3, 6; Sulp. Sev. Dial. 3, 10; Paul. Nol. Carm. 18, 243; Hilar. in Psa. 119; cf. Neue, Formenl. 1, 570), f. [perh. root spa-, to draw out; Gr. σπάω; cf.: prosper, spondeo; v. spatium]"
     ],
     [
       "spetile",
@@ -17259,7 +17354,7 @@
     ["sphragis", "sphrāgis, īdis, f., = σφραγίς (a seal)."],
     [
       "spica",
-      "spīca, ae (vulg. spēca: rustici, ut acceperunt antiquitus, vocant specam, Varr. R. R. 1, 48, 2.—Neutr. collat. form spī-cum, Varr. ap. Non. 225, 30; Cic. Sen. 15, 51, acc. to Non. 225, 29; Cic. poët. N. D. 2, 42, 110.—Masc. collat. form spīcus, Poët. ap. Fest. s. v. spicum, p. 333 Müll.), f."
+      "spīca, ae (vulg. spēca: rustici, ut acceperunt antiquitus, vocant specam, Varr. R. R. 1, 48, 2.—Neutr. collat. form spī-cum, Varr. ap. Non. 225, 30; Cic. Sen. 15, 51, acc. to Non. 225, 29; Cic. poët. N. D. 2, 42, 110.—Masc. collat. form spīcus, Poët. ap. Fest. s. v. spicum, p. 333 Müll.), f. [root spi-, to be sharp; Gr. σπίλος, rock; σπινός, lean]"
     ],
     [
       "spiculum",
@@ -17286,7 +17381,7 @@
     ["spondalium", "spondālĭum or spondaulĭum (the form is uncertain), ii, n.,"],
     [
       "spondeo",
-      "spondĕo, spŏpondi, sponsum, 2 (perf. spepondi, Cic., Caes., and Val. Antias ap. Gell. 7, 9, 12 sq.; Inscr. Orell. 4358; without redup. sponderat, Tert. Carm. adv. Mart. 3, 135; subj. sponsis = spoponderis, an ancient formula of prayer in Fest. p. 351 Müll.), v. a."
+      "spondĕo, spŏpondi, sponsum, 2 (perf. spepondi, Cic., Caes., and Val. Antias ap. Gell. 7, 9, 12 sq.; Inscr. Orell. 4358; without redup. sponderat, Tert. Carm. adv. Mart. 3, 135; subj. sponsis = spoponderis, an ancient formula of prayer in Fest. p. 351 Müll.), v. a. [akin with σπένδω, to pour out, = libare; cf. σπονδαί, league]"
     ],
     [
       "spondeus",
@@ -17309,7 +17404,7 @@
     ["stabilis", "stăbĭlis, e, adj. sto, prop. where one can stand; hence, pregn.,"],
     [
       "stadium",
-      "stădĭum, ii, n. (masc. collat. form, acc. plur. stadios, Macr. Somn. Scip. 1, 15 med.; gen. plur. usu. stadium; but stadiorum, Plin. 2, 108, 112, § 247; 4, 1, 2, § 5; 4, 12, 24, § 75),"
+      "stădĭum, ii, n. (masc. collat. form, acc. plur. stadios, Macr. Somn. Scip. 1, 15 med.; gen. plur. usu. stadium; but stadiorum, Plin. 2, 108, 112, § 247; 4, 1, 2, § 5; 4, 12, 24, § 75), = στάδιον."
     ],
     ["stagno2", "stagno, āvi, ātum, 1, v. a. stagnum = stannum; cf. stagneus, s. v. stanneus."],
     ["stagonias", "stăgŏnĭas, ae, m., = σταγονίας (dropping),"],
@@ -17379,12 +17474,12 @@
     ["strabo1", "străbo, ōnis, m. (collat. form stră-bōnus, i, Petr. 68, 8; v. also strabus), = στραβών."],
     ["stragulus", "strāgŭlus, a, um, adj. sterno, I.; v. the passages from Varr. L. L. 5, § 167 Müll. under II.,"],
     ["strangulo", "strangŭlo, āvi, ātum, 1, v. a., = στραγγαλάω (cf. Varr. L. L. 6, § 96 Müll.),"],
-    ["strategema", "strătēgēma, ătis (dat. and abl. plur. strategematibus, Front. 4 praef.), n.,"],
+    ["strategema", "strătēgēma, ătis (dat. and abl. plur. strategematibus, Front. 4 praef.), n., = στρατήγημα."],
     ["stratura", "strātūra, ae, f. sterno (post-Aug.)."],
     ["stratus2", "strātus, i, m., v. stratum, under sterno"],
     ["strebula", "strebŭla, ae, f., and strebŭla (stri-bŭla), ōrum, n.,"],
     ["strenuus", "strēnuus, a, um, adj. root in Gr. στερεός, firm, hard; cf. sterilis, and Germ. starren,"],
-    ["strepitus", "strĕpĭtus, ūs (gen. strepiti, Enn. ap. Non. 490, 8; or Trag. v. 205 Vahl.), m."],
+    ["strepitus", "strĕpĭtus, ūs (gen. strepiti, Enn. ap. Non. 490, 8; or Trag. v. 205 Vahl.), m. [strepo]"],
     ["stribligo", "striblīgo and stribĭlīgo, ĭnis, f. [perh. kindr. with στρεβλός, twisted, awry],"],
     ["strictivilla", "strictĭvilla, ae, f. stringo-villus, that plucks off her hair,"],
     ["strideo", "strīdeo, di, 2, and strīdo, di, 3 (both forms equally in use; v. in the foll.)"],
@@ -17554,7 +17649,7 @@
     ],
     [
       "suesco",
-      "sŭesco, sŭēvi, sŭētum (dissyl. suēvi, suētum; sync. forms, suesti, suerunt, suesse, etc.; v. in the foll., and cf. also the preced. art.), 3, v. inch. n. and a."
+      "sŭesco, sŭēvi, sŭētum (dissyl. suēvi, suētum; sync. forms, suesti, suerunt, suesse, etc.; v. in the foll., and cf. also the preced. art.), 3, v. inch. n. and a. [Sanscr. svadhā, will, might, custom; Gr. ἔθος, ἦθος]"
     ],
     ["sufes", "sūfes (suffes), ĕtis, m. Phoen. , a judge,"],
     ["suffectio", "suffectĭo (subf-), ōnis, f. sufficio (post-class.)."],
@@ -17588,8 +17683,7 @@
     ["sulfureus", "sulfŭrĕus (sulph-), a, um, adj. id.,"],
     ["sulfurosus", "sulfŭrōsus (sulph-), a, um, adj. id.,"],
     ["sum1", "sum, fŭi, esse"],
-    ["sum3", "sum- in composition, for sub before m; v. sub"],
-    ["summa", "summa, ae, f. (sc. res; old gen. summai, Lucr. 1, 984; 6, 679)"],
+    ["summa", "summa, ae, f. (sc. res; old gen. summai, Lucr. 1, 984; 6, 679) [summus, v. superus]"],
     ["summanans", "sum-mānans (subm-), antis, Part. [mano],"],
     ["summas", "summas, ātis, comm. id.,"],
     ["summergo", "sum-mergo (subm-), si, sum, 3, v. a.,"],
@@ -17755,7 +17849,10 @@
     ["tabulinum", "tăbŭlīnum (also contr. tăblīnum), i, n. id.."],
     ["tacito", "tăcĭtō = tacite, adv. (very rare):"],
     ["taeda", "taeda (tēda), ae (gen. taedaï, Lucr. 6, 897), f."],
-    ["taedet", "taedet, dŭit or sum est, 2,"],
+    [
+      "taedet",
+      "taedet, dŭit or sum est, 2, v. impers. [perh. root tau-; Sanscr. tu-, to be strong; tiv-, to grow fat; cf. tumeo]"
+    ],
     ["taenia", "taenĭa, ae (abl. plur. taeniis; dissyl., Verg. A. 5, 269), f.,"],
     ["taeniola", "taenĭŏla, ae, f. dim. taenia,"],
     ["taeter", "taeter (less correctly tēter), tra, trum, adj. perh. from taedet."],
@@ -17831,7 +17928,7 @@
     ["temno", "temno, ĕre, v. a. [root tam-, to cut; Gr. τέμνω],"],
     [
       "tempero",
-      "tempĕro, āvi, ātum, 1 (old pres. subj. temperint, Plaut. Truc. 1, 1, 41; collat. dep. form tempĕror, Lact. 7, 5, 12), v. a. and n."
+      "tempĕro, āvi, ātum, 1 (old pres. subj. temperint, Plaut. Truc. 1, 1, 41; collat. dep. form tempĕror, Lact. 7, 5, 12), v. a. and n. [tempus]"
     ],
     [
       "tempestas",
@@ -17900,7 +17997,7 @@
     ["testis1", "testis, is, comm. (neutr. form: caelum teste vocat, Alcim. 6, 576),"],
     ["tethalassomenon", "tĕthălassōmĕnon, i, n. (sc. vinum), = τεθαλασσωμένον,"],
     ["tetragnathius", "tē^trăgnăthĭus, ii, m., = τετράγναθος (having four jaws),"],
-    ["tetrans", "tē^trans, antis (gen. plur., heterocl., tetrantorum, Vitr. 3, 3 med.), m.,"],
+    ["tetrans", "tē̆trans, antis (gen. plur., heterocl., tetrantorum, Vitr. 3, 3 med.), m., = τετρᾶς."],
     ["tetrinnio", "tē^trinnĭo, īre, v. n., to utter the natural cry of the duck,"],
     ["texo", "texo, xui, xtum (inf. paragog. texier, Plaut. Trin. 3, 3, 69), 3, v. a."],
     ["thannum", "thannum (thamnum), i, n., = θάμνος,"],
@@ -18354,7 +18451,7 @@
     ],
     [
       "utor",
-      "ūtor (old form oetor, oesus, etc., from oitor, oisus, Lex. Thor. lin. 11; inf. parag. oetier, Rogat. Tribun. ap. Fest. p. 246 Müll.; Cic. Leg. 3, 4),"
+      "ūtor (old form oetor, oesus, etc., from oitor, oisus, Lex. Thor. lin. 11; inf. parag. oetier, Rogat. Tribun. ap. Fest. p. 246 Müll.; Cic. Leg. 3, 4), ūsus (inf. utier, Plaut. Cas. 2, 3, 4; Ter. Phorm. 4, 2, 13), 3, v. dep. [etym. dub.]"
     ],
     ["utriculus2", "ū^trĭcŭlus, i, m. dim. uterus."],
     ["utrimque", "ū^trimquĕ (ū^trinquĕ), adv. uterque,"],
@@ -18416,7 +18513,7 @@
     ],
     [
       "vas2",
-      "vās, vāsis; plur. vāsa, ōrum (anteclass. collat. form of the nom. sing. vāsum, Cato ap. Gell. 13, 23, 1; Fab. Pict. ap. Non. 544, 26; Plaut. Truc. 1, 1, 33 sq.: vasus fictilis, Petr. 57, 8; dat. plur. vasibus, Gargil. Martial. Pomif. Arb. 4, 4; apocopated, vas' argenteis, for vasis, acc. to Cic. Or. 45, 153), n."
+      "vās, vāsis; plur. vāsa, ōrum (anteclass. collat. form of the nom. sing. vāsum, Cato ap. Gell. 13, 23, 1; Fab. Pict. ap. Non. 544, 26; Plaut. Truc. 1, 1, 33 sq.: vasus fictilis, Petr. 57, 8; dat. plur. vasibus, Gargil. Martial. Pomif. Arb. 4, 4; apocopated, vas' argenteis, for vasis, acc. to Cic. Or. 45, 153), n. [Sanscr. root, vas-, to put on; vastram, clothing; Gr. ἕννυμι, εἷμα; Lat. vestis]"
     ],
     ["vascellum", "vascellum, i, n. dim. 2. vas,"],
     [
@@ -18460,7 +18557,7 @@
     ["velivolans", "vēlĭvŏlans, antis, adj. velum-volo,"],
     [
       "vello",
-      "vello, vulsi, vulsum (perf. velli, Calp. Ecl. 4, 155; Prisc. 10, 6, 36, p. 897 P.; Diom. 1, p. 369 ib.; ante-class. form of sup. volsum; v. Neue, Formenl. 2, p. 576), 3, v. a."
+      "vello, vulsi, vulsum (perf. velli, Calp. Ecl. 4, 155; Prisc. 10, 6, 36, p. 897 P.; Diom. 1, p. 369 ib.; ante-class. form of sup. volsum; v. Neue, Formenl. 2, p. 576), 3, v. a. [prob. akin to ἕλκω]"
     ],
     [
       "vellus",
@@ -18523,7 +18620,10 @@
     ["vericulum", "vĕrĭcŭlum (not vĕrŭcŭlum), i, n. dim. veru; cf. corniculum, from cornu,"],
     ["vermiculus", "vermĭcŭlus, i, m. dim. vermis,"],
     ["vermina", "vermĭna, um, n. vermis, gripings of the belly caused by worms; hence, in gen.,"],
-    ["vermino", "vermĭno, āre (in the dep. collat. form"],
+    [
+      "vermino",
+      "vermĭno, āre (in the dep. collat. form verminatur, Pompon. ap. Non. 40, 21; Sen. Vit. Beat. 17 fin.), v. n. [vermina]"
+    ],
     ["vermis", "vermis, is, m. Gr. ἕλμις; cf. Sanscr. krmis, worm; Goth. vaùrms, serpent,"],
     ["verna", "verna, ae, comm. root vas, to dwell; Sanscr. vāstu, house; Gr. ἄστυ, city,"],
     ["vernilitas", "vernīlĭtas, ātis, f. vernilis (mostly post-Aug.)."],
@@ -18556,7 +18656,7 @@
     ],
     [
       "veru",
-      "vĕru, ūs (collat. form of the nom. sing. vĕrum, Plaut. Rud. 5, 2, 15 and 17; masc. collat. form of the plur. vĕrōnes plumbei, Aur. Vict. Caes. 17; abl. verubus, Ov. M. 6, 646; Juv. 15, 82 al.: veribus, Charis. pp. 50 and 112; Prisc. p. 672; Verg. G. 2, 396; id. A. 1, 212; Plin. 30, 10, 27, § 88 al.), n."
+      "vĕru, ūs (collat. form of the nom. sing. vĕrum, Plaut. Rud. 5, 2, 15 and 17; masc. collat. form of the plur. vĕrōnes plumbei, Aur. Vict. Caes. 17; abl. verubus, Ov. M. 6, 646; Juv. 15, 82 al.: veribus, Charis. pp. 50 and 112; Prisc. p. 672; Verg. G. 2, 396; id. A. 1, 212; Plin. 30, 10, 27, § 88 al.), n. [perh. for sveru; Sanscr. svarn, a stake]"
     ],
     [
       "verumtamen",
@@ -18594,7 +18694,7 @@
     ],
     [
       "vetus",
-      "vĕtus, ĕris (ante-class. collat. form of the nom. sing. vĕter, Enn. and Att. ap. Prisc. p. 607 P.; cf. Varr. L. L. 6, § 2 Müll.; abl. regularly, vetere; but veteri, Juv. 6, 121; Stat. Th. 1, 360; 11, 582; 13, 374; comp. class. vetustior; archaic form veterior), adj."
+      "vĕtus, ĕris (ante-class. collat. form of the nom. sing. vĕter, Enn. and Att. ap. Prisc. p. 607 P.; cf. Varr. L. L. 6, § 2 Müll.; abl. regularly, vetere; but veteri, Juv. 6, 121; Stat. Th. 1, 360; 11, 582; 13, 374; comp. class. vetustior; archaic form veterior), adj. [Sanscr. vatsas, year; Gr. ἔτος, ϝετος]"
     ],
     ["vetustesco", "vĕtustesco (-tisco acc. to Nigid. ap. Non. p. 437, 27), ĕre,"],
     ["vexillum", "vexillum, i, n. dim. of vēlum,"],
@@ -18618,7 +18718,10 @@
       "victrix",
       "victrix, ĭcis (abl. victrice, Cic. Phil. 13, 3, 7 al.; but victrici, Liv. 28, 6, 8; gen. plur. victricium, Tac. H. 2, 59; Suet. Tib. 14: victricum, Fest. p. 178, 26), f."
     ],
-    ["victus2", "victus, ūs (ante-class. collat. form of the"],
+    [
+      "victus2",
+      "victus, ūs (ante-class. collat. form of the gen. sing. victuis, Varr. ap. Non. p. 494, 11: victi, Plaut. Capt. 4, 2, 75; also cited ap. Non. p. 484, 10), m. [vivo]"
+    ],
     [
       "vicus",
       "vīcus, i, m. Sanscr. vēcas, vēcman, house; Gr. οἶκος; O. H. Germ. wīch, village; and Engl. -wick or -wich, as in Berwick, Norwich."
@@ -18635,7 +18738,10 @@
     ["vigeo", "vĭgĕo, ēre, v. n. [Sanscr. ugras, mighty; Gr. ὑγιής, sound; cf. Lat. vegeo, vigil, augeo],"],
     ["vigil", "vĭgil, ĭlis (gen. plur. vigilium, Liv. 10, 33, 6), adj."],
     ["viginti", "vīginti (or XX.), num. adj. Sanscr. vicati; Gr. εἴκοσι; Boeot. ϝίκατι,"],
-    ["vilico1", "vīlĭco (villĭco; perf. and sup. perh. not found),"],
+    [
+      "vilico1",
+      "vīlĭco (villĭco; perf. and sup. perh. not found), āre, 1, v. n. and a.; and vīlĭcor, ātus sum, āri, 1, v. dep. [vilicus]"
+    ],
     ["vilico2", "vīlĭco (villĭco), ōnis, m. 1. vilico, II.,"],
     ["vilicus", "vīlĭcus (less correctly villĭcus), a, um, adj. [villa],"],
     ["villa", "villa (rustic, vella, Varr. R. R. 1, 2, 4), ae, f. dim. [most prob. for vicula, from vicus],"],

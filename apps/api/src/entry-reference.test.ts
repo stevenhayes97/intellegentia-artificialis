@@ -66,6 +66,38 @@ describe("entry references (db-fixes/0052)", () => {
     assert.deepEqual(wrong, []);
   });
 
+  // Checks that "P. a. fin." is read as a place too ("altē, adv., v. alo, P. a. fin."), and that a
+  // pointer with words of its own keeps them on the page: alid is an old form of aliud.
+  it("marks the pointers whose place or wording the patterns missed", () => {
+    assert.deepEqual(loadWord("alte")?.reference, {
+      relation: "see",
+      target: "alo",
+      targetKey: "alo",
+      detail: "P. a. fin.",
+    });
+    assert.equal(loadWord("alid")?.reference?.targetKey, "alius2");
+    assert.match(loadWord("alid")?.lewisShort[0]?.text ?? "", /for aliud/);
+    // "V. the foll. art. fin.": the neighbor in the printed book.
+    assert.deepEqual(loadWord("demolio")?.reference, {
+      relation: "see",
+      target: "demolior",
+      targetKey: "demolior",
+      detail: "fin.",
+    });
+    // No entry is left whose only text is a place, with no link to the article it means.
+    const lost = dictionaryDb
+      .prepare(
+        `SELECT s.entry_key FROM senses s LEFT JOIN entry_references r USING (entry_key)
+          WHERE r.entry_key IS NULL AND length(s.sense_text) < 25
+            AND (s.sense_text LIKE 'Fin.%' OR s.sense_text LIKE 'Init.%' OR s.sense_text LIKE 'Med.%'
+                 OR s.sense_text LIKE 'P%a. fin%' OR s.sense_text LIKE 'Ad fin%' OR s.sense_text LIKE 'V.facio fin.'
+                 OR s.sense_text = 'Fin')
+            AND (SELECT COUNT(*) FROM senses x WHERE x.entry_key = s.entry_key) = 1`,
+      )
+      .all();
+    assert.deepEqual(lost, []);
+  });
+
   // Checks that real words are not marked, including ones that only mention a false reading of
   // another passage in their senses (insalutaris: "also a false read. for salutare").
   it("leaves real words unmarked", () => {

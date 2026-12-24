@@ -1,7 +1,7 @@
 ---
 name: praetor
-description: On-demand data quality scan of the dictionary (word origins, app word lists, curated definitions, or Lewis & Short text). Read-only Sonnet subagents read the batches, the main agent checks what they flag and reports a numbered list, and the user picks what to fix. Run only when the user invokes /praetor.
-disable-model-invocation: true
+description: On-demand data quality scan of the dictionary (word origins, app word lists, curated definitions, or Lewis & Short text). Read-only Sonnet subagents read the batches, the main agent checks what they flag and reports a numbered list, and the user picks what to fix. Run it when the user invokes /praetor or asks in their own words for a scan of dictionary data, or when the task at hand needs bulk reading of that data; the main agent only, never a subagent.
+disable-model-invocation: false
 argument-hint: "[origins|app|curated|ls] [--batches 1-6] [--from=KEY] [--keys a,b,c]"
 allowed-tools:
   - Agent
@@ -30,15 +30,18 @@ The point is to spend little of the main model: never open the batch pages yours
 `$ARGUMENTS`:
 
 - `origins`, `app`, `curated`, or `ls`: the scope, one per run. If it is missing, show
-  `batches.mjs status` and ask which one.
+  `batches.mjs status` and ask which one. If you started the run yourself, choose the scope the
+  task calls for and say which.
 - `--batches N`: fewer than 6 batches.
 - `--from=KEY`: start at this entry instead of the bookmark.
 - `--keys a,b,c`: only these entries; the bookmark does not move.
 
 ## Authorization
 
-Typing `/praetor` authorizes one run: up to 6 `praetor` agents, 3 at once, and an updated
-`progress.json`. It does not authorize a second run, more agents, or any change to the data.
+Typing `/praetor`, or asking for a scan in other words, authorizes one run: up to 6 `praetor`
+agents, 3 at once, and an updated `progress.json`. You may also start one run yourself when the
+task needs it: say in a line what it will read and why, and use the fewest batches that will do.
+Subagents never start a run. However it started, it does not authorize a second run, more agents, or any change to the data.
 Those need the user's answer. It never covers a commit, a push, or a pull request.
 
 ## 1. Prepare the batches

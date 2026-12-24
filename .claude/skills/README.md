@@ -11,7 +11,8 @@ A skill is **user-only** when its `SKILL.md` front matter has
 itself; it only runs when you type the command (in Claude Code the project hook
 `.claude/hooks/user-only-skills.mjs` refuses it otherwise). Every skill here is user-only
 except `/cicero` and `/jerome`, which Claude also runs on its own after it writes
-Latin or history, so mistakes are caught while the work is fresh.
+Latin or history, so mistakes are caught while the work is fresh, and `/praetor`,
+which Claude can start when you ask for a scan in your own words or a task needs one.
 
 This folder will grow. Each skill gets a row in the index below and a section
 with the same layout, and `apps/api/src/skills-docs.test.ts` fails CI if a
@@ -25,7 +26,7 @@ skill is added, renamed, or removed without updating this file and
 | [`/ace-scan`](#ace-scan) | Security scan for ways an attacker could run code | You only | Working tree (simple security fixes); never commits |
 | [`/cicero`](#cicero) | Check that changed classical Latin and general Roman history content are accurate | You or Claude | Working tree (clear Latin and history errors in changed or audited files); never commits |
 | [`/jerome`](#jerome) | Check that changed Church Latin matches the Church's text, and that Christian history is accurate by Catholic and historical sources | You or Claude | Working tree (clear errors in changed or audited files); never commits |
-| [`/praetor`](#praetor) | Scan dictionary data for quality problems with cheaper subagents | You only | Its bookmark file; then only the findings you pick, in the working tree; never commits |
+| [`/praetor`](#praetor) | Scan dictionary data for quality problems with cheaper subagents | You or Claude | Its bookmark file; then only the findings you pick, in the working tree; never commits |
 | [`/ship-it`](#ship-it) | Commit, open a PR, wait for CI, merge when green | You only | Commits, pushes, opens and merges a PR to `main` |
 | [`/combine-dependabot`](#combine-dependabot) | Fold the open Dependabot PRs into one, check it, ship it | You only | A new branch and PR (via `/ship-it`); never the Dependabot PRs |
 
@@ -278,7 +279,9 @@ garbled words). The bulk reading is done by `praetor` subagents on Sonnet, so th
 main model only checks what they flag. For structural problems (missing fields,
 orphans, duplicates), `npm run db:audit` is free and complete.
 
-- **Started by:** you only (`/praetor`).
+- **Started by:** you (`/praetor`, or asking for a scan in your own words), or Claude
+  when a task needs bulk reading of dictionary data: one run at a time, with the fewest
+  batches that will do. Never a subagent.
 - **Changes:** the scan itself only moves its bookmark (`progress.json`). After you
   pick findings, it fixes those in your working tree. Never commits.
 - **Asks first:** which findings to fix, always. With no scope, which scope to read.

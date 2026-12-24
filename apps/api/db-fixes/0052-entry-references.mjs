@@ -91,7 +91,9 @@ export function fold(text) {
 
 const FALSE_READING = /false\s+read/i;
 const ADV_SECTION = String.raw`adv\.(?:\s*[A-Z]\.)?`;
-const STUB_SENSE = /^\s*(?:Fin\.|Adv\.|Advv\.|Init\.|Med\.)/;
+const STUB_SENSE = /^\s*(?:Fin\.|Adv\.|Advv\.|Init\.|Med\.|P\.? a\. fin\b|Ad fin\.|Fin$)/;
+// "abjecte, v. abicio" + "P. a. fin.": the end of the participle's paragraph, which is the target's own.
+const PARTICIPLE_STUB = /^\s*P\.? a\. fin\b/;
 // A stub that only says where in the target's article to look: the start or the middle, sometimes
 // with a second place ("Init. and I. 2.", "Init., under magnus.").
 const LOCATOR_SENSE = /^\s*(?:Init|Med)\..*$/;
@@ -296,7 +298,13 @@ function pointer(entry, entrySenses) {
   if (!notes || notes.length > 200) return null;
   const participle = entrySenses.length ? null : participleOf(entry, notes);
   if (participle) return participle;
-  const match = REFERENCE.exec(notes);
+  // The scan lost the full stop of some pointers and put a comma for another: "v angustus",
+  // "v. 1, crassus". Only a stub is sure to be a pointer, so only there is it read as one.
+  const match = REFERENCE.exec(
+    entrySenses.length
+      ? notes.replace(/(^|[\s,;])v\.? (?:(\d)[.,] ?)?(?=[\p{L}\d])/gu, (_, b, n) => `${b}v. ${n ? `${n}. ` : ""}`)
+      : notes,
+  );
   if (!match) return null;
   const [whole, mark, number, word, sections, rest] = match;
   const before = notes.slice(0, match.index + (whole.length - whole.trimStart().length));
@@ -322,6 +330,14 @@ function pointer(entry, entrySenses) {
       detail: section ? `${section} ${place}` : place,
     };
   }
+  if (entrySenses.length === 1 && PARTICIPLE_STUB.test(entrySenses[0])) {
+    return {
+      relation: "see",
+      target: word,
+      target_key: resolveTarget(word, number, entry.entry_key),
+      detail: "P. a. fin.",
+    };
+  }
   const stub = entrySenses.length > 0;
   return {
     relation: stub ? "see_end" : mark === "=" ? "same_as" : "see",
@@ -330,6 +346,199 @@ function pointer(entry, entrySenses) {
     detail: section || null,
   };
 }
+
+// Pointers the patterns above cannot read: the target is "the foll. art.", or words stand around it
+// ("ălid for aliud, v. 2. alius init."). [relation, target, target_key, detail], read one by one.
+// The entry may hold its printed line as its only sense (db-fix 0073); the page shows it under the note.
+const POINTERS = {
+  "'st": ["see", "sum", "sum1", "init."],
+  Forojuliensis: ["see_end", "forum", "forum", null],
+  Graecanice: ["see_end", "Graeci", "Graeci", "II. C."],
+  Querquetularia: ["see_end", "Querquetulanus", "querquetulanus", null],
+  Sardonia: ["see_end", "Sardi", "Sardi", "B."],
+  abax: ["see", "abacus", "abacus", "init."],
+  actuose: ["see_end", "actuosus", "actuosus", null],
+  acutule: ["see_end", "acutulus", "acutulus", null],
+  alid: ["see", "alius", "alius2", "init."],
+  alis1: ["see", "alius", "alius2", "init."],
+  ar: ["see", "ad", "ad", "init."],
+  arcte: ["see_end", "artus", "artus1", null],
+  auxim: ["see", "augeo", "augeo", "init."],
+  axim: ["see", "ago", "ago", "init."],
+  capso: ["see", "capio", "capio1", "init."],
+  circumactus1: ["see_end", "circumago", "circumago", null],
+  circumscriptus: ["see_end", "circumscribo", "circumscribo", null],
+  comte: ["see", "como", "como1", "P. a. fin."],
+  contanter: ["see_end", "cunctor", "cunctor", "P. a."],
+  conternans: ["see_end", "conterno", "conterno", null],
+  contuor: ["see", "contueor", "contueor", "init."],
+  ancipes: ["see", "anceps", "anceps", null],
+  factum: ["see_end", "facio", "facio", null],
+  cretus2: ["see_end", "cresco", "cresco", "I. A."],
+  damnose: ["see_end", "damnosus", "damnosus", null],
+  dane: ["see", "do", "do1", "init."],
+  definitive: ["see_end", "definitivus", "definitivus", null],
+  delicate: ["see_end", "delicatus", "delicatus", null],
+  depopulo: ["see_end", "depopulor", "depopulor", null],
+  dissentior: ["see_end", "dissentio", "dissentio", null],
+  elephanticus: ["see_end", "elephantiasis", "elephantiasis", null],
+  em1: ["see", "is", "is", "init."],
+  escit: ["see", "sum", "sum1", "init."],
+  escunt: ["see", "sum", "sum1", "init."],
+  estur: ["see", "edo", "edo1", "init."],
+  gibbosus: ["see_end", "gibberosus", "gibberosus", "I."],
+  gignentia: ["see_end", "gigno", "gigno", null],
+  habitus1: ["see_end", "habeo", "habeo", null],
+  hau2: ["see", "haud", "haud", "init."],
+  heroion: ["see_end", "herous", "herous2", null],
+  hicne: ["see_end", "hic", "hic1", "B."],
+  im: ["see", "is", "is", "init."],
+  impertior: ["see", "impertio", "impertio", "init."],
+  incondite: ["see_end", "inconditus", "inconditus", null],
+  indistincte: ["see_end", "indistinctus", "indistinctus", null],
+  indugredior: ["see", "ingredior", "ingredior", "init."],
+  indupedio: ["see", "impedio", "impedio", "init."],
+  induperans: ["see", "impero", "impero", "init."],
+  indupero: ["see", "impero", "impero", "init."],
+  injexit: ["see", "inicio", "inicio", "init."],
+  interfusus: ["see_end", "interfundo", "interfundo", null],
+  intermissus1: ["see_end", "intermitto", "intermitto", null],
+  intortus: ["see_end", "intorqueo", "intorqueo", null],
+  leber: ["see", "liber", "liber1", "init."],
+  mactus2: ["see_end", "macto", "macto", null],
+  manducor: ["see", "manduco", "manduco1", "init."],
+  me: ["see", "ego", "ego", "init."],
+  mehe: ["see", "ego", "ego", "init."],
+  memorandus: ["see_end", "memoro", "memoro", null],
+  merco: ["see_end", "mercor", "mercor", null],
+  meritus: ["see_end", "mereo", "mereo", null],
+  mis: ["see", "meus", "meus", "init."],
+  nectus: ["see", "neco", "neco", "init."],
+  ortus1: ["see_end", "orior", "orior", null],
+  pacta: ["see_end", "pacisco", "pacisco", null],
+  palma2: ["see", "parma", "parma1", "init."],
+  pensim: ["see_end", "pensiculo", "pensiculo", null],
+  perdeo: ["see", "pereo", "pereo", "init."],
+  perduis: ["see", "perdo", "perdo", "init."],
+  praesentia2: ["see_end", "praesum", "praesum", null],
+  preco: ["see_end", "precor", "precor", null],
+  purime: ["see_end", "purus", "purus", null],
+  queis: ["see", "qui", "qui1", "init."],
+  quisquilium: ["see_end", "quisquiliae", "quisquiliae", null],
+  quoi: ["see", "qui", "qui1", "init."],
+  raster: ["see", "rastrum", "rastrum", "init."],
+  repositus: ["see_end", "repono", "repono", null],
+  sam: ["see", "suus", "suus", "init."],
+  sas: ["see", "suus", "suus", "init."],
+  "satin'": ["see", "satis", "satis", "init."],
+  satraps: ["see", "satrapes", "satrapes", "init."],
+  "scin'": ["see", "scio", "scio", "init."],
+  secum: ["see_end", "cum", "cum1", "II."],
+  sed2: ["see", "sine", "sine", "init."],
+  sedum1: ["see", "sed", "sed1", "init."],
+  siem: ["see", "sum", "sum1", "init."],
+  siris1: ["see", "sino", "sino", "init."],
+  stratus2: ["see_end", "sterno", "sterno", null],
+  subitum: ["see_end", "subeo", "subeo", null],
+  sublatus: ["see_end", "tollo", "tollo", null],
+  sultis: ["see", "volo", "volo1", "init."],
+  sum3: ["see_end", "sub", "sub", null],
+  tributus3: ["see_end", "tribuo", "tribuo", null],
+  ultimo1: ["see_end", "ulter", "ulter", "II. B. 1."],
+  ultimum: ["see_end", "ulter", "ulter", "II. B. 1."],
+  "vin'": ["see", "volo", "volo1", "init."],
+  // "V. the foll. art.": the neighbor in the printed book, which a web page has no way to show.
+  Abdolonymus: ["see", "Abdalonymus", "Abdalonymus", null],
+  abomino: ["see", "abominor", "abominor", null],
+  abortum: ["see", "abortus", "abortus", null],
+  Accalia: ["see", "Acca", "Acca", null],
+  acoenonetus: ["see", "acoenonoetus", "acoenonoetus", null],
+  active: ["see", "activus", "activus", "fin."],
+  actuarium: ["see", "actuarius", "actuarius1", null],
+  adjacentia: ["see", "adjaceo", "adjaceo", null],
+  albaris: ["see", "albarius", "albarius", null],
+  alienigenus: ["see", "alienigena", "alienigena", null],
+  alioversus: ["see", "aliorsum", "aliorsum", null],
+  ambifariam: ["see", "ambifarius", "ambifarius", "fin."],
+  amicities: ["see", "amicitia", "amicitia", null],
+  calamitose: ["see", "calamitosus", "calamitosus", "fin."],
+  calcus: ["see", "calculus", "calculus", "fin."],
+  contraversum: ["see", "contraversus", "contraversus", null],
+  demolio: ["see", "demolior", "demolior", "fin."],
+  deponens: ["see", "depono", "depono", "fin."],
+  desidiose: ["see", "desidiosus", "desidiosus", "fin."],
+  discolorius: ["see", "discolor", "discolor", "init."],
+  diutine: ["see", "diutinus", "diutinus", "fin."],
+  dodralis: ["see", "dodra", "dodra", null],
+  domestice: ["see", "domesticus", "domesticus", "fin."],
+  edulium: ["see", "edulis", "edulis", "fin."],
+  egomet: ["see", "ego", "ego", null],
+  ejaculo: ["see", "ejaculor", "ejaculor", "init."],
+  enixe: ["see", "enitor", "enitor", "fin."],
+  ergastularis: ["see", "ergastularius", "ergastularius", null],
+  ethnice: ["see", "ethnicus", "ethnicus", "fin."],
+  facteon: ["see", "facio", "facio", "fin."],
+  falisca: ["see", "Falisci", "Falisci", "fin."],
+  faxim: ["see", "facio", "facio", "init."],
+  fio: ["see", "facio", "facio", "init."],
+  frustro: ["see", "frustror", "frustror", null],
+  frutetum: ["see", "frutectum", "frutectum", "init."],
+  Frutinal: ["see", "Frutis", "Frutis", null],
+  fulgetra: ["see", "fulgetrum", "fulgetrum", null],
+  furialiter: ["see", "furialis", "furialis", "fin."],
+  Germalensis: ["see", "Germalus", "Germalus", null],
+  gibbus2: ["see", "gibbus", "gibbus1", "II. A."],
+  Gortyn: ["see", "Gortyna", "Gortyna", null],
+  Gygaeus: ["see", "Gyges", "Gyges", null],
+  haeretice: ["see", "haereticus", "haereticus", "I. fin."],
+  hereditarie: ["see", "hereditarius", "hereditarius", null],
+  hirquitallus: ["see", "hirquitallio", "hirquitallio", null],
+  Homeronides: ["see", "Homerus", "Homerus", "II. E."],
+  hydreum: ["see", "hydreuma", "hydreuma", null],
+  Idaeus1: ["see", "Ida", "Ida", "I. B. and II. B."],
+  illinio: ["see", "illino", "illino", null],
+  Imbrasides: ["see", "Imbrasus", "Imbrasus", null],
+  Imbrius: ["see", "Imbros", "Imbros", null],
+  imbulbito: ["see", "imbubino", "imbubino", null],
+  immeditate: ["see", "immeditatus", "immeditatus", null],
+  imperative: ["see", "imperativus", "imperativus", null],
+  impraepedite: ["see", "impraepeditus", "impraepeditus", null],
+  inauspicato: ["see", "inauspicatus", "inauspicatus", null],
+  inferius1: ["see", "infra", "infra", null],
+  infervefio: ["see", "infervefacio", "infervefacio", null],
+  insidio: ["see", "insidior", "insidior", null],
+  involuntarie: ["see", "involuntarius", "involuntarius", null],
+  Iphicratensis: ["see", "Iphicrates", "Iphicrates", null],
+  Ipra: ["see", "Iprasturgi", "Iprasturgi", null],
+  issulus: ["see", "issus", "issus1", null],
+  Lacturnus: ["see", "Lacturcia", "Lacturcia", null],
+  laseratum: ["see", "laseratus", "laseratus", null],
+  librile: ["see", "librilis", "librilis", null],
+  lucto: ["see", "luctor", "luctor", "init."],
+  pannunculus: ["see", "pannuncularia", "pannuncularia", null],
+  Perseus2: ["see", "Perseus", "Perseus1", "I. B. 1."],
+  plusculum: ["see", "plusculus", "plusculus", null],
+  septuageniquini: ["see", "septuageni", "septuageni", null],
+  sodalicium: ["see", "sodalicius", "sodalicius", "II."],
+  supera: ["see", "supra", "supra", "init."],
+  superscendo: ["see", "superscando", "superscando", null],
+  suprasedeo: ["see", "supra", "supra", "III."],
+  tithymalis: ["see", "tithymalus", "tithymalus", null],
+  tribrevis: ["see", "tribrachys", "tribrachys", null],
+  adipatum: ["see", "adipatus", "adipatus", null],
+  adventoria: ["see", "adventorius", "adventorius", "II."],
+  adversaria: ["see", "adversarius", "adversarius", "I."],
+  destinatus: ["see", "destino", "destino", "P. a."],
+  ecqui2: ["see", "ecquis", "ecquis", "II. B."],
+  Ephesius: ["see", "Ephesus", "Ephesus", null],
+  geometrice: ["see", "geometricus", "geometricus", "II. B."],
+  hermubasilion: ["see", "hermubotane", "hermubotane", null],
+  interdius: ["see", "interdiu", "interdiu", null],
+  intergannitus: ["see", "intergarritus", "intergarritus", null],
+  intermenstruum: ["see", "intermenstruus", "intermenstruus", null],
+  internecine: ["see", "internecinus", "internecinus", null],
+  Menenianus: ["see", "Menenius", "Menenius", "II. B."],
+};
 
 // ---------------------------------------------------------------------------
 // Classify
@@ -344,6 +553,12 @@ for (const entry of entries) {
   if (entry.entry_type === "spur" || (!entrySenses.length && FALSE_READING.test(notes.slice(0, 160)))) {
     const line = entrySenses.length ? "" : notes.replace(/\s+/g, " ").trim();
     desired.set(entry.entry_key, { relation: "spurious", target: null, target_key: null, detail: line || null });
+    continue;
+  }
+  const known = POINTERS[entry.entry_key];
+  if (known && entrySenses.length === 1 && keySet.has(known[2])) {
+    const [relation, target, target_key, detail] = known;
+    desired.set(entry.entry_key, { relation, target, target_key, detail });
     continue;
   }
   if (!entrySenses.every((text) => STUB_SENSE.test(text) && text.trim().length < 25)) continue;

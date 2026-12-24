@@ -104,9 +104,13 @@ export function referencePlace(detail: string): string {
   return also ? `${head} and in section ${also[1].trim()}` : `${head}${rest}`;
 }
 
-// A Lewis & Short "sense" that only says where to look ("Init.", "Fin.", "Init. and I. 2."): part
+// A Lewis & Short "sense" that only says where to look ("Init.", "Fin.", "P. a. fin."): part
 // of the pointer, not a meaning.
-const PLACE_SENSE = /^\s*(?:Init|Med|Fin)\.[^]{0,20}$/;
+const PLACE_SENSE = /^\s*(?:(?:Init|Med|Fin|P\.? a\. fin|Ad fin|V\.facio fin)\.[^]{0,20}|(?:P\. a\. )?fin)$/i;
+
+// The whole line is a pointer to a neighbor in the printed book ("V. the foll. art. fin.").
+const NEIGHBOR_SENSE =
+  /^\s*(?:Advv\., )?V\. ?(?:the )?(?:foll|preced|supra|infra|facio|Abdalonymus)\b[^;]{0,30}$|\bsee the (?:foll|preced)\. art\.[^;]{0,12}$/i;
 
 /**
  * Should the word page hide the Lewis & Short senses? Yes when the entry is a cross-reference and its
@@ -118,7 +122,9 @@ export function onlyPlaceSenses(
   senses: Array<{ text: string; children: unknown[] }>,
 ): boolean {
   if (!reference || reference.relation === "spurious" || senses.length === 0) return false;
-  return senses.every((sense) => sense.children.length === 0 && PLACE_SENSE.test(sense.text));
+  return senses.every(
+    (sense) => sense.children.length === 0 && (PLACE_SENSE.test(sense.text) || NEIGHBOR_SENSE.test(sense.text)),
+  );
 }
 
 /** The word page's explanation, split around the target so the target can be a link. */

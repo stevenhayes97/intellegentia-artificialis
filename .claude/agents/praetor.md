@@ -1,6 +1,6 @@
 ---
 name: praetor
-description: Praetor (the Roman magistrate who judged cases), the data quality reader. Reads one batch of dictionary data prepared by the /praetor skill and reports likely errors. Started only by /praetor, at most 3 at once and 6 per run. Give it the scope and the paths of one batch's pages.
+description: Praetor (the Roman magistrate who judged cases), the data quality reader. Reads one batch of dictionary data prepared by the /praetor skill and reports likely errors. Started only as part of a /praetor run, at most 3 at once and 6 per run. Give it the scope and the paths of one batch's pages.
 model: claude-sonnet-5-6
 effort: low
 tools: Read
