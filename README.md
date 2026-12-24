@@ -112,6 +112,15 @@ The example reads `ANTHROPIC_API_KEY` from `apps/api/.env`, or from the environm
 
 [`examples/sdk-example.ts`](examples/sdk-example.ts) asks Magister (Claude Sonnet 5.6, medium effort) for one beginner English sentence, then submits a deliberately imperfect Latin translation for a grade. It uses the same code as `/api/generate` and `/api/grade`, so it prints the `magister.usage` token lines too.
 
+## Claude Code skills and agents
+
+The repo carries its own tooling for coding agents:
+
+- **Skills** (`.claude/skills/`), run as slash commands: `/ace-scan` (security scan), `/cicero` (classical Latin and Roman history check), `/jerome` (Church Latin and Christian history check), `/praetor` (dictionary data quality scan), `/ship-it` (PR, CI, merge), and `/combine-dependabot`.
+- **Subagents** (`.claude/agents/`): `mus` (reads attachments), `praetor` (reads data for `/praetor`), and `sweeney` (maintenance). Cursor has `aquila` (`.cursor/agents/`), a read-only security review.
+
+[`.claude/skills/README.md`](.claude/skills/README.md) is the guide to all of them. The rules agents follow are in [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md).
+
 ## Contributing and security
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the checks to run before a pull request. Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md).
