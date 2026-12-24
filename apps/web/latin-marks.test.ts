@@ -34,6 +34,13 @@ describe("fonts for marked Latin letters", () => {
     }
   });
 
+  // Checks that Vite does not copy the fonts (under its 4 KiB inline limit) into the main stylesheet,
+  // which every page waits for.
+  it("keeps the font files out of the stylesheet", () => {
+    assert.ok(faces.length > 0);
+    for (const face of faces) assert.match(face, /url\("[^"]+\.woff2\?no-inline"\)/);
+  });
+
   // Checks that the companion fonts come right after the main ones, before any system font.
   it("puts the companion fonts ahead of the system fonts", () => {
     const app = readFileSync(new URL("app.css", src), "utf8");
