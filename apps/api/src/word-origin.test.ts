@@ -66,13 +66,19 @@ test("a reviewed origin keeps what Lewis & Short said", () => {
   assert.match(origin?.lewisShort ?? "", /Gabius Bassus/);
 });
 
-// Checks four origins that named the wrong word: abolitor came "from olitor", a kitchen gardener.
+// Checks origins that named the wrong word: abolitor came "from olitor", a kitchen gardener.
 // Splitting a headword at its hyphen finds words that only look like its parts.
 test("roots are the words the headword was made from", () => {
   const roots = (key: string) => wordOrigin(key)?.roots.map((root) => root.key);
   assert.deepEqual(roots("abolitor"), ["aboleo"]);
   assert.deepEqual(roots("abolefacio"), ["aboleo", "facio"]);
   assert.deepEqual(roots("absonus"), ["ab", "sono"]);
+  assert.deepEqual(roots("circumsonus"), ["circumsono"]);
+  assert.deepEqual(roots("consonus"), ["cum1", "sono"]);
+  // dis- is the prefix (dis3), not dis, "rich"; in- here is "not" (in2), not the preposition.
+  assert.deepEqual(roots("dissonus"), ["dis3", "sono"]);
+  assert.deepEqual(roots("insonus"), ["in2", "sonus1"]);
+  assert.deepEqual(roots("personus"), ["per1", "sono"]);
   assert.equal(wordOrigin("abascantus")?.form, "ἀβάσκαντος");
 });
 
