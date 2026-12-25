@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Crowd: three faces close together</title>
+  <!-- Man in front -->
+  <circle cx="12" cy="11.500" r="4" />
+  <path d="M8.200 10.500c2.600.2 4.500-.7 5.500-2.400.4 1.200 1.100 2 2.200 2.400M4.800 22c.4-3.200 3.200-4.800 7.200-4.800s6.800 1.600 7.200 4.800" />
+  <circle cx="10.5" cy="12.500" r=".6" fill="currentColor" stroke="none" />
+  <circle cx="13.5" cy="12.500" r=".6" fill="currentColor" stroke="none" />
+  <path d="M10.800 14.100c.7.6 1.700.6 2.400 0" stroke-width="1" />
+  <!-- Woman on the left -->
+  <circle cx="4.200" cy="6" r="2.800" />
+  <path d="M1.500 5.800c1.400-.3 2.300-1.100 2.700-2.500.4 1.400 1.300 2.200 2.700 2.500M1 14.300c.3-1.700 1.500-2.600 3.500-2.700.8 0 1.400.1 1.900.4" stroke-width="1.1" />
+  <circle cx="3.200" cy="6.800" r=".5" fill="currentColor" stroke="none" />
+  <circle cx="5.200" cy="6.800" r=".5" fill="currentColor" stroke="none" />
+  <!-- Bearded man on the right -->
+  <circle cx="19.800" cy="6" r="2.800" />
+  <path d="M17.100 6.800c1.700.9 3.700.9 5.400 0M23 14.300c-.3-1.700-1.500-2.600-3.500-2.700-.8 0-1.400.1-1.900.4" stroke-width="1.1" />
+  <circle cx="18.800" cy="5.200" r=".5" fill="currentColor" stroke="none" />
+  <circle cx="20.800" cy="5.200" r=".5" fill="currentColor" stroke="none" />
+</svg>

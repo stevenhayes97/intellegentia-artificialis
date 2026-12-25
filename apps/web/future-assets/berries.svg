@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Cluster of berries</title>
+  <!-- Berries -->
+  <circle cx="8" cy="12.500" r="2.6" />
+  <circle cx="16" cy="12.500" r="2.6" />
+  <circle cx="12" cy="19" r="2.6" />
+  <!-- Stalks and leaves -->
+  <path d="M12 6c-.5 1.700-1.400 2.700-2.500 3.400M12 6c.5 1.700 1.400 2.700 2.500 3.400M12 6v9.800" stroke-width="1.1" />
+  <path d="M12 6C9 6.500 6.500 5 6 2.500c3-.5 5.500 1 6 3.500zM12 6c3 .5 5.500-1 6-3.500-3-.5-5.500 1-6 3.500z" stroke-width="1.2" />
+  <!-- Shine on the berries -->
+  <path d="M6.500 12.400c.1-.8.6-1.400 1.400-1.600M14.500 12.400c.1-.8.6-1.400 1.400-1.600M10.500 18.900c.1-.8.6-1.400 1.400-1.600" stroke-width="1" />
+</svg>

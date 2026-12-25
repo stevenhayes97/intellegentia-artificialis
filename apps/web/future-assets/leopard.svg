@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Leopard's head</title>
+  <!-- Head and ears -->
+  <path d="M5 8.500C4.200 14 6.500 20.500 12 20.500S19.800 14 19 8.500M9.200 5.300c1.800-.6 3.800-.6 5.600 0" />
+  <path d="M5 8.500C3.400 6.500 3.800 4 5.600 3.600c1.600-.3 3 .5 3.600 1.700M19 8.500c1.600-2 1.200-4.500-.6-4.900-1.600-.3-3 .5-3.600 1.700" />
+  <!-- Eyes, nose and mouth -->
+  <circle cx="9" cy="11" r=".8" fill="currentColor" stroke="none" />
+  <circle cx="15" cy="11" r=".8" fill="currentColor" stroke="none" />
+  <path d="M10.700 14h2.600L12 15.600z" fill="currentColor" stroke-width=".8" />
+  <path d="M12 15.600v1c-.6 1-1.900 1.100-2.700.4M12 16.600c.6 1 1.900 1.100 2.700.4" stroke-width="1" />
+  <!-- Spots -->
+  <circle cx="12" cy="7.2" r=".7" stroke-width=".9" />
+  <circle cx="9.3" cy="7.9" r=".7" stroke-width=".9" />
+  <circle cx="14.7" cy="7.9" r=".7" stroke-width=".9" />
+  <circle cx="6.7" cy="10.4" r=".7" stroke-width=".9" />
+  <circle cx="17.3" cy="10.4" r=".7" stroke-width=".9" />
+  <circle cx="6.9" cy="13.6" r=".7" stroke-width=".9" />
+  <circle cx="17.1" cy="13.6" r=".7" stroke-width=".9" />
+  <circle cx="8.4" cy="16.6" r=".7" stroke-width=".9" />
+  <circle cx="15.6" cy="16.6" r=".7" stroke-width=".9" />
+</svg>

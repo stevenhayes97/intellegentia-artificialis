@@ -196,6 +196,33 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("anguis", slugs, "snake"), "snake");
   });
 
+  // Checks that jester and crowd words get their icons, but the verbs and namesakes beside them get none.
+  // populus2 is the poplar tree, and turbo1 (disturb) and the name Turbo are not whirlwinds.
+  it("maps jester, crowd and whirlwind words, not their namesakes", () => {
+    const slugs = new Set([...SLUGS, "jester", "crowd", "tornado"]);
+    assert.equal(svgSlugForWordKey("scurra", slugs, "jester"), "jester");
+    assert.equal(svgSlugForWordKey("scurror", slugs, "clown"), null);
+    for (const key of ["turba", "caterva", "vulgus", "plebs", "populus1", "multitudo"]) {
+      assert.equal(svgSlugForWordKey(key, slugs, null), "crowd", key);
+    }
+    assert.equal(svgSlugForWordKey("populus2", slugs, null), null);
+    assert.equal(svgSlugForWordKey("turbo2", slugs, "whirlwind"), "tornado");
+    assert.equal(svgSlugForWordKey("turbo1", slugs, "disturb"), null);
+    assert.equal(svgSlugForWordKey("Turbo3", slugs, null), null);
+  });
+
+  // Checks that new animal icons go to the animal, not to a name spelled the same (Tigris the river, Magnes the Magnesian).
+  // Dictionary keys differ only in their number, so each entry is mapped by itself.
+  it("maps tiger, leopard and magnet by entry", () => {
+    const slugs = new Set([...SLUGS, "tiger", "leopard", "magnet"]);
+    assert.equal(svgSlugForWordKey("tigris1", slugs, "tiger"), "tiger");
+    assert.equal(svgSlugForWordKey("Tigris2", slugs, null), null);
+    assert.equal(svgSlugForWordKey("panthera1", slugs, "panther"), "leopard");
+    assert.equal(svgSlugForWordKey("panthera2", slugs, null), null);
+    assert.equal(svgSlugForWordKey("magnes1", slugs, "magnet"), "magnet");
+    assert.equal(svgSlugForWordKey("Magnes2", slugs, null), null);
+  });
+
   // Checks that milk and salt words map to their icons, including salio when glossed as salt.
   // These are everyday words that benefit from an icon.
   it("maps milk to the carton and salt to the shaker", () => {

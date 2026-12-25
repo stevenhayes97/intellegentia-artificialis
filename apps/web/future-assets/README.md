@@ -87,7 +87,7 @@ One emblem per god rather than a picture of the god: the twelve Dii Consentes, p
 
 ## Everyday nouns
 
-Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (death → skull, victory → laurel wreath, justice → scales, liberty → felt cap, war → crossed swords, time → hourglass, love → heart). Purely abstract nouns (hunger, hope, anger) have no icon. Some words reuse an existing icon instead of a new file: peace and olive → `pantheon/minerva.svg` (olive branch), grain → `pantheon/ceres.svg`, lyre → `pantheon/apollo.svg`, sea → `wave.svg`, night → `moon.svg`, day → `sun.svg`, wisdom → `owl.svg`, bull → `cow.svg`, she-wolf → `wolf.svg`, lily/violet/poppy → `flower.svg`, pine and fig tree → `tree.svg`, ivy → `leaf.svg`, ear of grain → `pantheon/ceres.svg`, fleece → `sheep.svg`, roof → `house.svg`, queen → `crown.svg`, shellfish → `pantheon/venus.svg` (scallop shell), rudder → `oar.svg` (the Roman steering oar), anvil → `pantheon/vulcan.svg`, hearth → `pantheon/vesta.svg`, furnace → `fire.svg`, pickaxe → `axe.svg`, carriage → `cart.svg`, skiff → `boat.svg`, food → `bread.svg`, swallow/thrush/sparrow → `bird.svg`, fort → `tower.svg`, citadel → `city.svg`, Brutus (the noun `Brutus2` only) → `dagger.svg`, king → `crown.svg`, army and legion → `legionary.svg`, soldier's boot (caliga) → `sandal.svg`, harbour → `anchor.svg`, fleet and ship → `ship.svg`, sail → `boat.svg`, marine → `sailor.svg`, helmsman → `oar.svg`, prison → `chain.svg`, standard (signum) → `standard.svg`, arms → `scutum.svg`, law, right and judge → `scales.svg`, victor → `laurel-wreath.svg`, archer → `bow.svg`, vine → `wine.svg`, the seasons → `flower.svg` (spring), `sun.svg` (summer), `leaf.svg` (autumn), `snow.svg` (winter), evening → `star.svg` (the evening star), hill and Olympus → `mountain.svg`, spring (fons) → `water.svg`, sacrifice → `altar.svg`, carriage (raeda) → `cart.svg`, pack → `sack.svg`, price, tax, toll and profit → `coin.svg`, portico → `column.svg`, Cyclops → `eye.svg`, fortune → `wheel.svg` (Fortune's wheel), wedding → `ring.svg`, song → `pantheon/apollo.svg` (lyre), peacock → `pantheon/juno.svg`, harvest → `pantheon/ceres.svg`, cornfield → `field.svg`, craftsman → `pantheon/vulcan.svg` (hammer), potter → `amphora.svg`, baker → `bread.svg`, fisherman → `fish.svg`, actor → `mask.svg`, circus → `chariot.svg`, father, mother, son, daughter and husband → `man.svg`, `woman.svg`, `boy.svg`, `girl.svg`, eagle-bearer → `aquila.svg`, image-bearer → `standard.svg`, horn-blower → `horn.svg`, cavalry squadron → `horse.svg`, cohort, recruit and veteran → `legionary.svg`, headquarters (praetorium) → `tent.svg`, buckler → `scutum.svg`, ram (aries, also the battering ram) → `sheep.svg`, captive → `chain.svg`, quaestor and tax (vectigal) → `coin.svg`, citizen and candidate → `toga.svg`, freedman → `pileus.svg` (the cap given at manumission), scribe and vote → `wax-tablet.svg`, Caesar → `caesar-bust.svg`, skirmisher and fire-javelin → `pilum.svg`, bars and bolts of a door → `door.svg`, basilica (the forum hall) and council house → `curia.svg`, temple (aedes) → `temple.svg`, pontiff → `roman-priest.svg`, dishes and platters → `bowl.svg`, trees by species → `tree.svg`, birds by species → `bird.svg`.
+Concrete nouns from the dictionary, plus abstract nouns with an obvious emblem (death → skull, victory → laurel wreath, justice → scales, liberty → felt cap, war → crossed swords, time → hourglass, love → heart). Purely abstract nouns (hunger, hope, anger) have no icon. Some words reuse an existing icon instead of a new file: peace and olive → `pantheon/minerva.svg` (olive branch), grain → `pantheon/ceres.svg`, lyre → `pantheon/apollo.svg`, sea → `wave.svg`, night → `moon.svg`, day → `sun.svg`, wisdom → `owl.svg`, bull → `cow.svg`, she-wolf → `wolf.svg`, lily/violet/poppy → `flower.svg`, pine and fig tree → `tree.svg`, ivy → `leaf.svg`, ear of grain → `pantheon/ceres.svg`, fleece → `sheep.svg`, roof → `house.svg`, queen → `crown.svg`, shellfish → `pantheon/venus.svg` (scallop shell), rudder → `oar.svg` (the Roman steering oar), anvil → `pantheon/vulcan.svg`, hearth → `pantheon/vesta.svg`, furnace → `fire.svg`, pickaxe → `axe.svg`, carriage → `cart.svg`, skiff → `boat.svg`, food → `bread.svg`, swallow/thrush/sparrow → `bird.svg`, fort → `tower.svg`, citadel → `city.svg`, Brutus (the noun `Brutus2` only) → `dagger.svg`, king → `crown.svg`, army and legion → `legionary.svg`, soldier's boot (caliga) → `sandal.svg`, harbour → `anchor.svg`, fleet and ship → `ship.svg`, sail → `boat.svg`, marine → `sailor.svg`, helmsman → `oar.svg`, prison → `chain.svg`, standard (signum) → `standard.svg`, arms → `scutum.svg`, law, right and judge → `scales.svg`, victor → `laurel-wreath.svg`, archer → `bow.svg`, vine → `wine.svg`, the seasons → `flower.svg` (spring), `sun.svg` (summer), `leaf.svg` (autumn), `snow.svg` (winter), evening → `star.svg` (the evening star), hill and Olympus → `mountain.svg`, spring (fons) → `water.svg`, sacrifice → `altar.svg`, carriage (raeda) → `cart.svg`, pack → `sack.svg`, price, tax, toll and profit → `coin.svg`, portico → `column.svg`, Cyclops → `eye.svg`, fortune → `wheel.svg` (Fortune's wheel), wedding → `ring.svg`, song → `pantheon/apollo.svg` (lyre), peacock → `pantheon/juno.svg`, harvest → `pantheon/ceres.svg`, cornfield → `field.svg`, craftsman → `pantheon/vulcan.svg` (hammer), potter → `amphora.svg`, baker → `bread.svg`, fisherman → `fish.svg`, actor → `mask.svg`, circus → `chariot.svg`, father, mother, son, daughter and husband → `man.svg`, `woman.svg`, `boy.svg`, `girl.svg`, eagle-bearer → `aquila.svg`, image-bearer → `standard.svg`, horn-blower → `horn.svg`, cavalry squadron → `horse.svg`, cohort, recruit and veteran → `legionary.svg`, headquarters (praetorium) → `tent.svg`, buckler → `scutum.svg`, ram (aries, also the battering ram) → `sheep.svg`, captive → `chain.svg`, quaestor and tax (vectigal) → `coin.svg`, citizen and candidate → `toga.svg`, freedman → `pileus.svg` (the cap given at manumission), scribe and vote → `wax-tablet.svg`, Caesar → `caesar-bust.svg`, skirmisher and fire-javelin → `pilum.svg`, bars and bolts of a door → `door.svg`, basilica (the forum hall) and council house → `curia.svg`, temple (aedes) → `temple.svg`, pontiff → `roman-priest.svg`, dishes and platters → `bowl.svg`, trees by species → `tree.svg`, birds by species → `bird.svg`, other words for the sea (pelagus, pontus, salum) → `wave.svg`, dawn and noon → `sun.svg`, lyre players → `pantheon/apollo.svg`, cavalry (equitatus) → `horse.svg`, driver (agitator) → `chariot.svg`, shipowner → `ship.svg`, mast → `boat.svg`.
 
 Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss keywords, wherever a keyword would also catch verbs or derived adjectives (venor, "hunt"; gladiatorius, "gladiatorial").
 
@@ -95,20 +95,20 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 
 | File            | Subject                                      | Latin                                                        |
 | --------------- | -------------------------------------------- | ------------------------------------------------------------ |
-| `tree.svg`      | Tree                                         | arbor, quercus                                               |
+| `tree.svg` | Tree | arbor, arbustum, quercus |
 | `water.svg`     | Water (drops)                                | aqua                                                         |
 | `fire.svg`      | Fire (flames)                                | flamma, ignis                                                |
 | `mountain.svg`  | Mountain                                     | mons, montanus                                               |
-| `river.svg`     | River between reedy banks                    | amnis, flumen, fluvius                                       |
+| `river.svg` | River between reedy banks | amnis, flumen, fluvius, ripa |
 | `forest.svg`    | Forest                                       | nemus, silva                                                 |
 | `island.svg`    | Island with a palm tree                      | insula, Corsica, Cyprus, Hibernia, Melita, Sardinia, Sicilia |
-| `snow.svg`      | Snowflake                                    | nix                                                          |
+| `snow.svg` | Snowflake | bruma, nix |
 | `rain.svg`      | Rain cloud                                   | imber, pluvia                                                |
-| `wind.svg`      | Wind                                         | ventus                                                       |
+| `wind.svg` | Wind | etesiae, flabra, flamen, ventus |
 | `leaf.svg`      | Leaf                                         | folium                                                       |
 | `rose.svg`      | Rose                                         | rosa                                                         |
 | `stone.svg`     | Stones (a heap of rocks)                     | lapis, saxum                                                 |
-| `grass.svg`     | Tufts of grass                               | gramen, herba                                                |
+| `grass.svg` | Tufts of grass | caespes, gramen, herba, pratum |
 | `field.svg`     | Ploughed field running to the horizon        | ager, campus, seges                                          |
 | `volcano.svg`   | Volcano erupting: cone, lava, plume of smoke | Aetna, Vesuvius, Herculaneum, Neapolis, Pompeji              |
 | `storm.svg`     | Thundercloud with lightning and rain         | procella, tempestas                                          |
@@ -131,16 +131,19 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `comet.svg`     | Comet with a streaming tail                  | cometes                                                      |
 | `smoke.svg`     | Smoke rising                                 | fumus                                                        |
 | `whirlpool.svg` | Whirlpool                                    | gurges                                                       |
-| `drop.svg`      | Falling drop                                 | gutta, lacrima                                               |
-| `jewel.svg`     | Cut gem                                      | gemma                                                        |
-| `pearl.svg`     | Pearl in an open oyster shell                | margarita, ostrea                                            |
+| `drop.svg` | Falling drop | cruor, gutta, lacrima |
+| `jewel.svg` | Cut gem | adamas, beryllus, gemma, smaragdus, topazos |
+| `pearl.svg` | Pearl in an open oyster shell | margarita, ostrea, unio |
 | `sponge.svg`    | Sponge with holes                            | spongia                                                      |
+| `planet.svg` | Ringed planet | planeta |
+| `tornado.svg` | Whirlwind funnel | turbo, typhon |
+| `hail.svg` | Cloud dropping hailstones | grando |
 
 ### Animals
 
 | File              | Subject                                          | Latin                        |
 | ----------------- | ------------------------------------------------ | ---------------------------- |
-| `bird.svg`        | Bird perched                                     | avis                         |
+| `bird.svg` | Bird perched | avis, falco, ibis |
 | `fish.svg`        | Fish                                             | piscis                       |
 | `snake.svg`       | Snake                                            | anguis, coluber, serpens     |
 | `dragon.svg`      | Draco, engraved style: crested, winged serpent   | draco (`draco1`), dracaena   |
@@ -161,7 +164,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `tortoise.svg`    | Tortoise                                         | testudo                      |
 | `fox.svg`         | Fox                                              | vulpes                       |
 | `frog.svg`        | Frog                                             | rana                         |
-| `donkey.svg`      | Donkey's head from the front, long ears          | asinus, mulus                |
+| `donkey.svg` | Donkey's head from the front, long ears | asinus, hinnus, mulus |
 | `spider.svg`      | Spider hanging on its thread                     | aranea                       |
 | `scorpion.svg`    | Scorpion with raised sting                       | scorpio, scorpius            |
 | `butterfly.svg`   | Butterfly                                        | papilio                      |
@@ -175,13 +178,18 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `swan.svg`        | Swan with a curved neck                          | cycnus, olor                 |
 | `camel.svg`       | Bactrian camel, from the side                    | camelus                      |
 | `snail.svg`       | Snail with a coiled shell                        | coclea                       |
-| `fly.svg`         | Fly seen from above                              | musca                        |
+| `fly.svg` | Fly seen from above | musca, oestrus |
 | `lizard.svg`      | Lizard from above, tail curling                  | lacerta                      |
-| `caterpillar.svg` | Caterpillar on a leaf edge                       | eruca                        |
+| `caterpillar.svg` | Caterpillar on a leaf edge | bombyx, eruca |
 | `whale.svg`       | Whale spouting                                   | balaena, cetus, orca         |
 | `hedgehog.svg`    | Hedgehog                                         | ericius                      |
 | `beehive.svg`     | Coiled straw beehive                             | alvearium                    |
 | `honeycomb.svg`   | Honeycomb cells                                  | favus                        |
+| `tiger.svg` | Tiger's head | tigris |
+| `leopard.svg` | Leopard's head | panthera, pardus |
+| `rhinoceros.svg` | Rhinoceros with two horns | rhinoceros |
+| `ostrich.svg` | Ostrich | struthiocamelus |
+| `beetle.svg` | Beetle seen from above | blatta, cantharis, cimex |
 
 ### Buildings and places
 
@@ -194,7 +202,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `road.svg`             | Road running to the horizon, with a milestone                      | via                                      |
 | `city.svg`             | Walled city                                                        | oppidum, urbs                            |
 | `bridge.svg`           | Arched bridge                                                      | pons                                     |
-| `tower.svg`            | Tower                                                              | turris                                   |
+| `tower.svg` | Tower | specula, turris |
 | `column.svg`           | Column                                                             | columna, Brundisium                      |
 | `altar.svg`            | Altar with a flame                                                 | ara, Pergamum                            |
 | `well.svg`             | Well                                                               | puteus                                   |
@@ -202,7 +210,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `aqueduct.svg`         | Aqueduct: two tiers of arches under a water channel                | aquaeductus, Hispani                     |
 | `tent.svg`             | Army tent (tentorium) with its door flaps open                     | castra, tabernaculum, tentorium          |
 | `labyrinth.svg`        | Square labyrinth, as in Roman mosaics                              | labyrinthus, Creta, Gnosus, Minotaurus   |
-| `cave.svg`             | Mouth of a cave in a hillside                                      | antrum, caverna, specus, spelunca, Cumae |
+| `cave.svg` | Mouth of a cave in a hillside | antrum, caverna, Cumae, specus, spelaeum, spelunca |
 | `arch.svg`             | Stone arch with its keystone                                       | absis, fornix                            |
 | `obelisk.svg`          | Obelisk with carved signs                                          | obeliscus                                |
 | `pyramid.svg`          | Two pyramids                                                       | pyramis, Aegyptus, Memphis               |
@@ -215,7 +223,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `italy.svg`            | Map of Italy with Sicily, Sardinia and Corsica                     | Italia                                   |
 | `leaning-tower.svg`    | Leaning Tower of Pisa (medieval landmark)                          | Pisae                                    |
 | `etruscan-tumulus.svg` | Etruscan burial mound, as at Cerveteri                             | Etruria, Tusci                           |
-| `greek-theatre.svg`    | Greek theatre from above, as at Syracuse                           | Syracusae                                |
+| `greek-theatre.svg` | Greek theatre from above, as at Syracuse | orchestra, Syracusae |
 | `cothon.svg`           | Carthage's round war harbour, its island, and the merchant harbour | Carthago, Poeni                          |
 | `lambda-shield.svg`    | Spartan shield with a lambda for Lacedaemon                        | Lacedaemon, Sparta                       |
 | `acrocorinth.svg`      | Temple of Apollo at Corinth below Acrocorinth                      | Corinthus                                |
@@ -232,8 +240,8 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `stupa.svg`            | Great Stupa of Sanchi                                              | India                                    |
 | `meroe-pyramids.svg`   | Steep pyramids of Meroe with a chapel                              | Aethiopia                                |
 | `lighthouse.svg`       | After the Pharos of Alexandria: three storeys and a fire           | Pharus, Alexandrea, Genua, Ostia         |
-| `garden.svg`           | Rows of plants inside a low fence                                  | hortus                                   |
-| `granary.svg`          | Raised granary with a pitched roof                                 | horreum                                  |
+| `garden.svg` | Rows of plants inside a low fence | hortulus, hortus |
+| `granary.svg` | Raised granary with a pitched roof | granarium, horreum |
 | `roof-tile.svg`        | Tiled roof: flat tiles with curved cover tiles                     | imbrex, tegulae, testa                   |
 | `brick.svg`            | Course of bricks                                                   | later                                    |
 | `statue.svg`           | Statue on a pedestal                                               | colossus, statua, Rhodos                 |
@@ -243,12 +251,12 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | File                | Subject                                                           | Latin                                                                |
 | ------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------- |
 | `book.svg`          | Book                                                              | codex, liber                                                         |
-| `scroll.svg`        | Scroll (volumen)                                                  | volumen                                                              |
+| `scroll.svg` | Scroll (volumen) | bibliotheca, papyrus, volumen |
 | `letter.svg`        | Letter (sealed)                                                   | epistola, epistula                                                   |
 | `wax-tablet.svg`    | Wax tablet and stylus                                             | tabella, tabula                                                      |
 | `table.svg`         | Table                                                             | mensa                                                                |
-| `chair.svg`         | Chair                                                             | sella                                                                |
-| `bed.svg`           | Bed (couch)                                                       | lectus                                                               |
+| `chair.svg` | Chair | sella, thronus |
+| `bed.svg` | Bed (couch) | cubiculum, lectus, thalamus |
 | `lamp.svg`          | Oil lamp (lucerna)                                                | lucerna, lumen, lux                                                  |
 | `torch.svg`         | Torch                                                             | fax, taeda                                                           |
 | `key.svg`           | Key                                                               | clavis                                                               |
@@ -266,21 +274,21 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `knife.svg`         | Knife                                                             | culter                                                               |
 | `axe.svg`           | Axe                                                               | securis                                                              |
 | `scythe.svg`        | Scythe: barbed crescent blade, curved shaft, ear of wheat         | falx                                                                 |
-| `dagger.svg`        | Dagger (pugio)                                                    | pugio, sica                                                          |
+| `dagger.svg` | Dagger (pugio) | percussor, pugio, sica, sicarius |
 | `ladder.svg`        | Ladder                                                            | scala                                                                |
 | `wheel.svg`         | Wheel                                                             | rota                                                                 |
-| `oar.svg`           | Oar                                                               | remus                                                                |
+| `oar.svg` | Oar | remigium, remus |
 | `anchor.svg`        | Anchor                                                            | ancora, Massilia, Phoenice, Sidon, Tyrus                             |
 | `mirror.svg`        | Hand mirror                                                       | speculum                                                             |
 | `feather.svg`       | Feather (quill)                                                   | penna, pluma                                                         |
 | `standard.svg`      | Standard (vexillum)                                               | signifer, vexillarius, vexillum                                      |
 | `chest.svg`         | Chest (arca) with domed lid and lock                              | arca, cista, thesaurus                                               |
 | `candle.svg`        | Candle on a dish                                                  | candela, cereus                                                      |
-| `chain.svg`         | Chain                                                             | catena                                                               |
+| `chain.svg` | Chain | boiae, catena, numella, vinculum |
 | `comb.svg`          | Comb                                                              | pecten                                                               |
 | `sceptre.svg`       | Sceptre                                                           | sceptrum                                                             |
 | `saw.svg`           | Saw                                                               | serra                                                                |
-| `spade.svg`         | Spade                                                             | pala                                                                 |
+| `spade.svg` | Spade | fossor, pala |
 | `plough.svg`        | Plough (ard)                                                      | aratrum                                                              |
 | `drum.svg`          | Drum                                                              | tympanum                                                             |
 | `tunic.svg`         | Tunic with clavi                                                  | tunica, vestis                                                       |
@@ -302,17 +310,17 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `needle.svg`        | Needle with a trailing thread                                     | acus                                                                 |
 | `cloak.svg`         | Cloak pinned at the shoulder with a brooch                        | abolla, alicula, amiculum, chlamys, lacerna, sagum                   |
 | `belt.svg`          | Buckled belt                                                      | balteus, cinctus, cingulum, zona                                     |
-| `bracelet.svg`      | Open arm-ring with animal-head ends                               | armilla, spinter                                                     |
+| `bracelet.svg` | Open arm-ring with animal-head ends | armilla, galbeum, spinter |
 | `necklace.svg`      | Bead necklace with a pendant                                      | monile                                                               |
 | `torque.svg`        | Twisted neck ring with knobbed ends                               | torquis                                                              |
 | `brooch.svg`        | Bow brooch (safety-pin clasp)                                     | fibula                                                               |
 | `stola.svg`         | Long pleated dress worn over a tunic, belted high                 | stola                                                                |
 | `hat.svg`           | Low-crowned hat with a broad brim (petasus)                       | causia, petasus                                                      |
-| `boot.svg`          | Laced ankle boot                                                  | calceus, cothurnus                                                   |
+| `boot.svg` | Laced ankle boot | calceus, cothurnus, sutor |
 | `club.svg`          | Knotty wooden club                                                | clava, fustis                                                        |
 | `fishhook.svg`      | Barbed hook on a line                                             | hamus, uncus                                                         |
 | `nail.svg`          | Iron nail with a square shank                                     | clavus                                                               |
-| `chisel.svg`        | Chisel with a wooden handle                                       | caelum, scalprum                                                     |
+| `chisel.svg` | Chisel with a wooden handle | caelum, scalprum, sculptor |
 | `hammer.svg`        | Hammer                                                            | malleolus, malleus, marculus                                         |
 | `tongs.svg`         | Smith's tongs gripping hot metal                                  | forceps                                                              |
 | `bellows.svg`       | Hand bellows                                                      | follis                                                               |
@@ -325,15 +333,15 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `sieve.svg`         | Round sieve                                                       | colum, cribrum                                                       |
 | `barrel.svg`        | Wooden cask with hoops                                            | cupa                                                                 |
 | `bowl.svg`          | Wide, shallow bowl                                                | catillus, catinus, lanx, magis, patera, scutula                      |
-| `pot.svg`           | Round pot over a fire                                             | cortina, lebes, olla                                                 |
+| `pot.svg` | Round pot over a fire | cortina, fidelia, lebes, olla |
 | `krater.svg`        | Krater for mixing wine and water                                  | cratera                                                              |
 | `pitcher.svg`       | One-handled pitcher                                               | gutus, urceus                                                        |
 | `urn.svg`           | Lidded urn                                                        | urna                                                                 |
 | `flask.svg`         | Small round flask with a narrow neck                              | alabaster, ampulla                                                   |
 | `inkwell.svg`       | Inkwell with a reed pen                                           | atramentum                                                           |
-| `stylus.svg`        | Pointed writing stylus with a flat eraser end                     | stilus                                                               |
-| `mortar.svg`        | Mortar and pestle                                                 | mortarium, pila                                                      |
-| `millstone.svg`     | Rotary hand mill                                                  | mola                                                                 |
+| `stylus.svg` | Pointed writing stylus with a flat eraser end | notarius, scriptor, stilus |
+| `mortar.svg` | Mortar and pestle | medicamen, medicamentum, mortarium, pila |
+| `millstone.svg` | Rotary hand mill | mola, pistrinum |
 | `oven.svg`          | Domed bread oven                                                  | clibanus, fornax, furnus                                             |
 | `tripod.svg`        | Bronze tripod with a bowl                                         | tripus, Delphi                                                       |
 | `cushion.svg`       | Plump cushion with corner tassels                                 | culcita, pulvinus                                                    |
@@ -341,16 +349,16 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `cupboard.svg`      | Two-door cupboard                                                 | armarium                                                             |
 | `cradle.svg`        | Rocking cradle with a hood                                        | cunae                                                                |
 | `curtain.svg`       | Gathered stage curtain                                            | aulaeum                                                              |
-| `bath.svg`          | Roman bathtub with steam                                          | balneum                                                              |
+| `bath.svg` | Roman bathtub with steam | balneum, thermae |
 | `broom.svg`         | Broom of tied twigs                                               | scopa                                                                |
-| `double-pipes.svg`  | Pair of reed pipes (tibiae)                                       | tibia                                                                |
+| `double-pipes.svg` | Pair of reed pipes (tibiae) | choraules, pythaules, tibia |
 | `cymbals.svg`       | Pair of cymbals with straps                                       | cymbalum                                                             |
 | `distaff.svg`       | Distaff wound with wool, thread, and spindle                      | colus                                                                |
 | `spindle.svg`       | Spindle with a whorl and thread                                   | fusus                                                                |
 | `yoke.svg`          | Ox yoke with two bows                                             | jugum                                                                |
 | `crook.svg`         | Shepherd's crook                                                  | pedum                                                                |
 | `catapult.svg`      | Stone-throwing engine (onager)                                    | ballista, catapulta                                                  |
-| `litter.svg`        | Curtained litter on carrying poles                                | lectica                                                              |
+| `litter.svg` | Curtained litter on carrying poles | lectica, lecticula |
 | `raft.svg`          | Raft of lashed logs on the water                                  | ratis                                                                |
 | `sundial.svg`       | Hollowed stone sundial                                            | solarium                                                             |
 | `angel.svg`         | Winged angel                                                      | angelus                                                              |
@@ -359,6 +367,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `purse.svg`         | Money bag tied at the neck, with a coin                           | crumena, fiscus, loculus, marsupium                                  |
 | `wineskin.svg`      | Leather wineskin tied at the neck                                 | uter                                                                 |
 | `pulley.svg`        | Pulley with a rope and weight                                     | trochlea                                                             |
+| `poison.svg` | Stoppered bottle marked with a skull | toxicum, venenum |
 
 ### Food
 
@@ -370,6 +379,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `apple.svg`  | Apple                                  | malum, pomum                  |
 | `milk.svg`   | Spouted pail of milk                   | lac, lacte                    |
 | `salt.svg`   | Salt cellar (salinum) heaped with salt | sal, salinum, salio (to salt) |
+| `berries.svg` | Three berries on a stalk | arbutum, baca |
 
 ### Body
 
@@ -403,35 +413,38 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `baby.svg`      | Baby in swaddling bands                                                  | infans                                           |
 | `arm.svg`       | Bent arm                                                                 | bracchium, lacertus                              |
 | `leg.svg`       | Leg, bent at the knee                                                    | crus, genu                                       |
-| `neck.svg`      | Head and neck in profile                                                 | collum                                           |
+| `neck.svg` | Head and neck in profile | cervix, collum |
 | `nose.svg`      | Nose in profile                                                          | nasus                                            |
 | `beard.svg`     | Bearded man, from the front                                              | barba                                            |
-| `hair.svg`      | Head from behind with long, wavy hair                                    | capillus, coma                                   |
+| `hair.svg` | Head from behind with long, wavy hair | capillus, cincinnus, coma, pilus |
 | `tongue.svg`    | Open mouth with the tongue out                                           | lingua                                           |
 | `brain.svg`     | Brain, from the side                                                     | cerebrum                                         |
 | `fist.svg`      | Closed fist                                                              | pugnus                                           |
+| `jester.svg` | Jester's cap: three drooping points with bells, zigzag collar | balatro, scurra |
+| `crowd.svg` | Three faces close together: a woman, a man and a bearded man | caterva, frequentia, multitudo, plebs, populus, turba, vulgus |
+| `lungs.svg` | Windpipe and two lungs | pulmo |
 
 ### Tools, creatures and places
 
 | File               | Subject                                     | Latin                        |
 | ------------------ | ------------------------------------------- | ---------------------------- |
-| `rope.svg`         | Coiled rope                                 | funis, restis, rudens        |
+| `rope.svg` | Coiled rope | funis, laqueus, remulcum, restis, rudens |
 | `whip.svg`         | Three-lash whip                             | flagellum, flagrum           |
 | `strigil.svg`      | Bath scraper with a curved blade            | strigilis                    |
 | `tomb.svg`         | Gabled tombstone marked D M                 | sepulcrum, bustum            |
 | `brazier.svg`      | Bronze brazier on three legs                | foculus                      |
-| `shears.svg`       | Spring shears                               | forfex                       |
-| `paintbrush.svg`   | Brush and pigment pot                       | penicillum                   |
+| `shears.svg` | Spring shears | forfex, tonsor |
+| `paintbrush.svg` | Brush and pigment pot | penicillum, pictor |
 | `hoof.svg`         | Hoof and fetlock                            | ungula                       |
 | `lobster.svg`      | Lobster                                     | locusta                      |
 | `bridle.svg`       | Horse's head in a bridle with bit and reins | frenum, capistrum, habena    |
 | `spur.svg`         | Spur with a spiked rowel                    | calcar                       |
 | `greave.svg`       | Pair of greaves                             | ocrea                        |
-| `cestus.svg`       | Boxer's glove with a studded band           | caestus, pugil               |
+| `cestus.svg` | Boxer's glove with a studded band | caestus, pugil, pycta |
 | `she-wolf.svg`     | She-wolf suckling Romulus and Remus         | Romulus, Remus               |
 | `trojan-horse.svg` | Wooden horse on wheels, with a hatch        | Troia, Ilion, Ilium, Pergama |
 | `loom.svg`         | Upright warp-weighted loom                  | tela                         |
-| `ribbon.svg`       | Woollen fillet tied in a bow                | vitta, infula                |
+| `ribbon.svg` | Woollen fillet tied in a bow | infula, lemniscus, taenia, vitta |
 | `hay.svg`          | Haystack round a pole                       | stramen, stramentum, pabulum |
 | `manger.svg`       | Trough of hay on crossed legs               | praesaepe, stabulum          |
 | `fence.svg`        | Wattle fence                                | saepes                       |
@@ -440,19 +453,20 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `drill.svg`        | Bow drill                                   | terebra                      |
 | `file.svg`         | Toothed iron file                           | lima                         |
 | `plumb-line.svg`   | Plumb bob on a cord                         | perpendiculum                |
-| `norma.svg`        | Carpenter's square                          | norma                        |
-| `groma.svg`        | Surveyor's cross with plumb lines           | groma                        |
+| `norma.svg` | Carpenter's square | architectus, norma |
+| `groma.svg` | Surveyor's cross with plumb lines | finitor, groma, mensor |
 | `clepsydra.svg`    | Water clock                                 | clepsydra                    |
-| `icicle.svg`       | Icicles                                     | glacies                      |
+| `icicle.svg` | Icicles | gelum, glacies |
 | `stall.svg`        | Market stall with an awning                 | macellum, taberna            |
 | `coal.svg`         | Glowing coals                               | carbo                        |
 | `tweezers.svg`     | Tweezers                                    | volsella                     |
-| `cliff.svg`        | Sea cliff                                   | rupes, scopulus              |
+| `cliff.svg` | Sea cliff | promunturium, rupes, scopulus |
 | `cicada.svg`       | Cicada                                      | cicada                       |
 | `worm.svg`         | Earthworm                                   | lumbricus, vermiculus        |
 | `leech.svg`        | Leech                                       | hirudo                       |
 | `dormouse.svg`     | Dormouse with a bushy tail                  | glis                         |
 | `seaweed.svg`      | Seaweed                                     | alga                         |
+| `magnet.svg` | Horseshoe magnet | magnes |
 
 ### Emblems
 
@@ -462,9 +476,12 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `scales.svg`         | Scales (balance)                               | iustitia, libra, statera, trutina     |
 | `pileus.svg`         | Felt cap of liberty (pilleus)                  | libertas, pilleus                     |
 | `crossed-swords.svg` | Crossed swords                                 | bellum, proelium, pugna               |
-| `mask.svg`           | Theatre mask                                   | persona                               |
+| `mask.svg` | Theatre mask | comoedus, mimus, persona |
 | `theatre-masks.svg`  | Comedy and tragedy masks                       | comoedia, scaena, theatrum, tragoedia |
-| `medical-cross.svg`  | Medical cross (Greek cross, the hospital sign) | medicus (`medicus1` only)             |
+| `medical-cross.svg` | Medical cross (Greek cross, the hospital sign) | medicus (`medicus1` only), clinicus, medicina |
+| `ghost.svg` | Sheet ghost with hollow eyes | larva, phantasma |
+| `devil.svg` | Horned face with a goatee | diabolus |
+| `trophy.svg` | Roman trophy: helmet, cuirass and shields hung on a post | tropaeum |
 
 ## Conventions
 
