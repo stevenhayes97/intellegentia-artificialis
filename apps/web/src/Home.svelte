@@ -14,7 +14,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import basilica from "./assets/st-peters-basilica.jpg";
-  import nativity from "./assets/nativity-lorenzo-monaco.jpg";
+  import nativity from "./assets/adoration-shepherds-catena.jpg";
   import { ApiError, fetchDailyNoun, searchWords, suggestWords, type WordMatch } from "./api";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { submitDictionarySearch } from "./search-route";
@@ -152,8 +152,8 @@
         class="nativity"
         src={nativity}
         width="1800"
-        height="616"
-        alt="ALT_TODO"
+        height="1100"
+        alt="Mary kneels in prayer and Joseph sits beside the Christ child, who lies in a wicker manger, as a shepherd kneels before him and a boy stands by with a dog."
       />
     {:else}
       <img
@@ -166,7 +166,7 @@
   </figure>
   <div class="sheet">
     <p class="where">
-      {#if christmas}The Nativity, Lorenzo Monaco{:else}St. Peter's Basilica, Rome{/if}
+      {#if christmas}The Adoration of the Shepherds, Vincenzo Catena{:else}St. Peter's Basilica, Rome{/if}
     </p>
 
     <h1>{greeting.latin} <span>{greeting.english}</span></h1>
@@ -253,11 +253,8 @@
 
     <p class="credit">
       {#if christmas}
-        Painting: Lorenzo Monaco, The Nativity, Museo di San Marco, Florence. Photograph:
-        <a
-          href="https://commons.wikimedia.org/wiki/File:Lorenzo_Monaco_%E2%80%94_Deposition_of_Christ_predella_%E2%80%94_Nativity.jpg"
-          >Gsimonov</a
-        >
+        Painting: Vincenzo Catena, The Adoration of the Shepherds,
+        <a href="https://www.metmuseum.org/art/collection/search/435859">The Metropolitan Museum of Art</a>
         (CC0).
       {:else}
         Photograph: St. Peter's Basilica,
@@ -288,8 +285,9 @@
     background: var(--card);
   }
 
+  /* Wide screens crop the height, narrow ones the width: keep the manger and the Holy Family in view. */
   .banner img.nativity {
-    object-position: center;
+    object-position: 6% 80%;
   }
 
   .sheet {
