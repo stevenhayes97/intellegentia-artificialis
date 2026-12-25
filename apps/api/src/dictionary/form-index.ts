@@ -1,4 +1,5 @@
 import { backgroundBuild } from "./background-build.ts";
+import { warmDegreeForms } from "./degree-attestation.ts";
 import { foldLatin } from "./latin.ts";
 import type { ParadigmTable } from "./paradigm.ts";
 import { allEntryTables } from "./word.ts";
@@ -79,8 +80,10 @@ export function entriesWithParticiple(form: string): readonly string[] {
 }
 
 /** Build the index ahead of time (at server start) so the first search does not pay for it. */
-export function warmFormIndex(): Promise<void> {
-  return index.warm();
+export async function warmFormIndex(): Promise<void> {
+  // The adjective tables need this list. Built inside the index, it would be one step of over a second.
+  await warmDegreeForms();
+  await index.warm();
 }
 
 function* buildIndex(): Generator<void, FormIndex, void> {
