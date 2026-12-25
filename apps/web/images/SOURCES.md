@@ -212,6 +212,16 @@ North rose window, Glorification of the Virgin, Chartres Cathedral, 13th century
 - Author: Eusebius
 - License: Public domain, dedicated by the photographer ([PD-self](https://commons.wikimedia.org/wiki/Template:PD-self))
 
+## Renaissance artwork
+
+### `adoration-shepherds-catena.jpg`
+
+Vincenzo Catena, The Adoration of the Shepherds, oil on canvas, probably after 1520. Metropolitan Museum of Art, 69.123. The home page shows it on Christmas Day. The photograph's thin dark edge is trimmed.
+
+- Source: https://www.metmuseum.org/art/collection/search/435859 (also https://commons.wikimedia.org/wiki/File:The_Adoration_of_the_Shepherds_MET_DT7237.jpg)
+- Author: Metropolitan Museum of Art
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
 ## Skipped because the license was unclear
 
 These were candidates and were not added:
