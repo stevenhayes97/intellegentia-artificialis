@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Treasury at Petra</title>
+  <!-- Rock face it is carved from -->
+  <path d="M2 21.3V3.5L4 2h4M22 21.3V3.5L20 2h-4" stroke-width="1.1" />
+  <!-- Round shrine and urn -->
+  <path d="M10 11V6.8h4V11M9.5 6.8 12 4.3l2.5 2.5z" stroke-width="1.1" />
+  <path d="M12 4.3V2.5" stroke-width="1.1" />
+  <circle cx="12" cy="2.3" r="0.8" fill="currentColor" stroke="none" />
+  <!-- Lower pediment and beam -->
+  <path d="M4 13.5V11.3h16v2.2z" stroke-width="1.1" />
+  <!-- Lower pediment and beam -->
+  <path d="M4 13.5V11.5h16v2zM7.5 11.3" stroke-width="1.1" />
+  <!-- Doorway and step -->
+  <path d="M11.3 21v-5h1.4v5" stroke-width="1.1" />
+  <path d="M1.5 21.4h21" stroke-width="1.1" />
+  <!-- Doorway and step -->
+  <path d="M11.3 21v-5h1.4v5" stroke-width="1" />
+  <path d="M3.5 21.3h17" stroke-width="1" />
+</svg>

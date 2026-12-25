@@ -153,6 +153,39 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("Aegyptus1", slugs, "Egypt"), "pyramid");
   });
 
+  // Checks that major cities and countries show their landmark, but namesakes spelled the same do not.
+  // Creta is Crete and creta is chalk; Petra is a city and petra a rock; gallus is a rooster and Gallus a Gaul.
+  it("gives major cities and countries their landmark, not their namesakes", () => {
+    const slugs = new Set([
+      ...SLUGS,
+      ..."arena italy stonehenge pont-du-gard cothon labyrinth stone rooster petra-treasury altar trojan-horse volcano".split(
+        " ",
+      ),
+    ]);
+    const expected: [string, string | null, string | null][] = [
+      ["Roma", "Rome", "arena"],
+      ["Italia", "Italy", "italy"],
+      ["Britanni", "the Britons", "stonehenge"],
+      ["Gallia", "Gaul", "pont-du-gard"],
+      ["Gallus2", null, "pont-du-gard"],
+      ["gallus1", "rooster, cock", "rooster"],
+      ["Gallus4", null, null],
+      ["Carthago1", "Carthage", "cothon"],
+      ["Carthago2", null, null],
+      ["Creta1", "Crete", "labyrinth"],
+      ["creta2", "chalk", null],
+      ["Petra2", null, "petra-treasury"],
+      ["petra1", "rock", "stone"],
+      ["Petra3", null, null],
+      ["Ilium1", null, "trojan-horse"],
+      ["ilium2", null, null],
+      ["Pergamum2", null, "altar"],
+      ["Pergamum3", null, null],
+      ["Pompeji", "Pompeii", "volcano"],
+    ];
+    for (const [key, gloss, icon] of expected) assert.equal(svgSlugForWordKey(key, slugs, gloss), icon, key);
+  });
+
   // Checks that draco (dragon) gets the dragon, not the snake its rank-1 gloss "serpent" would match, and the lawgiver Draco gets none.
   // Ordinary snakes keep the snake icon.
   it("gives draco the dragon, not the snake", () => {

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Greek theatre</title>
+  <!-- Rows of seats cut into the hill -->
+  <path d="M1.5 14.5a10.5 10.5 0 0 1 21 0M4 14.5a8 8 0 0 1 16 0M6.5 14.5a5.5 5.5 0 0 1 11 0" stroke-width="1.3" />
+  <!-- Orchestra -->
+  <path d="M9 14.5a3 3 0 0 1 6 0" stroke-width="1.3" />
+  <!-- Stairways -->
+  <path d="M12 11.5V4M9.9 12.4 4.6 7.1M14.1 12.4l5.3-5.3" stroke-width="0.9" />
+  <!-- Ends of the seating -->
+  <path d="M1.5 14.5H9M15 14.5h7.5" stroke-width="1.3" />
+  <!-- Stage building -->
+  <path d="M5 21.5V17.5h14v4zM8 21.5v-4M11 21.5v-2.3h2v2.3M16 21.5v-4" stroke-width="1.1" />
+  <!-- Ground -->
+  <path d="M2 21.6h20" stroke-width="1.1" />
+</svg>
