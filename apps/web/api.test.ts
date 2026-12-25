@@ -14,6 +14,7 @@ import {
   readGovernment,
   readPluralSenses,
   readTable,
+  searchWords,
   REPORT_LIMIT_MESSAGE,
   TUTOR_BUSY_MESSAGE,
   TUTOR_DAILY_LIMIT_MESSAGE,
@@ -903,5 +904,50 @@ describe("tutor proof of work", () => {
     });
     await generateSentences(GENERATE_REQUEST);
     assert.equal(proof, null);
+  });
+});
+
+describe("searchWords", () => {
+  const answer = (key: string) => Response.json({ ok: true, query: key, matches: [] });
+
+  // Checks that asking for the same search again, at once or later, sends one request.
+  // The search bar and the results page both ask, and so does going back from a word; each repeat used a request of the per-minute cap.
+  it("reuses a recent answer to the same search", async () => {
+    const asked: string[] = [];
+    globalThis.fetch = (async (input) => {
+      asked.push(String(input));
+      return answer("amo");
+    }) as typeof fetch;
+    const [first, second] = await Promise.all([searchWords("amo", "both"), searchWords("amo", "both")]);
+    assert.equal(first, second);
+    assert.equal(await searchWords("amo", "both"), first);
+    assert.equal(asked.length, 1);
+  });
+
+  // Checks that another language or part-of-speech filter is asked for separately.
+  // Reusing the answer across filters would show the wrong words.
+  it("asks again when the filters differ", async () => {
+    const asked: string[] = [];
+    globalThis.fetch = (async (input) => {
+      asked.push(String(input));
+      return answer("rego");
+    }) as typeof fetch;
+    await searchWords("rego", "both");
+    await searchWords("rego", "latin");
+    await searchWords("rego", "latin", ["verb"]);
+    assert.equal(new Set(asked).size, 3);
+  });
+
+  // Checks that a failed search is asked again next time.
+  // Keeping a failure would leave the student with an error after the connection is back.
+  it("does not keep a failed search", async () => {
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      return calls === 1 ? new Response("busy", { status: 429 }) : answer("video");
+    }) as typeof fetch;
+    await assert.rejects(searchWords("video", "both"), ApiError);
+    assert.equal((await searchWords("video", "both")).query, "video");
+    assert.equal(calls, 2);
   });
 });

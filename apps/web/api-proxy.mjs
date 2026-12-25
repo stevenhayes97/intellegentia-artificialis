@@ -1,4 +1,12 @@
 /** Same-origin /api reverse proxy to the upstream tutor API (server-side only). */
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
+import { acceptedEncodings } from "./accepted-encodings.mjs";
+
+const gzipAsync = promisify(gzip);
+
+/** Smaller bodies fit in one packet either way, so compressing them saves the reader nothing. */
+const MIN_COMPRESS_BYTES = 1024;
 
 const DEFAULT_PROXY_TIMEOUT_MS = 300_000;
 
@@ -39,6 +47,15 @@ function hopByHopHeader(name) {
 function strippedProxiedResponseHeader(name) {
   const lower = name.toLowerCase();
   return lower === "content-encoding" || lower === "content-length";
+}
+
+/** Whether to gzip an API answer: long JSON (a word page can be 50 kB), for a client that accepts it. */
+function shouldCompress(req, type, payload) {
+  return (
+    payload.length >= MIN_COMPRESS_BYTES &&
+    /^application\/json\b/i.test(type ?? "") &&
+    acceptedEncodings(req.headers["accept-encoding"]).has("gzip")
+  );
 }
 
 /** Largest body forwarded to the API; matches express.json()'s default limit there. */
@@ -176,13 +193,17 @@ export async function handleApiProxy(req, res, { upstreamBase, timeoutMs }) {
       signal: controller.signal,
     });
 
-    const payload = Buffer.from(await upstreamRes.arrayBuffer());
+    const answer = Buffer.from(await upstreamRes.arrayBuffer());
+    const compress = shouldCompress(req, upstreamRes.headers.get("content-type"), answer);
+    const payload = compress ? await gzipAsync(answer) : answer;
 
     res.statusCode = upstreamRes.status;
     upstreamRes.headers.forEach((value, name) => {
       if (hopByHopHeader(name) || strippedProxiedResponseHeader(name)) return;
       res.setHeader(name, value);
     });
+    if (answer.length >= MIN_COMPRESS_BYTES) res.appendHeader("Vary", "Accept-Encoding");
+    if (compress) res.setHeader("Content-Encoding", "gzip");
     res.setHeader("Content-Length", String(payload.length));
     res.end(payload);
 

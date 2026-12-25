@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { createServer, request } from "node:http";
 import { after, before, describe, it } from "node:test";
 import {
@@ -11,6 +11,18 @@ import {
   readTrustedProxyHops,
 } from "./api-proxy.mjs";
 import { createWebServer } from "./server.mjs";
+
+const LONG_WORD = JSON.stringify({ ok: true, senses: Array(200).fill("bŏnus, a, um, adj.") });
+
+/** A GET whose body is left as sent, so the test sees the compressed bytes (fetch would unpack them). */
+async function rawGet(url, headers) {
+  const req = request(url, { headers });
+  req.end();
+  const [res] = await once(req, "response");
+  const chunks = [];
+  for await (const chunk of res) chunks.push(chunk);
+  return { headers: res.headers, body: Buffer.concat(chunks) };
+}
 
 describe("web /api proxy", () => {
   let upstream;
@@ -63,6 +75,12 @@ describe("web /api proxy", () => {
           });
           res.end(compressed);
         });
+        return;
+      }
+      if (req.url === "/api/words/bonus" || req.url === "/api/words/photo") {
+        const type = req.url.endsWith("photo") ? "image/jpeg" : "application/json; charset=utf-8";
+        res.writeHead(200, { "Content-Type": type, ETag: 'W/"abc"', Vary: "Origin" });
+        res.end(LONG_WORD);
         return;
       }
       res.writeHead(404);
@@ -118,6 +136,32 @@ describe("web /api proxy", () => {
     assert.equal(body.fetchSite, "same-origin");
     assert.equal(body.origin, "https://site.example");
     assert.equal(body.altcha, "c29sdmVk");
+  });
+
+  // Checks that a long JSON answer is gzipped for a browser that accepts it, with headers that match the bytes sent.
+  // Word pages run to 50 kB of text, which is slow on a phone; wrong headers would make them unreadable.
+  it("gzips long JSON answers for clients that accept gzip", async () => {
+    const { headers, body } = await rawGet(`${webBase}/api/words/bonus`, { "Accept-Encoding": "gzip, deflate, br" });
+    assert.equal(headers["content-encoding"], "gzip");
+    assert.equal(headers["content-length"], String(body.length));
+    assert.equal(headers.vary, "Origin, Accept-Encoding");
+    assert.equal(headers.etag, 'W/"abc"');
+    assert.ok(body.length < Buffer.byteLength(LONG_WORD) / 2);
+    assert.equal(gunzipSync(body).toString("utf8"), LONG_WORD);
+  });
+
+  // Checks that clients that refuse gzip, and answers that are not JSON, get the bytes unchanged.
+  // A client that cannot unpack gzip would show garbage, and compressing other types gains nothing.
+  it("sends plain bytes when gzip is refused or the answer is not JSON", async () => {
+    for (const [path, encoding] of [
+      ["/api/words/bonus", "gzip;q=0"],
+      ["/api/words/bonus", "identity"],
+      ["/api/words/photo", "gzip"],
+    ]) {
+      const { headers, body } = await rawGet(`${webBase}${path}`, { "Accept-Encoding": encoding });
+      assert.equal(headers["content-encoding"], undefined);
+      assert.equal(body.toString("utf8"), LONG_WORD);
+    }
   });
 
   // Checks that a gzip-compressed grade response reaches the browser readable, without a gzip Content-Encoding header that no longer matches the body.
