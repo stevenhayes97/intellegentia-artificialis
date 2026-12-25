@@ -206,6 +206,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `arch.svg`       | Stone arch with its keystone                             | absis, fornix                     |
 | `obelisk.svg`    | Obelisk with carved signs                                | obeliscus                         |
 | `pyramid.svg`    | Two pyramids                                             | pyramis                           |
+| `parthenon.svg`  | Parthenon in ruins: eight columns, broken pediment       | Graecia, Graeci, Graii, Hellas    |
 | `lighthouse.svg` | After the Pharos of Alexandria: three storeys and a fire | Pharus                            |
 | `garden.svg`     | Rows of plants inside a low fence                        | hortus                            |
 | `granary.svg`    | Raised granary with a pitched roof                       | horreum                           |

@@ -15,5 +15,14 @@
   "app": {
     "passes": 1,
     "remaining": []
+  },
+  "curated": {
+    "passes": 0,
+    "remaining": [
+      {
+        "after": "araneus2",
+        "through": null
+      }
+    ]
   }
 }
