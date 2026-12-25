@@ -16,7 +16,7 @@
 --
 -- Each row changes only while it still has the old text, so a second run changes nothing.
 --
--- Apply: node apps/api/db-fixes/apply-sql.mjs apps/api/db-fixes/0079-curated-praetor-first-batch.sql [--db <path>]
+-- Apply: node apps/api/db-fixes/apply-sql.mjs apps/api/db-fixes/0080-curated-praetor-first-batch.sql [--db <path>]
 
 UPDATE curated_definitions
 SET definition = 'to mix one thing in with another, with the dative of what it is mixed into, or the ablative of what is mixed in'
