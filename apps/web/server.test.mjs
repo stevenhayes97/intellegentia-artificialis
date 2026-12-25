@@ -5,14 +5,8 @@ import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import {
-  acceptedEncodings,
-  apiUrlFrom,
-  createWebServer,
-  HEADERS_TIMEOUT_MS,
-  REQUEST_TIMEOUT_MS,
-  SECURITY_HEADERS,
-} from "./server.mjs";
+import { apiUrlFrom, createWebServer, HEADERS_TIMEOUT_MS, REQUEST_TIMEOUT_MS, SECURITY_HEADERS } from "./server.mjs";
+import { acceptedEncodings } from "./accepted-encodings.mjs";
 import { brotliCompressSync, brotliDecompressSync, gunzipSync, gzipSync } from "node:zlib";
 
 describe("apiUrlFrom", () => {

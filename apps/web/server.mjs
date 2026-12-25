@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { handleApiProxy, handleClientReport, isApiPath, readProxyTimeoutMs } from "./api-proxy.mjs";
+import { acceptedEncodings } from "./accepted-encodings.mjs";
 import { readDeployInfo } from "./deploy-info.ts";
 import { CLIENT_REPORT_PATH } from "./client-report-path.mjs";
 
@@ -105,20 +106,6 @@ const ENCODINGS = [
   ["br", ".br"],
   ["gzip", ".gz"],
 ];
-
-/** Codings the client accepts, from Accept-Encoding; a q of 0 means refused. */
-export function acceptedEncodings(header) {
-  const accepted = new Set();
-  for (const part of (header ?? "").split(",")) {
-    const [rawName, ...params] = part.toLowerCase().split(";");
-    const name = rawName.trim();
-    if (!name) continue;
-    const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
-    if (q && !(Number(q.slice(2)) > 0)) continue;
-    accepted.add(name);
-  }
-  return accepted;
-}
 
 /** The precompressed copy to send instead of the file, if the build made one the client accepts. */
 async function compressedCopy(req, file) {

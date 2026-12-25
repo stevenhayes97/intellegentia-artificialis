@@ -3,10 +3,10 @@ import { describe, it } from "node:test";
 import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./src/suggest-pause.ts";
 
 describe("search suggestions wait for a pause", () => {
-  // Checks that the pause before suggestions is 0.65 seconds.
+  // Checks that the pause before suggestions is 0.3 seconds.
   // This value balances quick feedback against sending a request on every keystroke.
-  it("uses a 0.65 second pause", () => {
-    assert.equal(SUGGEST_PAUSE_MS, 650);
+  it("uses a 0.3 second pause", () => {
+    assert.equal(SUGGEST_PAUSE_MS, 300);
   });
 
   // Checks that after several quick keystrokes only the last action runs, once typing stops.

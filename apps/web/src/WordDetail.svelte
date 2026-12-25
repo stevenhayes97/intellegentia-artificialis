@@ -8,7 +8,6 @@
   import PronunciationCadence from "./PronunciationCadence.svelte";
   import { prepositionSpellingGuide } from "./preposition-spelling";
   import { pronunciationSourceLabel, stressSyllableLabel } from "./pronunciation";
-  import { loadWordGlossIconHtml } from "./word-gloss-icons";
   import { readSearchReturn, searchReturnHash } from "./search-return";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { searchWords } from "./api";
@@ -70,9 +69,18 @@
     glossIcon = null;
     if (!page) return;
     let current = true;
-    void loadWordGlossIconHtml(wordKey, page.word.gloss).then((svg) => {
-      if (current) glossIcon = svg;
-    });
+    const { gloss } = page.word;
+    const key = wordKey;
+    // The icon list is as big as the page's own code, so it loads after the word, not before it.
+    void import("./word-gloss-icons").then(
+      async ({ loadWordGlossIconHtml }) => {
+        const svg = await loadWordGlossIconHtml(key, gloss);
+        if (current) glossIcon = svg;
+      },
+      () => {
+        // The icon is a decoration: without its list the page is still complete.
+      },
+    );
     return () => {
       current = false;
     };

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { createServer, request } from "node:http";
 import { after, before, describe, it } from "node:test";
 import {
@@ -11,6 +11,18 @@ import {
   readTrustedProxyHops,
 } from "./api-proxy.mjs";
 import { createWebServer } from "./server.mjs";
+
+const LONG_WORD = JSON.stringify({ ok: true, senses: Array(200).fill("bŏnus, a, um, adj.") });
+
+/** A GET whose body is left as sent, so the test sees the compressed bytes (fetch would unpack them). */
+async function rawGet(url, headers) {
+  const req = request(url, { headers });
+  req.end();
+  const [res] = await once(req, "response");
+  const chunks = [];
+  for await (const chunk of res) chunks.push(chunk);
+  return { status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) };
+}
 
 describe("web /api proxy", () => {
   let upstream;
@@ -63,6 +75,19 @@ describe("web /api proxy", () => {
           });
           res.end(compressed);
         });
+        return;
+      }
+      if (req.url === "/api/words/bonus" || req.url === "/api/words/photo") {
+        const type = req.url.endsWith("photo") ? "image/jpeg" : "application/json; charset=utf-8";
+        // As Express decides it: a matching validator, unless the request says no-cache.
+        const fresh =
+          req.headers["if-none-match"] === 'W/"abc"' && !/no-cache/.test(req.headers["cache-control"] ?? "");
+        res.writeHead(fresh ? 304 : 200, { "Content-Type": type, ETag: 'W/"abc"', Vary: "Origin" });
+        if (fresh) {
+          res.end();
+          return;
+        }
+        res.end(LONG_WORD);
         return;
       }
       res.writeHead(404);
@@ -118,6 +143,59 @@ describe("web /api proxy", () => {
     assert.equal(body.fetchSite, "same-origin");
     assert.equal(body.origin, "https://site.example");
     assert.equal(body.altcha, "c29sdmVk");
+  });
+
+  // Checks that a long JSON answer is gzipped for a browser that accepts it, with headers that match the bytes sent.
+  // Word pages run to 50 kB of text, which is slow on a phone; wrong headers would make them unreadable.
+  it("gzips long JSON answers for clients that accept gzip", async () => {
+    const { headers, body } = await rawGet(`${webBase}/api/words/bonus`, { "Accept-Encoding": "gzip, deflate, br" });
+    assert.equal(headers["content-encoding"], "gzip");
+    assert.equal(headers["content-length"], String(body.length));
+    assert.equal(headers.vary, "Origin, Accept-Encoding");
+    assert.equal(headers.etag, 'W/"abc"');
+    assert.ok(body.length < Buffer.byteLength(LONG_WORD) / 2);
+    assert.equal(gunzipSync(body).toString("utf8"), LONG_WORD);
+  });
+
+  // Checks that a browser holding the current answer gets a 304 with no body, and the whole answer once it is out of date.
+  // The proxy used to lose the 304 and send every word page again in full on each visit.
+  it("passes on a 304 when the browser's copy is current", async () => {
+    const url = `${webBase}/api/words/bonus`;
+    const current = await rawGet(url, { "Accept-Encoding": "gzip", "If-None-Match": 'W/"abc"' });
+    assert.equal(current.status, 304);
+    assert.equal(current.body.length, 0);
+    assert.equal(current.headers["content-length"], undefined);
+    assert.equal(current.headers["content-encoding"], undefined);
+    assert.equal(current.headers.etag, 'W/"abc"');
+    assert.equal(current.headers.vary, "Origin, Accept-Encoding");
+
+    const outdated = await rawGet(url, { "Accept-Encoding": "gzip", "If-None-Match": 'W/"old"' });
+    assert.equal(outdated.status, 200);
+    assert.equal(gunzipSync(outdated.body).toString("utf8"), LONG_WORD);
+  });
+
+  // Checks that a forced reload still gets the whole answer.
+  // The browser then sends no-cache itself, and the proxy must not weaken that.
+  it("sends the whole answer on a forced reload", async () => {
+    const { status } = await rawGet(`${webBase}/api/words/bonus`, {
+      "If-None-Match": 'W/"abc"',
+      "Cache-Control": "no-cache",
+    });
+    assert.equal(status, 200);
+  });
+
+  // Checks that clients that refuse gzip, and answers that are not JSON, get the bytes unchanged.
+  // A client that cannot unpack gzip would show garbage, and compressing other types gains nothing.
+  it("sends plain bytes when gzip is refused or the answer is not JSON", async () => {
+    for (const [path, encoding] of [
+      ["/api/words/bonus", "gzip;q=0"],
+      ["/api/words/bonus", "identity"],
+      ["/api/words/photo", "gzip"],
+    ]) {
+      const { headers, body } = await rawGet(`${webBase}${path}`, { "Accept-Encoding": encoding });
+      assert.equal(headers["content-encoding"], undefined);
+      assert.equal(body.toString("utf8"), LONG_WORD);
+    }
   });
 
   // Checks that a gzip-compressed grade response reaches the browser readable, without a gzip Content-Encoding header that no longer matches the body.

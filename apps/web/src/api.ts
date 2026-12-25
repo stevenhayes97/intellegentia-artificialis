@@ -1069,14 +1069,33 @@ export async function suggestWords(
   );
 }
 
-export async function searchWords(
+/** Recent searches, newest last, kept in this tab's memory only. */
+const recentSearches = new Map<string, { at: number; result: Promise<WordSuggestions> }>();
+const RECENT_SEARCH_LIMIT = 20;
+const RECENT_SEARCH_MS = 5 * 60_000;
+
+/**
+ * Full search. The search bar asks first (one match opens the word at once) and the results page
+ * then asks the same thing, as does going back from a word, so a recent answer is used again.
+ * Failed searches are not kept.
+ */
+export function searchWords(
   query: string,
   language?: SearchLanguage,
   partsOfSpeech?: readonly PartOfSpeechFilter[],
 ): Promise<WordSuggestions> {
-  return readSuggestions(
-    await getJson(withLatinLetterform(`/api/search${searchQuerySuffix(query, language, partsOfSpeech)}`)),
-  );
+  const path = withLatinLetterform(`/api/search${searchQuerySuffix(query, language, partsOfSpeech)}`);
+  const recent = recentSearches.get(path);
+  if (recent && Date.now() - recent.at < RECENT_SEARCH_MS) return recent.result;
+
+  const entry = { at: Date.now(), result: getJson(path).then(readSuggestions) };
+  recentSearches.delete(path);
+  recentSearches.set(path, entry);
+  if (recentSearches.size > RECENT_SEARCH_LIMIT) recentSearches.delete(recentSearches.keys().next().value!);
+  entry.result.catch(() => {
+    if (recentSearches.get(path) === entry) recentSearches.delete(path);
+  });
+  return entry.result;
 }
 
 export type CuratedLookupWord = {
