@@ -1,8 +1,12 @@
 /** Strip punctuation and invisible characters pasted around a query. */
 const SEARCH_NOISE = /[\uFEFF\u00AD\u200B-\u200D\u2060\u2061-\u2064]/gu;
 
+const NON_ASCII = /[^\x00-\x7f]/;
+
 /** Strip macrons, breves, and case. Hyphens stay; callers drop them when matching a key. */
 export function foldLatin(value: string): string {
+  // Most text folded here is plain ASCII, where only the case and j can change.
+  if (!NON_ASCII.test(value)) return value.toLowerCase().replaceAll("j", "i");
   return value
     .normalize("NFKD")
     .replace(SEARCH_NOISE, "")

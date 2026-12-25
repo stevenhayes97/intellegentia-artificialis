@@ -1,3 +1,4 @@
+import { backgroundBuild } from "./background-build.ts";
 import { foldLatin } from "./latin.ts";
 import type { ParadigmTable } from "./paradigm.ts";
 import { allEntryTables } from "./word.ts";
@@ -41,36 +42,31 @@ const PARTICIPLE_ENDINGS: ReadonlyArray<[string, readonly string[]]> = [
   ["i", ["i", "o", "um"]],
 ];
 
-let index: FormIndex | null = null;
+const index = backgroundBuild(buildIndex);
 
 /** Entries whose declension or conjugation grid holds the form (or an irregular verb's imperative). */
 export function entriesWithForm(form: string): readonly string[] {
-  index ??= buildIndex();
-  return index.grid.get(foldLatin(form)) ?? [];
+  return index.get().grid.get(foldLatin(form)) ?? [];
 }
 
 /** Regular verbs that have the form as an imperative and nowhere in their grid. */
 export function entriesWithImperative(form: string): readonly string[] {
-  index ??= buildIndex();
-  return index.imperative.get(foldLatin(form)) ?? [];
+  return index.get().imperative.get(foldLatin(form)) ?? [];
 }
 
 /** Verbs that have the form as an active or deponent infinitive (amare, amavisse, mori, esse). */
 export function entriesWithInfinitive(form: string): readonly string[] {
-  index ??= buildIndex();
-  return index.infinitive.get(foldLatin(form)) ?? [];
+  return index.get().infinitive.get(foldLatin(form)) ?? [];
 }
 
 /** Verbs that have the form as a present passive infinitive (amari, regi, ferri). */
 export function entriesWithPassiveInfinitive(form: string): readonly string[] {
-  index ??= buildIndex();
-  return index.passiveInfinitive.get(foldLatin(form)) ?? [];
+  return index.get().passiveInfinitive.get(foldLatin(form)) ?? [];
 }
 
 /** Verbs that have the form as a participle, gerundive, or gerund in any case (amantem, amandum). */
 export function entriesWithParticiple(form: string): readonly string[] {
-  index ??= buildIndex();
-  const { participle } = index;
+  const { participle } = index.get();
   const folded = foldLatin(form);
   const keys = [...(participle.get(folded) ?? [])];
   for (const [dictionaryEnding, endings] of PARTICIPLE_ENDINGS) {
@@ -82,12 +78,12 @@ export function entriesWithParticiple(form: string): readonly string[] {
   return [...new Set(keys)];
 }
 
-/** Build the index now (at server start) so the first search does not pay for it. */
-export function warmFormIndex(): void {
-  index ??= buildIndex();
+/** Build the index ahead of time (at server start) so the first search does not pay for it. */
+export function warmFormIndex(): Promise<void> {
+  return index.warm();
 }
 
-function buildIndex(): FormIndex {
+function* buildIndex(): Generator<void, FormIndex, void> {
   const built: FormIndex = {
     grid: new Map(),
     imperative: new Map(),
@@ -110,6 +106,7 @@ function buildIndex(): FormIndex {
     for (const form of infinitives.active) add(built.infinitive, form, key);
     for (const form of infinitives.passive) add(built.passiveInfinitive, form, key);
     for (const stem of participleStems(tables)) add(built.participle, stem, key);
+    yield;
   }
   return built;
 }

@@ -1,4 +1,6 @@
+import { backgroundBuild } from "./background-build.ts";
 import { dictionaryDb } from "./db.ts";
+import { sqliteLower } from "./key-index.ts";
 import {
   DEFAULT_LATIN_LETTERFORM,
   displayHeadword,
@@ -75,15 +77,12 @@ export function suggestWords(
   if (!query) return { ok: true, query: "", matches: [] };
 
   const keyVariants = ijKeyVariants(query);
-  const keyClauses = keyVariants.map(() => "e.entry_key LIKE ? ESCAPE '\\'").join(" OR ");
-  const glossClause = mode === "latin" ? "" : " OR g.definition LIKE ? ESCAPE '\\'";
   const filtered = Boolean(options.partsOfSpeech?.size);
-  const sql = `${suggestionSelect}
-  WHERE (${keyClauses})${glossClause}
-  ORDER BY e.entry_key COLLATE NOCASE, e.entry_key
-  LIMIT ${filtered ? FILTERED_CANDIDATE_LIMIT : SUGGESTION_LIMIT}`;
-  const params = [...keyVariants.map(likePrefix), ...(mode === "latin" ? [] : [likePrefix(query)])];
-  const rows = dictionaryDb.prepare(sql).all(...params) as SuggestionRow[];
+  const rows = rowsWithPrefix(
+    keyVariants,
+    mode === "latin" ? null : query,
+    filtered ? FILTERED_CANDIDATE_LIMIT : SUGGESTION_LIMIT,
+  );
   const matches = rows.map((row) => {
     const partOfSpeech = row.part_of_speech?.trim() || null;
     const numbers = paradigmNumbers(row);
@@ -109,6 +108,43 @@ export function suggestWords(
   return { ok: true, query, matches: applyPrimaryGlosses(kept) };
 }
 
-function likePrefix(query: string): string {
-  return `${query.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+const suggestionByRowid = dictionaryDb.prepare(`${suggestionSelect} WHERE e.rowid = ?`);
+
+/** An entry's key and rank-1 gloss, lower-cased the way SQLite's LIKE compares them (ASCII only). */
+type PrefixRow = { rowid: number; key: string; gloss: string | null };
+
+/** Every entry in the order suggestions are listed, so a keystroke does not scan and sort the table. */
+const prefixIndex = backgroundBuild(function* () {
+  const built: PrefixRow[] = [];
+  const rows = dictionaryDb
+    .prepare(
+      `SELECT e.rowid AS rowid, e.entry_key AS key, g.definition AS gloss
+       FROM entries e
+       LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
+       ORDER BY e.entry_key COLLATE NOCASE, e.entry_key`,
+    )
+    .iterate() as Iterable<PrefixRow>;
+  for (const { rowid, key, gloss } of rows) {
+    built.push({ rowid, key: sqliteLower(key), gloss: gloss === null ? null : sqliteLower(gloss) });
+    yield;
+  }
+  return built;
+});
+
+export function warmSuggestions(): Promise<void> {
+  return prefixIndex.warm();
+}
+
+/** The first `limit` entries whose key starts with a variant, or whose rank-1 gloss starts with `gloss`. */
+function rowsWithPrefix(keyVariants: readonly string[], gloss: string | null, limit: number): SuggestionRow[] {
+  const found: SuggestionRow[] = [];
+  for (const row of prefixIndex.get()) {
+    const hit =
+      keyVariants.some((variant) => row.key.startsWith(variant)) ||
+      (gloss !== null && row.gloss !== null && row.gloss.startsWith(gloss));
+    if (!hit) continue;
+    found.push(suggestionByRowid.get(row.rowid) as SuggestionRow);
+    if (found.length === limit) break;
+  }
+  return found;
 }

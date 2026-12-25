@@ -1,3 +1,4 @@
+import { backgroundBuild } from "./background-build.ts";
 import { dictionaryDb } from "./db.ts";
 import { foldLatin, lemmaFromKey } from "./latin.ts";
 import { classifyPart } from "./paradigm.ts";
@@ -276,7 +277,12 @@ type EntryRow = {
 
 type FormRow = { entry_key: string; orthography: string; genitive: string | null };
 
-let cached: Index | null = null;
+const recognizer = backgroundBuild(buildIndex);
+
+/** Builds the recognizer ahead of time (at server start) so the first generate check does not. */
+export function warmFormRecognizer(): Promise<void> {
+  return recognizer.warm();
+}
 
 /** True when `token` is a dictionary headword or an inflected form of one. */
 export function isRecognizedLatinForm(token: string): boolean {
@@ -284,7 +290,7 @@ export function isRecognizedLatinForm(token: string): boolean {
   if (!word || !/^[a-z]+$/.test(word)) return false;
   // The dictionary has an article on every letter of the alphabet; only these are words.
   if (word.length === 1) return "aeio".includes(word);
-  const index = (cached ??= buildIndex());
+  const index = recognizer.get();
   return spellings(index, word).some(
     (spelling) => matches(index, spelling, ALL) || matchesCompoundVerb(index, spelling),
   );
@@ -354,7 +360,7 @@ function fold(text: string): string {
   return foldLatin(text).replace(/-/g, "");
 }
 
-function buildIndex(): Index {
+function* buildIndex(): Generator<void, Index, void> {
   const index: Index = { forms: new Set(), stems: new Map(), endings: new Map(), longestEnding: 0, prefixes: [] };
   for (const [type, endings] of ENDINGS) {
     for (const ending of endings) {
@@ -365,23 +371,33 @@ function buildIndex(): Index {
 
   addClosedClass(index);
 
-  const entries = dictionaryDb
+  const entryRows = dictionaryDb
     .prepare(
       `SELECT entry_key, part_of_speech, title_orthography, title_genitive, declension,
               substr(main_notes, 1, 400) AS notes
        FROM entries`,
     )
-    .all() as EntryRow[];
+    .iterate() as Iterable<EntryRow>;
+  const entries: EntryRow[] = [];
+  for (const entry of entryRows) {
+    entries.push(entry);
+    yield;
+  }
   const firstSenses = dictionaryDb
     .prepare("SELECT entry_key, substr(sense_text, 1, 200) AS text FROM senses WHERE depth = 0 AND ordinal = 1")
-    .all() as Array<{ entry_key: string; text: string | null }>;
-  const continuations = new Map(firstSenses.map((sense) => [sense.entry_key, sense.text ?? ""]));
+    .iterate() as Iterable<{ entry_key: string; text: string | null }>;
+  const continuations = new Map<string, string>();
+  for (const sense of firstSenses) {
+    continuations.set(sense.entry_key, sense.text ?? "");
+    yield;
+  }
   const byLemma = new Map<string, EntryRow[]>();
   for (const entry of entries) {
     entry.continuation = continuations.get(entry.entry_key);
     addEntry(index, entry);
     const lemma = lemmaFromKey(entry.entry_key);
     byLemma.set(lemma, [...(byLemma.get(lemma) ?? []), entry]);
+    yield;
   }
   for (const entry of entries) {
     if (entry.part_of_speech?.trim()) continue;
@@ -390,6 +406,7 @@ function buildIndex(): Index {
     const spelling = lemmaFromKey(entry.entry_key);
     if (!target || target === spelling || !/^[a-z]+$/.test(spelling)) continue;
     for (const referenced of byLemma.get(target) ?? []) addEntry(index, referenced, spelling);
+    yield;
   }
 
   const alternateTitles = dictionaryDb
@@ -400,12 +417,13 @@ function buildIndex(): Index {
          ON g.entry_key = o.entry_key AND g.ordinal = o.ordinal AND g.form_kind = 'genitive'
        WHERE o.form_kind = 'orthography'`,
     )
-    .all() as FormRow[];
+    .iterate() as Iterable<FormRow>;
   for (const row of alternateTitles) {
     const title = row.orthography.trim();
     // "adf-" on affinitas is a spelling prefix; "-us" and "adc." are abbreviations, not words.
     if (/^[\p{L}\p{M}]+-$/u.test(title)) addPrefix(index, fold(title), lemmaFromKey(row.entry_key));
     else if (!/^-|[-.]$/.test(title)) addSubHeadword(index, title, row.genitive, "unknown");
+    yield;
   }
 
   const senses = dictionaryDb
@@ -416,6 +434,7 @@ function buildIndex(): Index {
       addSubHeadword(index, match[1], match[2], match[3] === "adj" ? "adjective" : "noun");
     }
     for (const match of sense.text.matchAll(SUB_ADVERB)) addSubHeadword(index, match[1], null, "noun");
+    yield;
   }
 
   return index;
