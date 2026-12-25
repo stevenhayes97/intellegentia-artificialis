@@ -181,6 +181,9 @@ export async function handleApiProxy(req, res, { upstreamBase, timeoutMs }) {
     headers.set("x-forwarded-for", ip);
   }
   headers.set("x-forwarded-proto", "https");
+  // fetch() adds "Cache-Control: no-cache" to a request with a validator, which makes the API send
+  // the whole answer again. Naming a value keeps that out, so an unchanged answer comes back as a 304.
+  if (headers.has("if-none-match") && !headers.has("cache-control")) headers.set("cache-control", "max-age=0");
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -202,9 +205,11 @@ export async function handleApiProxy(req, res, { upstreamBase, timeoutMs }) {
       if (hopByHopHeader(name) || strippedProxiedResponseHeader(name)) return;
       res.setHeader(name, value);
     });
-    if (answer.length >= MIN_COMPRESS_BYTES) res.appendHeader("Vary", "Accept-Encoding");
+    const notModified = upstreamRes.status === 304;
+    if (notModified || answer.length >= MIN_COMPRESS_BYTES) res.appendHeader("Vary", "Accept-Encoding");
     if (compress) res.setHeader("Content-Encoding", "gzip");
-    res.setHeader("Content-Length", String(payload.length));
+    // A 304 has no body; a length of 0 would describe the browser's stored copy wrongly.
+    if (!notModified) res.setHeader("Content-Length", String(payload.length));
     res.end(payload);
 
     tutorWebTrace("proxy.out", {

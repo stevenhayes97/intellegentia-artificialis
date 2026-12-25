@@ -21,7 +21,7 @@ async function rawGet(url, headers) {
   const [res] = await once(req, "response");
   const chunks = [];
   for await (const chunk of res) chunks.push(chunk);
-  return { headers: res.headers, body: Buffer.concat(chunks) };
+  return { status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) };
 }
 
 describe("web /api proxy", () => {
@@ -79,7 +79,14 @@ describe("web /api proxy", () => {
       }
       if (req.url === "/api/words/bonus" || req.url === "/api/words/photo") {
         const type = req.url.endsWith("photo") ? "image/jpeg" : "application/json; charset=utf-8";
-        res.writeHead(200, { "Content-Type": type, ETag: 'W/"abc"', Vary: "Origin" });
+        // As Express decides it: a matching validator, unless the request says no-cache.
+        const fresh =
+          req.headers["if-none-match"] === 'W/"abc"' && !/no-cache/.test(req.headers["cache-control"] ?? "");
+        res.writeHead(fresh ? 304 : 200, { "Content-Type": type, ETag: 'W/"abc"', Vary: "Origin" });
+        if (fresh) {
+          res.end();
+          return;
+        }
         res.end(LONG_WORD);
         return;
       }
@@ -148,6 +155,33 @@ describe("web /api proxy", () => {
     assert.equal(headers.etag, 'W/"abc"');
     assert.ok(body.length < Buffer.byteLength(LONG_WORD) / 2);
     assert.equal(gunzipSync(body).toString("utf8"), LONG_WORD);
+  });
+
+  // Checks that a browser holding the current answer gets a 304 with no body, and the whole answer once it is out of date.
+  // The proxy used to lose the 304 and send every word page again in full on each visit.
+  it("passes on a 304 when the browser's copy is current", async () => {
+    const url = `${webBase}/api/words/bonus`;
+    const current = await rawGet(url, { "Accept-Encoding": "gzip", "If-None-Match": 'W/"abc"' });
+    assert.equal(current.status, 304);
+    assert.equal(current.body.length, 0);
+    assert.equal(current.headers["content-length"], undefined);
+    assert.equal(current.headers["content-encoding"], undefined);
+    assert.equal(current.headers.etag, 'W/"abc"');
+    assert.equal(current.headers.vary, "Origin, Accept-Encoding");
+
+    const outdated = await rawGet(url, { "Accept-Encoding": "gzip", "If-None-Match": 'W/"old"' });
+    assert.equal(outdated.status, 200);
+    assert.equal(gunzipSync(outdated.body).toString("utf8"), LONG_WORD);
+  });
+
+  // Checks that a forced reload still gets the whole answer.
+  // The browser then sends no-cache itself, and the proxy must not weaken that.
+  it("sends the whole answer on a forced reload", async () => {
+    const { status } = await rawGet(`${webBase}/api/words/bonus`, {
+      "If-None-Match": 'W/"abc"',
+      "Cache-Control": "no-cache",
+    });
+    assert.equal(status, 200);
   });
 
   // Checks that clients that refuse gzip, and answers that are not JSON, get the bytes unchanged.
