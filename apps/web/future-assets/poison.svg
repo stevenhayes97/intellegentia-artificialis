@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Poison bottle marked with a skull</title>
+  <!-- Stopper and bottle -->
+  <path d="M9.500 2h5v2.500h-5zM10 4.500v3.200C7 9 5.500 11.500 5.500 14.500V20a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-5.500c0-3-1.500-5.500-4.500-6.800V4.500" />
+  <!-- Skull -->
+  <path d="M9.800 16.900C8.300 15.500 8.700 11.500 12 11.500s3.700 4 2.200 5.400v1.900H9.800z" stroke-width="1.1" />
+  <circle cx="10.8" cy="14.5" r=".75" fill="currentColor" stroke="none" />
+  <circle cx="13.2" cy="14.5" r=".75" fill="currentColor" stroke="none" />
+  <path d="M11.300 17.300v1.500M12.700 17.300v1.500" stroke-width=".7" />
+</svg>

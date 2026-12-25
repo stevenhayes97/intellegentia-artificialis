@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Tiger's head</title>
+  <!-- Head and ears -->
+  <path d="M5 8.500C4.200 14 6.500 20.500 12 20.500S19.800 14 19 8.500M9.200 5.300c1.800-.6 3.800-.6 5.600 0" />
+  <path d="M5 8.500C3.400 6.500 3.800 4 5.600 3.600c1.600-.3 3 .5 3.600 1.700M19 8.500c1.600-2 1.200-4.500-.6-4.900-1.600-.3-3 .5-3.600 1.700" />
+  <!-- Eyes, nose and mouth -->
+  <circle cx="9" cy="11" r=".8" fill="currentColor" stroke="none" />
+  <circle cx="15" cy="11" r=".8" fill="currentColor" stroke="none" />
+  <path d="M10.700 14h2.600L12 15.600z" fill="currentColor" stroke-width=".8" />
+  <path d="M12 15.600v1c-.6 1-1.900 1.100-2.700.4M12 16.600c.6 1 1.900 1.100 2.700.4" stroke-width="1" />
+  <!-- Stripes -->
+  <path d="M12 5.300V8M10 6.300l.5 1.900M14 6.300l-.5 1.900M4.900 11.500l2.200.6M5.200 14.500l2.200-.2M6.600 17.300l1.900-1.200M19.100 11.500l-2.200.6M18.800 14.500l-2.200-.2M17.400 17.300l-1.900-1.200" stroke-width="1.2" />
+</svg>

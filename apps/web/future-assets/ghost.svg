@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Ghost</title>
+  <!-- Sheet-like body -->
+  <path d="M4.500 21V10.500C4.500 5.800 7.600 2.500 12 2.500s7.500 3.300 7.500 8V21L17 19l-2.500 2-2.500-2-2.500 2L7 19z" />
+  <!-- Hollow eyes and mouth -->
+  <ellipse cx="9.500" cy="9.800" rx="1" ry="1.500" fill="currentColor" stroke="none" />
+  <ellipse cx="14.500" cy="9.800" rx="1" ry="1.500" fill="currentColor" stroke="none" />
+  <ellipse cx="12" cy="14" rx="1.200" ry="1.600" stroke-width="1.1" />
+</svg>

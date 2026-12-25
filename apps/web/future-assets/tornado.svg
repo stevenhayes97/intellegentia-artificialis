@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Whirlwind</title>
+  <!-- Mouth of the funnel -->
+  <path d="M3 4.500c4-2 14-2 18 0-4 2-14 2-18 0z" />
+  <!-- Narrowing coils -->
+  <path d="M4.500 8c4.300 1.700 10.700 1.700 15 0M6.700 11.500c3.400 1.300 7.600 1.200 10.600-.2M9 14.800c2.400.9 4.700.8 6.700-.2M11 17.900c1.300.5 2.400.4 3.500-.1M12.300 20.500c.2.700 0 1.300-.6 1.700" />
+</svg>

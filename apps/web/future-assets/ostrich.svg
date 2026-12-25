@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Ostrich</title>
+  <!-- Body, long neck and small head -->
+  <path d="M6.500 5.200C7.500 8 6.200 11 8.500 13.500c2 2 6 2.300 9 .8 1.800-.9 2.800-2.300 5-2.300-1.500-2.500-4.500-4-8-3.800-1.500.1-2.700.6-3.700 1.300C9.300 8 9.800 5.500 8.700 3.500 8 2 5.700 1.800 4.700 3.200L2.500 4.600z" />
+  <circle cx="6.7" cy="3.7" r=".5" fill="currentColor" stroke="none" />
+  <!-- Wing plumes -->
+  <path d="M12 11.200c1.500 1.500 4.200 1.700 6.200.2M19.300 8.900l2.400-1.500" stroke-width="1.100" />
+  <!-- Long legs -->
+  <path d="M13 15.200l-.8 3.300 1 3.500h-2.700M16.200 14.900l.9 3.500-.2 3.600h-2.600" stroke-width="1.3" />
+</svg>
