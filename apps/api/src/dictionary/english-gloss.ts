@@ -1,6 +1,8 @@
 import { entryReference } from "./entry-reference.ts";
 import { readFileSync } from "node:fs";
+import { backgroundBuild } from "./background-build.ts";
 import { dictionaryDb } from "./db.ts";
+import { sqliteLower } from "./key-index.ts";
 import { DEFAULT_LATIN_LETTERFORM, displayHeadword, foldLatin, lemmaFromKey, type LatinLetterform } from "./latin.ts";
 import { entriesWithForm } from "./form-index.ts";
 import { applyPrimaryGlosses } from "./gloss-loader.ts";
@@ -54,7 +56,8 @@ export type GlossMatchScore = {
   passingMention: boolean;
 };
 
-type GlossCandidateRow = {
+/** The entry columns a match is built from. */
+type EntryRow = {
   entry_key: string;
   title_orthography: string | null;
   part_of_speech: string | null;
@@ -63,19 +66,14 @@ type GlossCandidateRow = {
   gender: string | null;
   main_notes: string | null;
   gloss: string | null;
-  def_rank: number;
-  definition: string;
 };
 
 /** Cap on substring candidates; high enough that common words like "over" are not cut off arbitrarily. */
 const CANDIDATE_LIMIT = 5000;
 
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (character) => `\\${character}`);
-}
-
-function likeContains(phrase: string): string {
-  return `%${escapeLike(phrase)}%`;
+/** SQLite's built-in `upper()`: ASCII letters only. Substring matches ignore ASCII case and no other. */
+function sqliteUpper(value: string): string {
+  return value.replace(/[a-z]+/g, (letters) => letters.toUpperCase());
 }
 
 function normalizeEnglishPhrase(raw: string): string {
@@ -155,11 +153,25 @@ function glossSegments(definition: string): string[] {
     .filter(Boolean);
 }
 
-function phraseWordBoundaryRegex(phrase: string): RegExp {
+/** Keeps the regexes of recent phrases: a search tests the same few against thousands of definitions. */
+function rememberRegex(make: (phrase: string) => RegExp): (phrase: string) => RegExp {
+  const made = new Map<string, RegExp>();
+  return (phrase) => {
+    let regex = made.get(phrase);
+    if (!regex) {
+      if (made.size >= 100) made.clear();
+      regex = make(phrase);
+      made.set(phrase, regex);
+    }
+    return regex;
+  };
+}
+
+const phraseWordBoundaryRegex = rememberRegex((phrase) => {
   const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const spaced = escaped.replace(/\s+/g, "\\s+");
   return new RegExp(`(?:^|[^\\p{L}])${spaced}(?:[^\\p{L}]|$)`, "iu");
-}
+});
 
 /**
  * Score one curated definition against the query. `tiedWithFirst` says whether a rank-2 gloss is
@@ -257,9 +269,7 @@ export function listsMeaning(variants: readonly string[], text: string): boolean
 }
 
 /** The phrase as a whole word or words, letter case kept. */
-function caseSensitiveBoundaryRegex(phrase: string): RegExp {
-  return new RegExp(phraseWordBoundaryRegex(phrase).source, "u");
-}
+const caseSensitiveBoundaryRegex = rememberRegex((phrase) => new RegExp(phraseWordBoundaryRegex(phrase).source, "u"));
 
 /**
  * Score the opening of a Lewis & Short sense (its text before the first colon, where the
@@ -381,24 +391,26 @@ export function latinContextLemmas(referenceLatin: string | undefined): Set<stri
   return lemmas;
 }
 
-const GLOSS_CANDIDATE_SELECT = `
-  SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
-         e.declension, e.gender, e.main_notes, g.definition AS gloss,
-         d.rank AS def_rank, d.definition
-  FROM curated_definitions d
-  JOIN entries e ON e.entry_key = d.entry_key
-  LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
-`;
-
-function glossRowKey(row: GlossCandidateRow): string {
-  return `${row.entry_key}\0${row.def_rank}`;
-}
-
-function mergeGlossCandidates(into: Map<string, GlossCandidateRow>, rows: GlossCandidateRow[]): void {
-  for (const row of rows) into.set(glossRowKey(row), row);
-}
-
-let tiedSecondGlosses: Set<string> | null = null;
+const tiedSecondGlosses = backgroundBuild(function* () {
+  const tied = new Set<string>();
+  const rows = dictionaryDb
+    .prepare("SELECT entry_key, rank, definition FROM curated_definitions WHERE rank <= 2 ORDER BY entry_key, rank")
+    .iterate() as Iterable<{ entry_key: string } & RankedDefinition>;
+  let entry: Array<{ entry_key: string } & RankedDefinition> = [];
+  const close = () => {
+    if (primaryGlossParts(entry).length === 2) tied.add(entry[0]!.entry_key);
+  };
+  for (const row of rows) {
+    if (entry.length > 0 && entry[0]!.entry_key !== row.entry_key) {
+      close();
+      entry = [];
+    }
+    entry.push(row);
+    yield;
+  }
+  close();
+  return tied;
+});
 
 /**
  * Whether the entry's rank-2 gloss is tied with rank 1: both are short headline glosses
@@ -407,160 +419,150 @@ let tiedSecondGlosses: Set<string> | null = null;
  * waits at rank 2. Read once for the whole dictionary.
  */
 export function secondGlossTiedWithFirst(entryKey: string): boolean {
-  if (!tiedSecondGlosses) {
-    const tied = new Set<string>();
-    const rows = dictionaryDb
-      .prepare("SELECT entry_key, rank, definition FROM curated_definitions WHERE rank <= 2 ORDER BY entry_key, rank")
-      .all() as Array<{ entry_key: string } & RankedDefinition>;
-    let start = 0;
-    for (let index = 1; index <= rows.length; index += 1) {
-      if (index < rows.length && rows[index]!.entry_key === rows[start]!.entry_key) continue;
-      if (primaryGlossParts(rows.slice(start, index)).length === 2) tied.add(rows[start]!.entry_key);
-      start = index;
-    }
-    tiedSecondGlosses = tied;
-  }
-  return tiedSecondGlosses.has(entryKey);
+  return tiedSecondGlosses.get().has(entryKey);
 }
+
+/** A curated definition with the spellings a search compares: whole, leading sense, and any part. */
+type GlossCandidate = {
+  key: string;
+  rank: number;
+  definition: string;
+  upper: string;
+  whole: string;
+  lead: string;
+};
+
+/** SQLite's `lower(trim(...))`: spaces only, ASCII case only. */
+function lowerTrimmed(value: string): string {
+  return sqliteLower(value.replace(/^ +| +$/g, ""));
+}
+
+/** Every curated definition in table order, read once so a search does not scan the table. */
+const glossCandidates = backgroundBuild(function* () {
+  const built: GlossCandidate[] = [];
+  const rows = dictionaryDb
+    .prepare(
+      `SELECT d.entry_key AS key, d.rank AS rank, d.definition AS definition
+       FROM curated_definitions d
+       JOIN entries e ON e.entry_key = d.entry_key
+       ORDER BY d.rowid`,
+    )
+    .iterate() as Iterable<Pick<GlossCandidate, "key" | "rank" | "definition">>;
+  for (const { key, rank, definition } of rows) {
+    // Up to the first comma, or the first semicolon when there is no comma.
+    const end = definition.includes(",") ? definition.indexOf(",") : definition.indexOf(";");
+    const whole = lowerTrimmed(definition);
+    const lead = end < 0 ? whole : lowerTrimmed(definition.slice(0, end));
+    built.push({ key, rank, definition, upper: sqliteUpper(definition), whole, lead });
+    yield;
+  }
+  return built;
+});
 
 /**
  * High-quality gloss hits first: exact and leading-sense equals (at any rank, so a rank-2 gloss
- * tied with rank 1 is among them) are not crowded out by arbitrary LIKE '%eat%' rows under LIMIT.
+ * tied with rank 1 is among them) are not crowded out by arbitrary "eat" substrings under the limit.
  */
-function fetchGlossCandidates(phrases: readonly string[]): GlossCandidateRow[] {
-  const folded = [...new Set(phrases.map((p) => foldEnglish(p)).filter(Boolean))];
-  if (folded.length === 0) return [];
+function fetchGlossCandidates(phrases: readonly string[]): GlossCandidate[] {
+  const folded = new Set(phrases.map((p) => foldEnglish(p)).filter(Boolean));
+  if (folded.size === 0) return [];
 
-  const byRow = new Map<string, GlossCandidateRow>();
+  const candidates = glossCandidates.get();
+  const found = new Set(candidates.filter(({ whole, lead }) => folded.has(whole) || folded.has(lead)));
 
-  const exactPlaceholders = folded.map(() => "?").join(", ");
-  mergeGlossCandidates(
-    byRow,
-    dictionaryDb
-      .prepare(
-        `${GLOSS_CANDIDATE_SELECT}
-         WHERE LOWER(TRIM(d.definition)) IN (${exactPlaceholders})`,
-      )
-      .all(...folded) as GlossCandidateRow[],
-  );
-
-  const leadingPlaceholders = folded.map(() => "?").join(", ");
-  mergeGlossCandidates(
-    byRow,
-    dictionaryDb
-      .prepare(
-        `${GLOSS_CANDIDATE_SELECT}
-         WHERE LOWER(TRIM(
-           CASE
-             WHEN INSTR(d.definition, ',') > 0
-               THEN SUBSTR(d.definition, 1, INSTR(d.definition, ',') - 1)
-             WHEN INSTR(d.definition, ';') > 0
-               THEN SUBSTR(d.definition, 1, INSTR(d.definition, ';') - 1)
-             ELSE d.definition
-           END
-         )) IN (${leadingPlaceholders})`,
-      )
-      .all(...folded) as GlossCandidateRow[],
-  );
-
-  const remaining = CANDIDATE_LIMIT - byRow.size;
-  if (remaining > 0) {
-    const patterns = [...new Set(phrases.map(likeContains))];
-    if (patterns.length > 0) {
-      const whereParts = patterns.map(() => "UPPER(d.definition) LIKE UPPER(?) ESCAPE '\\'");
-      mergeGlossCandidates(
-        byRow,
-        dictionaryDb
-          .prepare(
-            `${GLOSS_CANDIDATE_SELECT}
-             WHERE ${whereParts.join(" OR ")}
-             LIMIT ${remaining}`,
-          )
-          .all(...patterns) as GlossCandidateRow[],
-      );
-    }
+  let remaining = CANDIDATE_LIMIT - found.size;
+  const parts = [...new Set(phrases)].map(sqliteUpper);
+  for (const candidate of candidates) {
+    if (remaining <= 0) break;
+    if (!parts.some((part) => candidate.upper.includes(part))) continue;
+    found.add(candidate);
+    remaining -= 1;
   }
-
-  return [...byRow.values()];
+  return [...found];
 }
 
 /** The opening of a Lewis & Short sense: its text before the first colon, where citations begin. */
 const SENSE_HEAD = "SUBSTR(s.sense_text, 1, INSTR(s.sense_text || ':', ':') - 1)";
 
-type LexiconCandidateRow = Omit<GlossCandidateRow, "def_rank" | "definition"> & { depth: number; head: string };
+type SenseHeadRow = { key: string; depth: number; glossed: number; head: string };
+type SenseHead = { key: string; depth: number; glossed: boolean; head: string; upper: string };
 
 /**
- * Senses whose opening contains a variant. Skips names (capitalized keys: "put to death" would
- * list everyone L&S says was executed; nameSensesFor finds names) and entries marked as false
- * readings. Run only when the curated glosses come up short, since it scans every sense (about
- * 30 ms).
+ * The openings of every sense, in sense order, for names (capitalized keys) or for all other
+ * entries. Skips entries marked as false readings.
  */
-function fetchLexiconCandidates(phrases: readonly string[]): LexiconCandidateRow[] {
-  const patterns = [...new Set(phrases.map(likeContains))];
-  if (patterns.length === 0) return [];
-  const whereParts = patterns.map(() => `UPPER(${SENSE_HEAD}) LIKE UPPER(?) ESCAPE '\\'`);
+function senseHeads(names: boolean): Iterable<SenseHeadRow> {
   return dictionaryDb
     .prepare(
-      `SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
-              e.declension, e.gender, e.main_notes, g.definition AS gloss,
-              s.depth, ${SENSE_HEAD} AS head
+      `SELECT s.entry_key AS key, s.depth AS depth, ${SENSE_HEAD} AS head,
+              TRIM(COALESCE(g.definition, '')) <> '' AS glossed
        FROM senses s
        JOIN entries e ON e.entry_key = s.entry_key
        LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
-       WHERE (${whereParts.join(" OR ")})
-         AND UNICODE(e.entry_key) NOT BETWEEN 65 AND 90
+       WHERE s.sense_text IS NOT NULL
+         AND UNICODE(e.entry_key) ${names ? "" : "NOT"} BETWEEN 65 AND 90
          AND NOT EXISTS (
            SELECT 1 FROM entry_references r WHERE r.entry_key = s.entry_key AND r.relation = 'spurious'
          )
-       ORDER BY s.sense_id
-       LIMIT ${CANDIDATE_LIMIT}`,
+       ORDER BY s.sense_id`,
     )
-    .all(...patterns) as LexiconCandidateRow[];
+    .iterate() as Iterable<SenseHeadRow>;
+}
+
+/**
+ * Sense openings of ordinary words, kept in memory because SQLite needs about 50 ms to scan them.
+ * Leaves out names: "put to death" would list everyone L&S says was executed; nameSenses finds names.
+ */
+const lexiconHeads = backgroundBuild(function* () {
+  const built: SenseHead[] = [];
+  for (const { key, depth, glossed, head } of senseHeads(false)) {
+    built.push({ key, depth, glossed: glossed === 1, head, upper: sqliteUpper(head) });
+    yield;
+  }
+  return built;
+});
+
+/** Senses whose opening contains a variant. Used only when the curated glosses come up short. */
+function fetchLexiconCandidates(phrases: readonly string[]): SenseHead[] {
+  const parts = [...new Set(phrases)].map(sqliteUpper);
+  const found: SenseHead[] = [];
+  for (const sense of lexiconHeads.get()) {
+    if (!parts.some((part) => sense.upper.includes(part))) continue;
+    found.push(sense);
+    if (found.length === CANDIDATE_LIMIT) break;
+  }
+  return found;
 }
 
 /** A name's sense, filed under an English name it opens with. */
-type NameSense = { row: EntryRow; depth: number; kind: boolean };
-
-let nameIndex: Map<string, NameSense[]> | undefined;
+type NameSense = { key: string; depth: number; kind: boolean };
 
 /**
  * The senses of names (capitalized keys) filed by the English names they open with (senseNames),
  * built once from every name's senses (about 13,500, in sense order), so a search only looks one up.
- * Skips entries marked as false readings.
  */
-function nameSensesFor(name: string): readonly NameSense[] {
-  if (!nameIndex) {
-    nameIndex = new Map();
-    const rows = dictionaryDb
-      .prepare(
-        `SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
-                e.declension, e.gender, e.main_notes, g.definition AS gloss,
-                s.depth, ${SENSE_HEAD} AS head
-         FROM senses s
-         JOIN entries e ON e.entry_key = s.entry_key
-         LEFT JOIN curated_definitions g ON g.entry_key = e.entry_key AND g.rank = 1
-         WHERE UNICODE(e.entry_key) BETWEEN 65 AND 90
-           AND NOT EXISTS (
-             SELECT 1 FROM entry_references r WHERE r.entry_key = s.entry_key AND r.relation = 'spurious'
-           )
-         ORDER BY s.sense_id`,
-      )
-      .all() as LexiconCandidateRow[];
-    for (const { depth, head, ...row } of rows) {
-      for (const { name: written, kind } of senseNames(head ?? "")) {
-        const list = nameIndex.get(written);
-        if (list) list.push({ row, depth, kind });
-        else nameIndex.set(written, [{ row, depth, kind }]);
-      }
+const nameSenses = backgroundBuild(function* () {
+  const built = new Map<string, NameSense[]>();
+  for (const { key, depth, head } of senseHeads(true)) {
+    for (const { name, kind } of senseNames(head)) {
+      const list = built.get(name);
+      if (list) list.push({ key, depth, kind });
+      else built.set(name, [{ key, depth, kind }]);
     }
+    yield;
   }
-  return nameIndex.get(name) ?? [];
+  return built;
+});
+
+/** Builds the English search's indexes ahead of time (at server start). */
+export async function warmEnglishGlosses(): Promise<void> {
+  await tiedSecondGlosses.warm();
+  await glossCandidates.warm();
+  await nameSenses.warm();
+  await lexiconHeads.warm();
 }
 
-/** The entry columns a match is built from. */
-type EntryRow = Omit<GlossCandidateRow, "def_rank" | "definition">;
-
-const functionWordEntry = dictionaryDb.prepare(`
+const entryByKey = dictionaryDb.prepare(`
   SELECT e.entry_key, e.title_orthography, e.part_of_speech, e.title_genitive,
          e.declension, e.gender, e.main_notes, g.definition AS gloss
   FROM entries e
@@ -591,7 +593,7 @@ function functionWordMatches(
   const contextKeys = contextEntryKeys(contextLatin);
   const inContext = (key: string) => contextKeys.has(key) || contextLemmas.has(lemmaFromKey(key));
   const rows = keys
-    .map((key) => functionWordEntry.get(key) as EntryRow | undefined)
+    .map((key) => entryByKey.get(key) as EntryRow | undefined)
     .filter((row): row is EntryRow => row !== undefined)
     .filter((row) => !partsOfSpeech || [...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group)));
   const ordered = [
@@ -684,72 +686,70 @@ export function searchEnglishGlosses(
   }
 
   const variants = englishQueryVariants(phrase);
-  const rows = fetchGlossCandidates(variants).filter(
-    (row) => !partsOfSpeech || [...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group)),
-  );
   const contextLemmas = latinContextLemmas(options.contextLatin);
+  /** Whether the part-of-speech filter keeps the entry; the entry is read only when there is a filter. */
+  const allowed = (key: string) =>
+    !partsOfSpeech ||
+    [...partOfSpeechFilterGroups(entryByKey.get(key) as EntryRow)].some((group) => partsOfSpeech.has(group));
 
   const maxTier = options.maxTier ?? GLOSS_TIER_LEXICON;
   let glossed = false;
   const sensed = new Set<string>();
 
-  const bestByKey = new Map<string, { score: GlossMatchScore; row: EntryRow }>();
-  const keep = (row: EntryRow, score: GlossMatchScore) => {
-    score.lemmaLength = lemmaFromKey(row.entry_key).length;
-    score.inContext = contextLemmas.has(lemmaFromKey(row.entry_key));
-    const existing = bestByKey.get(row.entry_key);
-    if (!existing || compareGlossScores(score, existing.score) < 0) {
-      bestByKey.set(row.entry_key, { score, row });
-    }
+  const bestByKey = new Map<string, GlossMatchScore>();
+  const keep = (key: string, score: GlossMatchScore) => {
+    const lemma = lemmaFromKey(key);
+    score.lemmaLength = lemma.length;
+    score.inContext = contextLemmas.has(lemma);
+    const existing = bestByKey.get(key);
+    if (!existing || compareGlossScores(score, existing) < 0) bestByKey.set(key, score);
   };
 
-  for (const row of rows) {
-    const tied = row.def_rank === 2 && secondGlossTiedWithFirst(row.entry_key);
-    const score = scoreEnglishDefinition(phrase, variants, row.def_rank, row.definition, tied);
+  for (const { key, rank, definition } of fetchGlossCandidates(variants)) {
+    if (!allowed(key)) continue;
+    const tied = rank === 2 && secondGlossTiedWithFirst(key);
+    const score = scoreEnglishDefinition(phrase, variants, rank, definition, tied);
     if (!score) continue;
-    keep(row, score);
-    glossed ||= score.tier <= maxTier && listsMeaning(variants, row.definition);
+    keep(key, score);
+    glossed ||= score.tier <= maxTier && listsMeaning(variants, definition);
   }
 
-  const curated = [...bestByKey.values()].filter((item) => item.score.tier <= maxTier).length;
+  const curated = [...bestByKey.values()].filter((score) => score.tier <= maxTier).length;
   const lexicon = options.lexicon === "with-curated" ? curated > 0 : options.lexicon !== false;
   if (lexicon && maxTier >= GLOSS_TIER_LEXICON && curated < limit) {
-    for (const row of fetchLexiconCandidates(variants)) {
-      if (partsOfSpeech && ![...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group))) continue;
-      const score = scoreLexiconSense(variants, row.head, row.depth, Boolean(row.gloss?.trim()));
+    for (const sense of fetchLexiconCandidates(variants)) {
+      if (!allowed(sense.key)) continue;
+      const score = scoreLexiconSense(variants, sense.head, sense.depth, sense.glossed);
       if (!score) continue;
-      keep(row, score);
+      keep(sense.key, score);
       // A sense opens with a capital: "Cotton, cotton stuff".
-      const head = row.head.charAt(0).toLowerCase() + row.head.slice(1);
-      if (listsMeaning(variants, head)) sensed.add(row.entry_key);
+      const head = sense.head.charAt(0).toLowerCase() + sense.head.slice(1);
+      if (listsMeaning(variants, head)) sensed.add(sense.key);
     }
   }
   // Names whose sense opens with the English name: looked up, so on every search the lexicon may run.
   if (lexicon && maxTier >= GLOSS_TIER_LEADING) {
     for (const name of new Set(variants.map(foldEnglish))) {
-      for (const { row, depth, kind } of nameSensesFor(name)) {
-        if (partsOfSpeech && ![...partOfSpeechFilterGroups(row)].some((group) => partsOfSpeech.has(group))) continue;
-        const score = scoreNameSense(name, kind, row.entry_key, depth);
-        if (score) keep(row, score);
+      for (const { key, depth, kind } of nameSenses.get().get(name) ?? []) {
+        if (!allowed(key)) continue;
+        const score = scoreNameSense(name, kind, key, depth);
+        if (score) keep(key, score);
       }
     }
   }
 
   const ranked = [...bestByKey.entries()]
-    .filter(([, item]) => item.score.tier <= maxTier)
+    .filter(([, score]) => score.tier <= maxTier)
     .sort((left, right) => {
-      const byScore = compareGlossScores(left[1].score, right[1].score);
+      const byScore = compareGlossScores(left[1], right[1]);
       if (byScore !== 0) return byScore;
       return compareKeys(left[0], right[0]);
     });
 
   const scored = ranked.slice(0, limit);
-  const matches = applyPrimaryGlosses(scored.map(([, item]) => toMatch(item.row, letterform)));
+  const matches = applyPrimaryGlosses(scored.map(([key]) => toMatch(entryByKey.get(key) as EntryRow, letterform)));
 
-  const bestTier =
-    scored.length === 0
-      ? null
-      : scored.reduce((best, [, item]) => Math.min(best, item.score.tier), scored[0][1].score.tier);
+  const bestTier = scored.length === 0 ? null : Math.min(...scored.map(([, score]) => score.tier));
 
   return { phrase, stopword: false, bestTier, englishEvidence: glossed ? 2 : Math.min(sensed.size, 2), matches };
 }

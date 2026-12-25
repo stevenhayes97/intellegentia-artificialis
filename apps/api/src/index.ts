@@ -1,6 +1,6 @@
 import "./log-redaction.ts";
 import { app } from "./app.ts";
-import { warmFormIndex } from "./dictionary/form-index.ts";
+import { warmDictionary } from "./dictionary/warm.ts";
 import { warmFlashcards } from "./flashcards.ts";
 import { magisterLog, magisterLogEnabled, tutorTrace } from "./magister-log.ts";
 import { magisterEffort, magisterModel } from "./magister-model.ts";
@@ -15,8 +15,11 @@ warmFlashcards();
 
 const server = app.listen(port, () => {
   console.log(`api listening on http://localhost:${port}`);
-  // Build the inflected-form search index once the port is open, so the first search is fast.
-  setImmediate(warmFormIndex);
+  // Build the search indexes once the port is open, in slices, so requests are answered meanwhile.
+  warmDictionary().catch((err: unknown) => {
+    // Not fatal: whatever is missing is built by the first request that needs it.
+    tutorTrace("dictionary.warm_failed", { error: err instanceof Error ? err.message : String(err) });
+  });
   tutorTrace("api.boot", {
     requestTimeoutMs,
     generateModel: magisterModel("generate"),

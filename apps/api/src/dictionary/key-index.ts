@@ -6,6 +6,7 @@
  * Results match the SQL exactly: SQLite's `lower()` and NOCASE fold ASCII letters only, and rows
  * come back in the order the scan would return them (rowid order for the table scan).
  */
+import { backgroundBuild } from "./background-build.ts";
 import { dictionaryDb } from "./db.ts";
 
 /** SQLite's built-in `lower()` (without ICU): ASCII letters only. */
@@ -18,6 +19,13 @@ export function sqliteLower(value: string): string {
  * rowids in ascending order, so `lower(key) = v OR lower(key) GLOB v || '[0-9]*'` is one lookup.
  */
 export function buildKeyIndex(keys: Iterable<{ rowid: number; key: string }>): Map<string, number[]> {
+  const steps = keyIndexSteps(keys);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+function* keyIndexSteps(keys: Iterable<{ rowid: number; key: string }>): Generator<void, Map<string, number[]>, void> {
   const candidates = new Map<string, number[]>();
   const push = (text: string, rowid: number) => {
     const list = candidates.get(text);
@@ -31,6 +39,7 @@ export function buildKeyIndex(keys: Iterable<{ rowid: number; key: string }>): M
       if (code >= 48 && code <= 57) push(lowered.slice(0, at), rowid);
     }
     push(lowered, rowid);
+    yield;
   }
   return candidates;
 }
@@ -41,18 +50,24 @@ export function lookupKeyIndex(index: Map<string, number[]>, variant: string): r
   return index.get(sqliteLower(variant)) ?? [];
 }
 
-let index: Map<string, number[]> | undefined;
+const index = backgroundBuild(() =>
+  keyIndexSteps(
+    dictionaryDb.prepare("SELECT rowid, entry_key AS key FROM entries ORDER BY rowid").iterate() as Iterable<{
+      rowid: number;
+      key: string;
+    }>,
+  ),
+);
+
+/** Builds the index ahead of time (at server start). */
+export function warmKeyIndex(): Promise<void> {
+  return index.warm();
+}
 
 /**
  * Rowids where `lower(entry_key) = lower(variant) OR lower(entry_key) GLOB lower(variant) || '[0-9]*'`,
  * in rowid order, or `null` when `variant` holds a GLOB metacharacter.
  */
 export function candidateRowids(variant: string): readonly number[] | null {
-  index ??= buildKeyIndex(
-    dictionaryDb.prepare("SELECT rowid, entry_key AS key FROM entries ORDER BY rowid").all() as {
-      rowid: number;
-      key: string;
-    }[],
-  );
-  return lookupKeyIndex(index, variant);
+  return lookupKeyIndex(index.get(), variant);
 }
