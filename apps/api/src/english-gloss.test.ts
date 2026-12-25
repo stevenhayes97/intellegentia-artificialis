@@ -408,6 +408,19 @@ describe("Lewis & Short senses as a last resort", () => {
     assert.equal(keys("scythe", "dictionary")[0], "falx");
   });
 
+  // Checks that both entries spelled Aegyptus show a definition (db-fix 0079), and that "Egypt" still finds the country first.
+  // The king showed only "-", so nothing told him apart from the country.
+  it("tells the country Aegyptus from the king", () => {
+    const glosses = searchForms("aegyptus").matches.map((match) => [match.key, match.gloss]);
+    assert.deepEqual(glosses, [
+      ["Aegyptus1", "Egypt"],
+      ["Aegyptus2", "a mythical king of Egypt"],
+    ]);
+    for (const mode of ["english", "dictionary"] as const) {
+      assert.equal(keys("Egypt", mode)[0], "Aegyptus1", mode);
+    }
+  });
+
   // Checks that in dictionary mode an English word spelled like a Latin name lists what it means first and the name last.
   // Dictionary mode put Scythes above falx, and for zone, cotton and lips showed little but an obscure name.
   it("lists the name after the words an English query means", () => {
