@@ -14,6 +14,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import basilica from "./assets/st-peters-basilica.jpg";
+  import nativity from "./assets/nativity-lorenzo-monaco.jpg";
   import { ApiError, fetchDailyNoun, searchWords, suggestWords, type WordMatch } from "./api";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { submitDictionarySearch } from "./search-route";
@@ -37,6 +38,7 @@
   let today = $state(chicagoDayIndex(new Date()));
   const celebration = $derived(celebrationOn(today));
   const banner = $derived(feastBannerOn(today));
+  const christmas = $derived(banner?.id === "christmas");
   let bannerPaused = $state(false);
   const pause = createKeystrokePause(SUGGEST_PAUSE_MS);
 
@@ -145,15 +147,27 @@
     </aside>
   {/if}
   <figure class="banner">
-    <img
-      src={basilica}
-      width="1800"
-      height="1282"
-      alt="Facade of St. Peter's Basilica at dusk, the dome and the Latin frieze lit against a pale sky."
-    />
+    {#if christmas}
+      <img
+        class="nativity"
+        src={nativity}
+        width="1800"
+        height="616"
+        alt="ALT_TODO"
+      />
+    {:else}
+      <img
+        src={basilica}
+        width="1800"
+        height="1282"
+        alt="Facade of St. Peter's Basilica at dusk, the dome and the Latin frieze lit against a pale sky."
+      />
+    {/if}
   </figure>
   <div class="sheet">
-    <p class="where">St. Peter's Basilica, Rome</p>
+    <p class="where">
+      {#if christmas}The Nativity, Lorenzo Monaco{:else}St. Peter's Basilica, Rome{/if}
+    </p>
 
     <h1>{greeting.latin} <span>{greeting.english}</span></h1>
 
@@ -238,9 +252,18 @@
     </section>
 
     <p class="credit">
-      Photograph: St. Peter's Basilica,
-      <a href="https://commons.wikimedia.org/wiki/File:Basilica_Sancti_Petri_blue_hour.jpg">Jebulon</a>
-      (CC0).
+      {#if christmas}
+        Painting: Lorenzo Monaco, The Nativity, Museo di San Marco, Florence. Photograph:
+        <a
+          href="https://commons.wikimedia.org/wiki/File:Lorenzo_Monaco_%E2%80%94_Deposition_of_Christ_predella_%E2%80%94_Nativity.jpg"
+          >Gsimonov</a
+        >
+        (CC0).
+      {:else}
+        Photograph: St. Peter's Basilica,
+        <a href="https://commons.wikimedia.org/wiki/File:Basilica_Sancti_Petri_blue_hour.jpg">Jebulon</a>
+        (CC0).
+      {/if}
     </p>
   </div>
 </main>
@@ -263,6 +286,10 @@
     object-position: center 30%;
     border-bottom: 1px solid var(--line);
     background: var(--card);
+  }
+
+  .banner img.nativity {
+    object-position: center;
   }
 
   .sheet {
