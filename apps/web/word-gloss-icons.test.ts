@@ -142,6 +142,17 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("brutus1", slugs, "dull"), null);
   });
 
+  // Checks that Greece and the Greeks get the Parthenon, as Egypt gets the pyramids, but the adjective Graecus gets none.
+  // The icon stands for the place and its people; the adjective Aegyptius has no icon either.
+  it("gives Greece and the Greeks the Parthenon", () => {
+    const slugs = new Set([...SLUGS, "parthenon", "pyramid"]);
+    for (const key of ["Graecia", "Graeci", "Graecus2", "Graii", "Hellas", "Parthenon"]) {
+      assert.equal(svgSlugForWordKey(key, slugs, null), "parthenon", key);
+    }
+    assert.equal(svgSlugForWordKey("Graecus1", slugs, "Greek"), null);
+    assert.equal(svgSlugForWordKey("Aegyptus1", slugs, "Egypt"), "pyramid");
+  });
+
   // Checks that draco (dragon) gets the dragon, not the snake its rank-1 gloss "serpent" would match, and the lawgiver Draco gets none.
   // Ordinary snakes keep the snake icon.
   it("gives draco the dragon, not the snake", () => {
