@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
+  <title>Clock tower of London (Big Ben)</title>
+  <!-- Spire and belfry -->
+  <path d="M12 .8v1.7M9 7.5 12 2.5l3 5z" stroke-width="1.2" />
+  <path d="M8.5 7.5h7v1.7h-7z" stroke-width="1.2" />
+  <!-- Clock -->
+  <path d="M7.8 9.2h8.4v6H7.8z" stroke-width="1.1" />
+  <path d="M12 10.9v1.4l1 .7" stroke-width="1.1" />
+  <circle cx="12" cy="12.2" r="2.2" stroke-width="1" />
+  <!-- Shaft -->
+  <path d="M8.5 15.2V22M15.5 15.2V22" stroke-width="1" />
+  <path d="M10.2 16.5V22M12 16.5V22M13.8 16.5V22" stroke-width="1" />
+  <!-- Rooftops beside the river -->
+  <path d="M1.5 22v-4h1.3v-1.3h1.3V18h4.2M15.7 18h2.5v-1.3h1.3V18h3v4M3 20h.8M5.5 20h.8M17.7 20h.8M20.2 20h.8M1 22.2h22" stroke-width="1" />
+</svg>

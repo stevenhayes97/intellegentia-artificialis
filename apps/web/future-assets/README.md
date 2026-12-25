@@ -207,6 +207,30 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `obelisk.svg`    | Obelisk with carved signs                                | obeliscus                         |
 | `pyramid.svg`    | Two pyramids                                             | pyramis                           |
 | `parthenon.svg`  | Parthenon in ruins: eight columns, broken pediment       | Graecia, Graeci, Graii, Hellas    |
+| `stonehenge.svg` | Stonehenge: great trilithon, a smaller one, a leaning stone | Britanni |
+| `big-ben.svg` | Clock tower of London (modern landmark) | Londinium |
+| `eiffel-tower.svg` | Eiffel Tower (modern landmark) | Lutetia, Parisii |
+| `pont-du-gard.svg` | Pont du Gard near Nîmes: three tiers of arches | Gallia, Galli, Nemausum |
+| `limes-tower.svg` | Watchtower and palisade on the German frontier (limes) | Germani |
+| `italy.svg` | Map of Italy with Sicily, Sardinia and Corsica | Italia |
+| `leaning-tower.svg` | Leaning Tower of Pisa (medieval landmark) | Pisae |
+| `etruscan-tumulus.svg` | Etruscan burial mound, as at Cerveteri | Etruria, Tusci |
+| `greek-theatre.svg` | Greek theatre from above, as at Syracuse | Syracusae |
+| `cothon.svg` | Carthage's round war harbour, its island, and the merchant harbour | Carthago, Poeni |
+| `lambda-shield.svg` | Spartan shield with a lambda for Lacedaemon | Lacedaemon, Sparta |
+| `acrocorinth.svg` | Temple of Apollo at Corinth below Acrocorinth | Corinthus |
+| `lion-gate.svg` | Lion Gate of Mycenae | Mycenae |
+| `macedonian-star.svg` | Sixteen-rayed star of the Macedonian kings | Macedones, Pella |
+| `hagia-sophia.svg` | Hagia Sophia, without the later minarets | Byzantium, Constantinopolis |
+| `celsus-library.svg` | Library of Celsus at Ephesus | Ephesus |
+| `mausoleum.svg` | Mausoleum of Halicarnassus | Halicarnassus |
+| `jerusalem-temple.svg` | Front of Herod's Temple in Jerusalem | Hierosolyma, Judaea |
+| `palmyra.svg` | Monumental arch of Palmyra | Palmyra, Syria |
+| `petra-treasury.svg` | Treasury (Khazneh) at Petra | Arabia, Petra |
+| `ziggurat.svg` | Ziggurat of Babylon | Assyria, Babylon, Mesopotamia |
+| `persepolis.svg` | Columns of Persepolis with double-bull capitals | Persae, Persepolis |
+| `stupa.svg` | Great Stupa of Sanchi | India |
+| `meroe-pyramids.svg` | Steep pyramids of Meroe with a chapel | Aethiopia |
 | `lighthouse.svg` | After the Pharos of Alexandria: three storeys and a fire | Pharus                            |
 | `garden.svg`     | Rows of plants inside a low fence                        | hortus                            |
 | `granary.svg`    | Raised granary with a pitched roof                       | horreum                           |
