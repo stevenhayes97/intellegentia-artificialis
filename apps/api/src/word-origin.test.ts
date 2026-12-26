@@ -112,10 +112,13 @@ test("forms and notes are well formed", () => {
 });
 
 // Checks that de- and dis- verbs are traced to the preposition and the prefix, and the "book" words to liber (book).
-// They pointed to namesakes: de as in susque deque, dis (rich) and the god Liber.
+// They pointed to namesakes: de as in susque deque, dis (rich) and the god Liber. In the same way super- pointed to a
+// form of superus, se- (apart) to the pronoun, and in- (not) to the preposition; infundo (pour in) does have that one.
 test("roots point to the right namesake", () => {
   assert.deepEqual(
-    rows.filter((row) => /(^|\|)(de>de1|dis>dis[124])(\||$)/i.test(row.roots ?? "")).map((row) => row.entry_key),
+    rows
+      .filter((row) => /(^|\|)(de>de1|dis>dis[124]|super>super1|se>se1|e>e)(\||$)/i.test(row.roots ?? ""))
+      .map((row) => row.entry_key),
     [],
   );
   for (const [key, root] of [
@@ -125,6 +128,16 @@ test("roots point to the right namesake", () => {
     ["librarius2", "liber4"],
     ["oportet", "opus1"],
     ["Libera", "Liber3"],
+    ["supervenio", "super2"],
+    ["secedo", "se2"],
+    ["semodius", "semi"],
+    ["injustus", "in2"],
+    ["innocentia", "in2"],
+    ["inoboedio", "in2"],
+    ["infundo", "in1"],
+    ["edissero", "dissero2"],
+    ["praepilatus", "pila3"],
+    ["enaris", "ex"],
   ] as const) {
     assert.ok(
       wordOrigin(key)?.roots.some((entry) => entry.key === root),
