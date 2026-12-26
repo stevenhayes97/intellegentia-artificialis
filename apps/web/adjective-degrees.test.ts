@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { degreeGuides } from "./src/adjective-degrees.ts";
+import { degreeGuides, loadAdjectiveExamples } from "./src/adjective-degrees.ts";
 import type { WordTable } from "./src/api.ts";
 
 const table = (...nominative: string[]): WordTable => ({
@@ -39,5 +39,21 @@ describe("degrees of comparison section", () => {
       ["Superlative"],
     );
     assert.deepEqual(degreeGuides(null), []);
+  });
+
+  // Checks that a common adjective shows its own sentences, and that a word without any falls back to the general pair.
+  it("uses the adjective's own sentences when it has them", async () => {
+    const sentences = async (key: string) =>
+      degreeGuides({ comparative, superlative }, await loadAdjectiveExamples(key)).map(({ example }) => example);
+    assert.deepEqual(await sentences("fortis"), [
+      { before: "The lion is ", marked: "braver", after: " than the wolf." },
+      { before: "The ", marked: "bravest", after: " soldier stood at the gate." },
+    ]);
+    for (const key of ["no-such-word", "constructor"]) {
+      assert.deepEqual(
+        (await sentences(key)).map(({ marked }) => marked),
+        ["higher", "highest"],
+      );
+    }
   });
 });
