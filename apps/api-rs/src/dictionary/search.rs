@@ -302,6 +302,8 @@ pub fn search_forms(raw_query: &str, options: &SearchFormsOptions) -> Suggestion
         let mut gloss_rank = if prefer_english { FORM_RANK } else { 10 };
         for item in english.matches {
             if found.get(&item.key).is_some_and(|rank| rank <= gloss_rank) {
+                // It keeps its place in the English order, so Hercules stays above "daughter of a Hercules".
+                gloss_rank += 1;
                 continue;
             }
             found.set(gloss_rank, item);

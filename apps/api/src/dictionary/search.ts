@@ -277,7 +277,11 @@ export function searchForms(
     let glossRank = preferEnglish ? FORM_RANK : 10;
     for (const match of english.matches) {
       const existing = found.get(match.key);
-      if (existing && existing.rank <= glossRank) continue;
+      if (existing && existing.rank <= glossRank) {
+        // It keeps its place in the English order, so Hercules stays above "daughter of a Hercules".
+        glossRank += 1;
+        continue;
+      }
       found.set(match.key, { rank: glossRank, match });
       glossRank += 1;
     }

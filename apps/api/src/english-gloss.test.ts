@@ -474,6 +474,21 @@ describe("Lewis & Short senses as a last resort", () => {
     }
   });
 
+  // Checks that a word searched by its own headword comes before entries whose gloss only mentions it.
+  // Ties went to the alphabet, so Hercules came after Carthago2 (daughter of a Hercules).
+  it("puts the headword before an entry whose gloss mentions it", () => {
+    for (const [query, key] of [
+      ["hercules", "Hercules"],
+      ["romulus", "Romulus1"],
+      ["remus", "remus1"],
+      ["libya", "Libya"],
+      ["phalanx", "phalanx"],
+      ["senator", "senator"],
+    ] as const) {
+      assert.equal(searchForms(query).matches[0]?.key, key, query);
+    }
+  });
+
   // Checks that in dictionary mode an English word spelled like a Latin name lists what it means first and the name last.
   // Dictionary mode put Scythes above falx, and for zone, cotton and lips showed little but an obscure name.
   it("lists the name after the words an English query means", () => {
