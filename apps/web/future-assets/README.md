@@ -481,7 +481,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `medical-cross.svg` | Medical cross (Greek cross, the hospital sign) | medicus (`medicus1` only), clinicus, medicina |
 | `ghost.svg` | Sheet ghost with hollow eyes | larva, phantasma |
 | `devil.svg` | Horned face with a goatee | diabolus |
-| `trophy.svg` | Roman trophy: helmet, cuirass and shields hung on a post | tropaeum |
+| `trophy.svg` | Roman trophy: crested helmet, round shield and sword hung on a tree trunk | tropaeum |
 
 ## Conventions
 
