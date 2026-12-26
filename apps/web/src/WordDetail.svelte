@@ -2,6 +2,8 @@
   import forum from "./assets/forum-romanum-columns.jpg";
   import { ApiError, fetchWord, type GovernedCase, type GovernmentUsage, type SenseNode, type WordPage } from "./api";
   import { formatConjugationRoman, wordMetaParts } from "./speech-type";
+  import { degreeGuides } from "./adjective-degrees";
+  import DegreesSection from "./DegreesSection.svelte";
   import PrincipalLine from "./PrincipalLine.svelte";
   import OriginSection from "./OriginSection.svelte";
   import ParadigmTable from "./ParadigmTable.svelte";
@@ -87,6 +89,7 @@
   });
   const prepositionSpelling = $derived(page ? prepositionSpellingGuide(page.word.key) : null);
   const government = $derived(page?.government ?? null);
+  const degrees = $derived(degreeGuides(page?.degrees ?? null));
   const plural = $derived(page?.plural ?? null);
   const pluralExamples = $derived(plural?.forms.flatMap((form) => (form.example ? [form.example] : [])) ?? []);
 
@@ -304,6 +307,9 @@
         </section>
       {/if}
 
+      {#if degrees.length > 0}
+        <DegreesSection guides={degrees} />
+      {/if}
       {#if page.degrees?.comparative}
         <section>
           <h2>Comparative</h2>
