@@ -14,7 +14,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import basilica from "./assets/st-peters-basilica.jpg";
-  import nativity from "./assets/adoration-shepherds-catena.jpg";
   import { ApiError, fetchDailyNoun, searchWords, suggestWords, type WordMatch } from "./api";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { submitDictionarySearch } from "./search-route";
@@ -23,6 +22,14 @@
   import { formatDeclensionLabel } from "./speech-type";
   import { DECLENSIONS, chicagoDayIndex, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
   import { KIND_HEADINGS, RANK_LABELS, celebrationOn, feastBannerOn } from "./liturgical-calendar";
+  import { feastArtOn } from "./feast-art";
+
+  // Only the URLs are bundled: the browser downloads the one picture it shows.
+  const feastPictures = import.meta.glob<string>("./assets/feasts/*.jpg", {
+    eager: true,
+    query: "?url",
+    import: "default",
+  });
 
   let query = $state("");
   const initialOptions = loadSearchOptions();
@@ -38,7 +45,7 @@
   let today = $state(chicagoDayIndex(new Date()));
   const celebration = $derived(celebrationOn(today));
   const banner = $derived(feastBannerOn(today));
-  const christmas = $derived(banner?.id === "christmas");
+  const art = $derived(feastArtOn(today));
   let bannerPaused = $state(false);
   const pause = createKeystrokePause(SUGGEST_PAUSE_MS);
 
@@ -147,13 +154,13 @@
     </aside>
   {/if}
   <figure class="banner">
-    {#if christmas}
+    {#if art}
       <img
-        class="nativity"
-        src={nativity}
-        width="1800"
-        height="1100"
-        alt="Mary kneels in prayer and Joseph sits beside the Christ child, who lies in a wicker manger, as a shepherd kneels before him and a boy stands by with a dog."
+        src={feastPictures[`./assets/feasts/${art.file}`]}
+        width={art.width}
+        height={art.height}
+        alt={art.alt}
+        style:object-position={art.position}
       />
     {:else}
       <img
@@ -166,7 +173,7 @@
   </figure>
   <div class="sheet">
     <p class="where">
-      {#if christmas}The Adoration of the Shepherds, Vincenzo Catena{:else}St. Peter's Basilica, Rome{/if}
+      {#if art}{art.title}, {art.artist}{:else}St. Peter's Basilica, Rome{/if}
     </p>
 
     <h1>{greeting.latin} <span>{greeting.english}</span></h1>
@@ -252,9 +259,9 @@
     </section>
 
     <p class="credit">
-      {#if christmas}
-        Painting: Vincenzo Catena, The Adoration of the Shepherds,
-        <a href="https://www.metmuseum.org/art/collection/search/435859">The Metropolitan Museum of Art</a>
+      {#if art}
+        {art.medium}: {art.artist}, {art.title},
+        <a href={art.source}>{art.credit}</a>
         (CC0).
       {:else}
         Photograph: St. Peter's Basilica,
@@ -283,11 +290,6 @@
     object-position: center 30%;
     border-bottom: 1px solid var(--line);
     background: var(--card);
-  }
-
-  /* Wide screens crop the height, narrow ones the width: keep the manger and the Holy Family in view. */
-  .banner img.nativity {
-    object-position: 6% 80%;
   }
 
   .sheet {
