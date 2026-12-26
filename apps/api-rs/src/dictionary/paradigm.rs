@@ -156,6 +156,7 @@ re!(PRESENT_STEM_FUTURE, r"(?:orior|nascor|fruor|^ruo)$");
 re!(V_LABEL_START, r"^v\. (?:a|n|dep|freq|inch|impers)");
 // JavaScript's \b is ASCII: a word char on one side only.
 re!(VERB_LABEL, r"(?i)(?:^|[^A-Za-z0-9_])v\.\s*(?:a|n|dep|freq|inch|impers)(?:$|[^A-Za-z0-9_])");
+re!(P_A_LABEL, r"(?i)^p\.\s*a\.");
 re!(PARTICIPLE_LABEL, r"(?i)^(?:p\.\s*a\.|participle$)");
 re!(INTRANSITIVE_LABEL, r"^\s*,?\s*v\.\s*n\.");
 fancy!(CONJUGATION_DIGIT, r",\s*([1-4])(?=\s*(?:[,;]|$))");
@@ -228,8 +229,13 @@ pub fn classify_part(part_of_speech: Option<&str>) -> WordClass {
 }
 
 /// Class used to build tables: a participial adjective whose header reads as adjective endings
-/// is an adjective; a derived-word label before a verb header is the verb.
-pub fn table_class(part_of_speech: Option<&str>, main_notes: Option<&str>, key: &str) -> WordClass {
+/// or that declines in the third (sapiens, entis) is an adjective; a derived-word label before a verb header is the verb.
+pub fn table_class(
+    part_of_speech: Option<&str>,
+    main_notes: Option<&str>,
+    key: &str,
+    declension: Option<i64>,
+) -> WordClass {
     let listed = classify_part(part_of_speech);
     if listed != WordClass::Other {
         return listed;
@@ -239,6 +245,9 @@ pub fn table_class(part_of_speech: Option<&str>, main_notes: Option<&str>, key: 
         return WordClass::Verb;
     }
     if PARTICIPLE_LABEL.is_match(label) && parse_adjective_header(main_notes, key).is_some() {
+        return WordClass::Adjective;
+    }
+    if P_A_LABEL.is_match(label) && declension == Some(3) {
         return WordClass::Adjective;
     }
     listed
@@ -735,7 +744,7 @@ fn adjective_declension_table(entry: &DeclensionEntry) -> Option<ParadigmTable> 
 re!(STARTS_VOWEL_AEIOU, r"^[aeiou]");
 
 /// Genitive from the headword and the tail Lewis & Short prints: biceps, cĭpĭtis; fēlix, īcis.
-fn expand_adjective_genitive(nominative: &str, fragment: &str) -> Option<String> {
+pub fn expand_adjective_genitive(nominative: &str, fragment: &str) -> Option<String> {
     let nom = js::trim(nominative).replace('-', "");
     let tail = js::trim(fragment);
     let nom_fold = fold_latin(&nom);

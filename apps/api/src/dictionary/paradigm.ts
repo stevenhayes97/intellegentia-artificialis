@@ -94,9 +94,15 @@ export function classifyPart(partOfSpeech: string | null): WordClass {
 /**
  * Class used to build tables. A participial adjective (`doctus, a, um`; "P. a.") is an
  * adjective for declension even though its label does not say so. Only entries whose
- * header reads as adjective endings qualify, so a bare participle stays "other".
+ * header reads as adjective endings, or that decline in the third (sapiens, entis), qualify, so
+ * a bare participle stays "other".
  */
-export function tableClass(partOfSpeech: string | null, mainNotes: string | null, key: string): WordClass {
+export function tableClass(
+  partOfSpeech: string | null,
+  mainNotes: string | null,
+  key: string,
+  declension: number | null = null,
+): WordClass {
   const listed = classifyPart(partOfSpeech);
   if (listed !== "other") return listed;
   const label = partOfSpeech?.trim() ?? "";
@@ -105,6 +111,7 @@ export function tableClass(partOfSpeech: string | null, mainNotes: string | null
   if (VERB_LABEL.test(label) && parseVerbHeader(mainNotes, key)) return "verb";
   // praeditus ("prae-dĭtus, a, um, Part.") is labelled "participle" rather than "P. a.".
   if (/^(?:p\.\s*a\.|participle$)/i.test(label) && parseAdjectiveHeader(mainNotes, key)) return "adjective";
+  if (/^p\.\s*a\./i.test(label) && declension === 3) return "adjective";
   return listed;
 }
 
@@ -556,7 +563,7 @@ function adjectiveDeclensionTable(entry: {
 }
 
 /** Genitive from the headword and the tail Lewis & Short prints: biceps, cĭpĭtis; amens, mentis; fēlix, īcis. */
-function expandAdjectiveGenitive(nominative: string, fragment: string): string | null {
+export function expandAdjectiveGenitive(nominative: string, fragment: string): string | null {
   const nom = nominative.trim().replace(/-/g, "");
   const tail = fragment.trim();
   const nomFold = foldLatin(nom);

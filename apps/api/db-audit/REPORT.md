@@ -8,8 +8,8 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 
 | Severity | Check | Count |
 | --- | --- | --- |
-| P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 8,355 / 18,582 (45.0%) |
-| P1 | Adjective rows (any `adj…` label) with declension = NULL | 349 / 10,528 (3.3%) |
+| P1 | Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty) | 8,179 / 18,582 (44.0%) |
+| P1 | Adjective rows (any `adj…` label) with declension = NULL | 349 / 10,530 (3.3%) |
 | P1 | Rows with part_of_speech = NULL | 2,897 / 51,653 (5.6%) |
 | P1 | Verbs stored as nouns (principal parts in title_genitive, a gender assigned) | 0 |
 | P1 | Nouns with declension = NULL | 278 / 25,575 (1.1%) |
@@ -50,7 +50,7 @@ Severity: **P1** breaks or hides user-facing data (word pages, tables, search, q
 | P3 | Curated sentences for entries without curated definitions | 0 / 8,386 (0.0%) |
 | P3 | curated_tags coverage | 97 / 12,162 (0.8%) |
 | P3 | Duplicate English definitions within one entry | 0 |
-| P3 | Rows whose columns differ from raw_json | 21,661 / 51,653 (41.9%) |
+| P3 | Rows whose columns differ from raw_json | 21,835 / 51,653 (42.3%) |
 | P3 | raw_json uses the misspelt key `alternative_genative` | 1,737 / 51,653 (3.4%) |
 | P3 | Entries without a pronunciation | 21 / 51,395 (0.0%) |
 | P3 | Pronunciations built from the bare entry key (no vowel quantities) | 20 / 51,374 (0.0%) |
@@ -94,21 +94,21 @@ The importer filled `title_orthography`, `title_genitive`, `declension`, and `ge
 | family | rows | has orthography | has genitive | has declension | has gender |
 | --- | --- | --- | --- | --- | --- |
 | noun | 25,575 | 25,575 (100.0%) | 25,454 (99.5%) | 25,297 (98.9%) | 24,388 (95.4%) |
-| adjective | 10,528 | 10,178 (96.7%) | 10,177 (96.7%) | 10,179 (96.7%) | 0 (0.0%) |
+| adjective | 10,530 | 10,180 (96.7%) | 10,179 (96.7%) | 10,181 (96.7%) | 0 (0.0%) |
 | verb | 7,496 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | (none) | 3,120 | 8 (0.3%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | adverb | 2,589 | 7 (0.3%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| participle (P. a.) | 1,991 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| participle (P. a.) | 1,989 | 174 (8.7%) | 174 (8.7%) | 174 (8.7%) | 0 (0.0%) |
 | other | 354 | 34 (9.6%) | 1 (0.3%) | 0 (0.0%) | 1 (0.3%) |
 
-**P1 · Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty):** 8,355 of 18,582 (45.0%)
+**P1 · Non-noun, non-verb rows with no parsed headword (orthography/genitive/declension all empty):** 8,179 of 18,582 (44.0%)
 
 The importer filled these only for nouns; `db-fixes/0004` fills adjectives. Code that reads `title_orthography` (search display, suggestions, paradigm lookup) has nothing for these rows and falls back to the entry key. Verbs are not counted: their principal parts stay in `main_notes`.
 
 
 ## 3. Adjectives: missing declension class
 
-**P1 · Adjective rows (any `adj…` label) with declension = NULL:** 349 of 10,528 (3.3%)
+**P1 · Adjective rows (any `adj…` label) with declension = NULL:** 349 of 10,530 (3.3%)
 
 `db-fixes/0004` fills these from the header in `main_notes`. Shapes of the headers still unfilled:
 
@@ -441,7 +441,7 @@ Learners see these words (they have curated glosses), but the UI cannot say what
 | --- | --- |
 | noun | 4851 |
 | verb | 3179 |
-| adjective | 1989 |
+| adjective | 1990 |
 | adverb | 519 |
 | adj.adv. | 427 |
 | v. a.P. a. | 285 |
@@ -488,7 +488,7 @@ The UI never shows an em dash (CLAUDE.md); use a comma, colon or parentheses.
 
 ## 10. raw_json drift and import quirks
 
-**P3 · Rows whose columns differ from raw_json:** 21,661 of 51,653 (41.9%)
+**P3 · Rows whose columns differ from raw_json:** 21,835 of 51,653 (42.3%)
 
 Expected for rows repaired by `db-fixes/` (raw_json is kept as the import record). Any later re-import from raw_json would undo those repairs.
 

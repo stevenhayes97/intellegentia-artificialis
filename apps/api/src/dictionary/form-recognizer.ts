@@ -250,7 +250,7 @@ const CLOSED_CLASS = `
 const COMPARATIVE_STEMS = ["melior", "peior", "maior", "minor", "prior", "plur"];
 const SUPERLATIVE_STEMS = [
   ...["optim", "pessim", "maxim", "minim", "plurim", "postrem", "extrem", "suprem"],
-  ...["summ", "infim", "ultim", "proxim", "intim"],
+  ...["summ", "infim", "ultim", "proxim", "intim", "veterrim"],
 ];
 
 /** These six double the l in the superlative: facillimus. */

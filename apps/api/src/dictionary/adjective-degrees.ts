@@ -1,6 +1,12 @@
 import { foldLatin } from "./latin.ts";
 import { dropMarkedSuffix } from "./marked-latin.ts";
-import { PRONOMINAL_ADJECTIVES, keepsE, resolveAdjectivePattern, type ParadigmTable } from "./paradigm.ts";
+import {
+  PRONOMINAL_ADJECTIVES,
+  expandAdjectiveGenitive,
+  keepsE,
+  resolveAdjectivePattern,
+  type ParadigmTable,
+} from "./paradigm.ts";
 
 export type AdjectiveDegrees = {
   /** null when the dictionary shows no comparative for this adjective. */
@@ -19,7 +25,27 @@ const IRREGULAR_DEGREES: Record<string, Irregular> = {
   magnus1: { comparative: "maior", neuter: "maius", superlative: "maxim" },
   magnus: { comparative: "maior", neuter: "maius", superlative: "maxim" },
   parvus: { comparative: "minor", neuter: "minus", superlative: "minim" },
+  // vetustus lends its comparative; the superlative is that of the old form veter (Allen & Greenough 125).
+  vetus: { comparative: "vetustior", neuter: "vetustius", superlative: "veterrim" },
 };
+
+/**
+ * Adjectives whose regular degrees would be spelled like another word's, which is the one Lewis &
+ * Short quotes: expertissimus is from expertus, quietior from quietus, violentior from violentus,
+ * principiorum from principium; perpetior and copior are verbs.
+ */
+const OTHER_WORDS_DEGREES = new Set([
+  "cops",
+  "expers",
+  "inquies2",
+  "mundicors",
+  "nitens2",
+  "opulens",
+  "perpes",
+  "princeps1",
+  "quies2",
+  "violens",
+]);
 
 /** -lis adjectives whose superlative is -limus (facillimus), not -lissimus. */
 const LIMUS_ADJECTIVES = new Set(["facilis", "difficilis", "similis", "dissimilis", "gracilis", "humilis"]);
@@ -61,22 +87,19 @@ export function adjectiveDegreeTables(
   entry: {
     declension: number | null;
     orthography: string | null;
+    /** As the dictionary prints it (īcis; cris, cre): third-declension adjectives compare on its stem. */
+    genitive?: string | null;
     mainNotes?: string | null;
     key?: string;
   },
   options: DegreeOptions = {},
 ): AdjectiveDegrees | null {
   const key = entry.key ?? "";
-  if (PRONOMINAL_ADJECTIVES.has(key)) return null;
+  if (PRONOMINAL_ADJECTIVES.has(key) || OTHER_WORDS_DEGREES.has(key)) return null;
 
-  const resolved = resolveAdjectivePattern(entry.mainNotes ?? null, key, entry.declension, entry.orthography);
-  if (!resolved) return null;
-  const word = foldLatin(resolved.masculine);
-  if (!/^[a-z]+$/.test(word)) return null;
-  if (resolved.pattern === "aum" && entry.declension !== null && entry.declension !== 1 && entry.declension !== 2) {
-    return null;
-  }
-  if (resolved.pattern === "three-e" && entry.declension !== null && entry.declension !== 3) return null;
+  const base = degreeBase(entry, key);
+  if (!base) return null;
+  const { word } = base;
 
   const irregular = IRREGULAR_DEGREES[key];
   let comparative: ParadigmTable;
@@ -85,10 +108,8 @@ export function adjectiveDegreeTables(
     comparative = comparativeTable(irregular.comparative, irregular.neuter);
     superlative = superlativeTable(irregular.superlative);
   } else {
-    const stems = regularStems(resolved.masculine, word, resolved.keepsE);
-    if (!stems) return null;
-    comparative = comparativeTable(`${stems.comparative}ior`, `${stems.comparative}ius`);
-    superlative = superlativeTable(stems.superlative);
+    comparative = comparativeTable(`${base.comparative}ior`, `${base.comparative}ius`);
+    superlative = superlativeTable(base.superlative);
   }
 
   const isAttested = options.isAttested ?? (() => true);
@@ -104,6 +125,47 @@ export function adjectiveDegreeTables(
     superlative: irregular || attested(superlative) ? superlative : null,
   };
   return kept.comparative || kept.superlative ? kept : null;
+}
+
+type DegreeBase = { word: string; comparative: string; superlative: string };
+
+/** The unmarked masculine, with the marked stems before -ior/-ius and before -us of the superlative. */
+function degreeBase(
+  entry: {
+    declension: number | null;
+    orthography: string | null;
+    genitive?: string | null;
+    mainNotes?: string | null;
+  },
+  key: string,
+): DegreeBase | null {
+  const { declension } = entry;
+  const resolved = resolveAdjectivePattern(entry.mainNotes ?? null, key, declension, entry.orthography);
+  const fits =
+    resolved?.pattern === "aum"
+      ? declension === null || declension === 1 || declension === 2
+      : declension === null || declension === 3;
+  if (resolved && fits) {
+    const word = foldLatin(resolved.masculine);
+    const stems = /^[a-z]+$/.test(word) ? regularStems(resolved.masculine, word, resolved.keepsE) : null;
+    return stems && { word, ...stems };
+  }
+  return declension === 3 ? thirdDeclensionBase(entry.orthography, entry.genitive ?? null) : null;
+}
+
+/**
+ * Third-declension adjectives named by their genitive: fēlīcior, fēlīcissimus; ācrior, ācerrimus;
+ * pauperior, pauperrimus. A headword that is itself a comparative (superior) has no further degrees.
+ */
+function thirdDeclensionBase(orthography: string | null, genitive: string | null): DegreeBase | null {
+  const masculine = orthography?.trim().replace(/-/g, "") ?? "";
+  const word = foldLatin(masculine);
+  const fragment = genitive?.split(",")[0]?.trim() ?? "";
+  if (!/^[a-z]+$/.test(word) || !fragment || word.endsWith("ior")) return null;
+  const stem = dropMarkedSuffix(expandAdjectiveGenitive(masculine, fragment) ?? "", "is");
+  if (!stem) return null;
+  const superlative = word.endsWith("er") ? `${masculine}rim` : `${stem}issim`;
+  return { word, comparative: stem, superlative };
 }
 
 /** Marked stems before -ior/-ius and before -us of the superlative. */

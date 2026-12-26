@@ -178,7 +178,7 @@ fn blank_to_null(value: Option<&str>) -> Option<String> {
 /// Word class and unformatted paradigm for an entry: the same table the word page shows.
 fn entry_paradigm(entry: &EntryRow) -> EntryParadigm {
     let key = entry.entry_key.as_str();
-    let listed_class = table_class(entry.part_of_speech.as_deref(), entry.main_notes.as_deref(), key);
+    let listed_class = table_class(entry.part_of_speech.as_deref(), entry.main_notes.as_deref(), key, entry.declension);
     // Irregular verbs are named by entry key; the converter filed some under another label (possum: "P. a.").
     let irregular = irregular_verb(key, listed_class == WordClass::Verb);
     let pronoun = if irregular.is_some() {
@@ -261,6 +261,7 @@ pub fn for_each_entry_tables(mut each: impl FnMut(EntryTables)) {
                 &DegreeEntry {
                     declension: entry.declension,
                     orthography: orthography.as_deref(),
+                    genitive: entry.title_genitive.as_deref(),
                     main_notes: entry.main_notes.as_deref(),
                     key: &entry.entry_key,
                 },
@@ -449,6 +450,7 @@ fn adjective_degrees(
         &DegreeEntry {
             declension: entry.declension,
             orthography,
+            genitive: entry.title_genitive.as_deref(),
             main_notes: entry.main_notes.as_deref(),
             key: &entry.entry_key,
         },

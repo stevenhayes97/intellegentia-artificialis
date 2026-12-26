@@ -45,7 +45,7 @@ describe("isRecognizedLatinForm", () => {
   it("accepts adjectives and their comparison", () => {
     assert.deepEqual(
       rejected(`beneficentior beneficentissimi maleficentissimus honorificentissimis honorificentius
-        maledicentiorem mirificentissima`),
+        maledicentiorem mirificentissima veterrimus felicior acerrimi sapientissimis`),
       [],
     );
     assert.deepEqual(

@@ -667,6 +667,15 @@ describe("participial adjectives", () => {
     assert.equal(caseCell(doctus.table, "Ablative", "N. pl."), "doctīs");
   });
 
+  // Checks that sapiens, a participial adjective in -ns, has its genitive and a third-declension table, and keeps its label.
+  // The header "săpĭens, entis" was never parsed, so sapiens, potens and 174 others had no table (db-fixes/0081).
+  it("declines a participial adjective in -ns", () => {
+    const sapiens = loadWord("sapiens");
+    assert.equal(sapiens?.word.principal, "săpĭens, entis");
+    assert.equal(sapiens?.word.partOfSpeech, "participial adjective");
+    assert.deepEqual(sapiens?.table?.rows[1]?.cells.slice(0, 4), ["sapientis", "sapientis", "sapientis", "sapientium"]);
+  });
+
   // Checks that a bare participle or a P. a. entry with no endings gets no table.
   // Without endings in the header, any table would be a guess.
   it("leaves a bare participle, or a P. a. with no endings, without a table", () => {

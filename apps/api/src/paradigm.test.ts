@@ -202,6 +202,38 @@ describe("adjectiveDegreeTables", () => {
     }
   });
 
+  // Checks the comparison of third-declension adjectives against the real dictionary: felix and audax on the genitive stem, acer and pauper with -errimus, vetus with vetustior, and participial adjectives such as sapiens.
+  // These common words showed no comparison tables; the a/um and -is patterns were the only ones built.
+  it("compares third-declension adjectives of one and three endings", () => {
+    const expected: Record<string, [string | null, string | null]> = {
+      felix1: ["felicior", "felicissimus"],
+      audax: ["audacior", "audacissimus"],
+      prudens: ["prudentior", "prudentissimus"],
+      acer2: ["acrior", "acerrimus"],
+      celer1: ["celerior", "celerrimus"],
+      pauper: ["pauperior", "pauperrimus"],
+      dives: ["divitior", "divitissimus"],
+      vetus: ["vetustior", "veterrimus"],
+      sapiens: ["sapientior", "sapientissimus"],
+      potens: ["potentior", "potentissimus"],
+      diligens: ["diligentior", "diligentissimus"],
+      // Already a comparative.
+      superior: [null, null],
+      // Lewis & Short's expertissimus is from expertus, perpetior is a verb, quietior is from quietus.
+      expers: [null, null],
+      perpes: [null, null],
+      quies2: [null, null],
+    };
+    for (const [key, forms] of Object.entries(expected)) {
+      const d = loadWord(key)?.degrees;
+      const shown = [d?.comparative, d?.superlative].map((table) => {
+        const cell = row(table, "Nominative")?.[0];
+        return cell ? foldLatin(cell) : null;
+      });
+      assert.deepEqual(shown, forms, key);
+    }
+  });
+
   // Checks that a noun's genitive plural (prodigiorum, from prodigium) does not count as a comparative of prodigus.
   // Showing prodigior on that evidence would teach a form no author used.
   it("does not take a noun's genitive plural for a comparative", () => {

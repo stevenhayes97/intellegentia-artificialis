@@ -116,7 +116,7 @@ function blankToNull(value: string | null | undefined): string | null {
 
 export function paradigmMarkInputFromEntry(entry: DictionaryEntryRow): ParadigmMarkInput {
   return {
-    className: tableClass(entry.part_of_speech, entry.main_notes, entry.entry_key),
+    className: tableClass(entry.part_of_speech, entry.main_notes, entry.entry_key, asInt(entry.declension)),
     orthography: blankToNull(entry.title_orthography),
     genitive: blankToNull(entry.title_genitive),
     gender: blankToNull(entry.gender),
@@ -226,6 +226,7 @@ export function expectedDegreeTables(entry: DictionaryEntryRow) {
     {
       declension: asInt(entry.declension),
       orthography: blankToNull(entry.title_orthography),
+      genitive: entry.title_genitive,
       mainNotes: entry.main_notes,
       key: entry.entry_key,
     },

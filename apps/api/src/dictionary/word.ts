@@ -162,6 +162,7 @@ function adjectiveDegrees(
     {
       declension: asInt(entry.declension),
       orthography,
+      genitive: entry.title_genitive,
       mainNotes: entry.main_notes,
       key: entry.entry_key,
     },
@@ -176,7 +177,7 @@ function adjectiveDegrees(
 
 /** Word class and unformatted paradigm for an entry: the same table the word page shows. */
 function entryParadigm(entry: EntryRow) {
-  const listedClass = tableClass(entry.part_of_speech, entry.main_notes, entry.entry_key);
+  const listedClass = tableClass(entry.part_of_speech, entry.main_notes, entry.entry_key, asInt(entry.declension));
   // Irregular verbs are named by entry key; the converter filed some under another label (possum: "P. a.").
   const irregular = irregularVerb(entry.entry_key, { isVerb: listedClass === "verb" });
   const pronoun = irregular
@@ -235,6 +236,7 @@ export function* allEntryTables(): Generator<{ key: string; tables: ParadigmTabl
         {
           declension: asInt(entry.declension),
           orthography,
+          genitive: entry.title_genitive,
           mainNotes: entry.main_notes,
           key: entry.entry_key,
         },

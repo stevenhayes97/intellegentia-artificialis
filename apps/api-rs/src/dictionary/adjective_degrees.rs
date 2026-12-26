@@ -2,7 +2,10 @@
 
 use super::latin::fold_latin;
 use super::marked_latin::drop_marked_suffix;
-use super::paradigm::{AdjectivePattern, CASES, GENDER_COLUMNS, ParadigmTable, is_pronominal, keeps_e, resolve_adjective_pattern, row};
+use super::paradigm::{
+    AdjectivePattern, CASES, GENDER_COLUMNS, ParadigmTable, expand_adjective_genitive, is_pronominal, keeps_e,
+    resolve_adjective_pattern, row,
+};
 use crate::js;
 
 pub struct AdjectiveDegrees {
@@ -25,10 +28,18 @@ fn irregular_degrees(key: &str) -> Option<Irregular> {
         "malus1" | "malus" => ("peior", "peius", "pessim"),
         "magnus1" | "magnus" => ("maior", "maius", "maxim"),
         "parvus" => ("minor", "minus", "minim"),
+        // vetustus lends its comparative; the superlative is that of the old form veter (Allen & Greenough 125).
+        "vetus" => ("vetustior", "vetustius", "veterrim"),
         _ => return None,
     };
     Some(Irregular { comparative, neuter, superlative })
 }
+
+/// Adjectives whose regular degrees would be spelled like another word's, which is the one Lewis &
+/// Short quotes: expertissimus is from expertus, quietior from quietus, violentior from violentus,
+/// principiorum from principium; perpetior and copior are verbs.
+const OTHER_WORDS_DEGREES: &[&str] =
+    &["cops", "expers", "inquies2", "mundicors", "nitens2", "opulens", "perpes", "princeps1", "quies2", "violens"];
 
 /// -lis adjectives whose superlative is -limus (facillimus), not -lissimus.
 const LIMUS_ADJECTIVES: &[&str] = &["facilis", "difficilis", "similis", "dissimilis", "gracilis", "humilis"];
@@ -49,6 +60,8 @@ fn shows_ent_degrees(word: &str) -> bool {
 pub struct DegreeEntry<'a> {
     pub declension: Option<i64>,
     pub orthography: Option<&'a str>,
+    /// As the dictionary prints it (īcis; cris, cre): third-declension adjectives compare on its stem.
+    pub genitive: Option<&'a str>,
     pub main_notes: Option<&'a str>,
     pub key: &'a str,
 }
@@ -61,21 +74,11 @@ pub struct DegreeEntry<'a> {
 /// when neither degree remains.
 pub fn adjective_degree_tables(entry: &DegreeEntry, is_attested: impl Fn(&str) -> bool) -> Option<AdjectiveDegrees> {
     let key = entry.key;
-    if is_pronominal(key) {
+    if is_pronominal(key) || OTHER_WORDS_DEGREES.contains(&key) {
         return None;
     }
 
-    let resolved = resolve_adjective_pattern(entry.main_notes, key, entry.declension, entry.orthography)?;
-    let word = fold_latin(&resolved.masculine);
-    if word.is_empty() || !word.bytes().all(|b| b.is_ascii_lowercase()) {
-        return None;
-    }
-    if resolved.pattern == AdjectivePattern::Aum && !matches!(entry.declension, None | Some(1) | Some(2)) {
-        return None;
-    }
-    if resolved.pattern == AdjectivePattern::ThreeE && !matches!(entry.declension, None | Some(3)) {
-        return None;
-    }
+    let DegreeBase { word, comparative, superlative } = degree_base(entry)?;
 
     let irregular = irregular_degrees(key);
     let (comparative, superlative) = match &irregular {
@@ -83,13 +86,10 @@ pub fn adjective_degree_tables(entry: &DegreeEntry, is_attested: impl Fn(&str) -
             comparative_table(irregular.comparative, irregular.neuter),
             superlative_table(irregular.superlative),
         ),
-        None => {
-            let (comparative, superlative) = regular_stems(&resolved.masculine, &word, resolved.keeps_e)?;
-            (
-                comparative_table(&format!("{comparative}ior"), &format!("{comparative}ius")),
-                superlative_table(&superlative),
-            )
-        }
+        None => (
+            comparative_table(&format!("{comparative}ior"), &format!("{comparative}ius")),
+            superlative_table(&superlative),
+        ),
     };
 
     // A neuter in -ius also spells proper names (Novius) and adverbs, and a genitive in -iorum
@@ -106,6 +106,48 @@ pub fn adjective_degree_tables(entry: &DegreeEntry, is_attested: impl Fn(&str) -
     let comparative = (irregular.is_some() || attested(&comparative)).then_some(comparative);
     let superlative = (irregular.is_some() || attested(&superlative)).then_some(superlative);
     (comparative.is_some() || superlative.is_some()).then_some(AdjectiveDegrees { comparative, superlative })
+}
+
+/// The unmarked masculine, with the marked stems before -ior/-ius and before -us of the superlative.
+struct DegreeBase {
+    word: String,
+    comparative: String,
+    superlative: String,
+}
+
+fn is_plain_word(word: &str) -> bool {
+    !word.is_empty() && word.bytes().all(|b| b.is_ascii_lowercase())
+}
+
+fn degree_base(entry: &DegreeEntry) -> Option<DegreeBase> {
+    let resolved = resolve_adjective_pattern(entry.main_notes, entry.key, entry.declension, entry.orthography)
+        .filter(|resolved| match resolved.pattern {
+            AdjectivePattern::Aum => matches!(entry.declension, None | Some(1) | Some(2)),
+            AdjectivePattern::ThreeE => matches!(entry.declension, None | Some(3)),
+        });
+    if let Some(resolved) = resolved {
+        let word = fold_latin(&resolved.masculine);
+        if !is_plain_word(&word) {
+            return None;
+        }
+        let (comparative, superlative) = regular_stems(&resolved.masculine, &word, resolved.keeps_e)?;
+        return Some(DegreeBase { word, comparative, superlative });
+    }
+    if entry.declension == Some(3) { third_declension_base(entry.orthography, entry.genitive) } else { None }
+}
+
+/// Third-declension adjectives named by their genitive: fēlīcior, fēlīcissimus; ācrior, ācerrimus;
+/// pauperior, pauperrimus. A headword that is itself a comparative (superior) has no further degrees.
+fn third_declension_base(orthography: Option<&str>, genitive: Option<&str>) -> Option<DegreeBase> {
+    let masculine = js::trim(orthography?).replace('-', "");
+    let word = fold_latin(&masculine);
+    let fragment = js::trim(genitive?.split(',').next()?);
+    if !is_plain_word(&word) || fragment.is_empty() || word.ends_with("ior") {
+        return None;
+    }
+    let stem = drop_marked_suffix(&expand_adjective_genitive(&masculine, fragment)?, "is").filter(|s| !s.is_empty())?;
+    let superlative = if word.ends_with("er") { format!("{masculine}rim") } else { format!("{stem}issim") };
+    Some(DegreeBase { word, comparative: stem, superlative })
 }
 
 /// Marked stems before -ior/-ius and before -us of the superlative.
@@ -180,7 +222,7 @@ mod tests {
     use super::*;
 
     fn entry<'a>(key: &'a str, notes: &'a str, declension: Option<i64>) -> DegreeEntry<'a> {
-        DegreeEntry { declension, orthography: None, main_notes: Some(notes), key }
+        DegreeEntry { declension, orthography: None, genitive: None, main_notes: Some(notes), key }
     }
 
     // Checks that -ficus, -dicus and -volus take -entior and -entissimus (magnificentior,
@@ -198,6 +240,29 @@ mod tests {
         assert_eq!(first("malevolus", "mălĕvŏlus, a, um"), pair("mălĕvŏlentior", "mălĕvŏlentissimus"));
         assert_eq!(first("mirificus", "mīrĭfĭcus, a, um").1, "mīrĭfĭcissimus");
         assert_eq!(first("pudicus", "pŭdīcus, a, um"), pair("pŭdīcior", "pŭdīcissimus"));
+    }
+
+    // Checks that third-declension adjectives named by their genitive compare on its stem (fēlīcior), -er ones with -errimus, and that expers gets no degrees.
+    // Without the genitive, felix, acer and sapiens had no comparison tables at all.
+    #[test]
+    fn third_declension() {
+        let first = |key: &str, orthography: &str, genitive: &str| {
+            let entry = DegreeEntry {
+                declension: Some(3),
+                orthography: Some(orthography),
+                genitive: Some(genitive),
+                main_notes: None,
+                key,
+            };
+            adjective_degree_tables(&entry, |_| true)
+                .map(|d| (d.comparative.unwrap().rows[0].cells[0].clone(), d.superlative.unwrap().rows[0].cells[0].clone()))
+        };
+        let pair = |comparative: &str, superlative: &str| Some((comparative.to_string(), superlative.to_string()));
+        assert_eq!(first("felix1", "fēlix", "īcis"), pair("fēlīcior", "fēlīcissimus"));
+        assert_eq!(first("acer2", "ācer", "cris, cre"), pair("ācrior", "ācerrimus"));
+        assert_eq!(first("vetus", "vĕtus", "ĕris"), pair("vetustior", "veterrimus"));
+        assert_eq!(first("superior", "sŭpĕrĭor", "ōris"), None);
+        assert_eq!(first("expers", "expers", "tis"), None);
     }
 
     // Checks that a noun's genitive plural (prodigiorum, from prodigium) does not count as a comparative of prodigus.

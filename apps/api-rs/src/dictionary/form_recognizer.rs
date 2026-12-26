@@ -293,7 +293,7 @@ const CLOSED_CLASS: &str = "
 const COMPARATIVE_STEMS: &[&str] = &["melior", "peior", "maior", "minor", "prior", "plur"];
 const SUPERLATIVE_STEMS: &[&str] = &[
     "optim", "pessim", "maxim", "minim", "plurim", "postrem", "extrem", "suprem", "summ", "infim", "ultim", "proxim",
-    "intim",
+    "intim", "veterrim",
 ];
 
 /// These six double the l in the superlative: facillimus.
@@ -1571,7 +1571,7 @@ mod tests {
             rejected(
                 "bonam pulchram pulchri miseros fortem omnia acris ingentes felicibus
                  fortior fortissimus pulcherrima facillimus altius melius optimus maximam plurimi
-                 beneficentior beneficentissimi honorificentius maledicentiorem mirificentissima"
+                 beneficentior beneficentissimi honorificentius maledicentiorem mirificentissima veterrimus felicior acerrimi sapientissimis"
             ),
             NONE
         );
