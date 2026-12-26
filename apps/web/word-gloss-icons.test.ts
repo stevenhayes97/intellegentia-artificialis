@@ -362,6 +362,15 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("Cornicen2", slugs, null), null);
   });
 
+  // Checks that lumen and lux each get their own light, while lucerna keeps the oil lamp.
+  // Both words mean light, not a lamp: lumen is drawn as rays from heaven, lux as daybreak.
+  it("gives lumen and lux their own light, not the lamp", () => {
+    const slugs = new Set([...SLUGS, "lamp", "lumen", "lux"]);
+    assert.equal(svgSlugForWordKey("lumen", slugs, "light"), "lumen");
+    assert.equal(svgSlugForWordKey("lux", slugs, "light"), "lux");
+    assert.equal(svgSlugForWordKey("lucerna", slugs, "lamp"), "lamp");
+  });
+
   // Checks that a short gloss word is not stretched to fit a longer keyword.
   // That rule gave veneo (be sold) the soldier, infans (infant) the legionary, and fluo (flow) a flower.
   it("does not match a gloss word that is only the start of a keyword", () => {
