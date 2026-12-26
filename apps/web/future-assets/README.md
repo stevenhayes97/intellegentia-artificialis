@@ -257,7 +257,9 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `table.svg`         | Table                                                             | mensa                                                                |
 | `chair.svg` | Chair | sella, thronus |
 | `bed.svg` | Bed (couch) | cubiculum, lectus, thalamus |
-| `lamp.svg`          | Oil lamp (lucerna)                                                | lucerna, lumen, lux                                                  |
+| `lamp.svg`          | Oil lamp (lucerna)                                                | lucerna                                                              |
+| `lumen.svg`         | Holy light: rays through parted clouds, cross-like glint          | lumen                                                                |
+| `lux.svg`           | Daybreak: the sun rising over the horizon                         | lux                                                                  |
 | `torch.svg`         | Torch                                                             | fax, taeda                                                           |
 | `key.svg`           | Key                                                               | clavis                                                               |
 | `ring.svg`          | Signet ring                                                       | anulus                                                               |
