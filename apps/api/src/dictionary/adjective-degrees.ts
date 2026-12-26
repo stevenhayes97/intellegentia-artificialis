@@ -33,6 +33,14 @@ export function comparesInEnt(word: string): boolean {
   return /(?:[ei]dic|fic|vol)us$/.test(word);
 }
 
+/**
+ * The page shows mirificus with its only classical superlative, Terence's mirificissimus;
+ * mirificentissimus is quoted only from Augustine. The form recognizer accepts both.
+ */
+function showsEntDegrees(word: string): boolean {
+  return comparesInEnt(word) && word !== "mirificus";
+}
+
 const CASES = ["Nominative", "Genitive", "Dative", "Accusative", "Ablative", "Vocative"];
 const COLUMNS = ["Case", "M. sg.", "F. sg.", "N. sg.", "M. pl.", "F. pl.", "N. pl."];
 
@@ -88,7 +96,7 @@ export function adjectiveDegreeTables(
   // also belongs to nouns in -ium (maleficiorum, from maleficium), so only the other forms
   // count as evidence that the adjective itself is compared. Nothing else is spelled like
   // honorificentius.
-  const ambiguous = (cell: string) => !comparesInEnt(word) && /(?:ius|iorum)$/.test(foldLatin(cell));
+  const ambiguous = (cell: string) => !showsEntDegrees(word) && /(?:ius|iorum)$/.test(foldLatin(cell));
   const attested = (table: ParadigmTable) =>
     table.rows.some((row) => row.cells.some((cell) => !ambiguous(cell) && isAttested(cell)));
   const kept: AdjectiveDegrees = {
@@ -104,7 +112,7 @@ function regularStems(
   word: string,
   keepE: boolean | undefined,
 ): { comparative: string; superlative: string } | null {
-  if (comparesInEnt(word)) {
+  if (showsEntDegrees(word)) {
     // -dicus has a short i, but its degrees have the long i of dīcēns.
     const dicus = word.endsWith("dicus") ? dropMarkedSuffix(masculine, "icus") : null;
     const stem = dicus ? `${dicus}īc` : dropMarkedSuffix(masculine, "us");

@@ -184,7 +184,8 @@ describe("adjectiveDegreeTables", () => {
       maledicus: ["maledicentior", "maledicentissimus"],
       maleficus: [null, "maleficentissimus"],
       malevolus: [null, "malevolentissimus"],
-      mirificus: [null, "mirificentissimus"],
+      // Terence; mirificentissimus is only in Augustine.
+      mirificus: [null, "mirificissimus"],
       honorificus: ["honorificentior", "honorificentissimus"],
       veneficus: [null, null],
       sacrificus: [null, null],

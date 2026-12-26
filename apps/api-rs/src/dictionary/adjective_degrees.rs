@@ -40,6 +40,12 @@ pub fn compares_in_ent(word: &str) -> bool {
     ["edicus", "idicus", "ficus", "volus"].iter().any(|ending| word.ends_with(ending))
 }
 
+/// The page shows mirificus with its only classical superlative, Terence's mirificissimus;
+/// mirificentissimus is quoted only from Augustine. The form recognizer accepts both.
+fn shows_ent_degrees(word: &str) -> bool {
+    compares_in_ent(word) && word != "mirificus"
+}
+
 pub struct DegreeEntry<'a> {
     pub declension: Option<i64>,
     pub orthography: Option<&'a str>,
@@ -92,7 +98,7 @@ pub fn adjective_degree_tables(entry: &DegreeEntry, is_attested: impl Fn(&str) -
     // honorificentius.
     let ambiguous = |cell: &str| {
         let form = fold_latin(cell);
-        !compares_in_ent(&word) && (form.ends_with("ius") || form.ends_with("iorum"))
+        !shows_ent_degrees(&word) && (form.ends_with("ius") || form.ends_with("iorum"))
     };
     let attested = |table: &ParadigmTable| {
         table.rows.iter().any(|row| row.cells.iter().any(|cell| !ambiguous(cell) && is_attested(cell)))
@@ -104,7 +110,7 @@ pub fn adjective_degree_tables(entry: &DegreeEntry, is_attested: impl Fn(&str) -
 
 /// Marked stems before -ior/-ius and before -us of the superlative.
 fn regular_stems(masculine: &str, word: &str, keep_e: Option<bool>) -> Option<(String, String)> {
-    if compares_in_ent(word) {
+    if shows_ent_degrees(word) {
         // -dicus has a short i, but its degrees have the long i of dīcēns.
         let stem = if word.ends_with("dicus") {
             format!("{}īc", drop_marked_suffix(masculine, "icus")?)
@@ -190,6 +196,7 @@ mod tests {
         assert_eq!(first("magnificus", "magnĭfĭcus, a, um"), pair("magnĭfĭcentior", "magnĭfĭcentissimus"));
         assert_eq!(first("maledicus", "mălĕdĭcus, a, um"), pair("mălĕdīcentior", "mălĕdīcentissimus"));
         assert_eq!(first("malevolus", "mălĕvŏlus, a, um"), pair("mălĕvŏlentior", "mălĕvŏlentissimus"));
+        assert_eq!(first("mirificus", "mīrĭfĭcus, a, um").1, "mīrĭfĭcissimus");
         assert_eq!(first("pudicus", "pŭdīcus, a, um"), pair("pŭdīcior", "pŭdīcissimus"));
     }
 
