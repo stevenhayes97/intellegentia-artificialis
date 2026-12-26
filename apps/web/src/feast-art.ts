@@ -265,7 +265,7 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
     title: "Christ in Majesty",
     artist: "English, 13th century",
     medium: "Miniature",
-    alt: "Christ sits in majesty with his right hand raised in blessing and a book in his left, against a gold ground with the symbols of the Evangelists in the corners.",
+    alt: "Christ sits in majesty with his right hand raised in blessing and a book in his left, against a gold ground, with the angel of Saint Matthew and the eagle of Saint John in the upper corners.",
     ...cleveland("1945.132"),
     position: "50% 38%",
   },
