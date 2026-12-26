@@ -14,7 +14,6 @@
       </h3>
       <p>{guide.explain}</p>
       <p class="degree-example">
-        <span class="degree-example-label">Example in English:</span>
         {guide.example.before}<strong>{guide.example.marked}</strong>{guide.example.after}
       </p>
     </div>
@@ -55,10 +54,5 @@
 
   .degree-example {
     margin-top: 0.35rem;
-  }
-
-  .degree-example-label {
-    color: var(--muted);
-    font-style: italic;
   }
 </style>
