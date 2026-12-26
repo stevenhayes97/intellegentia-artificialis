@@ -18,15 +18,13 @@ export type DegreeGuide = {
 
 const COMPARATIVE: Omit<DegreeGuide, "forms"> = {
   name: "Comparative",
-  explain:
-    'Compares two people or things: one has more of the quality than the other. In English, add "-er" or use "more" (a few words are irregular: good, better). With nothing to compare to, it can also mean "rather" or "too".',
+  explain: "Having more of a quality (English -er, more); also rather or too.",
   example: { before: "This mountain is ", marked: "higher", after: " than that one." },
 };
 
 const SUPERLATIVE: Omit<DegreeGuide, "forms"> = {
   name: "Superlative",
-  explain:
-    'Says that one of three or more has the most of the quality. In English, add "-est" or use "most" (a few words are irregular: good, best). With nothing to compare to, it often just means "very".',
+  explain: "Having the most of a quality (English -est, most); also very.",
   example: { before: "This mountain is the ", marked: "highest", after: " of all." },
 };
 
