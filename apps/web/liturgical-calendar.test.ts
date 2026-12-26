@@ -126,6 +126,8 @@ describe("seasonal fallback", () => {
     };
     assert.equal(day(2026, 12, 20), "Dominica IV Adventus | Fourth Sunday of Advent");
     assert.equal(day(2026, 12, 18), "Die 18 decembris | Advent Weekday, December 18");
+    // Advent can begin in November, whose late weekdays are named by the week, not the date.
+    assert.equal(day(2027, 11, 29), "Feria II hebdomadae I Adventus | Monday of the First Week of Advent");
     assert.equal(
       day(2026, 12, 30),
       "Dies VI infra octavam Nativitatis Domini | Sixth Day within the Octave of the Nativity of the Lord",
