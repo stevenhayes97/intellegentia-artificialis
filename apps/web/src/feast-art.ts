@@ -47,13 +47,13 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
   advent: {
     file: "john-baptist-granacci.jpg",
     width: 1800,
-    height: 632,
+    height: 615,
     title: "Saint John the Baptist Bearing Witness",
     artist: "Francesco Granacci",
     medium: "Painting",
     alt: "Saint John the Baptist, in a pink cloak, stands on a rock in a wooded wilderness and stretches out his arm as he speaks to the people gathered around him.",
     ...met(436568),
-    position: "48% 62%",
+    position: "48% 45%",
   },
   christmas: {
     file: "adoration-shepherds-catena.jpg",
