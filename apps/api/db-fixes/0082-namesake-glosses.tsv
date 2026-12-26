@@ -1,0 +1,975 @@
+# Curated learner glosses for entries that share a spelling with a glossed word (fix 0082).
+# Columns: entry_key, rank, definition. Ranks start at 1 with no gaps.
+# Rank 1 is the headline search shows: at most 40 characters, no comma, and different from
+# the headline of every namesake. Names read "Aper (Roman surname)". Rank 2 adds one fact.
+# Drafted from each Lewis & Short article and checked against it.
+entry_key	rank	definition
+A1	1	first letter of the Latin alphabet
+a3	1	ah (exclamation)
+abdico2	1	give an unfavorable sign
+abdico2	2	augural and legal word; in law, to take away by a judge's sentence
+absque2	1	and from (for "et abs")
+absque2	2	found in an old formula quoted by Macrobius
+accendo1	1	inciter
+accendo1	2	one who stirs others up; a doubtful reading in Tertullian
+acceptor2	1	hawk
+acer1	1	maple tree
+acer1	2	also maple wood, valued for writing tablets because it is hard
+Actor2	1	Actor (a man's name in epic)
+Actor2	2	a companion of Aeneas; also an ancestor of Patroclus
+acus2	1	chaff
+adjutor1	1	help (deponent form of adjuto)
+adoleo2	1	give off a smell
+adoleo2	2	said of perfumes, in a line of Plautus
+Adoreus2	1	mountain in Galatia
+Adoreus2	2	near Pessinus, where the river Sangarius rises; now Elmah Dagh
+adversus2	1	opposite or against (adverb)
+adversus2	2	also used as a preposition meaning toward or before
+Aenus1	1	Aenus (town in Thrace)
+Aenus1	2	at one of the mouths of the river Hebrus, now called Enos
+Aenus2	1	the river Inn
+aera2	1	a weed in grain (darnel)
+aera2	2	darnel, also called tare or cockle; Lolium temulentum
+Aethra2	1	Aethra (a woman in myth)
+Aethra2	2	the mother of Theseus; also a daughter of Oceanus
+affectus1	1	participle of afficio
+agna2	1	blade or straw
+Agricola2	1	Agricola (Roman name)
+Agricola2	2	Gnaeus Julius Agricola, the commander whose life Tacitus, his son-in-law, wrote
+Alius1	1	of Elis in Greece
+Alius1	2	as a noun, a native of Elis; found in Plautus
+allevo2	1	make smooth
+allevo2	2	used by Columella of smoothing knots and scars on vines
+Alsius2	1	of Alsium in Etruria
+altus2	1	nourishment or support
+altus2	2	support, as given by the earth
+Ambrosius2	1	Ambrose (bishop of Milan)
+Ambrosius2	2	a famous Church father of the fourth century
+an3	1	ending that adds doubt
+an3	2	seen in forsan and forsitan, perhaps
+anas2	1	weakness of old women
+anas2	2	an old word for the frailty of age in women, as senium was for men
+Anas3	1	river in Spain (now Guadiana)
+anathema1	1	offering or gift
+Ancon2	1	headland and bay in Pontus
+Ancon2	2	on the Black Sea coast, east of Amisus
+Ancon3	1	Ancona (port town in Italy)
+Ancon3	2	in northern Picenum, named for the elbow-like bend of its headland
+anno2	1	pass a year
+Anser2	1	Anser (a Roman poet)
+Anser2	2	a poet known for indecent verse and a friend of Mark Antony
+anulus2	1	backside
+anulus2	2	a diminutive of anus, used by Cato
+anus1	1	anus
+anus1	2	the end of the gut; from a word for a ring
+anus2	1	ring for the feet
+anus2	2	an iron ring or fetter, mentioned by Plautus
+Aper2	1	Aper (Roman surname)
+Apis2	1	Apis (sacred bull of Egypt)
+Apis2	2	the ox, or bull, that the Egyptians worshipped as a god
+Apis3	1	Apis (village on Lake Maeotis)
+Apis3	2	vicus Apis, a landing place named by Pliny
+appeto2	1	one who eagerly seeks something
+appingo2	1	fasten or join to
+Aquila2	1	Aquila (Roman name)
+Aquila2	2	borne by a jurist, a rhetoric writer, and a Jewish Christian in Acts
+araneus1	1	spider
+araneus1	2	also the weever, a sea fish
+Arbor2	1	Arbon (town in Rhaetia)
+Arbuscula2	1	Arbuscula (Roman actress)
+Arbuscula2	2	an actress in mimes, in Cicero's time
+Arcanus2	1	of the town of Arcae
+Arcanus2	2	Arcanum was Quintus Cicero's villa nearby
+Argentarius2	1	Monte Argentario (Etruscan headland)
+Argentarius2	2	also the silver-mining part of Mount Orospeda in Spain
+Argenteus2	1	Argenteus (river in southern Gaul)
+artio1	1	fit in tightly
+artio1	2	to drive in close, as a graft; early Latin only
+ascio1	1	work with a trowel
+Asper2	1	Asper (Roman surname)
+Asper2	2	also a Latin grammarian, Aemilius Asper
+Ater2	1	mountain in Africa
+Ater2	2	in the interior, north of Phazania (Fezzan)
+Atratus2	1	small river near Rome
+aurarius2	1	patron
+aurarius2	2	a supporter, according to Servius on Virgil
+aversor2	1	embezzler
+avia2	1	groundsel (a plant)
+Avitus2	1	Avitus (Roman surname)
+Avitus2	2	borne by Aulus Cluentius, whom Cicero defended
+Bacchus2	1	a kind of sea fish
+Bacchus2	2	also called myxon, according to Pliny
+Balatro2	1	Balatro (Roman surname)
+Balatro2	2	borne by a Servilius, a guest in Horace's Satires
+Balbus2	1	Balbus (Roman surname)
+Barba2	1	Barba (Roman name)
+Barba2	2	such as Cassius Barba, a friend of Caesar and Antony
+Bestia2	1	Bestia (Roman surname)
+Bestia2	2	used in the Calpurnian family, as by a consul in Sallust
+beta2	1	beta (second Greek letter)
+beta2	2	proverbially, whoever or whatever comes second
+bibo2	1	drunkard
+bibo2	2	also, a kind of worm said to breed in wine
+Bibulus2	1	Bibulus (Roman name)
+Bibulus2	2	the best known was consul together with Caesar
+bipennis1	1	two-winged
+bipennis1	2	used of insects, and very rare
+Blaesus2	1	Blaesus (Roman surname)
+Blaesus2	2	a surname in the gens Sempronia, among others
+blatero2	1	babbler
+bonum1	1	a good thing
+bonum1	2	the neuter of bonus, used as a noun
+Brutus2	1	Brutus (Roman surname)
+Brutus2	2	borne by the founder of the Republic and by Caesar's assassin
+bubo2	1	cry like a bittern
+Bubulcus2	1	Bubulcus (Roman surname)
+Bubulcus2	2	a surname in the gens Junia, borne by several men
+Bulbus2	1	Bulbus (Roman name)
+Caballus2	1	Caballus (Roman surname)
+Caballus2	2	Martial puns on it, since caballus means nag
+cachinno2	1	loud laugher
+Caecus2	1	the Blind (Appius Claudius)
+Caecus2	2	the added name of Appius Claudius, who was blind
+Caeruleus2	1	Caeruleus (aqueduct in Rome)
+Caesius2	1	Caesius (Roman surname)
+Caesius2	2	such as Caesius Bassus, friend of the poet Persius
+calcitro2	1	kicker
+calcitro2	2	a horse that kicks; of a man, a blusterer
+Calor2	1	river in Samnium (now Calore)
+Calvus2	1	Calvus (Roman surname)
+Calvus2	2	best known from the poet and orator Gaius Licinius Calvus
+calyx2	1	a plant (perhaps monkshood)
+calyx2	2	described by Pliny, who names two kinds
+Camillus2	1	Camillus (Roman surname)
+Camillus2	2	Marcus Furius Camillus conquered Veii and freed Rome from the Gauls
+campus2	1	a sea creature (seahorse)
+cancer2	1	lattice
+candidatus2	1	candidacy
+Canis2	1	small river flowing into the Po
+Capella2	1	Capella (Roman name)
+Capella2	2	Martianus Capella wrote a work on the liberal arts
+capio2	1	a taking (legal term)
+capio2	2	also the right to property gained by long possession
+Capitium2	1	town in Sicily
+Capitulum2	1	town in Latium
+Capitulum2	2	a town of the Hernici, perhaps now Paliano
+Capsa2	1	town in North Africa
+Capsa2	2	in Byzacium amid deserts; plundered by Marius
+Carbo2	1	Carbo (Roman surname)
+Carbo2	2	a surname in the gens Papiria, borne by several men
+Carina2	1	town in the Troad
+Carina3	1	mountain in Crete
+carmen2	1	card for combing wool or flax
+caro1	1	card wool
+caro3	1	dearly
+caro3	2	at a high price; the adverb of carus, dear
+Carthago2	1	Carthago (daughter of a Hercules)
+Carthago2	2	daughter of the fourth of the men named Hercules, in a list given by Cicero
+Carus2	1	Carus (Roman surname)
+Carus2	2	borne by the poet Lucretius and the emperor M. Aurelius Carus
+castus2	1	religious abstinence
+castus2	2	keeping from sensual pleasures for religious reasons
+Casus2	1	river flowing into the Caspian Sea
+Casus2	2	in the ancient Albania, a land beside the Caspian Sea, not the modern country
+Catillus2	1	Catillus (a founder of Tibur)
+Catillus2	2	son of Amphiaraus who built the town with his brothers Tiburtus and Coras
+Catulus2	1	Catulus (Roman surname)
+catus2	1	male cat
+Caudex2	1	Caudex (Roman surname)
+Caudex2	2	borne by Appius Claudius Caudex, consul in 264 B.C
+Celer2	1	Celer (Roman surname)
+Celer2	2	used in the Caecilian, Domitian, Egnatian and other clans
+Celsus2	1	Celsus (Roman surname)
+Celsus2	2	best known from A. Cornelius Celsus, the greatest Roman writer on medicine
+censeo2	1	be angry
+Cento2	1	Cento (Roman surname)
+Cerasus2	1	Cerasus (town in Pontus)
+Cerasus2	2	now Keresun; the cherry tree is native there
+cernuus2	1	kind of shoe
+Chalybs2	1	Chalybs (river in Lusitania)
+Chordus2	1	Chordus (Roman surname)
+Chordus2	2	borne by Cremutius Chordus, a historian under Augustus and Tiberius
+Cicuta2	1	Cicuta (moneylender in Horace)
+Cincinnatus2	1	Cincinnatus (Roman surname)
+Cincinnatus2	2	surname of Lucius Quinctius, famous for being called from the plow to be dictator
+Cingulum2	1	Cingulum (town in Picenum)
+Cingulum2	2	a small town in Italy, now called Cingoli
+Civilis2	1	Civilis (Roman name)
+Civilis2	2	borne by Julius Civilis, chief of the Batavians
+Claritas2	1	Claritas Julia (town in Spain)
+Claritas2	2	the added name of a town in Hispania Baetica, in southern Spain
+Clemens2	1	Clemens (Roman name)
+Clemens2	2	a name that is very common in later Latin
+Colonia2	1	Colonia (name of several cities)
+Colonia2	2	in classical Latin always with a further name, as in Colonia Agrippina, now Cologne
+combibo2	1	drinking companion
+comedo2	1	glutton
+Cometes2	1	Cometes (Greek name)
+Cometes2	2	borne by one of the Lapiths and by the father of Asterion
+commentor2	1	inventor
+commilito2	1	fight alongside
+commilito2	2	used only figuratively, of being a companion in war
+commodo1	1	just in time
+commodo1	2	an early and very rare adverb, from commodus, convenient
+Commodus2	1	Commodus (Roman surname)
+Commodus2	2	best known from the emperor Commodus, son of Marcus Aurelius
+compingo2	1	paint over
+compingo2	2	used only figuratively, of disguising or covering up
+Concordia2	1	Concordia (goddess of harmony)
+Concordia2	2	had several temples in Rome, usually dedicated after civil strife; the oldest was founded by Camillus
+conditio1	1	another spelling of condicio
+conditio2	1	a making or creating
+conditio2	2	also, a thing made; found in Church Latin
+conditor2	1	seasoner of food
+conditor2	2	one who prepares food in a savory way; very rare
+congero2	1	thief
+conspicio2	1	augur's survey of a sacred space
+conspiro2	1	coil up
+conspiro2	2	said of a snake, and very rare
+Constans2	1	Constans (Roman name)
+Constantia2	1	Constantia (Roman name)
+contemptus1	1	despised
+contemptus1	2	the past participle of contemno, to despise
+convexus2	1	circumference
+Copia2	1	Copia (goddess of abundance)
+Copia2	2	also a name of the town Lugdunum, now Lyons
+copis2	1	short sword
+corneus2	1	made of cornel wood
+corneus2	2	of the cornel tree, as of spears and pegs
+Corniculum2	1	Corniculum (old town in Latium)
+Cornutus2	1	Cornutus (Roman surname)
+Cornutus2	2	borne by Annaeus Cornutus, a grammarian
+Cos2	1	Cos (Aegean island)
+Cos2	2	famous for wine and weaving; birthplace of Hippocrates and Apelles
+Crassus2	1	Crassus (Roman family name)
+Crassus2	2	borne by the orator L. Crassus and the triumvir M. Crassus
+Crastinus2	1	Crastinus (Roman surname)
+Creo2	1	Creon (king in Greek myth)
+Creo2	2	the king of Corinth whose daughter Jason was to marry; another Creon was the brother of Jocasta
+Crispus2	1	Crispus (Roman surname)
+Crispus2	2	best known from Sallust, Gaius Sallustius Crispus, the historian
+Crista2	1	Crista (Roman surname)
+cudo2	1	helmet of raw skin
+Cunctator2	1	the Delayer (Fabius Maximus)
+Cunctator2	2	a surname of the dictator who fought Hannibal, first a reproach, then kept as an honor
+Cuneus2	1	Cuneus (cape in Lusitania)
+Cuneus2	2	the southern tip of Portugal, now Cabo de Santa Maria
+cupa2	1	crank handle of an oil mill
+Cursor2	1	Cursor (Roman surname)
+Cursor2	2	the surname of Lucius Papirius, a Roman general
+Cycnus2	1	Cycnus (king turned into a swan)
+Cycnus2	2	a Ligurian king placed among the stars; also a son of Neptune
+Daemon2	1	Daemon (Greek sculptor)
+de1	1	down (in the phrase susque deque)
+Decimus2	1	Decimus (Roman first name)
+Decimus2	2	usually abbreviated D.; the feminine is Decima
+decutio2	1	skin or flay
+deductus3	1	a dragging down
+deductus3	2	said of a weight, and rare
+dentio2	1	teething
+descensus1	1	past participle of descendo
+descensus1	2	the passive is very rare, since descendo means to go down
+desero1	1	sow or plant
+desidia2	1	a sinking back or subsiding
+desidia2	2	said of the sea or blood; used by Apuleius
+detestatio2	1	castration
+deversor2	1	lodger
+Dido2	1	Dido (founder of Carthage)
+Dido2	2	also called Elissa; daughter of the king of Tyre and wife of Sichaeus
+Digitus2	1	Idaean Dactyl (priest of Cybele)
+Digitus2	2	in the plural, Digiti Idaei, the priests of Cybele, a translation of the Greek name
+dis1	1	rich (another form of dives)
+Dis2	1	Dis (god of the underworld)
+Dis2	2	the Roman name for Pluto; originally meant deity in general
+Discus2	1	Discus (name of a freedman)
+Dolo2	1	Dolon (a Trojan spy)
+Dolo2	2	sent to spy on the Greeks, in the story of Troy; also a son of Priam
+dolo2	1	pike or hidden dagger
+dolo2	2	a staff with a sharp iron point; also the fore-topsail of a ship
+Dossennus2	1	Dossennus (Roman name)
+Doto2	1	Doto (a sea nymph)
+Draco2	1	Draco (Athenian lawgiver)
+Draco2	2	also one of Actaeon's hounds, in Ovid
+Echinus2	1	Echinus (city in Thessaly)
+Echinus2	2	a city of Phthiotis; there was another in Acarnania
+edo3	1	big eater
+Epulo2	1	Epulo (man in Virgil)
+equitatus2	1	heat in mares
+esurio2	1	hungry person
+excidium2	1	setting of the sun
+excolo2	1	strain out
+excolo2	2	a late word, as in straining out a gnat
+extrinsecus2	1	outer
+faber3	1	John Dory (a sea fish)
+faber3	2	the dory, called Zeus faber in modern science
+falso1	1	falsify
+falso1	2	to tamper with weights or writings; late Latin
+Fanum2	1	Fanum (now Fano)
+Fanum2	2	a city in Umbria on the Adriatic, with a famous temple of Fortune; also called Fanum Fortunae
+fastus3	1	calendar
+Fatuus2	1	another name for the prophet god Faunus
+Fatuus2	2	his sister Fauna, who prophesied to women, was called Fatua
+Faustus2	1	Faustus (Roman surname)
+Faustus2	2	borne by Faustus Cornelius Sulla, son of the dictator; also a poor tragic poet in Juvenal
+Faventia2	1	Faventia (now Faenza)
+Faventia2	2	town of Cisalpine Gaul that produced excellent linen
+Felicitas2	1	Felicitas Julia (now Lisbon)
+Felicitas2	2	a Roman name of Olisipo, the modern Lisbon
+Felix2	1	Felix (Roman surname)
+Felix2	2	first applied to the dictator Sulla; also borne by Antonius Felix, procurator of Judea
+Festus2	1	Festus (Roman surname)
+Festus2	2	best known are the grammarian Sextus Pompeius Festus and Porcius Festus, governor of Judea
+Fidentia2	1	Fidentia (town in northern Italy)
+Fidentia2	2	a small town between Parma and Piacenza, in Cisalpine Gaul
+Figulus2	1	Figulus (Roman surname)
+Figulus2	2	best known is Publius Nigidius Figulus, a learned contemporary of Cicero
+Flamen3	1	Flamen (surname of the Claudii)
+Flaminius2	1	Flaminius (Roman clan name)
+Flaminius2	2	Gaius Flaminius built a circus and a road, and fell fighting Hannibal at Lake Trasimene
+Flamma2	1	Flamma (Roman surname)
+fluxus1	1	flowing or loose (from fluo)
+Fraus2	1	goddess of deceit
+Fraus2	2	Fraud personified, serving the god of thieves
+fraxinus2	1	made of ash wood
+fraxinus2	2	an adjective; the usual word is fraxineus
+fretus2	1	reliance
+fretus2	2	confidence in something; found in late Latin
+fretus3	1	a strait
+frigo2	1	squeak
+frigo2	2	the natural sound made by little children
+frigo3	1	erect
+furio2	1	be mad
+furio2	2	to rage; a late Latin equivalent of furere
+Fuscus2	1	Fuscus (Roman surname)
+Fuscus2	2	Aristius Fuscus was a close friend of Horace
+fusus2	1	a pouring
+fusus2	2	an outpouring, as of water
+Galla2	1	a woman of Gaul
+Galla3	1	priest of Cybele (feminine form)
+Galla3	2	a mocking feminine, since these priests were castrated
+Gallina2	1	Gallina (gladiator in Horace)
+Gallus2	1	a Gaul
+Gallus2	2	also used as an adjective, Gallic
+Gallus3	1	Gallus (river in Phrygia)
+Gallus3	2	tributary of the Sangarius whose water was said to drive drinkers mad
+Gallus4	1	Gallus (Roman surname)
+Gallus4	2	best known is Cornelius Gallus, a poet and friend of Virgil
+Gelo2	1	Gelo (king of Syracuse)
+gero2	1	a carrier
+gero2	2	used by Plautus for someone who carries things off
+gestio1	1	a managing or performing
+gestio1	2	also, a way of behaving or acting
+gibber2	1	a hump on the back
+grossus1	1	unripe fig
+Gurges2	1	Gurges (Roman surname)
+Gurges2	2	borne by several of the Fabii, a great Roman family
+Gutta2	1	Gutta (Roman surname)
+Gymnasium2	1	Gymnasium (girl in Plautus)
+Harmonia2	1	Harmonia (wife of Cadmus)
+Harmonia2	2	daughter of Mars and Venus; mother of Semele and Ino
+harpago1	1	rob
+harpago1	2	to plunder, a word used by Plautus
+Harpax2	1	Harpax (slave in Plautus)
+Herous1	1	of Hero
+Hora2	1	Hora (deified wife of Romulus)
+Hora2	2	the name under which Hersilia was worshipped, as wife of Quirinus
+Horreum2	1	Horreum (city in Epirus)
+Horreum2	2	in the district of Molossis, though its exact site is uncertain
+Hortator2	1	Hortator (Roman surname)
+hostio2	1	strike
+hostio2	2	an old word, found in Ennius
+Hydrus2	1	Hydrus (now Otranto)
+Hydrus2	2	a city of Calabria in southern Italy, also called Hydruntum
+illex1	1	lawless
+illex1	2	contrary to law; used as a term of abuse in early Latin
+illuc1	1	that thing (neuter of illic)
+immutabilis2	1	changed
+immutabilis2	2	altered, as in clothing
+impetibilis2	1	assailing
+impetibilis2	2	making an attack on a person, in late Latin
+impropero1	1	hasten in
+incestus2	1	unchastity or incest
+incestus2	2	a noun, used mostly by Cicero
+incitus1	1	rapid and violent
+incitus3	1	quick motion
+inconsultus2	1	lack of consultation
+inconsultus2	2	only in the ablative: inconsultu meo, without consulting me
+indigestus2	1	indigestion
+Industria2	1	Industria (city in Liguria)
+Industria2	2	on the Po, now Monteu da Po near Chivasso
+infectus3	1	a dyeing
+infirmo2	1	fix firmly in
+inquies1	1	restlessness
+inquilinus2	1	of foreign birth
+inquilinus2	2	Sallust uses it of a Roman citizen not born in the city
+Insula2	1	Insula (island district of Syracuse)
+Insula2	2	part of the city cut off by a narrow arm of the sea and joined by a bridge
+intactus2	1	intangibility
+intactus2	2	found only in an interpolated line of Lucretius
+intersero2	1	put between
+intestabilis2	1	castrated (in a pun)
+intestabilis2	2	Plautus plays on the other intestabilis, detestable
+intestatus2	1	castrated
+intestatus2	2	emasculated, in a joke of Plautus
+intrinsecus2	1	inward
+invocatus3	1	lack of a summons
+invocatus3	2	only in the ablative: invocatu meo, without my summons
+Io2	1	Io (daughter of Inachus)
+Io2	2	loved by Jupiter and turned into a cow; later worshipped in Egypt as Isis
+irrito2	1	make void
+irrito2	2	to invalidate, in late legal Latin
+Jactus3	1	Jactus (river flowing into the Po)
+Juba2	1	Juba (king of Numidia)
+Juba2	2	two kings: Juba I joined Pompey; his son Juba II became a noted writer
+jugis1	1	joined together
+jugis1	2	said of an omen spoiled when a yoke of oxen dunged at the same time
+jugo2	1	cry like a kite
+Juvenalis2	1	Juvenal the satirist
+Juvenalis2	2	Roman poet of the time of Domitian and Trajan
+Juvencus2	1	Juvencus (Christian poet)
+Juvencus2	2	a priest in Spain under Constantine, who put the four Gospels into verse
+labellum2	1	small tub or basin
+labellum2	2	also a basin set on a tomb, for libations
+Lacerna2	1	Lacerna (rich charioteer in Juvenal)
+lacertus2	1	lizard
+lacertus2	2	also a kind of sea fish; the usual word for a lizard is lacerta
+Lamia2	1	Lamia (Roman surname)
+Lamia2	2	a surname in the gens Aelia, known from Horace
+Lamia3	1	Lamia (city in Thessaly)
+Lamia3	2	in the district of Phthiotis, now Zeitun
+Lanarius2	1	Lanarius (Roman surname)
+Lanarius2	2	the surname of a Calpurnius, mentioned by Cicero
+Lanatus2	1	Lanatus (Roman surname)
+Lanatus2	2	a surname in the Menenian family, that is, the gens Menenia
+lanio2	1	butcher
+Lares2	1	Lares (city in Numidia)
+Largus2	1	Largus (Roman surname)
+Largus2	2	found especially in the Scribonian family
+Latro3	1	Latro (Roman surname)
+Latro3	2	Porcius Latro was a famous orator from Spain and friend of the elder Seneca
+Laus2	1	Laus Pompeia (now Lodi)
+Laus2	2	a city of Cisalpine Gaul; other cities also had the name Laus
+lectus3	1	a reading
+lenis2	1	a kind of vessel
+lens1	1	nit
+lens1	2	the egg of a louse, usually in the plural, lendes
+Lento2	1	Lento (Roman surname)
+Lento2	2	from lentus, "sluggard"; borne by Caesennius Lento
+leo1	1	root of the verb deleo
+Leo3	1	priest of Mithras
+Leo3	2	used only in the plural: Leones, the Lions
+Leoninus2	1	of the emperor Leo
+Leoninus2	2	used, for example, of a law, lex Leonina
+Lepidus2	1	Lepidus (Roman surname)
+Lepidus2	2	best known is Marcus Aemilius Lepidus, triumvir with Antony and Octavian
+levigo2	1	lighten
+levigo2	2	to make less heavy, in late Latin
+Liber3	1	Liber (Italian god of wine)
+Liber3	2	presided over planting and fruitfulness; later identified with Bacchus
+Liberalis2	1	of Liber or Bacchus
+Liberalis2	2	the Liberalia on March 17 was when youths took the toga of manhood
+Libo2	1	Libo (Roman surname)
+Libo2	2	a surname in two clans, the Marcii and the Scribonii
+limo1	1	sideways or askance
+limo1	2	said of a sidelong look, as in the claim that lions never look that way
+limo3	1	bemire or besmirch
+limo3	2	to cover with mud, from limus; used by Plautus with a double meaning
+Limus4	1	Limus (god of sidelong glances)
+litus2	1	a smearing or anointing
+Locusta2	1	Locusta (poisoner under Nero)
+Locusta2	2	a woman famous for her skill with poisons in the time of Claudius and Nero
+Locusta3	1	Locusta (name of a man)
+Locusta3	2	a man's name that appears in Cicero's letters to his brother Quintus
+lucinus2	1	another form of lychnus (lamp)
+Lucus2	1	Lucus (town in Gaul)
+Lucus2	2	a city of the Vocontii, also called Lucus Augusti; other places in Gaul and Spain shared the name
+lucus3	1	same as lux (light)
+lucus3	2	found in the old phrase for "at daybreak", where the reading is doubtful
+lues2	1	unfrozen water
+lues2	2	literally that which is not bound, so a fluid as opposed to ice
+Luna2	1	Luna (city in Etruria)
+Luna2	2	now Luni; its marble is what is today called Carrara marble
+luo1	1	wash or bathe
+luo1	2	also used figuratively for cleansing or purging
+lupinus1	1	of a wolf
+lupinus1	2	can also mean wolflike, as of an attack or gaping jaws
+Lupus2	1	Lupus (Roman surname)
+Lupus2	2	borne in the Rutilian clan, for example by a rhetorician of the time of Augustus
+lurco1	1	eat greedily
+lurco1	2	to devour food; also found in the deponent form lurcor
+Lurco3	1	Lurco (Roman surname)
+Lurco3	2	Marcus Aufidius Lurco was the first to fatten peacocks for the table
+lustro2	1	wanderer or vagabond
+luto2	1	pay
+luto2	2	a contracted form of luito, from luo
+luxus2	1	a dislocation
+luxus2	2	an injury of a joint, mentioned alongside fractures
+Macer2	1	Macer (Roman surname)
+Macer2	2	borne by the historian Gaius Licinius Macer and the poet Aemilius Macer, a friend of Virgil and Ovid
+Machaera2	1	Machaera (an auctioneer in Juvenal)
+Macula2	1	Macula (Roman surname)
+Macula2	2	used, for example, by a Quintus Pompeius mentioned in Cicero's letters
+Magnus2	1	Magnus (Roman surname)
+Magnus2	2	best known from Gnaeus Pompeius Magnus, that is, Pompey the Great
+magus2	1	magic or magical
+magus2	2	a poetic adjective, used of arts, hands and spells
+Manalis2	1	of the Manes (spirits of the dead)
+Manalis2	2	used of a stone thought to be the gate of the underworld, through which spirits flowed up to the living
+mando3	1	glutton or gormandizer
+manduco2	1	a glutton
+manduco2	2	a later word for a gormandizer, used by writers such as Apuleius
+Manto2	1	Manto (prophetess)
+Manto2	2	daughter of Tiresias; the name also belongs to an Italian nymph, mother of the founder of Mantua
+Marculus2	1	little Marcus
+Maria2	1	Maria (town of the Parthians)
+Massa2	1	Massa (Roman surname)
+Massa2	2	borne by Baebius Massa, a notorious informer; also found as the name of a slave
+Maternus2	1	Maternus (Roman surname)
+Maternus2	2	borne by Curiatius Maternus, who appears in Tacitus's dialogue on oratory
+Matrona2	1	the river Marne
+Matrona2	2	a river in Gaul, named by Caesar at the opening of his Gallic War
+melinus1	1	of a marten
+melinus1	2	used as a noun, melina, for a purse of marten skin
+melinus2	1	of honey
+melinus2	2	used as a noun, melina, for mead
+Melinus4	1	of the island of Melos
+Melinus4	2	the neuter Melinum is a kind of white pigment called Melian white
+Melos2	1	Melos (Aegean island)
+Melos2	2	one of the Cyclades, now called Milo
+Memor2	1	Memor (Roman surname)
+mentio2	1	old form of mentior (lie)
+mentio2	2	an archaic fourth conjugation form, with active endings
+mentum2	1	old word for commentum
+mentum2	2	a grammarian records that this was once said for what was later called commentum
+Merenda2	1	Merenda (Roman surname)
+Merenda2	2	borne by Titus Antonius Merenda, who appears in Livy
+Merula2	1	Merula (Roman surname)
+Merula2	2	used in the Cornelian family, for example by Lucius Cornelius Merula, priest of Jupiter
+Merula3	1	Merula (river in Liguria)
+Merula3	2	a river of northwestern Italy, now called the Arosia
+meto1	1	same as metor (measure)
+meto1	2	to measure, a rare verb with no perfect tense
+Meto3	1	Meto (another form of Meton)
+Minio2	1	Minio (river in Etruria)
+Minio2	2	a small river, now the Mignone; a town on its banks had the same name
+minor2	1	smaller or less
+minor2	2	the comparative of parvus, small; also younger or inferior
+moenia2	1	old form of munia
+molitio2	1	a grinding
+molitio2	2	a late Latin word, from the verb molo, to grind
+Molo2	1	Molo (Cicero's teacher of rhetoric)
+Molo2	2	a surname of Apollonius of Rhodes, who came to Rome as an ambassador of the Rhodians
+Montanus2	1	Montanus (Roman surname)
+Montanus2	2	borne by Curtius Montanus and by Votienus Montanus, an orator in the reign of Tiberius
+mora2	1	remora (a fish)
+mora3	1	division of the Spartan army
+mora3	2	a unit of three, five or seven hundred men
+mordicus2	1	biting or snappish
+mordicus2	2	used of horses that bite, in a doubtful reading
+moror2	1	be a fool
+moror2	2	used in a pun attributed to Nero about the dead emperor Claudius
+morosus2	1	slow or lingering
+morosus2	2	a late Latin word for something slow in coming, from mora, delay
+morus2	1	mulberry tree
+Mugio2	1	Mugio (Roman surname)
+Mulio2	1	Mulio (Roman surname)
+multa2	1	feminine form of multus
+munificus2	1	on duty
+munificus2	2	said of soldiers performing service, in later legal writing
+murra2	1	sweet cicely (a plant)
+murra2	2	a plant, also called smyrrhiza
+murreus1	1	of myrrh
+murreus1	2	also perfumed with myrrh, or yellowish like the color of myrrh
+Mus2	1	Mus (Roman surname)
+Mus2	2	borne, for example, by Decius Mus of the Decian family
+Musa2	1	Musa (Roman surname)
+Musa2	2	best known from Antonius Musa, a physician of the emperor Augustus
+Musca2	1	Musca (Roman surname)
+Musca2	2	a surname that appears in Cicero's letters to Atticus
+muto2	1	penis
+muto2	2	a rare word, found only in poetry
+Muto3	1	Muto (Roman surname)
+Natalis2	1	Natalis (Roman surname)
+Natalis2	2	borne by Antonius Natalis, who appears in Tacitus's Annals
+natus1	1	born
+natus1	2	the participle of nascor; as a noun, natus means a son
+nec2	1	not (prefix in compounds)
+nec2	2	an inseparable negative found in words such as necopinus, negotium and neglego
+Neo2	1	Neo (man's name)
+Neo2	2	a male proper name from Greek, found in Livy
+Nepos2	1	Nepos (Roman surname)
+Nepos2	2	best known from Cornelius Nepos, the historian and friend of Cicero, Atticus and Catullus
+Niger2	1	Niger (Roman surname)
+Niger2	2	borne by an Aquilius Niger mentioned by Suetonius
+Niger3	1	Niger (river in Africa)
+Nisus3	1	Nisus (king of Megara)
+Nisus3	2	father of Scylla, turned into a sparrow hawk; also the name of the friend of Euryalus in the Aeneid
+nitela2	1	another spelling of nitella
+Noctua2	1	Noctua (Roman surname)
+Noctua2	2	borne by Quintus Caedicius Noctua, a consul
+Notus2	1	the south wind
+Notus2	2	the same as auster; poets also use it for wind in general
+Novellus2	1	Novellus (Roman surname)
+Novellus2	2	borne by two Gavilii of Aquileia, though one scholar reads the word as meaning new settlers
+numero2	1	precisely or just in time
+numero2	2	an early Latin adverb, common in Plautus, literally measured by number or time
+O1	1	the letter O
+O1	2	fourteenth letter of the Latin alphabet, often interchanged with u in early spellings
+Obba2	1	Obba (city in Africa)
+Obba2	2	a town near Carthage, mentioned by Livy
+obsidium2	1	the state of being a hostage
+obsidium2	2	a word used by Tacitus, related to obses, a hostage
+obsono2	1	interrupt with noise
+obsono2	2	used of breaking in on someone who is speaking
+obtentus1	1	participle of obtendo or obtineo
+Ocrea2	1	Ocrea (Roman surname)
+Ocrea2	2	borne by Gaius Luscius Ocrea, mentioned by Cicero
+odium2	1	another form of odeum
+odoratus1	1	participle of odoro
+offendo2	1	an offense
+oleo2	1	grow or increase
+oleo2	2	found only in compounds such as adoleo and aboleo
+olor2	1	a smell or odor
+olor2	2	a word of early and late Latin, related to oleo, to smell
+Olympus2	1	Olympus (city in Cilicia)
+Olympus2	2	there was another in Lycia; each took its name from a mountain nearby
+Olympus3	1	Olympus (famous flute player)
+Olympus3	2	a celebrated player on the flute who was a pupil of Marsyas
+oppugno2	1	beat with the fists
+oppugno2	2	a rare comic word from Plautus, used of buffeting someone in the face
+Ops2	1	Ops (goddess of plenty)
+Ops2	2	wife of Saturn and patroness of farming, identified with the Earth
+Opus2	1	Opus (town of Locris in Greece)
+Opus2	2	the modern Kardhenitza; its people were called the Opuntians
+Ora2	1	Ora (Hersilia as a goddess)
+Orca2	1	Orca (Roman surname)
+Orca2	2	borne for example by a Valerius Orca mentioned in Cicero's letters
+Origo2	1	Origo (woman's name)
+Origo2	2	a female proper name that appears in the Satires of Horace
+oscillum2	1	a swing
+paco1	1	come to an agreement
+paco1	2	an old verb found in the Twelve Tables, the source of paciscor and pango
+Paenula2	1	Paenula (Roman surname)
+Paetus2	1	Paetus (Roman surname)
+Paetus2	2	borne by Lucius Papirius Paetus, a friend to whom Cicero wrote many letters
+palpo2	1	flatterer
+Panacea2	1	Panacea (daughter of Aesculapius)
+Panacea2	2	one of his four daughters; also the name of a city in Crete
+panthera2	1	an entire catch
+panthera2	2	everything that is caught at once, as when buying a haul from a bird catcher
+pario3	1	root of aperio and operio
+pario3	2	given only as the base from which the verbs for open and cover are made
+Parma2	1	Parma (city in northern Italy)
+Parma2	2	in Cispadane Gaul between Cremona and Placentia, famous for its sheep
+paro2	1	make equal
+paro2	2	also to regard as equal, or to come to an arrangement with someone
+paro3	1	small light ship
+Parra2	1	Parra (Roman surname)
+Passer2	1	Passer (Roman surname)
+Patella2	1	Patella (goddess of sprouting grain)
+Patella2	2	a deity who presided over the grain as it shot up and opened
+Patina2	1	Patina (Roman surname)
+Patina2	2	borne by a T. Patina who is mentioned in Cicero's speech for Milo
+Paulus2	1	Paulus (Roman surname)
+Paulus2	2	a surname of the Aemilian family, borne by a consul who fell in the battle of Cannae
+Pavo2	1	Pavo (Roman surname)
+Pavo2	2	borne for example by a Fircellius Pavo mentioned by Varro
+Pax2	1	Pax (slave in Plautus)
+Pax2	2	a slave's name that occurs in the comedy Trinummus
+pecus3	1	another form of pecus (cattle)
+pecus3	2	a fourth declension form, used by the satirist Lucilius
+Pedum2	1	Pedum (ancient town in Latium)
+Pedum2	2	a very old town near Rome, probably the modern Gallicano
+penitus2	1	having a tail
+penitus2	2	used by Naevius of a cut of meat with the tail still on
+peredo2	1	give forth
+peredo2	2	a rare verb, used of an old poet in a passage of Sidonius
+pessum2	1	pessary
+Petra2	1	Petra (name of several cities)
+Petra2	2	best known is the city in Arabia whose ruins are at Wadi Musa
+Petra3	1	Petra (Roman proper name)
+Petra3	2	a man's name that appears in the Annals of Tacitus
+phalangarius2	1	soldier of a phalanx
+Philyra2	1	Philyra (nymph and mother of Chiron)
+Philyra2	2	a daughter of Oceanus who was changed into a linden tree
+Pictor2	1	Pictor (Roman surname)
+Pictor2	2	a surname of the Fabii, borne by Quintus Fabius Pictor, an early Roman historian
+Picus2	1	Picus (son of Saturn)
+Picus2	2	a king and prophet, grandfather of Latinus, whom Circe turned into a woodpecker
+Pietas2	1	Pietas (Roman surname)
+Pietas2	2	also a ship's name, and part of Pietas Julia, the Roman colony at modern Pola
+planus2	1	juggler or impostor
+platea2	1	spoonbill (bird)
+Plautus2	1	Plautus (Roman comic poet)
+Plautus2	2	Titus Maccius Plautus, from Sarsina in Umbria; the name was first an Umbrian surname
+Polio3	1	Polio (a music teacher)
+Polio3	2	a teacher of music who is named by the satirist Juvenal
+Pollex2	1	Pollex (slave of Cicero)
+Pollex2	2	Cicero also plays on the name with the word for thumb
+Polus2	1	Polus (Greek tragic actor)
+Pons2	1	Pons (in place names)
+Pons2	2	as in Pons Argenteus and Pons Campanus, from pons, bridge
+Pontus2	1	the Black Sea or the region around it
+Pontus2	2	also a region of Asia Minor, the kingdom of Mithridates and later a Roman province
+populatio2	1	population
+populatio2	2	a late Latin word for a people or a multitude
+populus2	1	poplar tree
+populus2	2	a tree sacred to Hercules; the white kind is the silver poplar
+porrigo2	1	dandruff
+porrigo2	2	a scaly condition of the scalp; in animals perhaps the mange
+Potentia2	1	Potentia (town in Italy)
+Potentia2	2	a town in Picenum; another in Lucania is now Potenza
+potior2	1	preferable (comparative of potis)
+praefectus1	1	done beforehand
+praefectus1	2	a late participle formed from the verb meaning to do or make
+praemando2	1	chew beforehand
+praemando2	2	used figuratively for explaining something accurately and clearly
+praes2	1	at hand
+praes2	2	an old word for something that is ready right now
+praetorianus2	1	belonging to the praetor
+praetorianus2	2	a late use, for instance of a guardian or of money a praetor earned from giving justice
+Princeps2	1	Princeps (famous flute player)
+Princeps2	2	a musician who appears in the fables of Phaedrus
+Priscus2	1	Priscus (Roman surname)
+Priscus2	2	means the elder; used of the first Tarquin to set him apart from Superbus
+pristinus2	1	of the Whale constellation
+pristinus2	2	a later word tied to the sea monster group of stars
+Probus2	1	Probus (Roman surname)
+procidentia1	1	parts slipped out of place
+procidentia1	2	a medical term for parts of the body that have fallen out of position
+procido2	1	strike down
+procido2	2	from pro and caedo; known from the Tironian shorthand notes
+proditio2	1	a coming forth
+proditio2	2	a later word, used especially of a sally made by a besieged garrison
+profligo2	1	strike down or ruin
+profligo2	2	a late third conjugation verb, seen in the phrase for ruined affairs
+progressus1	1	participle of progredior
+prosero2	1	stretch forth
+prosero2	2	a later verb, used of a river or a serpent pushing out its head
+proviso1	1	with forethought
+proviso1	2	acting with foresight or prudence, the opposite of rashly
+proximo1	1	very lately
+Pulcher2	1	Pulcher (Roman surname)
+Pulcher2	2	a surname of the Claudii; Pulchri promontorium is a cape near Carthage
+pullus2	1	pure
+pullus2	2	a rare diminutive from purus, used by Varro of clothing
+Pulto2	1	Pulto (Roman surname)
+putus2	1	boy
+Quadra2	1	Quadra (Roman surname)
+Quadrigarius2	1	Quadrigarius (Roman surname)
+Quadrigarius2	2	borne by Quintus Claudius Quadrigarius, an early Roman historian
+quadruplator1	1	one who multiplies by four
+quadruplator1	2	also an exaggerator, or a tax farmer who took a fourth part
+quandoque2	1	and when
+quandoque2	2	the same as et quando, two words joined with -que
+quantulus2	1	however small
+quantulus2	2	a later word, used for instance of even the slightest fever
+quies2	1	quiet or peaceful
+quies2	2	an old adjective used in place of quietus
+quinque2	1	stands for et quin
+quinque2	2	a spelling found in Plautus, not the number five
+Quintus2	1	Quintus (Roman first name)
+Quintus2	2	usually abbreviated Q.; the feminine form is Quinta
+quis3	1	another form of quibus
+quis3	2	a dative and ablative plural, with a long i
+quod2	1	another spelling of quot
+quoque2	1	and by which (et quo)
+quoque2	2	et and quo joined as one word, not the quoque that means also
+rapina2	1	turnip field
+rapina2	2	also, the turnip itself
+ravus1	1	hoarse or rough (of a voice)
+ravus1	2	a rough and unclear voice, likened to the sound of barking dogs
+rebellio2	1	a rebel
+rebellio2	2	a late Latin word for a person who revolts, an insurgent
+recolo2	1	strain again
+recolo2	2	used for passing oil a second time through a double linen cloth
+Regulus2	1	Regulus (Roman surname)
+Regulus2	2	best known is Marcus Atilius Regulus, captured by Carthage in the first Punic War
+Remora2	1	Remora (name Remus gave to Rome)
+Remora2	2	Ennius tells of the dispute over whether to call the city Rome or Remora
+reposco2	1	one who demands payment
+reposco2	2	a person who presses a claim, a dun
+resero1	1	sow or plant again
+resero1	2	also used of planting ground with something
+respergo2	1	a sprinkling
+respergo2	2	a late Latin noun, used by the poet Prudentius
+Rex2	1	Rex (Roman surname)
+Rex2	2	a surname in the Marcian family, borne by the consul Quintus Marcius Rex; Romans punned on it
+ricinus1	1	veiled
+ricinus1	2	used of a headdress, the mitra
+Rufus2	1	Rufus (Roman surname)
+Rufus2	2	a very common surname, comparable to the German names Roth and Rother
+Ruga2	1	Ruga (Roman surname)
+Ruga2	2	borne by Sp. Carvilius, whose divorce is said to have been the first in Rome
+runco2	1	weeding hook
+runco2	2	a grubbing hoe used for clearing weeds from the ground
+ruta1	1	in the phrase ruta caesa
+ruta1	2	see the verb ruo; ruta caesa was a legal phrase
+Rutilus2	1	Rutilus (Roman surname)
+Rutilus2	2	borne, for example, by the augur Titus Virginius Rutilus
+Sacerdos2	1	Sacerdos (Roman surname)
+Sacerdos2	2	common in the gens Licinia, including a praetor who governed Sicily before Verres
+salve2	1	hail (imperative of salveo)
+satio2	1	sowing or planting
+satio2	2	in the plural it can mean sown fields or cultivated land
+satyricus2	1	satirical
+Scipio2	1	Scipio (Roman family name)
+Scipio2	2	famous family of the gens Cornelia that included the two conquerors of Carthage
+scopa2	1	theory or speculation
+scopa2	2	a rare word found in the late writer Martianus Capella
+scutula2	1	wooden roller
+scutula2	2	also a Spartan secret letter wrapped round a staff and a kind of cylindrical snake
+se2	1	prefix: apart or without
+se2	2	as in sepono (lay aside) and securus (without care); in some words it means half or six
+secta2	1	parts operated on
+secta2	2	parts of the body that have been cut in surgery; neuter plural
+Secundus2	1	Secundus (Roman name)
+Secundus2	2	borne by Pliny the natural history writer and by his nephew
+sed3	1	old form of se
+sejugis2	1	disjoined or separate
+sejugis2	2	a rare word found in the late writer Solinus
+semestris2	1	half-monthly
+semestris2	2	used of the moon when full, at the middle of the month
+Serenus2	1	Serenus (Roman name)
+Serenus2	2	borne by a physician under Septimius Severus and by his son, who wrote a poem on medicine
+serius2	1	later (comparative of sero)
+sero3	1	fasten with a bolt
+Severus2	1	Severus (Roman name)
+Severus2	2	borne by the emperors Septimius Severus and Alexander Severus among others
+Sextus2	1	Sextus (Roman first name)
+Sextus2	2	borne for example by Sextus Roscius and Sextus Pompeius
+sibilus2	1	hissing or whistling
+sibilus2	2	a poetic word, used for example of the necks and mouths of snakes
+Sido2	1	Sido (chief of the Suebi)
+Sido2	2	a German leader of about the middle of the first century AD
+solarium2	1	ground rent
+Solus2	1	Solus (town in Sicily)
+Solus2	2	on the north coast of the island, now Castello di Solanto
+sonus2	1	sounding or resounding
+sonus2	2	an adjective, found in late Latin
+Sonus3	1	Sonus (river of India)
+Sonus3	2	described by Pliny as a branch of the Ganges
+spargo2	1	sprinkling or spray
+spargo2	2	used, for example, of a sprinkling of salt
+sparus2	1	gilt-head bream (fish)
+sparus2	2	the fish known to science as Sparus aurata
+Spongia2	1	Spongia (mocking name in Cicero)
+Spongia2	2	a proper name used in contempt and perhaps made up
+sponsus2	1	betrothed (participle of spondeo)
+Spurius2	1	Spurius (Roman first name)
+Spurius2	2	borne for example by Spurius Cassius and Spurius Maelius
+stagno2	1	plate with stannum (a metal)
+stagno2	2	also, figuratively, to strengthen or fortify
+stagnum2	1	another form of stannum
+stagnum2	2	the metal name from which the verb stagno (to plate) comes
+Stator2	1	Stator (title of Jupiter)
+Stator2	2	means the stayer or supporter; the title was also given to Mars
+Stolo2	1	Stolo (Roman surname)
+Stolo2	2	a surname in the gens Licinia, a plebeian family
+Strabo2	1	Strabo (Roman surname)
+Strabo2	2	a Roman family name found several times in Cicero
+strio2	1	another form of histrio
+strio2	2	a rare form found in an ancient commentary on Juvenal
+strix2	1	groove or channel
+strix2	2	used of the fluting cut into architectural columns
+Struma2	1	Struma (Roman surname)
+Struma2	2	a Roman family name found in Catullus and Pliny
+Subulo2	1	Subulo (Roman surname)
+Subulo2	2	borne, for example, by Publius Decius Subulo
+succenturio2	1	sub-centurion
+succenturio2	2	an under-officer in the Roman army, mentioned by Livy
+sucula1	1	winch or windlass
+sucula1	2	a machine for hauling or lifting, also used on wine and oil presses
+sucula2	1	little pig
+sucula2	2	used only in a pun in Plautus on the word for a winch
+suffrago2	1	support or vote for
+suffrago2	2	can also mean to agree with someone or (of work) to go well
+sulcus1	1	kind of fig tree
+sulcus1	2	an unknown species, named only in the phrase ficus sulca
+sum2	1	old form of eum (him)
+sum2	2	quoted from Ennius, an early poet
+suppingo2	1	paint over or suffuse
+suppingo2	2	used for example of a red glow spreading over the face
+Sura2	1	Sura (river in Germany)
+Sura2	2	a river now called the Saur, mentioned by Ausonius
+Sura3	1	Sura (Roman surname)
+suspecto2	1	suspiciously
+suspecto2	2	in a way that makes others suspect something
+susurro2	1	whisperer or tale-bearer
+susurro2	2	a late word for someone who mutters gossip
+susurrus2	1	muttering or whispering
+susurrus2	2	an adjective, used by Ovid of a tongue
+Taurus2	1	Taurus (mountains in Asia Minor)
+Taurus2	2	a high range in the southeast; a pass through it led from Cappadocia to Cilicia
+Taurus3	1	Taurus (Roman name)
+Taurus3	2	a proper name found in a letter of Cicero to his brother
+temo2	1	fee paid instead of supplying recruits
+temo2	2	a sum of money given in place of providing men for the army
+tenus1	1	snare or noose
+tenus1	2	a cord set as a trap; one ancient writer also uses it for the end of a bow
+Tigris2	1	the river Tigris
+Tigris2	2	said to be named for its swiftness, like an arrow
+Tiro2	1	Tiro (Roman name)
+Tiro2	2	best known is Marcus Tullius Tiro, the learned freedman of Cicero
+Torquatus2	1	Torquatus (Roman surname)
+Torquatus2	2	given to T. Manlius for wearing the neck chain of a Gaul he killed in single combat
+totus2	1	so great
+totus2	2	a very rare word formed from tot (so many)
+Trabea2	1	Trabea (early Roman comic poet)
+Trabea2	2	Quintus Trabea, an early writer of comedies
+tranquillo1	1	calmly
+tranquillo1	2	the adverb of tranquillus, calm
+trigonus2	1	stingray
+trigonus2	2	a kind of fish, found in Plautus
+tuber2	1	kind of apple tree or its fruit
+tuber2	2	feminine when it means the tree and masculine when it means the fruit
+Turbo3	1	Turbo (gladiator)
+Typhon2	1	Typhon (giant)
+Typhon2	2	another name for Typhoeus, the giant
+unio1	1	join together or unite
+Urbicus2	1	Urbicus (Roman poet)
+utique1	1	and that (uti with -que)
+utriculus1	1	small leather bottle
+utriculus1	2	a little wineskin, the diminutive of uter
+Vacca2	1	Vacca (town in North Africa)
+Vacca2	2	a town of Numidia, also called Vaga, now Beja; there was another in Byzacena
+vado2	1	wade through or ford
+vado2	2	used of crossing a river on foot where there is no bridge
+vagor2	1	sound or cry
+vagor2	2	an old poetic word, used by Ennius in place of vagitus
+Valentia2	1	Valentia (name of several towns)
+Valentia2	2	includes modern Valencia in Spain and Valence in France; also a name for southern Scotland
+vallus2	1	small winnowing fan
+vallus2	2	a little basket-like tool for cleaning grain or animal feed
+Varius2	1	Varius (Roman family name)
+Varius2	2	best known is Lucius Varius, a tragic poet of the time of Virgil and Horace
+varus2	1	pimple or blotch
+Varus3	1	Varus (Roman surname)
+Varus3	2	best known is Publius Quintilius Varus, who was defeated by Arminius
+ve2	1	prefix that negates or intensifies
+ve2	2	cannot stand alone, as in vecors (senseless) and vepallidus (very pale)
+Vectis2	1	the Isle of Wight
+Vectis2	2	the Roman name of the island off the south coast of Britain
+verbero2	1	scoundrel or rascal
+verbero2	2	literally one who deserves a flogging; common as an insult in comedy
+vero2	1	speak the truth
+vero2	2	a rare old verb from verus (true), quoted from Ennius
+Verres2	1	Verres (corrupt governor of Sicily)
+Verres2	2	the praetor Gaius Verres, whom Cicero prosecuted
+versus2	1	toward
+versus2	2	usually after the name of the place one is heading for
+verum2	1	the truth (neuter of verus)
+Victor2	1	Victor (Roman historian)
+Victor2	2	Sextus Aurelius Victor, who wrote in the fourth century AD
+victoriatus2	1	gained by victory
+victoriatus2	2	a late Latin word, found in Tertullian
+vilico2	1	farm manager or overseer
+vilico2	2	a late word for a bailiff who runs an estate
+vireo2	1	kind of bird
+vireo2	2	perhaps the greenfinch, though this is uncertain
+virosus1	1	longing for men
+virosus1	2	used of a woman who is eager for the company of men
+vitupero2	1	critic or fault-finder
+vitupero2	2	a late word for a person who blames others
+Vultur2	1	Vultur (mountain in Apulia)
+Vultur2	2	a mountain near Venusia, now Monte Vulture
