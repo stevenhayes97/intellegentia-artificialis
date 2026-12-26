@@ -45,12 +45,17 @@ export type BannerId =
   | "sacred-heart"
   | "holy-family";
 
+/** Days that can have their own picture at the top of the home page: the banner feasts, and three without a banner. */
+export type ArtId = BannerId | "assumption" | "all-saints" | "immaculate-conception";
+
 export type Celebration = {
   latin: string;
   english: string;
   rank: Rank;
   kind: CelebrationKind;
   banner?: BannerId;
+  /** Set only on a feast with a picture but no banner; a banner feast's picture goes by its banner. */
+  art?: ArtId;
 };
 
 /** Shown after the English title; empty where the title already says it ("Fourth Sunday of Advent"). */
@@ -74,7 +79,13 @@ export const KIND_HEADINGS: Record<CelebrationKind, string> = {
 
 type Entry = Celebration & { precedence?: number };
 
-const S = (latin: string, english: string, rank: Rank): Entry => ({ latin, english, rank, kind: "saint" });
+const S = (latin: string, english: string, rank: Rank, extra: Partial<Entry> = {}): Entry => ({
+  latin,
+  english,
+  rank,
+  kind: "saint",
+  ...extra,
+});
 const L = (latin: string, english: string, rank: Rank, extra: Partial<Entry> = {}): Entry => ({
   latin,
   english,
@@ -398,7 +409,11 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   "08-14": [
     S("S. Maximiliani Mariae Kolbe, presbyteri et martyris", "Saint Maximilian Kolbe, priest and martyr", "memorial"),
   ],
-  "08-15": [S("In Assumptione Beatae Mariae Virginis", "The Assumption of the Blessed Virgin Mary", "solemnity")],
+  "08-15": [
+    S("In Assumptione Beatae Mariae Virginis", "The Assumption of the Blessed Virgin Mary", "solemnity", {
+      art: "assumption",
+    }),
+  ],
   "08-16": [S("S. Stephani Hungariae", "Saint Stephen of Hungary", "optional")],
   "08-18": [S("S. Ioannae Franciscae de Chantal, religiosae", "Saint Jane Frances de Chantal, religious", "optional")],
   "08-19": [S("S. Ioannis Eudes, presbyteri", "Saint John Eudes, priest", "optional")],
@@ -533,7 +548,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
   "10-24": [S("S. Antonii Mariae Claret, episcopi", "Saint Anthony Mary Claret, bishop", "optional")],
   "10-28": [S("Ss. Simonis et Iudae, apostolorum", "Saints Simon and Jude, apostles", "feast")],
   // November
-  "11-01": [S("Omnium Sanctorum", "All Saints", "solemnity")],
+  "11-01": [S("Omnium Sanctorum", "All Saints", "solemnity", { art: "all-saints" })],
   "11-02": [
     {
       latin: "In Commemoratione Omnium Fidelium Defunctorum",
@@ -615,6 +630,7 @@ export const FIXED_CALENDAR: Readonly<Record<string, readonly Entry[]>> = {
       "In Conceptione Immaculata Beatae Mariae Virginis",
       "The Immaculate Conception of the Blessed Virgin Mary",
       "solemnity",
+      { art: "immaculate-conception" },
     ),
   ],
   "12-09": [S("S. Ioannis Didaci Cuauhtlatoatzin", "Saint Juan Diego Cuauhtlatoatzin", "optional")],
@@ -1369,8 +1385,8 @@ export function celebrationOn(index: number): Celebration {
   if (!entries?.length) return seasonalDay(index);
   let best = entries[0];
   for (const entry of entries) if (precedence(entry) < precedence(best)) best = entry;
-  const { latin, english, rank, kind, banner } = best;
-  return banner ? { latin, english, rank, kind, banner } : { latin, english, rank, kind };
+  const { latin, english, rank, kind, banner, art } = best;
+  return { latin, english, rank, kind, ...(banner && { banner }), ...(art && { art }) };
 }
 
 /** The scrolling banner for the great feasts of the Lord, or null on any other day. */

@@ -1,6 +1,6 @@
 # Review photographs
 
-Static review files for the web app. Nothing in this folder is imported or shown by the Svelte page.
+Static review files for the web app. Nothing in this folder is imported or shown by the Svelte page; it also records the sources of the feast day pictures the home page does show.
 
 `apps/web/images` is outside `src/` and outside Vite’s `public/` directory, so `vite build` does not bundle or copy these files. Each JPEG is a photograph resized to a long edge of 1800px.
 
@@ -212,13 +212,135 @@ North rose window, Glorification of the Virgin, Chartres Cathedral, 13th century
 - Author: Eusebius
 - License: Public domain, dedicated by the photographer ([PD-self](https://commons.wikimedia.org/wiki/Template:PD-self))
 
-## Renaissance artwork
+## Feast day artwork on the home page
+
+These files are in `apps/web/src/assets/feasts/` and are listed in `apps/web/src/feast-art.ts`, which says which feast shows which. Each is resized to 1800px wide. The National Gallery's license comes from the open access flag in its [open data](https://github.com/NationalGalleryOfArt/opendata), the Met's from the public domain flag in its collection API.
 
 ### `adoration-shepherds-catena.jpg`
 
-Vincenzo Catena, The Adoration of the Shepherds, oil on canvas, probably after 1520. Metropolitan Museum of Art, 69.123. The home page shows it on Christmas Day. The photograph's thin dark edge is trimmed.
+Vincenzo Catena, The Adoration of the Shepherds, oil on canvas, probably after 1520. Metropolitan Museum of Art, 69.123. Shown on Christmas Day. The photograph's thin dark edge is trimmed. A copy is also in this folder.
 
-- Source: https://www.metmuseum.org/art/collection/search/435859 (also https://commons.wikimedia.org/wiki/File:The_Adoration_of_the_Shepherds_MET_DT7237.jpg)
+- Source: https://www.metmuseum.org/art/collection/search/435859
+- Author: Metropolitan Museum of Art
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `holy-family-poussin-follower.jpg`
+
+Follower of Nicolas Poussin, The Holy Family on the Steps, 1648. National Gallery of Art, Washington, 1952.5.49. Shown on Holy Family.
+
+- Source: https://www.nga.gov/artworks/41664
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `epiphany-botticelli.jpg`
+
+Sandro Botticelli, The Adoration of the Magi, c. 1478/1482. National Gallery of Art, Washington, 1937.1.22. Shown on Epiphany.
+
+- Source: https://www.nga.gov/artworks/24
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `baptism-saint-bartholomew-master.jpg`
+
+Master of the Saint Bartholomew Altar, The Baptism of Christ, c. 1485/1500. National Gallery of Art, Washington, 1961.9.78. Shown on the Baptism of the Lord.
+
+- Source: https://www.nga.gov/artworks/46177
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `presentation-pirez.jpg`
+
+Alvaro Pirez, The Presentation in the Temple, tempera and gold on wood, ca. 1405-15. Metropolitan Museum of Art, 1982.60.3. Shown on the Presentation of the Lord. Worn right and bottom edges trimmed.
+
+- Source: https://www.metmuseum.org/art/collection/search/437298
+- Author: Metropolitan Museum of Art
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `annunciation-lippi.jpg`
+
+Fra Filippo Lippi, The Annunciation, c. 1435/1440. National Gallery of Art, Washington, 1943.4.35. Shown on the Annunciation. Cropped to a rectangle inside the shaped panel.
+
+- Source: https://www.nga.gov/artworks/12133
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `entry-jerusalem-relief.jpg`
+
+Entry into Jerusalem, German painted and gilded wood relief, 15th century. Metropolitan Museum of Art, 55.58. Shown on Palm Sunday. Cropped to leave out the plinth and wall.
+
+- Source: https://www.metmuseum.org/art/collection/search/470618
+- Author: Metropolitan Museum of Art
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `washing-feet-garofalo.jpg`
+
+Garofalo, Christ Washing the Disciples' Feet, c. 1520/1525. National Gallery of Art, Washington, 2001.29.1. Shown on Holy Thursday.
+
+- Source: https://www.nga.gov/artworks/118598
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `crucifixion-signorelli.jpg`
+
+Luca Signorelli, The Crucifixion, c. 1504/1505. National Gallery of Art, Washington, 1952.5.75. Shown on Good Friday.
+
+- Source: https://www.nga.gov/artworks/41690
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `resurrection-benvenuto.jpg`
+
+Benvenuto di Giovanni, The Resurrection, probably 1491. National Gallery of Art, Washington, 1952.5.55. Shown on Easter Sunday.
+
+- Source: https://www.nga.gov/artworks/41670
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `ascension-koerbecke.jpg`
+
+Johann Koerbecke, The Ascension, 1456/1457. National Gallery of Art, Washington, 1959.9.5. Shown on the Ascension. Cropped to the upper 55%.
+
+- Source: https://www.nga.gov/artworks/45890
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `pentecost-embroidery.jpg`
+
+The Pentecost, Italian embroidery in silk and metal thread, 14th century. Metropolitan Museum of Art, 60.148.5. Shown on Pentecost. Cropped to leave out the mount.
+
+- Source: https://www.metmuseum.org/art/collection/search/468566
+- Author: Metropolitan Museum of Art
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `last-supper-ricci.jpg`
+
+Sebastiano Ricci, The Last Supper, 1713/1714. National Gallery of Art, Washington, 1943.4.32. Shown on Corpus Christi.
+
+- Source: https://www.nga.gov/artworks/12130
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `assumption-poussin.jpg`
+
+Nicolas Poussin, The Assumption of the Virgin, c. 1630/1632. National Gallery of Art, Washington, 1963.5.1. Shown on the Assumption. Cropped at the top and bottom.
+
+- Source: https://www.nga.gov/artworks/46470
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `paradise-giovanni-di-paolo.jpg`
+
+Giovanni di Paolo, Paradise, tempera and gold on canvas, transferred from wood, 1445. Metropolitan Museum of Art, 06.1046. Shown on All Saints. Cropped at the edges and the bottom.
+
+- Source: https://www.metmuseum.org/art/collection/search/436512
+- Author: Metropolitan Museum of Art
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `immaculate-conception-reni.jpg`
+
+Guido Reni, The Immaculate Conception, oil on canvas, 1627. Metropolitan Museum of Art, 59.32. Shown on the Immaculate Conception. Cropped at the top and bottom.
+
+- Source: https://www.metmuseum.org/art/collection/search/437423
 - Author: Metropolitan Museum of Art
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
