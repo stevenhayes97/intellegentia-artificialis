@@ -1181,7 +1181,7 @@ export function seasonalDay(index: number): Celebration {
 
   // Advent: from 17 December the weekdays are named by the date.
   if (index >= advent) {
-    if (wd !== 0 && day >= 17) {
+    if (wd !== 0 && month === 12 && day >= 17) {
       return season(`Die ${day} decembris`, `Advent Weekday, December ${day}`);
     }
     return ofWeek(Math.floor((index - advent) / 7) + 1, "Adventus", "of Advent", "of Advent");
