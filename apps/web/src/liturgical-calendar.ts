@@ -45,8 +45,8 @@ export type BannerId =
   | "sacred-heart"
   | "holy-family";
 
-/** Days that can have their own picture at the top of the home page: the banner feasts, and three without a banner. */
-export type ArtId = BannerId | "assumption" | "all-saints" | "immaculate-conception";
+/** What can have its own picture at the top of the home page: the banner feasts, three feasts without a banner, and Advent. */
+export type ArtId = BannerId | "assumption" | "all-saints" | "immaculate-conception" | "advent";
 
 export type Celebration = {
   latin: string;
@@ -1123,6 +1123,24 @@ function roman(n: number): string {
   return out;
 }
 
+/** The First Sunday of Advent: the Sunday from 27 November to 3 December. */
+function adventSunday(year: number): number {
+  const nov27 = dayIndexOf(year, 11, 27);
+  return nov27 + ((7 - weekday(nov27)) % 7);
+}
+
+/**
+ * The picture a day shares with its season when it has none of its own: Advent up to 24 December, and
+ * the octaves of Christmas (25 December to 1 January) and Easter (Easter Sunday to the Sunday after).
+ */
+export function seasonArt(index: number): ArtId | null {
+  const { year, month, day } = civilDate(index);
+  if ((month === 12 && day >= 25) || (month === 1 && day === 1)) return "christmas";
+  if (index >= adventSunday(year)) return "advent";
+  const easter = easterSunday(year);
+  return index >= easter && index <= easter + 7 ? "easter" : null;
+}
+
 /**
  * The Sunday or weekday of the liturgical season, in the Missal's terms: the fallback for a date
  * the calendar keeps no celebration on. Days that always have one (Palm Sunday, the Triduum,
@@ -1131,8 +1149,7 @@ function roman(n: number): string {
 export function seasonalDay(index: number): Celebration {
   const { year, month, day } = civilDate(index);
   const easter = easterSunday(year);
-  const nov27 = dayIndexOf(year, 11, 27);
-  const advent = nov27 + ((7 - weekday(nov27)) % 7);
+  const advent = adventSunday(year);
   const { epiphany, baptism } = christmasCycle(year);
   const wd = weekday(index);
   const dayLatin = WEEKDAYS_LATIN[wd];
@@ -1246,9 +1263,7 @@ function buildYear(year: number): YearPlan {
     else plan.set(index, [entry]);
   };
 
-  // Advent begins on the Sunday from 27 November to 3 December.
-  const nov27 = dayIndexOf(year, 11, 27);
-  const advent = nov27 + ((7 - weekday(nov27)) % 7);
+  const advent = adventSunday(year);
   const holyWeek = { from: easter - 7, to: easter - 1 };
   const octave = { from: easter, to: easter + 7 };
 

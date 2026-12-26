@@ -214,11 +214,19 @@ North rose window, Glorification of the Virgin, Chartres Cathedral, 13th century
 
 ## Feast day artwork on the home page
 
-These files are in `apps/web/src/assets/feasts/` and are listed in `apps/web/src/feast-art.ts`, which says which feast shows which. Each is resized to 1800px wide. The National Gallery's license comes from the open access flag in its [open data](https://github.com/NationalGalleryOfArt/opendata), the Met's from the public domain flag in its collection API, and Cleveland's from the CC0 status in its open access API.
+These files are in `apps/web/src/assets/feasts/` and are listed in `apps/web/src/feast-art.ts`, which says which feast or season shows which. Each is resized to 1800px wide. The National Gallery's license comes from the open access flag in its [open data](https://github.com/NationalGalleryOfArt/opendata), the Met's from the public domain flag in its collection API, and Cleveland's from the CC0 status in its open access API.
+
+### `john-baptist-granacci.jpg`
+
+Francesco Granacci, Saint John the Baptist Bearing Witness, oil and gold on wood, c. 1506-7. Metropolitan Museum of Art, 1970.134.2. Shown in Advent, except on the Immaculate Conception. The photograph's thin dark edge is trimmed.
+
+- Source: https://www.metmuseum.org/art/collection/search/436568
+- Author: Metropolitan Museum of Art
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
 ### `adoration-shepherds-catena.jpg`
 
-Vincenzo Catena, The Adoration of the Shepherds, oil on canvas, probably after 1520. Metropolitan Museum of Art, 69.123. Shown on Christmas Day. The photograph's thin dark edge is trimmed. A copy is also in this folder.
+Vincenzo Catena, The Adoration of the Shepherds, oil on canvas, probably after 1520. Metropolitan Museum of Art, 69.123. Shown on Christmas Day and through its octave, except on Holy Family. The photograph's thin dark edge is trimmed. A copy is also in this folder.
 
 - Source: https://www.metmuseum.org/art/collection/search/435859
 - Author: Metropolitan Museum of Art
@@ -290,7 +298,7 @@ Luca Signorelli, The Crucifixion, c. 1504/1505. National Gallery of Art, Washing
 
 ### `resurrection-benvenuto.jpg`
 
-Benvenuto di Giovanni, The Resurrection, probably 1491. National Gallery of Art, Washington, 1952.5.55. Shown on Easter Sunday.
+Benvenuto di Giovanni, The Resurrection, probably 1491. National Gallery of Art, Washington, 1952.5.55. Shown on Easter Sunday and through its octave.
 
 - Source: https://www.nga.gov/artworks/41670
 - Author: National Gallery of Art, Washington

@@ -1,11 +1,12 @@
 /**
- * The picture that replaces St. Peter's at the top of the home page on a great feast.
+ * The picture that replaces St. Peter's at the top of the home page on a great feast, in the octaves
+ * of Christmas and Easter, and in Advent.
  *
- * One source of truth: `liturgical-calendar.ts` says which feast a day is, and this file says what to
+ * One source of truth: `liturgical-calendar.ts` says which feast or season a day is, and this file says what to
  * show for it. A feast with no picture here keeps St. Peter's. The files are in `assets/feasts/`,
  * 1800px wide, and their sources and licenses are in `apps/web/images/SOURCES.md`.
  */
-import { type ArtId, celebrationOn } from "./liturgical-calendar.ts";
+import { type ArtId, celebrationOn, seasonArt } from "./liturgical-calendar.ts";
 
 export type FeastArt = {
   /** File name in `assets/feasts/`. */
@@ -43,6 +44,17 @@ const commons = (photographer: string, file: string) => ({
 });
 
 export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
+  advent: {
+    file: "john-baptist-granacci.jpg",
+    width: 1800,
+    height: 632,
+    title: "Saint John the Baptist Bearing Witness",
+    artist: "Francesco Granacci",
+    medium: "Painting",
+    alt: "Saint John the Baptist, in a pink cloak, stands on a rock in a wooded wilderness and stretches out his arm as he speaks to the people gathered around him.",
+    ...met(436568),
+    position: "48% 62%",
+  },
   christmas: {
     file: "adoration-shepherds-catena.jpg",
     width: 1800,
@@ -285,6 +297,6 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
 /** The picture for a civil date (day index as from `chicagoDayIndex`), or null when the page keeps St. Peter's. */
 export function feastArtOn(index: number): FeastArt | null {
   const { art, banner } = celebrationOn(index);
-  const id = art ?? banner;
+  const id = art ?? banner ?? seasonArt(index);
   return (id && FEAST_ART[id]) ?? null;
 }

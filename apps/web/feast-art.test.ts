@@ -19,8 +19,9 @@ function jpegSize(bytes: Buffer): [number, number] {
 }
 
 describe("feastArtOn", () => {
-  it("shows each great feast its own picture", () => {
+  it("shows each great feast, and Advent, its own picture", () => {
     const cases: [number, number, number, string][] = [
+      [2026, 11, 29, "john-baptist-granacci.jpg"],
       [2026, 12, 25, "adoration-shepherds-catena.jpg"],
       [2026, 12, 27, "holy-family-poussin-follower.jpg"],
       [2027, 1, 3, "epiphany-botticelli.jpg"],
@@ -48,8 +49,32 @@ describe("feastArtOn", () => {
   });
 
   it("keeps St. Peter's on other days", () => {
-    assert.equal(file(2026, 12, 26), null);
+    // The days just outside Advent and the two octaves.
+    assert.equal(file(2026, 11, 28), null);
+    assert.equal(file(2027, 1, 2), null);
     assert.equal(file(2027, 3, 27), null);
+    assert.equal(file(2026, 4, 13), null);
+    // In 2027 the Annunciation moves out of Holy Week to the day after the octave.
+    assert.equal(file(2027, 4, 5), "annunciation-lippi.jpg");
+  });
+
+  it("keeps a season's picture up, except on a feast with its own", () => {
+    const days = (from: [number, number, number], count: number) =>
+      Array.from({ length: count }, (_, i) => feastArtOn(dayIndexOf(...from) + i)?.file);
+    const [advent, christmas, easter] = [FEAST_ART.advent, FEAST_ART.christmas, FEAST_ART.easter].map((a) => a?.file);
+
+    // Advent 2026: 29 November to 24 December, with the Immaculate Conception on the tenth day.
+    const inAdvent = days([2026, 11, 29], 26);
+    assert.equal(inAdvent[9], FEAST_ART["immaculate-conception"]?.file);
+    assert.ok(inAdvent.every((shown, i) => i === 9 || shown === advent));
+
+    // The octave of Christmas, across the new year, with Holy Family on 27 December.
+    const inChristmas = days([2026, 12, 25], 8);
+    assert.equal(inChristmas[2], FEAST_ART["holy-family"]?.file);
+    assert.ok(inChristmas.every((shown, i) => i === 2 || shown === christmas));
+
+    // The octave of Easter, both Sundays included.
+    assert.ok(days([2027, 3, 28], 8).every((shown) => shown === easter));
   });
 });
 
