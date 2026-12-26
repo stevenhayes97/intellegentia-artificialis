@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { dictionaryDb } from "./dictionary/db.ts";
 import { IRREGULAR_VERB_KEYS, irregularVerb } from "./dictionary/irregular-verbs.ts";
 import { type DictionaryEntryRow, unmarkedParadigmTableFromEntry } from "./dictionary/paradigm-macron.ts";
+import { foldLatin } from "./dictionary/latin.ts";
 import {
   classifyPart,
   conjugationTable,
@@ -579,6 +580,57 @@ describe("third-declension adjectives", () => {
     assert.equal(caseCell(dives, "Genitive", "M. pl."), "divitum");
   });
 
+  // Checks that one-ending i-stems that do not end in -x or -ns (iners, concors, praeceps) get -ī, -ium and -ia on their pages.
+  // They were declined like vetus, which gave inerta and inertum where the grammars and the texts have inertia and inertium (Livy 1, 59, 4).
+  it("declines iners, concors and praeceps as i-stems: inertia, inertium", () => {
+    for (const [key, stem] of [
+      ["anceps", "ancipit"],
+      ["bicors", "bicord"],
+      ["concors", "concord"],
+      ["discors", "discord"],
+      ["excors", "excord"],
+      ["expers", "expert"],
+      ["exsors", "exsort"],
+      ["hebes", "hebet"],
+      ["immisericors", "immisericord"],
+      ["iners", "inert"],
+      ["locuples", "locuplet"],
+      ["misericors", "misericord"],
+      ["nostras", "nostrat"],
+      ["praeceps", "praecipit"],
+      ["socors", "socord"],
+      ["sollers", "sollert"],
+      ["tardicors", "tardicord"],
+      ["vecors", "vecord"],
+    ] as const) {
+      const table = word(key).table;
+      const cell = (label: string, column: string) => foldLatin(caseCell(table, label, column) ?? "");
+      assert.equal(cell("Ablative", "M. sg."), `${stem}i`, key);
+      assert.equal(cell("Genitive", "M. pl."), `${stem}ium`, key);
+      assert.equal(cell("Nominative", "N. pl."), `${stem}ia`, key);
+      assert.equal(cell("Accusative", "N. pl."), `${stem}ia`, key);
+    }
+  });
+
+  // Checks that the real consonant stems with similar endings (princeps, particeps, compos, memor) keep -um and -a.
+  // A rule by ending instead of a word list would wrongly turn princeps into an i-stem along with praeceps.
+  it("keeps -um and -a for consonant stems that look like them", () => {
+    for (const [key, stem] of [
+      ["vetus", "veter"],
+      ["pauper", "pauper"],
+      ["princeps1", "princip"],
+      ["particeps", "particip"],
+      ["compos", "compot"],
+      ["memor1", "memor"],
+      ["superstes", "superstit"],
+      ["inops", "inop"],
+    ] as const) {
+      const table = word(key).table;
+      assert.equal(foldLatin(caseCell(table, "Genitive", "M. pl.") ?? ""), `${stem}um`, key);
+      assert.equal(foldLatin(caseCell(table, "Nominative", "N. pl.") ?? ""), `${stem}a`, key);
+    }
+  });
+
   // Checks that a genitive that restarts the word (biceps, cĭpĭtis; amens, mentis) is expanded to the full form.
   // The dictionary shortens these genitives in a way that a simple join would get wrong.
   it("expands a genitive that restarts the word: biceps, cĭpĭtis; amens, mentis", () => {
@@ -586,6 +638,19 @@ describe("third-declension adjectives", () => {
     assert.equal(caseCell(adjective("ā-mens", "mentis", "amens"), "Genitive", "M. sg."), "amentis");
     assert.equal(caseCell(adjective("armĭ-pŏtens", "pŏtentis", "armipotens"), "Genitive", "M. sg."), "armipotentis");
     assert.equal(caseCell(adjective("bĭcors", "cordis", "bicors"), "Genitive", "M. sg."), "bicordis");
+  });
+
+  // Checks that the genitive is not joined at the nominative's final -s (exsors, sortis; sons, sontis; deseps, sĭpis).
+  // That -s is the case ending; joining there gave exsorsortis and sonsontis.
+  it("does not restart a genitive at the final letter of the nominative", () => {
+    for (const [key, genitive] of [
+      ["exsors", "exsortis"],
+      ["sons", "sontis"],
+      ["deseps", "desipis"],
+      ["interstes", "interstitis"],
+    ] as const) {
+      assert.equal(foldLatin(caseCell(word(key).table, "Genitive", "M. sg.") ?? ""), genitive, key);
+    }
   });
 
   // Checks that a comparative adjective (anterior) gets its own neuter (anterius) and consonant-stem endings.
