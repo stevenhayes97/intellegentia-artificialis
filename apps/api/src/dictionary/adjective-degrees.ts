@@ -24,6 +24,23 @@ const IRREGULAR_DEGREES: Record<string, Irregular> = {
 /** -lis adjectives whose superlative is -limus (facillimus), not -lissimus. */
 const LIMUS_ADJECTIVES = new Set(["facilis", "difficilis", "similis", "dissimilis", "gracilis", "humilis"]);
 
+/**
+ * Compounds of dico, facio and volo compare on the participle stem: maledicentior,
+ * magnificentissimus, benevolentior (Allen & Greenough 127). The vowel before -dicus tells
+ * them from pudicus, mendicus and modicus, which are regular.
+ */
+export function comparesInEnt(word: string): boolean {
+  return /(?:[ei]dic|fic|vol)us$/.test(word);
+}
+
+/**
+ * The page shows mirificus with its only classical superlative, Terence's mirificissimus;
+ * mirificentissimus is quoted only from Augustine. The form recognizer accepts both.
+ */
+function showsEntDegrees(word: string): boolean {
+  return comparesInEnt(word) && word !== "mirificus";
+}
+
 const CASES = ["Nominative", "Genitive", "Dative", "Accusative", "Ablative", "Vocative"];
 const COLUMNS = ["Case", "M. sg.", "F. sg.", "N. sg.", "M. pl.", "F. pl.", "N. pl."];
 
@@ -35,7 +52,8 @@ export type DegreeOptions = {
 /**
  * Comparative and superlative tables for an adjective, with long vowels marked. Regular
  * formation (stem + -ior/-ius, stem + -issimus; -er adjectives take -rimus; the six -lis
- * adjectives take -limus) plus a few suppletive pairs. A degree is omitted unless the
+ * adjectives take -limus; -dicus, -ficus and -volus take -entior, -entissimus) plus a few
+ * suppletive pairs. A degree is omitted unless the
  * dictionary attests it, and pronominal adjectives take none. Returns null when neither degree
  * remains.
  */
@@ -74,10 +92,13 @@ export function adjectiveDegreeTables(
   }
 
   const isAttested = options.isAttested ?? (() => true);
-  // A bare neuter comparative in -ius also spells proper names (Novius) and adverbs, so only
-  // the other forms count as evidence that the adjective itself is compared.
+  // A neuter in -ius also spells proper names (Novius) and adverbs, and a genitive in -iorum
+  // also belongs to nouns in -ium (maleficiorum, from maleficium), so only the other forms
+  // count as evidence that the adjective itself is compared. Nothing else is spelled like
+  // honorificentius.
+  const ambiguous = (cell: string) => !showsEntDegrees(word) && /(?:ius|iorum)$/.test(foldLatin(cell));
   const attested = (table: ParadigmTable) =>
-    table.rows.some((row) => row.cells.some((cell) => !/ius$/.test(foldLatin(cell)) && isAttested(cell)));
+    table.rows.some((row) => row.cells.some((cell) => !ambiguous(cell) && isAttested(cell)));
   const kept: AdjectiveDegrees = {
     comparative: irregular || attested(comparative) ? comparative : null,
     superlative: irregular || attested(superlative) ? superlative : null,
@@ -91,6 +112,12 @@ function regularStems(
   word: string,
   keepE: boolean | undefined,
 ): { comparative: string; superlative: string } | null {
+  if (showsEntDegrees(word)) {
+    // -dicus has a short i, but its degrees have the long i of dīcēns.
+    const dicus = word.endsWith("dicus") ? dropMarkedSuffix(masculine, "icus") : null;
+    const stem = dicus ? `${dicus}īc` : dropMarkedSuffix(masculine, "us");
+    return stem ? { comparative: `${stem}ent`, superlative: `${stem}entissim` } : null;
+  }
   if (word.endsWith("us") || word.endsWith("is")) {
     const stem = dropMarkedSuffix(masculine, word.slice(-2));
     if (!stem) return null;

@@ -1,3 +1,4 @@
+import { comparesInEnt } from "./adjective-degrees.ts";
 import { backgroundBuild } from "./background-build.ts";
 import { dictionaryDb } from "./db.ts";
 import { foldLatin, lemmaFromKey } from "./latin.ts";
@@ -1023,6 +1024,7 @@ function addAdjective(index: Index, word: string, fragments: readonly string[]):
 function addFirstSecondAdjective(index: Index, word: string, feminine: string): void {
   if (word.endsWith("us") || word.endsWith("os")) {
     addStem(index, word.slice(0, -2), A12);
+    addEntDegrees(index, word);
   } else if (/[eu]r$/.test(word)) {
     // The feminine shows whether the e stays (libera, pulchra); dexter has both.
     for (const form of joinGenitive(word, feminine)) addStem(index, form.replace(/ae?$/, ""), A12);
@@ -1034,6 +1036,15 @@ function addFirstSecondAdjective(index: Index, word: string, feminine: string): 
   }
 }
 
+/** magnificus: magnificentior, magnificentius, magnificentissimus. */
+function addEntDegrees(index: Index, word: string): void {
+  if (!comparesInEnt(word)) return;
+  const stem = `${word.slice(0, -2)}ent`;
+  addStem(index, `${stem}ior`, N3);
+  for (const ending of ["ior", "ius"]) index.forms.add(stem + ending);
+  addStem(index, `${stem}issim`, A12);
+}
+
 function addThirdAdjective(index: Index, word: string, stem: string): void {
   addStem(index, stem, A3);
   if (word.endsWith("er")) addStem(index, `${word}rim`, A12);
@@ -1042,8 +1053,10 @@ function addThirdAdjective(index: Index, word: string, stem: string): void {
 
 function addAdjectiveByShape(index: Index, word: string): void {
   if (word.length < 5) return;
-  if (word.endsWith("us")) addStem(index, word.slice(0, -2), A12);
-  else if (word.endsWith("is")) addThirdAdjective(index, word, word.slice(0, -2));
+  if (word.endsWith("us")) {
+    addStem(index, word.slice(0, -2), A12);
+    addEntDegrees(index, word);
+  } else if (word.endsWith("is")) addThirdAdjective(index, word, word.slice(0, -2));
   else if (word.endsWith("ns")) addStem(index, `${word.slice(0, -1)}t`, A3);
   else if (/[aio]x$/.test(word)) addStem(index, `${word.slice(0, -1)}c`, A3);
 }

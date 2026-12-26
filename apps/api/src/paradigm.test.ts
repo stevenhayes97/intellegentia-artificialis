@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { adjectiveDegreeTables } from "./dictionary/adjective-degrees.ts";
+import { foldLatin } from "./dictionary/latin.ts";
 import { conjugationTable, declensionTable, parseVerbHeader } from "./dictionary/paradigm.ts";
+import { loadWord } from "./dictionary/word.ts";
 
 function genitives(orthography: string, genitive: string): [string, string] | null {
   const table = declensionTable({ className: "noun", declension: 2, gender: "M", orthography, genitive });
@@ -156,6 +158,55 @@ describe("adjectiveDegreeTables", () => {
     const miser = degrees("miser", "mĭser, ĕra, ĕrum, adj.", 1);
     assert.equal(row(miser?.superlative, "Nominative")?.[0], "mĭserrimus");
     assert.equal(row(miser?.comparative, "Nominative")?.[0], "mĭserior");
+  });
+
+  // Checks that compounds in -ficus, -dicus and -volus take -entior, -entissimus (magnificentior, maledīcentior), and that pudicus and mendicus stay regular.
+  // The regular rule gave magnificior, a form Cato used but classical Latin had dropped (Allen & Greenough 127).
+  it("compares -ficus, -dicus and -volus on the participle stem", () => {
+    const first = (key: string, mainNotes: string) => {
+      const d = degrees(key, mainNotes, 1);
+      return [row(d?.comparative, "Nominative")?.[0], row(d?.superlative, "Nominative")?.[0]];
+    };
+    assert.deepEqual(first("magnificus", "magnĭfĭcus, a, um"), ["magnĭfĭcentior", "magnĭfĭcentissimus"]);
+    assert.deepEqual(first("maledicus", "mălĕdĭcus, a, um"), ["mălĕdīcentior", "mălĕdīcentissimus"]);
+    assert.deepEqual(first("malevolus", "mălĕvŏlus, a, um"), ["mălĕvŏlentior", "mălĕvŏlentissimus"]);
+    assert.deepEqual(first("pudicus", "pŭdīcus, a, um"), ["pŭdīcior", "pŭdīcissimus"]);
+    assert.deepEqual(first("mendicus", "mendīcus, a, um"), ["mendīcior", "mendīcissimus"]);
+  });
+
+  // Checks the same adjectives against the real dictionary: a degree shows only where Lewis & Short quotes it.
+  // Noun genitives (veneficiorum, indiciorum) once passed as comparatives of veneficus and Indicus.
+  it("shows the attested degrees of the dictionary's -ficus, -dicus and -volus adjectives", () => {
+    const expected: Record<string, [string | null, string | null]> = {
+      magnificus: ["magnificentior", "magnificentissimus"],
+      beneficus: ["beneficentior", "beneficentissimus"],
+      benevolus: ["benevolentior", "benevolentissimus"],
+      maledicus: ["maledicentior", "maledicentissimus"],
+      maleficus: [null, "maleficentissimus"],
+      malevolus: [null, "malevolentissimus"],
+      // Terence; mirificentissimus is only in Augustine.
+      mirificus: [null, "mirificissimus"],
+      honorificus: ["honorificentior", "honorificentissimus"],
+      veneficus: [null, null],
+      sacrificus: [null, null],
+      Indicus: [null, null],
+      pudicus: ["pudicior", "pudicissimus"],
+    };
+    for (const [key, forms] of Object.entries(expected)) {
+      const d = loadWord(key)?.degrees;
+      const shown = [d?.comparative, d?.superlative].map((table) => {
+        const cell = row(table, "Nominative")?.[0];
+        return cell ? foldLatin(cell) : null;
+      });
+      assert.deepEqual(shown, forms, key);
+    }
+  });
+
+  // Checks that a noun's genitive plural (prodigiorum, from prodigium) does not count as a comparative of prodigus.
+  // Showing prodigior on that evidence would teach a form no author used.
+  it("does not take a noun's genitive plural for a comparative", () => {
+    const d = degrees("prodigus", "prodigus, a, um", 1, (form) => form === "prodigiōrum");
+    assert.equal(d, null);
   });
 
   // Checks that irregular adjectives use their suppletive degrees (melior, optimus, minōris), and that pronominal adjectives like unus get no degrees.

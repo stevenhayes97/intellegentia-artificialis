@@ -23,6 +23,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 use unicode_normalization::UnicodeNormalization;
 
+use super::adjective_degrees::compares_in_ent;
 use super::db::with_db;
 use super::latin::{fold_latin, lemma_from_key};
 use super::paradigm::{WordClass, classify_part};
@@ -1457,6 +1458,7 @@ fn add_adjective(index: &mut Index, word: &str, fragments: &[String]) -> bool {
 fn add_first_second_adjective(index: &mut Index, word: &str, feminine: &str) {
     if word.ends_with("us") || word.ends_with("os") {
         add_stem(index, drop_end(word, 2), A12);
+        add_ent_degrees(index, word);
     } else if word.ends_with("er") || word.ends_with("ur") {
         // The feminine shows whether the e stays (libera, pulchra); dexter has both.
         for form in join_genitive(word, feminine) {
@@ -1468,6 +1470,19 @@ fn add_first_second_adjective(index: &mut Index, word: &str, feminine: &str) {
     } else if word.ends_with('i') {
         add_stem(index, drop_end(word, 1), A12);
     }
+}
+
+/// magnificus: magnificentior, magnificentius, magnificentissimus.
+fn add_ent_degrees(index: &mut Index, word: &str) {
+    if !compares_in_ent(word) {
+        return;
+    }
+    let stem = format!("{}ent", drop_end(word, 2));
+    add_stem(index, &format!("{stem}ior"), N3);
+    for ending in ["ior", "ius"] {
+        index.forms.insert(format!("{stem}{ending}"));
+    }
+    add_stem(index, &format!("{stem}issim"), A12);
 }
 
 fn add_third_adjective(index: &mut Index, word: &str, stem: &str) {
@@ -1486,6 +1501,7 @@ fn add_adjective_by_shape(index: &mut Index, word: &str) {
     }
     if word.ends_with("us") {
         add_stem(index, drop_end(word, 2), A12);
+        add_ent_degrees(index, word);
     } else if word.ends_with("is") {
         add_third_adjective(index, word, drop_end(word, 2));
     } else if word.ends_with("ns") {
@@ -1554,7 +1570,8 @@ mod tests {
         assert_eq!(
             rejected(
                 "bonam pulchram pulchri miseros fortem omnia acris ingentes felicibus
-                 fortior fortissimus pulcherrima facillimus altius melius optimus maximam plurimi"
+                 fortior fortissimus pulcherrima facillimus altius melius optimus maximam plurimi
+                 beneficentior beneficentissimi honorificentius maledicentiorem mirificentissima"
             ),
             NONE
         );
