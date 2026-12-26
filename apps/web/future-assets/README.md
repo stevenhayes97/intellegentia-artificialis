@@ -158,6 +158,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `rooster.svg`     | Rooster                                          | gallus                       |
 | `dove.svg`        | Dove in flight                                   | columba                      |
 | `parrot.svg`      | Parrot perched: hooked beak, eye ring, long tail | psittacus                    |
+| `phoenix.svg`     | Phoenix rising from flames, wings raised         | phoenix (`phoenix3`)         |
 | `elephant.svg`    | Elephant                                         | elephantus, Africa, Hannibal |
 | `mouse.svg`       | Mouse                                            | mus                          |
 | `dolphin.svg`     | Dolphin leaping                                  | delphinus, Tarentum          |
@@ -280,7 +281,7 @@ Icons are matched to words by `byLemma` and `byEntryKey`, not by loose gloss key
 | `ladder.svg`        | Ladder                                                            | scala                                                                |
 | `wheel.svg`         | Wheel                                                             | rota                                                                 |
 | `oar.svg` | Oar | remigium, remus |
-| `anchor.svg`        | Anchor                                                            | ancora, Massilia, Phoenice, Sidon, Tyrus                             |
+| `anchor.svg`        | Anchor                                                            | ancora, Massilia, Phoenice, Phoenix (`Phoenix1`), Sidon, Tyrus       |
 | `mirror.svg`        | Hand mirror                                                       | speculum                                                             |
 | `feather.svg`       | Feather (quill)                                                   | penna, pluma                                                         |
 | `standard.svg`      | Standard (vexillum)                                               | signifer, vexillarius, vexillum                                      |

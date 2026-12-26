@@ -421,6 +421,18 @@ describe("Lewis & Short senses as a last resort", () => {
     }
   });
 
+  // Checks that the three entries spelled Phoenix each show their own definition (db-fix 0081), and that English still finds the bird.
+  // The Phoenician and the hero showed only "-", so they looked like one word listed twice.
+  it("tells the three Phoenix entries apart", () => {
+    const glosses = searchForms("phoenix").matches.map((match) => [match.key, match.gloss]);
+    assert.deepEqual(glosses, [
+      ["Phoenix1", "a Phoenician"],
+      ["Phoenix2", "companion of Achilles at Troy"],
+      ["phoenix3", "phoenix (mythical bird)"],
+    ]);
+    assert.equal(keys("phoenix", "english")[0], "phoenix3");
+  });
+
   // Checks that in dictionary mode an English word spelled like a Latin name lists what it means first and the name last.
   // Dictionary mode put Scythes above falx, and for zone, cotton and lips showed little but an obscure name.
   it("lists the name after the words an English query means", () => {

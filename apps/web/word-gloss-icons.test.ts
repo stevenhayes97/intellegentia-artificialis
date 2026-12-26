@@ -371,6 +371,15 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("lucerna", slugs, "lamp"), "lamp");
   });
 
+  // Checks that only the bird gets the phoenix icon: the Phoenician shares his country's anchor, the hero has none.
+  // All three entries are spelled Phoenix, so the file name alone would match each of them.
+  it("tells the phoenix from its namesakes", () => {
+    const slugs = new Set([...SLUGS, "phoenix", "anchor", "bird"]);
+    assert.equal(svgSlugForWordKey("phoenix3", slugs, "phoenix (mythical bird)"), "phoenix");
+    assert.equal(svgSlugForWordKey("Phoenix1", slugs, "a Phoenician"), "anchor");
+    assert.equal(svgSlugForWordKey("Phoenix2", slugs, "companion of Achilles at Troy"), null);
+  });
+
   // Checks that a short gloss word is not stretched to fit a longer keyword.
   // That rule gave veneo (be sold) the soldier, infans (infant) the legionary, and fluo (flow) a flower.
   it("does not match a gloss word that is only the start of a keyword", () => {
