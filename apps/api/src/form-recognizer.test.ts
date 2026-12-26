@@ -44,6 +44,11 @@ describe("isRecognizedLatinForm", () => {
   // Comparison forms like melius and optimus are not in the dictionary as headwords and must be derived.
   it("accepts adjectives and their comparison", () => {
     assert.deepEqual(
+      rejected(`beneficentior beneficentissimi maleficentissimus honorificentissimis honorificentius
+        maledicentiorem mirificentissima`),
+      [],
+    );
+    assert.deepEqual(
       rejected(`bonam pulchram pulchri miseros fortem omnia acris ingentes felicibus
         fortior fortissimus pulcherrima facillimus altius melius optimus maximam plurimi`),
       [],

@@ -33,6 +33,13 @@ fn irregular_degrees(key: &str) -> Option<Irregular> {
 /// -lis adjectives whose superlative is -limus (facillimus), not -lissimus.
 const LIMUS_ADJECTIVES: &[&str] = &["facilis", "difficilis", "similis", "dissimilis", "gracilis", "humilis"];
 
+/// Compounds of dico, facio and volo compare on the participle stem: maledicentior,
+/// magnificentissimus, benevolentior (Allen & Greenough 127). The vowel before -dicus tells
+/// them from pudicus, mendicus and modicus, which are regular.
+pub fn compares_in_ent(word: &str) -> bool {
+    ["edicus", "idicus", "ficus", "volus"].iter().any(|ending| word.ends_with(ending))
+}
+
 pub struct DegreeEntry<'a> {
     pub declension: Option<i64>,
     pub orthography: Option<&'a str>,
@@ -42,7 +49,8 @@ pub struct DegreeEntry<'a> {
 
 /// Comparative and superlative tables for an adjective, with long vowels marked. Regular
 /// formation (stem + -ior/-ius, stem + -issimus; -er adjectives take -rimus; the six -lis
-/// adjectives take -limus) plus a few suppletive pairs. A degree is omitted unless
+/// adjectives take -limus; -dicus, -ficus and -volus take -entior, -entissimus) plus a few
+/// suppletive pairs. A degree is omitted unless
 /// `is_attested` accepts one of its forms, and pronominal adjectives take none. Returns None
 /// when neither degree remains.
 pub fn adjective_degree_tables(entry: &DegreeEntry, is_attested: impl Fn(&str) -> bool) -> Option<AdjectiveDegrees> {
@@ -78,10 +86,16 @@ pub fn adjective_degree_tables(entry: &DegreeEntry, is_attested: impl Fn(&str) -
         }
     };
 
-    // A bare neuter comparative in -ius also spells proper names (Novius) and adverbs, so only
-    // the other forms count as evidence that the adjective itself is compared.
+    // A neuter in -ius also spells proper names (Novius) and adverbs, and a genitive in -iorum
+    // also belongs to nouns in -ium (maleficiorum, from maleficium), so only the other forms
+    // count as evidence that the adjective itself is compared. Nothing else is spelled like
+    // honorificentius.
+    let ambiguous = |cell: &str| {
+        let form = fold_latin(cell);
+        !compares_in_ent(&word) && (form.ends_with("ius") || form.ends_with("iorum"))
+    };
     let attested = |table: &ParadigmTable| {
-        table.rows.iter().any(|row| row.cells.iter().any(|cell| !fold_latin(cell).ends_with("ius") && is_attested(cell)))
+        table.rows.iter().any(|row| row.cells.iter().any(|cell| !ambiguous(cell) && is_attested(cell)))
     };
     let comparative = (irregular.is_some() || attested(&comparative)).then_some(comparative);
     let superlative = (irregular.is_some() || attested(&superlative)).then_some(superlative);
@@ -90,6 +104,15 @@ pub fn adjective_degree_tables(entry: &DegreeEntry, is_attested: impl Fn(&str) -
 
 /// Marked stems before -ior/-ius and before -us of the superlative.
 fn regular_stems(masculine: &str, word: &str, keep_e: Option<bool>) -> Option<(String, String)> {
+    if compares_in_ent(word) {
+        // -dicus has a short i, but its degrees have the long i of dīcēns.
+        let stem = if word.ends_with("dicus") {
+            format!("{}īc", drop_marked_suffix(masculine, "icus")?)
+        } else {
+            drop_marked_suffix(masculine, "us").filter(|s| !s.is_empty())?
+        };
+        return Some((format!("{stem}ent"), format!("{stem}entissim")));
+    }
     if word.ends_with("us") || word.ends_with("is") {
         let stem = drop_marked_suffix(masculine, &word[word.len() - 2..]).filter(|s| !s.is_empty())?;
         let ending = if LIMUS_ADJECTIVES.contains(&word) { "lim" } else { "issim" };
@@ -152,6 +175,30 @@ mod tests {
 
     fn entry<'a>(key: &'a str, notes: &'a str, declension: Option<i64>) -> DegreeEntry<'a> {
         DegreeEntry { declension, orthography: None, main_notes: Some(notes), key }
+    }
+
+    // Checks that -ficus, -dicus and -volus take -entior and -entissimus (magnificentior,
+    // maledīcentior, malevolentior), while pudicus stays regular.
+    // The regular rule gave magnificior, a form classical Latin had dropped.
+    #[test]
+    fn dicus_ficus_volus() {
+        let first = |key: &str, notes: &str| {
+            let degrees = adjective_degree_tables(&entry(key, notes, Some(1)), |_| true).unwrap();
+            (degrees.comparative.unwrap().rows[0].cells[0].clone(), degrees.superlative.unwrap().rows[0].cells[0].clone())
+        };
+        let pair = |comparative: &str, superlative: &str| (comparative.to_string(), superlative.to_string());
+        assert_eq!(first("magnificus", "magnĭfĭcus, a, um"), pair("magnĭfĭcentior", "magnĭfĭcentissimus"));
+        assert_eq!(first("maledicus", "mălĕdĭcus, a, um"), pair("mălĕdīcentior", "mălĕdīcentissimus"));
+        assert_eq!(first("malevolus", "mălĕvŏlus, a, um"), pair("mălĕvŏlentior", "mălĕvŏlentissimus"));
+        assert_eq!(first("pudicus", "pŭdīcus, a, um"), pair("pŭdīcior", "pŭdīcissimus"));
+    }
+
+    // Checks that a noun's genitive plural (prodigiorum, from prodigium) does not count as a comparative of prodigus.
+    // Showing prodigior on that evidence would teach a form no author used.
+    #[test]
+    fn noun_genitive_is_not_a_comparative() {
+        let prodigus = adjective_degree_tables(&entry("prodigus", "prodigus, a, um", Some(1)), |f| fold_latin(f) == "prodigiorum");
+        assert!(prodigus.is_none());
     }
 
     // Checks regular degrees (altior, altissimus), suppletive ones (meliōris), that no tables are given when nothing is attested, and that unus has no degrees.
