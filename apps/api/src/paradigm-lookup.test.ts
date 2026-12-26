@@ -53,6 +53,27 @@ describe("lookupParadigm", () => {
     assert.equal(cell(sum, "they", 2), "erunt");
   });
 
+  // Checks that a word with namesakes gives the usual one, not a rare one that also has a definition.
+  // Definitions for the rare namesakes (db-fix 0082) had made anus "anus", litus "a smearing" and meto "measure".
+  it("prefers the usual word among namesakes", () => {
+    for (const [query, kind, key] of [
+      ["litus", "noun", "litus3"],
+      ["anus", "noun", "anus3"],
+      ["bonum", "noun", "bonum2"],
+      ["alius", "noun", "alius2"],
+      ["meto", "verb", "meto2"],
+      ["desero", "verb", "desero2"],
+      ["luo", "verb", "luo2"],
+      ["caelum", "noun", "caelum2"],
+      ["ius", "noun", "jus2"],
+      ["dico", "verb", "dico2"],
+      ["Creta", "noun", "Creta1"],
+      ["gallus", "noun", "gallus1"],
+    ] as const) {
+      assert.equal(lookupParadigm(query, kind)?.word.key, key, query);
+    }
+  });
+
   // Checks that a word not in the dictionary, or a blank query, returns null.
   // The tool must not invent a table for a word that does not exist in Latin.
   it("rejects a word that is not in the dictionary", () => {

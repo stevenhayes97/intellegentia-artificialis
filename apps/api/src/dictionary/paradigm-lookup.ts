@@ -35,13 +35,16 @@ type EntryRow = {
   gender: string | null;
   part_of_speech: string | null;
   gloss: string | null;
+  /** Characters of Lewis & Short's article. */
+  article_length: number | bigint;
 };
 
 const CANDIDATE_COLUMNS = `
   SELECT e.entry_key, e.title_orthography, e.title_genitive, e.declension, e.gender,
          e.part_of_speech,
          (SELECT definition FROM curated_definitions d
-          WHERE d.entry_key = e.entry_key AND d.rank = 1) AS gloss
+          WHERE d.entry_key = e.entry_key AND d.rank = 1) AS gloss,
+         coalesce(length(e.raw_json), 0) AS article_length
   FROM entries e`;
 const candidateByRowid = dictionaryDb.prepare(`${CANDIDATE_COLUMNS} WHERE e.rowid = ?`);
 const candidatesBySql = dictionaryDb.prepare(`${CANDIDATE_COLUMNS}
@@ -81,6 +84,7 @@ export function lookupParadigm(
     });
   if (rows.length === 0) return null;
 
+  const longest = longestArticle(rows);
   const ranked = rows
     .map((row) => {
       const detail = loadWord(row.entry_key, letterform);
@@ -89,7 +93,7 @@ export function lookupParadigm(
     })
     .filter((item) => item.detail)
     .sort((left, right) => {
-      const score = rank(right.row, right.table, prefer) - rank(left.row, left.table, prefer);
+      const score = rank(right.row, right.table, prefer, longest) - rank(left.row, left.table, prefer, longest);
       if (score !== 0) return score;
       return (
         left.row.entry_key.length - right.row.entry_key.length || left.row.entry_key.localeCompare(right.row.entry_key)
@@ -114,13 +118,21 @@ export function lookupParadigm(
   };
 }
 
-function rank(row: EntryRow, table: ParadigmTable | null, prefer: "noun" | "verb"): number {
+/** The longest article among the common words (not names) that have a gloss. */
+function longestArticle(rows: readonly EntryRow[]): number {
+  const words = rows.filter((row) => row.gloss?.trim() && !/^[A-Z]/.test(row.entry_key));
+  return Math.max(0, ...words.map((row) => Number(row.article_length)));
+}
+
+function rank(row: EntryRow, table: ParadigmTable | null, prefer: "noun" | "verb", longest: number): number {
   const kind = classifyPart(row.part_of_speech);
   let score = 0;
   if (kind === prefer) score += 100;
   else if (kind === "noun" || kind === "verb") score += 20;
   if (table) score += 50;
-  if (row.gloss?.trim()) score += 5;
+  // Rare namesakes have a gloss too. One whose article is under half as long as the longest is the
+  // less usual word: litus (a smearing) beside litus (shore).
+  if (row.gloss?.trim()) score += 2 * Number(row.article_length) < longest ? 4 : 5;
   return score;
 }
 
