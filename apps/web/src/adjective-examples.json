@@ -1,0 +1,775 @@
+{
+  "acerbus": {
+    "comparative": "These berries are *more bitter* than those.",
+    "superlative": "This is the *bitterest* fruit in the basket."
+  },
+  "acutus": {
+    "comparative": "My knife is *sharper* than yours.",
+    "superlative": "This sword has the *sharpest* edge of all."
+  },
+  "aeger": {
+    "superlative": "Of all the patients, this boy is the *sickest*."
+  },
+  "aequus": {
+    "comparative": "The new road is *more level* than the old one.",
+    "superlative": "They built the house on the *most level* part of the hill."
+  },
+  "agilis": {
+    "comparative": "The goat is *nimbler* than the cow.",
+    "superlative": "She is the *nimblest* dancer in the group."
+  },
+  "altus1": {
+    "comparative": "The tower is *higher* than the wall.",
+    "superlative": "They climbed the *highest* mountain in the region."
+  },
+  "amabilis": {
+    "comparative": "The puppy is *more lovable* than the old goose.",
+    "superlative": "He is the *most lovable* child in the family."
+  },
+  "amarus": {
+    "comparative": "This medicine is *more bitter* than the last one.",
+    "superlative": "She drank the *bitterest* medicine of all."
+  },
+  "ambitiosus": {
+    "comparative": "Marcus is *more ambitious* than his brother."
+  },
+  "amicus1": {
+    "comparative": "Our new neighbor is *friendlier* than the old one.",
+    "superlative": "She is the *friendliest* girl in the village."
+  },
+  "amplus": {
+    "comparative": "This hall is *larger* than ours.",
+    "superlative": "They met in the *largest* room of the house."
+  },
+  "angustus": {
+    "comparative": "This street is *narrower* than the main road.",
+    "superlative": "We crossed the river at its *narrowest* point."
+  },
+  "antiquus": {
+    "comparative": "The temple is *more ancient* than the city walls.",
+    "superlative": "This is the *most ancient* tree in the forest."
+  },
+  "apertus": {
+    "comparative": "The fields are *more open* than the woods.",
+    "superlative": "They camped in the *most open* part of the plain."
+  },
+  "aptus": {
+    "comparative": "This tool is *fitter* for the job than that one.",
+    "superlative": "He chose the *fittest* horse for the journey."
+  },
+  "arduus": {
+    "comparative": "The path to the fort is *steeper* than the road.",
+    "superlative": "This is the *steepest* climb of the whole journey."
+  },
+  "asper1": {
+    "comparative": "This cloth is *rougher* than wool.",
+    "superlative": "They took the *roughest* road through the hills."
+  },
+  "avarus": {
+    "comparative": "The innkeeper is *greedier* than the merchant.",
+    "superlative": "He is the *greediest* man in town."
+  },
+  "barbarus": {
+    "comparative": "To the traveler, these customs seemed *more foreign* than his own."
+  },
+  "beatus": {
+    "comparative": "The farmer is *happier* than the king.",
+    "superlative": "That was the *happiest* day of her life."
+  },
+  "bellicosus": {
+    "comparative": "This tribe is *more warlike* than its neighbors.",
+    "superlative": "They fought against the *most warlike* people of the region."
+  },
+  "bellus": {
+    "comparative": "This garden is *prettier* than ours.",
+    "superlative": "She picked the *prettiest* flowers in the field."
+  },
+  "benignus": {
+    "comparative": "Our teacher is *kinder* than theirs.",
+    "superlative": "My grandmother is the *kindest* person I know."
+  },
+  "blandus": {
+    "comparative": "His second letter was *more flattering* than his first.",
+    "superlative": "He won her over with the *most flattering* words of all."
+  },
+  "bonus": {
+    "comparative": "This bread is *better* than that bread.",
+    "superlative": "She is the *best* student in the class."
+  },
+  "brevis": {
+    "comparative": "This poem is *shorter* than that one.",
+    "superlative": "Winter has the *shortest* days of the year."
+  },
+  "calidus": {
+    "comparative": "The water in this pool is *hotter* than in that one.",
+    "superlative": "Summer brings the *hottest* days of the year."
+  },
+  "callidus": {
+    "comparative": "The fox is *shrewder* than the crow.",
+    "superlative": "He is the *shrewdest* merchant in the market."
+  },
+  "candidus": {
+    "comparative": "Her new tunic is *whiter* than snow.",
+    "superlative": "He chose the *whitest* bull in the herd."
+  },
+  "carus1": {
+    "comparative": "A friend is *dearer* than gold.",
+    "superlative": "You are the *dearest* of all my friends."
+  },
+  "certus": {
+    "comparative": "This plan is *more certain* than that one.",
+    "superlative": "This is the *most certain* sign of rain."
+  },
+  "clarus": {
+    "comparative": "The water of the spring is *clearer* than the water of the river.",
+    "superlative": "She gave the *clearest* answer of all."
+  },
+  "commodus1": {
+    "comparative": "The harbor road is *more convenient* than the hill road.",
+    "superlative": "This is the *most convenient* time to meet."
+  },
+  "communis": {
+    "comparative": "Sparrows are *more common* than eagles here.",
+    "superlative": "This is the *most common* mistake of all."
+  },
+  "copiosus": {
+    "comparative": "This year's harvest is *more abundant* than last year's.",
+    "superlative": "The valley has the *most abundant* supply of water."
+  },
+  "crassus1": {
+    "comparative": "This rope is *thicker* than that one.",
+    "superlative": "They cut down the tree with the *thickest* trunk."
+  },
+  "creber": {
+    "comparative": "Storms are *more frequent* in autumn than in summer.",
+    "superlative": "Rain is *most frequent* in this month of the year."
+  },
+  "crudelis": {
+    "comparative": "The new master was *crueler* than the old one.",
+    "superlative": "He was the *cruelest* tyrant of them all."
+  },
+  "cupidus": {
+    "comparative": "The boy is *more eager* to play than to study.",
+    "superlative": "She was the *most eager* of all to hear the story."
+  },
+  "curiosus": {
+    "comparative": "The second scribe was *more careful* than the first.",
+    "superlative": "He is the *most careful* reader in the school."
+  },
+  "debilis": {
+    "comparative": "After his illness, he was *weaker* than before."
+  },
+  "densus": {
+    "comparative": "The forest is *denser* here than by the road.",
+    "superlative": "They hid in the *densest* part of the woods."
+  },
+  "difficilis": {
+    "comparative": "The second question is *more difficult* than the first.",
+    "superlative": "This is the *most difficult* lesson in the book."
+  },
+  "dignus": {
+    "comparative": "No one is *worthier* of praise than she is.",
+    "superlative": "He gave the prize to the *worthiest* of them all."
+  },
+  "dirus": {
+    "superlative": "The messenger brought the *most dreadful* news of the war."
+  },
+  "diuturnus": {
+    "comparative": "This peace was *more lasting* than the one before.",
+    "superlative": "It was the *most lasting* peace in the history of the city."
+  },
+  "docilis": {
+    "comparative": "The old horse is *more docile* than the young one."
+  },
+  "doctus": {
+    "comparative": "The teacher is *more learned* than his students.",
+    "superlative": "She is the *most learned* woman in the city."
+  },
+  "dulcis": {
+    "comparative": "Honey is *sweeter* than milk.",
+    "superlative": "These are the *sweetest* grapes in the vineyard."
+  },
+  "durus": {
+    "comparative": "Stone is *harder* than wood.",
+    "superlative": "Iron was the *hardest* metal he owned."
+  },
+  "egregius": {
+    "superlative": "He is the *most outstanding* athlete at the games."
+  },
+  "facilis": {
+    "comparative": "This lesson is *easier* than the last one.",
+    "superlative": "She chose the *easiest* path up the hill."
+  },
+  "facundus": {
+    "comparative": "The senator is *more eloquent* than his rival.",
+    "superlative": "The *most eloquent* speaker of the day spoke last."
+  },
+  "falsus": {
+    "comparative": "This rumor is *falser* than the other.",
+    "superlative": "That is the *falsest* story I have ever heard."
+  },
+  "fecundus": {
+    "comparative": "The black soil is *more fertile* than the red.",
+    "superlative": "They planted wheat in the *most fertile* field."
+  },
+  "ferus": {
+    "comparative": "The wolf is *wilder* than the dog."
+  },
+  "fertilis": {
+    "comparative": "The valley is *more fertile* than the hills.",
+    "superlative": "This is the *most fertile* land on the island."
+  },
+  "fidelis": {
+    "comparative": "A dog is *more faithful* than a cat.",
+    "superlative": "He sent the *most faithful* of his servants."
+  },
+  "fidus1": {
+    "comparative": "My old friend is *trustier* than my new one.",
+    "superlative": "She told the secret to her *trustiest* companion."
+  },
+  "firmus": {
+    "comparative": "The stone bridge is *firmer* than the wooden one.",
+    "superlative": "They built the tower on the *firmest* ground."
+  },
+  "foedus1": {
+    "comparative": "The smell of the ditch was *fouler* than the smell of the stable.",
+    "superlative": "That was the *foulest* water in the city."
+  },
+  "formosus": {
+    "comparative": "The second statue is *more beautiful* than the first.",
+    "superlative": "This is the *most beautiful* vase in the collection."
+  },
+  "fortis": {
+    "comparative": "The lion is *braver* than the wolf.",
+    "superlative": "The *bravest* soldier stood at the gate."
+  },
+  "fortunatus": {
+    "comparative": "You are *luckier* than I am.",
+    "superlative": "He was the *luckiest* sailor on the ship."
+  },
+  "fragilis": {
+    "comparative": "Glass is *more brittle* than bronze.",
+    "superlative": "She packed the *most brittle* cups in straw."
+  },
+  "frigidus": {
+    "comparative": "The north wind is *colder* than the south wind.",
+    "superlative": "January was the *coldest* month of that year."
+  },
+  "fructuosus": {
+    "comparative": "This olive tree is *more fruitful* than that one.",
+    "superlative": "He sold the *most fruitful* orchard he had."
+  },
+  "gloriosus": {
+    "comparative": "The second victory was *more glorious* than the first.",
+    "superlative": "It was the *most glorious* day in the city's history."
+  },
+  "gracilis": {
+    "comparative": "The deer is *more slender* than the ox.",
+    "superlative": "She chose the *most slender* branch for her basket."
+  },
+  "gratus": {
+    "comparative": "Shade is *more pleasing* than sunlight on a hot day.",
+    "superlative": "Your letter was the *most pleasing* gift of all."
+  },
+  "gravis": {
+    "comparative": "Lead is *heavier* than wood.",
+    "superlative": "He carried the *heaviest* load of all."
+  },
+  "hilaris": {
+    "comparative": "The guests were *more cheerful* after dinner than before.",
+    "superlative": "He is the *most cheerful* of the three brothers."
+  },
+  "honestus": {
+    "comparative": "It is *more honorable* to lose fairly than to win by a trick.",
+    "superlative": "She made the *most honorable* choice of all."
+  },
+  "humilis": {
+    "comparative": "The hut is *lower* than the house.",
+    "superlative": "Rainwater collects in the *lowest* field."
+  },
+  "idoneus": {
+    "comparative": "This place is *more suitable* for a camp than that one."
+  },
+  "ignavus": {
+    "comparative": "The cat is *lazier* than the dog.",
+    "superlative": "He is the *laziest* worker on the farm."
+  },
+  "illustris": {
+    "comparative": "This star is *brighter* than that one.",
+    "superlative": "She pointed to the *brightest* star in the sky."
+  },
+  "immanis": {
+    "comparative": "The second wave was *huger* than the first.",
+    "superlative": "The *hugest* beast in the forest blocked the road."
+  },
+  "impius": {
+    "superlative": "The poet called him the *most impious* of men."
+  },
+  "improbus": {
+    "comparative": "The thief is *more wicked* than the liar.",
+    "superlative": "He was the *most wicked* man in the story."
+  },
+  "inanis": {
+    "comparative": "My purse is *emptier* than yours.",
+    "superlative": "He was given the *emptiest* jar on the shelf."
+  },
+  "incertus": {
+    "superlative": "In war, the *most uncertain* thing of all is the end."
+  },
+  "industrius": {
+    "comparative": "The ant is *more diligent* than the grasshopper."
+  },
+  "infirmus": {
+    "comparative": "The old man is *weaker* than his son.",
+    "superlative": "They attacked the *weakest* part of the wall."
+  },
+  "ingeniosus": {
+    "comparative": "Her plan was *more ingenious* than mine.",
+    "superlative": "He built the *most ingenious* machine of all."
+  },
+  "ingratus": {
+    "superlative": "The *most ungrateful* guest left without a word."
+  },
+  "iniquus": {
+    "comparative": "The second contest was *more unequal* than the first.",
+    "superlative": "It was the *most unequal* fight of the day."
+  },
+  "inimicus": {
+    "comparative": "One neighbor is *more hostile* than the other.",
+    "superlative": "He feared the *most hostile* of the three tribes."
+  },
+  "injustus": {
+    "comparative": "This law is *more unjust* than the old one.",
+    "superlative": "That was the *most unjust* decision of all."
+  },
+  "insanus": {
+    "comparative": "This plan is *madder* than the last one.",
+    "superlative": "He had the *maddest* idea of all."
+  },
+  "insignis": {
+    "comparative": "Her work is *more notable* than his."
+  },
+  "integer": {
+    "comparative": "This statue is *more whole* than that broken one.",
+    "superlative": "This is the *most whole* of the ancient jars."
+  },
+  "iratus": {
+    "comparative": "The father is *angrier* than the mother.",
+    "superlative": "He was the *angriest* man in the crowd."
+  },
+  "jucundus": {
+    "comparative": "Spring is *more pleasant* than winter.",
+    "superlative": "We spent the *most pleasant* evening of the year together."
+  },
+  "justus": {
+    "comparative": "The new law is *more just* than the old one.",
+    "superlative": "He was the *most just* king of all."
+  },
+  "laetus1": {
+    "comparative": "Julia is *happier* today than yesterday.",
+    "superlative": "She was the *happiest* girl at the feast."
+  },
+  "largus1": {
+    "comparative": "The rain is *more abundant* in the mountains than on the plain.",
+    "superlative": "They had the *most abundant* feast of the year."
+  },
+  "latus1": {
+    "comparative": "The river is *broader* than the stream.",
+    "superlative": "The *broadest* street leads to the forum."
+  },
+  "laudabilis": {
+    "comparative": "Patience is *more praiseworthy* than anger."
+  },
+  "lenis1": {
+    "comparative": "This breeze is *gentler* than yesterday's wind.",
+    "superlative": "She spoke in the *gentlest* voice of all."
+  },
+  "lentus": {
+    "comparative": "A willow branch is *more pliant* than an oak branch.",
+    "superlative": "He wove the basket from the *most pliant* twigs."
+  },
+  "levis1": {
+    "comparative": "A feather is *lighter* than a stone.",
+    "superlative": "She carried the *lightest* basket of the three."
+  },
+  "levis2": {
+    "comparative": "Marble is *smoother* than brick.",
+    "superlative": "He picked the *smoothest* stone on the beach."
+  },
+  "liber1": {
+    "comparative": "The bird is *freer* than the ox.",
+    "superlative": "They were the *freest* people of all."
+  },
+  "liberalis1": {
+    "comparative": "His conduct was *nobler* than his birth.",
+    "superlative": "She had the *noblest* spirit of them all."
+  },
+  "longus": {
+    "comparative": "This road is *longer* than that one.",
+    "superlative": "This is the *longest* river in the country."
+  },
+  "lucidus": {
+    "comparative": "The moon is *brighter* than the stars.",
+    "superlative": "She lit the *brightest* lamp in the house."
+  },
+  "maestus": {
+    "comparative": "The mother was *sadder* than her children.",
+    "superlative": "His was the *saddest* face in the crowd."
+  },
+  "magnus1": {
+    "comparative": "The horse is *greater* in size than the dog.",
+    "superlative": "This is the *greatest* city in the land."
+  },
+  "malus1": {
+    "comparative": "This storm is *worse* than the last one.",
+    "superlative": "That was the *worst* winter of all."
+  },
+  "maturus": {
+    "comparative": "These figs are *riper* than those.",
+    "superlative": "She picked the *ripest* apple on the tree."
+  },
+  "memorabilis": {
+    "comparative": "The second journey was *more memorable* than the first."
+  },
+  "mirabilis": {
+    "comparative": "The sea is *more wonderful* to him than the mountains.",
+    "superlative": "She told the *most wonderful* story of all."
+  },
+  "mirus": {
+    "comparative": "The end of the tale is *more wonderful* than the beginning."
+  },
+  "miser": {
+    "comparative": "The prisoner is *more wretched* than the beggar.",
+    "superlative": "He was the *most wretched* man in the city."
+  },
+  "mitis": {
+    "comparative": "This winter is *milder* than the last one.",
+    "superlative": "It was the *mildest* day of the month."
+  },
+  "modestus": {
+    "comparative": "His demands were *more moderate* than hers.",
+    "superlative": "He made the *most moderate* request of the three."
+  },
+  "molestus": {
+    "comparative": "The flies are *more troublesome* than the heat.",
+    "superlative": "That was the *most troublesome* guest of all."
+  },
+  "mollis": {
+    "comparative": "Wool is *softer* than straw.",
+    "superlative": "The baby slept on the *softest* bed in the house."
+  },
+  "mundus1": {
+    "comparative": "Your hands are *cleaner* than mine.",
+    "superlative": "She wore her *cleanest* dress to the feast."
+  },
+  "niger1": {
+    "comparative": "The crow is *blacker* than the night.",
+    "superlative": "He rode the *blackest* horse in the stable."
+  },
+  "nobilis": {
+    "comparative": "The poet is *more famous* than his brother.",
+    "superlative": "She is the *most famous* singer in the city."
+  },
+  "notus1": {
+    "comparative": "This story is *better known* than that one.",
+    "superlative": "This is the *best known* song in the village."
+  },
+  "novus": {
+    "superlative": "The messenger brought the *latest* news of all."
+  },
+  "noxius": {
+    "superlative": "That is the *most harmful* plant in the garden."
+  },
+  "obscurus": {
+    "comparative": "The cave is *darker* than the forest.",
+    "superlative": "They hid in the *darkest* corner of the room."
+  },
+  "obstinatus": {
+    "comparative": "The mule is *more stubborn* than the horse.",
+    "superlative": "He is the *most stubborn* boy in the family."
+  },
+  "odiosus": {
+    "comparative": "The noise is *more annoying* than the smoke.",
+    "superlative": "He asked the *most annoying* question of all."
+  },
+  "opportunus": {
+    "comparative": "Morning is a *more opportune* time than evening.",
+    "superlative": "They waited for the *most opportune* moment of all."
+  },
+  "opulentus": {
+    "comparative": "The merchant is *wealthier* than the farmer.",
+    "superlative": "She married into the *wealthiest* family in town."
+  },
+  "otiosus": {
+    "comparative": "The guards are *more idle* in peace than in war.",
+    "superlative": "He was the *most idle* man in the house."
+  },
+  "paratus1": {
+    "comparative": "This time we are *more prepared* than before.",
+    "superlative": "The *most prepared* runner won the race."
+  },
+  "parvus": {
+    "comparative": "The mouse is *smaller* than the cat.",
+    "superlative": "She lives in the *smallest* house on the street."
+  },
+  "pavidus": {
+    "comparative": "The hare is *more fearful* than the fox.",
+    "superlative": "The *most fearful* sheep ran first."
+  },
+  "periculosus": {
+    "comparative": "The sea is *more dangerous* than the river.",
+    "superlative": "This is the *most dangerous* road in the mountains."
+  },
+  "peritus": {
+    "comparative": "The old sailor is *more skilled* than the young one.",
+    "superlative": "They sent for the *most skilled* doctor in the city."
+  },
+  "piger": {
+    "comparative": "My donkey is *lazier* than yours.",
+    "superlative": "The *laziest* student came last."
+  },
+  "pinguis": {
+    "comparative": "This goose is *fatter* than that one.",
+    "superlative": "The farmer sold the *fattest* pig at the market."
+  },
+  "pius": {
+    "superlative": "Of all the sons, he was the *most dutiful*."
+  },
+  "placidus": {
+    "comparative": "The lake is *calmer* than the sea.",
+    "superlative": "This is the *calmest* bay on the coast."
+  },
+  "plenus": {
+    "comparative": "Your cup is *fuller* than mine.",
+    "superlative": "He took the *fullest* sack of grain."
+  },
+  "praeclarus": {
+    "comparative": "The second temple is *more splendid* than the first.",
+    "superlative": "It was the *most splendid* deed of the war."
+  },
+  "pretiosus": {
+    "comparative": "Gold is *more precious* than silver.",
+    "superlative": "She wore her *most precious* ring."
+  },
+  "probus1": {
+    "comparative": "The farmer is *more honest* than the merchant.",
+    "superlative": "He is the *most honest* judge in the city."
+  },
+  "profundus": {
+    "comparative": "The lake is *deeper* than the pond.",
+    "superlative": "The ship sank in the *deepest* part of the sea."
+  },
+  "pulcher1": {
+    "comparative": "The rose is *more beautiful* than the violet.",
+    "superlative": "This is the *most beautiful* garden in the city."
+  },
+  "purus": {
+    "comparative": "Spring water is *purer* than river water.",
+    "superlative": "They used the *purest* gold of all."
+  },
+  "quietus": {
+    "comparative": "The house is *quieter* at night than by day.",
+    "superlative": "This is the *quietest* street in town."
+  },
+  "rapidus": {
+    "superlative": "They crossed the *most rapid* river in the region."
+  },
+  "rarus": {
+    "comparative": "White crows are *rarer* than black ones.",
+    "superlative": "He collected the *rarest* books of all."
+  },
+  "rectus": {
+    "comparative": "The new road is *straighter* than the old path.",
+    "superlative": "He chose the *straightest* branch for his spear."
+  },
+  "religiosus": {
+    "comparative": "The mother is *more religious* than her son.",
+    "superlative": "She was the *most religious* woman in the village."
+  },
+  "robustus": {
+    "comparative": "The ox is *more robust* than the donkey.",
+    "superlative": "The *most robust* men carried the stones."
+  },
+  "ruber": {
+    "comparative": "This apple is *redder* than that one.",
+    "superlative": "She picked the *reddest* rose in the garden."
+  },
+  "rusticus": {
+    "comparative": "His manners are *more rustic* than his brother's."
+  },
+  "sacer": {
+    "superlative": "This grove was the *most sacred* place in the land."
+  },
+  "saevus": {
+    "comparative": "The tiger is *fiercer* than the dog.",
+    "superlative": "It was the *fiercest* storm of the winter."
+  },
+  "salubris": {
+    "comparative": "Country air is *more healthful* than city air."
+  },
+  "sanctus": {
+    "comparative": "To them, the grove was *more sacred* than the temple.",
+    "superlative": "They swore the *most sacred* oath of all."
+  },
+  "sanus": {
+    "comparative": "The boy is *healthier* this year than last year.",
+    "superlative": "He bought the *healthiest* horse at the market."
+  },
+  "serenus1": {
+    "comparative": "The sky is *clearer* today than yesterday.",
+    "superlative": "They sailed on the *clearest* day of the month."
+  },
+  "severus1": {
+    "comparative": "The judge was *more severe* than the king.",
+    "superlative": "He was the *most severe* teacher in the school."
+  },
+  "siccus": {
+    "comparative": "The soil is *drier* here than by the river.",
+    "superlative": "August was the *driest* month of that summer."
+  },
+  "similis": {
+    "comparative": "The boy is *more similar* to his father than to his uncle.",
+    "superlative": "Of the three copies, this one is the *most similar* to the original."
+  },
+  "sincerus": {
+    "comparative": "Her praise was *more genuine* than his.",
+    "superlative": "She showed the *most genuine* joy of all."
+  },
+  "sollicitus": {
+    "comparative": "The mother is *more anxious* than the father.",
+    "superlative": "He was the *most anxious* traveler on the ship."
+  },
+  "sordidus": {
+    "comparative": "The boy's hands are *dirtier* than his face.",
+    "superlative": "He wore the *dirtiest* cloak of all."
+  },
+  "splendidus": {
+    "comparative": "The queen's crown is *more brilliant* than her necklace.",
+    "superlative": "It was the *most brilliant* jewel of them all."
+  },
+  "stabilis": {
+    "comparative": "A bench with four legs is *more stable* than one with two.",
+    "superlative": "He stood on the *most stable* rock in the stream."
+  },
+  "strenuus": {
+    "comparative": "The son is *more vigorous* than his old father.",
+    "superlative": "She was the *most vigorous* of the swimmers."
+  },
+  "studiosus": {
+    "comparative": "She is *more eager* to learn than her brother.",
+    "superlative": "He was the *most eager* student in the class."
+  },
+  "stultus": {
+    "comparative": "The second plan was *more foolish* than the first.",
+    "superlative": "That was the *most foolish* mistake of all."
+  },
+  "suavis": {
+    "comparative": "Her voice is *more pleasant* than the flute.",
+    "superlative": "The garden has the *most pleasant* smell in spring."
+  },
+  "sublimis": {
+    "comparative": "The mountain is *loftier* than the hill.",
+    "superlative": "The hawk flew to the *loftiest* branch of the tree."
+  },
+  "superbus": {
+    "comparative": "The prince is *haughtier* than his father.",
+    "superlative": "He was the *haughtiest* man at court."
+  },
+  "surdus": {
+    "comparative": "The old dog is *deafer* than the old cat."
+  },
+  "tardus": {
+    "comparative": "The tortoise is *slower* than the hare.",
+    "superlative": "The *slowest* ship arrived last."
+  },
+  "tener": {
+    "comparative": "Young leaves are *more tender* than old ones.",
+    "superlative": "The lambs ate the *most tender* grass."
+  },
+  "tenuis": {
+    "comparative": "This blanket is *thinner* than that one.",
+    "superlative": "She cut the *thinnest* slice of bread."
+  },
+  "terribilis": {
+    "comparative": "The thunder was *more terrible* than the rain."
+  },
+  "timidus": {
+    "comparative": "The deer is *more timid* than the goat.",
+    "superlative": "The *most timid* child hid behind her mother."
+  },
+  "tranquillus": {
+    "comparative": "The sea is *calmer* in summer than in winter.",
+    "superlative": "It was the *calmest* night of the voyage."
+  },
+  "tristis": {
+    "comparative": "This song is *sadder* than that one.",
+    "superlative": "He told the *saddest* story of all."
+  },
+  "turbidus": {
+    "comparative": "The sea was *wilder* that night than the day before.",
+    "superlative": "They sailed through the *wildest* storm of the year."
+  },
+  "turpis": {
+    "comparative": "A lie is *more shameful* than a mistake.",
+    "superlative": "It was the *most shameful* defeat of the war."
+  },
+  "tutus": {
+    "comparative": "The harbor is *safer* than the open sea.",
+    "superlative": "They slept in the *safest* room of the house."
+  },
+  "umbrosus": {
+    "comparative": "The north side of the garden is *shadier* than the south.",
+    "superlative": "We rested in the *shadiest* part of the woods."
+  },
+  "urbanus": {
+    "comparative": "His way of life is *more urban* than his cousin's.",
+    "superlative": "This is the *most urban* part of the region."
+  },
+  "utilis": {
+    "comparative": "A plow is *more useful* than a sword to a farmer.",
+    "superlative": "This is the *most useful* book in the library."
+  },
+  "vacuus": {
+    "superlative": "They sat in the *emptiest* part of the theater."
+  },
+  "validus": {
+    "comparative": "The bull is *stronger* than the calf.",
+    "superlative": "The *strongest* man lifted the stone."
+  },
+  "vanus": {
+    "comparative": "He was *vainer* than a peacock.",
+    "superlative": "That was the *vainest* hope of all."
+  },
+  "vastus": {
+    "comparative": "The sea is *vaster* than the lake.",
+    "superlative": "They crossed the *vastest* desert of all."
+  },
+  "ventosus": {
+    "comparative": "The hill is *windier* than the valley.",
+    "superlative": "March was the *windiest* month of that year."
+  },
+  "venustus": {
+    "comparative": "The younger sister is *more charming* than the older.",
+    "superlative": "She wrote the *most charming* letter of all."
+  },
+  "verus": {
+    "comparative": "This account is *truer* than that one.",
+    "superlative": "She is the *truest* friend I have."
+  },
+  "vicinus": {
+    "comparative": "The bakery is *nearer* than the market.",
+    "superlative": "They ran to the *nearest* house."
+  },
+  "vilis": {
+    "comparative": "Wool is *cheaper* than silk.",
+    "superlative": "He bought the *cheapest* cloak in the shop."
+  },
+  "violentus": {
+    "comparative": "The second storm was *more violent* than the first.",
+    "superlative": "It was the *most violent* earthquake of the century."
+  },
+  "viridis": {
+    "comparative": "The grass is *greener* by the river than on the hill.",
+    "superlative": "The *greenest* leaves are at the top of the tree."
+  }
+}

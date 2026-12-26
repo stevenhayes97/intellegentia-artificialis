@@ -2,7 +2,8 @@
   import forum from "./assets/forum-romanum-columns.jpg";
   import { ApiError, fetchWord, type GovernedCase, type GovernmentUsage, type SenseNode, type WordPage } from "./api";
   import { formatConjugationRoman, wordMetaParts } from "./speech-type";
-  import { degreeGuides } from "./adjective-degrees";
+  import { degreeGuides, loadAdjectiveExamples } from "./adjective-degrees";
+  import type { AdjectiveExamples } from "./adjective-examples";
   import DegreesSection from "./DegreesSection.svelte";
   import PrincipalLine from "./PrincipalLine.svelte";
   import OriginSection from "./OriginSection.svelte";
@@ -30,6 +31,7 @@
   }
 
   let page = $state<WordPage | null>(null);
+  let adjectiveExamples = $state<AdjectiveExamples | null>(null);
   let error = $state("");
   let notFound = $state(false);
   let loading = $state(true);
@@ -43,8 +45,11 @@
     notFound = false;
     page = null;
     fetchWord(key)
-      .then((result) => {
+      .then(async (result) => {
+        // Wait for the example sentences so they don't change under the reader.
+        const examples = result.degrees ? await loadAdjectiveExamples(result.word.key) : null;
         if (cancelled) return;
+        adjectiveExamples = examples;
         page = result;
         loading = false;
       })
@@ -89,7 +94,7 @@
   });
   const prepositionSpelling = $derived(page ? prepositionSpellingGuide(page.word.key) : null);
   const government = $derived(page?.government ?? null);
-  const degrees = $derived(degreeGuides(page?.degrees ?? null));
+  const degrees = $derived(degreeGuides(page?.degrees ?? null, adjectiveExamples));
   const plural = $derived(page?.plural ?? null);
   const pluralExamples = $derived(plural?.forms.flatMap((form) => (form.example ? [form.example] : [])) ?? []);
 
