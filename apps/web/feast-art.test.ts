@@ -73,6 +73,11 @@ describe("feastArtOn", () => {
     assert.equal(inChristmas[2], FEAST_ART["holy-family"]?.file);
     assert.ok(inChristmas.every((shown, i) => i === 2 || shown === christmas));
 
+    // When Christmas is a Sunday, no Sunday falls from 26 to 31 December, so Holy Family is on the 30th.
+    const sundayChristmas = days([2033, 12, 25], 8);
+    assert.equal(sundayChristmas[5], FEAST_ART["holy-family"]?.file);
+    assert.ok(sundayChristmas.every((shown, i) => i === 5 || shown === christmas));
+
     // The octave of Easter, both Sundays included.
     assert.ok(days([2027, 3, 28], 8).every((shown) => shown === easter));
   });
