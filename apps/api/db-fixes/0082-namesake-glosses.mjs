@@ -18,6 +18,7 @@
 // entry's own article or from the word it is a spelling of (moenia2 from munia, nitela2 from
 // nitella, platea2 from platalea). Olympus3 had "1" for its genitive i, and Copia2 "ac" for
 // ae. Creo's genitive is from Gaffiot (Creo, onis).
+// Apis3 follows Pliny (5.39, in Libya Mareotis), not Lewis & Short, which says Lake Maeotis.
 //
 // An entry's rows are inserted only when it has no curated definition yet, and a field is set
 // only when it differs, so a second run changes nothing.
