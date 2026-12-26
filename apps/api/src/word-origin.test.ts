@@ -110,3 +110,25 @@ test("forms and notes are well formed", () => {
     }
   }
 });
+
+// Checks that de- and dis- verbs are traced to the preposition and the prefix, and the "book" words to liber (book).
+// They pointed to namesakes: de as in susque deque, dis (rich) and the god Liber.
+test("roots point to the right namesake", () => {
+  assert.deepEqual(
+    rows.filter((row) => /(^|\|)(de>de1|dis>dis[124])(\||$)/i.test(row.roots ?? "")).map((row) => row.entry_key),
+    [],
+  );
+  for (const [key, root] of [
+    ["defero", "de2"],
+    ["discedo", "dis3"],
+    ["libellus", "liber4"],
+    ["librarius2", "liber4"],
+    ["oportet", "opus1"],
+    ["Libera", "Liber3"],
+  ] as const) {
+    assert.ok(
+      wordOrigin(key)?.roots.some((entry) => entry.key === root),
+      `${key} should come from ${root}`,
+    );
+  }
+});

@@ -380,6 +380,15 @@ describe("svgSlugForWordKey", () => {
     assert.equal(svgSlugForWordKey("Phoenix2", slugs, "companion of Achilles at Troy"), null);
   });
 
+  // Checks that three namesakes get no icon where their gloss only looks like a match (db-fix 0082).
+  // "Carthago" starts with cart, the surname Flamen is not a priest, and anus2 is a fetter, not a foot.
+  it("gives no icon to namesakes that only look like a keyword", () => {
+    const slugs = new Set([...SLUGS, "cart", "roman-priest", "foot"]);
+    assert.equal(svgSlugForWordKey("Carthago2", slugs, "Carthago (daughter of a Hercules)"), null);
+    assert.equal(svgSlugForWordKey("Flamen3", slugs, "Flamen (surname of the Claudii)"), null);
+    assert.equal(svgSlugForWordKey("anus2", slugs, "ring for the feet"), null);
+  });
+
   // Checks that a short gloss word is not stretched to fit a longer keyword.
   // That rule gave veneo (be sold) the soldier, infans (infant) the legionary, and fluo (flow) a flower.
   it("does not match a gloss word that is only the start of a keyword", () => {

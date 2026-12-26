@@ -90,7 +90,16 @@ const EXCLUDED_LEMMAS = new Set([
 
 // One numbered entry of a lemma whose other entries are ordinary words: testis2 (testicle)
 // goes, testis1 (witness) stays.
-const EXCLUDED_KEYS = new Set(["coitus2", "compressus2", "leno2", "pubes2", "testis2"]);
+const EXCLUDED_KEYS = new Set([
+  "coitus2",
+  "compressus2",
+  "equitatus2",
+  "incestus2",
+  "leno2",
+  "muto2",
+  "pubes2",
+  "testis2",
+]);
 
 type NounRow = {
   entry_key: string;

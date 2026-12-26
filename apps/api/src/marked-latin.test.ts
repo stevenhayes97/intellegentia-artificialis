@@ -47,12 +47,12 @@ describe("marked paradigm tables", () => {
     assert.equal(rows.Accusative?.[0], "poētam");
   });
 
-  // Checks that -er proper nouns with a genitive like Pulchri are declined from the genitive stem.
+  // Checks that -er proper nouns with a genitive like Pulchrī are declined from the genitive stem.
   // Building the forms from the nominative would give wrong forms such as Pulcheri.
   it("declines -er proper nouns whose genitive repeats a consonant cluster", () => {
     const rows = Object.fromEntries(loadWord("Pulcher2")?.table?.rows.map((row) => [row.label, row.cells]) ?? []);
-    assert.deepEqual(rows.Nominative, ["Pulcher", "Pulchri"]);
-    assert.deepEqual(rows.Genitive, ["Pulchri", "Pulchrorum"]);
+    assert.deepEqual(rows.Nominative, ["Pulcher", "Pulchrī"]);
+    assert.deepEqual(rows.Genitive, ["Pulchrī", "Pulchrōrum"]);
   });
 
   // Checks that every fourth-declension noun with a singular (over 800) has a genitive singular ending in -ūs.

@@ -82,7 +82,7 @@ const EXCLUDED_LEMMAS: &[&str] = &[
 
 /// One numbered entry of a lemma whose other entries are ordinary words: testis2 (testicle)
 /// goes, testis1 (witness) stays.
-const EXCLUDED_KEYS: &[&str] = &["coitus2", "compressus2", "leno2", "pubes2", "testis2"];
+const EXCLUDED_KEYS: &[&str] = &["coitus2", "compressus2", "equitatus2", "incestus2", "leno2", "muto2", "pubes2", "testis2"];
 
 static LETTERS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-z]+$").unwrap());
 static NAME: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\p{Lu}\p{M}*\p{Ll}").unwrap());

@@ -433,6 +433,47 @@ describe("Lewis & Short senses as a last resort", () => {
     assert.equal(keys("phoenix", "english")[0], "phoenix3");
   });
 
+  // Checks that an entry spelled like a word with a definition has one too (db-fix 0082), unless search labels it as a
+  // cross-reference or a false reading.
+  // Search listed about 580 of them with only "-" (Phoenix, Lepidus, the river Tigris), so they looked like duplicates.
+  it("leaves no namesake without a definition of its own", () => {
+    const leftOut = ["AC1", "No2", "ai2", "compes2", "fidus2", "manus2", "merces2", "occido3", "partus3", "propudium2"];
+    const rows = dictionaryDb
+      .prepare(
+        `SELECT e.entry_key AS key, d.definition AS gloss, r.relation AS relation
+         FROM entries e
+         LEFT JOIN curated_definitions d ON d.entry_key = e.entry_key AND d.rank = 1
+         LEFT JOIN entry_references r ON r.entry_key = e.entry_key`,
+      )
+      .all() as { key: string; gloss: string | null; relation: string | null }[];
+    const groups = new Map<string, typeof rows>();
+    for (const row of rows) {
+      const lemma = row.key.replace(/\d+$/, "").toLowerCase();
+      groups.set(lemma, [...(groups.get(lemma) ?? []), row]);
+    }
+    const blank = [...groups.values()]
+      .filter((group) => group.some((row) => row.gloss))
+      .flatMap((group) => group.filter((row) => !row.gloss && !row.relation).map((row) => row.key));
+    assert.deepEqual(blank.sort(), leftOut);
+
+    const glosses = searchForms("tigris").matches.map((match) => [match.key, match.gloss]);
+    assert.deepEqual(glosses.slice(0, 2), [
+      ["tigris1", "tiger, the tiger"],
+      ["Tigris2", "the river Tigris"],
+    ]);
+
+    // The rare namesake does not come before the usual word.
+    assert.equal(searchForms("mercis").matches[0]?.key, "merx");
+    for (const [query, usual] of [
+      ["measure", "modus"],
+      ["daylight", "dies"],
+      ["harbor", "portus"],
+      ["hoarse", "raucus"],
+    ] as const) {
+      assert.equal(searchEnglishGlosses(query).matches[0]?.key, usual, query);
+    }
+  });
+
   // Checks that in dictionary mode an English word spelled like a Latin name lists what it means first and the name last.
   // Dictionary mode put Scythes above falx, and for zone, cotton and lips showed little but an obscure name.
   it("lists the name after the words an English query means", () => {
