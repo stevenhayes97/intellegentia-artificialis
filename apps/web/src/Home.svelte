@@ -261,7 +261,7 @@
     <p class="credit">
       {#if art}
         {art.medium}: {art.artist}, {art.title},
-        <a href={art.source}>{art.museum}</a>
+        <a href={art.source}>{art.credit}</a>
         (CC0).
       {:else}
         Photograph: St. Peter's Basilica,

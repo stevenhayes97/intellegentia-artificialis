@@ -214,7 +214,7 @@ North rose window, Glorification of the Virgin, Chartres Cathedral, 13th century
 
 ## Feast day artwork on the home page
 
-These files are in `apps/web/src/assets/feasts/` and are listed in `apps/web/src/feast-art.ts`, which says which feast shows which. Each is resized to 1800px wide. The National Gallery's license comes from the open access flag in its [open data](https://github.com/NationalGalleryOfArt/opendata), the Met's from the public domain flag in its collection API.
+These files are in `apps/web/src/assets/feasts/` and are listed in `apps/web/src/feast-art.ts`, which says which feast shows which. Each is resized to 1800px wide. The National Gallery's license comes from the open access flag in its [open data](https://github.com/NationalGalleryOfArt/opendata), the Met's from the public domain flag in its collection API, and Cleveland's from the CC0 status in its open access API.
 
 ### `adoration-shepherds-catena.jpg`
 
@@ -304,12 +304,20 @@ Johann Koerbecke, The Ascension, 1456/1457. National Gallery of Art, Washington,
 - Author: National Gallery of Art, Washington
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
-### `pentecost-embroidery.jpg`
+### `pentecost-miniature.jpg`
 
-The Pentecost, Italian embroidery in silk and metal thread, 14th century. Metropolitan Museum of Art, 60.148.5. Shown on Pentecost. Cropped to leave out the mount.
+Pentecost, German miniature on vellum, mid 13th century. National Gallery of Art, Washington, 1961.17.4. Shown on Pentecost. Cropped at the top and bottom.
 
-- Source: https://www.metmuseum.org/art/collection/search/468566
-- Author: Metropolitan Museum of Art
+- Source: https://www.nga.gov/artworks/46308
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `trinity-icon-constantinople.jpg`
+
+Icon of the New Testament Trinity, tempera and gold on poplar, Constantinople, c. 1450. The Cleveland Museum of Art, 2016.32. Shown on Trinity Sunday. The wood edge is trimmed.
+
+- Source: https://clevelandart.org/art/2016.32
+- Author: The Cleveland Museum of Art
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
 ### `last-supper-ricci.jpg`
@@ -342,6 +350,38 @@ Guido Reni, The Immaculate Conception, oil on canvas, 1627. Metropolitan Museum 
 
 - Source: https://www.metmuseum.org/art/collection/search/437423
 - Author: Metropolitan Museum of Art
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `sacred-heart-macon.jpg`
+
+The Sacred Heart appearing to Saint Margaret Mary, stained glass, Saint Joseph Church, Macon, Georgia (detail). Shown on the Sacred Heart. Cropped at the top and bottom. The CC0 dedication is the photographer's own.
+
+- Source: https://commons.wikimedia.org/wiki/File:Saint_Joseph_Church_(Macon,_GA)_-_stained_glass,_Sacred_Heart_of_Jesus_appear_to_St._Margaret_Mary_-_detail.jpg
+- Author: Nheyob
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `transfiguration-bellini.jpg`
+
+Giovanni Bellini, The Transfiguration, Museo di Capodimonte, Naples, photographed on loan at the Louvre in 2023. Shown on the Transfiguration. The CC0 dedication is the photographer's own.
+
+- Source: https://commons.wikimedia.org/wiki/File:Paris_1er_-_Mus%C3%A9e_du_Louvre_-_Exposition_Naples_%C3%A0_Paris_-_La_Transfiguration_(Giovanni_Bellini).jpg
+- Author: Romainbehar
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `saint-helena-cima.jpg`
+
+Cima da Conegliano, Saint Helena, oil on panel, c. 1495. National Gallery of Art, Washington, 1961.9.12. Shown on the Exaltation of the Holy Cross. Cropped at the bottom.
+
+- Source: https://www.nga.gov/artworks/46111
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `christ-majesty-peterborough.jpg`
+
+Christ in Majesty with the symbols of the four Evangelists, miniature from a psalter, England (Peterborough Abbey?), c. 1235. The Cleveland Museum of Art, 1945.132. Shown on Christ the King. Cropped at the edges.
+
+- Source: https://clevelandart.org/art/1945.132
+- Author: The Cleveland Museum of Art
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
 ## Skipped because the license was unclear

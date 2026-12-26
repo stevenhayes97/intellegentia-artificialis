@@ -15,21 +15,31 @@ export type FeastArt = {
   title: string;
   artist: string;
   /** What the credit calls the work ("Painting: ..."). */
-  medium: "Painting" | "Embroidery" | "Relief";
+  medium: "Painting" | "Relief" | "Icon" | "Miniature" | "Stained glass";
   alt: string;
-  museum: "The Metropolitan Museum of Art" | "National Gallery of Art, Washington";
+  /** Who to credit in the link: the museum, or the photographer of a work photographed elsewhere. */
+  credit: string;
   source: string;
   /** CSS object-position: wide screens crop the height, narrow ones the width, so this keeps the main figures in view. */
   position: string;
 };
 
 const met = (id: number) => ({
-  museum: "The Metropolitan Museum of Art" as const,
+  credit: "The Metropolitan Museum of Art",
   source: `https://www.metmuseum.org/art/collection/search/${id}`,
 });
 const nga = (id: number) => ({
-  museum: "National Gallery of Art, Washington" as const,
+  credit: "National Gallery of Art, Washington",
   source: `https://www.nga.gov/artworks/${id}`,
+});
+const cleveland = (accession: string) => ({
+  credit: "The Cleveland Museum of Art",
+  source: `https://clevelandart.org/art/${accession}`,
+});
+/** A photograph on Wikimedia Commons that its own photographer released as CC0. */
+const commons = (photographer: string, file: string) => ({
+  credit: `photograph by ${photographer}`,
+  source: `https://commons.wikimedia.org/wiki/File:${file}`,
 });
 
 export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
@@ -155,15 +165,26 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
     position: "55% 0%",
   },
   pentecost: {
-    file: "pentecost-embroidery.jpg",
+    file: "pentecost-miniature.jpg",
     width: 1800,
-    height: 1297,
-    title: "The Pentecost",
-    artist: "Italian, 14th century",
-    medium: "Embroidery",
-    alt: "The Holy Spirit descends as a dove over the Virgin Mary and the apostles, who sit beneath arches.",
-    ...met(468566),
-    position: "50% 0%",
+    height: 1762,
+    title: "Pentecost",
+    artist: "German, 13th century",
+    medium: "Miniature",
+    alt: "The Holy Spirit descends as a white dove over the Virgin Mary, crowned and robed in blue, with the apostles on either side under a painted arch.",
+    ...nga(46308),
+    position: "50% 11%",
+  },
+  trinity: {
+    file: "trinity-icon-constantinople.jpg",
+    width: 1800,
+    height: 1042,
+    title: "The Trinity",
+    artist: "Constantinople, 15th century",
+    medium: "Icon",
+    alt: "Christ, holding a book, and God the Father sit side by side on a wide throne, with the Holy Spirit as a dove in a golden star between them.",
+    ...cleveland("2016.32"),
+    position: "50% 5%",
   },
   "corpus-christi": {
     file: "last-supper-ricci.jpg",
@@ -176,6 +197,34 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
     ...nga(12130),
     position: "46% 64%",
   },
+  "sacred-heart": {
+    file: "sacred-heart-macon.jpg",
+    width: 1800,
+    height: 1462,
+    title: "The Sacred Heart Appears to Saint Margaret Mary",
+    artist: "Saint Joseph Church, Macon, Georgia",
+    medium: "Stained glass",
+    alt: "Christ, with a golden halo and red robe, points to the glowing heart on his chest as Saint Margaret Mary kneels before him.",
+    ...commons(
+      "Nheyob",
+      "Saint_Joseph_Church_(Macon,_GA)_-_stained_glass,_Sacred_Heart_of_Jesus_appear_to_St._Margaret_Mary_-_detail.jpg",
+    ),
+    position: "50% 24%",
+  },
+  transfiguration: {
+    file: "transfiguration-bellini.jpg",
+    width: 1800,
+    height: 1366,
+    title: "The Transfiguration",
+    artist: "Giovanni Bellini",
+    medium: "Painting",
+    alt: "Christ, in white, stands with raised arms in an open landscape between two bearded prophets, Moses and Elijah, while three apostles crouch on the grass below.",
+    ...commons(
+      "Romainbehar",
+      "Paris_1er_-_Mus%C3%A9e_du_Louvre_-_Exposition_Naples_%C3%A0_Paris_-_La_Transfiguration_(Giovanni_Bellini).jpg",
+    ),
+    position: "50% 17%",
+  },
   assumption: {
     file: "assumption-poussin.jpg",
     width: 1800,
@@ -187,6 +236,17 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
     ...nga(46470),
     position: "52% 5%",
   },
+  exaltation: {
+    file: "saint-helena-cima.jpg",
+    width: 1800,
+    height: 1617,
+    title: "Saint Helena",
+    artist: "Cima da Conegliano",
+    medium: "Painting",
+    alt: "Saint Helena, crowned and wearing a red mantle, holds the tall wooden cross, with a hill town and a castle behind her.",
+    ...nga(46111),
+    position: "42% 6%",
+  },
   "all-saints": {
     file: "paradise-giovanni-di-paolo.jpg",
     width: 1800,
@@ -197,6 +257,17 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
     alt: "Robed saints greet one another in a garden beneath a row of trees.",
     ...met(436512),
     position: "45% 13%",
+  },
+  "christ-the-king": {
+    file: "christ-majesty-peterborough.jpg",
+    width: 1800,
+    height: 1726,
+    title: "Christ in Majesty",
+    artist: "English, 13th century",
+    medium: "Miniature",
+    alt: "Christ sits in majesty with his right hand raised in blessing and a book in his left, against a gold ground with the symbols of the Evangelists in the corners.",
+    ...cleveland("1945.132"),
+    position: "50% 38%",
   },
   "immaculate-conception": {
     file: "immaculate-conception-reni.jpg",

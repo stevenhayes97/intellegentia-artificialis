@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, it } from "node:test";
 import { FEAST_ART, feastArtOn } from "./src/feast-art.ts";
-import { dayIndexOf } from "./src/liturgical-calendar.ts";
+import { FEAST_BANNERS, dayIndexOf } from "./src/liturgical-calendar.ts";
 
 const folder = new URL("./src/assets/feasts/", import.meta.url);
 const file = (year: number, month: number, day: number) => feastArtOn(dayIndexOf(year, month, day))?.file ?? null;
@@ -32,24 +32,32 @@ describe("feastArtOn", () => {
       [2027, 3, 26, "crucifixion-signorelli.jpg"],
       [2027, 3, 28, "resurrection-benvenuto.jpg"],
       [2027, 5, 9, "ascension-koerbecke.jpg"],
-      [2027, 5, 16, "pentecost-embroidery.jpg"],
+      [2027, 5, 16, "pentecost-miniature.jpg"],
+      [2027, 5, 23, "trinity-icon-constantinople.jpg"],
       [2027, 5, 30, "last-supper-ricci.jpg"],
+      [2027, 6, 4, "sacred-heart-macon.jpg"],
+      [2027, 8, 6, "transfiguration-bellini.jpg"],
       [2027, 8, 15, "assumption-poussin.jpg"],
+      [2027, 9, 14, "saint-helena-cima.jpg"],
       [2027, 11, 1, "paradise-giovanni-di-paolo.jpg"],
+      [2027, 11, 21, "christ-majesty-peterborough.jpg"],
       [2027, 12, 8, "immaculate-conception-reni.jpg"],
     ];
     for (const [year, month, day, expected] of cases) assert.equal(file(year, month, day), expected);
     assert.equal(cases.length, Object.keys(FEAST_ART).length);
   });
 
-  it("keeps St. Peter's on other days and on feasts without a picture", () => {
+  it("keeps St. Peter's on other days", () => {
     assert.equal(file(2026, 12, 26), null);
     assert.equal(file(2027, 3, 27), null);
-    assert.equal(file(2027, 5, 23), null);
   });
 });
 
 describe("FEAST_ART", () => {
+  it("has a picture for every banner feast", () => {
+    for (const id of Object.keys(FEAST_BANNERS)) assert.ok(id in FEAST_ART, id);
+  });
+
   it("matches the files on disk, their sizes and the source list", () => {
     const art = Object.values(FEAST_ART);
     const sources = readFileSync(new URL("./images/SOURCES.md", import.meta.url), "utf8");
