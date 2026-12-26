@@ -568,7 +568,8 @@ function expandAdjectiveGenitive(nominative: string, fragment: string): string |
       if (!/\p{M}/u.test(character)) found.push(index);
       return found;
     }, []);
-    for (let at = bases.length - 1; at >= 1; at -= 1) {
+    // The last letter is the ending, never the restart: exsors, sortis is exsortis, not exsorsortis.
+    for (let at = bases.length - 2; at >= 1; at -= 1) {
       if (foldLatin(nom.normalize("NFD")[bases[at]] ?? "") !== tailFold[0]) continue;
       const candidate = nom.normalize("NFD").slice(0, bases[at]).normalize("NFC") + tail;
       if (foldLatin(candidate).endsWith("is")) return candidate;
@@ -579,8 +580,37 @@ function expandAdjectiveGenitive(nominative: string, fragment: string): string |
 
 /** One-ending adjectives that decline as consonant stems (abl. -e, gen. pl. -um) despite ending in -x or -ns. */
 const CONSONANT_STEM_ADJECTIVES = new Set(["supplex"]);
-/** One-ending adjectives that are i-stems without ending in -ns or -x. */
-const I_STEM_ADJECTIVES = new Set(["par", "dispar", "impar", "compar", "teres"]);
+/**
+ * One-ending adjectives that are i-stems without ending in -ns or -x: concors, concordia, concordium
+ * (Allen & Greenough 117-121). Listed word by word, because the ending does not tell: vetus, dives,
+ * particeps and princeps are consonant stems. A word belongs here only if a grammar or a text shows
+ * its -ia or -ium.
+ */
+const I_STEM_ADJECTIVES = new Set([
+  "par",
+  "dispar",
+  "impar",
+  "compar",
+  "teres",
+  "anceps",
+  "bicors",
+  "concors",
+  "discors",
+  "excors",
+  "expers",
+  "exsors",
+  "hebes",
+  "immisericors",
+  "iners",
+  "locuples",
+  "misericors",
+  "nostras",
+  "praeceps",
+  "socors",
+  "sollers",
+  "tardicors",
+  "vecors",
+]);
 
 function thirdDeclensionAdjectiveTable(entry: {
   orthography: string | null;

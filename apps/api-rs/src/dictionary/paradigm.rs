@@ -753,7 +753,8 @@ fn expand_adjective_genitive(nominative: &str, fragment: &str) -> Option<String>
             .map(|(i, _)| i)
             .collect();
         let tail_first = js::at(&tail_fold, 0);
-        for at in (1..bases.len()).rev() {
+        // The last letter is the ending, never the restart: exsors, sortis is exsortis, not exsorsortis.
+        for at in (1..bases.len().saturating_sub(1)).rev() {
             if fold_latin(&js::at(&decomposed, bases[at])) != tail_first {
                 continue;
             }
@@ -769,8 +770,35 @@ fn expand_adjective_genitive(nominative: &str, fragment: &str) -> Option<String>
 
 /// One-ending adjectives that decline as consonant stems despite ending in -x or -ns.
 const CONSONANT_STEM_ADJECTIVES: &[&str] = &["supplex"];
-/// One-ending adjectives that are i-stems without ending in -ns or -x.
-const I_STEM_ADJECTIVES: &[&str] = &["par", "dispar", "impar", "compar", "teres"];
+/// One-ending adjectives that are i-stems without ending in -ns or -x: concors, concordia, concordium
+/// (Allen & Greenough 117-121). Listed word by word, because the ending does not tell: vetus, dives,
+/// particeps and princeps are consonant stems. A word belongs here only if a grammar or a text shows
+/// its -ia or -ium.
+const I_STEM_ADJECTIVES: &[&str] = &[
+    "par",
+    "dispar",
+    "impar",
+    "compar",
+    "teres",
+    "anceps",
+    "bicors",
+    "concors",
+    "discors",
+    "excors",
+    "expers",
+    "exsors",
+    "hebes",
+    "immisericors",
+    "iners",
+    "locuples",
+    "misericors",
+    "nostras",
+    "praeceps",
+    "socors",
+    "sollers",
+    "tardicors",
+    "vecors",
+];
 
 re!(GENITIVE_IS, r"^[a-z]+is$");
 re!(ENDS_E, r"^[a-z]*e$");
@@ -1814,6 +1842,21 @@ mod tests {
         let stems = principal_stems(&header, VerbPattern::Third, "duc", false);
         assert_eq!(stems.perfect.as_deref(), Some("dux"));
         assert_eq!(stems.supine.as_deref(), Some("duct"));
+    }
+
+    // Checks that iners and praeceps decline as i-stems (inertium, praecipitia) and princeps as a consonant stem (principum).
+    // The i-stems are a word list copied from the TypeScript, and the two must agree or the word pages differ.
+    #[test]
+    fn tells_i_stem_adjectives_from_consonant_stems() {
+        let plural = |orthography: &str, genitive: &str| {
+            let table = third_declension_adjective_table(Some(orthography), Some(genitive)).unwrap();
+            let last = |label: &str| table.rows.iter().find(|row| row.label == label).unwrap().cells.last().cloned().unwrap();
+            (last("Nominative"), last("Genitive"))
+        };
+        assert_eq!(plural("iners", "ertis"), ("inertia".to_string(), "inertium".to_string()));
+        assert_eq!(plural("prae-ceps", "cĭpĭtis"), ("praecipitia".to_string(), "praecipitium".to_string()));
+        assert_eq!(plural("exsors", "sortis"), ("exsortia".to_string(), "exsortium".to_string()));
+        assert_eq!(plural("princeps", "cĭpis"), ("principa".to_string(), "principum".to_string()));
     }
 
     // Checks that orior, nascor and ruo build the future participle on the present stem (oriturus, not
