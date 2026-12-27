@@ -232,11 +232,19 @@ Vincenzo Catena, The Adoration of the Shepherds, oil on canvas, probably after 1
 - Author: Metropolitan Museum of Art
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
-### `holy-family-poussin-follower.jpg`
+### `holy-family-giorgione.jpg`
 
-Follower of Nicolas Poussin, The Holy Family on the Steps, 1648. National Gallery of Art, Washington, 1952.5.49. Shown on Holy Family.
+Giorgione, The Holy Family, probably c. 1500. National Gallery of Art, Washington, 1952.2.8. Shown on Holy Family on phones and other narrow screens.
 
-- Source: https://www.nga.gov/artworks/41664
+- Source: https://www.nga.gov/artworks/41590
+- Author: National Gallery of Art, Washington
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `flight-egypt-carpaccio.jpg`
+
+Vittore Carpaccio, The Flight into Egypt, c. 1515. National Gallery of Art, Washington, 1937.1.28. Shown on Holy Family on wide screens.
+
+- Source: https://www.nga.gov/artworks/32
 - Author: National Gallery of Art, Washington
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 

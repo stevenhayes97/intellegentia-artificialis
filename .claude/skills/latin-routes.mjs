@@ -1,5 +1,5 @@
 // Which accuracy skill checks what: /cicero (classical Latin, Roman history) or /jerome (Church
-// Latin, Christian history). The one source of truth for the split, used by the helper
+// Latin, Christian history, artwork). The one source of truth for the split, used by the helper
 // (.claude/skills/cicero/cicero.ts) and the reminder hook (.claude/hooks/latin-check.mjs).
 
 /** @typedef {"cicero" | "jerome"} AccuracySkill */
@@ -10,6 +10,9 @@ export const HISTORY_FILES = /^apps\/web\/src\/(roman-history\.ts|History\.svelt
 /** Files that are Church content throughout. */
 export const CHURCH_FILES =
   /^apps\/web\/(src\/(prayers\.ts|Prayers\.svelte|liturgical-calendar\.ts)|(prayers|liturgical-calendar)\.test\.ts)$/;
+
+/** The lists of the site's artwork. Jerome checks every picture, whatever its subject. */
+export const ART_FILES = /^apps\/web\/(src\/feast-art\.ts|images\/SOURCES\.md)$/;
 
 /** Files whose content is split item by item. Everything else (the dictionary included) is Cicero's. */
 const MIXED_FILES =
@@ -30,7 +33,7 @@ const SAINT = /\bSaints?\b|\bSt\.? [A-Z]/;
  * @returns {AccuracySkill}
  */
 export function skillFor(path, text) {
-  if (CHURCH_FILES.test(path)) return "jerome";
+  if (CHURCH_FILES.test(path) || ART_FILES.test(path)) return "jerome";
   if (!MIXED_FILES.test(path)) return "cicero";
   return CHURCH_WORDS.test(text) || SAINT.test(text) ? "jerome" : "cicero";
 }

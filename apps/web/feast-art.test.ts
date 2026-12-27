@@ -23,7 +23,7 @@ describe("feastArtOn", () => {
     const cases: [number, number, number, string][] = [
       [2026, 11, 29, "john-baptist-granacci.jpg"],
       [2026, 12, 25, "adoration-shepherds-catena.jpg"],
-      [2026, 12, 27, "holy-family-poussin-follower.jpg"],
+      [2026, 12, 27, "holy-family-giorgione.jpg"],
       [2027, 1, 3, "epiphany-botticelli.jpg"],
       [2027, 1, 10, "baptism-saint-bartholomew-master.jpg"],
       [2027, 2, 2, "presentation-pirez.jpg"],
@@ -88,8 +88,14 @@ describe("FEAST_ART", () => {
     for (const id of Object.keys(FEAST_BANNERS)) assert.ok(id in FEAST_ART, id);
   });
 
+  it("shows the Holy Family a second picture on wide screens", () => {
+    const art = feastArtOn(dayIndexOf(2026, 12, 27));
+    assert.equal(art?.file, "holy-family-giorgione.jpg");
+    assert.equal(art?.wide?.file, "flight-egypt-carpaccio.jpg");
+  });
+
   it("matches the files on disk, their sizes and the source list", () => {
-    const art = Object.values(FEAST_ART);
+    const art = Object.values(FEAST_ART).flatMap((entry) => (entry.wide ? [entry, entry.wide] : [entry]));
     const sources = readFileSync(new URL("./images/SOURCES.md", import.meta.url), "utf8");
     assert.deepEqual(art.map((entry) => entry.file).sort(), readdirSync(folder).sort());
     for (const entry of art) {

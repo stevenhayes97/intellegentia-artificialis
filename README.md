@@ -112,11 +112,15 @@ The example reads `ANTHROPIC_API_KEY` from `apps/api/.env`, or from the environm
 
 [`examples/sdk-example.ts`](examples/sdk-example.ts) asks Magister (Claude Sonnet 5.6, medium effort) for one beginner English sentence, then submits a deliberately imperfect Latin translation for a grade. It uses the same code as `/api/generate` and `/api/grade`, so it prints the `magister.usage` token lines too.
 
+## Artwork
+
+All artwork on the site must be tasteful and honor the people and events it depicts. Jesus was crucified, and Christians have been martyred in every age: art that shows their suffering is welcome, as long as it does not mock them. It must also be free to use, with its source and license listed in [`apps/web/images/SOURCES.md`](apps/web/images/SOURCES.md).
+
 ## Claude Code skills and agents
 
 The repo carries its own tooling for coding agents:
 
-- **Skills** (`.claude/skills/`), run as slash commands: `/ace-scan` (security scan), `/cicero` (classical Latin and Roman history check), `/jerome` (Church Latin and Christian history check), `/praetor` (dictionary data quality scan), `/ship-it` (PR, CI, merge), and `/combine-dependabot`.
+- **Skills** (`.claude/skills/`), run as slash commands: `/ace-scan` (security scan), `/cicero` (classical Latin and Roman history check), `/jerome` (Church Latin, Christian history, and artwork check), `/praetor` (dictionary data quality scan), `/ship-it` (PR, CI, merge), and `/combine-dependabot`.
 - **Subagents** (`.claude/agents/`): `mus` (reads attachments), `praetor` (reads data for `/praetor`), `sweeney` (maintenance), and `aquila` (security review of a branch's changes).
 
 [`.claude/skills/README.md`](.claude/skills/README.md) is the guide to all of them. The rules agents follow are in [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md).

@@ -23,7 +23,15 @@ export type FeastArt = {
   source: string;
   /** CSS object-position: wide screens crop the height, narrow ones the width, so this keeps the main figures in view. */
   position: string;
+  /** Shown instead on screens matching WIDE_SCREEN, for a picture whose figures stand too far apart for a phone. */
+  wide?: Omit<FeastArt, "wide">;
 };
+
+/**
+ * The media query for `wide` pictures. The banner is at most 32rem tall, so from 40rem up it is
+ * always wider than it is tall.
+ */
+export const WIDE_SCREEN = "(min-width: 40rem)";
 
 const met = (id: number) => ({
   credit: "The Metropolitan Museum of Art",
@@ -67,15 +75,26 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
     position: "6% 80%",
   },
   "holy-family": {
-    file: "holy-family-poussin-follower.jpg",
+    file: "holy-family-giorgione.jpg",
     width: 1800,
-    height: 1253,
-    title: "The Holy Family on the Steps",
-    artist: "follower of Nicolas Poussin",
+    height: 1460,
+    title: "The Holy Family",
+    artist: "Giorgione",
     medium: "Painting",
-    alt: "Mary sits on stone steps holding the Christ child, with a kneeling woman and a small boy on the left and Joseph resting in shadow on the right.",
-    ...nga(41664),
-    position: "48% 48%",
+    alt: "Joseph, bearded and holding a staff, sits beside Mary, who holds the Christ child on her lap, with an arched window behind them opening onto a landscape with a tower.",
+    ...nga(41590),
+    position: "36% 13%",
+    wide: {
+      file: "flight-egypt-carpaccio.jpg",
+      width: 1800,
+      height: 1166,
+      title: "The Flight into Egypt",
+      artist: "Vittore Carpaccio",
+      medium: "Painting",
+      alt: "Mary rides a donkey with the Christ child in her arms, and Joseph, in a red cloak, walks ahead with a staff through a bright landscape of water and hills.",
+      ...nga(32),
+      position: "58% 0%",
+    },
   },
   epiphany: {
     file: "epiphany-botticelli.jpg",

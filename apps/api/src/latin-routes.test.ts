@@ -26,6 +26,9 @@ describe("which accuracy skill checks what", () => {
   it("routes whole files", () => {
     assert.equal(skillFor("apps/web/src/prayers.ts", 'id: "x",'), "jerome");
     assert.equal(skillFor("apps/web/src/liturgical-calendar.ts", "x"), "jerome");
+    // Artwork is Jerome's whatever it shows, pagan statues included.
+    assert.equal(skillFor("apps/web/src/feast-art.ts", 'title: "x",'), "jerome");
+    assert.equal(skillFor("apps/web/images/SOURCES.md", "Athena Giustiniani"), "jerome");
     assert.equal(skillFor("apps/api/db-fixes/0099-x.sql", "a Christian church"), "cicero");
     assert.equal(skillFor("apps/web/src/grammar.ts", "the ablative"), "cicero");
   });
@@ -78,6 +81,7 @@ describe("the latin-check hook", () => {
     assert.match(constantine, /\/jerome/);
     assert.doesNotMatch(constantine, /\/cicero/);
     assert.match(run("apps/web/src/prayers.ts", { new_string: "x" }), /\/jerome/);
+    assert.match(run("apps/web/src/feast-art.ts", { new_string: "x" }), /\/jerome/);
     assert.equal(run("apps/web/src/api.ts", { new_string: "x" }), "");
   });
 });
