@@ -42,12 +42,21 @@ pub enum Prefer {
 struct Candidate {
     row: EntryRow,
     gloss: Option<String>,
+    /// Characters of Lewis & Short's article.
+    article_length: i64,
+}
+
+impl Candidate {
+    fn has_gloss(&self) -> bool {
+        self.gloss.as_deref().is_some_and(|g| !js::trim(g).is_empty())
+    }
 }
 
 const CANDIDATE_COLUMNS: &str = "SELECT e.entry_key, e.part_of_speech, e.title_orthography, e.title_genitive, e.declension,
         e.gender, e.main_notes,
         (SELECT definition FROM curated_definitions d
-         WHERE d.entry_key = e.entry_key AND d.rank = 1) AS gloss
+         WHERE d.entry_key = e.entry_key AND d.rank = 1) AS gloss,
+        coalesce(length(e.raw_json), 0) AS article_length
  FROM entries e";
 
 fn candidate_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Candidate> {
@@ -62,6 +71,7 @@ fn candidate_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Candidate> {
             main_notes: row.get(6)?,
         },
         gloss: row.get(7)?,
+        article_length: row.get(8)?,
     })
 }
 
@@ -121,12 +131,13 @@ pub fn lookup_paradigm(raw: &str, prefer: Prefer, letterform: Letterform) -> Opt
         return None;
     }
 
+    let longest = longest_article(&rows);
     let mut ranked: Vec<(Candidate, WordTable, Option<ParadigmTable>, i64)> = rows
         .into_iter()
         .filter_map(|candidate| {
             let detail = load_word_table(&candidate.row.entry_key, letterform)?;
             let table = detail.table.clone().or_else(|| extra_table(&candidate.row));
-            let score = rank(&candidate, table.as_ref(), prefer);
+            let score = rank(&candidate, table.as_ref(), prefer, longest);
             Some((candidate, detail, table, score))
         })
         .collect();
@@ -154,7 +165,23 @@ pub fn lookup_paradigm(raw: &str, prefer: Prefer, letterform: Letterform) -> Opt
     })
 }
 
-fn rank(candidate: &Candidate, table: Option<&ParadigmTable>, prefer: Prefer) -> i64 {
+/// Entries reviewed as the usual word of their spelling where article length says otherwise
+/// (see `usualNamesakes` in `paradigm-lookup.ts`, which reads the same file).
+static USUAL_NAMESAKES: LazyLock<Vec<String>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../api/src/dictionary/usual-namesakes.json"))
+        .expect("usual-namesakes.json")
+});
+
+/// The longest article among the common words (not names) that have a gloss.
+fn longest_article(rows: &[Candidate]) -> i64 {
+    rows.iter()
+        .filter(|item| item.has_gloss() && !item.row.entry_key.starts_with(|c: char| c.is_ascii_uppercase()))
+        .map(|item| item.article_length)
+        .max()
+        .unwrap_or(0)
+}
+
+fn rank(candidate: &Candidate, table: Option<&ParadigmTable>, prefer: Prefer, longest: i64) -> i64 {
     let kind = classify_part(candidate.row.part_of_speech.as_deref());
     let preferred = match prefer {
         Prefer::Noun => WordClass::Noun,
@@ -169,8 +196,12 @@ fn rank(candidate: &Candidate, table: Option<&ParadigmTable>, prefer: Prefer) ->
     if table.is_some() {
         score += 50;
     }
-    if candidate.gloss.as_deref().is_some_and(|g| !js::trim(g).is_empty()) {
-        score += 5;
+    // Rare namesakes have a gloss too. One whose article is under half as long as the longest is the
+    // less usual word: litus (a smearing) beside litus (shore).
+    if USUAL_NAMESAKES.contains(&candidate.row.entry_key) {
+        score += 6;
+    } else if candidate.has_gloss() {
+        score += if 2 * candidate.article_length < longest { 4 } else { 5 };
     }
     score
 }
