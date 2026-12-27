@@ -6,6 +6,9 @@ const SLUGS = new Set([
   "aquila",
   "dog",
   "gladius",
+  "spatha",
+  "long-sword",
+  "scabbard",
   "legionary",
   "temple",
   "cathedral",
@@ -30,6 +33,16 @@ describe("svgSlugForWordKey", () => {
   it("maps lemmas to English SVG basenames", () => {
     assert.equal(svgSlugForWordKey("canis1", SLUGS), "dog");
     assert.equal(svgSlugForWordKey("fulmen", SLUGS), "lightning-bolt");
+  });
+
+  // Checks that each sword word gets its own sword, and that a plain "sword" stays a gladius.
+  // The medieval long sword must never stand in for the Roman spatha.
+  it("tells gladius, spatha, ensis and vagina apart", () => {
+    assert.equal(svgSlugForWordKey("vagina", SLUGS, "sheath"), "scabbard");
+    assert.equal(svgSlugForWordKey("gladius", SLUGS, "sword"), "gladius");
+    assert.equal(svgSlugForWordKey("spatha", SLUGS, "broadsword"), "spatha");
+    assert.equal(svgSlugForWordKey("ensis", SLUGS, "sword"), "long-sword");
+    assert.equal(svgSlugForWordKey("machaera1", SLUGS, "sword"), "gladius");
   });
 
   // Checks that per-entry overrides win (aedes and templum to temple).
