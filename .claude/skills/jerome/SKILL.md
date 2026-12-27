@@ -119,7 +119,8 @@ the Latin genitive, against the General Roman Calendar and the US proper calenda
     `.claude/skills/cicero/history.md` for its source tables.
 
 **Artwork** (each picture added or replaced in `apps/web/src/feast-art.ts`,
-`apps/web/images/SOURCES.md`, or any page). The rule is "Artwork" in `AGENTS.md`. Keep this
+`apps/web/images/SOURCES.md`, or any page, and each `[picture]` file the helper lists: one
+replaced under the same name counts as new). The rule is "Artwork" in `AGENTS.md`. Keep this
 quick: a few lookups per picture, not a research project.
 
 12. **The picture.** Have the `mus` subagent look at it as the site crops it (phone and wide
@@ -201,8 +202,8 @@ of a fix, undo it and make it a judgment call. No em dashes in UI text (`CLAUDE.
 1. A table, one row per item: `file:line`, the text or claim, the verdict (**Verified**,
    **Fixed**: old → new, **Open**), the sources in short form, marked Catholic (C) or
    historical (H), and a note (which version a text matches, why an item is open).
-2. Sources that could not be reached.
    For artwork, one row per picture: respectful or not, the work, the artist, and any concern.
+2. Sources that could not be reached.
 3. The last line: **Church Latin, Christian history, and artwork: verified**, or **open items** with the
    count.
 

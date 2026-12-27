@@ -29,6 +29,7 @@ describe("which accuracy skill checks what", () => {
     // Artwork is Jerome's whatever it shows, pagan statues included.
     assert.equal(skillFor("apps/web/src/feast-art.ts", 'title: "x",'), "jerome");
     assert.equal(skillFor("apps/web/images/SOURCES.md", "Athena Giustiniani"), "jerome");
+    assert.equal(skillFor("apps/web/src/assets/feasts/holy-family-giorgione.jpg", ""), "jerome");
     assert.equal(skillFor("apps/api/db-fixes/0099-x.sql", "a Christian church"), "cicero");
     assert.equal(skillFor("apps/web/src/grammar.ts", "the ablative"), "cicero");
   });
@@ -65,10 +66,11 @@ describe("which accuracy skill checks what", () => {
 });
 
 describe("the helper's scope for Jerome", () => {
-  // Checks that the lines of the artwork lists are printed, though none of them is Latin.
+  // Checks that the artwork lists' lines are printed, though none is Latin, and the pictures are named.
   it("shows the artwork lists", () => {
     const helper = join(repoRoot, ".claude/skills/cicero/cicero.ts");
-    const files = ["apps/web/images/SOURCES.md", "apps/web/src/feast-art.ts"];
+    const picture = "apps/web/src/assets/feasts/john-baptist-granacci.jpg";
+    const files = ["apps/web/images/SOURCES.md", "apps/web/src/feast-art.ts", picture];
     const out = execFileSync(
       process.execPath,
       ["--import", "tsx", helper, "scope", "--skill", "jerome", "--audit", ...files],
@@ -76,6 +78,8 @@ describe("the helper's scope for Jerome", () => {
     );
     assert.match(out, /: ### `john-baptist-granacci\.jpg`/);
     assert.match(out, /: +file: "john-baptist-granacci\.jpg"/);
+    // A picture is listed by itself, so one replaced under the same name is not missed.
+    assert.ok(out.includes(`## ${picture}  [picture]`));
   });
 });
 
