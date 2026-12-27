@@ -1,21 +1,21 @@
 #!/usr/bin/env node
-// PostToolUse hook (.claude/settings.json): after Claude edits the History tab, the prayers, or the
-// liturgical calendar, tell it which accuracy skill to run before saying the work is done: /cicero
-// (classical Latin, Roman history) or /jerome (Church Latin, Christian history). It only adds a
+// PostToolUse hook (.claude/settings.json): after Claude edits the History tab, the prayers, the
+// liturgical calendar, or the artwork lists, tell it which accuracy skill to run before saying the work is done: /cicero
+// (classical Latin, Roman history) or /jerome (Church Latin, Christian history, artwork). It only adds a
 // reminder to Claude's context; it changes no file and never blocks the edit. The split itself is in
 // .claude/skills/latin-routes.mjs.
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import { CHURCH_FILES, HISTORY_FILES, itemAround, skillFor } from "../skills/latin-routes.mjs";
+import { ART_FILES, CHURCH_FILES, HISTORY_FILES, itemAround, skillFor } from "../skills/latin-routes.mjs";
 
 const CHECKS = {
   cicero: "/cicero (.claude/skills/cicero/SKILL.md: classical Latin and Roman history)",
-  jerome: "/jerome (.claude/skills/jerome/SKILL.md: Church Latin and Christian history)",
+  jerome: "/jerome (.claude/skills/jerome/SKILL.md: Church Latin, Christian history, and artwork)",
 };
 
 /** The skills the edited items belong to; both when the edit cannot be found in the file. */
 function skillsFor(path, file, toolInput) {
-  if (CHURCH_FILES.test(path)) return ["jerome"];
+  if (CHURCH_FILES.test(path) || ART_FILES.test(path)) return ["jerome"];
   const edits = toolInput?.edits ?? [toolInput];
   const text = readFileSync(file, "utf8");
   const lines = text.split("\n");
@@ -44,7 +44,7 @@ process.stdin.on("end", () => {
     const root = process.env.CLAUDE_PROJECT_DIR ?? event.cwd ?? process.cwd();
     const absolute = resolve(root, file);
     const path = relative(root, absolute).split("\\").join("/");
-    if (!HISTORY_FILES.test(path) && !CHURCH_FILES.test(path)) return;
+    if (!HISTORY_FILES.test(path) && !CHURCH_FILES.test(path) && !ART_FILES.test(path)) return;
     const skills = skillsFor(path, absolute, event.tool_input);
     process.stdout.write(
       JSON.stringify({

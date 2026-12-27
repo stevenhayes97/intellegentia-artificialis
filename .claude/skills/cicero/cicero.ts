@@ -53,7 +53,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { CHURCH_FILES, HISTORY_FILES, itemAround, skillFor } from "../latin-routes.mjs";
+import { ART_FILES, CHURCH_FILES, HISTORY_FILES, itemAround, skillFor } from "../latin-routes.mjs";
 
 const repoRoot = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const scriptPath = fileURLToPath(import.meta.url);
@@ -335,7 +335,8 @@ async function route(): Promise<void> {
     if (isBinary(path)) continue;
     for (const a of withSkill(path, addedLines(sha, path, untracked.has(path)))) {
       // An English line about the Church on a page counts too: it is a claim, though it holds no Latin.
-      const claim = kind === "ui" && a.skill === "jerome";
+      // So does a line in the artwork lists: it means a picture to check.
+      const claim = (kind === "ui" && a.skill === "jerome") || ART_FILES.test(path);
       if (a.text.trim() !== "" && (claim || checkable(kind, looksLatin(a.text, dictionary)))) found[a.skill].add(path);
     }
   }

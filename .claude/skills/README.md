@@ -26,7 +26,7 @@ listed under [Subagents](#subagents).
 | --- | --- | --- | --- |
 | [`/ace-scan`](#ace-scan) | Security scan for ways an attacker could run code | You only | Working tree (simple security fixes); never commits |
 | [`/cicero`](#cicero) | Check that changed classical Latin and general Roman history content are accurate | You or Claude | Working tree (clear Latin and history errors in changed or audited files); never commits |
-| [`/jerome`](#jerome) | Check that changed Church Latin matches the Church's text, and that Christian history is accurate by Catholic and historical sources | You or Claude | Working tree (clear errors in changed or audited files); never commits |
+| [`/jerome`](#jerome) | Check that changed Church Latin matches the Church's text, that Christian history is accurate by Catholic and historical sources, and that new artwork honors its subject | You or Claude | Working tree (clear errors in changed or audited files); never commits |
 | [`/praetor`](#praetor) | Scan dictionary data for quality problems with cheaper subagents | You or Claude | Its bookmark file; then only the findings you pick, in the working tree; never commits |
 | [`/ship-it`](#ship-it) | Commit, open a PR, wait for CI, merge when green | You only | Commits, pushes, opens and merges a PR to `main` |
 | [`/combine-dependabot`](#combine-dependabot) | Fold the open Dependabot PRs into one, check it, ship it | You only | A new branch and PR (via `/ship-it`); never the Dependabot PRs |
@@ -218,12 +218,13 @@ files with `--audit`). Named for St. Jerome, Doctor of the Church and translator
 of the Vulgate. Makes sure prayers, liturgy, Vulgate quotations, and the calendar
 of saints are the Church's own text, and that Christian history on the site
 (persecutions, councils, popes and bishops, the Church under the emperors) is
-accurate by both Catholic and independent historical sources. Classical Latin and
-general Roman history go to [`/cicero`](#cicero).
+accurate by both Catholic and independent historical sources. Also checks that new
+or replaced artwork is tasteful and honors its subject. Classical Latin and general
+Roman history go to [`/cicero`](#cicero).
 
 - **Started by:** you (`/jerome`), Claude on its own during a dev session once it
-  has written or changed Church Latin or Christian history, or as part of step 0b
-  of `/ship-it`.
+  has written or changed Church Latin or Christian history or added artwork, or as
+  part of step 0b of `/ship-it`.
 - **Changes:** fixes clear errors (a word that differs from the Church's text, a
   wrong verse, date, or name, a legend stated as fact) in the changed or audited
   files. Never commits.
@@ -258,12 +259,17 @@ general Roman history go to [`/cicero`](#cicero).
    Theodosian Code), Livius.org, Wace's *Dictionary of Early Christian
    Biography*. An event is Verified by a primary source, or by one Catholic and
    one independent historical reference that agree. When they disagree, it asks.
-5. **Fixes clear errors, then reports** every item with its verdict and sources.
+5. **Checks new artwork**, whatever its subject: the picture is respectful (scenes of
+   suffering are fine, mockery is not) and well cropped, its details match the museum's
+   record, and a quick background check on the artist and the work turns up no concern.
+   Concerns go to you to decide.
+6. **Fixes clear errors, then reports** every item with its verdict and sources.
 
 ### Network access
 
-These hosts: `www.vatican.va`, `www.biblegateway.com`, `www.thelatinlibrary.com`,
-`www.livius.org`, `www.newadvent.org`, `www.ccel.org`, and `www.tertullian.org`.
+These hosts, plus the museum's own for artwork: `www.vatican.va`,
+`www.biblegateway.com`, `www.thelatinlibrary.com`, `www.livius.org`,
+`www.newadvent.org`, `www.ccel.org`, and `www.tertullian.org`.
 Items it cannot check for want of a source are reported as Open.
 
 ### Files

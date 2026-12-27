@@ -8,6 +8,7 @@ This is a free, non-profit, educational tool for anyone who wants to study, lear
 
 - the tutor, its prompts, or the Claude API calls: the opening section and "Magister test contract"
 - anything the browser loads, or anything logged or stored about visitors: "Privacy: no third parties, no tracking"
+- any picture the site shows: "Artwork"
 - `apps/api/lewis_short.db`, word origins, or `apps/api/db-fixes/`: "Dictionary data"
 - skills or subagents: "Developer skills" and "Developer agents"
 
@@ -18,6 +19,10 @@ User-facing copy (labels, buttons, headings, placeholders, tooltips, error messa
 ## No third parties, no tracking
 
 Visitors' browsers load and contact only this site, and the app does not track them. Self-host fonts, scripts, and images, and keep both CSPs same-origin. If something seems to need another host, ask me first. `apps/web/server.test.mjs` is the backstop.
+
+## Artwork
+
+All artwork on the site must be tasteful and honor the people and events it depicts. Jesus was crucified, and Christians have been martyred in every age: art that shows their suffering is welcome, as long as it does not mock them. Run `/jerome` on any artwork you add or replace, before telling me it is done. `AGENTS.md`, "Artwork", has the details.
 
 ## How to approach a feature request
 
@@ -39,7 +44,7 @@ Project skills live in `.claude/skills/`. A skill's `SKILL.md` is authoritative:
 **Latin and history checks.** Once you have written or changed Latin or history content, run the matching check yourself before telling me the work is done:
 
 - `/cicero`: classical Latin and general Roman history
-- `/jerome`: Church Latin and Christian history
+- `/jerome`: Church Latin and Christian history, and all artwork
 
 Such content includes UI text, curated definitions or sentences, mottos, prayers, the liturgical calendar, prompt examples, dictionary code that generates forms, and the History tab. If unsure which check applies, `npx tsx .claude/skills/cicero/cicero.ts route` says; read only that one. They check changed files only (`--audit <paths>` checks whole files). When you start one yourself, fix clear errors and list the judgment calls for me instead of asking.
 
@@ -92,4 +97,4 @@ Hooks in `.claude/settings.json` back up the rules above. When one refuses a cal
 - `.claude/hooks/user-only-skills.mjs` (Skill): refuses a user-only skill unless my latest message typed its command, and always from a subagent.
 - `.claude/hooks/delegate-attachments.mjs` (Read): refuses images and PDFs to the main agent.
 - `.claude/hooks/aquila-bash.mjs` (Bash): holds the `aquila` agent to read-only `git` commands and `npm audit`. It affects no other agent.
-- `.claude/hooks/latin-check.mjs` (after an edit): reminds you to run `/cicero` or `/jerome` after edits to the History tab, the prayers, or the calendar. It refuses nothing.
+- `.claude/hooks/latin-check.mjs` (after an edit): reminds you to run `/cicero` or `/jerome` after edits to the History tab, the prayers, the calendar, or the artwork lists. It refuses nothing.

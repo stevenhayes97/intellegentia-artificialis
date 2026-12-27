@@ -1,6 +1,6 @@
 ---
 name: jerome
-description: Check that the Church Latin a change adds or alters (prayers, liturgy, Vulgate quotations, the calendar of saints) matches the Church's own text, and that its Christian history (persecutions, councils, popes and bishops, saints, the Church under the Roman emperors) is accurate against both reliable Catholic sources and independent historical ones. Classical Latin and general Roman history belong to /cicero. Only changed files are checked, unless --audit names whole files. Fixes clear errors, asks about judgment calls, never commits. Run it yourself during a dev session once you have written or changed Church Latin or Christian history content, before saying the work is done; also when the user invokes /jerome, and as step 0b of /ship-it.
+description: Check that the Church Latin a change adds or alters (prayers, liturgy, Vulgate quotations, the calendar of saints) matches the Church's own text, and that its Christian history (persecutions, councils, popes and bishops, saints, the Church under the Roman emperors) is accurate against both reliable Catholic sources and independent historical ones; and that artwork the change adds or replaces is tasteful, honors its subject, and passes a quick background check on the artist and the work. Classical Latin and general Roman history belong to /cicero. Only changed files are checked, unless --audit names whole files. Fixes clear errors, asks about judgment calls, never commits. Run it yourself during a dev session once you have written or changed Church Latin or Christian history content or added artwork, before saying the work is done; also when the user invokes /jerome, and as step 0b of /ship-it.
 disable-model-invocation: false
 argument-hint: "[--report-only] [--base REF] [--audit] [path ...]"
 allowed-tools:
@@ -20,6 +20,7 @@ allowed-tools:
   - Glob
   - WebFetch
   - WebSearch
+  - Agent(mus)
   - AskUserQuestion
 ---
 
@@ -32,6 +33,8 @@ Church's own texts, teaching, saints, and calendar, and supported by the histori
 evidence about events. He checks **changed files only**, unless `--audit` names whole
 files, and leaves every item **Verified** (with sources), **Fixed**, or **Open** (with
 the reason). Nothing passes because it looks right.
+
+He also checks **all new or replaced artwork**, whatever its subject.
 
 **Not Jerome's:** classical Latin, everything in the dictionary, and general Roman history.
 `/cicero` checks those. `.claude/skills/latin-routes.mjs` decides item by item, and each item is
@@ -72,7 +75,7 @@ judgment calls in your message to the user.
 3. If a `[history]` file is listed, `helper history --skill jerome` prints the History page's
    Christian items as a checklist with `file:line`: check those on changed lines (with `--audit`,
    all).
-4. If nothing is in scope, report **No Church Latin or Christian history in this change** and stop.
+4. If nothing is in scope, report **No Church Latin, Christian history, or artwork in this change** and stop.
 
 ## 2. Check every item
 
@@ -114,6 +117,27 @@ the Latin genitive, against the General Roman Calendar and the US proper calenda
 11. **The rest of the item.** Latin titles and claims about Roman offices or wars in the same item
     are checked too. If those need more than the sources below, read
     `.claude/skills/cicero/history.md` for its source tables.
+
+**Artwork** (each picture added or replaced in `apps/web/src/feast-art.ts`,
+`apps/web/images/SOURCES.md`, or any page). The rule is "Artwork" in `AGENTS.md`. Keep this
+quick: a few lookups per picture, not a research project.
+
+12. **The picture.** Have the `mus` subagent look at it as the site crops it (phone and wide
+    screen). It is tasteful and honors its subject; the main figures are dignified and not cut
+    off; the alt text and title match what it shows. The Crucifixion, martyrdom, and other
+    suffering are fine. Mockery, caricature, or a sexualized treatment of a holy figure is not.
+13. **The work.** Title, artist, date, and license match the museum's own record. Look for known
+    doubts: a disputed attribution, a claimed forgery or heavy repainting, theft or an unresolved
+    ownership claim, or a satirical or blasphemous intent.
+14. **The artist.** Who they were, when and where they worked, and whether anything about them
+    would make this picture dishonor its subject or trouble a reasonable visitor.
+
+Use the museum's page, open data, or API first, then a scholarly catalogue or encyclopedia.
+Wikipedia may point to a problem here, but does not verify one. Finding nothing is reported as
+"no concerns found in <sources>", never as proof that there are none. A picture that clearly mocks
+its subject is a clear error: take it out of use if the change can keep the previous one, else ask.
+Every other concern is a judgment call for the user, with the source quoted: do not drop a picture
+on your own over the artist's life or a scholarly dispute.
 
 ## 3. Sources and the bar for "Verified"
 
@@ -178,7 +202,8 @@ of a fix, undo it and make it a judgment call. No em dashes in UI text (`CLAUDE.
    **Fixed**: old → new, **Open**), the sources in short form, marked Catholic (C) or
    historical (H), and a note (which version a text matches, why an item is open).
 2. Sources that could not be reached.
-3. The last line: **Church Latin and Christian history: verified**, or **open items** with the
+   For artwork, one row per picture: respectful or not, the work, the artist, and any concern.
+3. The last line: **Church Latin, Christian history, and artwork: verified**, or **open items** with the
    count.
 
 ## When run from /ship-it
