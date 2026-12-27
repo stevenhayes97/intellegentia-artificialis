@@ -218,7 +218,7 @@ These files are in `apps/web/src/assets/feasts/` and are listed in `apps/web/src
 
 ### `john-baptist-granacci.jpg`
 
-Francesco Granacci, Saint John the Baptist Bearing Witness, oil and gold on wood, c. 1506-7. Metropolitan Museum of Art, 1970.134.2. Shown in Advent, except on the Immaculate Conception. The photograph's thin dark edge is trimmed.
+Workshop of Francesco Granacci, Saint John the Baptist Bearing Witness, oil and gold on wood, c. 1506-7. Metropolitan Museum of Art, 1970.134.2. Shown in Advent, except on the Immaculate Conception. The photograph's thin dark edge is trimmed.
 
 - Source: https://www.metmuseum.org/art/collection/search/436568
 - Author: Metropolitan Museum of Art
@@ -370,7 +370,7 @@ Guido Reni, The Immaculate Conception, oil on canvas, 1627. Metropolitan Museum 
 
 ### `sacred-heart-macon.jpg`
 
-The Sacred Heart appearing to Saint Margaret Mary, stained glass, Saint Joseph Church, Macon, Georgia (detail). Shown on the Sacred Heart. Cropped at the top and bottom. The CC0 dedication is the photographer's own.
+The Sacred Heart appearing to Saint Margaret Mary, stained glass by Mayer & Co., Munich, Saint Joseph Church, Macon, Georgia (detail). Shown on the Sacred Heart. Cropped at the top and bottom. The CC0 dedication is the photographer's own.
 
 - Source: https://commons.wikimedia.org/wiki/File:Saint_Joseph_Church_(Macon,_GA)_-_stained_glass,_Sacred_Heart_of_Jesus_appear_to_St._Margaret_Mary_-_detail.jpg
 - Author: Nheyob

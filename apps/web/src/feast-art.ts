@@ -57,7 +57,7 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
     width: 1800,
     height: 615,
     title: "Saint John the Baptist Bearing Witness",
-    artist: "Francesco Granacci",
+    artist: "workshop of Francesco Granacci",
     medium: "Painting",
     alt: "Saint John the Baptist, in a pink cloak, stands on a rock in a wooded wilderness and stretches out his arm as he speaks to the people gathered around him.",
     ...met(436568),
@@ -149,7 +149,7 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
     medium: "Relief",
     alt: "Painted wood carving of Christ riding a donkey toward a city gate, with his disciples behind him and a kneeling figure spreading a cloak in his path.",
     ...met(470618),
-    position: "45% 4%",
+    position: "45% 21%",
   },
   "holy-thursday": {
     file: "washing-feet-garofalo.jpg",
@@ -160,7 +160,7 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
     medium: "Painting",
     alt: "Christ kneels to wash a disciple's feet in a brass basin, with the other disciples seated around him.",
     ...nga(118598),
-    position: "49% 61%",
+    position: "49% 55%",
   },
   "good-friday": {
     file: "crucifixion-signorelli.jpg",
@@ -204,7 +204,7 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
     medium: "Miniature",
     alt: "The Holy Spirit descends as a white dove over the Virgin Mary, crowned and robed in blue, with the apostles on either side under a painted arch.",
     ...nga(46308),
-    position: "50% 11%",
+    position: "50% 24%",
   },
   trinity: {
     file: "trinity-icon-constantinople.jpg",
@@ -240,7 +240,7 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
       "Nheyob",
       "Saint_Joseph_Church_(Macon,_GA)_-_stained_glass,_Sacred_Heart_of_Jesus_appear_to_St._Margaret_Mary_-_detail.jpg",
     ),
-    position: "50% 24%",
+    position: "50% 33%",
   },
   transfiguration: {
     file: "transfiguration-bellini.jpg",
@@ -276,7 +276,7 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
     medium: "Painting",
     alt: "Saint Helena, crowned and wearing a red mantle, holds the tall wooden cross, with a hill town and a castle behind her.",
     ...nga(46111),
-    position: "42% 6%",
+    position: "42% 14%",
   },
   "all-saints": {
     file: "paradise-giovanni-di-paolo.jpg",
