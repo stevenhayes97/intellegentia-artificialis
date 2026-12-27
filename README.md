@@ -120,7 +120,7 @@ All artwork on the site must be tasteful and honor the people and events it depi
 
 The repo carries its own tooling for coding agents:
 
-- **Skills** (`.claude/skills/`), run as slash commands: `/ace-scan` (security scan), `/cicero` (classical Latin and Roman history check), `/jerome` (Church Latin, Christian history, and artwork check), `/praetor` (dictionary data quality scan), `/ship-it` (PR, CI, merge), and `/combine-dependabot`.
+- **Skills** (`.claude/skills/`), run as slash commands: `/ace-scan` (security scan), `/cicero` (classical Latin and Roman history check), `/jerome` (Church Latin, Christian history, and artwork check), `/praetor` (dictionary data quality scan), `/ship-it` (PR, CI, merge), and `/combine-dependabot`. `/cicero` and `/jerome` also run in CI on Sweeney's and other contributors' pull requests that touch Latin, history, or artwork ([workflow](.github/workflows/latin-check.yml)).
 - **Subagents** (`.claude/agents/`): `mus` (reads attachments), `praetor` (reads data for `/praetor`), `sweeney` (maintenance), and `aquila` (security review of a branch's changes).
 
 [`.claude/skills/README.md`](.claude/skills/README.md) is the guide to all of them. The rules agents follow are in [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md).
