@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { dictionaryDb } from "./db.ts";
 import { deriveDeclension, expandGenitive } from "./daily.ts";
 import {
@@ -118,6 +119,15 @@ export function lookupParadigm(
   };
 }
 
+/**
+ * Entries reviewed as the usual word of their spelling where article length says otherwise: edo (eat)
+ * has a shorter article than edo (give forth), and malum (evil) is only a pointer to malus. Shared
+ * with the Rust service.
+ */
+const usualNamesakes = new Set(
+  JSON.parse(readFileSync(new URL("./usual-namesakes.json", import.meta.url), "utf8")) as string[],
+);
+
 /** The longest article among the common words (not names) that have a gloss. */
 function longestArticle(rows: readonly EntryRow[]): number {
   const words = rows.filter((row) => row.gloss?.trim() && !/^[A-Z]/.test(row.entry_key));
@@ -132,7 +142,8 @@ function rank(row: EntryRow, table: ParadigmTable | null, prefer: "noun" | "verb
   if (table) score += 50;
   // Rare namesakes have a gloss too. One whose article is under half as long as the longest is the
   // less usual word: litus (a smearing) beside litus (shore).
-  if (row.gloss?.trim()) score += 2 * Number(row.article_length) < longest ? 4 : 5;
+  if (usualNamesakes.has(row.entry_key)) score += 6;
+  else if (row.gloss?.trim()) score += 2 * Number(row.article_length) < longest ? 4 : 5;
   return score;
 }
 

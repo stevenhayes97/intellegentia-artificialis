@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { readFileSync } from "node:fs";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
 import { createApp } from "./app.ts";
+import { dictionaryDb } from "./dictionary/db.ts";
 import { lookupParadigm } from "./dictionary/paradigm-lookup.ts";
 
 function cell(hit: ReturnType<typeof lookupParadigm>, label: string, index: number): string | undefined {
@@ -72,6 +74,26 @@ describe("lookupParadigm", () => {
     ] as const) {
       assert.equal(lookupParadigm(query, kind)?.word.key, key, query);
     }
+  });
+
+  // Checks that the reviewed exceptions win where the longer article belongs to the less usual word, and only for their own class.
+  // A beginner looking up edo wants "eat", not "give forth"; edo as a noun is still "big eater".
+  it("prefers a reviewed usual word over a longer article", () => {
+    assert.equal(lookupParadigm("edo", "verb")?.word.gloss, "eat");
+    assert.equal(lookupParadigm("edo", "noun")?.word.key, "edo3");
+    assert.equal(lookupParadigm("malum", "noun")?.word.gloss, "evil");
+    assert.equal(cell(lookupParadigm("malum", "noun"), "Genitive", 0), "malī");
+  });
+
+  // Checks that the exceptions list has no duplicates, that every key is a dictionary entry, and that each spelling has one.
+  // A mistyped key would silently do nothing, and two for one spelling would compete.
+  it("lists only real entries as usual namesakes", () => {
+    const keys = JSON.parse(
+      readFileSync(new URL("./dictionary/usual-namesakes.json", import.meta.url), "utf8"),
+    ) as string[];
+    const entry = dictionaryDb.prepare("SELECT 1 FROM entries WHERE entry_key = ?");
+    for (const key of keys) assert.ok(entry.get(key), key);
+    assert.equal(new Set(keys.map((key) => key.replace(/\d+$/, ""))).size, keys.length);
   });
 
   // Checks that a word not in the dictionary, or a blank query, returns null.

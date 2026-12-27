@@ -66,13 +66,14 @@ export default defineRailway(() => {
   // Rust dictionary service (apps/api-rs). Private only: no public domain, api reaches it over
   // the private network. The build context is the repository root because the image bundles
   // apps/api/lewis_short.db.part*. Every database change also updates
-  // apps/api-rs/lewis_short.db.sha256, so watching apps/api-rs is enough.
+  // apps/api-rs/lewis_short.db.sha256, so watching apps/api-rs covers it.
+  // The JSON files in apps/api/src/dictionary are compiled into the binary, so they are watched too.
   const apiRs = service("api-rs", {
     source: github(repo, { rootDirectory: "/" }),
     build: {
       builder: "DOCKERFILE",
       dockerfilePath: "/apps/api-rs/Dockerfile",
-      watchPatterns: ["apps/api-rs/**"],
+      watchPatterns: ["apps/api-rs/**", "apps/api/src/dictionary/*.json"],
     },
     healthcheck: "/health",
     deploy: { sleepApplication: true },

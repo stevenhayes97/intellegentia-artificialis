@@ -1,6 +1,6 @@
 # Used by BuildKit for apps/api-rs/Dockerfile (the build context is the repository root).
-# The image needs only the Rust sources, the dictionary database and the English function-word
-# map the sources embed.
+# The image needs only the Rust sources, the dictionary database and the two JSON
+# files the sources embed.
 *
 !apps/api-rs/Cargo.toml
 !apps/api-rs/Cargo.lock
@@ -8,3 +8,4 @@
 !apps/api/lewis_short.db.part*
 !apps/api-rs/lewis_short.db.sha256
 !apps/api/src/dictionary/english-function-words.json
+!apps/api/src/dictionary/usual-namesakes.json

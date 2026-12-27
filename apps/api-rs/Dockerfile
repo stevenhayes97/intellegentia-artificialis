@@ -20,8 +20,8 @@ RUN mkdir -p src/bin \
  && rm -rf src
 
 COPY apps/api-rs/src ./src
-# english_gloss.rs embeds this file (shared with the TypeScript API) at compile time.
-COPY apps/api/src/dictionary/english-function-words.json ../api/src/dictionary/
+# english_gloss.rs and paradigm_lookup.rs embed these files (shared with the TypeScript API) at compile time.
+COPY apps/api/src/dictionary/english-function-words.json apps/api/src/dictionary/usual-namesakes.json ../api/src/dictionary/
 # Make sure cargo sees the real sources as newer than the stub build.
 RUN touch src/main.rs src/lib.rs && cargo build --release --locked --bin api-rs
 

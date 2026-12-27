@@ -165,6 +165,13 @@ pub fn lookup_paradigm(raw: &str, prefer: Prefer, letterform: Letterform) -> Opt
     })
 }
 
+/// Entries reviewed as the usual word of their spelling where article length says otherwise
+/// (see `usualNamesakes` in `paradigm-lookup.ts`, which reads the same file).
+static USUAL_NAMESAKES: LazyLock<Vec<String>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../api/src/dictionary/usual-namesakes.json"))
+        .expect("usual-namesakes.json")
+});
+
 /// The longest article among the common words (not names) that have a gloss.
 fn longest_article(rows: &[Candidate]) -> i64 {
     rows.iter()
@@ -191,7 +198,9 @@ fn rank(candidate: &Candidate, table: Option<&ParadigmTable>, prefer: Prefer, lo
     }
     // Rare namesakes have a gloss too. One whose article is under half as long as the longest is the
     // less usual word: litus (a smearing) beside litus (shore).
-    if candidate.has_gloss() {
+    if USUAL_NAMESAKES.contains(&candidate.row.entry_key) {
+        score += 6;
+    } else if candidate.has_gloss() {
         score += if 2 * candidate.article_length < longest { 4 } else { 5 };
     }
     score
