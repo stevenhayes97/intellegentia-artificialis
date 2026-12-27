@@ -23,7 +23,7 @@ describe("feastArtOn", () => {
     const cases: [number, number, number, string][] = [
       [2026, 11, 29, "john-baptist-granacci.jpg"],
       [2026, 12, 25, "adoration-shepherds-catena.jpg"],
-      [2026, 12, 27, "holy-family-poussin-follower.jpg"],
+      [2026, 12, 27, "holy-family-giorgione.jpg"],
       [2027, 1, 3, "epiphany-botticelli.jpg"],
       [2027, 1, 10, "baptism-saint-bartholomew-master.jpg"],
       [2027, 2, 2, "presentation-pirez.jpg"],
