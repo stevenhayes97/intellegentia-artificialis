@@ -47,7 +47,9 @@ the outer command authorizes the inner ones for that run only.
 ### Cicero and Jerome on pull requests
 
 `.github/workflows/latin-check.yml` also runs `/cicero` and `/jerome`, report-only, on every
-pull request from a branch of this repo (not forks, drafts, or Dependabot). It first asks
+pull request that someone other than the owner opens from a branch of this repo. It skips the
+owner's PRs (the owner runs both skills locally), which includes those Claude sessions and
+Sweeney open as the owner's account, and also forks, drafts, and Dependabot. It first asks
 `cicero.ts route`, so a PR with nothing for them starts no model. Each push to a PR that does
 have such content starts a new run, which counts towards the Claude plan's usage limits.
 
@@ -57,8 +59,9 @@ have such content starts a new run, which counts towards the Claude plan's usage
 - **If it is wrong:** add the `skip-latin-check` label, then re-run the failed jobs. Only a
   person should do this.
 - **To make it advisory:** set the repository variable `LATIN_CHECK_ENFORCE` to `false`.
-- **To have GitHub refuse the merge,** add `latin-accuracy` to the required checks in the
-  `main` ruleset.
+- **A failure blocks the merge** through `latin-accuracy`, which belongs in the required checks of
+  the `main` ruleset. GitHub counts a skipped check as passed, so run both skills by hand on a
+  fork's PR before merging it.
 - It uses `main`'s copy of the skills, so a PR that edits a skill is not checked by its own edit.
 
 Each of them can also be run on its own. A change to `/ace-scan`, `/cicero`,

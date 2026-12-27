@@ -17,7 +17,10 @@ name: latin-check
 # The action restores .claude/, CLAUDE.md, and AGENTS.md from main before Claude starts, so a PR
 # that changes a skill is judged by main's copy of it.
 #
-# Fork PRs are skipped: GitHub gives them no secrets. Run /cicero and /jerome on those by hand.
+# The owner's PRs never run it, whatever the branch: the owner runs /cicero and /jerome locally.
+# Claude Code sessions and Sweeney open PRs as the owner's account, so theirs are skipped too.
+# Fork PRs are skipped because GitHub gives them no secrets: run both skills on those by hand.
+# GitHub counts a skipped required check as passed, so skipped PRs are not blocked.
 
 on:
   pull_request:
@@ -34,6 +37,7 @@ jobs:
   scope:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != github.repository_owner &&
       !github.event.pull_request.draft &&
       github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
@@ -191,7 +195,7 @@ jobs:
           path: ${{ runner.temp }}/${{ matrix.skill }}.json
           retention-days: 7
 
-  # The job to make a required check in the main ruleset, if wanted: it always reports.
+  # The required check in the main ruleset: a failure here blocks the merge. Keep its name in step.
   latin-accuracy:
     needs: [scope, check]
     if: ${{ !cancelled() && needs.scope.result != 'skipped' }}

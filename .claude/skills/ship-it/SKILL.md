@@ -193,18 +193,14 @@ low risk so the reviewer sees the whole picture.
 ## 3. Wait for CI
 
 The repo's workflows (`ci`, `security-audit`, and `db-audit` when dictionary
-files change) run on every pull request. `latin-check` runs `/cicero` and
-`/jerome` again, independently, when the PR has something for them: it can take
-many minutes, and its findings are in its PR comment. Fix a confirmed error it
-reports like any small failure below; never add its `skip-latin-check` label
-yourself.
+files change) run on every pull request.
 
 1. **Preferred:** try to enable GitHub auto-merge (squash) on the PR
    (`mcp__github__enable_pr_auto_merge` or `gh pr merge <n> --auto --squash`).
    If it succeeds, GitHub merges the PR itself once required checks pass. Still
    watch the checks (step 2) so you can report the result.
 2. Poll the checks on the PR's **current head SHA every 10–15 seconds**. The
-   checks other than `latin-check` usually finish in under a minute, so stay in the turn and keep
+   checks usually finish in under a minute, so stay in the turn and keep
    polling instead of handing off to a long wait:
    - With `gh`: `gh pr checks <n> --watch --interval 10 --fail-fast`.
    - With the GitHub MCP tools: read the check runs

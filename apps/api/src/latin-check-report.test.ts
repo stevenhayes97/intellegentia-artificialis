@@ -90,6 +90,10 @@ describe("latin-check workflow", () => {
     assert.deepEqual(item.properties.kind.enum, ["error", "judgment", "unverified"]);
   });
 
+  it("never runs on the owner's pull requests", () => {
+    assert.ok(workflow.includes("github.event.pull_request.user.login != github.repository_owner &&"));
+  });
+
   it("runs only the helper's lookup commands", () => {
     const allowed = /--allowedTools "(.*)"/.exec(workflow)![1];
     const bash = [...allowed.matchAll(/Bash\(([^)]*)\)/g)].map((m) => m[1]);
