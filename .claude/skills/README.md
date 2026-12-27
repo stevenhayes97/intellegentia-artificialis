@@ -207,7 +207,7 @@ bundled dictionary, and reports the items it could not verify.
   `/cicero` or `/jerome`. `apps/api/src/latin-routes.test.ts` tests it.
 - `.claude/hooks/latin-check.mjs` (set in `.claude/settings.json`): the hook that
   reminds Claude to run the right one after it edits the History tab, the
-  prayers, or the calendar.
+  prayers, the calendar, or the artwork lists.
 
 ---
 

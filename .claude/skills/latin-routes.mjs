@@ -14,6 +14,12 @@ export const CHURCH_FILES =
 /** The lists of the site's artwork. Jerome checks every picture, whatever its subject. */
 export const ART_FILES = /^apps\/web\/(src\/feast-art\.ts|images\/SOURCES\.md)$/;
 
+/**
+ * The pictures themselves, so that one replaced under the same file name is checked too. Only those
+ * the site shows: not the review copies in apps/web/images. SVG files are our own icons, not artwork.
+ */
+export const ART_IMAGES = /^apps\/web\/(src|public)\/.+\.(jpe?g|png|webp|avif|gif)$/i;
+
 /** Files whose content is split item by item. Everything else (the dictionary included) is Cicero's. */
 const MIXED_FILES =
   /^apps\/web\/(src|public)\/|^apps\/web\/index\.html$|^apps\/web\/[\w-]+\.test\.ts$|^apps\/api\/src\/(phrases|magister|generate-context|translate|passage)\.ts$|^apps\/api\/tutor\/|^\.cursor\/skills\/magister\//;
@@ -33,7 +39,7 @@ const SAINT = /\bSaints?\b|\bSt\.? [A-Z]/;
  * @returns {AccuracySkill}
  */
 export function skillFor(path, text) {
-  if (CHURCH_FILES.test(path) || ART_FILES.test(path)) return "jerome";
+  if (CHURCH_FILES.test(path) || ART_FILES.test(path) || ART_IMAGES.test(path)) return "jerome";
   if (!MIXED_FILES.test(path)) return "cicero";
   return CHURCH_WORDS.test(text) || SAINT.test(text) ? "jerome" : "cicero";
 }
