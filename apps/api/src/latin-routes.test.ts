@@ -64,6 +64,21 @@ describe("which accuracy skill checks what", () => {
   });
 });
 
+describe("the helper's scope for Jerome", () => {
+  // Checks that the lines of the artwork lists are printed, though none of them is Latin.
+  it("shows the artwork lists", () => {
+    const helper = join(repoRoot, ".claude/skills/cicero/cicero.ts");
+    const files = ["apps/web/images/SOURCES.md", "apps/web/src/feast-art.ts"];
+    const out = execFileSync(
+      process.execPath,
+      ["--import", "tsx", helper, "scope", "--skill", "jerome", "--audit", ...files],
+      { cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+    );
+    assert.match(out, /: ### `john-baptist-granacci\.jpg`/);
+    assert.match(out, /: +file: "john-baptist-granacci\.jpg"/);
+  });
+});
+
 describe("the latin-check hook", () => {
   const run = (path: string, toolInput: object): string =>
     execFileSync("node", [join(repoRoot, ".claude/hooks/latin-check.mjs")], {

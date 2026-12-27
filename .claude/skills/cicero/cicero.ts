@@ -118,7 +118,18 @@ function changedFiles(base: string): string[] {
 // Kinds of file. The order matters: the first rule that matches wins.
 
 type Kind =
-  "skip" | "database" | "history" | "church" | "curated" | "generator" | "prompt" | "ui" | "test" | "docs" | "other";
+  | "skip"
+  | "database"
+  | "history"
+  | "church"
+  | "art"
+  | "curated"
+  | "generator"
+  | "prompt"
+  | "ui"
+  | "test"
+  | "docs"
+  | "other";
 
 const KIND_RULES: Array<[Kind, RegExp]> = [
   // Generated copies and reports: their sources are checked instead.
@@ -134,6 +145,7 @@ const KIND_RULES: Array<[Kind, RegExp]> = [
   ["database", /^apps\/api\/lewis_short\.db(\.part\d+)?$|^apps\/api-rs\/lewis_short\.db\.sha256$/],
   ["history", HISTORY_FILES],
   ["church", CHURCH_FILES],
+  ["art", ART_FILES],
   ["curated", /^apps\/api\/db-fixes\//],
   [
     "curated",
@@ -159,7 +171,7 @@ function kindOf(path: string): Kind {
 }
 
 /** Kinds whose added lines are all shown, not only the ones that look like Latin. */
-const SHOW_ALL: ReadonlySet<Kind> = new Set(["curated", "history", "church"]);
+const SHOW_ALL: ReadonlySet<Kind> = new Set(["curated", "history", "church", "art"]);
 
 const KIND_NOTE: Record<Kind, string> = {
   skip: "generated, binary, or the checking tools: not checked",
@@ -167,6 +179,7 @@ const KIND_NOTE: Record<Kind, string> = {
   history:
     "Roman history content: check every Latin title and its English, and every historical claim (`history` lists them)",
   church: "prayers and the liturgical calendar: check the text against the Church's own, and every claim",
+  art: "the artwork lists: check every picture added or replaced, whatever its subject",
   curated: "curated learner content: check every Latin word and every English gloss",
   generator: "code that builds Latin (paradigms, principal parts, search): run `pages`",
   prompt: "Magister prompts and schemas: check the Latin examples they teach the model",
@@ -335,8 +348,7 @@ async function route(): Promise<void> {
     if (isBinary(path)) continue;
     for (const a of withSkill(path, addedLines(sha, path, untracked.has(path)))) {
       // An English line about the Church on a page counts too: it is a claim, though it holds no Latin.
-      // So does a line in the artwork lists: it means a picture to check.
-      const claim = (kind === "ui" && a.skill === "jerome") || ART_FILES.test(path);
+      const claim = kind === "ui" && a.skill === "jerome";
       if (a.text.trim() !== "" && (claim || checkable(kind, looksLatin(a.text, dictionary)))) found[a.skill].add(path);
     }
   }
