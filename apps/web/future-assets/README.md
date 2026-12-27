@@ -19,8 +19,8 @@ English file names stay as-is; add or adjust rows in `word-gloss-icon-map.json` 
 | `caesar-bust.svg`       | Julius Caesar in profile, laurel crown and ribbons, draped bust on a plinth                                                   |
 | `cross.svg`             | Latin cross with trefoil ends on three Calvary steps                                                                          |
 | `cathedral.svg`         | After the Duomo of Florence: pointed ribbed dome, lantern, gabled facade with rose window, and a campanile (also Florentia)   |
-| `gladius.svg`           | Short, broad, waisted blade with a long point, oval guard, ridged grip, ball pommel                                           |
-| `spatha.svg`            | Long, narrow, parallel-edged blade with a rounded point, narrow guard, lens pommel                                            |
+| `gladius.svg`           | Pompeii-type gladius, tilted: broad straight-edged blade, short triangular point, half-oval guard, ridged grip, ball pommel   |
+| `spatha.svg`            | Medieval long sword, tilted: long tapering blade with a fuller, straight crossguard, two-handed grip, wheel pommel            |
 | `scutum.svg`            | Curved rectangular shield with spina, umbo (boss), and Jupiter's thunderbolts                                                 |
 | `lightning-bolt.svg`    | Lightning bolt                                                                                                                |
 | `hasta.svg`             | Spear: leaf-shaped head, socket, long shaft, butt spike                                                                       |
