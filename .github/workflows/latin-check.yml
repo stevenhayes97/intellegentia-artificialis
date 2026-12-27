@@ -3,11 +3,14 @@ name: latin-check
 # Runs the /cicero and /jerome accuracy checks (.claude/skills/) on pull requests that touch
 # Latin, Roman or Christian history, prayers, the calendar, or artwork. Each skill runs in
 # report-only mode, in its own job, and only when `cicero.ts route` says it has work.
-# The check fails on a confirmed error (a source shows what is wrong and what is right), and
-# when Claude did not finish: content nobody checked must not look checked. Judgment calls and
-# unverified items are listed in the comment and do not fail it.
+# The check fails on a confirmed error (a source shows what is wrong and what is right), when
+# Claude did not finish or did not get through every item (content nobody checked must not look
+# checked), and when the content tries to instruct an AI reviewer. Judgment calls and unverified
+# items are listed in the comment and do not fail it.
 #   - Repository variable LATIN_CHECK_ENFORCE=false makes it advisory.
 #   - Label `skip-latin-check` on one PR, then "Re-run failed jobs", lets that PR through.
+#   - "Re-run failed jobs" reuses a verdict Claude already returned. To have it check again, use
+#     "Re-run all jobs" or push.
 # Auth: repository secret CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`), as in claude-issue.
 #
 # The content is untrusted text and so are the web pages Claude reads, so `check` is limited:

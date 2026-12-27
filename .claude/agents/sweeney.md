@@ -35,7 +35,7 @@ CI runs `npm test`, `npm run check -w web`, the api-rs clippy, test, and golden 
 
 ### Minor fixes and minor vulnerability patches
 
-Small, low-risk, behavior-preserving changes. Open a PR against `main` with a short summary and what you ran. Then wait for CI: poll the check runs on the PR's head commit (`gh api repos/stevenhayes97/intellegentia-artificialis/commits/<sha>/check-runs`) for up to 20 minutes. When every check has completed with success, squash-merge it (`gh api -X PUT repos/stevenhayes97/intellegentia-artificialis/pulls/<n>/merge -f merge_method=squash`). If a check fails, fix it or stop and report; if checks are still pending at the limit, or the merge is refused, leave the PR open and say so. Never merge on a failing or pending check. (The `/ship-it` skill is user-only; do not try to invoke it.) If a fix is not clearly minor, treat it as larger.
+Small, low-risk, behavior-preserving changes. Open a PR against `main` with a short summary and what you ran. Then wait for CI: poll the check runs on the PR's head commit (`gh api repos/stevenhayes97/intellegentia-artificialis/commits/<sha>/check-runs`) for up to 20 minutes, or up to 50 while `latin-check` is running (its Claude jobs may take 45). When every check has completed with success, squash-merge it (`gh api -X PUT repos/stevenhayes97/intellegentia-artificialis/pulls/<n>/merge -f merge_method=squash`). If a check fails, fix it or stop and report; if checks are still pending at the limit, or the merge is refused, leave the PR open and say so. Never merge on a failing or pending check. (The `/ship-it` skill is user-only; do not try to invoke it.) If a fix is not clearly minor, treat it as larger.
 
 ### Performance improvements, override removals, and anything larger or riskier
 

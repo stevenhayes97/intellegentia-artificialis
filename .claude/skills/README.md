@@ -53,11 +53,13 @@ both skills locally), and also forks, drafts, and Dependabot. It first asks
 `cicero.ts route`, so a PR with nothing for them starts no model. Each push to a PR that does
 have such content starts a new run, which counts towards the Claude plan's usage limits.
 
-- **It fails** on an error a source confirms, and when a check did not finish or did not get
-  through every item. Judgment calls and unverified items are listed but do not fail it.
+- **It fails** on an error a source confirms, when a check did not finish or did not get
+  through every item, and when the content tries to instruct an AI reviewer. Judgment calls and unverified items are listed but do not fail it.
 - **Its findings** are in one comment on the PR, updated on every push.
-- **If it is wrong:** add the `skip-latin-check` label, then re-run the failed jobs. Only a
+- **If it is wrong:** add the `skip-latin-check` label, then "Re-run failed jobs". Only a
   person should do this.
+- **To have Claude check again:** "Re-run all jobs", or push. "Re-run failed jobs" asks Claude
+  again only if its job failed; a verdict it already returned is reused.
 - **To make it advisory:** set the repository variable `LATIN_CHECK_ENFORCE` to `false`.
 - **A failure blocks the merge** through `latin-accuracy`, which belongs in the required checks of
   the `main` ruleset. GitHub counts a skipped check as passed, so run both skills by hand on a
