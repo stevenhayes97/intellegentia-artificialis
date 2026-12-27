@@ -90,8 +90,14 @@ describe("latin-check workflow", () => {
     assert.deepEqual(item.properties.kind.enum, ["error", "judgment", "unverified"]);
   });
 
-  it("never runs on the owner's pull requests", () => {
-    assert.ok(workflow.includes("github.event.pull_request.user.login != github.repository_owner &&"));
+  it("skips the owner's pull requests, except Sweeney's", () => {
+    const condition = workflow.replace(/\s+/g, " ");
+    assert.ok(
+      condition.includes(
+        "(github.event.pull_request.user.login != github.repository_owner || " +
+          "startsWith(github.event.pull_request.head.ref, 'sweeney/')) &&",
+      ),
+    );
   });
 
   it("runs only the helper's lookup commands", () => {

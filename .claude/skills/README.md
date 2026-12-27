@@ -47,9 +47,9 @@ the outer command authorizes the inner ones for that run only.
 ### Cicero and Jerome on pull requests
 
 `.github/workflows/latin-check.yml` also runs `/cicero` and `/jerome`, report-only, on every
-pull request that someone other than the owner opens from a branch of this repo. It skips the
-owner's PRs (the owner runs both skills locally), which includes those Claude sessions and
-Sweeney open as the owner's account, and also forks, drafts, and Dependabot. It first asks
+pull request that Sweeney (`sweeney/*`) or someone other than the owner opens from a branch of
+this repo. It skips the owner's other PRs, those of Claude sessions included (the owner runs
+both skills locally), and also forks, drafts, and Dependabot. It first asks
 `cicero.ts route`, so a PR with nothing for them starts no model. Each push to a PR that does
 have such content starts a new run, which counts towards the Claude plan's usage limits.
 

@@ -17,8 +17,9 @@ name: latin-check
 # The action restores .claude/, CLAUDE.md, and AGENTS.md from main before Claude starts, so a PR
 # that changes a skill is judged by main's copy of it.
 #
-# The owner's PRs never run it, whatever the branch: the owner runs /cicero and /jerome locally.
-# Claude Code sessions and Sweeney open PRs as the owner's account, so theirs are skipped too.
+# The owner's PRs are skipped, those of Claude Code sessions (`claude/*`) included: the owner runs
+# /cicero and /jerome locally. Sweeney also opens PRs as the owner's account but does not run them,
+# so its branches (`sweeney/*`) are checked.
 # Fork PRs are skipped because GitHub gives them no secrets: run both skills on those by hand.
 # GitHub counts a skipped required check as passed, so skipped PRs are not blocked.
 
@@ -37,7 +38,8 @@ jobs:
   scope:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != github.repository_owner &&
+      (github.event.pull_request.user.login != github.repository_owner ||
+        startsWith(github.event.pull_request.head.ref, 'sweeney/')) &&
       !github.event.pull_request.draft &&
       github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
