@@ -44,6 +44,23 @@ the outer command authorizes the inner ones for that run only.
 /praetor ──> /cicero or /jerome   (step 6, after fixing the findings you picked)
 ```
 
+### Cicero and Jerome on pull requests
+
+`.github/workflows/latin-check.yml` also runs `/cicero` and `/jerome`, report-only, on every
+pull request from a branch of this repo (not forks, drafts, or Dependabot). It first asks
+`cicero.ts route`, so a PR with nothing for them starts no model. Each push to a PR that does
+have such content starts a new run, which counts towards the Claude plan's usage limits.
+
+- **It fails** on an error a source confirms, and when a check did not finish or did not get
+  through every item. Judgment calls and unverified items are listed but do not fail it.
+- **Its findings** are in one comment on the PR, updated on every push.
+- **If it is wrong:** add the `skip-latin-check` label, then re-run the failed jobs. Only a
+  person should do this.
+- **To make it advisory:** set the repository variable `LATIN_CHECK_ENFORCE` to `false`.
+- **To have GitHub refuse the merge,** add `latin-accuracy` to the required checks in the
+  `main` ruleset.
+- It uses `main`'s copy of the skills, so a PR that edits a skill is not checked by its own edit.
+
 Each of them can also be run on its own. A change to `/ace-scan`, `/cicero`,
 `/jerome`, or `/ship-it` therefore also changes the skills above it: check them when you edit
 one.
