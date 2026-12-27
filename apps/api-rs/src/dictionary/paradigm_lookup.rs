@@ -137,7 +137,7 @@ pub fn lookup_paradigm(raw: &str, prefer: Prefer, letterform: Letterform) -> Opt
         .filter_map(|candidate| {
             let detail = load_word_table(&candidate.row.entry_key, letterform)?;
             let table = detail.table.clone().or_else(|| extra_table(&candidate.row));
-            let score = rank(&candidate, table.as_ref(), prefer, longest);
+            let score = rank(&candidate, detail.word.class, table.as_ref(), prefer, longest);
             Some((candidate, detail, table, score))
         })
         .collect();
@@ -181,8 +181,9 @@ fn longest_article(rows: &[Candidate]) -> i64 {
         .unwrap_or(0)
 }
 
-fn rank(candidate: &Candidate, table: Option<&ParadigmTable>, prefer: Prefer, longest: i64) -> i64 {
-    let kind = classify_part(candidate.row.part_of_speech.as_deref());
+/// `kind` is the class the word page shows, not the stored part of speech: volo (want) is stored as
+/// "adj.adv.".
+fn rank(candidate: &Candidate, kind: WordClass, table: Option<&ParadigmTable>, prefer: Prefer, longest: i64) -> i64 {
     let preferred = match prefer {
         Prefer::Noun => WordClass::Noun,
         Prefer::Verb => WordClass::Verb,
