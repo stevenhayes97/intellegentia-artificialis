@@ -121,8 +121,8 @@ export function lookupParadigm(
 
 /**
  * Entries reviewed as the usual word of their spelling where article length says otherwise: edo (eat)
- * has a shorter article than edo (give forth), and malum (evil) is only a pointer to malus. Shared
- * with the Rust service.
+ * has a shorter article than edo (give forth), malum (evil) is only a pointer to malus, and lego
+ * (read) is close in length to lego (depute). Shared with the Rust service.
  */
 const usualNamesakes = new Set(
   JSON.parse(readFileSync(new URL("./usual-namesakes.json", import.meta.url), "utf8")) as string[],

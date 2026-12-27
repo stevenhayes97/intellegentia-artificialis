@@ -92,6 +92,10 @@ describe("lookupParadigm", () => {
     assert.equal(lookupParadigm("edo", "noun")?.word.key, "edo3");
     assert.equal(lookupParadigm("malum", "noun")?.word.gloss, "evil");
     assert.equal(cell(lookupParadigm("malum", "noun"), "Genitive", 0), "malī");
+    assert.equal(lookupParadigm("lego", "verb")?.word.gloss, "read");
+    assert.equal(lookupParadigm("appello", "verb")?.word.gloss, "call");
+    assert.equal(lookupParadigm("liber", "noun")?.word.gloss, "book");
+    assert.equal(cell(lookupParadigm("liber", "noun"), "Genitive", 0), "librī");
   });
 
   // Checks that the exceptions list has no duplicates, that every key is a dictionary entry, and that each spelling has one.
