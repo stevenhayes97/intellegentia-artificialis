@@ -53,7 +53,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ART_FILES, CHURCH_FILES, HISTORY_FILES, itemAround, skillFor } from "../latin-routes.mjs";
+import { ART_FILES, ART_IMAGES, CHURCH_FILES, HISTORY_FILES, itemAround, skillFor } from "../latin-routes.mjs";
 
 const repoRoot = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const scriptPath = fileURLToPath(import.meta.url);
@@ -123,6 +123,7 @@ type Kind =
   | "history"
   | "church"
   | "art"
+  | "picture"
   | "curated"
   | "generator"
   | "prompt"
@@ -132,6 +133,7 @@ type Kind =
   | "other";
 
 const KIND_RULES: Array<[Kind, RegExp]> = [
+  ["picture", ART_IMAGES],
   // Generated copies and reports: their sources are checked instead.
   [
     "skip",
@@ -180,6 +182,7 @@ const KIND_NOTE: Record<Kind, string> = {
     "Roman history content: check every Latin title and its English, and every historical claim (`history` lists them)",
   church: "prayers and the liturgical calendar: check the text against the Church's own, and every claim",
   art: "the artwork lists: check every picture added or replaced, whatever its subject",
+  picture: "a picture that is new or changed: look at it and check it as artwork",
   curated: "curated learner content: check every Latin word and every English gloss",
   generator: "code that builds Latin (paradigms, principal parts, search): run `pages`",
   prompt: "Magister prompts and schemas: check the Latin examples they teach the model",
@@ -345,6 +348,10 @@ async function route(): Promise<void> {
       found.cicero.add(path);
       continue;
     }
+    if (kind === "picture") {
+      found.jerome.add(path);
+      continue;
+    }
     if (isBinary(path)) continue;
     for (const a of withSkill(path, addedLines(sha, path, untracked.has(path)))) {
       // An English line about the Church on a page counts too: it is a claim, though it holds no Latin.
@@ -389,6 +396,13 @@ async function scope(): Promise<void> {
   const others = new Map<string, number>();
   for (const path of files) {
     const kind = kindOf(path);
+    if (kind === "picture" && existsSync(join(repoRoot, path))) {
+      // No lines to split: the whole picture is Jerome's.
+      if (skill === "cicero") continue;
+      counts.set(kind, (counts.get(kind) ?? 0) + 1);
+      console.log(`## ${path}  [${kind}]  ${KIND_NOTE[kind]}\n`);
+      continue;
+    }
     // Files with no lines to split (deleted, binary, the database) are listed for Cicero only.
     const whole = kind === "skip" || kind === "database" || !existsSync(join(repoRoot, path)) || isBinary(path);
     if (skill === "jerome" && whole) continue;
