@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img">
   <title>Gladius (Pompeii type)</title>
-  <!-- Drawn upright, then tilted to match the long sword (spatha.svg), but shorter and broader -->
+  <!-- Drawn upright, then tilted to match spatha.svg and long-sword.svg, but shorter and broader -->
   <g transform="rotate(45 12 12)">
     <!-- Broad blade: straight parallel edges and a short triangular point -->
     <path d="M9.4 14.6V2.8L12-1l2.6 3.8v11.8" stroke-width="1.3" />
