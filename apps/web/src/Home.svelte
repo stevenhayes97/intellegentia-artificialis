@@ -13,6 +13,7 @@
 
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
+  import { MediaQuery } from "svelte/reactivity";
   import basilica from "./assets/st-peters-basilica.jpg";
   import { ApiError, fetchDailyNoun, searchWords, suggestWords, type WordMatch } from "./api";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
@@ -22,7 +23,7 @@
   import { formatDeclensionLabel } from "./speech-type";
   import { DECLENSIONS, chicagoDayIndex, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
   import { KIND_HEADINGS, RANK_LABELS, celebrationOn, feastBannerOn } from "./liturgical-calendar";
-  import { feastArtOn } from "./feast-art";
+  import { WIDE_SCREEN, feastArtOn } from "./feast-art";
 
   // Only the URLs are bundled: the browser downloads the one picture it shows.
   const feastPictures = import.meta.glob<string>("./assets/feasts/*.jpg", {
@@ -45,7 +46,9 @@
   let today = $state(chicagoDayIndex(new Date()));
   const celebration = $derived(celebrationOn(today));
   const banner = $derived(feastBannerOn(today));
-  const art = $derived(feastArtOn(today));
+  const wideScreen = new MediaQuery(WIDE_SCREEN);
+  const feastArt = $derived(feastArtOn(today));
+  const art = $derived((wideScreen.current && feastArt?.wide) || feastArt);
   let bannerPaused = $state(false);
   const pause = createKeystrokePause(SUGGEST_PAUSE_MS);
 
