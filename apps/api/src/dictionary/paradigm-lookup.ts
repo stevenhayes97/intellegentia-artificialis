@@ -94,7 +94,7 @@ export function lookupParadigm(
     })
     .filter((item) => item.detail)
     .sort((left, right) => {
-      const score = rank(right.row, right.table, prefer, longest) - rank(left.row, left.table, prefer, longest);
+      const score = rank(right, prefer, longest) - rank(left, prefer, longest);
       if (score !== 0) return score;
       return (
         left.row.entry_key.length - right.row.entry_key.length || left.row.entry_key.localeCompare(right.row.entry_key)
@@ -121,8 +121,8 @@ export function lookupParadigm(
 
 /**
  * Entries reviewed as the usual word of their spelling where article length says otherwise: edo (eat)
- * has a shorter article than edo (give forth), and malum (evil) is only a pointer to malus. Shared
- * with the Rust service.
+ * has a shorter article than edo (give forth), malum (evil) is only a pointer to malus, and lego
+ * (read) is close in length to lego (depute). Shared with the Rust service.
  */
 const usualNamesakes = new Set(
   JSON.parse(readFileSync(new URL("./usual-namesakes.json", import.meta.url), "utf8")) as string[],
@@ -134,8 +134,11 @@ function longestArticle(rows: readonly EntryRow[]): number {
   return Math.max(0, ...words.map((row) => Number(row.article_length)));
 }
 
-function rank(row: EntryRow, table: ParadigmTable | null, prefer: "noun" | "verb", longest: number): number {
-  const kind = classifyPart(row.part_of_speech);
+type Ranked = { row: EntryRow; detail: ReturnType<typeof loadWord>; table: ParadigmTable | null };
+
+/** Ranks by the class the word page shows, not the stored part of speech: volo (want) is stored as "adj.adv.". */
+function rank({ row, detail, table }: Ranked, prefer: "noun" | "verb", longest: number): number {
+  const kind = detail?.word.class;
   let score = 0;
   if (kind === prefer) score += 100;
   else if (kind === "noun" || kind === "verb") score += 20;

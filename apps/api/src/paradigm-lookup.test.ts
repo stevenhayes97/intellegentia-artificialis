@@ -76,6 +76,15 @@ describe("lookupParadigm", () => {
     }
   });
 
+  // Checks that an entry whose stored part of speech is wrong is still ranked as the verb its word page shows.
+  // Lewis & Short's volo (want) is stored as "adj.adv.", so the verb lookup gave volo (fly).
+  it("ranks namesakes by the class their word page shows", () => {
+    const volo = lookupParadigm("volo", "verb");
+    assert.equal(volo?.word.gloss, "want");
+    assert.equal(volo?.word.principal, "volō, velle, voluī");
+    assert.equal(lookupParadigm("dissero", "verb")?.word.gloss, "discourse");
+  });
+
   // Checks that the reviewed exceptions win where the longer article belongs to the less usual word, and only for their own class.
   // A beginner looking up edo wants "eat", not "give forth"; edo as a noun is still "big eater".
   it("prefers a reviewed usual word over a longer article", () => {
@@ -83,6 +92,10 @@ describe("lookupParadigm", () => {
     assert.equal(lookupParadigm("edo", "noun")?.word.key, "edo3");
     assert.equal(lookupParadigm("malum", "noun")?.word.gloss, "evil");
     assert.equal(cell(lookupParadigm("malum", "noun"), "Genitive", 0), "malī");
+    assert.equal(lookupParadigm("lego", "verb")?.word.gloss, "read");
+    assert.equal(lookupParadigm("appello", "verb")?.word.gloss, "call");
+    assert.equal(lookupParadigm("liber", "noun")?.word.gloss, "book");
+    assert.equal(cell(lookupParadigm("liber", "noun"), "Genitive", 0), "librī");
   });
 
   // Checks that the exceptions list has no duplicates, that every key is a dictionary entry, and that each spelling has one.
