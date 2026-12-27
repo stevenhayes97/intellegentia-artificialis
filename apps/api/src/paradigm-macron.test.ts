@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { dictionaryDb } from "./dictionary/db.ts";
 import {
@@ -7,13 +8,11 @@ import {
   droppedExplicitMacronViolations,
   hasLatinMacron,
   latinTokensInParadigmValue,
-  macronViolationsForGeneratedDegrees,
-  macronViolationsForGeneratedParadigm,
   markedParadigmTableFromEntry,
   type DictionaryEntryRow,
-  type MacronViolation,
   unmarkedParadigmTableFromEntry,
 } from "./dictionary/paradigm-macron.ts";
+import { SWEEP_PARTS } from "./paradigm-macron-sweep.ts";
 import { markParadigmTable } from "./dictionary/marked-latin.ts";
 import { loadWord } from "./dictionary/word.ts";
 
@@ -174,40 +173,20 @@ describe("unit: generated declension and conjugation tables keep macrons", () =>
 });
 
 describe("integration: every code-generated paradigm table", () => {
-  const entryStmt = dictionaryDb.prepare(`
-    SELECT entry_key, part_of_speech, title_orthography, title_genitive, declension, gender, main_notes
-    FROM entries
-  `);
-
-  // Checks every generated declension and conjugation table in the dictionary (more than 5000) for lost macrons and for differences from what loadWord returns.
-  // Sample words can miss rare patterns, and a full sweep finds any entry where macrons are dropped.
-  it("preserves macrons and matches loadWord() for all declension and conjugation tables", () => {
-    let checked = 0;
-    const samples: MacronViolation[] = [];
-
-    for (const row of entryStmt.iterate() as Iterable<DictionaryEntryRow>) {
-      const loaded = loadWord(row.entry_key);
-      if (!unmarkedParadigmTableFromEntry(row) || !loaded?.table) continue;
-      const violations = macronViolationsForGeneratedParadigm(row, loaded.table);
-      checked += 1;
-      if (violations.length > 0 && samples.length < 5) samples.push(...violations);
-      assert.equal(violations.length, 0, `${row.entry_key}: ${violations[0]?.message ?? ""}`);
+  // Checks that there is one paradigm-macron-sweep-N.test.ts file for each part of the dictionary.
+  // Each file checks its own part, so a missing one would leave a quarter of the entries unchecked.
+  it("has a test file for every part of the sweep", () => {
+    const files = readdirSync(new URL(".", import.meta.url)).filter((f) =>
+      /^paradigm-macron-sweep-.*\.test\.ts$/.test(f),
+    );
+    const parts = Array.from({ length: SWEEP_PARTS }, (_, part) => part);
+    assert.deepEqual(
+      files.sort(),
+      parts.map((part) => `paradigm-macron-sweep-${part}.test.ts`),
+    );
+    for (const part of parts) {
+      const text = readFileSync(new URL(`paradigm-macron-sweep-${part}.test.ts`, import.meta.url), "utf8");
+      assert.match(text, new RegExp(`^sweepParadigmMacrons\\(${part}\\);$`, "m"));
     }
-    assert.ok(checked > 5_000, `expected thousands of generated tables, got ${checked}`);
-    assert.deepEqual(samples, []);
-  });
-
-  // Checks every adjective degree table in the dictionary (more than 100) is served exactly as generated, with macrons.
-  // Comparative and superlative tables are built separately, so they need their own full sweep.
-  it("ships adjective degree tables exactly as generated, with macrons", () => {
-    let checked = 0;
-    for (const row of entryStmt.iterate() as Iterable<DictionaryEntryRow>) {
-      const loaded = loadWord(row.entry_key);
-      if (!loaded?.degrees) continue;
-      const violations = macronViolationsForGeneratedDegrees(row, loaded.degrees);
-      checked += 1;
-      assert.equal(violations.length, 0, `${row.entry_key}: ${violations[0]?.message ?? ""}`);
-    }
-    assert.ok(checked > 100, `expected many adjective degree tables, got ${checked}`);
   });
 });
