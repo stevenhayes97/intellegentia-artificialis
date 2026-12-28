@@ -1,15 +1,8 @@
-export type Direction = "en-la" | "la-en";
+import { verdictFromScore } from "./grade-scale.ts";
+import { LEXICAL_SETS, type LexicalSet } from "./lexical-sets.ts";
+import type { Direction, GradeError, GradeLike, Grading } from "./tutor-types.ts";
 
-export type GradeLike = {
-  score: number;
-  verdict: "correct" | "mostly_correct" | "partial" | "incorrect" | "needs_attempt";
-  correctedTranslation: string;
-  feedback: string;
-  nuanceNotes: string[];
-  errors: Array<{ span: string; issue: string; fix: string }>;
-};
-
-export type Grading = "literal" | "loose";
+export type { GradeLike };
 
 export type GradeFlexInput = {
   direction: Direction;
@@ -18,154 +11,6 @@ export type GradeFlexInput = {
   referenceTranslation?: string;
   grading?: Grading;
 };
-
-type LemmaForms = {
-  lemma: string;
-  forms: readonly string[];
-};
-
-export type LexicalSet = {
-  id: string;
-  /** Short key used to avoid duplicate nuance notes. */
-  ackKey: string;
-  /** Accepted at full credit even under strict English→Latin grading (structural alternates). */
-  literalEquivalent?: boolean;
-  /**
-   * Masculine/feminine pair for an English noun that does not mark gender
-   * (teacher → magister / magistra). Applies only when the English source
-   * carries no gender cue such as he/she/his/her.
-   */
-  genderPair?: boolean;
-  graderHint: string;
-  acknowledgment: string;
-  successFeedback: string;
-  latin: readonly LemmaForms[];
-  english: readonly string[];
-};
-
-const SING_ENGLISH = ["sing", "sings", "sang", "sung", "singing"] as const;
-
-const CARPO_ENGLISH = [
-  "pick",
-  "picks",
-  "picked",
-  "picking",
-  "pluck",
-  "plucks",
-  "plucked",
-  "plucking",
-  "gather",
-  "gathers",
-  "gathered",
-  "gathering",
-  "harvest",
-  "harvests",
-  "harvested",
-  "harvesting",
-  "crop",
-  "crops",
-  "cropped",
-  "cropping",
-  "seize",
-  "seizes",
-  "seized",
-  "seizing",
-  "enjoy",
-  "enjoys",
-  "enjoyed",
-  "enjoying",
-  "snatch",
-  "snatches",
-  "snatched",
-  "snatching",
-] as const;
-
-/** Common finite and infinitive forms; macrons are stripped before matching. */
-const CANO_FORMS = [
-  "cano",
-  // "canis" / "canes" omitted: also “dog” / “dogs”
-  "canit",
-  "canimus",
-  "canitis",
-  "canunt",
-  "canebam",
-  "canebas",
-  "canebat",
-  "canebamus",
-  "canebatis",
-  "canebant",
-  "canam",
-  "canet",
-  "canemus",
-  "canetis",
-  "canent",
-  "cecini",
-  "cecinisti",
-  "cecinit",
-  "cecinimus",
-  "cecinistis",
-  "cecinerunt",
-  "canere",
-  "canens",
-] as const;
-
-const CANTO_FORMS = [
-  "canto",
-  "cantas",
-  "cantat",
-  "cantamus",
-  "cantatis",
-  "cantant",
-  "cantabam",
-  "cantabas",
-  "cantabat",
-  "cantabamus",
-  "cantabatis",
-  "cantabant",
-  "cantabo",
-  "cantabis",
-  "cantabit",
-  "cantabimus",
-  "cantabitis",
-  "cantabunt",
-  "cantavi",
-  "cantavisti",
-  "cantavit",
-  "cantavimus",
-  "cantavistis",
-  "cantaverunt",
-  "cantare",
-  "cantans",
-] as const;
-
-const CARPO_FORMS = [
-  "carpo",
-  "carpis",
-  "carpit",
-  "carpimus",
-  "carpitis",
-  "carpunt",
-  "carpebam",
-  "carpebas",
-  "carpebat",
-  "carpebamus",
-  "carpebatis",
-  "carpebant",
-  "carpam",
-  "carpes",
-  "carpet",
-  "carpemus",
-  "carpetis",
-  "carpent",
-  "carpsi",
-  "carpsisti",
-  "carpsit",
-  "carpsimus",
-  "carpsistis",
-  "carpserunt",
-  "carpere",
-  "carpens",
-] as const;
 
 /** Standalone Latin words ending in -que that are not the enclitic “and”. */
 const NON_ENCLITIC_QUE = new Set(["atque", "itaque", "namque", "neque", "ubique", "undique", "usque"]);
@@ -223,143 +68,6 @@ export function hasEnglishGenderCue(tokens: readonly string[]): boolean {
   return tokens.some((token) => ENGLISH_GENDER_CUES.has(token));
 }
 
-/** Second-declension masculine -us forms (amicus, amici, …). */
-function usForms(stem: string): string[] {
-  return ["us", "i", "o", "um", "e", "orum", "is", "os"].map((ending) => stem + ending);
-}
-
-/** Second-declension masculine -er forms that drop the e (magister, magistri, …). */
-function erForms(nominative: string, stem: string): string[] {
-  return [nominative, ...["i", "o", "um", "orum", "is", "os"].map((ending) => stem + ending)];
-}
-
-/** First-declension feminine forms (amica, amicae, …). */
-function aForms(stem: string): string[] {
-  return ["a", "ae", "am", "arum", "is", "as"].map((ending) => stem + ending);
-}
-
-function genderPairSet(options: {
-  id: string;
-  english: readonly string[];
-  gloss: string;
-  masculine: LemmaForms;
-  feminine: LemmaForms;
-}): LexicalSet {
-  const { masculine, feminine, gloss } = options;
-  const pair = `${masculine.lemma} and ${feminine.lemma}`;
-  return {
-    id: options.id,
-    ackKey: masculine.lemma,
-    literalEquivalent: true,
-    genderPair: true,
-    graderHint:
-      `English “${gloss}” does not say whether the person is a man or a woman, and nothing in the sentence says so: ` +
-      `accept ${pair} (any case and number) at full credit under strict or lenient grading. ` +
-      `Do not mark one wrong because the reference used the other, but still check that adjectives and participles agree with the gender the student chose.`,
-    acknowledgment: `English “${gloss}” does not show gender, so ${pair} are both correct here; the reference used only one.`,
-    successFeedback: `Correct. The English does not say whether the ${gloss} is a man or a woman, so ${pair} are both right; the reference is only one valid wording.`,
-    latin: [masculine, feminine],
-    english: options.english,
-  };
-}
-
-const GENDER_PAIR_SETS: readonly LexicalSet[] = [
-  genderPairSet({
-    id: "teacher-magister-magistra",
-    english: ["teacher", "teachers"],
-    gloss: "teacher",
-    masculine: { lemma: "magister", forms: erForms("magister", "magistr") },
-    feminine: { lemma: "magistra", forms: aForms("magistr") },
-  }),
-  genderPairSet({
-    id: "friend-amicus-amica",
-    english: ["friend", "friends"],
-    gloss: "friend",
-    masculine: { lemma: "amicus", forms: usForms("amic") },
-    feminine: { lemma: "amica", forms: aForms("amic") },
-  }),
-  genderPairSet({
-    id: "student-discipulus-discipula",
-    english: ["student", "students", "pupil", "pupils"],
-    gloss: "student",
-    masculine: { lemma: "discipulus", forms: usForms("discipul") },
-    feminine: { lemma: "discipula", forms: aForms("discipul") },
-  }),
-  genderPairSet({
-    id: "slave-servus-serva",
-    english: ["slave", "slaves"],
-    gloss: "slave",
-    masculine: { lemma: "servus", forms: usForms("serv") },
-    feminine: { lemma: "serva", forms: aForms("serv") },
-  }),
-  genderPairSet({
-    id: "neighbor-vicinus-vicina",
-    english: ["neighbor", "neighbors", "neighbour", "neighbours"],
-    gloss: "neighbor",
-    masculine: { lemma: "vicinus", forms: usForms("vicin") },
-    feminine: { lemma: "vicina", forms: aForms("vicin") },
-  }),
-];
-
-export const LEXICAL_SETS: readonly LexicalSet[] = [
-  {
-    id: "sing-cano-canto",
-    ackKey: "cano",
-    graderHint:
-      "This item involves “sing”: accept both cano and canto (e.g. In horto cano and In horto canto for “I sing in the garden”). Do not mark one wrong because the reference used the other.",
-    acknowledgment: "Both cano and canto are acceptable for “sing.” In horto cano and In horto canto both work.",
-    successFeedback:
-      "Meaning and grammar are sound. Both cano and canto are correct for “I sing”; the reference is only one valid wording.",
-    latin: [
-      { lemma: "cano", forms: CANO_FORMS },
-      { lemma: "canto", forms: CANTO_FORMS },
-    ],
-    english: SING_ENGLISH,
-  },
-  {
-    id: "carpo",
-    ackKey: "carpo",
-    graderHint:
-      "This item involves carpo, a broad verb. Accept English renderings that fit the context (pick, pluck, gather, harvest, crop, seize, enjoy, snatch, and close equivalents). Do not insist on a single dictionary gloss.",
-    acknowledgment:
-      "carpo is a broad verb; pick, pluck, gather, harvest, enjoy, seize, and similar renderings are all acceptable when they fit the context.",
-    successFeedback:
-      "That English rendering of carpo fits the context. Several translations are valid; the reference is only one of them.",
-    latin: [{ lemma: "carpo", forms: CARPO_FORMS }],
-    english: CARPO_ENGLISH,
-  },
-  {
-    id: "temporal-then",
-    ackKey: "deinde",
-    graderHint:
-      "English “then” / “next” often maps to deinde, tum, or postea. Accept any of these when the sequence or time sense fits. Do not mark one wrong because the reference used another.",
-    acknowledgment:
-      "deinde, tum, and postea are all common for English “then” or “next” when the sense fits; the reference used only one.",
-    successFeedback:
-      "The temporal word fits. deinde, tum, and postea are all textbook ways to render “then”; the reference is only one valid choice.",
-    latin: [
-      { lemma: "deinde", forms: ["deinde"] },
-      { lemma: "tum", forms: ["tum"] },
-      { lemma: "postea", forms: ["postea"] },
-    ],
-    english: ["then", "next", "afterwards", "afterward"],
-  },
-  {
-    id: "et-que",
-    ackKey: "et",
-    literalEquivalent: true,
-    graderHint:
-      "For English “and” coordinating nouns or adjectives, accept et (Mater et pater) or enclitic -que (Mater paterque). Do not mark one wrong because the reference used the other when both are grammatical.",
-    acknowledgment:
-      "Both et and enclitic -que are standard for “and.” Mater et pater and Mater paterque are equally valid when the endings are right.",
-    successFeedback:
-      "Coordination is correct. et and enclitic -que are both textbook ways to express and; the reference used only one.",
-    latin: [{ lemma: "et", forms: ["et"] }],
-    english: ["and"],
-  },
-  ...GENDER_PAIR_SETS,
-];
-
 export const GRADE_FLEXIBILITY_CONTEXT =
   "The reference translation is one valid rendering, not the only one. Accept equally correct lexical alternatives when they fit the source meaning and context. Do not mark a student wrong for a near-synonym (cano / canto for “sing”), for et vs enclitic -que when coordinating with “and” (Mater et pater / Mater paterque), or for a contextually valid sense of a broad verb (carpo: pick, pluck, gather, harvest, enjoy, seize, and the like). When the student’s wording and the reference both work, score 9–10, verdict correct, errors empty, and name the alternatives in nuanceNotes. Still mark real errors of case, tense, agreement, construction, or meaning.";
 
@@ -368,9 +76,6 @@ export const GRADE_LITERAL_EN_LA_CONTEXT =
 
 export const GRADE_LITERAL_LA_EN_CONTEXT =
   "Strict grading (Latin to English). Grade meaning and grammar from the Latin source. The student must render the sentence in normal idiomatic English, not a word-for-word calque. Accept standard English for Latin constructions: dative of possession or reference (e.g. mihi nomen est → “my name is …”), impersonal and interest constructions, partitive and genitive patterns, and similar textbook idioms. When the English faithfully conveys the Latin, score 9–10 with verdict correct even if the wording differs from the reference. Use referenceTranslation as a guide, not a mandatory calque. Still mark wrong meaning, tense, or construction. Macrons stay optional.";
-
-/** @deprecated Use direction-specific constants; kept for tests that import the name. */
-export const GRADE_LITERAL_CONTEXT = GRADE_LITERAL_EN_LA_CONTEXT;
 
 const STRICT_EN_LA_NOTE =
   "Strict grading expects the reference Latin wording. A near-synonym keeps the sense but is not a full match.";
@@ -397,90 +102,78 @@ function lemmasIn(tokens: readonly string[], set: LexicalSet): string[] {
   if (set.id === "et-que") {
     return coordinationLemmas(tokens);
   }
-  const found: string[] = [];
-  for (const entry of set.latin) {
-    if (entry.forms.some((form) => tokens.includes(form))) {
-      found.push(entry.lemma);
-    }
-  }
-  return found;
+  return set.latin.filter((entry) => entry.forms.some((form) => tokens.includes(form))).map((entry) => entry.lemma);
 }
 
 function englishIn(tokens: readonly string[], set: LexicalSet): string[] {
   return set.english.filter((word) => tokens.includes(word));
 }
 
-function allLatinForms(set: LexicalSet): Set<string> {
-  return new Set(set.latin.flatMap((entry) => [...entry.forms]));
+const wordPatterns = new Map<LexicalSet, RegExp>();
+
+/** Matches any English or Latin word of the set as a whole word; compiled once per set. */
+function wordPattern(set: LexicalSet): RegExp {
+  let pattern = wordPatterns.get(set);
+  if (!pattern) {
+    const words = [...set.english, ...set.latin.flatMap((entry) => entry.forms)];
+    pattern = new RegExp(`\\b(?:${words.join("|")})\\b`);
+    wordPatterns.set(set, pattern);
+  }
+  return pattern;
+}
+
+type Tokens = Record<"source" | "student" | "reference", string[]>;
+
+/** How the attempt and the reference use one set of interchangeable words; null when nothing does. */
+function lexicalHit(set: LexicalSet, tokens: Tokens, direction: Direction): LexicalHit | null {
+  const latin = {
+    source: lemmasIn(tokens.source, set),
+    student: lemmasIn(tokens.student, set),
+    reference: lemmasIn(tokens.reference, set),
+  };
+  const english = {
+    source: englishIn(tokens.source, set),
+    student: englishIn(tokens.student, set),
+    reference: englishIn(tokens.reference, set),
+  };
+  if ([...Object.values(latin), ...Object.values(english)].every((words) => words.length === 0)) return null;
+
+  const latinExpected = latin.source.length > 0 || latin.reference.length > 0;
+  const studentFits =
+    direction === "en-la"
+      ? latin.student.length > 0 && (english.source.length > 0 || latin.source.length > 0)
+      : english.student.length > 0 && latinExpected;
+
+  const target = direction === "en-la" ? latin : english;
+  const differsFromReference = target.student.some((word) => !target.reference.includes(word));
+  // Broad single-lemma verbs (carpo): any accepted English gloss counts as
+  // an alternative even when the reference used a different accepted gloss,
+  // or when the reference is missing.
+  const broadVerb = direction === "la-en" && set.latin.length === 1 && latinExpected;
+
+  return {
+    set,
+    studentFits,
+    alternativeToReference: differsFromReference && (target.reference.length > 0 || broadVerb),
+    latinLemmasInStudent: latin.student,
+    latinLemmasInReference: latin.reference,
+    englishInStudent: english.student,
+    englishInReference: english.reference,
+  };
 }
 
 export function detectLexicalHits(input: GradeFlexInput): LexicalHit[] {
-  const sourceTokens = tokenize(input.sourceText);
-  const studentTokens = tokenize(input.studentTranslation);
-  const referenceTokens = tokenize(input.referenceTranslation ?? "");
-  const hits: LexicalHit[] = [];
-  const englishSourceGendered = input.direction === "en-la" && hasEnglishGenderCue(sourceTokens);
-  for (const set of LEXICAL_SETS) {
-    // The English names the person's gender, so only one Latin form fits:
-    // leave the call to the grader.
-    if (set.genderPair && (englishSourceGendered || input.direction === "la-en")) {
-      continue;
-    }
-    const latinLemmasInStudent = lemmasIn(studentTokens, set);
-    const latinLemmasInReference = lemmasIn(referenceTokens, set);
-    const latinInSource = lemmasIn(sourceTokens, set);
-    const englishInStudent = englishIn(studentTokens, set);
-    const englishInReference = englishIn(referenceTokens, set);
-    const englishInSource = englishIn(sourceTokens, set);
-
-    const setIsActive =
-      latinInSource.length > 0 ||
-      latinLemmasInStudent.length > 0 ||
-      latinLemmasInReference.length > 0 ||
-      englishInSource.length > 0 ||
-      englishInStudent.length > 0 ||
-      englishInReference.length > 0;
-
-    if (!setIsActive) {
-      continue;
-    }
-
-    const studentFits =
-      input.direction === "en-la"
-        ? latinLemmasInStudent.length > 0 && (englishInSource.length > 0 || latinInSource.length > 0)
-        : englishInStudent.length > 0 && (latinInSource.length > 0 || latinLemmasInReference.length > 0);
-
-    const alternativeToReference =
-      input.direction === "en-la"
-        ? latinLemmasInStudent.length > 0 &&
-          latinLemmasInReference.length > 0 &&
-          latinLemmasInStudent.some((lemma) => !latinLemmasInReference.includes(lemma))
-        : englishInStudent.length > 0 &&
-          englishInReference.length > 0 &&
-          englishInStudent.some((word) => !englishInReference.includes(word));
-
-    // Broad single-lemma verbs (carpo): any accepted English gloss counts as
-    // an alternative even when the reference used a different accepted gloss,
-    // or when the reference is missing.
-    const broadEnglishAlternative =
-      set.latin.length === 1 &&
-      input.direction === "la-en" &&
-      englishInStudent.length > 0 &&
-      (latinInSource.length > 0 || latinLemmasInReference.length > 0) &&
-      (englishInReference.length === 0 || englishInStudent.some((word) => !englishInReference.includes(word)));
-
-    hits.push({
-      set,
-      studentFits,
-      alternativeToReference: alternativeToReference || broadEnglishAlternative,
-      latinLemmasInStudent,
-      latinLemmasInReference,
-      englishInStudent,
-      englishInReference,
-    });
-  }
-
-  return hits;
+  const tokens: Tokens = {
+    source: tokenize(input.sourceText),
+    student: tokenize(input.studentTranslation),
+    reference: tokenize(input.referenceTranslation ?? ""),
+  };
+  // When the English names the person's gender, only one Latin form fits:
+  // leave the call to the grader.
+  const genderIsOpen = input.direction === "en-la" && !hasEnglishGenderCue(tokens.source);
+  return LEXICAL_SETS.filter((set) => genderIsOpen || !set.genderPair).flatMap(
+    (set) => lexicalHit(set, tokens, input.direction) ?? [],
+  );
 }
 
 function isLiteral(input: GradeFlexInput): boolean {
@@ -490,47 +183,24 @@ function isLiteral(input: GradeFlexInput): boolean {
 export const GRADE_ERROR_CONTEXT =
   "For each errors[] item: span is the student's word or phrase; issue is a plain-English explanation (wrong word or meaning, case, tense, missing subject/verb/object, incomplete sentence) - never repeat span alone; fix is the corrected word or short phrase (or the right form). If the attempt is only a fragment, say what is missing.";
 
+/** The strict-grading hint for one set, or null when it needs none. */
+function strictHint(hit: LexicalHit): string | null {
+  if (hit.set.genderPair) return hit.set.graderHint;
+  if (hit.set.literalEquivalent || !hit.studentFits || !hit.alternativeToReference) return null;
+  return `The student used different wording from the reference for ${hit.set.ackKey}. Under strict grading that is not a full match.`;
+}
+
 export function buildGradeContext(input: GradeFlexInput): string {
-  const hits = detectLexicalHits(input);
-  if (isLiteral(input)) {
-    const parts = [
-      input.direction === "la-en" ? GRADE_LITERAL_LA_EN_CONTEXT : GRADE_LITERAL_EN_LA_CONTEXT,
-      GRADE_ERROR_CONTEXT,
-    ];
-    if (input.direction === "en-la") {
-      for (const hit of hits) {
-        if (hit.set.genderPair) {
-          parts.push(hit.set.graderHint);
-          continue;
-        }
-        if (hit.set.literalEquivalent) {
-          continue;
-        }
-        if (hit.studentFits && hit.alternativeToReference) {
-          parts.push(
-            `The student used different wording from the reference for ${hit.set.ackKey}. Under strict grading that is not a full match.`,
-          );
-        }
-      }
-    }
-    return parts.join(" ");
+  if (!isLiteral(input)) {
+    const hints = detectLexicalHits(input).map((hit) => hit.set.graderHint);
+    return [GRADE_FLEXIBILITY_CONTEXT, GRADE_ERROR_CONTEXT, ...hints].join(" ");
   }
-
-  const parts = [GRADE_FLEXIBILITY_CONTEXT, GRADE_ERROR_CONTEXT];
-  for (const hit of hits) {
-    parts.push(hit.set.graderHint);
-  }
-  return parts.join(" ");
+  if (input.direction === "la-en") return [GRADE_LITERAL_LA_EN_CONTEXT, GRADE_ERROR_CONTEXT].join(" ");
+  const hints = detectLexicalHits(input).flatMap((hit) => strictHint(hit) ?? []);
+  return [GRADE_LITERAL_EN_LA_CONTEXT, GRADE_ERROR_CONTEXT, ...hints].join(" ");
 }
 
-function verdictFromScore(score: number): GradeLike["verdict"] {
-  if (score >= 9) return "correct";
-  if (score >= 7) return "mostly_correct";
-  if (score >= 4) return "partial";
-  return "incorrect";
-}
-
-function errorTargetsSet(error: GradeLike["errors"][number], set: LexicalSet): boolean {
+function errorTargetsSet(error: GradeError, set: LexicalSet): boolean {
   const haystack = normalizeOrthography(`${error.span} ${error.issue} ${error.fix}`);
   // A real mistake on the gendered noun (wrong case, an adjective that does
   // not agree) stays; only the masculine-vs-feminine choice is forgiven.
@@ -551,178 +221,104 @@ function errorTargetsSet(error: GradeLike["errors"][number], set: LexicalSet): b
       return true;
     }
   }
-  for (const word of set.english) {
-    if (new RegExp(`\\b${word}\\b`).test(haystack)) {
-      return true;
-    }
-  }
-  for (const form of allLatinForms(set)) {
-    if (new RegExp(`\\b${form}\\b`).test(haystack)) {
-      return true;
-    }
-  }
-  return false;
+  return wordPattern(set).test(haystack);
 }
 
 function alreadyNotes(notes: string[], ackKey: string): boolean {
   return notes.some((note) => normalizeOrthography(note).includes(ackKey));
 }
 
-function literalMiss(hit: LexicalHit, direction: Direction): { span: string; issue: string; fix: string } {
-  if (direction === "en-la") {
-    const span =
-      hit.latinLemmasInStudent.find((lemma) => !hit.latinLemmasInReference.includes(lemma)) ??
-      hit.latinLemmasInStudent[0] ??
-      hit.set.ackKey;
-    const fix = hit.latinLemmasInReference[0] ?? hit.set.latin[0]?.lemma ?? span;
-    return {
-      span,
-      issue: "strict grading expects the reference word, not a near-synonym",
-      fix,
-    };
-  }
-
+/** The correction for a near-synonym under strict grading (English to Latin). */
+function literalMiss(hit: LexicalHit): GradeError {
   const span =
-    hit.englishInStudent.find((word) => !hit.englishInReference.includes(word)) ??
-    hit.englishInStudent[0] ??
+    hit.latinLemmasInStudent.find((lemma) => !hit.latinLemmasInReference.includes(lemma)) ??
+    hit.latinLemmasInStudent[0] ??
     hit.set.ackKey;
-  const fix = hit.englishInReference[0] ?? span;
   return {
     span,
-    issue: "strict grading expects the reference gloss, not another sense",
-    fix,
+    issue: "strict grading expects the reference word, not a near-synonym",
+    fix: hit.latinLemmasInReference[0] ?? hit.set.latin[0]?.lemma ?? span,
   };
 }
+
+/** The highest score under strict grading for an answer that swaps in a near-synonym. */
+const STRICT_SYNONYM_MAX_SCORE = 8;
 
 /**
  * Literal grading keeps a known synonym from being scored as a full match.
  * The reference wording is the correction when the student chose another word.
  */
 function applyLiteralStandard<T extends GradeLike>(grade: T, input: GradeFlexInput): T {
-  if (grade.verdict === "needs_attempt") {
-    return grade;
-  }
-
   // Strict Latin→English is idiomatic-English strictness in the prompt only.
-  if (input.direction === "la-en") {
-    return grade;
-  }
+  if (grade.verdict === "needs_attempt" || input.direction === "la-en") return grade;
 
   const hits = detectLexicalHits(input).filter(
     (hit) => hit.studentFits && hit.alternativeToReference && !hit.set.literalEquivalent,
   );
-  if (hits.length === 0) {
-    return grade;
-  }
+  if (hits.length === 0) return grade;
 
-  let errors = [...grade.errors];
-  const nuanceNotes = [...grade.nuanceNotes];
-  let added = false;
-  let primary: { span: string; fix: string } | null = null;
-
+  const errors = [...grade.errors];
   for (const hit of hits) {
-    const miss = literalMiss(hit, input.direction);
-    if (!errors.some((error) => errorTargetsSet(error, hit.set))) {
-      errors.push(miss);
-      added = true;
-    }
-    primary ??= miss;
+    if (!errors.some((error) => errorTargetsSet(error, hit.set))) errors.push(literalMiss(hit));
   }
 
-  if (!nuanceNotes.some((note) => normalizeOrthography(note).includes("strict grading"))) {
-    nuanceNotes.push(STRICT_EN_LA_NOTE);
-  }
+  const strictnessNoted = grade.nuanceNotes.some((note) => normalizeOrthography(note).includes("strict grading"));
+  const nuanceNotes = strictnessNoted ? grade.nuanceNotes : [...grade.nuanceNotes, STRICT_EN_LA_NOTE];
 
+  // With nothing else wrong, a near-synonym is always exactly mostly_correct.
   const onlyLexical = errors.every((error) => hits.some((hit) => errorTargetsSet(error, hit.set)));
-  let score = grade.score;
-  let verdict = grade.verdict;
-  let feedback = grade.feedback;
-  let correctedTranslation = grade.correctedTranslation;
-
-  if (onlyLexical) {
-    score = 8;
-    verdict = "mostly_correct";
-  } else if (score > 8) {
-    score = 8;
-    verdict = verdictFromScore(score);
-  }
-
-  if (added && grade.errors.length === 0 && primary) {
-    feedback = `The sense is right, but strict grading expects ${primary.fix}, not ${primary.span}.`;
-  }
-
-  const reference = input.referenceTranslation?.trim();
-  if (reference) correctedTranslation = reference;
+  const capped = onlyLexical || grade.score > STRICT_SYNONYM_MAX_SCORE;
+  const miss = literalMiss(hits[0]!);
 
   return {
     ...grade,
-    score,
-    verdict,
-    correctedTranslation,
-    feedback,
+    score: capped ? STRICT_SYNONYM_MAX_SCORE : grade.score,
+    verdict: capped ? verdictFromScore(STRICT_SYNONYM_MAX_SCORE) : grade.verdict,
+    correctedTranslation: input.referenceTranslation?.trim() || grade.correctedTranslation,
+    feedback:
+      grade.errors.length === 0
+        ? `The sense is right, but strict grading expects ${miss.fix}, not ${miss.span}.`
+        : grade.feedback,
     nuanceNotes,
     errors,
   };
 }
 
+/** Drops errors that only object to an accepted alternative, and raises the score to match. */
 function reconcileEquivalentHits<T extends GradeLike>(grade: T, hits: LexicalHit[], input: GradeFlexInput): T {
-  if (grade.verdict === "needs_attempt" || hits.length === 0) {
-    return grade;
-  }
+  if (grade.verdict === "needs_attempt" || hits.length === 0) return grade;
 
   const nuanceNotes = [...grade.nuanceNotes];
-  let errors = [...grade.errors];
-  let stripped = 0;
-
-  for (const hit of hits) {
-    if (!alreadyNotes(nuanceNotes, hit.set.ackKey)) {
-      nuanceNotes.push(hit.set.acknowledgment);
-    }
-
-    if (!hit.alternativeToReference && hit.set.latin.length > 1) {
-      continue;
-    }
-
-    const next = errors.filter((error) => {
-      if (errorTargetsSet(error, hit.set)) {
-        stripped += 1;
-        return false;
-      }
-      return true;
-    });
-    errors = next;
+  for (const { set } of hits) {
+    if (!alreadyNotes(nuanceNotes, set.ackKey)) nuanceNotes.push(set.acknowledgment);
   }
 
-  let score = grade.score;
-  let verdict = grade.verdict;
-  let feedback = grade.feedback;
-  let correctedTranslation = grade.correctedTranslation;
+  const forgivable = hits.filter((hit) => hit.alternativeToReference || hit.set.latin.length <= 1);
+  const errors = grade.errors.filter((error) => !forgivable.some((hit) => errorTargetsSet(error, hit.set)));
+  const forgiven = grade.errors.length - errors.length;
+  const attempt = input.studentTranslation.trim();
 
-  if (stripped > 0 && errors.length === 0) {
-    score = 10;
-    verdict = "correct";
-    const primary = hits.find((hit) => hit.alternativeToReference) ?? hits[0];
-    feedback = primary.set.successFeedback;
-    correctedTranslation = input.studentTranslation.trim();
-  } else if (stripped > 0) {
-    score = Math.min(10, score + 2 * stripped);
-    verdict = verdictFromScore(score);
-  } else if (errors.length === 0 && score >= 9) {
-    verdict = "correct";
-    if (!correctedTranslation.trim()) {
-      correctedTranslation = input.studentTranslation.trim();
-    }
+  if (forgiven > 0 && errors.length === 0) {
+    const primary = hits.find((hit) => hit.alternativeToReference) ?? hits[0]!;
+    return {
+      ...grade,
+      score: 10,
+      verdict: "correct",
+      correctedTranslation: attempt,
+      feedback: primary.set.successFeedback,
+      nuanceNotes,
+      errors,
+    };
   }
-
-  return {
-    ...grade,
-    score,
-    verdict,
-    correctedTranslation,
-    feedback,
-    nuanceNotes,
-    errors,
-  };
+  if (forgiven > 0) {
+    const score = Math.min(10, grade.score + 2 * forgiven);
+    return { ...grade, score, verdict: verdictFromScore(score), nuanceNotes, errors };
+  }
+  if (errors.length === 0 && grade.score >= 9) {
+    const correctedTranslation = grade.correctedTranslation.trim() ? grade.correctedTranslation : attempt;
+    return { ...grade, verdict: "correct", correctedTranslation, nuanceNotes, errors };
+  }
+  return { ...grade, nuanceNotes, errors };
 }
 
 /**

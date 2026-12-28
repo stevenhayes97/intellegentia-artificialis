@@ -18,6 +18,7 @@
     type FlashcardSettings,
     type FlashcardTheme,
   } from "./flashcards";
+  import MetaParts from "./MetaParts.svelte";
   import { formatRomanNumeral } from "./roman";
 
   const LEVELS: readonly { value: FlashcardLevel; label: string }[] = [
@@ -284,11 +285,7 @@
           <span class="face back" aria-hidden={!flipped}>
             <span class="latin" lang="la">{flashcardLatin(current)}</span>
             <span class="grammar">
-              {#each flashcardGrammar(current) as part, partIndex (part.label)}{#if partIndex > 0}{" · "}{/if}{part.label}{#if part.numeral}{" "}<span
-                    class="numeral"
-                  >
-                    {part.numeral}
-                  </span>{/if}{/each}
+              <MetaParts parts={flashcardGrammar(current)} />
             </span>
             {#if current.pronunciation}
               <span class="pronunciation">{current.pronunciation}</span>

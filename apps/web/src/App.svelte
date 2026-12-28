@@ -28,22 +28,32 @@
     }
   }
 
+  /** Every fixed address, older spellings included. `#word/...` and `#search/...` carry a query, so readRoute has them. */
+  const SCREEN_BY_HASH = new Map<string, Screen>([
+    ["dictionary", "dictionary"],
+    ["declensions", "declensions"],
+    ["declinations", "declensions"],
+    ["conjugations", "conjugations"],
+    ["conjugation", "conjugations"],
+    ["grammar", "grammar"],
+    ["sentences", "sentences"],
+    ["tutor", "sentences"],
+    ["flashcards", "flashcards"],
+    ["translate", "translate"],
+    ["prayers", "prayers"],
+    ["common-prayers", "prayers"],
+    ["history", "history"],
+    ["about", "about"],
+  ]);
+  const DEFAULT_WORD = "puella";
+
   function readRoute(): { screen: Screen; query: string } {
     const hash = location.hash.replace(/^#/, "");
-    if (hash === "sentences" || hash === "tutor") return { screen: "sentences", query: "" };
-    if (hash === "word") return { screen: "word", query: "puella" };
-    if (hash.startsWith("word/")) return { screen: "word", query: decodeQuery(hash.slice("word/".length)) || "puella" };
-    if (hash === "declensions" || hash === "declinations") return { screen: "declensions", query: "" };
-    if (hash === "conjugations" || hash === "conjugation") return { screen: "conjugations", query: "" };
-    if (hash === "grammar") return { screen: "grammar", query: "" };
-    if (hash === "dictionary") return { screen: "dictionary", query: "" };
+    if (hash === "word") return { screen: "word", query: DEFAULT_WORD };
+    if (hash.startsWith("word/"))
+      return { screen: "word", query: decodeQuery(hash.slice("word/".length)) || DEFAULT_WORD };
     if (hash.startsWith("search/")) return { screen: "search", query: decodeQuery(hash.slice("search/".length)) };
-    if (hash === "translate") return { screen: "translate", query: "" };
-    if (hash === "flashcards") return { screen: "flashcards", query: "" };
-    if (hash === "about") return { screen: "about", query: "" };
-    if (hash === "prayers" || hash === "common-prayers") return { screen: "prayers", query: "" };
-    if (hash === "history") return { screen: "history", query: "" };
-    return { screen: "home", query: "" };
+    return { screen: SCREEN_BY_HASH.get(hash) ?? "home", query: "" };
   }
 
   const initialRoute = readRoute();
@@ -185,7 +195,7 @@
     searchQuery = route.query;
     menuOpen = false;
     showTop();
-    requestAnimationFrame(() => showTop());
+    requestAnimationFrame(showTop);
   }
 
   onMount(() => {

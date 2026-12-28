@@ -8,7 +8,7 @@ export type Motto = {
 /**
  * Short mottos shown at the top of a grade result.
  * Add phrases here; the UI picks one at random for the verdict.
- * The verdict follows the score (see reconcileVerdictWithScore in magister.ts):
+ * The verdict follows the score (see grade-scale.ts):
  * `correct` is a 9, `mostly_correct` 7-8, `partial` 4-6, `incorrect` 0-3,
  * and `needs_attempt` is an empty or non-attempt. A 10 uses PERFECT_MOTTOS.
  *

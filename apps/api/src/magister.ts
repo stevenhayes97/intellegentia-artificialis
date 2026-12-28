@@ -1,25 +1,19 @@
-import { callMagisterModel, magisterEffort, magisterMaxRetries, magisterModel } from "./magister-model.ts";
-import { isNonAttempt, NO_ATTEMPT_FEEDBACK } from "./attempt";
-import { polishGradeErrors } from "./grade-errors.ts";
-import {
-  CORRECT_GRADE_FEEDBACK,
-  GENERIC_GRADE_FEEDBACK,
-  applyGradePedagogy,
-  reconcileVerdictWithScore,
-} from "./grade-pedagogy.ts";
-import { applyLexicalFlexibility, buildGradeContext, type Grading } from "./lexicon";
-export type { Grading };
+import { isNonAttempt } from "./attempt.ts";
+import { errorMessage, fail, hasStatus } from "./errors.ts";
 import {
   buildGenerateContext,
+  formatLatinValidationFeedback,
+  latinSurface,
   pickNarratorPerson,
   pickRelativeClause,
-  type NarratorPerson,
-  formatLatinValidationFeedback,
-  rectifyBilingualFields,
-  latinSurface,
   validateGeneratedSentences,
+  type GenerateContextOptions,
+  type LatinValidationIssue,
 } from "./generate-context.ts";
-import { fitPassageToCount, mergeGeneratedPassage, splitMultiSentenceItems, stripSelfCorrections } from "./passage.ts";
+import { polishGradeErrors } from "./grade-errors.ts";
+import { applyGradePedagogy } from "./grade-pedagogy.ts";
+import { asRecord, asString } from "./json-values.ts";
+import { applyLexicalFlexibility, buildGradeContext } from "./lexicon.ts";
 import {
   formatAgentResponseForLog,
   magisterLog,
@@ -27,11 +21,25 @@ import {
   tutorTrace,
   tutorTraceMagisterError,
 } from "./magister-log.ts";
-import { mottoForGrade, type Motto } from "./phrases";
-import { logSentenceGenerateError, logSentenceGenerateInfo } from "./sentence-generate-log.ts";
-import { parseDifficulty } from "./validate.ts";
-import { ladderCoverageLog } from "./vocabulary-coverage.ts";
-import { pickLadderScene, type LadderScene } from "./vocabulary-ladder.ts";
+import {
+  callMagisterModel,
+  magisterEffort,
+  magisterMaxRetries,
+  magisterModel,
+  type MagisterWorkflow,
+} from "./magister-model.ts";
+import {
+  coerceMagisterReply,
+  noAttemptResult,
+  normalizeGrade,
+  parseModelJson,
+  readGeneratedSentences,
+  sourceLanguage,
+  summarizeGeneratePayload,
+  validateMagisterPayload,
+} from "./magister-reply.ts";
+import { mergeGeneratedPassage } from "./passage.ts";
+import { mottoForGrade } from "./phrases.ts";
 import {
   GRADE_TEXT_LIMIT,
   findInputInjection,
@@ -39,53 +47,31 @@ import {
   inputInjectionReason,
   offTaskReplyReason,
 } from "./prompt-guard.ts";
+import { logSentenceGenerateError, logSentenceGenerateInfo } from "./sentence-generate-log.ts";
+import type { GenerateInput, GradeInput, GradeResult, Grading, Sentence } from "./tutor-types.ts";
+import { ladderCoverageLog } from "./vocabulary-coverage.ts";
+import { pickLadderScene, type LadderScene } from "./vocabulary-ladder.ts";
 
-export type Direction = "en-la" | "la-en";
-export type Difficulty = "beginner" | "elementary" | "intermediate" | "advanced" | "expert";
+/**
+ * Magister, the tutor: builds the generate and grade prompts, calls the model, and checks the
+ * answer. Reading the reply is in magister-reply.ts; the API call itself is in magister-model.ts.
+ */
 
-export type Sentence = {
-  id: string;
-  sourceLanguage: "en" | "la";
-  targetLanguage: "en" | "la";
-  difficulty: Difficulty;
-  sourceText: string;
-  hints: string[];
-  referenceTranslation: string;
-  theme?: string;
-};
-
-export type GenerateInput = {
-  direction: Direction;
-  difficulty: Difficulty;
-  count?: number;
-  theme?: string;
-  partsOfSpeech?: string[];
-  constructions?: string[];
-  tenses?: string[];
-  vocabulary?: string;
-  notes?: string;
-};
-
-export type GradeResult = {
-  ok: true;
-  workflow: "grade";
-  score: number;
-  verdict: "correct" | "mostly_correct" | "partial" | "incorrect" | "needs_attempt";
-  correctedTranslation: string;
-  feedback: string;
-  nuanceNotes: string[];
-  errors: Array<{ span: string; issue: string; fix: string }>;
-  motto: Motto | null;
-};
-
-function sourceLanguage(direction: Direction): "en" | "la" {
-  return direction === "en-la" ? "en" : "la";
-}
+export { coerceMagisterReply, extractJsonObject, readGeneratedSentences } from "./magister-reply.ts";
+export type {
+  Difficulty,
+  Direction,
+  GenerateInput,
+  GradeInput,
+  GradeResult,
+  Grading,
+  Sentence,
+} from "./tutor-types.ts";
 
 export function readGrading(value: unknown): Grading {
   if (value === undefined || value === null || value === "") return "literal";
   if (value === "literal" || value === "loose") return value;
-  throw Object.assign(new Error("grading must be literal or loose."), { status: 400 });
+  fail("grading must be literal or loose.", 400);
 }
 
 /**
@@ -105,57 +91,6 @@ export const magisterTestHooks: {
   askMagisterOverride?: (prompt: unknown) => Promise<unknown>;
 } = {};
 
-function sliceBalancedJsonObject(trimmed: string, start: number): string {
-  let depth = 0;
-  let inString = false;
-  let escaped = false;
-  for (let i = start; i < trimmed.length; i += 1) {
-    const ch = trimmed[i];
-    if (inString) {
-      if (escaped) {
-        escaped = false;
-      } else if (ch === "\\") {
-        escaped = true;
-      } else if (ch === '"') {
-        inString = false;
-      }
-      continue;
-    }
-    if (ch === '"') {
-      inString = true;
-      continue;
-    }
-    if (ch === "{") depth += 1;
-    else if (ch === "}") {
-      depth -= 1;
-      if (depth === 0) {
-        return trimmed.slice(start, i + 1);
-      }
-    }
-  }
-  throw new Error("Unclosed JSON object in agent text.");
-}
-
-export function extractJsonObject(text: string): string {
-  let trimmed = text.trim();
-  trimmed = trimmed
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/m, "")
-    .trim();
-  const start = trimmed.indexOf("{");
-  if (start < 0) {
-    throw new Error("No JSON object in agent text.");
-  }
-  return sliceBalancedJsonObject(trimmed, start);
-}
-
-function parseModelJson(text: string | undefined): unknown {
-  if (!text) {
-    throw new Error("Magister returned no text.");
-  }
-  return JSON.parse(extractJsonObject(text));
-}
-
 /** User message for a Magister call (/api/generate and /api/grade). The fixed rules are the cached system prompt. */
 export function magisterUserMessage(prompt: unknown, options?: { retry?: boolean }): string {
   const prefix = "You are Magister, a Latin tutor API endpoint.\n" + MAGISTER_UNTRUSTED_DATA_NOTICE + "\n";
@@ -163,446 +98,46 @@ export function magisterUserMessage(prompt: unknown, options?: { retry?: boolean
   return prefix + JSON.stringify(prompt) + suffix;
 }
 
-async function runMagisterAgent(workflow: "generate" | "grade", message: string): Promise<string> {
+// --- Calling the model ---
+
+async function runMagisterAgent(workflow: MagisterWorkflow, message: string): Promise<string> {
   const model = `${magisterModel(workflow)}-${magisterEffort()}`;
   return magisterTimed("claude_call", { model, role: "magister", workflow }, () =>
     callMagisterModel(workflow, message),
   );
 }
 
-function isMagisterGenerateSuccess(rec: Record<string, unknown>): boolean {
-  if (rec.ok !== true) return false;
-  if (asString(rec.workflow) !== "generate") return false;
-  const sentences = rec.sentences;
-  return Array.isArray(sentences) && sentences.length > 0;
+/** Truncated model output on stderr, only with MAGISTER_DEBUG=1. */
+function debugLog(label: string, detail: string): void {
+  if (process.env.MAGISTER_DEBUG === "1") console.error(label, detail);
 }
 
-function isMagisterGradeSuccess(rec: Record<string, unknown>): boolean {
-  if (rec.ok !== true) return false;
-  if (asString(rec.workflow) !== "grade") return false;
-  const score = normalizeScore(rec.score);
-  if (score === null) return false;
-  const verdict =
-    normalizeVerdictLabel(asString(rec.verdict)) ||
-    normalizeVerdictLabel(asString(rec.grade)) ||
-    normalizeVerdictLabel(asString(rec.category));
-  if (!verdict) return false;
-  if (verdict === "needs_attempt") return true;
-  return asString(rec.feedback).length > 0;
-}
-
-function isMagisterPayload(parsed: unknown): boolean {
-  const rec = asRecord(parsed);
-  if (!rec) return false;
-  if (rec.ok === false) return true;
-  return isMagisterGenerateSuccess(rec) || isMagisterGradeSuccess(rec);
-}
-
-function normalizeVerdictLabel(raw: string): GradeResult["verdict"] | null {
-  const key = raw.toLowerCase().replace(/\s+/g, "_");
-  return VERDICTS.has(key as GradeResult["verdict"]) ? (key as GradeResult["verdict"]) : null;
-}
-
-function normalizeCoercedErrors(errors: unknown): Array<{ span: string; issue: string; fix: string }> {
-  if (!Array.isArray(errors)) return [];
-  return errors.flatMap((entry) => {
-    const err = asRecord(entry) ?? {};
-    const span = asString(err.span) || asString(err.student) || asString(err.given);
-    const issue = asString(err.issue) || asString(err.reason) || asString(err.detail) || asString(err.message);
-    const fix = asString(err.fix) || asString(err.expected) || asString(err.suggestion);
-    if (!issue && !span) return [];
-    return [{ span, issue: issue || "See feedback for what to change.", fix }];
-  });
-}
-
-function isSentenceLike(value: unknown): boolean {
-  const rec = asRecord(value);
-  return Boolean(rec && (asString(rec.sourceText) || asString(rec.text)));
-}
-
-function isBilingualLessonItem(value: unknown): boolean {
-  const rec = asRecord(value);
-  return Boolean(rec && asString(rec.latin) && asString(rec.english));
-}
-
-/** Map lesson-style `latin`/`english` pairs into Magister sentence fields. */
-function mapLessonItemToSentence(item: unknown, sourceLanguage: "en" | "la"): Record<string, unknown> | null {
-  const rec = asRecord(item);
-  if (!rec) return null;
-  let sourceText = asString(rec.sourceText) || asString(rec.text) || asString(rec.sentence);
-  let referenceTranslation =
-    asString(rec.referenceTranslation) || asString(rec.translation) || asString(rec.targetText) || asString(rec.target);
-  const latin = asString(rec.latin);
-  const english = asString(rec.english);
-  if ((!sourceText || !referenceTranslation) && latin && english) {
-    if (sourceLanguage === "en") {
-      sourceText = sourceText || english;
-      referenceTranslation = referenceTranslation || latin;
-    } else {
-      sourceText = sourceText || latin;
-      referenceTranslation = referenceTranslation || english;
-    }
+/** Parses, repairs, and checks one reply; throws when it cannot be used. */
+function readMagisterReply(agentText: string, prompt: unknown, tryIndex: number): unknown {
+  debugLog("magister raw:", JSON.stringify(agentText.slice(0, 400)));
+  const parsed = coerceMagisterReply(parseModelJson(agentText), prompt);
+  debugLog("magister parsed:", JSON.stringify(parsed).slice(0, 400));
+  const validated = validateMagisterPayload(parsed);
+  const offTask = offTaskReplyReason(validated);
+  if (offTask) {
+    // Code, leaked rules, or essay-length prose: treat like an unusable reply.
+    magisterLog("magister_primary.off_task", { tryIndex, reason: offTask });
+    throw new Error(`Magister reply was off-task (${offTask}).`);
   }
-  if (!sourceText || !referenceTranslation) return null;
-  return { ...rec, sourceText, referenceTranslation };
+  return validated;
 }
 
-/** Some replies list sentences under `items` or `exercises`, or sends one bare sentence. */
-function sentenceLikeItems(rec: Record<string, unknown>, sourceLanguage: "en" | "la"): unknown[] {
-  for (const value of Object.values(rec)) {
-    if (!Array.isArray(value) || value.length === 0) continue;
-    if (value.every(isSentenceLike)) return value;
-    if (value.every((entry) => isSentenceLike(entry) || isBilingualLessonItem(entry))) {
-      const mapped = value.flatMap((entry) => {
-        const sentence = mapLessonItemToSentence(entry, sourceLanguage);
-        return sentence ? [sentence] : [];
-      });
-      if (mapped.length === value.length) return mapped;
-    }
-  }
-  const flat = mapLessonItemToSentence(rec, sourceLanguage);
-  return flat && (isSentenceLike(flat) || isBilingualLessonItem(rec)) ? [flat] : [];
-}
-
-/** Some model replies omit ok/workflow or use grade/category instead of verdict. */
-export function coerceMagisterReply(parsed: unknown, prompt: unknown): unknown {
-  const promptRec = asRecord(prompt);
-  const rec = asRecord(parsed);
-  if (
-    rec &&
-    asString(promptRec?.workflow) === "generate" &&
-    rec.ok !== false &&
-    !(Array.isArray(rec.sentences) && rec.sentences.length > 0)
-  ) {
-    const sourceLanguage = asString(promptRec?.sourceLanguage) === "la" ? "la" : "en";
-    const items = sentenceLikeItems(rec, sourceLanguage);
-    if (items.length > 0) return { ok: true, workflow: "generate", sentences: items };
-  }
-  if (isMagisterPayload(parsed)) return parsed;
-  if (!promptRec || !rec) return parsed;
-
-  const workflow = asString(promptRec.workflow);
-  if (workflow === "grade") {
-    const score = normalizeScore(rec.score);
-    const verdict =
-      normalizeVerdictLabel(asString(rec.verdict)) ||
-      normalizeVerdictLabel(asString(rec.grade)) ||
-      normalizeVerdictLabel(asString(rec.category)) ||
-      (score !== null ? verdictFromScore(score) : null);
-    if (score === null || !verdict) return parsed;
-
-    const errors = normalizeCoercedErrors(rec.errors);
-    let feedback = asString(rec.feedback);
-    if (!feedback && errors.length > 0) {
-      feedback = errors.map((entry) => entry.issue).join(" ");
-    }
-
-    const alignedVerdict = reconcileVerdictWithScore(verdict, score);
-
-    if (!feedback) {
-      feedback = alignedVerdict === "correct" && errors.length === 0 ? CORRECT_GRADE_FEEDBACK : GENERIC_GRADE_FEEDBACK;
-    }
-
-    return {
-      ok: true,
-      workflow: "grade",
-      score,
-      verdict: alignedVerdict,
-      correctedTranslation: asString(rec.correctedTranslation),
-      feedback,
-      nuanceNotes: Array.isArray(rec.nuanceNotes)
-        ? rec.nuanceNotes.filter((note): note is string => typeof note === "string")
-        : [],
-      errors,
-    };
-  }
-
-  if (workflow === "generate" && Array.isArray(rec.sentences) && rec.sentences.length > 0) {
-    return { ok: true, workflow: "generate", sentences: rec.sentences };
-  }
-
-  return parsed;
-}
-
-function validateMagisterPayload(parsed: unknown): unknown {
-  if (!isMagisterPayload(parsed)) {
-    throw new Error("Magister returned incomplete JSON.");
-  }
-  if (parsed && typeof parsed === "object" && "ok" in parsed && parsed.ok === false) {
-    if (isNoAttemptPayload(parsed)) {
-      return parsed;
-    }
-    const rec = parsed as Record<string, unknown>;
-    const message =
-      "error" in rec &&
-      rec.error &&
-      typeof rec.error === "object" &&
-      "message" in rec.error &&
-      typeof rec.error.message === "string"
-        ? rec.error.message
-        : "Magister rejected the request.";
-    fail(message);
-  }
-  return parsed;
-}
-
-function fail(message: string, status = 502): never {
-  throw Object.assign(new Error(message), { status });
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === "object" ? (value as Record<string, unknown>) : null;
-}
-
-function asString(value: unknown): string {
-  return typeof value === "string" ? value.trim() : "";
-}
-
-const VERDICTS = new Set<GradeResult["verdict"]>([
-  "correct",
-  "mostly_correct",
-  "partial",
-  "incorrect",
-  "needs_attempt",
-]);
-
-function noAttemptResult(feedback = NO_ATTEMPT_FEEDBACK): GradeResult {
-  return {
-    ok: true,
-    workflow: "grade",
-    score: 0,
-    verdict: "needs_attempt",
-    correctedTranslation: "",
-    feedback: asString(feedback) || NO_ATTEMPT_FEEDBACK,
-    nuanceNotes: [],
-    errors: [],
-    motto: mottoForGrade({ verdict: "needs_attempt", score: 0 }),
-  };
-}
-
-function isNoAttemptPayload(raw: unknown): boolean {
-  const rec = asRecord(raw);
-  if (!rec) return false;
-  if (asString(rec.verdict) === "needs_attempt") return true;
-  if (rec.ok === false) {
-    const err = asRecord(rec.error);
-    const code = asString(err?.code);
-    return code === "no_attempt" || code === "needs_attempt";
-  }
-  return false;
-}
-
-function verdictFromScore(score: number): GradeResult["verdict"] {
-  if (score >= 9) return "correct";
-  if (score >= 7) return "mostly_correct";
-  if (score >= 4) return "partial";
-  return "incorrect";
-}
-
-function normalizeScore(raw: unknown): number | null {
-  const n = Number(raw);
-  if (!Number.isFinite(n)) return null;
-  let score = n;
-  if (score > 10 && score <= 100) score = Math.round(score / 10);
-  score = Math.round(score);
-  if (score < 0 || score > 10) return null;
-  return score;
-}
-
-function normalizeSentence(
-  item: unknown,
-  source: "en" | "la",
-  target: "en" | "la",
-  difficulty: Difficulty,
-): Sentence | null {
-  const rec = asRecord(item);
-  if (!rec) return null;
-  const latin = asString(rec.latin);
-  const english = asString(rec.english);
-  let sourceText = asString(rec.sourceText) || asString(rec.text) || asString(rec.sentence);
-  let referenceTranslation =
-    asString(rec.referenceTranslation) || asString(rec.translation) || asString(rec.targetText) || asString(rec.target);
-  if (latin && english) {
-    if (source === "la") {
-      sourceText = sourceText || latin;
-      referenceTranslation = referenceTranslation || english;
-    } else {
-      sourceText = sourceText || english;
-      referenceTranslation = referenceTranslation || latin;
-    }
-  }
-  const draftedSource = sourceText;
-  const draftedReference = referenceTranslation;
-  sourceText = stripSelfCorrections(sourceText);
-  referenceTranslation = stripSelfCorrections(referenceTranslation);
-  if (sourceText !== draftedSource || referenceTranslation !== draftedReference) {
-    tutorTrace("generate.self_correction_stripped", {
-      sourceText: draftedSource !== sourceText,
-      referenceTranslation: draftedReference !== referenceTranslation,
-    });
-  }
-  if (!sourceText || !referenceTranslation) return null;
-  ({ sourceText, referenceTranslation } = rectifyBilingualFields(sourceText, referenceTranslation, source));
-
-  let hints: string[] = [];
-  if (Array.isArray(rec.hints)) {
-    hints = rec.hints.filter((h): h is string => typeof h === "string");
-  } else if (asString(rec.notes)) {
-    hints = [asString(rec.notes)];
-  }
-  hints = hints.map(stripSelfCorrections).filter((hint) => hint.length > 0);
-
-  const id = asString(rec.id) || `sent_${Date.now()}`;
-  const theme = asString(rec.theme);
-  return {
-    id: id.startsWith("sent_") ? id : `sent_${id}`,
-    sourceLanguage: source,
-    targetLanguage: target,
-    difficulty,
-    sourceText,
-    hints,
-    referenceTranslation,
-    ...(theme ? { theme } : {}),
-  };
-}
-
-export function generatePrompt(
-  input: GenerateInput,
-  options?: {
-    validationFeedback?: string;
-    scene?: LadderScene;
-    relativeClause?: boolean;
-    person?: NarratorPerson | null;
-  },
-): Record<string, unknown> {
-  const prompt: Record<string, unknown> = {
-    workflow: "generate",
-    sourceLanguage: sourceLanguage(input.direction),
-    count: input.count ?? 3,
-    context: buildGenerateContext(input, {
-      validationFeedback: options?.validationFeedback,
-      scene: options?.scene,
-      relativeClause: options?.relativeClause,
-      person: options?.person,
-    }),
-  };
-  if (input.theme) prompt.theme = input.theme;
-  prompt.difficulty = input.difficulty;
-  if (input.partsOfSpeech?.length) prompt.partsOfSpeech = input.partsOfSpeech;
-  if (input.constructions?.length) prompt.constructions = input.constructions;
-  if (input.tenses?.length) prompt.tenses = input.tenses;
-  if (input.vocabulary) prompt.vocabulary = input.vocabulary;
-  if (input.notes) prompt.notes = input.notes;
-  return prompt;
-}
-
-export function generateInputFromRequest(request: Record<string, unknown>): GenerateInput {
-  const source = asString(request.sourceLanguage);
-  const direction: Direction = source === "la" ? "la-en" : "en-la";
-  const difficulty = parseDifficulty(asString(request.difficulty));
-  const countRaw = Number(request.count);
-  const count = Number.isInteger(countRaw) && countRaw >= 1 && countRaw <= 5 ? countRaw : undefined;
-  const theme = asString(request.theme);
-  return {
-    direction,
-    difficulty,
-    ...(count !== undefined ? { count } : {}),
-    ...(theme ? { theme } : {}),
-  };
-}
-
-function summarizeGeneratePayload(raw: unknown): Record<string, string | number | boolean | null> {
-  const rec = asRecord(raw);
-  if (!rec) {
-    return { payloadType: typeof raw };
-  }
-  const sentences = Array.isArray(rec.sentences) ? rec.sentences : null;
-  const first = asRecord(sentences?.[0]);
-  return {
-    workflow: asString(rec.workflow) || null,
-    ok: rec.ok === true ? true : rec.ok === false ? false : null,
-    sentencesInPayload: sentences?.length ?? 0,
-    firstItemKeys: first ? Object.keys(first).join(",") : "",
-  };
-}
-
-export function readGeneratedSentences(raw: unknown, input: GenerateInput): Sentence[] {
-  const source = sourceLanguage(input.direction);
-  const target = source === "en" ? "la" : "en";
-  const rec = asRecord(raw);
-  const items =
-    rec && Array.isArray(rec.sentences) ? rec.sentences : rec && ("sourceText" in rec || "text" in rec) ? [rec] : [];
-
-  const sentences: Sentence[] = [];
-  for (const item of items) {
-    const sentence = normalizeSentence(item, source, target, input.difficulty);
-    if (!sentence) continue;
-    if (!sentence.theme && input.theme) sentence.theme = input.theme;
-    sentences.push(sentence);
-  }
-  return fitPassageToCount(splitMultiSentenceItems(sentences), input.count ?? 3);
-}
-
-function normalizeGrade(raw: unknown, referenceTranslation?: string): GradeResult {
-  const rec = asRecord(raw) ?? {};
-  if (isNoAttemptPayload(raw)) {
-    const err = asRecord(rec.error);
-    return noAttemptResult(asString(rec.feedback) || asString(err?.message));
-  }
-
-  const score = normalizeScore(rec.score);
-  const feedback = asString(rec.feedback);
-  const verdictRaw = asString(rec.verdict) || asString(rec.grade) || asString(rec.category);
-  const verdictRawLabel = normalizeVerdictLabel(verdictRaw);
-  const verdictFromModel = verdictRawLabel ?? (score !== null ? verdictFromScore(score) : null);
-
-  if (score === null || !verdictFromModel || !feedback) {
-    fail("Grade response was missing required fields.");
-  }
-
-  const verdict = reconcileVerdictWithScore(verdictFromModel, score);
-
-  if (verdict === "needs_attempt") {
-    return noAttemptResult(feedback);
-  }
-
-  const errors = Array.isArray(rec.errors)
-    ? rec.errors
-        .map((entry) => {
-          const err = asRecord(entry) ?? {};
-          return {
-            span: asString(err.span) || asString(err.student) || asString(err.given),
-            issue: asString(err.issue) || asString(err.reason) || asString(err.detail) || asString(err.message),
-            fix: asString(err.fix) || asString(err.expected) || asString(err.suggestion),
-          };
-        })
-        .filter((entry) => entry.issue || entry.span)
-    : [];
-
-  const correctedTranslation = asString(rec.correctedTranslation) || referenceTranslation || "";
-
-  const nuanceNotes = Array.isArray(rec.nuanceNotes)
-    ? rec.nuanceNotes.filter((note): note is string => typeof note === "string")
-    : [];
-
-  return {
-    ok: true,
-    workflow: "grade",
-    score,
-    verdict,
-    correctedTranslation: correctedTranslation,
-    feedback,
-    nuanceNotes,
-    errors,
-    motto: mottoForGrade({ verdict, score }),
-  };
+/** Logs a failed reply to both the generate log and stderr. */
+function logMagisterFailure(event: string, err: unknown, agentText: string, fields: { tryIndex?: number } = {}): void {
+  const details = { ...fields, role: "magister" };
+  const { agentResponse } = formatAgentResponseForLog(agentText);
+  logSentenceGenerateError(event, errorMessage(err), { agentResponse, details });
+  tutorTraceMagisterError(event, err, agentText, details);
 }
 
 async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
   const override = magisterTestHooks.askMagisterOverride;
-  if (override) {
-    return override(prompt);
-  }
+  if (override) return override(prompt);
 
   const workflow = asString(asRecord(prompt)?.workflow);
   if (workflow !== "generate" && workflow !== "grade") {
@@ -616,51 +151,21 @@ async function askMagisterPrimary(prompt: unknown): Promise<unknown> {
   // our own checks (empty fields, off-task text). Off by default: see MAGISTER_MAX_RETRIES.
   const tries = 1 + Math.min(magisterMaxRetries(), 1);
   for (let tryIndex = 0; tryIndex < tries; tryIndex += 1) {
-    const body = magisterUserMessage(prompt, { retry: tryIndex > 0 });
-    let agentText = "";
     try {
       magisterLog("magister_primary.try", { tryIndex });
-      agentText = await runMagisterAgent(workflow, body);
-      lastAgentText = agentText;
-      if (process.env.MAGISTER_DEBUG === "1") {
-        console.error("magister raw:", JSON.stringify(agentText.slice(0, 400)));
-      }
-      const parsed = coerceMagisterReply(parseModelJson(agentText), prompt);
-      if (process.env.MAGISTER_DEBUG === "1") {
-        console.error("magister parsed:", JSON.stringify(parsed).slice(0, 400));
-      }
-      const validated = validateMagisterPayload(parsed);
-      const offTask = offTaskReplyReason(validated);
-      if (offTask) {
-        // Code, leaked rules, or essay-length prose: treat like an unusable reply and retry once.
-        magisterLog("magister_primary.off_task", { tryIndex, reason: offTask });
-        throw new Error(`Magister reply was off-task (${offTask}).`);
-      }
-      return validated;
-    } catch (err) {
-      lastError = err instanceof Error ? err.message : String(err);
+      const agentText = await runMagisterAgent(workflow, magisterUserMessage(prompt, { retry: tryIndex > 0 }));
       if (agentText) lastAgentText = agentText;
-      const { agentResponse } = formatAgentResponseForLog(lastAgentText);
-      logSentenceGenerateError("magister.parse_failed", lastError, {
-        agentResponse,
-        details: { tryIndex, role: "magister" },
-      });
-      tutorTraceMagisterError("magister.parse_failed", err, lastAgentText, { tryIndex, role: "magister" });
-      if (process.env.MAGISTER_DEBUG === "1") {
-        console.error("magister parse failed:", lastError);
-      }
-      if (err && typeof err === "object" && "status" in err) throw err;
+      return readMagisterReply(agentText, prompt, tryIndex);
+    } catch (err) {
+      lastError = errorMessage(err);
+      logMagisterFailure("magister.parse_failed", err, lastAgentText, { tryIndex });
+      debugLog("magister parse failed:", lastError);
+      // An error with a status (the API is down, the model refused) is final; the rest may be retried.
+      if (hasStatus(err)) throw err;
     }
   }
 
-  const { agentResponse } = formatAgentResponseForLog(lastAgentText);
-  logSentenceGenerateError("magister.exhausted_retries", lastError, {
-    agentResponse,
-    details: { role: "magister" },
-  });
-  tutorTraceMagisterError("magister.exhausted_retries", new Error(lastError), lastAgentText, {
-    role: "magister",
-  });
+  logMagisterFailure("magister.exhausted_retries", new Error(lastError), lastAgentText);
   fail(`Magister did not return valid JSON. (${lastError})`);
 }
 
@@ -669,91 +174,40 @@ async function askMagister(prompt: unknown): Promise<unknown> {
   return magisterTimed("ask_magister", { workflow }, () => askMagisterPrimary(prompt));
 }
 
-export async function generateSentences(input: GenerateInput): Promise<Sentence[]> {
-  // Each extra attempt is a full paid call. Off by default: see MAGISTER_MAX_RETRIES.
-  const attempts = 1 + magisterMaxRetries();
-  let validationFeedback: string | undefined;
-  let parsedAnySentences = false;
-  // Picked once, so a retry keeps the same unit and the ladder log can name it.
-  const scene = input.theme?.trim() ? undefined : pickLadderScene(input.difficulty);
-  const relativeClause = pickRelativeClause(input);
-  const person = pickNarratorPerson(input, scene);
-  for (let attempt = 0; attempt < attempts; attempt += 1) {
-    const prompt = generatePrompt(input, { validationFeedback, scene, relativeClause, person });
-    magisterLog("generate.validation_attempt", {
-      attempt,
-      direction: input.direction,
-      difficulty: input.difficulty,
-      count: input.count ?? 1,
-      relativeClause,
-      person,
-      hasValidationFeedback: Boolean(validationFeedback),
-    });
-    logSentenceGenerateInfo("generate.validation_attempt", {
-      prompt,
-      details: {
-        attempt,
-        direction: input.direction,
-        difficulty: input.difficulty,
-        count: input.count ?? 1,
-        person,
-        hasValidationFeedback: Boolean(validationFeedback),
-      },
-    });
-    const raw = await askMagister(prompt);
-    const sentences = readGeneratedSentences(raw, input);
-    if (sentences.length === 0) {
-      const { agentResponse, agentResponseChars } = formatAgentResponseForLog(JSON.stringify(raw));
-      logSentenceGenerateError("generate.no_sentences", "Generate response had no usable sentences.", {
-        agentResponse,
-        details: {
-          attempt,
-          direction: input.direction,
-          difficulty: input.difficulty,
-          agentResponseChars,
-          ...summarizeGeneratePayload(raw),
-        },
-      });
-      tutorTrace("generate.no_sentences", {
-        attempt,
-        direction: input.direction,
-        difficulty: input.difficulty,
-        ...summarizeGeneratePayload(raw),
-        ...formatAgentResponseForLog(JSON.stringify(raw)),
-      });
-      validationFeedback =
-        "Generate JSON must include a sentences array; each item needs non-empty sourceText and referenceTranslation.";
-      continue;
-    }
-    parsedAnySentences = true;
-    const issues = validateGeneratedSentences(sentences);
-    if (issues.length === 0) {
-      logSentenceGenerateInfo("generate.validation_ok", {
-        details: { attempt, sentenceCount: sentences.length },
-      });
-      logVocabularyLadder(sentences, input, scene);
-      return mergeGeneratedPassage(sentences);
-    }
-    logSentenceGenerateError("generate.dictionary_validation_failed", "Generated Latin failed dictionary checks.", {
-      details: {
-        attempt,
-        issueCount: issues.length,
-        issues: issues.map((issue) => ({
-          sentenceId: issue.sentenceId,
-          field: issue.field,
-          unknownTokens: issue.unknownTokens,
-        })),
-      },
-    });
-    validationFeedback = formatLatinValidationFeedback(issues);
-  }
-  const terminalMessage = parsedAnySentences
-    ? "Generated Latin did not match the dictionary inflection tables."
-    : "Generate response was missing the sentence.";
-  logSentenceGenerateError("generate.validation_exhausted", terminalMessage, {
-    details: { attempts, parsedAnySentences },
+// --- Generate ---
+
+export function generatePrompt(input: GenerateInput, options?: GenerateContextOptions): Record<string, unknown> {
+  return {
+    workflow: "generate",
+    sourceLanguage: sourceLanguage(input.direction),
+    count: input.count ?? 3,
+    context: buildGenerateContext(input, options),
+    ...(input.theme ? { theme: input.theme } : {}),
+    difficulty: input.difficulty,
+    ...(input.partsOfSpeech?.length ? { partsOfSpeech: input.partsOfSpeech } : {}),
+    ...(input.constructions?.length ? { constructions: input.constructions } : {}),
+    ...(input.tenses?.length ? { tenses: input.tenses } : {}),
+    ...(input.vocabulary ? { vocabulary: input.vocabulary } : {}),
+    ...(input.notes ? { notes: input.notes } : {}),
+  };
+}
+
+type AttemptFields = Pick<GenerateInput, "direction" | "difficulty"> & { attempt: number };
+
+function logNoSentences(raw: unknown, request: AttemptFields): void {
+  const { agentResponse, agentResponseChars } = formatAgentResponseForLog(JSON.stringify(raw));
+  const payload = summarizeGeneratePayload(raw);
+  logSentenceGenerateError("generate.no_sentences", "Generate response had no usable sentences.", {
+    agentResponse,
+    details: { ...request, agentResponseChars, ...payload },
   });
-  fail(terminalMessage);
+  tutorTrace("generate.no_sentences", { ...request, ...payload, agentResponse, agentResponseChars });
+}
+
+function logDictionaryIssues(issues: LatinValidationIssue[], attempt: number): void {
+  logSentenceGenerateError("generate.dictionary_validation_failed", "Generated Latin failed dictionary checks.", {
+    details: { attempt, issueCount: issues.length, issues },
+  });
 }
 
 /** Log only: how closely the passage kept to the vocabulary ladder. Never rejects or retries. */
@@ -767,39 +221,78 @@ function logVocabularyLadder(sentences: Sentence[], input: GenerateInput, scene?
     tutorTrace("magister.vocab_ladder", fields);
     logSentenceGenerateInfo("generate.vocab_ladder", { details: fields });
   } catch (error) {
-    tutorTrace("magister.vocab_ladder_failed", { message: error instanceof Error ? error.message : String(error) });
+    tutorTrace("magister.vocab_ladder_failed", { message: errorMessage(error) });
   }
 }
 
-export type GradeInput = {
-  direction: Direction;
-  difficulty?: Difficulty;
-  sourceText: string;
-  studentTranslation: string;
-  referenceTranslation?: string;
-  grading?: Grading;
-};
+export async function generateSentences(input: GenerateInput): Promise<Sentence[]> {
+  // Each extra attempt is a full paid call. Off by default: see MAGISTER_MAX_RETRIES.
+  const attempts = 1 + magisterMaxRetries();
+  let validationFeedback: string | undefined;
+  let parsedAnySentences = false;
+  // Picked once, so a retry keeps the same unit and the ladder log can name it.
+  const scene = input.theme?.trim() ? undefined : pickLadderScene(input.difficulty);
+  const relativeClause = pickRelativeClause(input);
+  const person = pickNarratorPerson(input, scene);
+
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const prompt = generatePrompt(input, { validationFeedback, scene, relativeClause, person });
+    const request = { attempt, direction: input.direction, difficulty: input.difficulty };
+    const attemptDetails = {
+      ...request,
+      count: input.count ?? 1,
+      person,
+      hasValidationFeedback: Boolean(validationFeedback),
+    };
+    magisterLog("generate.validation_attempt", { ...attemptDetails, relativeClause });
+    logSentenceGenerateInfo("generate.validation_attempt", { prompt, details: attemptDetails });
+
+    const raw = await askMagister(prompt);
+    const sentences = readGeneratedSentences(raw, input);
+    if (sentences.length === 0) {
+      logNoSentences(raw, request);
+      validationFeedback =
+        "Generate JSON must include a sentences array; each item needs non-empty sourceText and referenceTranslation.";
+      continue;
+    }
+    parsedAnySentences = true;
+
+    const issues = validateGeneratedSentences(sentences);
+    if (issues.length === 0) {
+      logSentenceGenerateInfo("generate.validation_ok", {
+        details: { attempt, sentenceCount: sentences.length },
+      });
+      logVocabularyLadder(sentences, input, scene);
+      return mergeGeneratedPassage(sentences);
+    }
+    logDictionaryIssues(issues, attempt);
+    validationFeedback = formatLatinValidationFeedback(issues);
+  }
+
+  const terminalMessage = parsedAnySentences
+    ? "Generated Latin did not match the dictionary inflection tables."
+    : "Generate response was missing the sentence.";
+  logSentenceGenerateError("generate.validation_exhausted", terminalMessage, {
+    details: { attempts, parsedAnySentences },
+  });
+  fail(terminalMessage);
+}
+
+// --- Grade ---
 
 export function gradePrompt(input: GradeInput): Record<string, unknown> {
-  const attempt = input.studentTranslation.trim();
+  const studentTranslation = input.studentTranslation.trim();
   const grading = readGrading(input.grading);
-  const prompt: Record<string, unknown> = {
+  return {
     workflow: "grade",
     sourceLanguage: sourceLanguage(input.direction),
     sourceText: input.sourceText,
-    studentTranslation: attempt,
+    studentTranslation,
     difficulty: input.difficulty ?? "beginner",
     grading,
-    context: buildGradeContext({
-      direction: input.direction,
-      sourceText: input.sourceText,
-      studentTranslation: attempt,
-      referenceTranslation: input.referenceTranslation,
-      grading,
-    }),
+    context: buildGradeContext({ ...input, studentTranslation, grading }),
+    ...(input.referenceTranslation ? { referenceTranslation: input.referenceTranslation } : {}),
   };
-  if (input.referenceTranslation) prompt.referenceTranslation = input.referenceTranslation;
-  return prompt;
 }
 
 /**
@@ -833,47 +326,33 @@ export function assertGradeInputText(input: {
 }
 
 export async function gradeTranslation(input: GradeInput): Promise<GradeResult> {
-  const attempt = input.studentTranslation.trim();
-  const grading = readGrading(input.grading);
-  assertGradeInputText({ ...input, studentTranslation: attempt });
-  if (
-    isNonAttempt(attempt, {
-      sourceText: input.sourceText,
-      direction: input.direction,
-    })
-  ) {
-    return noAttemptResult();
-  }
-  const attemptInjection = inputInjectionReason(attempt);
+  const attempt: GradeInput = {
+    ...input,
+    studentTranslation: input.studentTranslation.trim(),
+    grading: readGrading(input.grading),
+  };
+  assertGradeInputText(attempt);
+  if (isNonAttempt(attempt.studentTranslation, attempt)) return noAttemptResult();
+
+  const attemptInjection = inputInjectionReason(attempt.studentTranslation);
   if (attemptInjection) {
     // Instructions or code instead of a translation is not an honest attempt.
     magisterLog("grade.attempt_rejected", { reason: attemptInjection });
     return noAttemptResult();
   }
 
-  const raw = await askMagister(gradePrompt({ ...input, studentTranslation: attempt, grading }));
+  const raw = await askMagister(gradePrompt(attempt));
 
-  const polished = applyGradePedagogy(
-    applyLexicalFlexibility(normalizeGrade(raw, input.referenceTranslation), {
-      direction: input.direction,
-      sourceText: input.sourceText,
-      studentTranslation: attempt,
-      referenceTranslation: input.referenceTranslation,
-      grading,
-    }),
-    {
-      direction: input.direction,
-      studentTranslation: attempt,
-      referenceTranslation: input.referenceTranslation,
-    },
-  );
-  const grade = {
+  // The model's grade, then our own rules: accepted synonyms, declension advice, clear error text.
+  const graded = normalizeGrade(raw, attempt.referenceTranslation);
+  const polished = applyGradePedagogy(applyLexicalFlexibility(graded, attempt), attempt);
+  return {
     ...polished,
     errors: polishGradeErrors(polished.errors, {
       feedback: polished.feedback,
       correctedTranslation: polished.correctedTranslation,
-      studentTranslation: attempt,
+      studentTranslation: attempt.studentTranslation,
     }),
+    motto: mottoForGrade({ verdict: polished.verdict, score: polished.score }),
   };
-  return { ...grade, motto: mottoForGrade({ verdict: grade.verdict, score: grade.score }) };
 }

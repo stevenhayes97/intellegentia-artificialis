@@ -1,6 +1,6 @@
 import { isRecognizedLatinForm } from "./dictionary/form-recognizer.ts";
 import { tokenize } from "./lexicon.ts";
-import type { Difficulty, GenerateInput } from "./magister.ts";
+import type { Difficulty, GenerateInput } from "./tutor-types.ts";
 import { PASSAGE_GENERATE_CONTEXT } from "./passage.ts";
 import { buildVocabularyContext, pickLadderScene, type LadderScene } from "./vocabulary-ladder.ts";
 

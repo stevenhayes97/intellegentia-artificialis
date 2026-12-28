@@ -1,4 +1,4 @@
-import type { Direction } from "./lexicon.ts";
+import type { Direction } from "./tutor-types.ts";
 
 export const NO_ATTEMPT_FEEDBACK =
   "Please try an honest translation first, even if you only know a couple of words. I will grade what you can piece together; I will not give the answer until you have made an attempt.";

@@ -1,3 +1,5 @@
+import { errorMessage, errorStatus, hasStatus } from "./errors.ts";
+
 /** Structured Magister logs for Railway (stderr). Set MAGISTER_LOG=1 on the api service. */
 
 export type MagisterLogFields = Record<string, string | number | boolean | null | undefined>;
@@ -49,10 +51,9 @@ export function tutorTraceMagisterError(
   agentText: string | undefined,
   extra: MagisterLogFields = {},
 ): void {
-  const message = error instanceof Error ? error.message : String(error);
   tutorTrace(event, {
     ...extra,
-    error: message,
+    error: errorMessage(error),
     ...formatAgentResponseForLog(agentText),
   });
 }
@@ -83,9 +84,8 @@ export async function magisterTimed<T>(event: string, fields: MagisterLogFields,
     magisterLog(`${event}.error`, {
       ...fields,
       durationMs: Date.now() - started,
-      error: err instanceof Error ? err.message : String(err),
-      status:
-        err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : undefined,
+      error: errorMessage(err),
+      status: hasStatus(err) ? errorStatus(err) : undefined,
     });
     throw err;
   }

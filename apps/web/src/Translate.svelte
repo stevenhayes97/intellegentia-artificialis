@@ -8,6 +8,7 @@
     translateToLatin,
     type TranslateResult,
   } from "./api";
+  import Button from "./Button.svelte";
 
   let text = $state("");
   let loading = $state(false);
@@ -69,7 +70,7 @@
         disabled={loading}></textarea>
       <div class="row">
         <p class="count" id="translate-count" aria-live="polite">{used} / {TRANSLATE_TEXT_LIMIT} characters</p>
-        <button type="submit" disabled={!canSubmit}>{loading ? "Translating..." : "Translate into Latin"}</button>
+        <Button type="submit" disabled={!canSubmit}>{loading ? "Translating..." : "Translate into Latin"}</Button>
       </div>
     </form>
 
@@ -185,8 +186,7 @@
     resize: vertical;
   }
 
-  textarea:focus-visible,
-  button:focus-visible {
+  textarea:focus-visible {
     border-color: var(--accent);
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -205,29 +205,6 @@
     margin: 0;
     font-size: 0.85rem;
     font-variant-numeric: tabular-nums;
-  }
-
-  button {
-    min-height: 2.75rem;
-    padding: 0 1.2rem;
-    border: 1px solid var(--accent);
-    border-radius: var(--radius);
-    background: var(--accent);
-    color: var(--card);
-    font-family: var(--display);
-    font-size: 0.8rem;
-    letter-spacing: 0.12em;
-    cursor: pointer;
-  }
-
-  button:hover:not(:disabled) {
-    background: var(--accent-dark);
-    border-color: var(--accent-dark);
-  }
-
-  button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
   }
 
   .error {

@@ -21,8 +21,8 @@ export type GradeReportSnapshot = {
   errors: GradeReportError[];
 };
 
-export type GradeReportPayload = {
-  kind: GradeReportKind;
+/** What was graded: the sentence, the answer key, and the student's translation. */
+export type GradedAttempt = {
   direction: GradeReportDirection;
   difficulty: GradeReportDifficulty;
   grading: GradeReportGrading;
@@ -30,6 +30,10 @@ export type GradeReportPayload = {
   referenceTranslation: string;
   studentTranslation: string;
   sentenceId?: string;
+};
+
+export type GradeReportPayload = GradedAttempt & {
+  kind: GradeReportKind;
   comment?: string;
   grade: GradeReportSnapshot;
 };

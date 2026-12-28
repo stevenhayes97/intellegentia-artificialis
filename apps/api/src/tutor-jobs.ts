@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { errorStatus } from "./errors.ts";
 import { magisterLog } from "./magister-log.ts";
 
 export type TutorJobKind = "generate" | "grade";
@@ -56,8 +57,7 @@ export function createTutorJob(kind: TutorJobKind, work: () => Promise<unknown>)
       job.updatedAt = Date.now();
       magisterLog("tutor_job.done", { jobId: job.id, kind });
     } catch (err) {
-      const status =
-        err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : 500;
+      const status = errorStatus(err);
       const message = err instanceof Error ? err.message : "Unexpected error.";
       job.status = "failed";
       job.error = {

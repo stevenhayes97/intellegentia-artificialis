@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { DegreeGuide } from "./adjective-degrees";
+  import WordSection from "./WordSection.svelte";
 
   let { guides }: { guides: DegreeGuide[] } = $props();
 </script>
 
-<section class="degrees">
-  <h2>Degrees of comparison</h2>
+<WordSection title="Degrees of comparison">
   {#each guides as guide (guide.name)}
     <div class="degree">
       <h3>
@@ -18,22 +18,9 @@
       </p>
     </div>
   {/each}
-</section>
+</WordSection>
 
 <style>
-  .degrees {
-    margin-top: 1.4rem;
-  }
-
-  h2 {
-    margin: 0 0 0.6rem;
-    padding-bottom: 0.35rem;
-    border-bottom: 1px solid var(--rule);
-    font-size: 0.78rem;
-    letter-spacing: 0.16em;
-    color: var(--muted);
-  }
-
   .degree + .degree {
     margin-top: 1rem;
   }

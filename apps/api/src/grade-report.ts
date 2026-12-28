@@ -1,14 +1,11 @@
-import type { Difficulty, Direction } from "./magister.ts";
-import { readGrading, type Grading } from "./magister.ts";
+import { fail } from "./errors.ts";
+import { asRecord, stringItems } from "./json-values.ts";
+import { readGrading } from "./magister.ts";
 import { findInputInjection, injectionRejectionMessage, offTaskReplyReason } from "./prompt-guard.ts";
+import type { Difficulty, Direction, GradeError, Grading } from "./tutor-types.ts";
+import { DIFFICULTIES } from "./validate.ts";
 
 export type GradeReportKind = "dispute" | "report";
-
-export type GradeReportError = {
-  span: string;
-  issue: string;
-  fix: string;
-};
 
 export type GradeReportSnapshot = {
   score: number;
@@ -16,7 +13,7 @@ export type GradeReportSnapshot = {
   feedback: string;
   correctedTranslation: string;
   nuanceNotes: string[];
-  errors: GradeReportError[];
+  errors: GradeError[];
 };
 
 export type GradeReportInput = {
@@ -47,95 +44,65 @@ export function truncateField(value: string, max = MAX_FIELD): string {
 
 export function readGradeReportKind(raw: unknown): GradeReportKind {
   if (typeof raw !== "string" || !KINDS.has(raw as GradeReportKind)) {
-    const err = new Error('kind must be "dispute" or "report".') as Error & { status: number };
-    err.status = 400;
-    throw err;
+    fail('kind must be "dispute" or "report".', 400);
   }
   return raw as GradeReportKind;
 }
 
+/** The string as sent, or "" for anything else. */
+function textOrEmpty(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function readSnapshotErrors(value: unknown): GradeError[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      const row = asRecord(item);
+      return { span: textOrEmpty(row?.span), issue: textOrEmpty(row?.issue), fix: textOrEmpty(row?.fix) };
+    })
+    .filter(({ span, issue, fix }) => span || issue || fix);
+}
+
 export function readGradeReportSnapshot(raw: unknown): GradeReportSnapshot {
-  if (!raw || typeof raw !== "object") {
-    const err = new Error("grade snapshot is required.") as Error & { status: number };
-    err.status = 400;
-    throw err;
-  }
-  const value = raw as Record<string, unknown>;
+  const value = asRecord(raw);
+  if (!value) fail("grade snapshot is required.", 400);
   const score = Number(value.score);
   if (!Number.isFinite(score) || score < 0 || score > 10) {
-    const err = new Error("grade.score must be an integer from 0 to 10.") as Error & { status: number };
-    err.status = 400;
-    throw err;
+    fail("grade.score must be an integer from 0 to 10.", 400);
   }
-  const verdict = typeof value.verdict === "string" ? value.verdict.trim() : "";
-  const feedback = typeof value.feedback === "string" ? value.feedback : "";
-  const correctedTranslation = typeof value.correctedTranslation === "string" ? value.correctedTranslation : "";
-  const nuanceNotes = Array.isArray(value.nuanceNotes)
-    ? value.nuanceNotes.filter((n): n is string => typeof n === "string")
-    : [];
-  const errors = Array.isArray(value.errors)
-    ? value.errors.flatMap((item) => {
-        if (!item || typeof item !== "object") return [];
-        const row = item as Record<string, unknown>;
-        const span = typeof row.span === "string" ? row.span : "";
-        const issue = typeof row.issue === "string" ? row.issue : "";
-        const fix = typeof row.fix === "string" ? row.fix : "";
-        if (!span && !issue && !fix) return [];
-        return [{ span, issue, fix }];
-      })
-    : [];
-  if (!verdict) {
-    const err = new Error("grade.verdict is required.") as Error & { status: number };
-    err.status = 400;
-    throw err;
-  }
+  const verdict = textOrEmpty(value.verdict).trim();
+  if (!verdict) fail("grade.verdict is required.", 400);
   return {
     score: Math.trunc(score),
     verdict,
-    feedback,
-    correctedTranslation,
-    nuanceNotes,
-    errors,
+    feedback: textOrEmpty(value.feedback),
+    correctedTranslation: textOrEmpty(value.correctedTranslation),
+    nuanceNotes: stringItems(value.nuanceNotes),
+    errors: readSnapshotErrors(value.errors),
   };
 }
 
 export function readGradeReportBody(body: unknown): GradeReportInput {
-  if (!body || typeof body !== "object") {
-    const err = new Error("Body must be JSON.") as Error & { status: number };
-    err.status = 400;
-    throw err;
-  }
-  const raw = body as Record<string, unknown>;
+  const raw = asRecord(body);
+  if (!raw) fail("Body must be JSON.", 400);
   const direction = raw.direction;
   if (direction !== "en-la" && direction !== "la-en") {
-    const err = new Error("direction must be en-la or la-en.") as Error & { status: number };
-    err.status = 400;
-    throw err;
+    fail("direction must be en-la or la-en.", 400);
   }
   const sourceText = truncateField(String(raw.sourceText ?? ""));
   if (!sourceText) {
-    const err = new Error("sourceText is required.") as Error & { status: number };
-    err.status = 400;
-    throw err;
+    fail("sourceText is required.", 400);
   }
   const studentTranslation = truncateField(String(raw.studentTranslation ?? ""), MAX_FIELD);
   if (!studentTranslation.trim()) {
-    const err = new Error("studentTranslation is required.") as Error & { status: number };
-    err.status = 400;
-    throw err;
+    fail("studentTranslation is required.", 400);
   }
   const referenceTranslation = truncateField(String(raw.referenceTranslation ?? ""));
   const kind = readGradeReportKind(raw.kind);
   const grading = readGrading(raw.grading);
   const grade = readGradeReportSnapshot(raw.grade);
-  const difficulty =
-    raw.difficulty === "beginner" ||
-    raw.difficulty === "elementary" ||
-    raw.difficulty === "intermediate" ||
-    raw.difficulty === "advanced" ||
-    raw.difficulty === "expert"
-      ? raw.difficulty
-      : undefined;
+  const difficulty = DIFFICULTIES.has(raw.difficulty as Difficulty) ? (raw.difficulty as Difficulty) : undefined;
   const sentenceId =
     typeof raw.sentenceId === "string" && raw.sentenceId.trim() ? raw.sentenceId.trim().slice(0, 120) : undefined;
   const comment =
@@ -145,14 +112,10 @@ export function readGradeReportBody(body: unknown): GradeReportInput {
   // instruct that agent, and grade snapshots the tutor could never have produced.
   const injected = findInputInjection({ sourceText, studentTranslation, referenceTranslation, comment });
   if (injected) {
-    const err = new Error(injectionRejectionMessage(injected.field)) as Error & { status: number };
-    err.status = 400;
-    throw err;
+    fail(injectionRejectionMessage(injected.field), 400);
   }
   if (offTaskReplyReason(grade)) {
-    const err = new Error("grade snapshot does not look like a tutor grade.") as Error & { status: number };
-    err.status = 400;
-    throw err;
+    fail("grade snapshot does not look like a tutor grade.", 400);
   }
 
   return {
@@ -185,7 +148,7 @@ export function gradeReportTitle(input: GradeReportInput): string {
   return `${KIND_LABEL[input.kind]}: ${preview}${ellipsis}`;
 }
 
-function formatErrors(errors: GradeReportError[]): string {
+function formatErrors(errors: GradeError[]): string {
   if (errors.length === 0) return "_None listed._\n";
   return (
     errors

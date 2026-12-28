@@ -12,14 +12,11 @@
 </script>
 
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onMount } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import basilica from "./assets/st-peters-basilica.jpg";
-  import { ApiError, fetchDailyNoun, searchWords, suggestWords, type WordMatch } from "./api";
-  import DictionarySearchBar from "./DictionarySearchBar.svelte";
-  import { submitDictionarySearch } from "./search-route";
-  import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
-  import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
+  import { ApiError, fetchDailyNoun } from "./api";
+  import DictionaryLookup from "./DictionaryLookup.svelte";
   import { formatDeclensionLabel } from "./speech-type";
   import { DECLENSIONS, chicagoDayIndex, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
   import { KIND_HEADINGS, RANK_LABELS, celebrationOn, feastBannerOn } from "./liturgical-calendar";
@@ -33,17 +30,8 @@
     import: "default",
   });
 
-  let query = $state("");
-  const initialOptions = loadSearchOptions();
-  let searchLanguage = $state<SearchLanguage>(initialOptions.language);
-  let partsOfSpeech = $state<PartOfSpeechFilter[]>(initialOptions.partsOfSpeech);
   let noun = $state<DailyNoun | null>(null);
   let problem = $state("");
-  let matches = $state<WordMatch[]>([]);
-  let settledQuery = $state("");
-  let suggesting = $state(false);
-  let suggestError = $state("");
-  let requestId = 0;
   let today = $state(chicagoDayIndex(new Date()));
   const celebration = $derived(celebrationOn(today));
   const romanDay = $derived(romanDayOn(today));
@@ -52,47 +40,6 @@
   const feastArt = $derived(feastArtOn(today));
   const art = $derived((wideScreen.current && feastArt?.wide) || feastArt);
   let bannerPaused = $state(false);
-  const pause = createKeystrokePause(SUGGEST_PAUSE_MS);
-
-  function onSearch(event: SubmitEvent) {
-    event.preventDefault();
-    void submitDictionarySearch(query, (trimmed) => searchWords(trimmed, searchLanguage, partsOfSpeech));
-  }
-
-  function onQueryInput(event: Event) {
-    const current = event.currentTarget instanceof HTMLInputElement ? event.currentTarget.value : query;
-    requestId += 1;
-    const generation = requestId;
-    matches = [];
-    settledQuery = "";
-    suggesting = false;
-    suggestError = "";
-    if (!current.trim()) {
-      pause.cancel();
-      return;
-    }
-    pause.keystroke(() => {
-      void loadSuggestions(current, generation);
-    });
-  }
-
-  async function loadSuggestions(current: string, generation: number) {
-    suggesting = true;
-    suggestError = "";
-    try {
-      const result = await suggestWords(current, searchLanguage, partsOfSpeech);
-      if (generation !== requestId) return;
-      matches = result.matches;
-      settledQuery = current;
-    } catch (err) {
-      if (generation !== requestId) return;
-      matches = [];
-      settledQuery = current;
-      suggestError = err instanceof Error ? err.message : "Could not load matches.";
-    } finally {
-      if (generation === requestId) suggesting = false;
-    }
-  }
 
   onMount(() => {
     let timer = 0;
@@ -130,8 +77,6 @@
       window.clearTimeout(timer);
     };
   });
-
-  onDestroy(() => pause.cancel());
 </script>
 
 <main class="home">
@@ -205,48 +150,7 @@
       {/if}
     </section>
 
-    <form onsubmit={onSearch}>
-      <DictionarySearchBar
-        inputId="lookup-home"
-        bind:query
-        bind:language={searchLanguage}
-        bind:partsOfSpeech
-        oninput={onQueryInput}
-        onlanguagechange={() => {
-          const current = query.trim();
-          if (!current) return;
-          requestId += 1;
-          void loadSuggestions(current, requestId);
-        }}
-      />
-    </form>
-
-    <div class="matches" aria-live="polite">
-      {#if suggestError}
-        <p class="empty">{suggestError}</p>
-      {:else if settledQuery === query && query.trim() && matches.length === 0 && !suggesting}
-        <p class="empty">
-          {#if searchLanguage === "english"}
-            No matching English definitions yet. Submit the search for the full list.
-          {:else if searchLanguage === "latin"}
-            No matching Latin words. Submit the search for the full list.
-          {:else}
-            No matching Latin words. Submit the search to look through English meanings too.
-          {/if}
-        </p>
-      {:else if matches.length > 0}
-        <ul>
-          {#each matches as match (match.key)}
-            <li>
-              <a href={`#word/${encodeURIComponent(match.key)}`}>
-                <span class="lemma" lang="la">{match.headword}</span>
-                {#if match.gloss}<span class="match-gloss">{match.gloss}</span>{/if}
-              </a>
-            </li>
-          {/each}
-        </ul>
-      {/if}
-    </div>
+    <DictionaryLookup inputId="lookup-home" />
 
     <blockquote class="augustine" lang="la" cite="https://www.thelatinlibrary.com/augustine/confessiones1.shtml">
       <p>Fecisti nos ad te, et inquietum est cor nostrum, donec requiescat in te.</p>
@@ -309,8 +213,7 @@
   h1 span,
   h2,
   .gloss,
-  .declension,
-  .empty {
+  .declension {
     color: var(--muted);
   }
 
@@ -378,46 +281,6 @@
 
   .full-entry a {
     color: var(--accent);
-  }
-
-  .matches {
-    margin-top: 1rem;
-  }
-
-  .matches ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .matches li {
-    border-top: 1px solid var(--line);
-  }
-
-  .matches a {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.55rem 0;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .matches a:hover .lemma {
-    color: var(--accent);
-  }
-
-  .lemma {
-    font-size: 1.05rem;
-  }
-
-  .match-gloss {
-    color: var(--muted);
-  }
-
-  .empty {
-    margin: 0;
-    line-height: 1.45;
   }
 
   .saint {
