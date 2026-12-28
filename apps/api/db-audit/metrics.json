@@ -1,9 +1,9 @@
 {
   "entry-extra-is-empty": 1,
-  "non-noun-non-verb-rows-with-no-parsed-headword": 8341,
-  "adjective-rows-with-declension-null": 348,
+  "non-noun-non-verb-rows-with-no-parsed-headword": 8327,
+  "adjective-rows-with-declension-null": 334,
   "distinct-non-canonical-part-of-speech-values": 155,
-  "rows-with-a-concatenated-non-canonical-label": 2337,
+  "rows-with-a-concatenated-non-canonical-label": 2334,
   "rows-with-part-of-speech-null": 2864,
   "labelled-rows-whose-header-contradicts-the-label": 7,
   "verbs-stored-as-nouns": 0,
