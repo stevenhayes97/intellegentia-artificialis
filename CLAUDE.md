@@ -109,4 +109,5 @@ Hooks in `.claude/settings.json` back up the rules above. When one refuses a cal
 - `.claude/hooks/user-only-skills.mjs` (Skill): refuses a user-only skill unless my latest message typed its command, and always from a subagent.
 - `.claude/hooks/delegate-attachments.mjs` (Read): refuses images and PDFs to the main agent.
 - `.claude/hooks/aquila-bash.mjs` (Bash): holds the `aquila` agent to read-only `git` commands and `npm audit`. It affects no other agent.
+- `.claude/hooks/guard-env-files.mjs` (Bash): refuses every agent a command that names a `.env` file, because those files hold API keys. `permissions.deny` in the same settings file refuses the Read and Edit tools. If you need a setting from one, ask me.
 - `.claude/hooks/latin-check.mjs` (after an edit): reminds you to run `/cicero` or `/jerome` after edits to the History tab, the prayers, the calendar, or the artwork lists. It refuses nothing.

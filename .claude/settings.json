@@ -1,4 +1,7 @@
 {
+  "permissions": {
+    "deny": ["Read(//**/.env)", "Read(//**/.env.*)", "Edit(//**/.env)", "Edit(//**/.env.*)"]
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -37,6 +40,11 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/aquila-bash.mjs\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-env-files.mjs\"",
             "timeout": 10
           }
         ]
