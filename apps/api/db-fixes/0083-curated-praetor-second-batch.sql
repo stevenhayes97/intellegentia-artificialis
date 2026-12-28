@@ -4,7 +4,8 @@
 -- avius: se abdidit is "hid himself" (Verg. A. 11, 810).
 -- aspello: the person is driven away from death, not death from the person (Att. ap. Cic. Tusc. 2, 25).
 -- auro: Lewis & Short finds the finite verb in one doubtful example only; auratus is the usual form.
--- aversio: Lewis & Short and Gaffiot limit the literal sense to set phrases such as ex aversione.
+-- aversio: Lewis & Short and Gaffiot limit the literal sense to set phrases such as per
+--   aversionem emere (Dig. 18, 6, 4). ex aversione rests on a disputed reading (B. Hisp. 22).
 -- avolo: "fly to" is advolo, which Lewis & Short sets against avolo.
 -- calamitas: nostri is "our" (Ter. Eun. 1, 1, 34).
 -- blatta: a cockroach, chafer, or moth, not a grub (Verg. G. 4, 243).
@@ -41,8 +42,8 @@ WHERE entry_key = 'auro'
   AND english = 'I gild the statue';
 
 UPDATE curated_sentences
-SET latin = 'Milites legatos ex aversione iugulant',
-    english = 'The soldiers kill the envoys from behind'
+SET latin = 'Mercator vinum per aversionem emit',
+    english = 'The merchant buys the wine in the lump'
 WHERE entry_key = 'aversio'
   AND latin = 'Aversio oculorum amicum offendit'
   AND english = 'The turning away of the eyes offends the friend';
