@@ -65,7 +65,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | name | type | rows |
 | --- | --- | --- |
 | curated_definition_examples | table | 3,928 |
-| curated_definitions | table | 33,453 |
+| curated_definitions | table | 33,454 |
 | curated_plural_senses | table | 35 |
 | curated_sentences | table | 8,386 |
 | curated_skips | table | 134 |
@@ -419,7 +419,7 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 | 1 | 12732 |
 | 2 | 10268 |
 | 3 | 5488 |
-| 4 | 2418 |
+| 4 | 2419 |
 | 5 | 1234 |
 | 6 | 659 |
 | 7 | 341 |
