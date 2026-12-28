@@ -150,6 +150,7 @@ const CARPO_FORMS = [
   "carpere",
   "carpens",
 ] as const;
+
 /** Second-declension masculine -us forms (amicus, amici, …). */
 function usForms(stem: string): string[] {
   return ["us", "i", "o", "um", "e", "orum", "is", "os"].map((ending) => stem + ending);

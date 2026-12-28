@@ -25,6 +25,7 @@ const DECLENSION_NAMES = new Set<Declension>(["I", "II", "III", "IV", "V"]);
 function withLatinLetterform(path: string): string {
   return `${path}${path.includes("?") ? "&" : "?"}letterform=i`;
 }
+
 async function getJson(path: string): Promise<unknown> {
   return requestJson(path, { method: "GET" }, GENERIC_DICTIONARY_UNAVAILABLE, GENERIC_DICTIONARY_UNAVAILABLE);
 }
