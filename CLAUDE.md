@@ -35,6 +35,18 @@ All artwork on the site must be tasteful and honor the people and events it depi
 - Make defaults structured and level-appropriate. Anything the student customizes (`theme`, `vocabulary`, `notes`, and the other custom fields) overrides them, at the student's own risk.
 - Send a short progress update while working. End with what changed, the trade-offs (cost, what is not enforced), and what was not verified.
 
+## Write human-readable code
+
+Write code that I can read and follow. If I can understand it, so can you, and it takes fewer tokens to read and maintain.
+
+- Give each file, component, and function one job, and a name that says what it is. When one grows a second job, split it. Split by meaning, not to reach a line count.
+- Before writing a helper, component, or style, look for one that exists and use it (`apps/web/src/json.ts`, `Button.svelte`, and `WordSection.svelte` in the web app; `errors.ts` and `json-values.ts` in `apps/api/src/`). When the same code appears a second time, share it.
+- Prefer plain, direct code to clever code: full words for names, early returns over deep nesting, and a list or table over a long chain of near-identical branches or markup.
+- Keep data (word lists, labels, options) apart from the logic that uses it.
+- Comment on why, not what. Delete dead code instead of leaving it or commenting it out.
+- Tidy the code your task touches; ask before a wider refactor. A refactor keeps behavior the same: leave existing tests unmodified, compare before and after, and tell me about any difference.
+- `apps/api/src/dictionary/` is mirrored file by file in `apps/api-rs`, so change its structure only together with the Rust port.
+
 ## Skills
 
 Project skills live in `.claude/skills/`. A skill's `SKILL.md` is authoritative: follow it without stopping to confirm, except where it says to ask or stop. Starting a skill authorizes that run only. When one skill runs another (`/combine-dependabot` runs `/ship-it`, which runs `/ace-scan`, `/cicero`, and `/jerome`), read the inner `SKILL.md` and follow it inline.

@@ -346,7 +346,7 @@
   }
 
   .word-lookup-pick:hover:not(:disabled) {
-    background: var(--accent-dark);
+    color: var(--ink);
   }
 
   .word-lookup-pick:focus-visible {
