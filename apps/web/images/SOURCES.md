@@ -214,7 +214,7 @@ North rose window, Glorification of the Virgin, Chartres Cathedral, 13th century
 
 ## Feast day artwork on the home page
 
-These files are in `apps/web/src/assets/feasts/` and are listed in `apps/web/src/feast-art.ts`, which says which feast or season shows which. Each is resized to 1800px wide. The National Gallery's license comes from the open access flag in its [open data](https://github.com/NationalGalleryOfArt/opendata), the Met's from the public domain flag in its collection API, and Cleveland's from the CC0 status in its open access API.
+These files are in `apps/web/src/assets/feasts/` and are listed in `apps/web/src/feast-art.ts`, which says which feast, season, or Roman day shows which. Each is resized to 1800px wide. The National Gallery's license comes from the open access flag in its [open data](https://github.com/NationalGalleryOfArt/opendata), the Met's from the public domain flag in its collection API, Cleveland's from the CC0 status in its open access API, and the Walters' from the Creative Commons Zero mark on the object's page.
 
 ### `john-baptist-granacci.jpg`
 
@@ -398,6 +398,14 @@ Christ in Majesty with the symbols of the four Evangelists, miniature from a psa
 
 - Source: https://clevelandart.org/art/1945.132
 - Author: The Cleveland Museum of Art
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### `death-caesar-gerome.jpg`
+
+Jean-Léon Gérôme, The Death of Caesar, oil on canvas, 1859-1867. The Walters Art Museum, Baltimore, 37.884. Shown on the Ides of March (15 March), unless a feast with its own banner or picture falls on it. The file is the copy the museum gave to Wikimedia Commons.
+
+- Source: https://art.thewalters.org/object/37.884/
+- Author: The Walters Art Museum
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
 ## Skipped because the license was unclear
