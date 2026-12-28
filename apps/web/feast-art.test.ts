@@ -19,7 +19,7 @@ function jpegSize(bytes: Buffer): [number, number] {
 }
 
 describe("feastArtOn", () => {
-  it("shows each great feast, and Advent, its own picture", () => {
+  it("shows each great feast, Advent, and the Ides of March its own picture", () => {
     const cases: [number, number, number, string][] = [
       [2026, 11, 29, "john-baptist-granacci.jpg"],
       [2026, 12, 25, "adoration-shepherds-catena.jpg"],
@@ -42,6 +42,7 @@ describe("feastArtOn", () => {
       [2027, 9, 14, "saint-helena-cima.jpg"],
       [2027, 11, 1, "paradise-giovanni-di-paolo.jpg"],
       [2027, 11, 21, "christ-majesty-peterborough.jpg"],
+      [2027, 3, 15, "death-caesar-gerome.jpg"],
       [2027, 12, 8, "immaculate-conception-reni.jpg"],
     ];
     for (const [year, month, day, expected] of cases) assert.equal(file(year, month, day), expected);
