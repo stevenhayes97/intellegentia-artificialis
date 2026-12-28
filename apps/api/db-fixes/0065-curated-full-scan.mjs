@@ -8,7 +8,8 @@
 //                 muscarius), an English cognate with another meaning ("pacifier" for
 //                 pacator, "publican" for publicanus), a sense of a different word, a
 //                 quotation filed as a definition, an example whose translation did not
-//                 match its Latin.
+//                 match its Latin. "later" is the list after a newer fix corrected it again
+//                 (0083: captivus); it is left alone too.
 //   sentences     [key, before, after]: example sentences whose construction or meaning a
 //                 Roman would not have used ("Graece docet" for "teaches Greek"). null removes
 //                 the sentence; `skips` says why that word has none.
@@ -57,14 +58,14 @@ const examplesOf = db.prepare(
   "SELECT rank, latin, english FROM curated_definition_examples WHERE entry_key = ? ORDER BY rank, position",
 );
 
-for (const { key, before, after } of data.definitions) {
+for (const { key, before, after, later } of data.definitions) {
   const rows = definitionsOf.all(key);
   const examples = examplesOf.all(key);
   const now = rows.map((row) => [
     row.definition,
     ...examples.filter((e) => e.rank === row.rank).map((e) => [e.latin, e.english]),
   ]);
-  if (same(now, after)) continue;
+  if (same(now, after) || (later && same(now, later))) continue;
   if (!same(now, before)) {
     problems.push(`${key}: definitions are neither the old nor the new ones`);
     continue;
