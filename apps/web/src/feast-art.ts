@@ -1,12 +1,13 @@
 /**
  * The picture that replaces St. Peter's at the top of the home page on a great feast, in the octaves
- * of Christmas and Easter, and in Advent.
+ * of Christmas and Easter, in Advent, and on a day of Roman history (the Ides of March).
  *
- * One source of truth: `liturgical-calendar.ts` says which feast or season a day is, and this file says what to
- * show for it. A feast with no picture here keeps St. Peter's. The files are in `assets/feasts/`,
+ * One source of truth: `liturgical-calendar.ts` says which feast or season a day is, `roman-days.ts`
+ * which Roman day, and this file says what to show for it. A feast with no picture here keeps St. Peter's. The files are in `assets/feasts/`,
  * 1800px wide, and their sources and licenses are in `apps/web/images/SOURCES.md`.
  */
 import { type ArtId, celebrationOn, seasonArt } from "./liturgical-calendar.ts";
+import { type RomanDayId, romanDayOn } from "./roman-days.ts";
 
 export type FeastArt = {
   /** File name in `assets/feasts/`. */
@@ -51,7 +52,7 @@ const commons = (photographer: string, file: string) => ({
   source: `https://commons.wikimedia.org/wiki/File:${file}`,
 });
 
-export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
+export const FEAST_ART: Readonly<Partial<Record<ArtId | RomanDayId, FeastArt>>> = {
   advent: {
     file: "john-baptist-granacci.jpg",
     width: 1800,
@@ -311,11 +312,23 @@ export const FEAST_ART: Readonly<Partial<Record<ArtId, FeastArt>>> = {
     ...met(437423),
     position: "50% 14%",
   },
+  "ides-of-march": {
+    file: "death-caesar-gerome.jpg",
+    width: 1800,
+    height: 1058,
+    title: "The Death of Caesar",
+    artist: "Jean-Léon Gérôme",
+    medium: "Painting",
+    alt: "Caesar lies dead on the floor of the senate hall, covered by his toga, beside his overturned chair, as the conspirators move away together, several with daggers raised.",
+    credit: "The Walters Art Museum",
+    source: "https://art.thewalters.org/object/37.884/",
+    position: "17% 85%",
+  },
 };
 
 /** The picture for a civil date (day index as from `chicagoDayIndex`), or null when the page keeps St. Peter's. */
 export function feastArtOn(index: number): FeastArt | null {
   const { art, banner } = celebrationOn(index);
-  const id = art ?? banner ?? seasonArt(index);
+  const id = art ?? banner ?? seasonArt(index) ?? romanDayOn(index)?.id;
   return (id && FEAST_ART[id]) ?? null;
 }

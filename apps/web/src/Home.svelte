@@ -23,6 +23,7 @@
   import { formatDeclensionLabel } from "./speech-type";
   import { DECLENSIONS, chicagoDayIndex, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
   import { KIND_HEADINGS, RANK_LABELS, celebrationOn, feastBannerOn } from "./liturgical-calendar";
+  import { romanDayOn } from "./roman-days";
   import { WIDE_SCREEN, feastArtOn } from "./feast-art";
 
   // Only the URLs are bundled: the browser downloads the one picture it shows.
@@ -45,7 +46,8 @@
   let requestId = 0;
   let today = $state(chicagoDayIndex(new Date()));
   const celebration = $derived(celebrationOn(today));
-  const banner = $derived(feastBannerOn(today));
+  const romanDay = $derived(romanDayOn(today));
+  const banner = $derived(romanDay?.banner ?? feastBannerOn(today));
   const wideScreen = new MediaQuery(WIDE_SCREEN);
   const feastArt = $derived(feastArtOn(today));
   const art = $derived((wideScreen.current && feastArt?.wide) || feastArt);
@@ -136,7 +138,7 @@
   {#if banner}
     <aside
       class="feast-banner {banner.color}"
-      aria-label={`Latin for ${celebration.english}`}
+      aria-label={`Latin for ${romanDay?.english ?? celebration.english}`}
       style:--ticker-duration={`${banner.phrases.length * 14}s`}
     >
       <div class="ticker" class:paused={bannerPaused}>
