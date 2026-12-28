@@ -1,4 +1,4 @@
-import type { Sentence } from "./magister.ts";
+import type { Sentence } from "./tutor-types.ts";
 
 /** Join source-language sentences into one passage the student translates as a block. */
 export function joinPassageText(parts: string[]): string {

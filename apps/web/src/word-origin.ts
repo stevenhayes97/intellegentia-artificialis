@@ -1,3 +1,5 @@
+import { isRecord, oneOf, readItems } from "./json.ts";
+
 /**
  * The word page's "Origin" section: where a word comes from. The API's `origin` field (from
  * db-fixes/0063) holds the facts; this module words them for the UI.
@@ -24,24 +26,19 @@ export type WordOrigin = {
 
 const RELATIONS = new Set<OriginRelation>(["borrowed", "greek_name", "formed", "inherited", "unknown"]);
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 const text = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value.trim() : null);
+
+function readRoot(value: unknown): OriginRoot | null {
+  const form = isRecord(value) ? text(value.form) : null;
+  return isRecord(value) && form ? { form, key: text(value.key), gloss: text(value.gloss) } : null;
+}
 
 /** Parse the API's `origin` field; null when there is nothing to show. */
 export function readWordOrigin(value: unknown): WordOrigin | null {
   if (!isRecord(value)) return null;
-  const relation = RELATIONS.has(value.relation as OriginRelation) ? (value.relation as OriginRelation) : null;
+  const relation = oneOf(RELATIONS, value.relation);
   const lewisShort = text(value.lewisShort);
   if (!relation && !lewisShort) return null;
-  const roots = Array.isArray(value.roots)
-    ? value.roots.flatMap((root): OriginRoot[] => {
-        const form = isRecord(root) ? text(root.form) : null;
-        return isRecord(root) && form ? [{ form, key: text(root.key), gloss: text(root.gloss) }] : [];
-      })
-    : [];
   return {
     relation,
     language: text(value.language),
@@ -50,7 +47,7 @@ export function readWordOrigin(value: unknown): WordOrigin | null {
     certainty: value.certainty === "probable" || value.certainty === "possible" ? value.certainty : null,
     via: text(value.via),
     viaForm: text(value.viaForm),
-    roots,
+    roots: readItems(value.roots, readRoot),
     note: text(value.note),
     sources: text(value.sources),
     lewisShort,

@@ -1,3 +1,5 @@
+import { isRecord, nonBlankOrNull, oneOf, stringOrNull } from "./json.ts";
+
 /**
  * Labels and links for entries that are not ordinary words: false readings (not Latin at all)
  * and cross-references (entries whose only content is a pointer to another entry). The API's
@@ -15,25 +17,17 @@ export type EntryReference = {
 
 const RELATIONS = new Set<EntryReferenceRelation>(["spurious", "see", "same_as", "see_end"]);
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 /** Parse the API's `reference` field; anything malformed reads as an ordinary entry. */
 export function readEntryReference(value: unknown): EntryReference | null {
   if (!isRecord(value)) return null;
-  if (typeof value.relation !== "string" || !RELATIONS.has(value.relation as EntryReferenceRelation)) return null;
-  const relation = value.relation as EntryReferenceRelation;
-  const target = typeof value.target === "string" && value.target.trim() ? value.target : null;
+  const relation = oneOf(RELATIONS, value.relation);
+  if (!relation) return null;
+  const target = nonBlankOrNull(value.target);
   // A cross-reference with nothing to point at says nothing useful.
   if (relation !== "spurious" && !target) return null;
-  return {
-    relation,
-    target: relation === "spurious" ? null : target,
-    targetKey:
-      relation !== "spurious" && typeof value.targetKey === "string" && value.targetKey ? value.targetKey : null,
-    detail: typeof value.detail === "string" && value.detail.trim() ? value.detail.trim() : null,
-  };
+  const detail = nonBlankOrNull(value.detail)?.trim() ?? null;
+  if (relation === "spurious") return { relation, target: null, targetKey: null, detail };
+  return { relation, target, targetKey: stringOrNull(value.targetKey) || null, detail };
 }
 
 /** Short tag for search results and the word page heading. */

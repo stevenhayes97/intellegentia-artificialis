@@ -1,33 +1,22 @@
 <script lang="ts">
   import bust from "./assets/bust-marcus-aurelius.jpg";
+  import ParadigmExamples, { type ParadigmGroup } from "./ParadigmExamples.svelte";
   import ParadigmSearch from "./ParadigmSearch.svelte";
-  import ParadigmTabs from "./ParadigmTabs.svelte";
 
   const PERSONS = ["I", "you (sg.)", "he, she, it", "we", "you (pl.)", "they"] as const;
 
-  type Example = {
-    principal: string;
-    detail: string;
-    present: readonly string[];
-    imperfect: readonly string[];
-    future: readonly string[];
-  };
-
-  type Group = {
-    name: string;
-    examples: readonly Example[];
-  };
-
-  const GROUPS: readonly Group[] = [
+  const GROUPS: readonly ParadigmGroup<"present" | "imperfect" | "future">[] = [
     {
       name: "I",
       examples: [
         {
           principal: "amō, amāre, amāvī, amātum",
           detail: "love",
-          present: ["amō", "amās", "amat", "amāmus", "amātis", "amant"],
-          imperfect: ["amābam", "amābās", "amābat", "amābāmus", "amābātis", "amābant"],
-          future: ["amābō", "amābis", "amābit", "amābimus", "amābitis", "amābunt"],
+          forms: {
+            present: ["amō", "amās", "amat", "amāmus", "amātis", "amant"],
+            imperfect: ["amābam", "amābās", "amābat", "amābāmus", "amābātis", "amābant"],
+            future: ["amābō", "amābis", "amābit", "amābimus", "amābitis", "amābunt"],
+          },
         },
       ],
     },
@@ -37,9 +26,11 @@
         {
           principal: "moneō, monēre, monuī, monitum",
           detail: "warn, advise",
-          present: ["moneō", "monēs", "monet", "monēmus", "monētis", "monent"],
-          imperfect: ["monēbam", "monēbās", "monēbat", "monēbāmus", "monēbātis", "monēbant"],
-          future: ["monēbō", "monēbis", "monēbit", "monēbimus", "monēbitis", "monēbunt"],
+          forms: {
+            present: ["moneō", "monēs", "monet", "monēmus", "monētis", "monent"],
+            imperfect: ["monēbam", "monēbās", "monēbat", "monēbāmus", "monēbātis", "monēbant"],
+            future: ["monēbō", "monēbis", "monēbit", "monēbimus", "monēbitis", "monēbunt"],
+          },
         },
       ],
     },
@@ -49,9 +40,11 @@
         {
           principal: "dūcō, dūcere, dūxī, ductum",
           detail: "lead",
-          present: ["dūcō", "dūcis", "dūcit", "dūcimus", "dūcitis", "dūcunt"],
-          imperfect: ["dūcēbam", "dūcēbās", "dūcēbat", "dūcēbāmus", "dūcēbātis", "dūcēbant"],
-          future: ["dūcam", "dūcēs", "dūcet", "dūcēmus", "dūcētis", "dūcent"],
+          forms: {
+            present: ["dūcō", "dūcis", "dūcit", "dūcimus", "dūcitis", "dūcunt"],
+            imperfect: ["dūcēbam", "dūcēbās", "dūcēbat", "dūcēbāmus", "dūcēbātis", "dūcēbant"],
+            future: ["dūcam", "dūcēs", "dūcet", "dūcēmus", "dūcētis", "dūcent"],
+          },
         },
       ],
     },
@@ -61,9 +54,11 @@
         {
           principal: "capiō, capere, cēpī, captum",
           detail: "take, capture",
-          present: ["capiō", "capis", "capit", "capimus", "capitis", "capiunt"],
-          imperfect: ["capiēbam", "capiēbās", "capiēbat", "capiēbāmus", "capiēbātis", "capiēbant"],
-          future: ["capiam", "capiēs", "capiet", "capiēmus", "capiētis", "capient"],
+          forms: {
+            present: ["capiō", "capis", "capit", "capimus", "capitis", "capiunt"],
+            imperfect: ["capiēbam", "capiēbās", "capiēbat", "capiēbāmus", "capiēbātis", "capiēbant"],
+            future: ["capiam", "capiēs", "capiet", "capiēmus", "capiētis", "capient"],
+          },
         },
       ],
     },
@@ -73,9 +68,11 @@
         {
           principal: "audiō, audīre, audīvī, audītum",
           detail: "hear",
-          present: ["audiō", "audīs", "audit", "audīmus", "audītis", "audiunt"],
-          imperfect: ["audiēbam", "audiēbās", "audiēbat", "audiēbāmus", "audiēbātis", "audiēbant"],
-          future: ["audiam", "audiēs", "audiet", "audiēmus", "audiētis", "audient"],
+          forms: {
+            present: ["audiō", "audīs", "audit", "audīmus", "audītis", "audiunt"],
+            imperfect: ["audiēbam", "audiēbās", "audiēbat", "audiēbāmus", "audiēbātis", "audiēbant"],
+            future: ["audiam", "audiēs", "audiet", "audiēmus", "audiētis", "audient"],
+          },
         },
       ],
     },
@@ -85,9 +82,11 @@
         {
           principal: "sum, esse, fuī, futūrum",
           detail: "be",
-          present: ["sum", "es", "est", "sumus", "estis", "sunt"],
-          imperfect: ["eram", "erās", "erat", "erāmus", "erātis", "erant"],
-          future: ["erō", "eris", "erit", "erimus", "eritis", "erunt"],
+          forms: {
+            present: ["sum", "es", "est", "sumus", "estis", "sunt"],
+            imperfect: ["eram", "erās", "erat", "erāmus", "erātis", "erant"],
+            future: ["erō", "eris", "erit", "erimus", "eritis", "erunt"],
+          },
         },
       ],
     },
@@ -110,40 +109,16 @@
 
     <ParadigmSearch kind="verb" />
 
-    <ParadigmTabs labels={GROUPS.map((group) => group.name)}>
-      {#snippet children(selected)}
-        {@const group = GROUPS.find((item) => item.name === selected) ?? GROUPS[0]}
-        {#each group.examples as example, index (example.principal)}
-          <div class="table-wrap" class:lead={index === 0}>
-            <table>
-              <caption>
-                <span class="kicker">Default</span>
-                <span class="principal" lang="la">{example.principal}</span>
-                <span class="detail">{example.detail}</span>
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Person</th>
-                  <th scope="col">Present</th>
-                  <th scope="col">Imperfect</th>
-                  <th scope="col">Future</th>
-                </tr>
-              </thead>
-              <tbody>
-                {#each PERSONS as person, formIndex}
-                  <tr>
-                    <th scope="row">{person}</th>
-                    <td class="form" lang="la">{example.present[formIndex]}</td>
-                    <td class="form" lang="la">{example.imperfect[formIndex]}</td>
-                    <td class="form" lang="la">{example.future[formIndex]}</td>
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
-          </div>
-        {/each}
-      {/snippet}
-    </ParadigmTabs>
+    <ParadigmExamples
+      groups={GROUPS}
+      rowHeading="Person"
+      rows={PERSONS}
+      columns={[
+        { key: "present", heading: "Present" },
+        { key: "imperfect", heading: "Imperfect" },
+        { key: "future", heading: "Future" },
+      ]}
+    />
 
     <p class="note">amō, moneō, dūcō, capiō, audiō, and sum are in the dictionary.</p>
 
@@ -193,12 +168,8 @@
 
   .where,
   .lede,
-  .detail,
-  .kicker,
   .note,
-  .credit,
-  thead th,
-  th[scope="row"] {
+  .credit {
     color: var(--muted);
   }
 
@@ -228,67 +199,6 @@
     width: 4rem;
     margin: 1rem auto 0;
     border-top: 1px solid var(--rule);
-  }
-
-  .table-wrap {
-    overflow-x: auto;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  caption {
-    margin: 0.85rem 0 0.35rem;
-    text-align: left;
-    caption-side: top;
-  }
-
-  .table-wrap.lead caption {
-    margin-top: 0;
-  }
-
-  .kicker {
-    display: block;
-    font-family: var(--display);
-    font-size: 0.68rem;
-    letter-spacing: 0.16em;
-  }
-
-  .principal {
-    font-size: 1.15rem;
-  }
-
-  .detail {
-    margin-left: 0.45rem;
-  }
-
-  th,
-  td {
-    padding: 0.32rem 0.75rem 0.32rem 0;
-    text-align: left;
-    vertical-align: baseline;
-    border-bottom: 1px solid var(--line);
-    font-weight: normal;
-    white-space: nowrap;
-  }
-
-  thead th {
-    padding-bottom: 0.4rem;
-    border-bottom-color: var(--rule);
-    font-family: var(--display);
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
-  }
-
-  tbody tr:last-child th,
-  tbody tr:last-child td {
-    border-bottom-color: var(--rule);
-  }
-
-  .form {
-    font-size: 1.15rem;
   }
 
   .note {

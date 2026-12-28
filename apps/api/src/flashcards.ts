@@ -12,7 +12,7 @@ import {
 import { partOfSpeechFilterGroup, type PartOfSpeechFilter } from "./dictionary/part-of-speech.ts";
 import type { PartOfSpeech } from "./dictionary/part-of-speech.ts";
 import { loadWord, type WordDetail } from "./dictionary/word.ts";
-import type { Difficulty } from "./magister.ts";
+import type { Difficulty } from "./tutor-types.ts";
 import { LADDER_LEVELS, VOCABULARY_UNITS, type VocabularyUnit } from "./vocabulary-ladder.ts";
 
 /**
@@ -273,6 +273,32 @@ function englishFront(gloss: string, part: FlashcardPart): string {
 
 export type CardBuild = { ok: true; card: Flashcard } | { ok: false; word: string; reason: string; skipped?: boolean };
 
+/** The Latin side as the entry's paradigm gives it; the headword when it gives none. */
+function dictionaryForms(detail: WordDetail, part: FlashcardPart): string[] {
+  let forms: string[] = [];
+  if (part === "noun") forms = nounForms(detail.table);
+  else if (part === "verb") forms = verbForms(detail);
+  else if (part === "adjective" || part === "pronoun" || part === "numeral") forms = adjectiveForms(detail.table);
+  return forms.length > 0 ? forms : [plainLatin(detail.word.headword)];
+}
+
+/** One form repeated says nothing (mille), except that a noun's genitive may match its nominative (domus, domus). */
+function withoutRepeats(forms: string[], part: FlashcardPart): string[] {
+  return part !== "noun" && new Set(forms).size === 1 ? forms.slice(0, 1) : forms;
+}
+
+function speechLabel(detail: WordDetail, part: FlashcardPart): string {
+  if (detail.word.properNameKind) return `proper ${part}`;
+  const listed = detail.word.partOfSpeech as PartOfSpeech | null;
+  return listed && partOfSpeechFilterGroup(listed) === part ? listed : part;
+}
+
+function cardDeclension(detail: WordDetail, part: FlashcardPart, forms: string[], override?: number): number | null {
+  if (part !== "noun" && part !== "adjective") return null;
+  const listed = override ?? detail.word.declension;
+  return part === "adjective" ? (listed ?? adjectiveDeclension(forms)) : listed;
+}
+
 export function buildCard(
   word: string,
   unit: number,
@@ -285,53 +311,29 @@ export function buildCard(
   }
   const detail = loadWord(resolved.key, letterform);
   if (!detail) return { ok: false, word, reason: `entry ${resolved.key} not found` };
-  const override = FLASHCARD_DATA.cards[detail.word.key] ?? {};
+  const { key } = detail.word;
+  const override = FLASHCARD_DATA.cards[key] ?? {};
   const part = override.part ?? flashcardPart(detail);
   if (!part) return { ok: false, word, reason: `no part of speech (${detail.word.partOfSpeech ?? "none"})` };
-  const gloss = englishGloss(detail.word.key);
-  if (!gloss) return { ok: false, word, reason: `no English gloss for ${detail.word.key}` };
+  const gloss = englishGloss(key);
+  if (!gloss) return { ok: false, word, reason: `no English gloss for ${key}` };
 
-  const conjugation = override.conjugation ?? detail.word.conjugation;
-  const irregular = part === "verb" && conjugation == null;
-  const formsFromTable =
-    part === "noun"
-      ? nounForms(detail.table)
-      : part === "verb"
-        ? verbForms(detail)
-        : part === "adjective" || part === "pronoun" || part === "numeral"
-          ? adjectiveForms(detail.table)
-          : [];
-  const listedForms =
-    override.forms ?? (formsFromTable.length > 0 ? formsFromTable : [plainLatin(detail.word.headword)]);
-  // A noun's genitive may match its nominative (domus, domus); elsewhere one form repeated says nothing (mille).
-  const forms = (part !== "noun" && new Set(listedForms).size === 1 ? listedForms.slice(0, 1) : listedForms).map(
-    (form) => formatLatin(form, letterform),
+  const conjugation = part === "verb" ? (override.conjugation ?? detail.word.conjugation) : null;
+  const forms = withoutRepeats(override.forms ?? dictionaryForms(detail, part), part).map((form) =>
+    formatLatin(form, letterform),
   );
-  const listed = detail.word.partOfSpeech as PartOfSpeech | null;
-  const speech = override.speech
-    ? override.speech
-    : detail.word.properNameKind
-      ? `proper ${part}`
-      : listed && partOfSpeechFilterGroup(listed) === part
-        ? listed
-        : part;
 
   return {
     ok: true,
     card: {
-      key: detail.word.key,
+      key,
       english: englishFront(gloss, part),
       part,
-      speech,
+      speech: override.speech || speechLabel(detail, part),
       forms,
-      declension:
-        part === "noun"
-          ? (override.declension ?? detail.word.declension)
-          : part === "adjective"
-            ? (override.declension ?? detail.word.declension ?? adjectiveDeclension(forms))
-            : null,
-      conjugation: part === "verb" ? conjugation : null,
-      irregular,
+      declension: cardDeclension(detail, part, forms, override.declension),
+      conjugation,
+      irregular: part === "verb" && conjugation == null,
       gender: part === "noun" ? genderLabel(override.gender ?? detail.word.gender) : null,
       pronunciation: detail.pronunciation?.simplified ?? null,
       unit,
@@ -467,6 +469,20 @@ function listParam(raw: unknown): string[] | null {
     .filter(Boolean);
 }
 
+/** "all", "level:beginner", or "unit:3"; null for anything else. */
+function parseTheme(raw: unknown): FlashcardTheme | null {
+  const text = typeof raw === "string" ? raw.trim().toLowerCase() : "all";
+  if (text === "" || text === "all") return { kind: "all" };
+  const [, kind, value] = /^(level|unit):(.*)$/.exec(text) ?? [];
+  if (kind === "level" && LADDER_LEVELS.includes(value as Difficulty)) {
+    return { kind: "level", level: value as Difficulty };
+  }
+  if (kind === "unit" && /^\d+$/.test(value!) && VOCABULARY_UNITS.some((unit) => unit.number === Number(value))) {
+    return { kind: "unit", unit: Number(value) };
+  }
+  return null;
+}
+
 export type ParsedFlashcardQuery = { ok: true; request: FlashcardRequest } | { ok: false; message: string };
 
 /**
@@ -480,20 +496,8 @@ export function parseFlashcardQuery(query: Record<string, unknown>): ParsedFlash
     return { ok: false, message: `count must be a whole number from 1 to ${MAX_FLASHCARD_COUNT}.` };
   }
 
-  const rawTheme = typeof query.theme === "string" ? query.theme.trim().toLowerCase() : "all";
-  let theme: FlashcardTheme;
-  if (rawTheme === "" || rawTheme === "all") {
-    theme = { kind: "all" };
-  } else if (rawTheme.startsWith("level:") && LADDER_LEVELS.includes(rawTheme.slice(6) as Difficulty)) {
-    theme = { kind: "level", level: rawTheme.slice(6) as Difficulty };
-  } else if (
-    /^unit:\d+$/.test(rawTheme) &&
-    VOCABULARY_UNITS.some((unit) => unit.number === Number(rawTheme.slice(5)))
-  ) {
-    theme = { kind: "unit", unit: Number(rawTheme.slice(5)) };
-  } else {
-    return { ok: false, message: "theme must be all, level:<level>, or unit:<number>." };
-  }
+  const theme = parseTheme(query.theme);
+  if (!theme) return { ok: false, message: "theme must be all, level:<level>, or unit:<number>." };
 
   const parts = listParam(query.parts);
   const declensions = listParam(query.declensions);

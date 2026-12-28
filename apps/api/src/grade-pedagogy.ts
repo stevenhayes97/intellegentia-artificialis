@@ -1,6 +1,9 @@
 import { foldLatin } from "./dictionary/latin.ts";
-import type { Direction, GradeLike } from "./lexicon.ts";
+import { reconcileVerdictWithScore } from "./grade-scale.ts";
 import { tokenize } from "./lexicon.ts";
+import type { Direction, GradeError, GradeLike } from "./tutor-types.ts";
+
+export { reconcileVerdictWithScore };
 
 export const GENERIC_GRADE_FEEDBACK = "Review the corrected translation and try again.";
 
@@ -11,21 +14,6 @@ export type GradePedagogyInput = {
   studentTranslation: string;
   referenceTranslation?: string;
 };
-
-function verdictFromScore(score: number): GradeLike["verdict"] {
-  if (score >= 9) return "correct";
-  if (score >= 7) return "mostly_correct";
-  if (score >= 4) return "partial";
-  return "incorrect";
-}
-
-/** When the model sets verdict and score inconsistently, trust the score bands. */
-export function reconcileVerdictWithScore(verdict: GradeLike["verdict"], score: number): GradeLike["verdict"] {
-  if (verdict === "needs_attempt") return verdict;
-  const fromScore = verdictFromScore(score);
-  if (verdict === fromScore) return verdict;
-  return fromScore;
-}
 
 export function isUnhelpfulGradeFeedback(feedback: string): boolean {
   const trimmed = feedback.trim();
@@ -100,15 +88,15 @@ function referenceLatin(input: GradePedagogyInput, grade: GradeLike): string | n
   return corrected || null;
 }
 
-function normalizeErrorSpan(span: string, lookalikes: DeclensionLookalike[]): DeclensionLookalike | null {
+function lookalikeForSpan(span: string, lookalikes: DeclensionLookalike[]): DeclensionLookalike | null {
   const fold = foldLatin(span);
   return lookalikes.find((hit) => foldLatin(hit.span) === fold) ?? null;
 }
 
-function patchDeclensionErrors(errors: GradeLike["errors"], lookalikes: DeclensionLookalike[]): GradeLike["errors"] {
+function patchDeclensionErrors(errors: GradeError[], lookalikes: DeclensionLookalike[]): GradeError[] {
   if (lookalikes.length === 0) return errors;
   return errors.map((error) => {
-    const hit = normalizeErrorSpan(error.span, lookalikes);
+    const hit = lookalikeForSpan(error.span, lookalikes);
     if (!hit) return error;
     const blamesCase = /\bcase\b/i.test(error.issue) && !/\bdeclension\b/i.test(error.issue);
     const vague = error.issue.length < 12 || blamesCase;
@@ -203,6 +191,40 @@ function notesMentionDifference(notes: readonly string[], diff: WordingDifferenc
   });
 }
 
+/** Explains a second-declension ending on a fourth-declension noun, when the attempt has one. */
+function applyDeclensionAdvice<T extends GradeLike>(grade: T, input: GradePedagogyInput): T {
+  const reference = referenceLatin(input, grade);
+  const lookalikes = reference ? detectDeclensionLookalikes(input.studentTranslation, reference) : [];
+  const primary = lookalikes[0];
+  if (!primary) return grade;
+
+  const errors = patchDeclensionErrors(grade.errors, lookalikes);
+  const fixAlreadyNoted = grade.nuanceNotes.some((note) => foldLatin(note).includes(foldLatin(primary.fix)));
+  return {
+    ...grade,
+    feedback: isUnhelpfulGradeFeedback(grade.feedback) ? declensionEncouragingFeedback(primary) : grade.feedback,
+    errors:
+      errors.length > 0 ? errors : [{ span: primary.span, issue: declensionErrorIssue(primary), fix: primary.fix }],
+    nuanceNotes: fixAlreadyNoted ? grade.nuanceNotes : [...grade.nuanceNotes, noteForLookalike(primary)],
+  };
+}
+
+/** Says so when a correct answer is worded differently from the reference. */
+function applyWordingAdvice<T extends GradeLike>(grade: T, input: GradePedagogyInput): T {
+  const reference = input.referenceTranslation?.trim();
+  const diff = reference ? wordingDifference(input.direction, input.studentTranslation, reference) : null;
+  const unhelpful = isUnhelpfulGradeFeedback(grade.feedback);
+  if (!diff) return unhelpful ? { ...grade, feedback: CORRECT_GRADE_FEEDBACK } : grade;
+
+  return {
+    ...grade,
+    feedback: unhelpful || claimsReferenceMatch(grade.feedback) ? alternativeWordingFeedback(diff) : grade.feedback,
+    nuanceNotes: notesMentionDifference(grade.nuanceNotes, diff)
+      ? grade.nuanceNotes
+      : [...grade.nuanceNotes, alternativeWordingNote(diff)],
+  };
+}
+
 /**
  * Replace boilerplate tutor feedback and align errors/notes when the student
  * confused declension classes but had the right case (common with portus-type nouns).
@@ -210,58 +232,8 @@ function notesMentionDifference(notes: readonly string[], diff: WordingDifferenc
 export function applyGradePedagogy<T extends GradeLike>(grade: T, input: GradePedagogyInput): T {
   if (grade.verdict === "needs_attempt") return grade;
 
-  const verdict = reconcileVerdictWithScore(grade.verdict, grade.score);
-  let feedback = grade.feedback;
-  let errors = grade.errors;
-  let nuanceNotes = grade.nuanceNotes;
-
-  if (input.direction === "en-la") {
-    const ref = referenceLatin(input, grade);
-    if (ref) {
-      const lookalikes = detectDeclensionLookalikes(input.studentTranslation, ref);
-      if (lookalikes.length > 0) {
-        errors = patchDeclensionErrors(errors, lookalikes);
-        const primary = lookalikes[0];
-        if (isUnhelpfulGradeFeedback(feedback)) {
-          feedback = declensionEncouragingFeedback(primary);
-        }
-        const note = noteForLookalike(primary);
-        if (!nuanceNotes.some((entry) => foldLatin(entry).includes(foldLatin(primary.fix)))) {
-          nuanceNotes = [...nuanceNotes, note];
-        }
-        if (errors.length === 0) {
-          errors = [
-            {
-              span: primary.span,
-              issue: declensionErrorIssue(primary),
-              fix: primary.fix,
-            },
-          ];
-        }
-      }
-    }
-  }
-
-  if (verdict === "correct" && errors.length === 0) {
-    const ref = input.referenceTranslation?.trim();
-    const diff = ref ? wordingDifference(input.direction, input.studentTranslation, ref) : null;
-    if (diff) {
-      if (isUnhelpfulGradeFeedback(feedback) || claimsReferenceMatch(feedback)) {
-        feedback = alternativeWordingFeedback(diff);
-      }
-      if (!notesMentionDifference(nuanceNotes, diff)) {
-        nuanceNotes = [...nuanceNotes, alternativeWordingNote(diff)];
-      }
-    } else if (isUnhelpfulGradeFeedback(feedback)) {
-      feedback = CORRECT_GRADE_FEEDBACK;
-    }
-  }
-
-  return {
-    ...grade,
-    verdict,
-    feedback,
-    errors,
-    nuanceNotes,
-  };
+  const reconciled = { ...grade, verdict: reconcileVerdictWithScore(grade.verdict, grade.score) };
+  const advised = input.direction === "en-la" ? applyDeclensionAdvice(reconciled, input) : reconciled;
+  const fullyCorrect = advised.verdict === "correct" && advised.errors.length === 0;
+  return fullyCorrect ? applyWordingAdvice(advised, input) : advised;
 }

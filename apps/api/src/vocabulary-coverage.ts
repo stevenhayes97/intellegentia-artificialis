@@ -1,7 +1,7 @@
 import { entriesWithForm, entriesWithImperative } from "./dictionary/form-index.ts";
 import { foldLatin } from "./dictionary/latin.ts";
 import { tokenize } from "./lexicon.ts";
-import type { Difficulty } from "./magister.ts";
+import type { Difficulty } from "./tutor-types.ts";
 import { VOCABULARY_UNITS, lastUnitNumber } from "./vocabulary-ladder.ts";
 
 /**

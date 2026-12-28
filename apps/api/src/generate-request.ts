@@ -1,4 +1,4 @@
-import type { Difficulty, Direction, GenerateInput } from "./magister.ts";
+import type { Difficulty, Direction, GenerateInput } from "./tutor-types.ts";
 import { findInputInjection, injectionRejectionMessage } from "./prompt-guard.ts";
 import { DIFFICULTIES, DIRECTIONS } from "./validate.ts";
 

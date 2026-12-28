@@ -1,5 +1,6 @@
 import { Router, type RequestHandler } from "express";
 import rateLimit from "express-rate-limit";
+import { errorMessage, errorStatus } from "../errors.ts";
 import { tutorTrace } from "../magister-log.ts";
 import { translateInputReason } from "../prompt-guard.ts";
 import { TRANSLATE_TEXT_LIMIT, translateToLatin } from "../translate.ts";
@@ -90,8 +91,8 @@ const translate: RequestHandler = async (req, res) => {
     });
   } catch (err) {
     tutorTrace("translate.failed", {
-      message: err instanceof Error ? err.message : String(err),
-      status: err && typeof err === "object" && "status" in err ? Number(err.status) : 500,
+      message: errorMessage(err),
+      status: errorStatus(err),
     });
     sendError(res, err);
   }

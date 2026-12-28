@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { RequestHandler } from "express";
+import { errorMessage, errorStatus } from "../errors.ts";
 import { parseGenerateBody } from "../generate-request.ts";
 import { magisterLog, magisterTimed, tutorTrace } from "../magister-log.ts";
 import { generatePrompt, generateSentences } from "../magister.ts";
@@ -9,9 +10,29 @@ import {
   logSentenceGenerateInfo,
   runWithSentenceGenerateLog,
 } from "../sentence-generate-log.ts";
-import { tutorAsyncRequested } from "../tutor-async.ts";
-import { createTutorJob } from "../tutor-jobs.ts";
-import { sendError } from "../validate.ts";
+import { respondWithTutorWork } from "../tutor-response.ts";
+import type { GenerateInput } from "../tutor-types.ts";
+
+/** Generates the sentences, with the start, the outcome, and the timing written to the logs. */
+async function generateLogged(input: GenerateInput, requestId: string) {
+  const request = { direction: input.direction, difficulty: input.difficulty, count: input.count ?? 1 };
+  logSentenceGenerateInfo("http.generate.start", { prompt: generatePrompt(input), details: request });
+  try {
+    const sentences = await magisterTimed("http.generate", request, () => generateSentences(input));
+    logSentenceGenerateInfo("http.generate.ok", {
+      details: { sentenceCount: sentences.length, httpStatus: 200 },
+    });
+    magisterLog("http.generate.response", { sentenceCount: sentences.length });
+    return { ok: true, workflow: "generate", sentences };
+  } catch (err) {
+    const message = errorMessage(err);
+    const status = errorStatus(err);
+    logSentenceGenerateError("http.generate.failed", message, { details: { httpStatus: status } });
+    tutorTrace("http.generate.failed", { message, status, requestId });
+    magisterLog("http.generate.failed", { message, status });
+    throw err;
+  }
+}
 
 export const generate: RequestHandler = async (req, res) => {
   const requestId = randomUUID();
@@ -32,91 +53,7 @@ export const generate: RequestHandler = async (req, res) => {
   }
 
   const input = parsed.value;
-
-  if (tutorAsyncRequested(req)) {
-    const job = createTutorJob("generate", () =>
-      runWithSentenceGenerateLog({ requestId, theme: input.theme }, async () => {
-        logSentenceGenerateInfo("http.generate.start", {
-          prompt: generatePrompt(input),
-          details: {
-            direction: input.direction,
-            difficulty: input.difficulty,
-            count: input.count ?? 1,
-          },
-        });
-        try {
-          const sentences = await magisterTimed(
-            "http.generate",
-            {
-              direction: input.direction,
-              difficulty: input.difficulty,
-              count: input.count ?? 1,
-            },
-            () => generateSentences(input),
-          );
-          logSentenceGenerateInfo("http.generate.ok", {
-            details: { sentenceCount: sentences.length, httpStatus: 200 },
-          });
-          magisterLog("http.generate.response", { sentenceCount: sentences.length });
-          return { ok: true, workflow: "generate", sentences };
-        } catch (err) {
-          const message = err instanceof Error ? err.message : String(err);
-          const status =
-            err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : 500;
-          logSentenceGenerateError("http.generate.failed", message, {
-            details: { httpStatus: status },
-          });
-          tutorTrace("http.generate.failed", { message, status, requestId });
-          magisterLog("http.generate.failed", { message, status });
-          throw err;
-        }
-      }),
-    );
-    res.status(202).json({
-      ok: true,
-      async: true,
-      jobId: job.id,
-      status: "pending",
-      workflow: "generate",
-    });
-    return;
-  }
-
-  await runWithSentenceGenerateLog({ requestId, theme: input.theme }, async () => {
-    logSentenceGenerateInfo("http.generate.start", {
-      prompt: generatePrompt(input),
-      details: {
-        direction: input.direction,
-        difficulty: input.difficulty,
-        count: input.count ?? 1,
-      },
-    });
-
-    try {
-      const sentences = await magisterTimed(
-        "http.generate",
-        {
-          direction: input.direction,
-          difficulty: input.difficulty,
-          count: input.count ?? 1,
-        },
-        () => generateSentences(input),
-      );
-      logSentenceGenerateInfo("http.generate.ok", {
-        details: { sentenceCount: sentences.length, httpStatus: 200 },
-      });
-      magisterLog("http.generate.response", { sentenceCount: sentences.length });
-      res.json({ ok: true, workflow: "generate", sentences });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      const status =
-        err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : 500;
-      logSentenceGenerateError("http.generate.failed", message, {
-        details: { httpStatus: status },
-      });
-      tutorTrace("http.generate.failed", { message, status, requestId });
-      magisterLog("http.generate.failed", { message, status });
-      sendError(res, err);
-    }
-  });
+  await respondWithTutorWork(req, res, "generate", () =>
+    runWithSentenceGenerateLog({ requestId, theme: input.theme }, () => generateLogged(input, requestId)),
+  );
 };

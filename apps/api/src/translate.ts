@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { fail } from "./errors.ts";
 import { anthropicClient, schemaFailed, usageFields } from "./magister-model.ts";
 import { tutorTrace } from "./magister-log.ts";
 import { offTaskReplyReason } from "./prompt-guard.ts";
@@ -88,10 +89,6 @@ export const translateTestHooks: {
 } = {};
 
 export type Translation = { latin: string; notes: string };
-
-function fail(message: string, status = 502): never {
-  throw Object.assign(new Error(message), { status });
-}
 
 const UNAVAILABLE = "The translator is temporarily unavailable. Try again in a moment.";
 

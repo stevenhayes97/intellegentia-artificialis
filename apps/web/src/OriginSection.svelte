@@ -7,14 +7,14 @@
     rootHref,
     type WordOrigin,
   } from "./word-origin";
+  import WordSection from "./WordSection.svelte";
 
   let { origin }: { origin: WordOrigin } = $props();
 
   const lead = $derived(originLead(origin));
 </script>
 
-<section class="origin">
-  <h2>Origin</h2>
+<WordSection title="Origin">
   {#if lead}
     <p class="origin-line">
       {lead}{#if origin.form}{" "}<span class="origin-form" lang={originLang(origin.language)}>
@@ -55,22 +55,9 @@
       An asterisk marks a form that scholars have reconstructed, not one found in a text.
     {/if}
   </p>
-</section>
+</WordSection>
 
 <style>
-  .origin {
-    margin-top: 1.4rem;
-  }
-
-  h2 {
-    margin: 0 0 0.6rem;
-    padding-bottom: 0.35rem;
-    border-bottom: 1px solid var(--rule);
-    font-size: 0.78rem;
-    letter-spacing: 0.16em;
-    color: var(--muted);
-  }
-
   p {
     margin: 0;
     line-height: 1.5;

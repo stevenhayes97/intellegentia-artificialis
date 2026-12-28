@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Difficulty } from "./magister.ts";
+import type { Difficulty } from "./tutor-types.ts";
 
 /**
  * Graded vocabulary, in the spirit of Lingua Latina per se Illustrata: thematic units, four to six

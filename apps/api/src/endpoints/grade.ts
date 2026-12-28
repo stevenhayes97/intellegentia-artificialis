@@ -1,9 +1,29 @@
 import type { RequestHandler } from "express";
+import { errorMessage, errorStatus } from "../errors.ts";
 import { magisterLog, magisterTimed } from "../magister-log.ts";
-import { assertGradeInputText, gradeTranslation, readGrading, type Difficulty, type Direction } from "../magister.ts";
-import { tutorAsyncRequested } from "../tutor-async.ts";
-import { createTutorJob } from "../tutor-jobs.ts";
+import { assertGradeInputText, gradeTranslation, readGrading } from "../magister.ts";
+import { respondWithTutorWork } from "../tutor-response.ts";
+import type { Difficulty, Direction, GradeInput, GradeResult } from "../tutor-types.ts";
 import { DIFFICULTIES, DIRECTIONS, sendError } from "../validate.ts";
+
+/** Grades the attempt, with the outcome and the timing written to the log (sizes only, never the text). */
+async function gradeLogged(input: GradeInput): Promise<GradeResult> {
+  const request = {
+    direction: input.direction,
+    difficulty: input.difficulty,
+    grading: input.grading,
+    sourceChars: input.sourceText.length,
+    studentChars: input.studentTranslation.length,
+  };
+  try {
+    const result = await magisterTimed("http.grade", request, () => gradeTranslation(input));
+    magisterLog("http.grade.response", { verdict: result.verdict, score: result.score });
+    return result;
+  } catch (err) {
+    magisterLog("http.grade.failed", { message: errorMessage(err), status: errorStatus(err) });
+    throw err;
+  }
+}
 
 export const grade: RequestHandler = async (req, res) => {
   const direction = req.body?.direction as Direction;
@@ -23,74 +43,21 @@ export const grade: RequestHandler = async (req, res) => {
     return;
   }
 
-  let grading;
+  let input: GradeInput;
   try {
-    grading = readGrading(req.body?.grading);
-    assertGradeInputText({ sourceText, studentTranslation: studentTranslation.trim(), referenceTranslation });
-  } catch (err) {
-    sendError(res, err);
-    return;
-  }
-
-  if (tutorAsyncRequested(req)) {
-    const gradeInput = {
+    input = {
       direction,
       difficulty: difficulty && DIFFICULTIES.has(difficulty) ? difficulty : undefined,
       sourceText,
       studentTranslation,
       referenceTranslation,
-      grading,
+      grading: readGrading(req.body?.grading),
     };
-    const job = createTutorJob("grade", async () =>
-      magisterTimed(
-        "http.grade",
-        {
-          direction,
-          difficulty: gradeInput.difficulty,
-          grading,
-          sourceChars: sourceText.length,
-          studentChars: studentTranslation.length,
-        },
-        () => gradeTranslation(gradeInput),
-      ),
-    );
-    res.status(202).json({
-      ok: true,
-      async: true,
-      jobId: job.id,
-      status: "pending",
-      workflow: "grade",
-    });
+    assertGradeInputText({ ...input, studentTranslation: studentTranslation.trim() });
+  } catch (err) {
+    sendError(res, err);
     return;
   }
 
-  try {
-    const result = await magisterTimed(
-      "http.grade",
-      {
-        direction,
-        difficulty: difficulty && DIFFICULTIES.has(difficulty) ? difficulty : undefined,
-        grading,
-        sourceChars: sourceText.length,
-        studentChars: studentTranslation.length,
-      },
-      () =>
-        gradeTranslation({
-          direction,
-          difficulty: difficulty && DIFFICULTIES.has(difficulty) ? difficulty : undefined,
-          sourceText,
-          studentTranslation,
-          referenceTranslation,
-          grading,
-        }),
-    );
-    magisterLog("http.grade.response", { verdict: result.verdict, score: result.score });
-    res.json(result);
-  } catch (err) {
-    magisterLog("http.grade.failed", {
-      message: err instanceof Error ? err.message : String(err),
-      status: err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : 500,
-    });
-    sendError(res, err);
-  }
+  await respondWithTutorWork(req, res, "grade", () => gradeLogged(input));
 };

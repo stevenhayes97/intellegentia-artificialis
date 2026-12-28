@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
+import { fail } from "./errors.ts";
 import { tutorTrace } from "./magister-log.ts";
 
 /**
@@ -153,7 +154,7 @@ let client: Anthropic | null = null;
 /** Shared Claude client (Magister and the Translate tab). Fails with 503 when no key is set. */
 export function anthropicClient(): Anthropic {
   if (!process.env.ANTHROPIC_API_KEY?.trim()) {
-    throw Object.assign(new Error("Set ANTHROPIC_API_KEY to call the Claude API."), { status: 503 });
+    fail("Set ANTHROPIC_API_KEY to call the Claude API.", 503);
   }
   client ??= new Anthropic();
   return client;
@@ -163,10 +164,6 @@ export function anthropicClient(): Anthropic {
 export const magisterModelTestHooks: {
   create?: (params: Anthropic.Beta.MessageCreateParamsNonStreaming) => Promise<Anthropic.Beta.BetaMessage>;
 } = {};
-
-function fail(message: string, status = 502): never {
-  throw Object.assign(new Error(message), { status });
-}
 
 /** Per-call token usage, always logged so real cost (and cache hits) can be checked in Railway. */
 export function usageFields(usage: Anthropic.Beta.BetaUsage): Record<string, number> {

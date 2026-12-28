@@ -1,3 +1,4 @@
+import { isRecord, numberOrNull, oneOf, readItems, stringOrNull } from "./json.ts";
 import { formatRomanNumeral } from "./roman.ts";
 
 /** Flashcard form and card data. The deck itself is drawn by the API (`GET /api/flashcards`). */
@@ -140,63 +141,52 @@ export function flashcardLatin(card: Flashcard): string {
   return card.forms.join(" / ");
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-const PART_VALUES = new Set<string>(FLASHCARD_PARTS.map((part) => part.value));
-const GENDERS = new Set(["masculine", "feminine", "neuter", "common"]);
-const LEVELS = new Set(["beginner", "elementary", "intermediate", "advanced", "expert"]);
-
-function readNumber(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
+const PART_VALUES = new Set<FlashcardPart>(FLASHCARD_PARTS.map((part) => part.value));
+const GENDERS = new Set<NonNullable<Flashcard["gender"]>>(["masculine", "feminine", "neuter", "common"]);
+const LEVELS = new Set<FlashcardLevel>(["beginner", "elementary", "intermediate", "advanced", "expert"]);
 
 export function readFlashcard(value: unknown): Flashcard | null {
   if (!isRecord(value)) return null;
-  const { key, english, part, speech, forms, gender, pronunciation, unit } = value;
-  if (typeof key !== "string" || typeof english !== "string" || !english.trim()) return null;
-  if (typeof part !== "string" || !PART_VALUES.has(part)) return null;
+  const { key, english, forms } = value;
+  const part = oneOf(PART_VALUES, value.part);
+  if (typeof key !== "string" || typeof english !== "string" || !english.trim() || !part) return null;
   if (!Array.isArray(forms) || forms.length === 0 || !forms.every((form) => typeof form === "string")) return null;
   return {
     key,
     english,
-    part: part as FlashcardPart,
-    speech: typeof speech === "string" && speech ? speech : part,
-    forms: forms as string[],
-    declension: readNumber(value.declension),
-    conjugation: readNumber(value.conjugation),
+    part,
+    speech: stringOrNull(value.speech) || part,
+    forms,
+    declension: numberOrNull(value.declension),
+    conjugation: numberOrNull(value.conjugation),
     irregular: value.irregular === true,
-    gender: typeof gender === "string" && GENDERS.has(gender) ? (gender as Flashcard["gender"]) : null,
-    pronunciation: typeof pronunciation === "string" && pronunciation ? pronunciation : null,
-    unit: readNumber(unit) ?? 0,
+    gender: oneOf(GENDERS, value.gender),
+    pronunciation: stringOrNull(value.pronunciation) || null,
+    unit: numberOrNull(value.unit) ?? 0,
   };
 }
 
 export function readFlashcardDeck(value: unknown): FlashcardDeck | null {
   if (!isRecord(value) || value.ok !== true || !Array.isArray(value.cards)) return null;
-  const cards = value.cards.flatMap((item) => {
-    const card = readFlashcard(item);
-    return card ? [card] : [];
-  });
-  return { cards, available: readNumber(value.available) ?? cards.length };
+  const cards = readItems(value.cards, readFlashcard);
+  return { cards, available: numberOrNull(value.available) ?? cards.length };
 }
 
 export function readFlashcardThemes(value: unknown): FlashcardTheme[] | null {
   if (!isRecord(value) || value.ok !== true || !Array.isArray(value.themes)) return null;
-  return value.themes.flatMap((item) => {
-    if (!isRecord(item)) return [];
-    const unit = readNumber(item.unit);
-    const { level, title, topic } = item;
-    if (unit == null || typeof level !== "string" || !LEVELS.has(level) || typeof title !== "string") return [];
-    return [
-      {
-        unit,
-        level: level as FlashcardLevel,
-        title,
-        topic: typeof topic === "string" ? topic : "",
-        cards: readNumber(item.cards) ?? 0,
-      },
-    ];
-  });
+  return readItems(value.themes, readFlashcardTheme);
+}
+
+function readFlashcardTheme(value: unknown): FlashcardTheme | null {
+  if (!isRecord(value) || typeof value.title !== "string") return null;
+  const unit = numberOrNull(value.unit);
+  const level = oneOf(LEVELS, value.level);
+  if (unit === null || !level) return null;
+  return {
+    unit,
+    level,
+    title: value.title,
+    topic: stringOrNull(value.topic) ?? "",
+    cards: numberOrNull(value.cards) ?? 0,
+  };
 }

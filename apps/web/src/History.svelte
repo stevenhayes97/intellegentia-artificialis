@@ -24,6 +24,7 @@
     erasFor,
     type EraId,
   } from "./roman-history.ts";
+  import { tabIndexAfterKey } from "./tab-keys.ts";
 
   let sectionId = $state<SectionId>(lastSection);
   let categoryId = $state<TopicId>(lastTopics[lastSection]);
@@ -111,40 +112,20 @@
     void showListStart();
   }
 
-  /** Arrow keys, Home, and End move between tabs, as in the WAI-ARIA tabs pattern. */
-  function nextIndex(event: KeyboardEvent, index: number, count: number): number | undefined {
-    if (event.key === "ArrowRight") return (index + 1) % count;
-    if (event.key === "ArrowLeft") return (index - 1 + count) % count;
-    if (event.key === "Home") return 0;
-    if (event.key === "End") return count - 1;
-    return undefined;
-  }
-
-  function onSectionKeydown(event: KeyboardEvent) {
-    const index = SECTIONS.findIndex((item) => item.id === section.id);
-    const next = nextIndex(event, index, SECTIONS.length);
+  /** Keyboard navigation for one row of tabs: chooses the tab the key leads to and moves focus there. */
+  function onTabKeydown<Id>(
+    event: KeyboardEvent,
+    items: readonly { id: Id }[],
+    selected: Id,
+    choose: (id: Id) => void,
+    tabs: readonly HTMLButtonElement[],
+  ) {
+    const index = items.findIndex((item) => item.id === selected);
+    const next = tabIndexAfterKey(event.key, index, items.length);
     if (next === undefined) return;
     event.preventDefault();
-    chooseSection(SECTIONS[next].id);
-    sectionTabs[next]?.focus();
-  }
-
-  function onCategoryKeydown(event: KeyboardEvent) {
-    const index = topics.findIndex((item) => item.id === category.id);
-    const next = nextIndex(event, index, topics.length);
-    if (next === undefined) return;
-    event.preventDefault();
-    chooseCategory(topics[next].id);
-    categoryTabs[next]?.focus();
-  }
-
-  function onEraKeydown(event: KeyboardEvent) {
-    const index = eras.findIndex((item) => item.id === era.id);
-    const next = nextIndex(event, index, eras.length);
-    if (next === undefined) return;
-    event.preventDefault();
-    chooseEra(eras[next].id);
-    eraTabs[next]?.focus();
+    choose(items[next].id);
+    tabs[next]?.focus();
   }
 </script>
 
@@ -173,7 +154,13 @@
     </p>
     <h1>History</h1>
 
-    <div class="tablist sections" role="tablist" aria-label="Sections" tabindex="-1" onkeydown={onSectionKeydown}>
+    <div
+      class="tablist sections"
+      role="tablist"
+      aria-label="Sections"
+      tabindex="-1"
+      onkeydown={(event) => onTabKeydown(event, SECTIONS, section.id, chooseSection, sectionTabs)}
+    >
       {#each SECTIONS as item, index (item.id)}
         <button
           type="button"
@@ -194,7 +181,13 @@
       <p class="lede">{section.lede}</p>
 
       <div class="controls" bind:this={controls}>
-        <div class="tablist topics" role="tablist" aria-label="Topics" tabindex="-1" onkeydown={onCategoryKeydown}>
+        <div
+          class="tablist topics"
+          role="tablist"
+          aria-label="Topics"
+          tabindex="-1"
+          onkeydown={(event) => onTabKeydown(event, topics, category.id, chooseCategory, categoryTabs)}
+        >
           {#each topics as item, index (item.id)}
             <button
               type="button"
@@ -212,7 +205,13 @@
         </div>
 
         {#if hasEras}
-          <div class="tablist eras" role="tablist" aria-label="Eras" tabindex="-1" onkeydown={onEraKeydown}>
+          <div
+            class="tablist eras"
+            role="tablist"
+            aria-label="Eras"
+            tabindex="-1"
+            onkeydown={(event) => onTabKeydown(event, eras, era.id, chooseEra, eraTabs)}
+          >
             {#each eras as item, index (item.id)}
               <button
                 type="button"

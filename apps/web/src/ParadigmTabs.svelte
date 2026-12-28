@@ -5,6 +5,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { normalizeRomanDisplay } from "./roman.ts";
+  import { tabIndexAfterKey } from "./tab-keys.ts";
 
   let { labels, children }: { labels: readonly string[]; children: Snippet<[string]> } = $props();
 
@@ -38,15 +39,9 @@
 
   function onKeydown(event: KeyboardEvent) {
     const index = labels.indexOf(selected);
-    if (index < 0 || labels.length === 0) return;
-
-    let next = index;
-    if (event.key === "ArrowRight") next = (index + 1) % labels.length;
-    else if (event.key === "ArrowLeft") next = (index - 1 + labels.length) % labels.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = labels.length - 1;
-    else return;
-
+    if (index < 0) return;
+    const next = tabIndexAfterKey(event.key, index, labels.length);
+    if (next === undefined) return;
     event.preventDefault();
     select(next);
   }
