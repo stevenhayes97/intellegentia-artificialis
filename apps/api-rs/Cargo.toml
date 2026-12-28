@@ -14,7 +14,7 @@ path = "src/bin/golden.rs"
 
 [dependencies]
 axum = "0.8"
-fancy-regex = "0.21"
+fancy-regex = "0.22"
 # Only the bundled time zone data: the runtime image (debian:bookworm-slim) may have no tzdata.
 jiff = { version = "1", default-features = false, features = ["std", "tz-fat", "tzdb-bundle-always", "perf-inline"] }
 regex = "1"
