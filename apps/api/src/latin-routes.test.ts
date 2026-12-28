@@ -63,6 +63,13 @@ describe("which accuracy skill checks what", () => {
     assert.equal(route(PHRASES, "Perge modo!"), "cicero");
     assert.equal(route(PHRASES, "Tū nē cēde malīs"), "cicero");
   });
+
+  // Checks that Church Latin among the grader's word sets reaches Jerome, and the rest stays with Cicero.
+  it("splits the grader's word sets", () => {
+    const wordSets = "apps/api/src/lexical-sets.ts";
+    assert.equal(skillFor(wordSets, 'graderHint: "In the Vulgate, accept either word."'), "jerome");
+    assert.equal(route(wordSets, 'id: "et-que"'), "cicero");
+  });
 });
 
 describe("the helper's scope for Jerome", () => {

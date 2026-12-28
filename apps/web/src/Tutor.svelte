@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from "svelte";
+  import { MediaQuery } from "svelte/reactivity";
   import athena from "./assets/athena-giustiniani.jpg";
   import {
     DIFFICULTY_LABEL,
@@ -25,6 +26,8 @@
   const SENTENCE_COUNT_OPTIONS = [1, 2, 3, 4, 5] as const;
   /** How long after pressing Grade the student can still cancel and fix the attempt. */
   const GRADE_CANCEL_WINDOW_SECONDS = 5;
+  /** A device used with a mouse or trackpad. On a touch device, focusing a text box opens a keyboard over the page. */
+  const mouseDevice = new MediaQuery("(hover: hover) and (pointer: fine)");
 
   /** The passage on the page and what the student has done with it. */
   type Practice = {
@@ -211,13 +214,17 @@
       status = "Translate the passage, then grade it.";
       await tick();
       practiceEl?.scrollIntoView({ block: "center" });
-      translationEl?.focus({ preventScroll: true });
     } catch (err) {
       status = "Ask for a sentence to try again.";
       error = err instanceof Error ? err.message : "Could not get a sentence.";
     } finally {
       busy = false;
     }
+
+    if (!mouseDevice.current) return;
+    // The box is disabled while busy, and a disabled box cannot take focus.
+    await tick();
+    translationEl?.focus({ preventScroll: true });
   }
 
   async function submitGrade() {

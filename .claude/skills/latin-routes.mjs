@@ -22,7 +22,7 @@ export const ART_IMAGES = /^apps\/web\/(src|public)\/.+\.(jpe?g|png|webp|avif|gi
 
 /** Files whose content is split item by item. Everything else (the dictionary included) is Cicero's. */
 const MIXED_FILES =
-  /^apps\/web\/(src|public)\/|^apps\/web\/index\.html$|^apps\/web\/[\w-]+\.test\.ts$|^apps\/api\/src\/(phrases|magister|generate-context|translate|passage)\.ts$|^apps\/api\/tutor\/|^\.cursor\/skills\/magister\//;
+  /^apps\/web\/(src|public)\/|^apps\/web\/index\.html$|^apps\/web\/[\w-]+\.test\.ts$|^apps\/api\/src\/(phrases|lexical-sets|magister|generate-context|translate|passage)\.ts$|^apps\/api\/tutor\/|^\.cursor\/skills\/magister\//;
 
 /** Words that make an item Christian content, whatever else it mentions. */
 const CHURCH_WORDS =
