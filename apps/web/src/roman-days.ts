@@ -25,6 +25,8 @@ export const ROMAN_DAYS: Readonly<Record<string, RomanDay>> = {
       phrases: [
         // After Suetonius, Divus Iulius 81: Spurinna warned Caesar of a danger no later than the Ides.
         { latin: "Cave Idus Martias!", english: "Beware the Ides of March!" },
+        // Not ancient: Suetonius gives the words some reported in Greek ("You too, child?").
+        { latin: "Et tu, Brute?", english: "You too, Brutus? (Shakespeare's line)" },
         // Suetonius, Divus Iulius 81, turned from reported into direct speech.
         {
           latin: "Venerunt quidem Idus Martiae, sed non praeterierunt.",
@@ -37,8 +39,6 @@ export const ROMAN_DAYS: Readonly<Record<string, RomanDay>> = {
           latin: "Tribus et viginti plagis confossus est.",
           english: "He was stabbed with twenty-three wounds.",
         },
-        // Not ancient: Suetonius gives the words some reported in Greek ("You too, child?").
-        { latin: "Et tu, Brute?", english: "You too, Brutus? (Shakespeare's line)" },
       ],
     },
   },
