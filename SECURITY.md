@@ -14,4 +14,4 @@ Prompt injection that makes the tutor go off task is worth reporting when it get
 
 ## Secrets
 
-Never commit API keys or tokens. Local keys belong in `apps/api/.env`, which is gitignored. Production secrets live in the hosting provider's service variables.
+Never commit API keys or tokens. Local keys belong in `apps/api/.env`, which is gitignored. Claude Code agents are refused access to `.env` files (`.claude/settings.json`), which stops accidents but not every indirect route. Production secrets live in the hosting provider's service variables.
