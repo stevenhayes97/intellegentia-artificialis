@@ -854,6 +854,13 @@
           "one who sings and accompanies himself on the cithara",
           ["non omnes qui habent citharam sunt citharoedi", "not all who own a lyre can play it"]
         ]
+      ],
+      "later": [
+        ["a singer who plays the cithara"],
+        [
+          "one who sings and accompanies himself on the cithara",
+          ["non omnes qui habent citharam sunt citharoedi", "not all who own a cithara are singers to the cithara"]
+        ]
       ]
     },
     {
@@ -4533,6 +4540,26 @@
           "figuratively, captivated, as a mind taken captive by love",
           ["captiva mens", "a mind taken prisoner, that is by love"]
         ]
+      ],
+      "later": [
+        ["captive"],
+        ["of people, taken prisoner", ["captiva corpora", "captive persons, prisoners"]],
+        ["as a noun, a prisoner of war, and in the feminine captiva, a captive woman"],
+        [
+          "in the poets, belonging to captives",
+          ["captivus sanguis", "the blood of prisoners"],
+          ["captivi crines", "a captive's hair"]
+        ],
+        ["of animals, caught", ["captivi pisces", "fish that have been taken"]],
+        [
+          "of things, captured or carried off as booty",
+          ["captivae naves", "captured ships"],
+          ["captiva pecunia", "plundered money"]
+        ],
+        [
+          "figuratively, captivated, as a mind taken captive by love",
+          ["captiva mens", "a mind taken prisoner, that is by love"]
+        ]
       ]
     },
     {
@@ -4662,6 +4689,26 @@
         [
           "figuratively, what holds something fast, as the nail of desire that pins the mind",
           ["ex hoc die clavum anni movebis", "from this day you will reckon the year's beginning"]
+        ],
+        ["the tiller, and so the helm of a ship", ["clavum tenere", "to hold the helm"]],
+        ["figuratively of governing", ["clavum tanti imperii tenere", "to hold the helm of so great an empire"]],
+        ["in medicine a wart, or a corn on the foot"],
+        [
+          "the purple stripe on the tunic, broad for senators and narrow for the knights",
+          ["latus clavus", "the broad stripe"]
+        ],
+        ["in the poets simply a tunic", ["clavum mutare", "to change one's tunic"]]
+      ],
+      "later": [
+        ["nail"],
+        ["a nail, usually of metal", ["clavi ferrei", "iron nails"]],
+        [
+          "as an emblem of what cannot be shifted",
+          ["clavos trabales gestans", "carrying the great spikes, said of Necessity"]
+        ],
+        [
+          "figuratively, what holds something fast, as the nail of desire that pins the mind",
+          ["fixus animus clavo Cupidinis", "a mind pinned by Cupid's nail"]
         ],
         ["the tiller, and so the helm of a ship", ["clavum tenere", "to hold the helm"]],
         ["figuratively of governing", ["clavum tanti imperii tenere", "to hold the helm of so great an empire"]],

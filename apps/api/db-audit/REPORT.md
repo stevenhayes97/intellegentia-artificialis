@@ -417,9 +417,9 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 | rank | n |
 | --- | --- |
 | 1 | 12732 |
-| 2 | 10269 |
+| 2 | 10268 |
 | 3 | 5488 |
-| 4 | 2417 |
+| 4 | 2418 |
 | 5 | 1234 |
 | 6 | 659 |
 | 7 | 341 |
@@ -429,7 +429,7 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 
 **P1 · Entries whose curated ranks have a gap:** 0 of 12,732 (0.0%)
 
-Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 10,269 rows against 5,488 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
+Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 10,268 rows against 5,488 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
 
 _none_
 
