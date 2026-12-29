@@ -9,7 +9,7 @@ export const HISTORY_FILES = /^apps\/web\/src\/(roman-history\.ts|History\.svelt
 
 /** Files that are Church content throughout. */
 export const CHURCH_FILES =
-  /^apps\/web\/(src\/(prayers\.ts|Prayers\.svelte|liturgical-calendar\.ts)|(prayers|liturgical-calendar)\.test\.ts)$/;
+  /^apps\/web\/(src\/(prayers\.ts|Prayers\.svelte|liturgical-calendar\.ts|popes\.ts)|(prayers|liturgical-calendar|popes)\.test\.ts)$/;
 
 /** The lists of the site's artwork. Jerome checks every picture, whatever its subject. */
 export const ART_FILES = /^apps\/web\/(src\/feast-art\.ts|images\/SOURCES\.md)$/;

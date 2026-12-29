@@ -158,7 +158,7 @@ describe("roman history", () => {
     );
     assert.deepEqual(
       topicsFor("christian").map((topic) => topic.id),
-      ["councils"],
+      ["councils", "popes"],
     );
     assert.deepEqual(
       SECTIONS.flatMap((section) => topicsFor(section.id)),

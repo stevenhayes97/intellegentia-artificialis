@@ -24,7 +24,11 @@
     erasFor,
     type EraId,
   } from "./roman-history.ts";
+  import { POPES } from "./popes.ts";
   import { tabIndexAfterKey } from "./tab-keys.ts";
+
+  /** Rows of more eras than this scroll sideways on phones, so the pinned tabs do not fill the screen. */
+  const MOST_WRAPPED_ERAS = 4;
 
   let sectionId = $state<SectionId>(lastSection);
   let categoryId = $state<TopicId>(lastTopics[lastSection]);
@@ -32,6 +36,7 @@
   let sectionTabs: HTMLButtonElement[] = [];
   let categoryTabs: HTMLButtonElement[] = [];
   let eraTabs: HTMLButtonElement[] = [];
+  let eraList = $state<HTMLElement>();
 
   const section = $derived(SECTIONS.find((item) => item.id === sectionId) ?? SECTIONS[0]);
   const topics = $derived(topicsFor(section.id));
@@ -49,6 +54,8 @@
   const councils = $derived(
     category.id === "councils" && era.id in COUNCILS ? COUNCILS[era.id as keyof typeof COUNCILS] : [],
   );
+
+  const popes = $derived(category.id === "popes" && era.id in POPES ? POPES[era.id as keyof typeof POPES] : []);
 
   // On wider screens the card fits the window and only the list of ranks scrolls; fades at its top and bottom
   // edges show when there is more to see. On phones the page scrolls as usual and the scroller never overflows.
@@ -69,6 +76,7 @@
     void ranks;
     void emperors;
     void councils;
+    void popes;
     if (!scroller) return;
     scroller.scrollTop = 0;
     measure();
@@ -79,6 +87,15 @@
     const observer = new ResizeObserver(measure);
     observer.observe(scroller);
     return () => observer.disconnect();
+  });
+
+  // On phones a long row of eras scrolls sideways: keep the chosen one in view. Only the row moves, never the page.
+  $effect(() => {
+    const tab = eraTabs[eras.indexOf(era)];
+    if (!eraList || !tab) return;
+    const row = eraList.getBoundingClientRect();
+    const chosen = tab.getBoundingClientRect();
+    eraList.scrollLeft += chosen.left + chosen.width / 2 - (row.left + row.width / 2);
   });
 
   /**
@@ -207,6 +224,8 @@
         {#if hasEras}
           <div
             class="tablist eras"
+            class:many={eras.length > MOST_WRAPPED_ERAS}
+            bind:this={eraList}
             role="tablist"
             aria-label="Eras"
             tabindex="-1"
@@ -316,6 +335,28 @@
                         <td class="en">{council.english}</td>
                         <td class="years">{council.dates}</td>
                         <td class="about">{council.about}</td>
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              {:else if category.id === "popes"}
+                <table class="popes">
+                  <thead>
+                    <tr>
+                      <th scope="col">Papal name</th>
+                      <th scope="col">Birth name</th>
+                      <th scope="col">Years in office</th>
+                      <th scope="col">From</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- Benedict IX held the office three times, so a name alone is not a key. -->
+                    {#each popes as pope (`${pope.name}, ${pope.years}`)}
+                      <tr>
+                        <th scope="row" class="name">{pope.name}</th>
+                        <td class="birth-name" class:none={!pope.birthName}>{pope.birthName ?? ""}</td>
+                        <td class="years">{pope.years}</td>
+                        <td class="from">{pope.from}</td>
                       </tr>
                     {/each}
                   </tbody>
@@ -646,6 +687,19 @@
     width: 10%;
   }
 
+  .popes .name,
+  .popes .birth-name {
+    width: 27%;
+  }
+
+  .popes .years {
+    width: 20%;
+  }
+
+  .from {
+    padding-right: 0;
+  }
+
   .about {
     padding-right: 0;
     font-size: 0.95rem;
@@ -743,6 +797,16 @@
       padding-bottom: 0.1rem;
     }
 
+    .eras.many {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+    }
+
+    .eras.many [role="tab"] {
+      flex: none;
+    }
+
     thead {
       position: absolute;
       width: 1px;
@@ -782,8 +846,36 @@
     .gods .en,
     .gods .greek,
     .councils .la,
-    .councils .en {
+    .councils .en,
+    .popes .name,
+    .popes .birth-name {
       width: auto;
+    }
+
+    .birth-name::before {
+      content: " (born ";
+    }
+
+    .birth-name::after {
+      content: ")";
+    }
+
+    .birth-name.none {
+      display: none;
+    }
+
+    .popes .years {
+      width: auto;
+    }
+
+    .from {
+      display: block;
+      margin-top: 0.2rem;
+      color: var(--muted);
+    }
+
+    .from::before {
+      content: "From: ";
     }
 
     .years {

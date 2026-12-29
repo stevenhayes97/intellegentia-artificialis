@@ -1,11 +1,13 @@
 /**
  * Content for the History page, in two sections. Roman history: military and political ranks, era by era, the emperors,
- * and the gods. Christian history: the ecumenical councils.
+ * and the gods. Christian history: the ecumenical councils, and the popes, whose list is in popes.ts.
  *
  * Each rank gives its Latin title (nominative, with macrons), an English translation, and one sentence on what the
  * holder did. Keep entries short: this is a reference, not a textbook.
  * UI copy rule: no em dashes anywhere (see CLAUDE.md).
  */
+
+import { POPE_ERAS, type PopeEraId } from "./popes.ts";
 
 export type RankEntry = {
   /** Latin title in the nominative, with macrons, e.g. "tribūnus plēbis". */
@@ -16,12 +18,12 @@ export type RankEntry = {
   about: string;
 };
 
-export type Era<Id extends string = EraId | CouncilEraId> = {
+export type Era<Id extends string = EraId | CouncilEraId | PopeEraId> = {
   id: Id;
   title: string;
   /** Dates, e.g. "509 to 27 BC". */
   dates: string;
-  /** One or two sentences on how the era was governed, or on its councils. */
+  /** One or two sentences on how the era was governed, or on its councils or popes. */
   summary: string;
 };
 
@@ -1678,11 +1680,11 @@ export const SECTIONS: readonly { id: SectionId; title: string; lede: string }[]
   {
     id: "christian",
     title: "Christian history",
-    lede: "The twenty-one ecumenical councils, which gather bishops from the whole Church, from Nicaea to Vatican II.",
+    lede: "The popes from St. Peter to Leo XIV, and the twenty-one ecumenical councils, which gather bishops from the whole Church.",
   },
 ];
 
-export type TopicId = RankCategory["id"] | "emperors" | "pantheon" | "councils";
+export type TopicId = RankCategory["id"] | "emperors" | "pantheon" | "councils" | "popes";
 
 /** The topic tabs of every section, in order. */
 export const TOPICS: readonly { id: TopicId; section: SectionId; title: string }[] = [
@@ -1690,6 +1692,7 @@ export const TOPICS: readonly { id: TopicId; section: SectionId; title: string }
   { id: "emperors", section: "roman", title: "Emperors" },
   { id: "pantheon", section: "roman", title: "Pantheon" },
   { id: "councils", section: "christian", title: "Ecumenical councils" },
+  { id: "popes", section: "christian", title: "Popes" },
 ];
 
 /** The topic tabs of one section. */
@@ -1697,9 +1700,10 @@ export function topicsFor(section: SectionId): typeof TOPICS {
   return TOPICS.filter((topic) => topic.section === section);
 }
 
-/** The eras a topic covers: every Roman era for ranks, the imperial ones for emperors, none for the gods. */
+/** The eras a topic covers: every Roman era for ranks, the imperial ones for emperors, none for the gods, their own for councils and popes. */
 export function erasFor(topic: TopicId): readonly Era[] {
   if (topic === "pantheon") return [];
   if (topic === "councils") return COUNCIL_ERAS;
+  if (topic === "popes") return POPE_ERAS;
   return topic === "emperors" ? ERAS.filter((era) => era.id in EMPERORS) : ERAS;
 }

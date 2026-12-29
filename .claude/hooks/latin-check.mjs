@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PostToolUse hook (.claude/settings.json): after Claude edits the History tab, the prayers, the
+// PostToolUse hook (.claude/settings.json): after Claude edits the History tab, the popes, the prayers, the
 // liturgical calendar, or the artwork lists, tell it which accuracy skill to run before saying the work is done: /cicero
 // (classical Latin, Roman history) or /jerome (Church Latin, Christian history, artwork). It only adds a
 // reminder to Claude's context; it changes no file and never blocks the edit. The split itself is in
