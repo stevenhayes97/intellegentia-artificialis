@@ -19,6 +19,8 @@
   import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
   import { readSearchReturn, searchReturnHash } from "./search-return";
   import { submitDictionarySearch } from "./search-route";
+  import type { SetPhrase } from "./set-phrases";
+  import SetPhrasesSection from "./SetPhrasesSection.svelte";
   import { formatConjugationRoman, wordMetaParts } from "./speech-type";
   import WordSection from "./WordSection.svelte";
 
@@ -36,9 +38,13 @@
 
   let page = $state<WordPage | null>(null);
   let adjectiveExamples = $state<AdjectiveExamples | null>(null);
+  let setPhrases = $state<SetPhrase[]>([]);
   let error = $state("");
   let notFound = $state(false);
   let loading = $state(true);
+
+  /** The page is still useful without its phrases, so a failed load only leaves them out. */
+  const loadSetPhraseList = () => import("./set-phrases").catch(() => null);
 
   $effect(() => {
     const key = wordKey;
@@ -48,12 +54,13 @@
     error = "";
     notFound = false;
     page = null;
-    fetchWord(key)
-      .then(async (result) => {
+    Promise.all([fetchWord(key), loadSetPhraseList()])
+      .then(async ([result, phraseList]) => {
         // Wait for the example sentences so they don't change under the reader.
         const examples = result.degrees ? await loadAdjectiveExamples(result.word.key) : null;
         if (cancelled) return;
         adjectiveExamples = examples;
+        setPhrases = phraseList?.setPhrasesFor(result.word.key) ?? [];
         page = result;
         loading = false;
       })
@@ -222,6 +229,10 @@
             <p class="sense">{item.text}</p>
           {/each}
         </WordSection>
+      {/if}
+
+      {#if setPhrases.length > 0}
+        <SetPhrasesSection phrases={setPhrases} />
       {/if}
 
       {#if illustrated.length > 0}
