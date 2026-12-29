@@ -339,16 +339,6 @@
     padding: clamp(3rem, 10vh, 6rem) 1.25rem 3rem;
   }
 
-  .ground {
-    position: fixed;
-    z-index: 0;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
-  }
-
   .sheet {
     position: relative;
     z-index: 1;

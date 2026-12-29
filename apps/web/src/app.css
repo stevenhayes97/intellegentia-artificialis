@@ -53,6 +53,20 @@ textarea {
   font: inherit;
 }
 
+/*
+ * The photo behind a page; the page may set its own object-position.
+ * Fixed to the screen: sized to the page, a long entry would enlarge the photo many times over.
+ */
+.ground {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
 ::selection {
   background: #e7d9c2;
 }
