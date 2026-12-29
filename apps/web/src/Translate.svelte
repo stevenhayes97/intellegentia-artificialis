@@ -109,14 +109,7 @@
   }
 
   .ground {
-    position: fixed;
-    z-index: 0;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
     object-position: center 40%;
-    pointer-events: none;
   }
 
   .card {

@@ -345,16 +345,8 @@
     border-color: var(--rule);
   }
 
-  /* Fixed to the screen: sized to the page, a long entry would enlarge the photo many times over. */
   .ground {
-    position: fixed;
-    z-index: 0;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
     object-position: center 40%;
-    pointer-events: none;
   }
 
   .card {
