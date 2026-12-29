@@ -96,10 +96,10 @@ To save main-model usage, bulk reading of dictionary data for quality problems g
 
 Start the `sweeney` agent in the background, without asking first:
 
-- after a feature PR of mine merges, scoped to the files that PR touched;
+- after every PR of mine merges, as a short post-merge run: give it only the PR number. It checks the files that PR touched for bugs, then for refactors that make the code more readable or smaller, even if the app gets no faster. Skip it for Sweeney's own PRs (`sweeney/*`), which would loop, and for PRs that changed no code;
 - when a bug, crash, slow page, or slow API call comes up that is not the current task.
 
-Run one at a time. It skips anything an open PR already covers, and a weekly scheduled task runs a full sweep. Relay its final report: what it merged, which PRs are open, and what it left alone.
+Run one at a time; if more PRs merge meanwhile, start one run for all of them when it finishes. It skips anything an open PR already covers, and a weekly scheduled task runs a full sweep of the repo. Relay its final report: what it merged, which PRs are open, and what it left alone.
 
 ## Enforced by hooks
 
