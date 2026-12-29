@@ -26,6 +26,7 @@ describe("which accuracy skill checks what", () => {
   it("routes whole files", () => {
     assert.equal(skillFor("apps/web/src/prayers.ts", 'id: "x",'), "jerome");
     assert.equal(skillFor("apps/web/src/liturgical-calendar.ts", "x"), "jerome");
+    assert.equal(skillFor("apps/web/src/popes.ts", 'name: "Linus",'), "jerome");
     // Artwork is Jerome's whatever it shows, pagan statues included.
     assert.equal(skillFor("apps/web/src/feast-art.ts", 'title: "x",'), "jerome");
     assert.equal(skillFor("apps/web/images/SOURCES.md", "Athena Giustiniani"), "jerome");
