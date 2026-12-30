@@ -1,3 +1,5 @@
+import { searchHref } from "./page-links.ts";
+
 const STORAGE_KEY = "dict-search-return";
 
 /** True only after `markSearchReturn` on a results-table link; consumed on the next word route. */
@@ -51,5 +53,5 @@ export function consumeSearchReturnPending(): boolean {
 export function searchReturnHash(): string | null {
   const query = readSearchReturn();
   if (query == null) return null;
-  return `#search/${encodeURIComponent(query)}`;
+  return searchHref(query);
 }

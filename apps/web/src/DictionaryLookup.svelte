@@ -4,17 +4,32 @@
   import { searchWords, suggestWords, type WordMatch } from "./api";
   import DictionarySearchBar from "./DictionarySearchBar.svelte";
   import { submitDictionarySearch } from "./search-route";
-  import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
+  import {
+    loadSearchOptions,
+    type PartOfSpeechFilter,
+    type SearchLanguage,
+    type SearchOptions,
+  } from "./search-language";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
+  import { wordHref } from "./page-links";
+  import { keepForBack, keptForBack } from "./keep-for-back";
 
   let { inputId }: { inputId: string } = $props();
 
-  let query = $state("");
-  const initialOptions = loadSearchOptions();
+  type KeptLookup = { query: string; options: SearchOptions; matches: WordMatch[]; settledQuery: string };
+  const kept = keptForBack<KeptLookup>("lookup");
+  let query = $state(kept?.query ?? "");
+  const initialOptions = kept?.options ?? loadSearchOptions();
   let searchLanguage = $state<SearchLanguage>(initialOptions.language);
   let partsOfSpeech = $state<PartOfSpeechFilter[]>(initialOptions.partsOfSpeech);
-  let matches = $state<WordMatch[]>([]);
-  let settledQuery = $state("");
+  let matches = $state<WordMatch[]>(kept?.matches ?? []);
+  let settledQuery = $state(kept?.settledQuery ?? "");
+  keepForBack<KeptLookup>("lookup", () => ({
+    query,
+    options: { language: searchLanguage, partsOfSpeech },
+    matches,
+    settledQuery,
+  }));
   let suggesting = $state(false);
   let suggestError = $state("");
   /** Bumped by every new question, so a slow answer to an earlier one is dropped. */
@@ -102,7 +117,7 @@
     <ul>
       {#each matches as match (match.key)}
         <li>
-          <a href={`#word/${encodeURIComponent(match.key)}`}>
+          <a href={wordHref(match.key)}>
             <span class="lemma" lang="la">{match.headword}</span>
             {#if match.gloss}<span class="match-gloss">{match.gloss}</span>{/if}
           </a>

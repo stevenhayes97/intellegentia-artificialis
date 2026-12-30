@@ -19,6 +19,7 @@
   import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
   import { formatSpeechType } from "./speech-type";
   import { referenceHref, referenceLead, referenceTag, showReferenceTag } from "./entry-reference";
+  import { wordHref } from "./page-links";
 
   let { query }: { query: string } = $props();
 
@@ -112,12 +113,7 @@
               {#each matches as match (match.key)}
                 <tr>
                   <td>
-                    <a
-                      class="lemma"
-                      lang="la"
-                      href="#word/{encodeURIComponent(match.key)}"
-                      onclick={() => markSearchReturn(trimmed)}
-                    >
+                    <a class="lemma" lang="la" href={wordHref(match.key)} onclick={() => markSearchReturn(trimmed)}>
                       {match.headword}
                     </a>
                     {#if match.properNameKind === "proper_noun"}

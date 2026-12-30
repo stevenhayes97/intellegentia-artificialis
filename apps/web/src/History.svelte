@@ -25,14 +25,19 @@
     type EraId,
   } from "./roman-history.ts";
   import { POPES } from "./popes.ts";
+  import { keepForBack, keptForBack } from "./keep-for-back.ts";
   import { tabIndexAfterKey } from "./tab-keys.ts";
+  import { wordHref } from "./page-links.ts";
 
   /** Rows of more eras than this scroll sideways on phones, so the pinned tabs do not fill the screen. */
   const MOST_WRAPPED_ERAS = 4;
 
-  let sectionId = $state<SectionId>(lastSection);
-  let categoryId = $state<TopicId>(lastTopics[lastSection]);
-  let eraId = $state<Era["id"]>(lastEras[lastSection]);
+  type KeptTabs = { sectionId: SectionId; categoryId: TopicId; eraId: Era["id"] };
+  const kept = keptForBack<KeptTabs>("tabs");
+  let sectionId = $state<SectionId>(kept?.sectionId ?? lastSection);
+  let categoryId = $state<TopicId>(kept?.categoryId ?? lastTopics[lastSection]);
+  let eraId = $state<Era["id"]>(kept?.eraId ?? lastEras[lastSection]);
+  keepForBack<KeptTabs>("tabs", () => ({ sectionId, categoryId, eraId }));
   let sectionTabs: HTMLButtonElement[] = [];
   let categoryTabs: HTMLButtonElement[] = [];
   let eraTabs: HTMLButtonElement[] = [];
@@ -261,6 +266,7 @@
             <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
             <div
               class="scroller"
+              data-remember-scroll
               role="region"
               aria-label={hasEras ? `${category.title}, ${era.title}` : category.title}
               tabindex="0"
@@ -290,7 +296,7 @@
                     {#each PANTHEON as god (god.latin)}
                       <tr>
                         <th scope="row" class="la" lang="la">
-                          <a href={`#word/${encodeURIComponent(god.key)}`}>{god.latin}</a>
+                          <a href={wordHref(god.key)}>{god.latin}</a>
                         </th>
                         <td class="en">{god.english}</td>
                         <td class="greek" class:no-greek={!god.greek}>{god.greek ?? ""}</td>

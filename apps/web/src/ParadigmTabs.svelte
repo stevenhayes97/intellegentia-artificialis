@@ -4,6 +4,7 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { keepForBack, keptForBack } from "./keep-for-back.ts";
   import { normalizeRomanDisplay } from "./roman.ts";
   import { tabIndexAfterKey } from "./tab-keys.ts";
 
@@ -12,7 +13,9 @@
   const listId = `paradigm-tabs-${++instance}`;
   const panelId = `${listId}-panel`;
 
-  let chosen = $state<string | null>(null);
+  const kept = keptForBack<string | null>("paradigm-tab");
+  let chosen = $state<string | null>(kept ?? null);
+  keepForBack<string | null>("paradigm-tab", () => chosen);
   let tabs: HTMLButtonElement[] = [];
 
   let selected = $derived(chosen !== null && labels.includes(chosen) ? chosen : (labels[0] ?? ""));

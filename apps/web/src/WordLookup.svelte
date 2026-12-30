@@ -6,6 +6,7 @@
   import MetaParts from "./MetaParts.svelte";
   import PrincipalLine from "./PrincipalLine.svelte";
   import { formatConjugationRoman, formatSpeechType, wordMetaParts } from "./speech-type";
+  import { wordHref } from "./page-links";
 
   let { sentence }: { sentence: Sentence } = $props();
 
@@ -90,7 +91,7 @@
   {@const metaParts = wordMetaParts(word)}
   <div class="word-lookup-result">
     <p class="word-lookup-head">
-      <a lang="la" href={`#word/${encodeURIComponent(word.key)}`} target="_blank" rel="noopener">
+      <a lang="la" href={wordHref(word.key)} target="_blank" rel="noopener">
         {word.headword}
       </a>
     </p>

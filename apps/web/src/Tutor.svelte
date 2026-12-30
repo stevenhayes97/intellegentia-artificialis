@@ -21,6 +21,7 @@
   import type { GradedAttempt } from "./grade-report";
   import GradeReview from "./GradeReview.svelte";
   import { formatRomanNumeral, formatRomanRange } from "./roman.ts";
+  import { keepForBack, keptForBack } from "./keep-for-back";
   import WordLookup from "./WordLookup.svelte";
 
   const SENTENCE_COUNT_OPTIONS = [1, 2, 3, 4, 5] as const;
@@ -122,7 +123,7 @@
     },
   ];
 
-  let form = $state<PracticeForm>({
+  const NEW_FORM: PracticeForm = {
     sourceLanguage: "en",
     difficulty: "beginner",
     count: 3,
@@ -132,10 +133,20 @@
     constructions: "",
     tenses: "",
     notes: "",
-  });
-  let grading = $state<Grading>("loose");
-  let practice = $state<Practice | null>(null);
-  let status = $state("Set the language and difficulty, then ask for a sentence.");
+  };
+
+  type KeptPractice = { form: PracticeForm; grading: Grading; detailsOpen: boolean; practice: Practice | null };
+  const kept = keptForBack<KeptPractice>("practice");
+  let form = $state<PracticeForm>(kept?.form ?? NEW_FORM);
+  let grading = $state<Grading>(kept?.grading ?? "loose");
+  let detailsOpen = $state(kept?.detailsOpen ?? false);
+  let practice = $state<Practice | null>(kept?.practice ?? null);
+  keepForBack<KeptPractice>("practice", () => ({ form, grading, detailsOpen, practice: practiceToKeep() }));
+  let status = $state(
+    kept?.practice
+      ? "Your passage is still here. Edit the translation and grade it, or ask for a new passage."
+      : "Set the language and difficulty, then ask for a sentence.",
+  );
   let error = $state("");
   let busy = $state(false);
   let translationEl = $state<HTMLTextAreaElement | undefined>();
@@ -158,6 +169,11 @@
 
   function kicker(direction: Direction, difficulty: Difficulty): string {
     return `${DIRECTION_LABEL[direction]} · ${DIFFICULTY_LABEL[difficulty]} · ${GRADING_LABEL[grading]}`;
+  }
+
+  /** Leaving the page drops a grade still on its way, so the passage comes back ready to grade again. */
+  function practiceToKeep(): Practice | null {
+    return practice && gradingInProgress ? { ...practice, submitted: false } : practice;
   }
 
   function attemptOf({ direction, difficulty, sentence, translation }: Practice): GradedAttempt {
@@ -405,7 +421,7 @@
         </p>
       </div>
 
-      <details class="more">
+      <details class="more" bind:open={detailsOpen}>
         <summary>Vocabulary, grammar, and notes</summary>
         {#each DETAIL_FIELDS as field (field.id)}
           {@render textField(field)}

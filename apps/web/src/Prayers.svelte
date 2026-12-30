@@ -1,8 +1,11 @@
 <script lang="ts">
   import basilica from "./assets/st-peters-basilica.jpg";
+  import { keepForBack, keptForBack } from "./keep-for-back.ts";
   import { PRAYERS, prayerById, prayerLabel } from "./prayers.ts";
 
-  let selectedId = $state("");
+  const kept = keptForBack<string>("prayer");
+  let selectedId = $state(kept ?? "");
+  keepForBack<string>("prayer", () => selectedId);
 
   const selected = $derived(selectedId ? prayerById(selectedId) : undefined);
 </script>

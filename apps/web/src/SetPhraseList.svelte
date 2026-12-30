@@ -3,6 +3,7 @@
   import { markedRuns } from "./marked-runs";
   import { phraseRuns } from "./phrase-words";
   import type { SetPhrase } from "./set-phrases";
+  import { wordHref } from "./page-links";
 
   /** `currentKey` is the entry the reader is already on: its own word is not linked. */
   let { phrases, currentKey }: { phrases: readonly SetPhrase[]; currentKey?: string } = $props();
@@ -15,7 +16,7 @@
 {#snippet linkedPhrase(
   phrase: SetPhrase,
 )}{#each phraseRuns(phrase) as run, index (index)}{#if run.entryKey && run.entryKey !== currentKey}<a
-        href={`#word/${encodeURIComponent(run.entryKey)}`}
+        href={wordHref(run.entryKey)}
       >
         {run.text}
       </a>{:else}{run.text}{/if}{/each}{/snippet}

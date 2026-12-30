@@ -23,6 +23,7 @@
   import SetPhraseList from "./SetPhraseList.svelte";
   import { formatConjugationRoman, wordMetaParts } from "./speech-type";
   import WordSection from "./WordSection.svelte";
+  import { searchHref } from "./page-links";
 
   let { wordKey }: { wordKey: string } = $props();
 
@@ -106,6 +107,13 @@
   const prepositionSpelling = $derived(page ? prepositionSpellingGuide(page.word.key) : null);
   const degrees = $derived(degreeGuides(page?.degrees ?? null, adjectiveExamples));
 
+  /** The results are always the page before this one, so go back to them instead of opening them anew at the top. */
+  function onBackToSearch(event: MouseEvent) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.back();
+  }
+
   const searchReturn = $derived(searchReturnHash());
   const searchReturnLabel = $derived.by(() => {
     const query = readSearchReturn();
@@ -139,7 +147,9 @@
 
   <div class="top-strip">
     {#if searchReturn && searchReturnLabel}
-      <a class="back-search" href={searchReturn} aria-label={searchReturnLabel}>← Back to search</a>
+      <a class="back-search" href={searchReturn} aria-label={searchReturnLabel} onclick={onBackToSearch}>
+        ← Back to search
+      </a>
     {/if}
     <form class="lookup" role="search" onsubmit={onLookup}>
       <DictionarySearchBar
@@ -160,7 +170,7 @@
       <p class="note">{error}</p>
       {#if notFound}
         <p class="note">
-          <a href={`#search/${encodeURIComponent(wordKey)}`}>
+          <a href={searchHref(wordKey)}>
             Search the dictionary for <span lang="la">{wordKey}</span>
           </a>
         </p>

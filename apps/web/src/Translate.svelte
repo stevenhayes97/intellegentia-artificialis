@@ -9,11 +9,15 @@
     type TranslateResult,
   } from "./api";
   import Button from "./Button.svelte";
+  import { keepForBack, keptForBack } from "./keep-for-back";
 
-  let text = $state("");
+  type KeptTranslation = { text: string; result: TranslateResult | null };
+  const kept = keptForBack<KeptTranslation>("translation");
+  let text = $state(kept?.text ?? "");
   let loading = $state(false);
   let error = $state("");
-  let result = $state<TranslateResult | null>(null);
+  let result = $state<TranslateResult | null>(kept?.result ?? null);
+  keepForBack<KeptTranslation>("translation", () => ({ text, result }));
 
   const used = $derived(text.length);
   const canSubmit = $derived(!loading && text.trim().length > 0 && used <= TRANSLATE_TEXT_LIMIT);
