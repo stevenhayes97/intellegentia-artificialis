@@ -21,6 +21,7 @@
   import MetaParts from "./MetaParts.svelte";
   import { formatRomanNumeral } from "./roman";
   import { wordHref } from "./page-links";
+  import { keepForBack, keptForBack } from "./keep-for-back";
 
   const LEVELS: readonly { value: FlashcardLevel; label: string }[] = [
     { value: "beginner", label: "Beginner" },
@@ -30,17 +31,27 @@
     { value: "expert", label: "Expert" },
   ];
 
-  let settings = $state<FlashcardSettings>(defaultFlashcardSettings());
+  type KeptDeck = {
+    settings: FlashcardSettings;
+    cards: Flashcard[];
+    available: number;
+    index: number;
+    flipped: boolean;
+    deckOpen: boolean;
+  };
+  const kept = keptForBack<KeptDeck>("deck");
+  let settings = $state<FlashcardSettings>(kept?.settings ?? defaultFlashcardSettings());
   let themes = $state<FlashcardTheme[]>([]);
   let themesFailed = $state(false);
 
   let loading = $state(false);
   let error = $state("");
-  let cards = $state<Flashcard[]>([]);
-  let available = $state(0);
-  let index = $state(0);
-  let flipped = $state(false);
-  let deckOpen = $state(false);
+  let cards = $state<Flashcard[]>(kept?.cards ?? []);
+  let available = $state(kept?.available ?? 0);
+  let index = $state(kept?.index ?? 0);
+  let flipped = $state(kept?.flipped ?? false);
+  let deckOpen = $state(kept?.deckOpen ?? false);
+  keepForBack<KeptDeck>("deck", () => ({ settings, cards, available, index, flipped, deckOpen }));
   let cardButton = $state<HTMLButtonElement>();
 
   const problem = $derived(flashcardSettingsProblem(settings));

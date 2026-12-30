@@ -11,6 +11,7 @@ export function replaceLocationHash(hash: string): void {
   location.replace(`${location.pathname}${location.search}${hash}`);
 }
 
+/** For the results page: the word takes its place, or Back would only return here and open the word again. */
 export function navigateIfSingleSearchMatch(matches: readonly { key: string }[]): boolean {
   const hash = hashForSingleSearchMatch(matches);
   if (!hash) return false;
@@ -33,7 +34,12 @@ export async function submitDictionarySearch(
   if (trimmed.length >= 2) {
     try {
       const result = await lookup(trimmed);
-      if (navigateIfSingleSearchMatch(result.matches)) return;
+      const onlyMatch = hashForSingleSearchMatch(result.matches);
+      if (onlyMatch) {
+        clearSearchReturn();
+        location.hash = onlyMatch;
+        return;
+      }
     } catch {
       /* fall through to results page */
     }

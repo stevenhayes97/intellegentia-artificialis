@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { onMount, untrack, type Component } from "svelte";
+  import { onMount, tick, untrack, type Component } from "svelte";
   import Home from "./Home.svelte";
+  import { enterVisit, returnToSpot, trackSpots } from "./history-spots";
   import { formatRomanNumeral } from "./roman";
   import { clearWorkingSearchOptions } from "./search-language";
   import { clearSearchReturn, consumeSearchReturnPending } from "./search-return";
@@ -58,6 +59,7 @@
     return { screen: SCREEN_BY_HASH.get(hash) ?? "home", query: "" };
   }
 
+  enterVisit();
   const initialRoute = readRoute();
   if (initialRoute.screen === "word") clearSearchReturn();
   let screen = $state<Screen>(initialRoute.screen);
@@ -180,11 +182,8 @@
     document.title = screen === "word" ? searchQuery || "Word" : titles[screen];
   });
 
-  function showTop() {
-    window.scrollTo(0, 0);
-  }
-
-  function onHashChange() {
+  async function onHashChange() {
+    enterVisit();
     const route = readRoute();
     // Unsaved advanced search choices last only while moving between results and word pages.
     if (route.screen !== "search" && route.screen !== "word") clearWorkingSearchOptions();
@@ -196,12 +195,12 @@
     screen = route.screen;
     searchQuery = route.query;
     menuOpen = false;
-    showTop();
-    requestAnimationFrame(showTop);
+    await tick();
+    returnToSpot();
   }
 
   onMount(() => {
-    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    const stopTracking = trackSpots();
     window.addEventListener("hashchange", onHashChange);
     // The bar is pinned, so in-page jumps (scrollIntoView, anchors) must stop below it.
     const root = document.documentElement;
@@ -210,6 +209,7 @@
     const observer = new ResizeObserver(measure);
     if (bar) observer.observe(bar);
     return () => {
+      stopTracking();
       window.removeEventListener("hashchange", onHashChange);
       observer.disconnect();
     };

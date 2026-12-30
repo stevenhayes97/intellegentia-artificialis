@@ -3,6 +3,7 @@
   import { GRAMMAR_SECTIONS, type GrammarSection } from "./grammar.ts";
   import { SET_PHRASE_GROUPS, type SetPhraseGroup } from "./set-phrases.ts";
   import SetPhraseList from "./SetPhraseList.svelte";
+  import { replaceAddress } from "./history-spots.ts";
   import { grammarHref } from "./page-links.ts";
   import { tabIndexAfterKey } from "./tab-keys.ts";
 
@@ -41,7 +42,7 @@
    */
   function chooseSection(id: string) {
     chosenId = id;
-    history.replaceState(history.state, "", grammarHref(id));
+    replaceAddress(grammarHref(id));
   }
 
   function onTabKeydown(event: KeyboardEvent) {
