@@ -4,9 +4,9 @@
   import SetPhraseList from "./SetPhraseList.svelte";
   import WordSection from "./WordSection.svelte";
 
-  let { phrases }: { phrases: readonly SetPhrase[] } = $props();
+  let { phrases, currentKey }: { phrases: readonly SetPhrase[]; currentKey: string } = $props();
 </script>
 
 <WordSection title="Set phrases">
-  <SetPhraseList {phrases} />
+  <SetPhraseList {phrases} {currentKey} />
 </WordSection>

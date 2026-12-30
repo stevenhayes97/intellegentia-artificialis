@@ -232,7 +232,7 @@
       {/if}
 
       {#if setPhrases.length > 0}
-        <SetPhrasesSection phrases={setPhrases} />
+        <SetPhrasesSection phrases={setPhrases} currentKey={page.word.key} />
       {/if}
 
       {#if illustrated.length > 0}

@@ -9,11 +9,14 @@ import phrases from "./set-phrases.json" with { type: "json" };
 export type SetPhraseGroupId = "pairs" | "comparisons" | "small-words" | "expressions";
 
 export type SetPhrase = {
+  /** The phrase, with macrons. */
   latin: string;
   /** Where the Grammar page lists it. */
   group: SetPhraseGroupId;
-  /** Dictionary entry keys of the words whose pages show the phrase. */
-  words: string[];
+  /** Each word of `latin` as written there, with its dictionary entry key. Their pages show the phrase. */
+  words: Record<string, string>;
+  /** Entry keys of further words whose pages show the phrase, such as a variant named in the note. */
+  alsoOn?: string[];
   /** The word-for-word English that puzzles readers. */
   literal: string;
   /** What the phrase really means. */
@@ -25,7 +28,8 @@ export type SetPhrase = {
 
 export type SetPhraseGroup = { id: SetPhraseGroupId; title: string; phrases: SetPhrase[] };
 
-const SET_PHRASES = phrases as SetPhrase[];
+// Each phrase names its own words, which TypeScript would read as one type with every word optional.
+const SET_PHRASES = phrases as unknown as SetPhrase[];
 
 const GROUP_TITLES: readonly { id: SetPhraseGroupId; title: string }[] = [
   { id: "pairs", title: "Pairs" },
@@ -42,5 +46,7 @@ export const SET_PHRASE_GROUPS: readonly SetPhraseGroup[] = GROUP_TITLES.map((gr
 
 /** The phrases a word's page shows, in the order of the list. */
 export function setPhrasesFor(entryKey: string): SetPhrase[] {
-  return SET_PHRASES.filter((phrase) => phrase.words.includes(entryKey));
+  return SET_PHRASES.filter(
+    (phrase) => Object.values(phrase.words).includes(entryKey) || phrase.alsoOn?.includes(entryKey),
+  );
 }
