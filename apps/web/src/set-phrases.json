@@ -1,477 +1,657 @@
 [
   {
     "latin": "et ... et",
-    "words": ["et"],
+    "group": "pairs",
+    "words": {
+      "et": "et"
+    },
     "literal": "and ... and",
     "english": "both ... and",
     "example": {
-      "latin": "*Et* pater *et* mater adsunt.",
+      "latin": "*Et* pater *et* māter adsunt.",
       "english": "*Both* father *and* mother are here."
     }
   },
   {
     "latin": "-que ... -que",
-    "words": ["que"],
+    "group": "pairs",
+    "words": {
+      "-que": "que"
+    },
     "literal": "and ... and",
     "english": "both ... and",
     "example": {
-      "latin": "Vestibulum exsomnis servat noctes*que* dies*que*.",
+      "latin": "Vestibulum exsomnis servat noctēs*que* diēs*que*.",
       "english": "Sleepless, she guards the entrance *both* night *and* day."
     },
     "note": "Mostly found in poetry. This line is from Vergil, Aeneid 6.556."
   },
   {
     "latin": "aut ... aut",
-    "words": ["aut"],
+    "group": "pairs",
+    "words": {
+      "aut": "aut"
+    },
     "literal": "or ... or",
     "english": "either ... or",
     "example": {
-      "latin": "*Aut* vincemus *aut* moriemur.",
+      "latin": "*Aut* vincēmus *aut* moriēmur.",
       "english": "*Either* we will win *or* we will die."
     },
     "note": "Used when only one of the two can be true."
   },
   {
     "latin": "vel ... vel",
-    "words": ["vel"],
+    "group": "pairs",
+    "words": {
+      "vel": "vel"
+    },
     "literal": "or ... or",
     "english": "either ... or",
     "example": {
-      "latin": "*Vel* hodie *vel* cras veni.",
+      "latin": "*Vel* hodiē *vel* crās venī.",
       "english": "Come *either* today *or* tomorrow."
     },
     "note": "Used when the choice is open: either one will do."
   },
   {
     "latin": "neque ... neque, nec ... nec",
-    "words": ["neque", "nec1"],
+    "group": "pairs",
+    "words": {
+      "neque": "neque",
+      "nec": "nec1"
+    },
     "literal": "and not ... and not",
     "english": "neither ... nor",
     "example": {
-      "latin": "*Nec* cibum *nec* aquam habemus.",
+      "latin": "*Nec* cibum *nec* aquam habēmus.",
       "english": "We have *neither* food *nor* water."
     }
   },
   {
-    "latin": "sive ... sive, seu ... seu",
-    "words": ["sive", "seu"],
+    "latin": "sīve ... sīve, seu ... seu",
+    "group": "pairs",
+    "words": {
+      "sīve": "sive",
+      "seu": "seu"
+    },
     "literal": "or if ... or if",
     "english": "whether ... or",
     "example": {
-      "latin": "*Sive* pluit *sive* ningit, milites iter faciunt.",
+      "latin": "*Sīve* pluit *sīve* ningit, mīlitēs iter faciunt.",
       "english": "*Whether* it rains *or* snows, the soldiers march."
     }
   },
   {
-    "latin": "non solum ... sed etiam",
-    "words": ["non", "solum2", "modo", "sed1", "etiam", "verum3"],
+    "latin": "nōn sōlum ... sed etiam",
+    "group": "pairs",
+    "words": {
+      "nōn": "non",
+      "sōlum": "solum2",
+      "sed": "sed1",
+      "etiam": "etiam"
+    },
+    "alsoOn": ["modo", "verum3"],
     "literal": "not only ... but even",
     "english": "not only ... but also",
     "example": {
-      "latin": "*Non solum* pueri *sed etiam* puellae litteras discunt.",
+      "latin": "*Nōn sōlum* puerī *sed etiam* puellae litterās discunt.",
       "english": "*Not only* boys *but also* girls learn to read and write."
     },
-    "note": "Modo can replace solum, and verum can replace sed."
+    "note": "Modo can replace sōlum, and vērum can replace sed."
   },
   {
     "latin": "cum ... tum",
-    "words": ["Cum2", "tum"],
+    "group": "pairs",
+    "words": {
+      "cum": "Cum2",
+      "tum": "tum"
+    },
     "literal": "when ... then",
     "english": "both ... and especially",
     "example": {
-      "latin": "Hic liber *cum* utilis *tum* iucundus est.",
+      "latin": "Hic liber *cum* ūtilis *tum* iūcundus est.",
       "english": "This book is *both* useful *and especially* pleasant."
     },
     "note": "The second item gets the emphasis."
   },
   {
     "latin": "tum ... tum",
-    "words": ["tum"],
+    "group": "pairs",
+    "words": {
+      "tum": "tum"
+    },
     "literal": "then ... then",
     "english": "now ... now, at one time ... at another",
     "example": {
-      "latin": "*Tum* ridet, *tum* flet.",
+      "latin": "*Tum* rīdet, *tum* flet.",
       "english": "*At one time* she laughs, *at another* she weeps."
     }
   },
   {
     "latin": "modo ... modo",
-    "words": ["modo"],
+    "group": "pairs",
+    "words": {
+      "modo": "modo"
+    },
     "literal": "only ... only",
     "english": "now ... now, sometimes ... sometimes",
     "example": {
-      "latin": "*Modo* legit, *modo* scribit.",
+      "latin": "*Modo* legit, *modo* scrībit.",
       "english": "*Sometimes* he reads, *sometimes* he writes."
     }
   },
   {
     "latin": "nunc ... nunc",
-    "words": ["nunc"],
+    "group": "pairs",
+    "words": {
+      "nunc": "nunc"
+    },
     "literal": "now ... now",
     "english": "now ... now, at one moment ... at the next",
     "example": {
-      "latin": "Puer *nunc* huc, *nunc* illuc currit.",
+      "latin": "Puer *nunc* hūc, *nunc* illūc currit.",
       "english": "The boy runs *now* this way, *now* that."
     }
   },
   {
     "latin": "simul ac, simul atque",
-    "words": ["simul", "ac2", "atque"],
+    "group": "small-words",
+    "words": {
+      "simul": "simul",
+      "ac": "ac2",
+      "atque": "atque"
+    },
     "literal": "at the same time and",
     "english": "as soon as",
     "example": {
-      "latin": "*Simul ac* matrem vidit, puer risit.",
+      "latin": "*Simul ac* mātrem vīdit, puer rīsit.",
       "english": "*As soon as* he saw his mother, the boy laughed."
     }
   },
   {
     "latin": "idem ac, idem atque",
-    "words": ["idem", "ac2", "atque"],
+    "group": "comparisons",
+    "words": {
+      "idem": "idem",
+      "ac": "ac2",
+      "atque": "atque"
+    },
     "literal": "the same and",
     "english": "the same as",
     "example": {
-      "latin": "*Idem* sentio *ac* tu.",
+      "latin": "*Idem* sentiō *ac* tū.",
       "english": "I feel *the same as* you."
     },
     "note": "After words of likeness or difference, ac and atque mean as or than."
   },
   {
     "latin": "tam ... quam",
-    "words": ["tam", "quam"],
+    "group": "comparisons",
+    "words": {
+      "tam": "tam",
+      "quam": "quam"
+    },
     "literal": "so ... how",
     "english": "as ... as",
     "example": {
-      "latin": "Nihil est *tam* dulce *quam* libertas.",
+      "latin": "Nihil est *tam* dulce *quam* lībertās.",
       "english": "Nothing is *as* sweet *as* freedom."
     }
   },
   {
     "latin": "tantus ... quantus",
-    "words": ["tantus", "quantus"],
+    "group": "comparisons",
+    "words": {
+      "tantus": "tantus",
+      "quantus": "quantus"
+    },
     "literal": "so great ... how great",
     "english": "as great ... as",
     "example": {
-      "latin": "Filius *tantus* est *quantus* pater.",
+      "latin": "Fīlius *tantus* est *quantus* pater.",
       "english": "The son is *as big as* his father."
     }
   },
   {
-    "latin": "talis ... qualis",
-    "words": ["talis", "qualis"],
+    "latin": "tālis ... quālis",
+    "group": "comparisons",
+    "words": {
+      "tālis": "talis",
+      "quālis": "qualis"
+    },
     "literal": "such ... what kind of",
     "english": "such ... as, just like",
     "example": {
-      "latin": "*Talis* est filia *qualis* mater.",
+      "latin": "*Tālis* est fīlia *quālis* māter.",
       "english": "The daughter is *just like* her mother."
     }
   },
   {
     "latin": "tot ... quot",
-    "words": ["tot", "quot"],
+    "group": "comparisons",
+    "words": {
+      "tot": "tot",
+      "quot": "quot"
+    },
     "literal": "so many ... how many",
     "english": "as many ... as",
     "example": {
-      "latin": "*Quot* homines, *tot* sententiae.",
+      "latin": "*Quot* hominēs, *tot* sententiae.",
       "english": "There are *as many* opinions *as* there are people."
     },
     "note": "Either half can come first. This saying is from Terence, Phormio 454."
   },
   {
-    "latin": "totiens ... quotiens",
-    "words": ["totiens", "quotiens"],
+    "latin": "totiēns ... quotiēns",
+    "group": "comparisons",
+    "words": {
+      "totiēns": "totiens",
+      "quotiēns": "quotiens"
+    },
     "literal": "so often ... how often",
     "english": "as often ... as, every time",
     "example": {
-      "latin": "*Quotiens* te video, *totiens* gaudeo.",
+      "latin": "*Quotiēns* tē videō, *totiēns* gaudeō.",
       "english": "*Every time* I see you, I am glad."
     }
   },
   {
-    "latin": "ut ... ita, ut ... sic",
-    "words": ["ut", "ita", "sic"],
+    "latin": "ut ... ita, ut ... sīc",
+    "group": "comparisons",
+    "words": {
+      "ut": "ut",
+      "ita": "ita",
+      "sīc": "sic"
+    },
     "literal": "as ... thus",
     "english": "as ... so",
     "example": {
-      "latin": "*Ut* sementem feceris, *ita* metes.",
+      "latin": "*Ut* sēmentem fēceris, *ita* metēs.",
       "english": "*As* you sow, *so* shall you reap."
     },
     "note": "A proverb quoted by Cicero, De Oratore 2.261."
   },
   {
-    "latin": "quo ... eo",
-    "words": ["quo", "eo2"],
+    "latin": "quō ... eō",
+    "group": "comparisons",
+    "words": {
+      "quō": "quo",
+      "eō": "eo2"
+    },
     "literal": "by what ... by that",
     "english": "the more ... the more",
     "example": {
-      "latin": "*Quo* altius ascendis, *eo* longius vides.",
+      "latin": "*Quō* altius ascendis, *eō* longius vidēs.",
       "english": "*The* higher you climb, *the* farther you see."
     },
-    "note": "Each half has a comparative. Quanto ... tanto works the same way."
+    "note": "Each half has a comparative. Quantō ... tantō works the same way."
   },
   {
     "latin": "quam + superlative",
-    "words": ["quam"],
+    "group": "comparisons",
+    "words": {
+      "quam": "quam"
+    },
     "literal": "how most ...",
     "english": "as ... as possible",
     "example": {
-      "latin": "*Quam celerrime* cucurrit.",
+      "latin": "*Quam celerrimē* cucurrit.",
       "english": "She ran *as quickly as possible*."
     },
-    "note": "So quam primum means as soon as possible."
+    "note": "So quam prīmum means as soon as possible."
   },
   {
     "latin": "prius ... quam, ante ... quam, post ... quam",
-    "words": ["prius", "ante", "post", "antequam", "postquam", "quam"],
+    "group": "small-words",
+    "words": {
+      "prius": "prius",
+      "quam": "quam",
+      "ante": "ante",
+      "post": "post"
+    },
+    "alsoOn": ["antequam", "postquam"],
     "literal": "sooner ... than, later ... than",
     "english": "before, after",
     "example": {
-      "latin": "*Prius* cenavit *quam* frater venit.",
+      "latin": "*Prius* cēnāvit *quam* frāter vēnit.",
       "english": "He had dinner *before* his brother came."
     },
     "note": "One conjunction, often split in two. Read the halves together: priusquam, antequam, postquam."
   },
   {
-    "latin": "alii ... alii",
-    "words": ["alius2"],
+    "latin": "aliī ... aliī",
+    "group": "pairs",
+    "words": {
+      "aliī": "alius2"
+    },
     "literal": "others ... others",
     "english": "some ... others",
     "example": {
-      "latin": "*Alii* ludunt, *alii* laborant.",
+      "latin": "*Aliī* lūdunt, *aliī* labōrant.",
       "english": "*Some* are playing, *others* are working."
     },
     "note": "In the singular, alius ... alius means one ... another."
   },
   {
     "latin": "alius aliud",
-    "words": ["alius2"],
+    "group": "small-words",
+    "words": {
+      "alius": "alius2",
+      "aliud": "alius2"
+    },
     "literal": "another ... another thing",
     "english": "one ... one thing, another ... another",
     "example": {
-      "latin": "*Alius aliud* dicit.",
+      "latin": "*Alius aliud* dīcit.",
       "english": "*One* says *one thing, another* says *another*."
     },
     "note": "Two different forms of alius in one clause do the work of two English clauses."
   },
   {
     "latin": "alter ... alter",
-    "words": ["alter"],
+    "group": "pairs",
+    "words": {
+      "alter": "alter"
+    },
     "literal": "the other ... the other",
     "english": "the one ... the other",
     "example": {
-      "latin": "*Alter* consul Romae manet, *alter* ad bellum proficiscitur.",
+      "latin": "*Alter* cōnsul Rōmae manet, *alter* ad bellum proficīscitur.",
       "english": "*One* consul stays in Rome, *the other* sets out for war."
     },
     "note": "Used of two. For more than two, Latin uses alius."
   },
   {
     "latin": "hic ... ille",
-    "words": ["hic1", "ille"],
+    "group": "pairs",
+    "words": {
+      "hic": "hic1",
+      "ille": "ille"
+    },
     "literal": "this one ... that one",
     "english": "the latter ... the former",
     "example": {
-      "latin": "Caesar et Cicero clari erant: *hic* orator, *ille* imperator erat.",
+      "latin": "Caesar et Cicerō clārī erant: *hic* ōrātor, *ille* imperātor erat.",
       "english": "Caesar and Cicero were famous: *the latter* was an orator, *the former* a general."
     },
     "note": "Hic points to the nearer name, the one mentioned last."
   },
   {
     "latin": "partim ... partim",
-    "words": ["partim"],
+    "group": "pairs",
+    "words": {
+      "partim": "partim"
+    },
     "literal": "partly ... partly",
     "english": "some ... others",
     "example": {
-      "latin": "Hostes *partim* occisi, *partim* capti sunt.",
+      "latin": "Hostēs *partim* occīsī, *partim* captī sunt.",
       "english": "*Some* of the enemy were killed, *others* were captured."
     }
   },
   {
     "latin": "utrum ... an",
-    "words": ["utrum", "an1"],
+    "group": "pairs",
+    "words": {
+      "utrum": "utrum",
+      "an": "an1"
+    },
     "literal": "which of the two ... or",
     "english": "whether ... or",
     "example": {
-      "latin": "*Utrum* domi manes *an* exis?",
+      "latin": "*Utrum* domī manēs *an* exīs?",
       "english": "Are you staying home *or* going out?"
     },
     "note": "In a direct question, English leaves utrum out."
   },
   {
-    "latin": "ne ... quidem",
-    "words": ["ne1", "quidem"],
+    "latin": "nē ... quidem",
+    "group": "small-words",
+    "words": {
+      "nē": "ne1",
+      "quidem": "quidem"
+    },
     "literal": "not ... indeed",
     "english": "not even",
     "example": {
-      "latin": "*Ne* Caesar *quidem* hoc facere potest.",
+      "latin": "*Nē* Caesar *quidem* hoc facere potest.",
       "english": "*Not even* Caesar can do this."
     },
     "note": "The word being stressed stands between the two."
   },
   {
-    "latin": "non dubito quin",
-    "words": ["dubito", "quin"],
+    "latin": "nōn dubitō quīn",
+    "group": "small-words",
+    "words": {
+      "nōn": "non",
+      "dubitō": "dubito",
+      "quīn": "quin"
+    },
     "literal": "I do not doubt but that",
     "english": "I do not doubt that",
     "example": {
-      "latin": "*Non dubito quin* verum dicas.",
+      "latin": "*Nōn dubitō quīn* vērum dīcās.",
       "english": "*I do not doubt that* you are telling the truth."
     },
-    "note": "The verb after quin is subjunctive."
+    "note": "The verb after quīn is subjunctive."
   },
   {
-    "latin": "si quis",
-    "words": ["si", "quis2"],
+    "latin": "sī quis",
+    "group": "small-words",
+    "words": {
+      "sī": "si",
+      "quis": "quis2"
+    },
     "literal": "if who",
     "english": "if anyone",
     "example": {
-      "latin": "*Si quis* me quaerit, domi sum.",
+      "latin": "*Sī quis* mē quaerit, domī sum.",
       "english": "*If anyone* is looking for me, I am at home."
     },
-    "note": "After si, nisi, num, and ne, quis means anyone, not who."
+    "note": "After sī, nisi, num, and nē, quis means anyone, not who."
   },
   {
-    "latin": "nescio quis",
-    "words": ["nescio", "quis1"],
+    "latin": "nesciō quis",
+    "group": "small-words",
+    "words": {
+      "nesciō": "nescio",
+      "quis": "quis1"
+    },
     "literal": "I do not know who",
     "english": "someone or other",
     "example": {
-      "latin": "*Nescio quis* ianuam pulsat.",
+      "latin": "*Nesciō quis* iānuam pulsat.",
       "english": "*Someone or other* is knocking at the door."
     }
   },
   {
     "latin": "quid agis",
-    "words": ["quis1", "ago"],
+    "group": "expressions",
+    "words": {
+      "quid": "quis1",
+      "agis": "ago"
+    },
     "literal": "what are you doing",
     "english": "how are you",
     "example": {
-      "latin": "*Quid agis*, dulcissime rerum?",
+      "latin": "*Quid agis*, dulcissime rērum?",
       "english": "*How are you*, my dearest fellow?"
     },
     "note": "The greeting is from Horace, Satires 1.9.4. The phrase can also mean just what it says."
   },
   {
     "latin": "mihi est",
-    "words": ["sum1", "ego"],
+    "group": "expressions",
+    "words": {
+      "mihi": "ego",
+      "est": "sum1"
+    },
     "literal": "there is to me",
     "english": "I have",
     "example": {
-      "latin": "*Mihi sunt* duo fratres.",
+      "latin": "*Mihi sunt* duo frātrēs.",
       "english": "*I have* two brothers."
     },
     "note": "The owner is in the dative, and the thing owned is the subject."
   },
   {
     "latin": "opus est",
-    "words": ["opus1"],
+    "group": "expressions",
+    "words": {
+      "opus": "opus1",
+      "est": "sum1"
+    },
     "literal": "there is work",
     "english": "there is need of",
     "example": {
-      "latin": "*Opus est* nobis auxilio.",
+      "latin": "*Opus est* nōbīs auxiliō.",
       "english": "We *need* help."
     },
     "note": "The thing needed is usually in the ablative, and the person who needs it is in the dative."
   },
   {
-    "latin": "gratias agere",
-    "words": ["gratia", "ago"],
+    "latin": "grātiās agere",
+    "group": "expressions",
+    "words": {
+      "grātiās": "gratia",
+      "agere": "ago"
+    },
     "literal": "to do thanks",
     "english": "to thank",
     "example": {
-      "latin": "Tibi *gratias ago*.",
+      "latin": "Tibi *grātiās agō*.",
       "english": "I *thank* you."
     },
     "note": "The person thanked is in the dative."
   },
   {
-    "latin": "vitam agere",
-    "words": ["vita", "ago"],
+    "latin": "vītam agere",
+    "group": "expressions",
+    "words": {
+      "vītam": "vita",
+      "agere": "ago"
+    },
     "literal": "to drive a life",
     "english": "to live, to spend one's life",
     "example": {
-      "latin": "Agricola *vitam* beatam *agit*.",
+      "latin": "Agricola *vītam* beātam *agit*.",
       "english": "The farmer *lives* a happy *life*."
     }
   },
   {
-    "latin": "poenas dare",
-    "words": ["poena", "do1"],
+    "latin": "poenās dare",
+    "group": "expressions",
+    "words": {
+      "poenās": "poena",
+      "dare": "do1"
+    },
     "literal": "to give penalties",
     "english": "to be punished, to pay the penalty",
     "example": {
-      "latin": "Fur *poenas dedit*.",
+      "latin": "Fūr *poenās dedit*.",
       "english": "The thief *was punished*."
     },
     "note": "The guilty person gives the penalty, so the phrase is active in Latin but often passive in English."
   },
   {
     "latin": "operam dare",
-    "words": ["opera", "do1"],
+    "group": "expressions",
+    "words": {
+      "operam": "opera",
+      "dare": "do1"
+    },
     "literal": "to give effort",
     "english": "to devote oneself to, to pay attention to",
     "example": {
-      "latin": "Discipula litteris *operam dat*.",
+      "latin": "Discipula litterīs *operam dat*.",
       "english": "The student *devotes herself* to literature."
     },
     "note": "What one works at is in the dative."
   },
   {
-    "latin": "certiorem facere",
-    "words": ["certus", "facio"],
+    "latin": "certiōrem facere",
+    "group": "expressions",
+    "words": {
+      "certiōrem": "certus",
+      "facere": "facio"
+    },
     "literal": "to make more certain",
     "english": "to inform",
     "example": {
-      "latin": "Nuntius Caesarem de periculo *certiorem fecit*.",
+      "latin": "Nūntius Caesarem dē perīculō *certiōrem fēcit*.",
       "english": "The messenger *informed* Caesar of the danger."
     },
     "note": "Certior agrees with the person informed."
   },
   {
     "latin": "iter facere",
-    "words": ["iter", "facio"],
+    "group": "expressions",
+    "words": {
+      "iter": "iter",
+      "facere": "facio"
+    },
     "literal": "to make a journey",
     "english": "to travel, to march",
     "example": {
-      "latin": "Milites per silvam *iter faciunt*.",
+      "latin": "Mīlitēs per silvam *iter faciunt*.",
       "english": "The soldiers *are marching* through the forest."
     }
   },
   {
     "latin": "bellum gerere",
-    "words": ["bellum", "gero1"],
+    "group": "expressions",
+    "words": {
+      "bellum": "bellum",
+      "gerere": "gero1"
+    },
     "literal": "to carry war",
     "english": "to wage war",
     "example": {
-      "latin": "Romani cum Gallis *bellum gesserunt*.",
+      "latin": "Rōmānī cum Gallīs *bellum gessērunt*.",
       "english": "The Romans *waged war* against the Gauls."
     }
   },
   {
-    "latin": "orationem habere",
-    "words": ["oratio", "habeo"],
+    "latin": "ōrātiōnem habēre",
+    "group": "expressions",
+    "words": {
+      "ōrātiōnem": "oratio",
+      "habēre": "habeo"
+    },
     "literal": "to have a speech",
     "english": "to give a speech",
     "example": {
-      "latin": "Consul in senatu *orationem habuit*.",
+      "latin": "Cōnsul in senātū *ōrātiōnem habuit*.",
       "english": "The consul *gave a speech* in the senate."
     }
   },
   {
-    "latin": "in animo habere",
-    "words": ["animus", "habeo"],
+    "latin": "in animō habēre",
+    "group": "expressions",
+    "words": {
+      "in": "in1",
+      "animō": "animus",
+      "habēre": "habeo"
+    },
     "literal": "to have in mind",
     "english": "to intend",
     "example": {
-      "latin": "Romam ire *in animo habeo*.",
+      "latin": "Rōmam īre *in animō habeō*.",
       "english": "I *intend* to go to Rome."
     }
   },
   {
-    "latin": "memoria tenere",
-    "words": ["memoria", "teneo"],
+    "latin": "memoriā tenēre",
+    "group": "expressions",
+    "words": {
+      "memoriā": "memoria",
+      "tenēre": "teneo"
+    },
     "literal": "to hold by memory",
     "english": "to remember",
     "example": {
-      "latin": "Nomen tuum *memoria teneo*.",
+      "latin": "Nōmen tuum *memoriā teneō*.",
       "english": "I *remember* your name."
     }
   }

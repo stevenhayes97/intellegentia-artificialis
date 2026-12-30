@@ -6,7 +6,8 @@ import { loadWord } from "./dictionary/word.ts";
 
 type SetPhrase = {
   latin: string;
-  words: string[];
+  words: Record<string, string>;
+  alsoOn?: string[];
   literal: string;
   english: string;
   example: { latin: string; english: string };
@@ -24,13 +25,23 @@ function isKnownLatin(word: string): boolean {
 
 // The word page's "Set phrases" section (apps/web/src/set-phrases.json).
 describe("set phrases", () => {
-  // Checks that each phrase is filed under exact dictionary entry keys, each once.
+  // Checks that each phrase is filed under exact dictionary entry keys, none of them listed twice.
   // A phrase under a wrong key would never appear on any page.
   it("files every phrase under real entries", () => {
+    for (const { latin, words, alsoOn = [] } of phrases) {
+      const linked = Object.values(words);
+      assert.equal(new Set(alsoOn).size, alsoOn.length, latin);
+      for (const key of alsoOn) assert.ok(!linked.includes(key), `${latin}: ${key} is listed twice`);
+      for (const key of [...linked, ...alsoOn]) assert.equal(loadWord(key)?.word.key, key, `${latin}: ${key}`);
+    }
+  });
+
+  // Checks that every word of a phrase has an entry to link to, and that no entry is given for a word it lacks.
+  // A misspelled form (or one without its macrons) would silently lose its link.
+  it("links every word of every phrase", () => {
     for (const { latin, words } of phrases) {
-      assert.ok(words.length > 0, latin);
-      assert.equal(new Set(words).size, words.length, latin);
-      for (const key of words) assert.equal(loadWord(key)?.word.key, key, `${latin}: ${key}`);
+      const inPhrase = new Set(latin.replace("+ superlative", "").match(/-?\p{L}+/gu));
+      assert.deepEqual(Object.keys(words).sort(), [...inPhrase].sort(), latin);
     }
   });
 
