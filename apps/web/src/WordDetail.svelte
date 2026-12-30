@@ -114,7 +114,11 @@
     history.back();
   }
 
-  const searchReturn = $derived(searchReturnHash());
+  const searchReturn = $derived.by(() => {
+    // The stored search is not Svelte state. Ask again for each word, or a word opened from this one keeps the link.
+    void wordKey;
+    return searchReturnHash();
+  });
   const searchReturnLabel = $derived.by(() => {
     const query = readSearchReturn();
     if (query == null) return null;
