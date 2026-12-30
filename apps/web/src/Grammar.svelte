@@ -1,11 +1,20 @@
 <script lang="ts">
   import bust from "./assets/bust-julius-caesar.jpg";
-  import { GRAMMAR_SECTIONS } from "./grammar.ts";
+  import { GRAMMAR_SECTIONS, type GrammarSection } from "./grammar.ts";
+  import { SET_PHRASE_GROUPS, type SetPhraseGroup } from "./set-phrases.ts";
+  import SetPhraseList from "./SetPhraseList.svelte";
 
-  let chosenId = $state(GRAMMAR_SECTIONS[0]?.id ?? "");
+  type SetPhraseSection = { id: string; title: string; see?: undefined; groups: readonly SetPhraseGroup[] };
+
+  const SECTIONS: readonly (GrammarSection | SetPhraseSection)[] = [
+    ...GRAMMAR_SECTIONS,
+    { id: "set-phrases", title: "Set phrases", groups: SET_PHRASE_GROUPS },
+  ];
+
+  let chosenId = $state(SECTIONS[0].id);
   let tabs: HTMLButtonElement[] = [];
 
-  const section = $derived(GRAMMAR_SECTIONS.find((item) => item.id === chosenId) ?? GRAMMAR_SECTIONS[0]);
+  const section = $derived(SECTIONS.find((item) => item.id === chosenId) ?? SECTIONS[0]);
 
   function groupAnchor(groupId: string): string {
     return `grammar-${section.id}-${groupId}`;
@@ -20,15 +29,15 @@
   }
 
   function selectTab(index: number) {
-    const next = GRAMMAR_SECTIONS[index];
+    const next = SECTIONS[index];
     if (!next) return;
     chosenId = next.id;
     tabs[index]?.focus();
   }
 
   function onTabKeydown(event: KeyboardEvent) {
-    const count = GRAMMAR_SECTIONS.length;
-    const index = GRAMMAR_SECTIONS.findIndex((item) => item.id === section.id);
+    const count = SECTIONS.length;
+    const index = SECTIONS.findIndex((item) => item.id === section.id);
     let next = index;
     if (event.key === "ArrowRight") next = (index + 1) % count;
     else if (event.key === "ArrowLeft") next = (index - 1 + count) % count;
@@ -54,8 +63,8 @@
     <h1>Grammar</h1>
     <p class="lede">A quick reference: one line on each form, with a short example.</p>
 
-    <div class="tablist" role="tablist" aria-label="Parts of speech" tabindex="-1" onkeydown={onTabKeydown}>
-      {#each GRAMMAR_SECTIONS as item, index (item.id)}
+    <div class="tablist" role="tablist" aria-label="Grammar topics" tabindex="-1" onkeydown={onTabKeydown}>
+      {#each SECTIONS as item, index (item.id)}
         <button
           type="button"
           role="tab"
@@ -81,20 +90,24 @@
       {#each section.groups as group (group.id)}
         <section class="group" aria-labelledby={groupAnchor(group.id)}>
           <h2 id={groupAnchor(group.id)} tabindex="-1">{group.title}</h2>
-          <dl>
-            {#each group.entries as entry (entry.name)}
-              <div class="entry">
-                <dt>{entry.name}</dt>
-                <dd>
-                  <span class="explain">{entry.explain}</span>
-                  <span class="example">
-                    <span class="la" lang="la">{entry.latin}</span>
-                    <span class="en">{entry.english}</span>
-                  </span>
-                </dd>
-              </div>
-            {/each}
-          </dl>
+          {#if "phrases" in group}
+            <SetPhraseList phrases={group.phrases} />
+          {:else}
+            <dl>
+              {#each group.entries as entry (entry.name)}
+                <div class="entry">
+                  <dt>{entry.name}</dt>
+                  <dd>
+                    <span class="explain">{entry.explain}</span>
+                    <span class="example">
+                      <span class="la" lang="la">{entry.latin}</span>
+                      <span class="en">{entry.english}</span>
+                    </span>
+                  </dd>
+                </div>
+              {/each}
+            </dl>
+          {/if}
         </section>
       {/each}
 

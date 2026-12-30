@@ -1,6 +1,7 @@
 [
   {
     "latin": "et ... et",
+    "group": "pairs",
     "words": ["et"],
     "literal": "and ... and",
     "english": "both ... and",
@@ -11,6 +12,7 @@
   },
   {
     "latin": "-que ... -que",
+    "group": "pairs",
     "words": ["que"],
     "literal": "and ... and",
     "english": "both ... and",
@@ -22,6 +24,7 @@
   },
   {
     "latin": "aut ... aut",
+    "group": "pairs",
     "words": ["aut"],
     "literal": "or ... or",
     "english": "either ... or",
@@ -33,6 +36,7 @@
   },
   {
     "latin": "vel ... vel",
+    "group": "pairs",
     "words": ["vel"],
     "literal": "or ... or",
     "english": "either ... or",
@@ -44,6 +48,7 @@
   },
   {
     "latin": "neque ... neque, nec ... nec",
+    "group": "pairs",
     "words": ["neque", "nec1"],
     "literal": "and not ... and not",
     "english": "neither ... nor",
@@ -54,6 +59,7 @@
   },
   {
     "latin": "sive ... sive, seu ... seu",
+    "group": "pairs",
     "words": ["sive", "seu"],
     "literal": "or if ... or if",
     "english": "whether ... or",
@@ -64,6 +70,7 @@
   },
   {
     "latin": "non solum ... sed etiam",
+    "group": "pairs",
     "words": ["non", "solum2", "modo", "sed1", "etiam", "verum3"],
     "literal": "not only ... but even",
     "english": "not only ... but also",
@@ -75,6 +82,7 @@
   },
   {
     "latin": "cum ... tum",
+    "group": "pairs",
     "words": ["Cum2", "tum"],
     "literal": "when ... then",
     "english": "both ... and especially",
@@ -86,6 +94,7 @@
   },
   {
     "latin": "tum ... tum",
+    "group": "pairs",
     "words": ["tum"],
     "literal": "then ... then",
     "english": "now ... now, at one time ... at another",
@@ -96,6 +105,7 @@
   },
   {
     "latin": "modo ... modo",
+    "group": "pairs",
     "words": ["modo"],
     "literal": "only ... only",
     "english": "now ... now, sometimes ... sometimes",
@@ -106,6 +116,7 @@
   },
   {
     "latin": "nunc ... nunc",
+    "group": "pairs",
     "words": ["nunc"],
     "literal": "now ... now",
     "english": "now ... now, at one moment ... at the next",
@@ -116,6 +127,7 @@
   },
   {
     "latin": "simul ac, simul atque",
+    "group": "small-words",
     "words": ["simul", "ac2", "atque"],
     "literal": "at the same time and",
     "english": "as soon as",
@@ -126,6 +138,7 @@
   },
   {
     "latin": "idem ac, idem atque",
+    "group": "comparisons",
     "words": ["idem", "ac2", "atque"],
     "literal": "the same and",
     "english": "the same as",
@@ -137,6 +150,7 @@
   },
   {
     "latin": "tam ... quam",
+    "group": "comparisons",
     "words": ["tam", "quam"],
     "literal": "so ... how",
     "english": "as ... as",
@@ -147,6 +161,7 @@
   },
   {
     "latin": "tantus ... quantus",
+    "group": "comparisons",
     "words": ["tantus", "quantus"],
     "literal": "so great ... how great",
     "english": "as great ... as",
@@ -157,6 +172,7 @@
   },
   {
     "latin": "talis ... qualis",
+    "group": "comparisons",
     "words": ["talis", "qualis"],
     "literal": "such ... what kind of",
     "english": "such ... as, just like",
@@ -167,6 +183,7 @@
   },
   {
     "latin": "tot ... quot",
+    "group": "comparisons",
     "words": ["tot", "quot"],
     "literal": "so many ... how many",
     "english": "as many ... as",
@@ -178,6 +195,7 @@
   },
   {
     "latin": "totiens ... quotiens",
+    "group": "comparisons",
     "words": ["totiens", "quotiens"],
     "literal": "so often ... how often",
     "english": "as often ... as, every time",
@@ -188,6 +206,7 @@
   },
   {
     "latin": "ut ... ita, ut ... sic",
+    "group": "comparisons",
     "words": ["ut", "ita", "sic"],
     "literal": "as ... thus",
     "english": "as ... so",
@@ -199,6 +218,7 @@
   },
   {
     "latin": "quo ... eo",
+    "group": "comparisons",
     "words": ["quo", "eo2"],
     "literal": "by what ... by that",
     "english": "the more ... the more",
@@ -210,6 +230,7 @@
   },
   {
     "latin": "quam + superlative",
+    "group": "comparisons",
     "words": ["quam"],
     "literal": "how most ...",
     "english": "as ... as possible",
@@ -221,6 +242,7 @@
   },
   {
     "latin": "prius ... quam, ante ... quam, post ... quam",
+    "group": "small-words",
     "words": ["prius", "ante", "post", "antequam", "postquam", "quam"],
     "literal": "sooner ... than, later ... than",
     "english": "before, after",
@@ -232,6 +254,7 @@
   },
   {
     "latin": "alii ... alii",
+    "group": "pairs",
     "words": ["alius2"],
     "literal": "others ... others",
     "english": "some ... others",
@@ -243,6 +266,7 @@
   },
   {
     "latin": "alius aliud",
+    "group": "small-words",
     "words": ["alius2"],
     "literal": "another ... another thing",
     "english": "one ... one thing, another ... another",
@@ -254,6 +278,7 @@
   },
   {
     "latin": "alter ... alter",
+    "group": "pairs",
     "words": ["alter"],
     "literal": "the other ... the other",
     "english": "the one ... the other",
@@ -265,6 +290,7 @@
   },
   {
     "latin": "hic ... ille",
+    "group": "pairs",
     "words": ["hic1", "ille"],
     "literal": "this one ... that one",
     "english": "the latter ... the former",
@@ -276,6 +302,7 @@
   },
   {
     "latin": "partim ... partim",
+    "group": "pairs",
     "words": ["partim"],
     "literal": "partly ... partly",
     "english": "some ... others",
@@ -286,6 +313,7 @@
   },
   {
     "latin": "utrum ... an",
+    "group": "pairs",
     "words": ["utrum", "an1"],
     "literal": "which of the two ... or",
     "english": "whether ... or",
@@ -297,6 +325,7 @@
   },
   {
     "latin": "ne ... quidem",
+    "group": "small-words",
     "words": ["ne1", "quidem"],
     "literal": "not ... indeed",
     "english": "not even",
@@ -308,6 +337,7 @@
   },
   {
     "latin": "non dubito quin",
+    "group": "small-words",
     "words": ["dubito", "quin"],
     "literal": "I do not doubt but that",
     "english": "I do not doubt that",
@@ -319,6 +349,7 @@
   },
   {
     "latin": "si quis",
+    "group": "small-words",
     "words": ["si", "quis2"],
     "literal": "if who",
     "english": "if anyone",
@@ -330,6 +361,7 @@
   },
   {
     "latin": "nescio quis",
+    "group": "small-words",
     "words": ["nescio", "quis1"],
     "literal": "I do not know who",
     "english": "someone or other",
@@ -340,6 +372,7 @@
   },
   {
     "latin": "quid agis",
+    "group": "expressions",
     "words": ["quis1", "ago"],
     "literal": "what are you doing",
     "english": "how are you",
@@ -351,6 +384,7 @@
   },
   {
     "latin": "mihi est",
+    "group": "expressions",
     "words": ["sum1", "ego"],
     "literal": "there is to me",
     "english": "I have",
@@ -362,6 +396,7 @@
   },
   {
     "latin": "opus est",
+    "group": "expressions",
     "words": ["opus1"],
     "literal": "there is work",
     "english": "there is need of",
@@ -373,6 +408,7 @@
   },
   {
     "latin": "gratias agere",
+    "group": "expressions",
     "words": ["gratia", "ago"],
     "literal": "to do thanks",
     "english": "to thank",
@@ -384,6 +420,7 @@
   },
   {
     "latin": "vitam agere",
+    "group": "expressions",
     "words": ["vita", "ago"],
     "literal": "to drive a life",
     "english": "to live, to spend one's life",
@@ -394,6 +431,7 @@
   },
   {
     "latin": "poenas dare",
+    "group": "expressions",
     "words": ["poena", "do1"],
     "literal": "to give penalties",
     "english": "to be punished, to pay the penalty",
@@ -405,6 +443,7 @@
   },
   {
     "latin": "operam dare",
+    "group": "expressions",
     "words": ["opera", "do1"],
     "literal": "to give effort",
     "english": "to devote oneself to, to pay attention to",
@@ -416,6 +455,7 @@
   },
   {
     "latin": "certiorem facere",
+    "group": "expressions",
     "words": ["certus", "facio"],
     "literal": "to make more certain",
     "english": "to inform",
@@ -427,6 +467,7 @@
   },
   {
     "latin": "iter facere",
+    "group": "expressions",
     "words": ["iter", "facio"],
     "literal": "to make a journey",
     "english": "to travel, to march",
@@ -437,6 +478,7 @@
   },
   {
     "latin": "bellum gerere",
+    "group": "expressions",
     "words": ["bellum", "gero1"],
     "literal": "to carry war",
     "english": "to wage war",
@@ -447,6 +489,7 @@
   },
   {
     "latin": "orationem habere",
+    "group": "expressions",
     "words": ["oratio", "habeo"],
     "literal": "to have a speech",
     "english": "to give a speech",
@@ -457,6 +500,7 @@
   },
   {
     "latin": "in animo habere",
+    "group": "expressions",
     "words": ["animus", "habeo"],
     "literal": "to have in mind",
     "english": "to intend",
@@ -467,6 +511,7 @@
   },
   {
     "latin": "memoria tenere",
+    "group": "expressions",
     "words": ["memoria", "teneo"],
     "literal": "to hold by memory",
     "english": "to remember",
