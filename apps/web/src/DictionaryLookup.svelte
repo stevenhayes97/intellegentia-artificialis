@@ -6,6 +6,7 @@
   import { submitDictionarySearch } from "./search-route";
   import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
   import { SUGGEST_PAUSE_MS, createKeystrokePause } from "./suggest-pause";
+  import { wordHref } from "./page-links";
 
   let { inputId }: { inputId: string } = $props();
 
@@ -102,7 +103,7 @@
     <ul>
       {#each matches as match (match.key)}
         <li>
-          <a href={`#word/${encodeURIComponent(match.key)}`}>
+          <a href={wordHref(match.key)}>
             <span class="lemma" lang="la">{match.headword}</span>
             {#if match.gloss}<span class="match-gloss">{match.gloss}</span>{/if}
           </a>

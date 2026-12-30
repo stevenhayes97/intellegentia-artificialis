@@ -20,6 +20,7 @@
   } from "./flashcards";
   import MetaParts from "./MetaParts.svelte";
   import { formatRomanNumeral } from "./roman";
+  import { wordHref } from "./page-links";
 
   const LEVELS: readonly { value: FlashcardLevel; label: string }[] = [
     { value: "beginner", label: "Beginner" },
@@ -304,7 +305,7 @@
 
       {#if flipped}
         <p class="entry">
-          <a href={`#word/${encodeURIComponent(current.key)}`}>Dictionary entry for {current.forms[0]}</a>
+          <a href={wordHref(current.key)}>Dictionary entry for {current.forms[0]}</a>
         </p>
       {/if}
 

@@ -23,6 +23,7 @@
   import SetPhraseList from "./SetPhraseList.svelte";
   import { formatConjugationRoman, wordMetaParts } from "./speech-type";
   import WordSection from "./WordSection.svelte";
+  import { searchHref } from "./page-links";
 
   let { wordKey }: { wordKey: string } = $props();
 
@@ -160,7 +161,7 @@
       <p class="note">{error}</p>
       {#if notFound}
         <p class="note">
-          <a href={`#search/${encodeURIComponent(wordKey)}`}>
+          <a href={searchHref(wordKey)}>
             Search the dictionary for <span lang="la">{wordKey}</span>
           </a>
         </p>

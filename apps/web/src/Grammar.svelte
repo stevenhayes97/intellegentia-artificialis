@@ -3,6 +3,8 @@
   import { GRAMMAR_SECTIONS, type GrammarSection } from "./grammar.ts";
   import { SET_PHRASE_GROUPS, type SetPhraseGroup } from "./set-phrases.ts";
   import SetPhraseList from "./SetPhraseList.svelte";
+  import { grammarHref } from "./page-links.ts";
+  import { tabIndexAfterKey } from "./tab-keys.ts";
 
   type SetPhraseSection = { id: string; title: string; see?: undefined; groups: readonly SetPhraseGroup[] };
 
@@ -11,7 +13,7 @@
     { id: "set-phrases", title: "Set phrases", groups: SET_PHRASE_GROUPS },
   ];
 
-  let chosenId = $state(SECTIONS[0].id);
+  let chosenId = $state(sectionIdFromAddress());
   let tabs: HTMLButtonElement[] = [];
 
   const section = $derived(SECTIONS.find((item) => item.id === chosenId) ?? SECTIONS[0]);
@@ -28,26 +30,30 @@
     target.focus({ preventScroll: true });
   }
 
-  function selectTab(index: number) {
-    const next = SECTIONS[index];
-    if (!next) return;
-    chosenId = next.id;
-    tabs[index]?.focus();
+  /** The tab in the address, or the first one for plain #grammar. */
+  function sectionIdFromAddress(): string {
+    return (SECTIONS.find((item) => grammarHref(item.id) === location.hash) ?? SECTIONS[0]).id;
+  }
+
+  /**
+   * Keeps the tab in the address, so Back from a word's page reopens it. The address is replaced, not added, so Back
+   * does not step through every tab the reader opened.
+   */
+  function chooseSection(id: string) {
+    chosenId = id;
+    history.replaceState(history.state, "", grammarHref(id));
   }
 
   function onTabKeydown(event: KeyboardEvent) {
-    const count = SECTIONS.length;
-    const index = SECTIONS.findIndex((item) => item.id === section.id);
-    let next = index;
-    if (event.key === "ArrowRight") next = (index + 1) % count;
-    else if (event.key === "ArrowLeft") next = (index - 1 + count) % count;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = count - 1;
-    else return;
+    const next = tabIndexAfterKey(event.key, SECTIONS.indexOf(section), SECTIONS.length);
+    if (next === undefined) return;
     event.preventDefault();
-    selectTab(next);
+    chooseSection(SECTIONS[next].id);
+    tabs[next]?.focus();
   }
 </script>
+
+<svelte:window onhashchange={() => (chosenId = sectionIdFromAddress())} />
 
 <main class="page">
   <img
@@ -73,7 +79,7 @@
           aria-selected={item.id === section.id}
           aria-controls="grammar-panel"
           tabindex={item.id === section.id ? 0 : -1}
-          onclick={() => (chosenId = item.id)}
+          onclick={() => chooseSection(item.id)}
         >
           {item.title}
         </button>

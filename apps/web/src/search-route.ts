@@ -1,9 +1,10 @@
+import { searchHref, wordHref } from "./page-links.ts";
 import { clearSearchReturn } from "./search-return.ts";
 
 /** When full search returns one row, skip the results table and open word detail. */
 export function hashForSingleSearchMatch(matches: readonly { key: string }[]): string | null {
   if (matches.length !== 1) return null;
-  return `#word/${encodeURIComponent(matches[0].key)}`;
+  return wordHref(matches[0].key);
 }
 
 export function replaceLocationHash(hash: string): void {
@@ -37,5 +38,5 @@ export async function submitDictionarySearch(
       /* fall through to results page */
     }
   }
-  location.hash = `search/${encodeURIComponent(trimmed)}`;
+  location.hash = searchHref(trimmed);
 }

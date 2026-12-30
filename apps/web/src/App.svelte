@@ -28,7 +28,7 @@
     }
   }
 
-  /** Every fixed address, older spellings included. `#word/...` and `#search/...` carry a query, so readRoute has them. */
+  /** Every fixed address, older spellings included. readRoute has those that carry more: page-links.ts builds them. */
   const SCREEN_BY_HASH = new Map<string, Screen>([
     ["dictionary", "dictionary"],
     ["declensions", "declensions"],
@@ -53,6 +53,8 @@
     if (hash.startsWith("word/"))
       return { screen: "word", query: decodeQuery(hash.slice("word/".length)) || DEFAULT_WORD };
     if (hash.startsWith("search/")) return { screen: "search", query: decodeQuery(hash.slice("search/".length)) };
+    // The Grammar page reads the tab from the address itself.
+    if (hash.startsWith("grammar/")) return { screen: "grammar", query: "" };
     return { screen: SCREEN_BY_HASH.get(hash) ?? "home", query: "" };
   }
 

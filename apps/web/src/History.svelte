@@ -26,6 +26,7 @@
   } from "./roman-history.ts";
   import { POPES } from "./popes.ts";
   import { tabIndexAfterKey } from "./tab-keys.ts";
+  import { wordHref } from "./page-links.ts";
 
   /** Rows of more eras than this scroll sideways on phones, so the pinned tabs do not fill the screen. */
   const MOST_WRAPPED_ERAS = 4;
@@ -290,7 +291,7 @@
                     {#each PANTHEON as god (god.latin)}
                       <tr>
                         <th scope="row" class="la" lang="la">
-                          <a href={`#word/${encodeURIComponent(god.key)}`}>{god.latin}</a>
+                          <a href={wordHref(god.key)}>{god.latin}</a>
                         </th>
                         <td class="en">{god.english}</td>
                         <td class="greek" class:no-greek={!god.greek}>{god.greek ?? ""}</td>

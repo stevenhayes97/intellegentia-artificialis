@@ -1,4 +1,5 @@
 import { isRecord, nonBlankOrNull, oneOf, stringOrNull } from "./json.ts";
+import { searchHref, wordHref } from "./page-links.ts";
 
 /**
  * Labels and links for entries that are not ordinary words: false readings (not Latin at all)
@@ -43,9 +44,9 @@ export function referenceTag(reference: EntryReference): { label: string; title:
  */
 export function referenceHref(reference: EntryReference): string | null {
   if (reference.relation === "spurious" || !reference.target) return null;
-  if (reference.targetKey) return `#word/${encodeURIComponent(reference.targetKey)}`;
+  if (reference.targetKey) return wordHref(reference.targetKey);
   const query = reference.target.replace(/^-+|-+$/g, "");
-  return query ? `#search/${encodeURIComponent(query)}` : null;
+  return query ? searchHref(query) : null;
 }
 
 /** "See", "Same as": the words before the target link in search results. */

@@ -22,6 +22,7 @@
   import { KIND_HEADINGS, RANK_LABELS, celebrationOn, feastBannerOn } from "./liturgical-calendar";
   import { romanDayOn } from "./roman-days";
   import { WIDE_SCREEN, feastArtOn } from "./feast-art";
+  import { wordHref } from "./page-links";
 
   // Only the URLs are bundled: the browser downloads the one picture it shows.
   const feastPictures = import.meta.glob<string>("./assets/feasts/*.jpg", {
@@ -142,7 +143,7 @@
         <p class="gloss">{noun.definition}</p>
         {#if noun.key}
           <p class="full-entry">
-            <a href={`#word/${encodeURIComponent(noun.key)}`}>See the full definition</a>
+            <a href={wordHref(noun.key)}>See the full definition</a>
           </p>
         {/if}
       {:else if problem}

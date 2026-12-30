@@ -1,4 +1,5 @@
 import { isRecord, oneOf, readItems } from "./json.ts";
+import { searchHref, wordHref } from "./page-links.ts";
 
 /**
  * The word page's "Origin" section: where a word comes from. The API's `origin` field (from
@@ -84,7 +85,7 @@ export function originLang(language: string | null): string | undefined {
 
 /** A root's word page when one entry matches, otherwise a search that lists every entry spelled that way. */
 export function rootHref(root: OriginRoot): string {
-  return root.key ? `#word/${encodeURIComponent(root.key)}` : `#search/${encodeURIComponent(root.form)}`;
+  return root.key ? wordHref(root.key) : searchHref(root.form);
 }
 
 /** Lewis & Short's abbreviations in etymologies, longest first so "O. H. Germ." is not read as "Germ." */
