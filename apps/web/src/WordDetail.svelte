@@ -20,7 +20,7 @@
   import { readSearchReturn, searchReturnHash } from "./search-return";
   import { submitDictionarySearch } from "./search-route";
   import type { SetPhrase } from "./set-phrases";
-  import SetPhrasesSection from "./SetPhrasesSection.svelte";
+  import SetPhraseList from "./SetPhraseList.svelte";
   import { formatConjugationRoman, wordMetaParts } from "./speech-type";
   import WordSection from "./WordSection.svelte";
 
@@ -232,7 +232,9 @@
       {/if}
 
       {#if setPhrases.length > 0}
-        <SetPhrasesSection phrases={setPhrases} currentKey={page.word.key} />
+        <WordSection title="Set phrases">
+          <SetPhraseList phrases={setPhrases} currentKey={page.word.key} />
+        </WordSection>
       {/if}
 
       {#if illustrated.length > 0}
