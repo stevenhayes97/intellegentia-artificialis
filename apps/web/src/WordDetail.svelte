@@ -23,7 +23,7 @@
   import SetPhraseList from "./SetPhraseList.svelte";
   import { formatConjugationRoman, wordMetaParts } from "./speech-type";
   import WordSection from "./WordSection.svelte";
-  import { searchHref } from "./page-links";
+  import { opensInThisTab, searchHref } from "./page-links";
 
   let { wordKey }: { wordKey: string } = $props();
 
@@ -109,7 +109,7 @@
 
   /** The results are always the page before this one, so go back to them instead of opening them anew at the top. */
   function onBackToSearch(event: MouseEvent) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!opensInThisTab(event)) return;
     event.preventDefault();
     history.back();
   }

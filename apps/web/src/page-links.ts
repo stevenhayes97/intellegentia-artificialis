@@ -14,3 +14,8 @@ export function searchHref(query: string): string {
 export function grammarHref(sectionId: string): string {
   return `#grammar/${sectionId}`;
 }
+
+/** Whether a click on a link opens it in this tab. With a modifier key, browsers open a new tab or window, or download. */
+export function opensInThisTab(event: Pick<MouseEvent, "metaKey" | "ctrlKey" | "shiftKey" | "altKey">): boolean {
+  return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+}
