@@ -19,7 +19,7 @@
   import { loadSearchOptions, type PartOfSpeechFilter, type SearchLanguage } from "./search-language";
   import { formatSpeechType } from "./speech-type";
   import { referenceHref, referenceLead, referenceTag, showReferenceTag } from "./entry-reference";
-  import { wordHref } from "./page-links";
+  import { opensInThisTab, wordHref } from "./page-links";
 
   let { query }: { query: string } = $props();
 
@@ -35,6 +35,12 @@
     event.preventDefault();
     void submitDictionarySearch(draft, (trimmed) => searchWords(trimmed, searchLanguage, partsOfSpeech));
   }
+
+  /** The word page offers a way back to these results, but only in the tab that leaves them. */
+  function onResultClick(event: MouseEvent) {
+    if (opensInThisTab(event)) markSearchReturn(trimmed);
+  }
+
   let matches = $state<WordMatch[] | null>(null);
   let error = $state("");
   let requestId = 0;
@@ -113,7 +119,7 @@
               {#each matches as match (match.key)}
                 <tr>
                   <td>
-                    <a class="lemma" lang="la" href={wordHref(match.key)} onclick={() => markSearchReturn(trimmed)}>
+                    <a class="lemma" lang="la" href={wordHref(match.key)} onclick={onResultClick}>
                       {match.headword}
                     </a>
                     {#if match.properNameKind === "proper_noun"}
@@ -141,7 +147,7 @@
                       <span class="reference-def">
                         {referenceLead(match.reference)}
                         {#if href}
-                          <a lang="la" {href} onclick={() => markSearchReturn(trimmed)}>{match.reference.target}</a>
+                          <a lang="la" {href} onclick={onResultClick}>{match.reference.target}</a>
                         {:else}
                           <span lang="la">{match.reference.target}</span>
                         {/if}
