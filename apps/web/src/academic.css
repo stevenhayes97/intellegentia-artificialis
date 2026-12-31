@@ -93,9 +93,10 @@
   background-image: linear-gradient(var(--scholar-soft), var(--scholar-soft));
 }
 
+/* No border at all: in a collapsed table even a transparent one hides the table's bottom rule. */
 :root tbody tr:last-child > th,
 :root tbody tr:last-child > td {
-  border-bottom-color: transparent;
+  border-bottom-style: none;
 }
 
 /* Primary actions: a slight pressed edge, as in study software. */
@@ -181,7 +182,7 @@
   background-repeat: no-repeat;
 }
 
-/* Sentences: the marked exercise sits in a box with the same slate head rule. */
+/* Results (a graded sentence, a translation) sit under the same slate head rule. */
 :root .result {
   border-top: 3px solid var(--scholar);
 }

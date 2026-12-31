@@ -421,11 +421,6 @@
     font-size: 0.95rem;
   }
 
-  /* Stronger than academic.css, which gives selected tabs its accent color. */
-  .card :global([role="tab"][aria-selected="true"]) {
-    border-bottom-color: var(--ink);
-  }
-
   a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -508,7 +503,6 @@
     padding: 0 0.75rem 0.35rem 0;
     background: var(--paper);
     vertical-align: bottom;
-    border-bottom: 1px solid var(--rule);
     font-family: var(--display);
     font-size: 0.78rem;
     font-weight: inherit;

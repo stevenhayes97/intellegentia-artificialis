@@ -82,11 +82,9 @@
 
   thead th {
     padding-bottom: 0.35rem;
-    border-bottom: 1px solid var(--rule);
     font-family: var(--display);
     font-size: 0.68rem;
     letter-spacing: 0.14em;
-    color: var(--muted);
   }
 
   th[scope="row"] {

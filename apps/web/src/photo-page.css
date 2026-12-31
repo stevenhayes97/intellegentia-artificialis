@@ -88,11 +88,6 @@
   text-align: center;
 }
 
-/* Stronger than academic.css, which hides this line on the Home page's credit. */
-.photo-page > .card .credit {
-  border-top-color: var(--line);
-}
-
 /* Stronger than a page's own link color. */
 .photo-page .credit:not(.centered) a {
   color: inherit;

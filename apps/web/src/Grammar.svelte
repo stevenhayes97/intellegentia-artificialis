@@ -160,11 +160,6 @@
     letter-spacing: 0.1em;
   }
 
-  /* Stronger than academic.css, which gives selected tabs its accent color. */
-  .card :global([role="tab"][aria-selected="true"]) {
-    border-bottom-color: var(--ink);
-  }
-
   button:focus-visible,
   a:focus-visible,
   h2:focus-visible {

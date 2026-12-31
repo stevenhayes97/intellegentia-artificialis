@@ -311,8 +311,11 @@
   .word-lookup-choices td {
     padding: 0.35rem 0.45rem;
     text-align: left;
-    border-bottom: 1px solid var(--line);
     vertical-align: top;
+  }
+
+  .word-lookup-choices td {
+    border-bottom: 1px solid var(--line);
   }
 
   .word-lookup-choices tr.selected td {
