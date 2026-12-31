@@ -51,7 +51,6 @@
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-decoration-color: var(--rule);
-    text-underline-offset: 0.2em;
   }
 
   .reference-note a:hover {

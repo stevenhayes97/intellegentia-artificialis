@@ -72,7 +72,6 @@
   .detail,
   .kicker,
   .example-note,
-  thead th,
   th[scope="row"] {
     color: var(--muted);
   }
@@ -122,15 +121,9 @@
 
   thead th {
     padding-bottom: 0.4rem;
-    border-bottom-color: var(--rule);
     font-family: var(--display);
     font-size: 0.7rem;
     letter-spacing: 0.14em;
-  }
-
-  tbody tr:last-child th,
-  tbody tr:last-child td {
-    border-bottom-color: var(--rule);
   }
 
   .table-wrap:not(.wide) th[scope="row"] {

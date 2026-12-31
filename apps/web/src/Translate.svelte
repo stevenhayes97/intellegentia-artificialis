@@ -44,7 +44,7 @@
   }
 </script>
 
-<main class="page">
+<main class="photo-page">
   <img
     class="ground"
     src={inscription}
@@ -56,7 +56,7 @@
   <article class="card">
     <p class="where">Pantheon, Rome</p>
     <h1>Translate</h1>
-    <p class="lede">
+    <p class="lede small">
       Turn a short passage into Classical Latin. You can translate up to {TRANSLATE_DAILY_LIMIT} texts every 24 hours, each
       up to {TRANSLATE_TEXT_LIMIT} characters.
     </p>
@@ -97,7 +97,7 @@
       </section>
     {/if}
 
-    <p class="credit">
+    <p class="credit centered">
       Photograph: Pantheon inscription,
       <a href="https://commons.wikimedia.org/wiki/File:Pantheon_Inscription_(5671824002).jpg">Son of Groucho</a>
       (<a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>).
@@ -106,61 +106,20 @@
 </main>
 
 <style>
-  .page {
-    position: relative;
-    min-height: calc(100vh - 3.25rem);
-    padding: clamp(4.5rem, 16vh, 9rem) 1.25rem 3rem;
-  }
-
   .ground {
     object-position: center 40%;
   }
 
   .card {
-    position: relative;
-    z-index: 1;
-    max-width: min(40rem, 100%);
-    margin: 0 auto;
-    padding: 1.7rem 1.75rem 1.3rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    outline: 1px solid var(--line);
-    outline-offset: -5px;
-    background: var(--sheet);
-    box-shadow: var(--shadow);
+    max-width: 40rem;
   }
 
-  h1 {
-    margin: 0;
-    font-size: clamp(1.9rem, 6.5vw, 2.4rem);
-    text-align: center;
-    letter-spacing: 0.05em;
-  }
-
-  .where,
-  .lede,
   label,
   .count,
   .notes,
   .remaining,
-  .disclaimer,
-  .credit {
+  .disclaimer {
     color: var(--muted);
-  }
-
-  .where {
-    margin: 0 0 0.5rem;
-    text-align: center;
-    font-family: var(--display);
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
-  }
-
-  .lede {
-    margin: 0.4rem 0 1.25rem;
-    text-align: center;
-    font-size: 0.95rem;
-    line-height: 1.45;
   }
 
   label {
@@ -213,7 +172,6 @@
   .result {
     margin-top: 1.5rem;
     padding-top: 1.25rem;
-    border-top: 1px solid var(--line);
   }
 
   h2 {
@@ -248,15 +206,6 @@
     margin: 0 0 0.4rem;
     font-size: 0.9rem;
     line-height: 1.5;
-  }
-
-  .credit {
-    margin: 1.5rem 0 0;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.82rem;
-    line-height: 1.45;
-    text-align: center;
   }
 
   a {

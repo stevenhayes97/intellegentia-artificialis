@@ -25,6 +25,9 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   advanced: "Advanced",
   expert: "Expert",
 };
+/** Easiest first. */
+export const DIFFICULTIES: ReadonlySet<Difficulty> = new Set(Object.keys(DIFFICULTY_LABEL) as Difficulty[]);
+
 export type Grading = "literal" | "loose";
 export type Verdict = "correct" | "mostly_correct" | "partial" | "incorrect" | "needs_attempt";
 
@@ -86,7 +89,6 @@ export type GradeResult = {
   motto: Motto | null;
 };
 
-const DIFFICULTIES = new Set<Difficulty>(["beginner", "elementary", "intermediate", "advanced", "expert"]);
 const GRADINGS = new Set<Grading>(["literal", "loose"]);
 const VERDICTS = new Set<Verdict>(["correct", "mostly_correct", "partial", "incorrect", "needs_attempt"]);
 

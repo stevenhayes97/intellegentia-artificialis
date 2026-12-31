@@ -1,0 +1,94 @@
+/*
+ * The frame most pages share: a photo fixed behind the page and one card of content over it, with
+ * a place line, a heading, a lede, and the photo's credit. A page sets only what differs, such as
+ * the card's width. :where() keeps these rules weaker than any page's own.
+ */
+
+:where(.photo-page) {
+  position: relative;
+  min-height: calc(100vh - 3.25rem);
+  padding: clamp(4.5rem, 16vh, 9rem) 1.25rem 3rem;
+}
+
+/* Fixed to the screen: sized to the page, a long entry would enlarge the photo many times over. */
+.ground {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+:where(.photo-page) > .card {
+  position: relative;
+  z-index: 1;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.7rem 1.75rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  outline: 1px solid var(--line);
+  outline-offset: -5px;
+  background: var(--sheet);
+  box-shadow: var(--shadow);
+}
+
+:where(.photo-page) :is(.where, .lede, .credit) {
+  color: var(--muted);
+}
+
+:where(.photo-page) .where {
+  margin: 0 0 0.5rem;
+  text-align: center;
+  font-family: var(--display);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+}
+
+:where(.photo-page) h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 6.5vw, 2.4rem);
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+:where(.photo-page) .lede {
+  margin: 0.4rem 0 0;
+  text-align: center;
+}
+
+:where(.photo-page .lede).small {
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+:where(.photo-page .lede).ruled::after {
+  content: "";
+  display: block;
+  width: 4rem;
+  margin: 1rem auto 0;
+  border-top: 1px solid var(--rule);
+}
+
+:where(.photo-page) .credit {
+  margin: 1.4rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+:where(.photo-page .credit).centered {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+/* Stronger than a page's own link color. */
+.photo-page .credit:not(.centered) a {
+  color: inherit;
+}

@@ -26,7 +26,7 @@
   } from "./roman-history.ts";
   import { POPES } from "./popes.ts";
   import { keepForBack, keptForBack } from "./keep-for-back.ts";
-  import { tabIndexAfterKey } from "./tab-keys.ts";
+  import TabRow from "./TabRow.svelte";
   import { wordHref } from "./page-links.ts";
 
   /** Rows of more eras than this scroll sideways on phones, so the pinned tabs do not fill the screen. */
@@ -38,9 +38,6 @@
   let categoryId = $state<TopicId>(kept?.categoryId ?? lastTopics[lastSection]);
   let eraId = $state<Era["id"]>(kept?.eraId ?? lastEras[lastSection]);
   keepForBack<KeptTabs>("tabs", () => ({ sectionId, categoryId, eraId }));
-  let sectionTabs: HTMLButtonElement[] = [];
-  let categoryTabs: HTMLButtonElement[] = [];
-  let eraTabs: HTMLButtonElement[] = [];
   let eraList = $state<HTMLElement>();
 
   const section = $derived(SECTIONS.find((item) => item.id === sectionId) ?? SECTIONS[0]);
@@ -96,7 +93,8 @@
 
   // On phones a long row of eras scrolls sideways: keep the chosen one in view. Only the row moves, never the page.
   $effect(() => {
-    const tab = eraTabs[eras.indexOf(era)];
+    void era;
+    const tab = eraList?.querySelector('[aria-selected="true"]');
     if (!eraList || !tab) return;
     const row = eraList.getBoundingClientRect();
     const chosen = tab.getBoundingClientRect();
@@ -133,25 +131,9 @@
     lastEras[section.id] = id;
     void showListStart();
   }
-
-  /** Keyboard navigation for one row of tabs: chooses the tab the key leads to and moves focus there. */
-  function onTabKeydown<Id>(
-    event: KeyboardEvent,
-    items: readonly { id: Id }[],
-    selected: Id,
-    choose: (id: Id) => void,
-    tabs: readonly HTMLButtonElement[],
-  ) {
-    const index = items.findIndex((item) => item.id === selected);
-    const next = tabIndexAfterKey(event.key, index, items.length);
-    if (next === undefined) return;
-    event.preventDefault();
-    choose(items[next].id);
-    tabs[next]?.focus();
-  }
 </script>
 
-<main class="page">
+<main class="photo-page">
   {#if section.id === "christian"}
     <img
       class="ground facade"
@@ -176,81 +158,41 @@
     </p>
     <h1>History</h1>
 
-    <div
-      class="tablist sections"
-      role="tablist"
-      aria-label="Sections"
-      tabindex="-1"
-      onkeydown={(event) => onTabKeydown(event, SECTIONS, section.id, chooseSection, sectionTabs)}
-    >
-      {#each SECTIONS as item, index (item.id)}
-        <button
-          type="button"
-          role="tab"
-          id="history-section-{item.id}"
-          bind:this={sectionTabs[index]}
-          aria-selected={item.id === section.id}
-          aria-controls="history-section-panel"
-          tabindex={item.id === section.id ? 0 : -1}
-          onclick={() => chooseSection(item.id)}
-        >
-          {item.title}
-        </button>
-      {/each}
-    </div>
+    <TabRow
+      class="sections"
+      label="Sections"
+      items={SECTIONS}
+      selected={section.id}
+      onselect={chooseSection}
+      idPrefix="history-section"
+      panelId="history-section-panel"
+    />
 
     <div class="section" role="tabpanel" id="history-section-panel" aria-labelledby="history-section-{section.id}">
-      <p class="lede">{section.lede}</p>
+      <p class="lede ruled">{section.lede}</p>
 
       <div class="controls" bind:this={controls}>
-        <div
-          class="tablist topics"
-          role="tablist"
-          aria-label="Topics"
-          tabindex="-1"
-          onkeydown={(event) => onTabKeydown(event, topics, category.id, chooseCategory, categoryTabs)}
-        >
-          {#each topics as item, index (item.id)}
-            <button
-              type="button"
-              role="tab"
-              id="history-tab-{item.id}"
-              bind:this={categoryTabs[index]}
-              aria-selected={item.id === category.id}
-              aria-controls="history-panel"
-              tabindex={item.id === category.id ? 0 : -1}
-              onclick={() => chooseCategory(item.id)}
-            >
-              {item.title}
-            </button>
-          {/each}
-        </div>
+        <TabRow
+          class="topics"
+          label="Topics"
+          items={topics}
+          selected={category.id}
+          onselect={chooseCategory}
+          idPrefix="history-tab"
+          panelId="history-panel"
+        />
 
         {#if hasEras}
-          <div
-            class="tablist eras"
-            class:many={eras.length > MOST_WRAPPED_ERAS}
-            bind:this={eraList}
-            role="tablist"
-            aria-label="Eras"
-            tabindex="-1"
-            onkeydown={(event) => onTabKeydown(event, eras, era.id, chooseEra, eraTabs)}
-          >
-            {#each eras as item, index (item.id)}
-              <button
-                type="button"
-                role="tab"
-                id="history-era-{item.id}"
-                bind:this={eraTabs[index]}
-                aria-selected={item.id === era.id}
-                aria-controls="history-era-panel"
-                tabindex={item.id === era.id ? 0 : -1}
-                onclick={() => chooseEra(item.id)}
-              >
-                {item.title}
-              </button>
-            {/each}
-          </div>
+          <TabRow
+            class={eras.length > MOST_WRAPPED_ERAS ? "eras many" : "eras"}
+            label="Eras"
+            items={eras}
+            selected={era.id}
+            onselect={chooseEra}
+            idPrefix="history-era"
+            panelId="history-era-panel"
+            bind:row={eraList}
+          />
         {/if}
       </div>
 
@@ -416,10 +358,8 @@
 </main>
 
 <style>
-  .page {
-    position: relative;
-    min-height: calc(100vh - 3.25rem);
-    padding: clamp(8rem, 32vh, 18rem) 1.25rem 3rem;
+  .photo-page {
+    padding-top: clamp(8rem, 32vh, 18rem);
   }
 
   .ground {
@@ -431,124 +371,56 @@
   }
 
   .card {
-    position: relative;
-    z-index: 1;
     max-width: 50rem;
-    margin: 0 auto;
-    padding: 1.7rem 1.75rem 1.3rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    outline: 1px solid var(--line);
-    outline-offset: -5px;
-    background: var(--sheet);
-    box-shadow: var(--shadow);
   }
 
-  .where,
-  .lede,
   .dates,
   .summary,
-  .about,
-  .credit {
+  .about {
     color: var(--muted);
   }
 
-  .where {
-    margin: 0 0 0.5rem;
-    text-align: center;
-    font-family: var(--display);
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: clamp(1.9rem, 6.5vw, 2.4rem);
-    text-align: center;
-    letter-spacing: 0.05em;
-  }
-
-  .lede {
-    margin: 0.4rem 0 0;
-    text-align: center;
-  }
-
-  .lede::after {
-    content: "";
-    display: block;
-    width: 4rem;
-    margin: 1rem auto 0;
-    border-top: 1px solid var(--rule);
-  }
-
-  .tablist {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.1rem;
-  }
-
-  .sections {
+  .card :global(.sections) {
     justify-content: center;
     gap: 0.5rem 1.75rem;
     margin-top: 0.7rem;
   }
 
-  .sections [role="tab"] {
+  .card :global(.sections [role="tab"]) {
     font-family: var(--display);
     font-size: 1.05rem;
     letter-spacing: 0.08em;
   }
 
-  .topics {
+  .card :global(.topics) {
     margin-top: 1.15rem;
     padding-top: 0.9rem;
     border-top: 1px solid var(--line);
   }
 
   /* The pantheon has no era tabs, so the topics close the block with their own rule. */
-  .controls .topics:last-child {
+  .controls :global(.topics:last-child) {
     padding-bottom: 0.55rem;
     border-bottom: 1px solid var(--line);
   }
 
-  .eras {
+  .card :global(.eras) {
     margin-top: 0.85rem;
     padding: 0.55rem 0;
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
   }
 
-  button {
-    margin: 0;
-    padding: 0.15rem 0 0.1rem;
-    border: 0;
-    border-bottom: 1px solid transparent;
-    background: none;
-    color: var(--accent);
-    cursor: pointer;
-    text-align: left;
-  }
-
-  button:hover {
-    color: var(--ink);
-  }
-
-  .topics [role="tab"] {
+  .card :global(.topics [role="tab"]) {
     font-family: var(--display);
     font-size: 0.9rem;
     letter-spacing: 0.1em;
   }
 
-  .eras [role="tab"] {
+  .card :global(.eras [role="tab"]) {
     font-size: 0.95rem;
   }
 
-  [role="tab"][aria-selected="true"] {
-    color: var(--ink);
-    border-bottom-color: var(--ink);
-  }
-
-  button:focus-visible,
   a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -631,7 +503,6 @@
     padding: 0 0.75rem 0.35rem 0;
     background: var(--paper);
     vertical-align: bottom;
-    border-bottom: 1px solid var(--rule);
     font-family: var(--display);
     font-size: 0.78rem;
     font-weight: inherit;
@@ -708,21 +579,9 @@
     color: var(--accent);
   }
 
-  .credit {
-    margin: 1.4rem 0 0;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.85rem;
-    line-height: 1.45;
-  }
-
-  .credit a {
-    color: inherit;
-  }
-
   /* Wider screens: the card fits the window, its heading and tabs stay put, and only the list of ranks scrolls. */
   @media (min-width: 34.01rem) and (min-height: 34rem) {
-    .page {
+    .photo-page {
       display: flex;
       justify-content: center;
       height: calc(100dvh - var(--bar-height, 3.25rem));
@@ -770,7 +629,7 @@
       font-size: 1.75rem;
     }
 
-    .topics {
+    .card :global(.topics) {
       margin-top: 0.75rem;
       padding-top: 0.65rem;
     }
@@ -792,17 +651,17 @@
       background: var(--paper);
     }
 
-    .topics {
+    .card :global(.topics) {
       padding-bottom: 0.1rem;
     }
 
-    .eras.many {
+    .card :global(.eras.many) {
       flex-wrap: nowrap;
       overflow-x: auto;
       overscroll-behavior-x: contain;
     }
 
-    .eras.many [role="tab"] {
+    .card :global(.eras.many [role="tab"]) {
       flex: none;
     }
 

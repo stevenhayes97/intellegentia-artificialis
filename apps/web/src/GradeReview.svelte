@@ -71,7 +71,8 @@
 <style>
   .result {
     background: var(--card);
-    border: 1px solid var(--line);
+    border-inline: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
     border-radius: var(--radius);
     padding: 1.1rem 1.25rem;
     overflow-wrap: break-word;

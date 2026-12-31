@@ -149,6 +149,9 @@
 
   const Page = $derived(screen === "home" ? undefined : loadedPages[screen]);
 
+  /** Page titles that are not the page's nav label. */
+  const OTHER_TITLES: Partial<Record<Screen, string>> = { home: "Home", prayers: "Common prayers", search: "Results" };
+
   /** Shown beside the column icon on narrow screens, where the links fold into the menu. */
   const currentSection = $derived(NAV_LINKS.find((link) => link.screens.includes(screen))?.label ?? "");
 
@@ -165,21 +168,7 @@
   }
 
   $effect(() => {
-    const titles: Record<Exclude<Screen, "word">, string> = {
-      home: "Home",
-      dictionary: "Dictionary",
-      declensions: "Declensions",
-      conjugations: "Conjugations",
-      grammar: "Grammar",
-      sentences: "Sentences",
-      flashcards: "Flashcards",
-      translate: "Translate",
-      prayers: "Common prayers",
-      history: "History",
-      search: "Results",
-      about: "About",
-    };
-    document.title = screen === "word" ? searchQuery || "Word" : titles[screen];
+    document.title = screen === "word" ? searchQuery || "Word" : (OTHER_TITLES[screen] ?? currentSection);
   });
 
   async function onHashChange() {

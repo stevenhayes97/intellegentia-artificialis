@@ -140,11 +140,9 @@
 
   thead th {
     padding-bottom: 0.35rem;
-    border-bottom: 1px solid var(--rule);
     font-family: var(--display);
     font-size: 0.68rem;
     letter-spacing: 0.14em;
-    color: var(--muted);
   }
 
   th[scope="row"] {
@@ -195,7 +193,6 @@
   .verb-forms {
     width: 100%;
     margin-top: 0.15rem;
-    border-top: 1px solid var(--rule);
   }
 
   /* The imperative is a mood of its own: its caption reads like the grid's mood headers. */

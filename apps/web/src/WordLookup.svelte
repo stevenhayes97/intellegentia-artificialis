@@ -202,18 +202,6 @@
 </section>
 
 <style>
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
   .word-lookup {
     margin: 0.75rem 0 1rem;
     padding: 0.9rem 1rem;
@@ -323,8 +311,11 @@
   .word-lookup-choices td {
     padding: 0.35rem 0.45rem;
     text-align: left;
-    border-bottom: 1px solid var(--line);
     vertical-align: top;
+  }
+
+  .word-lookup-choices td {
+    border-bottom: 1px solid var(--line);
   }
 
   .word-lookup-choices tr.selected td {
