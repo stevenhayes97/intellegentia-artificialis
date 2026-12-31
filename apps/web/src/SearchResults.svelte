@@ -318,22 +318,7 @@
     hyphens: manual;
   }
 
-  .proper-mark {
-    margin-left: 0.35rem;
-    padding: 0.05rem 0.3rem;
-    border: 1px solid var(--line);
-    border-radius: 0.2rem;
-    font-family: var(--display);
-    font-size: 0.58rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-decoration: none;
-    text-transform: uppercase;
-    color: var(--muted);
-    vertical-align: super;
-    cursor: help;
-  }
-
+  .proper-mark,
   .reference-mark {
     margin-left: 0.35rem;
     padding: 0.05rem 0.3rem;
@@ -346,8 +331,15 @@
     text-transform: uppercase;
     color: var(--muted);
     vertical-align: super;
-    white-space: nowrap;
     cursor: help;
+  }
+
+  .proper-mark {
+    text-decoration: none;
+  }
+
+  .reference-mark {
+    white-space: nowrap;
   }
 
   .reference-mark.spurious {
@@ -361,16 +353,6 @@
 
   .reference-def a {
     font-style: normal;
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: var(--rule);
-    text-underline-offset: 0.2em;
-  }
-
-  .reference-def a:hover {
-    color: var(--ink);
-    text-decoration-color: var(--ink);
   }
 
   .def {
@@ -396,7 +378,8 @@
     line-height: 1.35;
   }
 
-  a.lemma {
+  a.lemma,
+  .reference-def a {
     color: var(--accent);
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -404,7 +387,8 @@
     text-underline-offset: 0.2em;
   }
 
-  a.lemma:hover {
+  a.lemma:hover,
+  .reference-def a:hover {
     color: var(--ink);
     text-decoration-color: var(--ink);
   }
