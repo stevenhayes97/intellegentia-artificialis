@@ -9,7 +9,7 @@
 //                 pacator, "publican" for publicanus), a sense of a different word, a
 //                 quotation filed as a definition, an example whose translation did not
 //                 match its Latin. "later" is the list after a newer fix corrected it again
-//                 (0083: captivus; 0084: clavus, citharoedus); it is left alone too.
+//                 (0083: captivus; 0084: clavus, citharoedus; 0087: crimen); it is left alone too.
 //   sentences     [key, before, after]: example sentences whose construction or meaning a
 //                 Roman would not have used ("Graece docet" for "teaches Greek"). null removes
 //                 the sentence; `skips` says why that word has none.

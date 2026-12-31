@@ -1027,7 +1027,12 @@
     {
       "key": "crimen",
       "before": [["crime"], ["accusation"], ["by extension, the cause of a crime, a criminal person"]],
-      "after": [["charge, accusation"], ["accusation"], ["by extension, the cause of a crime, a criminal person"]]
+      "after": [["charge, accusation"], ["accusation"], ["by extension, the cause of a crime, a criminal person"]],
+      "later": [
+        ["charge, accusation"],
+        ["crime, fault, offence"],
+        ["by extension, the cause of a crime, a criminal person"]
+      ]
     },
     {
       "key": "crinio",
