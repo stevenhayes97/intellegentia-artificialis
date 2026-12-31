@@ -24,7 +24,7 @@
   });
 </script>
 
-<main class="page">
+<main class="photo-page">
   <img
     class="ground"
     src={forum}
@@ -36,7 +36,7 @@
   <article class="card">
     <p class="where">Intellegentia Artificialis</p>
     <h1>About</h1>
-    <p class="lede">
+    <p class="lede ruled">
       This application is built from the Lewis &amp; Short Latin dictionary (<em lang="la">A Latin Dictionary</em>).
     </p>
 
@@ -106,63 +106,8 @@
 </main>
 
 <style>
-  .page {
-    position: relative;
-    min-height: calc(100vh - 3.25rem);
-    padding: clamp(4.5rem, 16vh, 9rem) 1.25rem 3rem;
-  }
-
   .ground {
     object-position: center 42%;
-  }
-
-  .card {
-    position: relative;
-    z-index: 1;
-    max-width: 42rem;
-    margin: 0 auto;
-    padding: 1.7rem 1.75rem 1.3rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    outline: 1px solid var(--line);
-    outline-offset: -5px;
-    background: var(--sheet);
-    box-shadow: var(--shadow);
-  }
-
-  .where,
-  .lede,
-  .credit,
-  .updated {
-    color: var(--muted);
-  }
-
-  .where {
-    margin: 0 0 0.5rem;
-    text-align: center;
-    font-family: var(--display);
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: clamp(1.9rem, 6.5vw, 2.4rem);
-    text-align: center;
-    letter-spacing: 0.05em;
-  }
-
-  .lede {
-    margin: 0.4rem 0 0;
-    text-align: center;
-  }
-
-  .lede::after {
-    content: "";
-    display: block;
-    width: 4rem;
-    margin: 1rem auto 0;
-    border-top: 1px solid var(--rule);
   }
 
   .body {
@@ -196,6 +141,7 @@
   }
 
   .updated {
+    color: var(--muted);
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -214,18 +160,6 @@
 
   .updated time {
     color: var(--ink);
-  }
-
-  .credit {
-    margin: 1.4rem 0 0;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.85rem;
-    line-height: 1.45;
-  }
-
-  .credit a {
-    color: inherit;
   }
 
   a:focus-visible {

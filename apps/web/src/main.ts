@@ -8,6 +8,7 @@ import "@fontsource/libre-caslon-text/400-italic.css";
 import "@fontsource/libre-caslon-text/700.css";
 import "./latin-marks.css";
 import "./app.css";
+import "./photo-page.css";
 // Academic look (experiment): delete this line to roll it back.
 import "./academic.css";
 

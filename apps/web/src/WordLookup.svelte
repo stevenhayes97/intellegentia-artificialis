@@ -202,18 +202,6 @@
 </section>
 
 <style>
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
   .word-lookup {
     margin: 0.75rem 0 1rem;
     padding: 0.9rem 1rem;

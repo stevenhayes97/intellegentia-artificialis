@@ -727,7 +727,6 @@ finding(
 
 // ---------------------------------------------------------------------------
 section("9. Curated layers");
-const defTotal = one(`SELECT COUNT(*) FROM curated_definitions`);
 const defEntries = one(`SELECT COUNT(DISTINCT entry_key) FROM curated_definitions`);
 finding(
   "-",

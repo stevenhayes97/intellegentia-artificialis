@@ -5,7 +5,7 @@
   import SetPhraseList from "./SetPhraseList.svelte";
   import { replaceAddress } from "./history-spots.ts";
   import { grammarHref } from "./page-links.ts";
-  import { tabIndexAfterKey } from "./tab-keys.ts";
+  import TabRow from "./TabRow.svelte";
 
   type SetPhraseSection = { id: string; title: string; see?: undefined; groups: readonly SetPhraseGroup[] };
 
@@ -15,7 +15,6 @@
   ];
 
   let chosenId = $state(sectionIdFromAddress());
-  let tabs: HTMLButtonElement[] = [];
 
   const section = $derived(SECTIONS.find((item) => item.id === chosenId) ?? SECTIONS[0]);
 
@@ -44,19 +43,11 @@
     chosenId = id;
     replaceAddress(grammarHref(id));
   }
-
-  function onTabKeydown(event: KeyboardEvent) {
-    const next = tabIndexAfterKey(event.key, SECTIONS.indexOf(section), SECTIONS.length);
-    if (next === undefined) return;
-    event.preventDefault();
-    chooseSection(SECTIONS[next].id);
-    tabs[next]?.focus();
-  }
 </script>
 
 <svelte:window onhashchange={() => (chosenId = sectionIdFromAddress())} />
 
-<main class="page">
+<main class="photo-page">
   <img
     class="ground"
     src={bust}
@@ -68,24 +59,17 @@
   <article class="card">
     <p class="where">Julius Caesar, Vatican Museums</p>
     <h1>Grammar</h1>
-    <p class="lede">A quick reference: one line on each form, with a short example.</p>
+    <p class="lede ruled">A quick reference: one line on each form, with a short example.</p>
 
-    <div class="tablist" role="tablist" aria-label="Grammar topics" tabindex="-1" onkeydown={onTabKeydown}>
-      {#each SECTIONS as item, index (item.id)}
-        <button
-          type="button"
-          role="tab"
-          id="grammar-tab-{item.id}"
-          bind:this={tabs[index]}
-          aria-selected={item.id === section.id}
-          aria-controls="grammar-panel"
-          tabindex={item.id === section.id ? 0 : -1}
-          onclick={() => chooseSection(item.id)}
-        >
-          {item.title}
-        </button>
-      {/each}
-    </div>
+    <TabRow
+      class="topics"
+      label="Grammar topics"
+      items={SECTIONS}
+      selected={section.id}
+      onselect={chooseSection}
+      idPrefix="grammar-tab"
+      panelId="grammar-panel"
+    />
 
     <div class="panel" role="tabpanel" id="grammar-panel" aria-labelledby="grammar-tab-{section.id}">
       <nav class="jumps" aria-label="{section.title} topics">
@@ -132,10 +116,8 @@
 </main>
 
 <style>
-  .page {
-    position: relative;
-    min-height: calc(100vh - 3.25rem);
-    padding: clamp(8rem, 32vh, 18rem) 1.25rem 3rem;
+  .photo-page {
+    padding-top: clamp(8rem, 32vh, 18rem);
   }
 
   .ground {
@@ -143,59 +125,15 @@
   }
 
   .card {
-    position: relative;
-    z-index: 1;
     max-width: 46rem;
-    margin: 0 auto;
-    padding: 1.7rem 1.75rem 1.3rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    outline: 1px solid var(--line);
-    outline-offset: -5px;
-    background: var(--sheet);
-    box-shadow: var(--shadow);
   }
 
-  .where,
-  .lede,
   .explain,
-  .en,
-  .credit {
+  .en {
     color: var(--muted);
   }
 
-  .where {
-    margin: 0 0 0.5rem;
-    text-align: center;
-    font-family: var(--display);
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: clamp(1.9rem, 6.5vw, 2.4rem);
-    text-align: center;
-    letter-spacing: 0.05em;
-  }
-
-  .lede {
-    margin: 0.4rem 0 0;
-    text-align: center;
-  }
-
-  .lede::after {
-    content: "";
-    display: block;
-    width: 4rem;
-    margin: 1rem auto 0;
-    border-top: 1px solid var(--rule);
-  }
-
-  .tablist {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.1rem;
+  .card :global(.topics) {
     margin-top: 1.15rem;
     padding-top: 0.9rem;
     border-top: 1px solid var(--line);
@@ -216,14 +154,14 @@
     color: var(--ink);
   }
 
-  [role="tab"] {
+  .card :global([role="tab"]) {
     font-family: var(--display);
     font-size: 0.9rem;
     letter-spacing: 0.1em;
   }
 
-  [role="tab"][aria-selected="true"] {
-    color: var(--ink);
+  /* Stronger than academic.css, which gives selected tabs its accent color. */
+  .card :global([role="tab"][aria-selected="true"]) {
     border-bottom-color: var(--ink);
   }
 
@@ -316,18 +254,6 @@
 
   a {
     color: var(--accent);
-  }
-
-  .credit {
-    margin: 1.4rem 0 0;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.85rem;
-    line-height: 1.45;
-  }
-
-  .credit a {
-    color: inherit;
   }
 
   @media (max-width: 34rem) {

@@ -1,3 +1,4 @@
+import { DIFFICULTIES, type Difficulty } from "./api/tutor.ts";
 import { isRecord, numberOrNull, oneOf, readItems, stringOrNull } from "./json.ts";
 import { formatRomanNumeral } from "./roman.ts";
 
@@ -31,11 +32,9 @@ export const FLASHCARD_FORMATS: readonly { value: FlashcardFormat; label: string
   { value: "english-first", label: "English first" },
 ];
 
-export type FlashcardLevel = "beginner" | "elementary" | "intermediate" | "advanced" | "expert";
-
 export type FlashcardTheme = {
   unit: number;
-  level: FlashcardLevel;
+  level: Difficulty;
   title: string;
   topic: string;
   cards: number;
@@ -143,7 +142,6 @@ export function flashcardLatin(card: Flashcard): string {
 
 const PART_VALUES = new Set<FlashcardPart>(FLASHCARD_PARTS.map((part) => part.value));
 const GENDERS = new Set<NonNullable<Flashcard["gender"]>>(["masculine", "feminine", "neuter", "common"]);
-const LEVELS = new Set<FlashcardLevel>(["beginner", "elementary", "intermediate", "advanced", "expert"]);
 
 export function readFlashcard(value: unknown): Flashcard | null {
   if (!isRecord(value)) return null;
@@ -180,7 +178,7 @@ export function readFlashcardThemes(value: unknown): FlashcardTheme[] | null {
 function readFlashcardTheme(value: unknown): FlashcardTheme | null {
   if (!isRecord(value) || typeof value.title !== "string") return null;
   const unit = numberOrNull(value.unit);
-  const level = oneOf(LEVELS, value.level);
+  const level = oneOf(DIFFICULTIES, value.level);
   if (unit === null || !level) return null;
   return {
     unit,

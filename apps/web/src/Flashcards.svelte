@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import forum from "./assets/forum-romanum-columns.jpg";
-  import { ApiError, fetchFlashcardThemes, fetchFlashcards } from "./api";
+  import { ApiError, DIFFICULTIES, DIFFICULTY_LABEL, fetchFlashcardThemes, fetchFlashcards } from "./api";
   import {
     FLASHCARD_CONJUGATIONS,
     FLASHCARD_DECLENSIONS,
@@ -14,7 +14,6 @@
     flashcardLatin,
     flashcardSettingsProblem,
     type Flashcard,
-    type FlashcardLevel,
     type FlashcardSettings,
     type FlashcardTheme,
   } from "./flashcards";
@@ -22,14 +21,6 @@
   import { formatRomanNumeral } from "./roman";
   import { wordHref } from "./page-links";
   import { keepForBack, keptForBack } from "./keep-for-back";
-
-  const LEVELS: readonly { value: FlashcardLevel; label: string }[] = [
-    { value: "beginner", label: "Beginner" },
-    { value: "elementary", label: "Elementary" },
-    { value: "intermediate", label: "Intermediate" },
-    { value: "advanced", label: "Advanced" },
-    { value: "expert", label: "Expert" },
-  ];
 
   type KeptDeck = {
     settings: FlashcardSettings;
@@ -62,8 +53,7 @@
   const themeLabel = $derived.by(() => {
     const value = settings.theme;
     if (value.startsWith("level:")) {
-      const level = LEVELS.find((item) => item.value === value.slice(6));
-      return level ? `All ${level.label.toLowerCase()} themes` : "All themes";
+      return `All ${value.slice(6)} themes`;
     }
     if (value.startsWith("unit:")) {
       const theme = themes.find((item) => item.unit === Number(value.slice(5)));
@@ -150,7 +140,7 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<main class="page">
+<main class="photo-page">
   <img
     class="ground"
     src={forum}
@@ -159,12 +149,12 @@
     alt="Columns in the Roman Forum, seen through the Arch of Septimius Severus."
   />
 
-  <article class="sheet">
+  <article class="card">
     <p class="where">Vocabulary</p>
     <h1>Flashcards</h1>
 
     {#if !deckOpen}
-      <p class="lede">
+      <p class="lede small">
         Make a deck from the graded vocabulary used for generated sentences. Each card shows an English word; flip it
         for the Latin, its grammar, and how to say it.
       </p>
@@ -199,11 +189,11 @@
           <label for="flashcard-theme">Theme</label>
           <select id="flashcard-theme" bind:value={settings.theme} disabled={loading}>
             <option value="all">All themes</option>
-            {#each LEVELS as level (level.value)}
-              {@const levelThemes = themes.filter((theme) => theme.level === level.value)}
+            {#each DIFFICULTIES as level (level)}
+              {@const levelThemes = themes.filter((theme) => theme.level === level)}
               {#if levelThemes.length > 0}
-                <optgroup label={level.label}>
-                  <option value={`level:${level.value}`}>All {level.label.toLowerCase()} themes</option>
+                <optgroup label={DIFFICULTY_LABEL[level]}>
+                  <option value={`level:${level}`}>All {level} themes</option>
                   {#each levelThemes as theme (theme.unit)}
                     <option value={`unit:${theme.unit}`}>{theme.title} ({theme.topic})</option>
                   {/each}
@@ -272,7 +262,7 @@
         <p class="error" role="alert">{error}</p>
       {/if}
     {:else if current}
-      <p class="lede">
+      <p class="lede small">
         {themeLabel}. {cards.length}
         {cards.length === 1 ? "card" : "cards"}{#if available < settings.count}
           {" "}(only {available} {available === 1 ? "word matches" : "words match"} these settings){/if}.
@@ -332,7 +322,7 @@
       {/if}
     {/if}
 
-    <p class="credit">
+    <p class="credit centered">
       Photograph: Roman Forum, through the Arch of Septimius Severus,
       <a
         href="https://commons.wikimedia.org/wiki/File:Forum_Romanum_through_Arch_of_Septimius_Severus_Forum_Romanum_Rome.jpg"
@@ -345,59 +335,21 @@
 </main>
 
 <style>
-  .page {
-    position: relative;
-    min-height: calc(100vh - 3.25rem);
-    padding: clamp(3rem, 10vh, 6rem) 1.25rem 3rem;
+  .photo-page {
+    padding-top: clamp(3rem, 10vh, 6rem);
   }
 
-  .sheet {
-    position: relative;
-    z-index: 1;
-    max-width: min(42rem, 100%);
-    margin: 0 auto;
-    padding: 1.7rem 1.75rem 1.3rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    outline: 1px solid var(--line);
-    outline-offset: -5px;
-    background: var(--sheet);
-    box-shadow: var(--shadow);
-  }
-
-  h1 {
-    margin: 0;
-    font-size: clamp(1.9rem, 6.5vw, 2.4rem);
-    text-align: center;
-    letter-spacing: 0.05em;
-  }
-
-  .where,
-  .lede,
   label,
   legend,
   .hint,
   .progress,
-  .keys,
-  .credit {
+  .keys {
     color: var(--muted);
   }
 
-  .where {
-    margin: 0 0 0.5rem;
-    text-align: center;
-    font-family: var(--display);
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
-  }
-
   .lede {
-    margin: 0.4rem 0 1.25rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--line);
-    text-align: center;
-    font-size: 0.95rem;
-    line-height: 1.45;
   }
 
   .row-fields {
@@ -687,15 +639,6 @@
     margin: 0.6rem 0 0;
     text-align: center;
     font-size: 0.92rem;
-  }
-
-  .credit {
-    margin: 1.5rem 0 0;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.82rem;
-    line-height: 1.45;
-    text-align: center;
   }
 
   a {

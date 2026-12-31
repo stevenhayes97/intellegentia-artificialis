@@ -3,6 +3,7 @@
   import { MediaQuery } from "svelte/reactivity";
   import athena from "./assets/athena-giustiniani.jpg";
   import {
+    DIFFICULTIES,
     DIFFICULTY_LABEL,
     generateSentences,
     gradeTranslation,
@@ -44,8 +45,6 @@
     "en-la": "English → Latin",
     "la-en": "Latin → English",
   };
-
-  const DIFFICULTIES = Object.keys(DIFFICULTY_LABEL) as Difficulty[];
 
   const DIFFICULTY_HINT: Record<Difficulty, string> = {
     beginner:

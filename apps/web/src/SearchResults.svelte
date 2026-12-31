@@ -66,7 +66,7 @@
   });
 </script>
 
-<main class="page">
+<main class="photo-page">
   <img
     class="ground"
     src={colosseum}
@@ -173,11 +173,9 @@
 </main>
 
 <style>
-  .page {
-    position: relative;
-    min-height: calc(100vh - 3.25rem);
-    /* Extra horizontal inset on narrow screens so the card does not hug the viewport edge. */
-    padding: clamp(4.5rem, 16vh, 9rem) clamp(1rem, 5vw, 1.75rem) 3rem;
+  /* Extra horizontal inset on narrow screens so the card does not hug the viewport edge. */
+  .photo-page {
+    padding-inline: clamp(1rem, 5vw, 1.75rem);
   }
 
   .ground {
@@ -185,38 +183,8 @@
   }
 
   .card {
-    position: relative;
-    z-index: 1;
-    max-width: min(52rem, 100%);
-    margin: 0 auto;
-    padding: 1.7rem clamp(1rem, 4vw, 1.75rem) 1.3rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    outline: 1px solid var(--line);
-    outline-offset: -5px;
-    background: var(--sheet);
-    box-shadow: var(--shadow);
-  }
-
-  h1 {
-    margin: 0;
-    font-size: clamp(1.9rem, 6.5vw, 2.4rem);
-    text-align: center;
-    letter-spacing: 0.05em;
-  }
-
-  .where,
-  .empty,
-  .credit {
-    color: var(--muted);
-  }
-
-  .where {
-    margin: 0 0 0.5rem;
-    text-align: center;
-    font-family: var(--display);
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
+    max-width: 52rem;
+    padding-inline: clamp(1rem, 4vw, 1.75rem);
   }
 
   .results {
@@ -404,6 +372,7 @@
   }
 
   .empty {
+    color: var(--muted);
     margin: 0.1rem 0 0;
     text-align: center;
   }
@@ -425,15 +394,7 @@
   }
 
   .credit {
-    margin: 1.6rem 0 0;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.85rem;
-    line-height: 1.45;
-  }
-
-  .credit a {
-    color: inherit;
+    margin-top: 1.6rem;
   }
 
   a:focus-visible {

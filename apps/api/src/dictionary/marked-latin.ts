@@ -545,11 +545,6 @@ function markCellList(cells: string[], references: string[]): string[] {
   return marked.map(normalizeDisplay);
 }
 
-/** Mark vowel length on one form using Lewis & Short reference spellings (paradigm tests, conjugation). */
-export function markLatinFromReferences(unmarked: string, references: readonly string[]): string {
-  return applyReferenceMarks(unmarked, references);
-}
-
 function applyReferenceMarks(unmarked: string, references: readonly string[]): string {
   const target = foldLatin(unmarked);
   if (!target) return unmarked;

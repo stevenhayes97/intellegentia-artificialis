@@ -53,20 +53,6 @@ textarea {
   font: inherit;
 }
 
-/*
- * The photo behind a page; the page may set its own object-position.
- * Fixed to the screen: sized to the page, a long entry would enlarge the photo many times over.
- */
-.ground {
-  position: fixed;
-  z-index: 0;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
-
 ::selection {
   background: #e7d9c2;
 }
@@ -75,6 +61,19 @@ textarea {
 .numeral {
   font-variant: normal;
   text-transform: uppercase;
+}
+
+/* Read by screen readers, not shown. :root outranks a component's own label style. */
+:root .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 nav a.nav-home {

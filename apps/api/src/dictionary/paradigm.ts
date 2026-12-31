@@ -56,30 +56,6 @@ const PERSONS = ["I", "you (sg.)", "he, she, it", "we", "you (pl.)", "they"];
 
 const IRREGULARS = new Set(["sum", "eo", "fero", "volo", "nolo", "malo", "fio"]);
 
-const FIRST = [
-  ["o", "as", "at", "amus", "atis", "ant"],
-  ["abam", "abas", "abat", "abamus", "abatis", "abant"],
-  ["abo", "abis", "abit", "abimus", "abitis", "abunt"],
-] as const;
-
-const SECOND = [
-  ["eo", "es", "et", "emus", "etis", "ent"],
-  ["ebam", "ebas", "ebat", "ebamus", "ebatis", "ebant"],
-  ["ebo", "ebis", "ebit", "ebimus", "ebitis", "ebunt"],
-] as const;
-
-const THIRD = [
-  ["o", "is", "it", "imus", "itis", "unt"],
-  ["ebam", "ebas", "ebat", "ebamus", "ebatis", "ebant"],
-  ["am", "es", "et", "emus", "etis", "ent"],
-] as const;
-
-const IO = [
-  ["io", "is", "it", "imus", "itis", "iunt"],
-  ["iebam", "iebas", "iebat", "iebamus", "iebatis", "iebant"],
-  ["iam", "ies", "iet", "iemus", "ietis", "ient"],
-] as const;
-
 export function classifyPart(partOfSpeech: string | null): WordClass {
   const raw = partOfSpeech?.trim() ?? "";
   if (!raw) return "other";
@@ -1478,63 +1454,6 @@ function erStem(word: string, genitive: string): string | null {
   const cut = word.lastIndexOf(tail[0]);
   if (cut <= 0) return null;
   return word.slice(0, cut) + tail;
-}
-
-const NOUN_CANDIDATES: ReadonlyArray<{
-  lemma: (stem: string) => string | null;
-  suffixes: readonly string[];
-}> = [
-  { lemma: (stem) => `${stem}a`, suffixes: ["arum", "ae", "am", "as", "is", "a"] },
-  { lemma: (stem) => `${stem}us`, suffixes: ["orum", "os", "um", "us", "is", "o", "i", "e"] },
-  { lemma: (stem) => `${stem}um`, suffixes: ["orum", "um", "is", "a", "o", "i"] },
-  {
-    lemma: (stem) => (stem.endsWith("er") || stem.endsWith("ir") ? stem : null),
-    suffixes: ["orum", "os", "um", "is", "o", "i"],
-  },
-  // magistr-os -> magister, agr-os -> ager: the e drops out of the oblique stem.
-  {
-    lemma: (stem) => (stem.length > 2 && /[^ei]r$/.test(stem) ? `${stem.slice(0, -1)}er` : null),
-    suffixes: ["orum", "os", "um", "is", "o", "i"],
-  },
-];
-
-const VERB_CANDIDATES: ReadonlyArray<{ ending: string; suffixes: readonly string[] }> = [
-  { ending: "o", suffixes: flatEndings(FIRST) },
-  { ending: "eo", suffixes: flatEndings(SECOND) },
-  { ending: "o", suffixes: flatEndings(THIRD) },
-  { ending: "io", suffixes: flatEndings(IO) },
-];
-
-/** Dictionary headwords that could inflect to this form, before the entry is checked. */
-export function lemmaCandidates(form: string): string[] {
-  if (!/^[a-z]+$/.test(form)) return [];
-  const found = new Set<string>();
-  for (const pattern of NOUN_CANDIDATES) {
-    for (const suffix of pattern.suffixes) {
-      if (suffix.length >= form.length || !form.endsWith(suffix)) continue;
-      const lemma = pattern.lemma(form.slice(0, -suffix.length));
-      if (lemma) found.add(lemma);
-    }
-  }
-  for (const pattern of VERB_CANDIDATES) {
-    for (const suffix of pattern.suffixes) {
-      if (suffix.length >= form.length || !form.endsWith(suffix)) continue;
-      found.add(form.slice(0, -suffix.length) + pattern.ending);
-    }
-  }
-  return [...found];
-}
-
-export function tableContains(table: ParadigmTable | null, form: string): boolean {
-  if (!table) return false;
-  const folded = foldLatin(form);
-  return [...table.rows, ...(table.imperative?.rows ?? [])].some((row) =>
-    row.cells.some((cell) => foldLatin(cell) === folded),
-  );
-}
-
-function flatEndings(forms: readonly [readonly string[], readonly string[], readonly string[]]): string[] {
-  return [...new Set(forms.flat())];
 }
 
 /**

@@ -43,9 +43,8 @@
 }
 
 /* Study panels: a slate head rule, like a textbook sidebar box. */
-:root .page > .card,
-:root .page > .sheet,
-:root .detail > .card {
+:root .photo-page > .card,
+:root .page > .sheet {
   border-top: 3px solid var(--scholar);
 }
 
