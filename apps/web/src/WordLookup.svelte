@@ -242,17 +242,6 @@
 
   input {
     flex: 1 1 12rem;
-    width: 100%;
-    min-width: 0;
-    padding: 0.55rem 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background-color: var(--card);
-    color: var(--ink);
-  }
-
-  input:focus-visible {
-    border-color: var(--accent);
   }
 
   .word-lookup-head {

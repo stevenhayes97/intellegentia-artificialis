@@ -196,9 +196,42 @@ input[type="checkbox"]:disabled {
   opacity: 0.55;
 }
 
-/* Dropdowns: the same fine chevron as the menu button. Pages set padding and colour. */
+/* A label sits on its own line above its field. */
+label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+}
+
+/* Text fields and dropdowns: one look on every page, as tall as a button. :where() lets a page change one. */
+:where(input:not([type="radio"], [type="checkbox"])),
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: var(--card);
+  color: var(--ink);
+}
+
+textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+}
+
+/* Dropdowns: the same fine chevron as the menu button, with room for it at the end. */
 select {
   appearance: none;
+  padding-right: 2.4rem;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%236b3a2a' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.85rem center;

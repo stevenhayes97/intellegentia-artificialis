@@ -89,26 +89,6 @@
     margin-bottom: 0.5rem;
   }
 
-  label {
-    display: block;
-    margin-bottom: 0.35rem;
-    font-size: 0.95rem;
-  }
-
-  select {
-    width: 100%;
-    padding: 0.55rem 2.4rem 0.55rem 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background-color: var(--card);
-    color: var(--ink);
-    font: inherit;
-  }
-
-  select:focus-visible {
-    border-color: var(--accent);
-  }
-
   .hint {
     margin: 0.45rem 0 0;
     font-size: 0.9rem;

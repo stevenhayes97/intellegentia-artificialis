@@ -369,25 +369,6 @@
     margin: 0 0 1rem;
   }
 
-  label {
-    display: block;
-    margin-bottom: 0.35rem;
-    font-size: 0.95rem;
-  }
-
-  input[type="number"],
-  select {
-    width: 100%;
-    min-height: 2.75rem;
-    padding: 0.55rem 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background-color: var(--card);
-    color: var(--ink);
-  }
-
-  input:focus-visible,
-  select:focus-visible,
   button:focus-visible {
     border-color: var(--accent);
   }

@@ -599,38 +599,6 @@
     letter-spacing: 0.16em;
   }
 
-  label {
-    display: block;
-    font-size: 0.95rem;
-    margin-bottom: 0.35rem;
-  }
-
-  textarea,
-  input[type="text"],
-  select {
-    width: 100%;
-    padding: 0.55rem 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background-color: var(--card);
-    color: var(--ink);
-  }
-
-  select {
-    padding-right: 2.4rem;
-  }
-
-  textarea {
-    min-height: 7rem;
-    resize: vertical;
-  }
-
-  textarea:focus-visible,
-  input:focus-visible,
-  select:focus-visible {
-    border-color: var(--accent);
-  }
-
   fieldset {
     display: flex;
     flex-direction: column;

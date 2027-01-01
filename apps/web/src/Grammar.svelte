@@ -160,10 +160,6 @@
     letter-spacing: 0.1em;
   }
 
-  h2:focus:not(:focus-visible) {
-    outline: none;
-  }
-
   .panel {
     margin-top: 0.75rem;
   }
