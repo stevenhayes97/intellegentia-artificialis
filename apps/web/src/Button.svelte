@@ -57,9 +57,4 @@
     font-size: 0.72rem;
     letter-spacing: 0.1em;
   }
-
-  button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
 </style>

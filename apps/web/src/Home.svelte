@@ -447,11 +447,6 @@
     font-style: italic;
   }
 
-  a:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .credit {
     margin: 2.25rem 0 0;
     padding-top: 0.75rem;
