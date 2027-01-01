@@ -100,12 +100,6 @@
     font-weight: 600;
   }
 
-  label {
-    display: block;
-    font-size: 0.95rem;
-    margin-bottom: 0.35rem;
-  }
-
   .grade-report-actions {
     display: flex;
     flex-wrap: wrap;

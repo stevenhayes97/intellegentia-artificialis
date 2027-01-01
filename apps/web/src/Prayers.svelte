@@ -89,12 +89,6 @@
     margin-bottom: 0.5rem;
   }
 
-  label {
-    display: block;
-    margin-bottom: 0.35rem;
-    font-size: 0.95rem;
-  }
-
   .hint {
     margin: 0.45rem 0 0;
     font-size: 0.9rem;

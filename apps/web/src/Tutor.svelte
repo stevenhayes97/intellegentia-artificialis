@@ -599,12 +599,6 @@
     letter-spacing: 0.16em;
   }
 
-  label {
-    display: block;
-    font-size: 0.95rem;
-    margin-bottom: 0.35rem;
-  }
-
   fieldset {
     display: flex;
     flex-direction: column;
