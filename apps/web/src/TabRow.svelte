@@ -80,9 +80,4 @@
     color: var(--ink);
     border-bottom-color: var(--ink);
   }
-
-  button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
 </style>

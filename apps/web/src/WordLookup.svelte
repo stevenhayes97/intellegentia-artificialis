@@ -253,8 +253,6 @@
 
   input:focus-visible {
     border-color: var(--accent);
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 
   .word-lookup-head {
@@ -339,11 +337,6 @@
 
   .word-lookup-pick:hover:not(:disabled) {
     color: var(--ink);
-  }
-
-  .word-lookup-pick:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 
   .word-lookup-pick:disabled {

@@ -115,11 +115,6 @@
     background: var(--card);
   }
 
-  .cadence:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .hint {
     display: block;
     margin-bottom: 0.35rem;

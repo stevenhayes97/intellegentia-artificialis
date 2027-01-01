@@ -160,12 +160,6 @@
     letter-spacing: 0.1em;
   }
 
-  button:focus-visible,
-  h2:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   h2:focus:not(:focus-visible) {
     outline: none;
   }

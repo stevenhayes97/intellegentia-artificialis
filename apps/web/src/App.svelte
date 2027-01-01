@@ -381,12 +381,6 @@
     border-bottom-color: var(--ink);
   }
 
-  a:focus-visible,
-  .menu-toggle:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   /* Icon link: avoid underlining the column graphic like a text tab */
   a.nav-home {
     display: flex;

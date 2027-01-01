@@ -119,8 +119,6 @@
 
   textarea:focus-visible {
     border-color: var(--accent);
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 
   .grade-report-actions {

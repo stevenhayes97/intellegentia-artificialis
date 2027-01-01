@@ -563,11 +563,6 @@
     color: inherit;
   }
 
-  figcaption a:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .sheet {
     min-width: 0;
     padding-top: 0.35rem;
@@ -634,13 +629,6 @@
   input:focus-visible,
   select:focus-visible {
     border-color: var(--accent);
-  }
-
-  textarea:focus-visible,
-  input:focus-visible,
-  select:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 
   fieldset {

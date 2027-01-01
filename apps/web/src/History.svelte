@@ -459,11 +459,6 @@
     opacity: 1;
   }
 
-  .scroller:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   h2 {
     margin: 1rem 0 0;
     font-size: 1.15rem;
