@@ -196,6 +196,13 @@ input[type="checkbox"]:disabled {
   opacity: 0.55;
 }
 
+/* A label sits on its own line above its field. */
+label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+}
+
 /* Text fields and dropdowns: one look on every page, as tall as a button. :where() lets a page change one. */
 :where(input:not([type="radio"], [type="checkbox"])),
 select,

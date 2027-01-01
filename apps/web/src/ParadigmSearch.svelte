@@ -104,12 +104,6 @@
     color: var(--muted);
   }
 
-  label {
-    display: block;
-    margin-bottom: 0.35rem;
-    font-size: 0.95rem;
-  }
-
   .row {
     display: flex;
     flex-wrap: wrap;

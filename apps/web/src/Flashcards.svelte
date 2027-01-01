@@ -369,12 +369,6 @@
     margin: 0 0 1rem;
   }
 
-  label {
-    display: block;
-    margin-bottom: 0.35rem;
-    font-size: 0.95rem;
-  }
-
   button:focus-visible {
     border-color: var(--accent);
   }

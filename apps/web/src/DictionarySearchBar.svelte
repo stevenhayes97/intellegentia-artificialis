@@ -215,9 +215,6 @@
 
 <style>
   label {
-    display: block;
-    margin-bottom: 0.35rem;
-    font-size: 0.95rem;
     color: var(--muted);
   }
 
@@ -396,7 +393,6 @@
     align-items: center;
     gap: 0.4rem;
     margin: 0;
-    font-size: 0.95rem;
     color: var(--ink);
     cursor: pointer;
   }
