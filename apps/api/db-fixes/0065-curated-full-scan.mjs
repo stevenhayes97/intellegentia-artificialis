@@ -10,9 +10,10 @@
 //                 quotation filed as a definition, an example whose translation did not
 //                 match its Latin. "later" is the list after a newer fix corrected it again
 //                 (0083: captivus; 0084: clavus, citharoedus; 0087: crimen); it is left alone too.
-//   sentences     [key, before, after]: example sentences whose construction or meaning a
+//   sentences     [key, before, after, later]: example sentences whose construction or meaning a
 //                 Roman would not have used ("Graece docet" for "teaches Greek"). null removes
-//                 the sentence; `skips` says why that word has none.
+//                 the sentence; `skips` says why that word has none. The optional "later" is as above
+//                 (0088: tractatus).
 //   entries       [key, { column: [before, after] }]: a wrong part of speech (vereor was an
 //                 adverb), gender (solum was masculine) or genitive.
 //   verb_headers  [key, principal parts]: for verbs whose header in the import is missing or
@@ -94,10 +95,10 @@ for (const { key, before, after, later } of data.definitions) {
 // ---------------------------------------------------------------- sentences
 
 const sentenceOf = db.prepare("SELECT latin, english FROM curated_sentences WHERE entry_key = ?");
-for (const [key, before, after] of data.sentences) {
+for (const [key, before, after, later] of data.sentences) {
   const row = sentenceOf.get(key);
   const now = row ? [row.latin, row.english] : null;
-  if (same(now, after)) continue;
+  if (same(now, after) || (later && same(now, later))) continue;
   if (!same(now, before)) {
     problems.push(`${key}: the sentence is neither the old nor the new one`);
     continue;

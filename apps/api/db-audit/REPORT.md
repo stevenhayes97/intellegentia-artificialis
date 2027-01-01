@@ -65,7 +65,7 @@ Clean checks (0 problems): Orphan senses (entry_key not in entries); Broken pare
 | name | type | rows |
 | --- | --- | --- |
 | curated_definition_examples | table | 3,928 |
-| curated_definitions | table | 33,453 |
+| curated_definitions | table | 33,454 |
 | curated_plural_senses | table | 35 |
 | curated_sentences | table | 8,386 |
 | curated_skips | table | 134 |
@@ -417,7 +417,7 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 | rank | n |
 | --- | --- |
 | 1 | 12732 |
-| 2 | 10267 |
+| 2 | 10268 |
 | 3 | 5488 |
 | 4 | 2419 |
 | 5 | 1234 |
@@ -429,7 +429,7 @@ Alternate orthographies and genitives exist only for noun rows, for the same rea
 
 **P1 · Entries whose curated ranks have a gap:** 0 of 12,732 (0.0%)
 
-Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 10,267 rows against 5,488 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
+Every gap is a missing rank 2 (0 entries go 1, 3, 4, …). Rank 2 has 10,268 rows against 5,488 at rank 3, which looks like a bulk deletion or a failed import of one rank. The gap is already in the first commit that added the database. The `learner_entries` view reads `gloss_2` from rank 2, so these entries show no second gloss even when ranks 3+ exist.
 
 _none_
 
