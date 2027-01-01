@@ -128,24 +128,6 @@
     font-size: 0.95rem;
   }
 
-  textarea {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 7rem;
-    padding: 0.6rem 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--card);
-    color: var(--ink);
-    font: inherit;
-    line-height: 1.5;
-    resize: vertical;
-  }
-
-  textarea:focus-visible {
-    border-color: var(--accent);
-  }
-
   .row {
     display: flex;
     flex-wrap: wrap;
