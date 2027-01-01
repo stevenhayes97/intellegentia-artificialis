@@ -359,7 +359,7 @@
     <form class="menu" aria-label="Sentence options" novalidate onsubmit={requestSentence}>
       <fieldset disabled={busy}>
         <legend>Language</legend>
-        <div class="radios">
+        <div class="choices">
           <label>
             <input type="radio" name="sentence-language" value="en" bind:group={form.sourceLanguage} />
             English
@@ -374,7 +374,7 @@
 
       <fieldset disabled={busy}>
         <legend>Difficulty</legend>
-        <div class="radios">
+        <div class="choices">
           {#each DIFFICULTIES as level (level)}
             <label>
               <input type="radio" name="sentence-difficulty" value={level} bind:group={form.difficulty} />
@@ -387,7 +387,7 @@
 
       <fieldset disabled={busy}>
         <legend>Grading</legend>
-        <div class="radios">
+        <div class="choices">
           {#each GRADINGS as strictness (strictness)}
             <label>
               <input type="radio" name="grading" value={strictness} bind:group={grading} />
@@ -651,47 +651,8 @@
     margin-top: 0;
   }
 
-  .radios {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    width: 100%;
-  }
-
-  .radios label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.35rem 0.85rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--card);
-    cursor: pointer;
-  }
-
-  .radios label:hover {
-    border-color: var(--rule);
-  }
-
-  .radios label:has(:checked) {
-    border-color: var(--accent);
-    background-color: #f7ede3;
-    box-shadow: inset 0 0 0 1px var(--accent);
-  }
-
-  .radios label:has(:disabled) {
+  .choices label:has(:disabled) {
     cursor: not-allowed;
-  }
-
-  .radios label:focus-within {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  .radios input:focus-visible {
-    outline: none;
   }
 
   .hint,

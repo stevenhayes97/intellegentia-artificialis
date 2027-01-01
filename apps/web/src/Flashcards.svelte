@@ -208,7 +208,7 @@
 
         <fieldset disabled={loading}>
           <legend>Parts of speech</legend>
-          <div class="chips">
+          <div class="choices">
             {#each FLASHCARD_PARTS as part (part.value)}
               <label>
                 <input type="checkbox" value={part.value} bind:group={settings.parts} />
@@ -220,7 +220,7 @@
 
         <fieldset disabled={loading} class:inactive={!declensionsApply}>
           <legend>Declensions</legend>
-          <div class="chips">
+          <div class="choices">
             {#each FLASHCARD_DECLENSIONS as declension (declension)}
               <label>
                 <input type="checkbox" value={declension} bind:group={settings.declensions} />
@@ -233,7 +233,7 @@
 
         <fieldset disabled={loading} class:inactive={!conjugationsApply}>
           <legend>Conjugations</legend>
-          <div class="chips">
+          <div class="choices">
             {#each FLASHCARD_CONJUGATIONS as conjugation (conjugation)}
               <label>
                 <input type="checkbox" value={conjugation} bind:group={settings.conjugations} />
@@ -407,49 +407,6 @@
     padding: 0;
     margin-bottom: 0.4rem;
     font-size: 0.95rem;
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .chips label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.35rem 0.85rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--card);
-    color: var(--ink);
-    cursor: pointer;
-  }
-
-  .chips label:hover {
-    border-color: var(--rule);
-  }
-
-  .chips label:has(:checked) {
-    border-color: var(--accent);
-    background-color: #f7ede3;
-    box-shadow: inset 0 0 0 1px var(--accent);
-  }
-
-  .chips label:focus-within {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  .chips input {
-    accent-color: var(--accent);
-  }
-
-  .chips input:focus-visible {
-    outline: none;
   }
 
   .hint {
