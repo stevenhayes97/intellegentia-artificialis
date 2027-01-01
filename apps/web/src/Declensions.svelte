@@ -180,9 +180,4 @@
     margin: 1.15rem 0 0;
     font-size: 0.9rem;
   }
-
-  a:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
 </style>

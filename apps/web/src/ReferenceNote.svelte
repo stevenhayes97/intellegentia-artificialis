@@ -78,9 +78,4 @@
     text-transform: uppercase;
     color: var(--accent);
   }
-
-  a:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
 </style>

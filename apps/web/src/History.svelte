@@ -421,11 +421,6 @@
     font-size: 0.95rem;
   }
 
-  a:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .era {
     margin-top: 0.25rem;
   }
