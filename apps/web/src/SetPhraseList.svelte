@@ -59,11 +59,6 @@
     color: var(--accent);
   }
 
-  a:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   p {
     margin: 0;
     line-height: 1.45;

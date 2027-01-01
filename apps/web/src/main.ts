@@ -9,7 +9,7 @@ import "@fontsource/libre-caslon-text/700.css";
 import "./latin-marks.css";
 import "./app.css";
 import "./photo-page.css";
-// Academic look (experiment): delete this line to roll it back.
+// Last, so it wins over the styles above it.
 import "./academic.css";
 
 const target = document.getElementById("app");

@@ -161,7 +161,6 @@
   }
 
   button:focus-visible,
-  a:focus-visible,
   h2:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

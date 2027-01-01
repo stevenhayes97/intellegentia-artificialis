@@ -1,12 +1,12 @@
 /*
- * Academic look (experiment).
+ * The academic look.
  *
  * A thin layer over app.css and the page styles that gives the classical look a
  * quieter, scholarly feel: textbook tables, a slate "library binding" accent,
  * footnote-style credits, and a faint graph-paper ground.
  *
- * To roll it back, delete the `import "./academic.css";` line in main.ts (and
- * this file). Nothing else depends on it.
+ * It applies on every page, and some styles come only from here, such as the table heading rules
+ * and the line on top of result boxes. So a page's own CSS should not set what this file sets.
  *
  * Every rule starts with :root so it outranks the scoped page styles it adjusts.
  */
