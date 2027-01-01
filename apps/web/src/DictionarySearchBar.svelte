@@ -228,6 +228,8 @@
   .compact input,
   .compact button {
     height: 2.4rem;
+    min-height: 0;
+    padding-block: 0;
   }
 
   .search {
@@ -243,24 +245,12 @@
     gap: 0.6rem;
   }
 
-  input,
   button {
-    font: inherit;
     height: 2.75rem;
   }
 
   input[type="search"] {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: 0 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--card);
-    color: var(--ink);
-  }
-
-  input[type="search"]:focus-visible {
-    border-color: var(--accent);
+    flex: 1 1 0;
   }
 
   .submit {

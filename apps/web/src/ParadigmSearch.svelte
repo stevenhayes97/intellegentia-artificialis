@@ -116,27 +116,12 @@
     gap: 0.6rem;
   }
 
-  input,
-  button {
-    font: inherit;
-    height: 2.75rem;
-  }
-
   input {
     flex: 1 1 14rem;
-    min-width: 0;
-    padding: 0 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--card);
-    color: var(--ink);
-  }
-
-  input:focus-visible {
-    border-color: var(--accent);
   }
 
   button {
+    height: 2.75rem;
     padding: 0 1.2rem;
     border: 0;
     border-radius: var(--radius);

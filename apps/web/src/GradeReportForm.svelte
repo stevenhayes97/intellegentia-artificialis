@@ -106,21 +106,6 @@
     margin-bottom: 0.35rem;
   }
 
-  textarea {
-    width: 100%;
-    min-height: 7rem;
-    padding: 0.55rem 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background-color: var(--card);
-    color: var(--ink);
-    resize: vertical;
-  }
-
-  textarea:focus-visible {
-    border-color: var(--accent);
-  }
-
   .grade-report-actions {
     display: flex;
     flex-wrap: wrap;
