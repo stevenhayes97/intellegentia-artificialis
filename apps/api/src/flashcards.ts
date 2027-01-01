@@ -271,6 +271,10 @@ function englishFront(gloss: string, part: FlashcardPart): string {
   return `to ${text}`;
 }
 
+/** What a dictionary entry gives a card, whether or not its word is on the ladder. */
+export type EntryCard = Omit<Flashcard, "unit">;
+export type EntryCardBuild = { ok: true; card: EntryCard } | { ok: false; reason: string };
+
 export type CardBuild = { ok: true; card: Flashcard } | { ok: false; word: string; reason: string; skipped?: boolean };
 
 /** The Latin side as the entry's paradigm gives it; the headword when it gives none. */
@@ -309,14 +313,22 @@ export function buildCard(
     if (resolved.skipped) return { ok: false, word, reason: resolved.reason, skipped: true };
     return { ok: false, word, reason: `${resolved.reason}: ${resolved.candidates.join(", ")}` };
   }
-  const detail = loadWord(resolved.key, letterform);
-  if (!detail) return { ok: false, word, reason: `entry ${resolved.key} not found` };
+  const built = buildEntryCard(resolved.key, letterform);
+  return built.ok ? { ok: true, card: { ...built.card, unit } } : { ...built, word };
+}
+
+export function buildEntryCard(
+  entryKey: string,
+  letterform: LatinLetterform = DEFAULT_LATIN_LETTERFORM,
+): EntryCardBuild {
+  const detail = loadWord(entryKey, letterform);
+  if (!detail) return { ok: false, reason: `entry ${entryKey} not found` };
   const { key } = detail.word;
   const override = FLASHCARD_DATA.cards[key] ?? {};
   const part = override.part ?? flashcardPart(detail);
-  if (!part) return { ok: false, word, reason: `no part of speech (${detail.word.partOfSpeech ?? "none"})` };
+  if (!part) return { ok: false, reason: `no part of speech (${detail.word.partOfSpeech ?? "none"})` };
   const gloss = englishGloss(key);
-  if (!gloss) return { ok: false, word, reason: `no English gloss for ${key}` };
+  if (!gloss) return { ok: false, reason: `no English gloss for ${key}` };
 
   const conjugation = part === "verb" ? (override.conjugation ?? detail.word.conjugation) : null;
   const forms = withoutRepeats(override.forms ?? dictionaryForms(detail, part), part).map((form) =>
@@ -336,7 +348,6 @@ export function buildCard(
       irregular: part === "verb" && conjugation == null,
       gender: part === "noun" ? genderLabel(override.gender ?? detail.word.gender) : null,
       pronunciation: detail.pronunciation?.simplified ?? null,
-      unit,
     },
   };
 }

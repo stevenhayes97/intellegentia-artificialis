@@ -18,11 +18,11 @@
   import { ApiError, fetchDailyNoun } from "./api";
   import DictionaryLookup from "./DictionaryLookup.svelte";
   import { formatDeclensionLabel } from "./speech-type";
-  import { DECLENSIONS, chicagoDayIndex, nextChicagoMidnight, type DailyNoun } from "./word-of-the-day";
+  import { DECLENSIONS, chicagoDayIndex, onEachChicagoMidnight, type DailyNoun } from "./word-of-the-day";
   import { KIND_HEADINGS, RANK_LABELS, celebrationOn, feastBannerOn } from "./liturgical-calendar";
   import { romanDayOn } from "./roman-days";
   import { WIDE_SCREEN, feastArtOn } from "./feast-art";
-  import { wordHref } from "./page-links";
+  import { DAILY_VOCABULARY_HREF, wordHref } from "./page-links";
 
   // Only the URLs are bundled: the browser downloads the one picture it shows.
   const feastPictures = import.meta.glob<string>("./assets/feasts/*.jpg", {
@@ -43,7 +43,6 @@
   let bannerPaused = $state(false);
 
   onMount(() => {
-    let timer = 0;
     let stopped = false;
 
     const load = async () => {
@@ -58,24 +57,14 @@
       }
     };
 
-    const arm = (now: Date) => {
-      const wait = nextChicagoMidnight(now).getTime() - now.getTime();
-      timer = window.setTimeout(
-        () => {
-          const next = new Date();
-          today = chicagoDayIndex(next);
-          void load();
-          arm(next);
-        },
-        Math.max(wait, 1_000),
-      );
-    };
-
     void load();
-    arm(new Date());
+    const stopClock = onEachChicagoMidnight((now) => {
+      today = chicagoDayIndex(now);
+      void load();
+    });
     return () => {
       stopped = true;
-      window.clearTimeout(timer);
+      stopClock();
     };
   });
 </script>
@@ -149,6 +138,9 @@
       {:else if problem}
         <p class="gloss">{problem}</p>
       {/if}
+      <p class="daily-vocabulary">
+        <a href={DAILY_VOCABULARY_HREF}>Daily vocabulary: learn five words today</a>
+      </p>
     </section>
 
     <DictionaryLookup inputId="lookup-home" />
@@ -280,7 +272,12 @@
     font-size: 0.9rem;
   }
 
-  .full-entry a {
+  .daily-vocabulary {
+    margin: 0.9rem 0 0;
+  }
+
+  .full-entry a,
+  .daily-vocabulary a {
     color: var(--accent);
   }
 

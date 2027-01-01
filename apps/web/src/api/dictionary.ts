@@ -2,6 +2,7 @@ import {
   flashcardQuery,
   readFlashcardDeck,
   readFlashcardThemes,
+  type Flashcard,
   type FlashcardDeck,
   type FlashcardSettings,
   type FlashcardTheme,
@@ -112,6 +113,11 @@ export async function fetchFlashcardThemes(): Promise<FlashcardTheme[]> {
 export async function fetchFlashcards(settings: FlashcardSettings): Promise<FlashcardDeck> {
   const path = withLatinLetterform(`/api/flashcards?${flashcardQuery(settings)}`);
   return requireAnswer(readFlashcardDeck(await getJson(path)));
+}
+
+/** The day's five words to learn. */
+export async function fetchDailyVocabulary(): Promise<Flashcard[]> {
+  return requireAnswer(readFlashcardDeck(await getJson(withLatinLetterform("/api/daily-vocabulary")))).cards;
 }
 
 export async function fetchWord(key: string): Promise<WordPage> {

@@ -60,8 +60,8 @@
     <section class="body" aria-labelledby="about-daily">
       <h2 id="about-daily">Each day</h2>
       <p>
-        The home page’s word of the day, saint of the day, and feast-day banners (and one for the Ides of March) change
-        at midnight US Central time (Chicago), wherever you are.
+        The home page’s word of the day, saint of the day, and feast-day banners (and one for the Ides of March), and
+        the five words of the daily vocabulary, change at midnight US Central time (Chicago), wherever you are.
       </p>
       <p>
         The saint of the day follows the General Roman Calendar as kept in the United States: Epiphany falls on the

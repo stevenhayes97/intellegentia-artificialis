@@ -3,6 +3,7 @@ import { afterEach, describe, it } from "node:test";
 import {
   ApiError,
   fetchDailyNoun,
+  fetchDailyVocabulary,
   fetchWord,
   fileGradeReport,
   generateBody,
@@ -490,6 +491,19 @@ describe("fetchDailyNoun", () => {
     stubFetch(() => Response.json({ ...puella, declension: "ii" }));
     const noun = await fetchDailyNoun();
     assert.equal(noun.declension, "II");
+  });
+});
+
+describe("fetchDailyVocabulary", () => {
+  // Checks that the day's words are read from the API, and that a malformed word is dropped instead of breaking the page.
+  it("returns the day's words", async () => {
+    const puella = { key: "puella", english: "girl", part: "noun", forms: ["puella", "puellae"] };
+    stubFetch(() => Response.json({ ok: true, cards: [puella, { key: "broken" }] }));
+    const words = await fetchDailyVocabulary();
+    assert.deepEqual(
+      words.map((word) => word.key),
+      ["puella"],
+    );
   });
 });
 

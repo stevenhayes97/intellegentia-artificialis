@@ -15,6 +15,9 @@ export function grammarHref(sectionId: string): string {
   return `#grammar/${sectionId}`;
 }
 
+/** The day's five words to learn. */
+export const DAILY_VOCABULARY_HREF = "#daily-vocabulary";
+
 /** Whether a click on a link opens it in this tab. With a modifier key, browsers open a new tab or window, or download. */
 export function opensInThisTab(event: Pick<MouseEvent, "metaKey" | "ctrlKey" | "shiftKey" | "altKey">): boolean {
   return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);

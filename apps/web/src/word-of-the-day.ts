@@ -57,3 +57,21 @@ export function nextChicagoMidnight(instant: Date): Date {
   }
   return new Date(hi);
 }
+
+/** Calls `onNewDay` at every America/Chicago midnight, when the daily words change. Returns a function that stops it. */
+export function onEachChicagoMidnight(onNewDay: (now: Date) => void): () => void {
+  let timer: ReturnType<typeof setTimeout>;
+  const arm = (now: Date) => {
+    const wait = nextChicagoMidnight(now).getTime() - now.getTime();
+    timer = setTimeout(
+      () => {
+        const next = new Date();
+        onNewDay(next);
+        arm(next);
+      },
+      Math.max(wait, 1_000),
+    );
+  };
+  arm(new Date());
+  return () => clearTimeout(timer);
+}

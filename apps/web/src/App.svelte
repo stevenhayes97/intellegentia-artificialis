@@ -14,6 +14,7 @@
     | "grammar"
     | "sentences"
     | "flashcards"
+    | "daily-vocabulary"
     | "translate"
     | "prayers"
     | "history"
@@ -40,6 +41,7 @@
     ["sentences", "sentences"],
     ["tutor", "sentences"],
     ["flashcards", "flashcards"],
+    ["daily-vocabulary", "daily-vocabulary"],
     ["translate", "translate"],
     ["prayers", "prayers"],
     ["common-prayers", "prayers"],
@@ -93,6 +95,7 @@
     grammar: () => import("./Grammar.svelte"),
     sentences: () => import("./Tutor.svelte"),
     flashcards: () => import("./Flashcards.svelte"),
+    "daily-vocabulary": () => import("./DailyVocabulary.svelte"),
     translate: () => import("./Translate.svelte"),
     prayers: () => import("./Prayers.svelte"),
     history: () => import("./History.svelte"),
@@ -150,7 +153,12 @@
   const Page = $derived(screen === "home" ? undefined : loadedPages[screen]);
 
   /** Page titles that are not the page's nav label. */
-  const OTHER_TITLES: Partial<Record<Screen, string>> = { home: "Home", prayers: "Common prayers", search: "Results" };
+  const OTHER_TITLES: Partial<Record<Screen, string>> = {
+    home: "Home",
+    "daily-vocabulary": "Daily vocabulary",
+    prayers: "Common prayers",
+    search: "Results",
+  };
 
   /** Shown beside the column icon on narrow screens, where the links fold into the menu. */
   const currentSection = $derived(NAV_LINKS.find((link) => link.screens.includes(screen))?.label ?? "");

@@ -1,0 +1,27 @@
+{
+  "about": "The daily vocabulary picks its words from the dictionary by itself (daily-vocabulary.ts). This file only settles what the dictionary cannot, by entry key. english: the English to show when the dictionary's first gloss does not read well after \"to\" (licet, \"may\"), mostly impersonal verbs. skip: entries that would make a poor or misleading card, and why. src/daily-vocabulary.test.ts checks that every line is still needed.",
+  "english": {
+    "decet": "it is fitting",
+    "libet": "it pleases",
+    "licet": "it is permitted",
+    "oportet": "it is necessary, one ought",
+    "possum": "to be able, can",
+    "queo": "to be able, can",
+    "refert": "it matters, it concerns"
+  },
+  "skip": {
+    "apo": "survives in classical Latin only through aptus",
+    "aveo2": "used almost only as the greeting ave",
+    "castro": "crude sense",
+    "cedo2": "an old imperative (give here!), not a verb to conjugate",
+    "dis3": "prefix",
+    "en": "interjection",
+    "heu!": "interjection",
+    "heus!": "interjection",
+    "hic2": "the adverb is stored with a capital letter; the pronoun hic is taught",
+    "ne2": "particle attached to another word",
+    "o2": "interjection",
+    "scelero": "has no perfect, and its table shows a deponent one",
+    "sui": "has no nominative to show"
+  }
+}

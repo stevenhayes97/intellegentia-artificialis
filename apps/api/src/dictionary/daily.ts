@@ -321,7 +321,7 @@ function declensionFor(stored: number | bigint | null, genitive: string): Declen
   return deriveDeclension(genitive);
 }
 
-function chicagoDayIndex(instant: Date): number {
+export function chicagoDayIndex(instant: Date): number {
   const parts = chicagoDate.formatToParts(instant);
   const year = civilPart(parts, "year");
   const month = civilPart(parts, "month");
